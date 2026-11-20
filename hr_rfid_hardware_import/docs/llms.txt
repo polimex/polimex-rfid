@@ -6,7 +6,7 @@ doc_type: user_guide
 audience:
 - user
 summary: Survey a running access control system without changing it, name the card holders, review the proposed access groups and import it all
-last_updated: '2026-11-13'
+last_updated: '2026-11-20'
 companion_doc: llms-full.md
 ---
 
@@ -79,7 +79,8 @@ surveys made so far; New starts one.
 5. **Import.** Press *Import...*, choose what to include (every part can be
    left out) and start it. The import runs in the background, in small
    pieces that are each saved; on a site with tens of thousands of cards it
-   takes several minutes, and the progress bar shows how far it has got. The
+   can take half an hour or more, and the progress bar shows how far it has
+   got. The
    department you choose must belong to the survey's company. A survey that
    stops on a problem keeps everything it read and imported so far; *Reopen
    the survey* takes it back to the step it was at, and a second start

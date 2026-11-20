@@ -11,7 +11,7 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Survey a running access control system without changing it and import it
-last_updated: '2026-11-13'
+last_updated: '2026-11-20'
 depends:
 - hr_rfid
 - base_import
@@ -77,9 +77,9 @@ by construction:
    same site finds and reuses them.
 
 The decoders of the replies mirror what `hr_rfid` already reads and writes
-and are verified against the protocol reference implementation
-(polimex-protocol 0.1.1) by a local oracle test whose vectors are private and
-not part of this repository.
+and are verified against the vectors of the protocol reference
+implementation by a local oracle test; the vectors are private and not part
+of this repository.
 
 ## Recent changes
 
@@ -144,6 +144,10 @@ closed with a message that names *Reopen the survey*.
   rights held by the identical set of cards form one group. A card belongs
   to every group whose card set contains it. Groups never share a right
   (database constraint).
+* Merging proposed groups is refused, with the reason, when the result could
+  not exist in `hr_rfid`: the same door on different schedules or alarm
+  rights inside one group, or a card that would reach a door through two
+  groups (`check_doors`), or a card set another proposed group already has.
 * Schedule slots: the readings of one slot number across controllers are
   compared by a fingerprint of the weekly grid. Several variants block the
   schedule import until the operator chooses a source controller; the
@@ -196,8 +200,9 @@ closed with a message that names *Reopen the survey*.
   traceback is in the server log. Every controller command has a time budget
   (`COMMAND_BUDGET_SECONDS`), stray replies for another command included, so
   that retries on a busy bridge or a silent bus cannot push a pass past the
-  scheduled action's own time limit. The core runs up to ten passes in one
-  job; once the job has used its time (`ir.cron` `cron_end_time`), a pass
+  scheduled action's own time limit. The core keeps calling the action in
+  one job until it has run it ten times and for ten seconds; once the job
+  has used its time (`ir.cron` `cron_end_time`), a pass
   starts no work and reports work left with nothing done, which ends the job
   ("partially done") and lets the scheduler start a fresh one. A pass that
   could not take the survey row (another transaction holds it) or met a
@@ -242,10 +247,6 @@ control module and nothing is sent to the hardware by an export. A sheet that
 would exceed the Excel row limit is refused with a pointer to the JSON
 document, as the core's own export does; the JSON document is encoded piece
 by piece into one buffer.
-* Merging proposed groups is refused, with the reason, when the result could
-  not exist in `hr_rfid`: the same door on different schedules or alarm
-  rights inside one group, or a card that would reach a door through two
-  groups (`check_doors`), or a card set another proposed group already has.
 
 ### The import
 
@@ -326,7 +327,8 @@ refused when the import starts.
 Tags: `rfid_hw_import` (all), `rfid_hw_import_allowlist`,
 `rfid_hw_import_codecs`, `rfid_hw_import_transport`,
 `rfid_hw_import_discovery`, `rfid_hw_import_read`, `rfid_hw_import_import`, `rfid_hw_import_failures`, `rfid_hw_import_export`,
-`rfid_hw_import_company`, `rfid_hw_import_large`, `rfid_hw_import_tour`, `rfid_hw_import_oracle`
+`rfid_hw_import_company`, `rfid_hw_import_large`, `rfid_hw_import_run`,
+`rfid_hw_import_module`, `rfid_hw_import_cmd_log`, `rfid_hw_import_tour`, `rfid_hw_import_oracle`
 (needs `POLIMEX_PROTOCOL_VECTORS` pointing at the private canonical
 vectors; skipped otherwise). The fake transport (`helpers/fake_transport.py`)
 scripts an invented site; `tests/common.py` holds it.
@@ -346,7 +348,7 @@ scripts an invented site; `tests/common.py` holds it.
 command of the access control module can leave for it; the operator enables
 it after pointing it to this server.
 
-**Why does the import of a large site take minutes?** Giving people their
+**Why does the import of a large site take tens of minutes?** Giving people their
 access groups makes the access control module recompute the doors of every
 card; the import does it in small committed batches so that the server's
 time limit for background work is never reached.
