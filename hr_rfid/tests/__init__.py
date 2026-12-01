@@ -4,3 +4,4 @@ from . import test_interlocking_mode
 from . import test_alarm_line_state
 from . import test_system_event_dedup
 from . import test_one_door_two_schedules
+from . import test_cleaned_events_take_their_files

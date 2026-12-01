@@ -1,6 +1,8 @@
 from datetime import timedelta
 from odoo import fields, models, api, _
 import logging
+
+from .event_attachments import unlink_attachments_of, unlink_orphan_attachments
 _logger = logging.getLogger(__name__)
 
 
@@ -144,6 +146,11 @@ class HrRfidUserEvent(models.Model):
     )
 
     @api.autovacuum
+    def _gc_files_of_deleted_events(self):
+        """Remove the files left behind by events that are no longer here."""
+        return unlink_orphan_attachments(self)
+
+    @api.autovacuum
     def _gc_user_events_life(self):
         """
         Clean up old user event records per company based on event_lifetime setting.
@@ -203,9 +210,18 @@ class HrRfidUserEvent(models.Model):
                                 ORDER BY e.id
                                 LIMIT %s
                             )
+                            RETURNING id
                         """, (cutoff_date, company.id, batch_size))
 
-                        deleted_count = self._cr.rowcount
+                        deleted_ids = [row[0] for row in self._cr.fetchall()]
+                        deleted_count = len(deleted_ids)
+                        # Their files go with them (a camera's snapshot of
+                        # the passage): a deletion in the database does not
+                        # take them along by itself. The model is named as
+                        # the table above is: the vending events inherit
+                        # this method, and their ids are others.
+                        unlink_attachments_of(
+                            self.env, 'hr.rfid.event.user', deleted_ids)
 
                         if deleted_count == 0:
                             break
