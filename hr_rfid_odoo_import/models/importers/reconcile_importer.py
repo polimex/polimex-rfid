@@ -34,6 +34,11 @@ import time
 
 from odoo.tools import LazyTranslate
 
+from .event_importer import (
+    events_from_domain,
+    module_only_events_from_domain,
+    system_event_time_field,
+)
 from .phase import PhaseImporter
 
 _logger = logging.getLogger(__name__)
@@ -172,6 +177,8 @@ class ReconcileImporter(PhaseImporter):
             label = self.env._(KIND_LABELS[model])
             start = time.time()
             try:
+                if model in self.env and self.b._has_model(model):
+                    extra += self._as_far_back_as_carried(model)
                 self.results.append(
                     self._reconcile(model, path, label, start, extra))
             except Exception as exc:                            # noqa: BLE001
@@ -279,6 +286,13 @@ class ReconcileImporter(PhaseImporter):
 
         status, notes = self._verdict(label, carried, owners, found,
                                       unplaced_total)
+        older = self._older_than_carried(model, path, extra)
+        if older:
+            notes.append(self.env._(
+                "%(kind)s: %(count)s older record(s) of the other system are "
+                "before the dates this transfer was set to bring events from, "
+                "so they were not brought and are not counted here.",
+                kind=label, count=older))
         return self.b._make_result(
             label, source_total, arrived_total, linked_count=kept_total,
             duration=time.time() - start, status=status, error=' '.join(notes))
@@ -404,6 +418,43 @@ class ReconcileImporter(PhaseImporter):
             if verdicts:
                 return verdicts
         return {}
+
+    def _as_far_back_as_carried(self, model):
+        """The date limits the steps themselves read events with.
+
+        Asked of the same functions the steps ask (event_importer), so the
+        check counts over there exactly what the transfer was set to bring.
+        """
+        options = self.b.options
+        if model in ('hr.rfid.event.user', 'hr.rfid.vending.event'):
+            return events_from_domain(options)
+        if model == 'hr.rfid.event.system':
+            time_field = system_event_time_field(
+                self.b._get_source_fields(model))
+            return (events_from_domain(options, time_field)
+                    + module_only_events_from_domain(options, time_field))
+        return []
+
+    def _older_than_carried(self, model, path, extra):
+        """How many records of the tenants compared lie before those dates."""
+        limits = self._as_far_back_as_carried(model)
+        if not limits:
+            return 0
+        # ``extra`` ends with the limits (run): what stands before them is
+        # the kind's own filter.
+        unlimited = list(extra)[:len(extra) - len(limits)]
+        older = 0
+        for source_company, target_company in (self.b.company_map or {}).items():
+            if not target_company:
+                continue
+            every = self._count_on_the_source(
+                model, path, source_company, unlimited)
+            carried = self._count_on_the_source(
+                model, path, source_company, extra)
+            if every is None or carried is None:
+                return 0
+            older += max(every - carried, 0)
+        return older
 
     def _count_on_the_source(self, model, path, source_company, extra=()):
         """How many the OTHER system holds for that tenant.

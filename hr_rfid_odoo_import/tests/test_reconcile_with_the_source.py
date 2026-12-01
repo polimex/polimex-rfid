@@ -117,6 +117,14 @@ class _PerTenantCountProxy:
         wants_archived = context.get('active_test') is False
         company = states = actives = None
         others = []
+        either = []
+        domain = list(domain)
+        while '|' in domain:
+            # "Either of the next two", as the server reads it; only the
+            # shape the transfer sends: two plain conditions.
+            at = domain.index('|')
+            either.append(tuple(tuple(leaf) for leaf in domain[at + 1:at + 3]))
+            del domain[at:at + 3]
         for leaf in domain:
             if not isinstance(leaf, (list, tuple)) or len(leaf) != 3:
                 continue
@@ -129,6 +137,8 @@ class _PerTenantCountProxy:
                 # As on a real server: a domain that names `active` itself is
                 # not narrowed by active_test.
                 actives = list(value)
+            elif op == '>=':
+                others.append((name, op, value))
             elif op == 'not in' or (op in ('!=', '=') and value is False):
                 if op == 'not in' and not any(
                         name in row for row in self.counts.get(model, [])):
@@ -156,6 +166,9 @@ class _PerTenantCountProxy:
             if not all(self._holds(row.get(name) or False, op, value)
                        for name, op, value in others):
                 continue
+            if not all(any(self._holds(row.get(name) or False, op, value)
+                           for name, op, value in pair) for pair in either):
+                continue
             out.append(row)
         return out
 
@@ -168,6 +181,8 @@ class _PerTenantCountProxy:
         """A leaf on a many2one, as the server reads it (False = no link)."""
         if op == 'not in':
             return field_value not in value
+        if op == '>=':
+            return bool(field_value) and str(field_value) >= str(value)
         if op == '!=':
             return field_value != value
         return field_value == value
@@ -705,6 +720,62 @@ class TestReconcileWithTheSource(TransactionCase):
             'Одобрено отсъствие, което не е пристигнало, минава за чисто - '
             'филтърът по състояние е станал сито за всичко',
         )
+
+    def test_events_are_counted_as_far_back_as_they_are_carried(self):
+        """Събитие отпреди зададената дата не е изгубено събитие.
+
+        Операторът казва от коя дата да се носят събитията на модул без
+        контролер; по-старите остават в другата система по негово решение.
+        Проверката ги броеше всичките и обявяваше за провален всеки пренос
+        на фирма със стари модулни събития (мерено: 220 590 там, 121 053 в
+        обхвата и точно толкова пренесени).
+        """
+        events = (
+            # на модул, старо: извън обхвата
+            at_the_source(101, 3, timestamp='2026-05-01 10:00:00')
+            # на модул, ново: в обхвата, не е дошло
+            + at_the_source(101, 1, timestamp='2026-10-01 10:00:00')
+            # с контролер, старо: винаги се носи, не е дошло
+            + at_the_source(101, 1, timestamp='2026-05-01 10:00:00',
+                            controller_id=7))
+        source = self._source(
+            {'hr.rfid.event.system': events},
+            orphan_event_cutoff='2026-09-01', **EVERYTHING_CARRIED)
+        row = self._rows(source)['system events']
+        self.assertEqual(
+            row['source_count'], 2,
+            'Проверката брои и събитията отпреди зададената дата')
+        # Двете в обхвата не са дошли: това Е загуба и трябва да се вика.
+        self.assertEqual(row['status'], 'error', row['error'])
+        self.assertIn('3 older record(s)', row['error'],
+                      'Редът не казва колко са оставени по датата')
+
+        # Без дата всичко е в обхвата.
+        whole = self._source({'hr.rfid.event.system': events})
+        self.assertEqual(
+            self._rows(whole)['system events']['source_count'], 5)
+
+    def test_only_old_events_left_behind_do_not_fail_the_transfer(self):
+        """Нищо не липсва, когато всичко отвъд датата е останало нарочно."""
+        source = self._source(
+            {'hr.rfid.event.system': at_the_source(
+                101, 4, timestamp='2026-05-01 10:00:00')},
+            orphan_event_cutoff='2026-09-01', **EVERYTHING_CARRIED)
+        row = self._rows(source)['system events']
+        self.assertEqual((row['source_count'], row['status']), (0, 'done'),
+                         row['error'])
+        self.assertIn('4 older record(s)', row['error'])
+
+    def test_passages_are_counted_from_the_date_they_are_carried_from(self):
+        """Същото за преминаванията и общата дата на събитията."""
+        source = self._source(
+            {'hr.rfid.event.user':
+                at_the_source(101, 2, event_time='2026-01-01 08:00:00')
+                + at_the_source(101, 1, event_time='2026-11-01 08:00:00')},
+            event_date_from='2026-06-01', **EVERYTHING_CARRIED)
+        row = self._rows(source)['access events']
+        self.assertEqual(row['source_count'], 1)
+        self.assertIn('2 older record(s)', row['error'])
 
     # ── обхват на самия контрол ───────────────────────────────
 

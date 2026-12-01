@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-11-30 12:52\n"
+"PO-Revision-Date: 2026-12-01 12:10\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -175,6 +175,19 @@ msgstr "%(kind)s №%(num)s (%(count)s Verknüpfung(en))"
 msgid "%(kind)s №%(num)s from the other system has no match here"
 msgstr ""
 "%(kind)s Nr. %(num)s aus dem anderen System hat hier keine Entsprechung"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
+msgid ""
+"%(kind)s: %(count)s older record(s) of the other system are before the dates"
+" this transfer was set to bring events from, so they were not brought and "
+"are not counted here."
+msgstr ""
+"%(kind)s: %(count)s ältere(r) Datensatz/Datensätze des anderen Systems "
+"liegen zeitlich vor dem Datum, ab dem bei dieser Übertragung Ereignisse "
+"übernommen werden sollten. Sie wurden daher nicht übernommen und sind hier "
+"nicht mitgezählt."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python

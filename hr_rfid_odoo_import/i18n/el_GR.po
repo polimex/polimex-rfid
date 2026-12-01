@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-11-30 12:53\n"
+"PO-Revision-Date: 2026-12-01 12:11\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -173,6 +173,18 @@ msgstr "%(kind)s №%(num)s (συνδέσεις: %(count)s)"
 #: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "%(kind)s №%(num)s from the other system has no match here"
 msgstr "%(kind)s №%(num)s από το άλλο σύστημα δεν έχει αντιστοιχία εδώ"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
+msgid ""
+"%(kind)s: %(count)s older record(s) of the other system are before the dates"
+" this transfer was set to bring events from, so they were not brought and "
+"are not counted here."
+msgstr ""
+"%(kind)s: παλαιότερες εγγραφές του άλλου συστήματος που προηγούνται των "
+"ημερομηνιών από τις οποίες είχε οριστεί αυτή η μεταφορά να φέρνει συμβάντα: "
+"%(count)s. Επομένως, δεν μεταφέρθηκαν και δεν προσμετρώνται εδώ."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python

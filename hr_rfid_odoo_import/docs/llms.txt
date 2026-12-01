@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Import RFID access control data from older Odoo instances (v14-v18)
-last_updated: '2026-11-30'
-source_digest: sha256:7825fa8adcaed29a910e0c8211f7de1acad8a61d6edcf15408e4e109487d9829
+last_updated: '2026-12-01'
+source_digest: sha256:d5c63fddb47115d6485e821accb5cbf059d876cf5b93540e1dccf245686b7071
 companion_doc: llms-full.md
 ---
 
@@ -175,6 +175,12 @@ finished. The same goes for an attendance of a person who is not in this
 system when people were not part of the transfer: it cannot come across, and
 the check says how many there are. A difference in what you did tick is a
 problem, and the transfer says so.
+
+**I set "Events from date" or "Module-only events from date" - does the last
+check count the older events as lost?** No. The last check counts in the
+other system exactly the events the transfer was set to bring. The older ones
+stay there by your choice; the line of the check says how many they are, and
+they do not make the transfer fail.
 
 **What language is the summary in?** The language of the person who started
 the transfer.

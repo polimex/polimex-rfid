@@ -5,6 +5,7 @@ import time
 from odoo import _
 from odoo.exceptions import UserError
 from .base_importer import BaseImporter, IMPORT_CONTEXT
+from .event_importer import events_from_domain
 from .phase import PhaseImporter
 
 _logger = logging.getLogger(__name__)
@@ -302,10 +303,7 @@ class VendingImporter(PhaseImporter):
         model = 'hr.rfid.vending.event'
         table = 'hr_rfid_vending_event'
 
-        domain = []
-        date_from = self.b.options.get('event_date_from')
-        if date_from:
-            domain.append(('event_time', '>=', date_from))
+        domain = events_from_domain(self.b.options)
 
         source_fields_info = self.b._get_source_fields(model)
         # Real columns only - a non-stored field in a raw INSERT is an

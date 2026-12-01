@@ -8,6 +8,37 @@ from .phase import PhaseImporter
 _logger = logging.getLogger(__name__)
 
 
+# How far back events are carried. The steps that read them and the last
+# check that counts them (reconcile_importer) ask the same functions: a check
+# that counted more than the steps were set to bring called a finished
+# transfer failed.
+
+
+def events_from_domain(options, field='event_time'):
+    """The "Events from date" limit, as a source domain."""
+    date_from = options.get('event_date_from')
+    return [(field, '>=', date_from)] if date_from else []
+
+
+def module_only_events_from_domain(options, time_field='timestamp'):
+    """The "Module-only events from date" limit of the system events.
+
+    Every event that names a controller, and the module-only ones from the
+    date onwards.
+    """
+    cutoff = options.get('orphan_event_cutoff')
+    if not cutoff:
+        return []
+    return ['|', ('controller_id', '!=', False), (time_field, '>=', cutoff)]
+
+
+def system_event_time_field(source_fields):
+    """What the other system calls the time of a system event."""
+    if 'timestamp' not in source_fields and 'event_time' in source_fields:
+        return 'event_time'
+    return 'timestamp'
+
+
 class EventImporter(PhaseImporter):
     """Phase 5: Events - Direct SQL batch for performance.
 
@@ -42,10 +73,7 @@ class EventImporter(PhaseImporter):
 
     def _event_date_domain(self, field='event_time'):
         """Build date filter domain for events."""
-        date_from = self.b.options.get('event_date_from')
-        if date_from:
-            return [(field, '>=', date_from)]
-        return []
+        return events_from_domain(self.b.options, field)
 
     def _read_both_legs(self, model, module_domain, fields_to_read,
                         cursor_prefix, date_field='event_time'):
@@ -373,10 +401,7 @@ class EventImporter(PhaseImporter):
 
         # Detect time field name in source and target
         # System events use 'timestamp' in both v15 and v19
-        source_time_field = 'timestamp'
-        if 'timestamp' not in source_fields_info:
-            if 'event_time' in source_fields_info:
-                source_time_field = 'event_time'
+        source_time_field = system_event_time_field(source_fields_info)
         target_time_field = 'timestamp'
         if 'timestamp' not in target_fields:
             target_time_field = 'event_time'
@@ -385,15 +410,12 @@ class EventImporter(PhaseImporter):
         # cannot reach them - an unrecognised plate, a camera going offline,
         # every one of them was dropped without a trace.
         module_domain = self.b._scoped_domain('webstack_id')
-        orphan_cutoff = self.b.options.get('orphan_event_cutoff')
-        if orphan_cutoff:
-            # Keep every controller-bound event; take the module-only ones
-            # from the cutoff onwards. Applies to the EQUIPMENT leg only -
-            # a camera's events are neither module-only noise nor
-            # controller-bound, so the cutoff has no business there.
-            module_domain = module_domain + [
-                '|', ('controller_id', '!=', False),
-                (source_time_field, '>=', orphan_cutoff)]
+        # Keep every controller-bound event; take the module-only ones
+        # from the cutoff onwards. Applies to the EQUIPMENT leg only -
+        # a camera's events are neither module-only noise nor
+        # controller-bound, so the cutoff has no business there.
+        module_domain = module_domain + module_only_events_from_domain(
+            self.b.options, source_time_field)
 
         camera_fields = self._camera_event_fields(
             model, source_fields_info, target_fields)

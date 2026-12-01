@@ -156,6 +156,12 @@ system when people were not part of the transfer: it cannot come across, and
 the check says how many there are. A difference in what you did tick is a
 problem, and the transfer says so.
 
+**I set "Events from date" or "Module-only events from date" - does the last
+check count the older events as lost?** No. The last check counts in the
+other system exactly the events the transfer was set to bring. The older ones
+stay there by your choice; the line of the check says how many they are, and
+they do not make the transfer fail.
+
 **What language is the summary in?** The language of the person who started
 the transfer.
 
