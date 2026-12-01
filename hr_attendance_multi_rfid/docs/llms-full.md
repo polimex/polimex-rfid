@@ -2,7 +2,7 @@
 id: hr_attendance_multi_rfid
 title: RFID Attendance
 module: hr_attendance_multi_rfid
-module_version: 19.0.1.6.4
+module_version: 19.0.1.6.5
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee attendance
-last_updated: '2026-11-23'
-source_digest: sha256:d0b2f8f65eb65fa66fd1efd22e2ad2d8008da99df520a25e5a9dc6fcf07cdc5b
+last_updated: '2026-12-01'
+source_digest: sha256:17885e719bb2ba4796252facaa0af578f0514e7c48869802727ac1f9fc93d190
 depends:
 - hr_rfid
 - hr_attendance
@@ -71,7 +71,7 @@ chunking:
 ---
 
 
-# RFID Attendance - `hr_attendance_multi_rfid` v19.0.1.6.4
+# RFID Attendance - `hr_attendance_multi_rfid` v19.0.1.6.5
 
 Manage employee attendance
 
@@ -83,7 +83,7 @@ Manage employee attendance
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendance_multi_rfid`
-- **Version**: `19.0.1.6.4`
+- **Version**: `19.0.1.6.5`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -470,6 +470,31 @@ longest 361 days, and each of them lent its whole length to every day it
 touched. After settling them, 551 records still cross midnight - those are the
 real night shifts, and they were not touched.
 
+###### Passages reported late
+
+A module does not always report passages in the order they happened: it sends
+them in batches, and a module that was off line sends what it gathered when it
+comes back. The attendance is the same either way. When a passage arrives
+after a later passage of the same person is already recorded, that person's
+days from the late passage on are worked out again from the door events, the
+way **Re-create Attendance records** does it: an entry that came first but was
+reported second becomes the start of the stay, a morning reported after the
+afternoon began is a morning and an afternoon, and no day is counted twice.
+
+Five things to know:
+
+- Attendance somebody entered by hand is not touched, as in any rebuild.
+- If the last stay of those days was already closed as a forgotten badge, it
+  stands open again until the automatic check-out next runs and settles it
+  the same way.
+- Days on which the person passed through a zone with **Overwrite check-in**
+  are not worked out again: there a late passage is read on its own.
+- An overtime decision already taken on one of those days has to be taken
+  again if the hours of the day changed.
+- A passage reported more than seven days late is read on its own, without
+  working the days out again. If a module was off line for longer, run
+  **Re-create Attendance records** for that period once it is back.
+
 ##### Which day a stay belongs to
 
 A stay belongs, whole, to the day it began on, as the person lived it: in the
@@ -805,7 +830,7 @@ Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:5`.  Model.  Inh
   - effects: `i18n`
 
 ### `hr.rfid.zone` <a id='model-hr-rfid-zone'></a>
-Python class `HrRfidZone` in `models/hr_rfid_zone.py:11`.  Model.  Inherits: `hr.rfid.zone`.
+Python class `HrRfidZone` in `models/hr_rfid_zone.py:14`.  Model.  Inherits: `hr.rfid.zone`.
 
 #### Fields
 
@@ -1026,7 +1051,7 @@ XML records seeded at install and scheduled actions.
 
 ## UI & Frontend <a id='assets'></a>
 
-JavaScript, SCSS, OWL components and QWeb templates shipped by this module.
+Frontend files shipped by this module, by kind.
 
 
 **Asset bundles extended in the manifest**: `web.assets_tests` (tests only)
@@ -1589,13 +1614,13 @@ that are neither success nor failure (`nothing`, `refused`).
 The `('company_id', '=', False)` branch is deliberate (same form as
 `hr_rfid_leave_block`): a record without a company must stay visible rather
 than disappear from everybody.
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `code_comments` (1)
 
 #### TODO: Need to added .with_context(no_validity_check=True) for ...
 
-**TODO** in `models/hr_rfid_zone.py:47`
+**TODO** in `models/hr_rfid_zone.py:152`
 
 > Need to added .with_context(no_validity_check=True) for attendance management!!!
 
@@ -1697,6 +1722,6 @@ Commit `805151030b` (2019-03-22): Fix create methods to use the new "model_creat
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendance_multi_rfid`
-- Source digest: `sha256:d0b2f8f65eb65fa66fd1efd22e2ad2d8008da99df520a25e5a9dc6fcf07cdc5b`
-- Generated at: `2026-11-23T10:09:52+00:00`
+- Source digest: `sha256:17885e719bb2ba4796252facaa0af578f0514e7c48869802727ac1f9fc93d190`
+- Generated at: `2026-12-01T12:44:04+00:00`
 - Generator: `polimex_module_knowledge`

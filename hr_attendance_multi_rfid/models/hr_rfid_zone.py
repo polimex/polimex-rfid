@@ -4,6 +4,9 @@ import logging
 from datetime import timedelta
 
 from odoo import models, fields, _
+from odoo.exceptions import UserError
+
+from .hr_attendance import SETTLING_REFUSED
 
 _logger = logging.getLogger(__name__)
 
@@ -44,6 +47,108 @@ class HrRfidZone(models.Model):
     # at all: an operator could set it and nothing happened. The migration
     # carries what the first two said onto the company.
 
+    # How many days back a passage reported late still has the person's days
+    # worked out again as it arrives. A module that was off line for longer
+    # hands over thousands of old passages, and working weeks out again for
+    # each of them would hold up the door it is reporting from; a period that
+    # old is put right with Re-create Attendance records.
+    _late_passage_replay_days = 7
+
+    def _replayed_for_a_late_passage(self, person, event):
+        """A passage reported after a LATER one: the days are worked out again.
+
+        A module sends its passages in batches, not always in the order they
+        happened, and a module that was off line sends them late. Read one at
+        a time, late news cannot be placed: the entry that came first but was
+        told second found no stay beginning before it and opened another, so
+        one visit became two stays, overlapping to the second, each closed by
+        the automatic check-out - the day counted twice. Where it belongs
+        depends on everything that happened after it, and only the passages
+        themselves, read in the order they happened, say that. So the
+        person's days from this passage on are replayed the way Regenerate
+        Attendances replays them: same doors, same story, whichever order
+        the news came in.
+
+        :return: True when the days were replayed and nothing is left to do
+        """
+        if not event or not event.event_time:
+            return False
+        zones = self.filtered(lambda z: z.attendance)
+        if not any(zone._check_employee_permit(person) for zone in zones):
+            return False
+        now = fields.Datetime.now()
+        moment = event.event_time
+        # A "later" passage stamped after this server's own time is not
+        # believed (hr_rfid, _passage_is_overtaken): one controller with its
+        # clock ahead would have every passage of the person replayed.
+        if not self.env['hr.rfid.event.user'].search_count([
+            ('employee_id', '=', person.id),
+            ('event_time', '>', moment),
+            ('event_time', '<=', now),
+            ('event_action', '=', '1'),
+            ('door_id.zone_ids.attendance', '=', True),
+        ], limit=1):
+            return False
+        # A stay of ours that already holds this moment began where the
+        # replay has to begin: a night shift is split by its break only when
+        # it is read from its own entry.
+        holding = self.env['hr.attendance'].search([
+            ('employee_id', '=', person.id),
+            ('in_mode', '=', 'rfid'),
+            ('check_in', '<=', moment),
+            ('check_out', '>=', moment),
+        ], order='check_in', limit=1)
+        today = person._local_day(now)
+        from_date = person._local_day(holding.check_in or moment)
+        if (today - from_date).days > self._late_passage_replay_days:
+            _logger.info(
+                'Passage %s of %s is reported more than %s days late: its days '
+                'are not worked out again as it arrives.',
+                event.id, person.display_name, self._late_passage_replay_days)
+            return False
+        # Days with a passage through a zone that moves the check-in to a
+        # newer entry are read one passage at a time: the replay moves it at
+        # every later entry, the live reading only after a closed stay, and
+        # late news must not change a start that was right.
+        passed = self.env['hr.rfid.event.user'].search([
+            ('employee_id', '=', person.id),
+            ('event_time', '>=', person._local_days_window(from_date, today)[0]),
+            ('event_action', '=', '1'),
+            ('door_id.zone_ids.attendance', '=', True),
+        ]).door_id.zone_ids
+        if passed.filtered(lambda z: z.attendance and z.overwrite_check_in):
+            return False
+        try:
+            person._check_recalc_allowed(from_date, today)
+        except UserError as refusal:
+            if type(refusal) is not UserError:
+                raise
+            # Those days hold attendance that may not be rebuilt (brought
+            # over from another system); the add-on that refuses has said so
+            # in the log. The passage is read on its own, as before.
+            return False
+        # from_event: the replay closes and opens stays of the past. It is not
+        # the person leaving, so neither the zone's list nor anti-passback on
+        # the doors may change because of it (hr.attendance.write).
+        replayed = person.with_context(from_event=True)
+        # cr.savepoint() flushes before the savepoint exists: somebody else's
+        # pending write must fail here, not inside the guard below.
+        self.env.cr.flush()
+        try:
+            with self.env.cr.savepoint():
+                replayed._recalc_attendance_one(
+                    from_date, today, replayed._recalc_attendance_context())
+        except SETTLING_REFUSED:
+            # A door passage is never refused because of old data
+            # (hr.attendance._settle_before_new_entry): the days stay as they
+            # were and the passage is read on its own.
+            _logger.warning(
+                'Could not work out again the days of %s from %s for passage '
+                '%s, reported late; the passage is read on its own.',
+                person.display_name, from_date, event.id, exc_info=True)
+            return False
+        return True
+
     # TODO Need to added .with_context(no_validity_check=True) for attendance management!!!
     def person_entered(self, person, event):
         is_employee = isinstance(person, type(self.env['hr.employee']))
@@ -54,6 +159,9 @@ class HrRfidZone(models.Model):
         # than on a passage; the empty recordset behaves the same in every
         # test below and lets the reason be recorded without a guard.
         event = event or self.env['hr.rfid.event.user']
+
+        if self._replayed_for_a_late_passage(person, event):
+            return super().person_entered(person, event)
 
         for zone in self.filtered(lambda z: z.attendance):
             if not zone._check_employee_permit(person):
@@ -122,6 +230,9 @@ class HrRfidZone(models.Model):
 
         # See person_entered: a missing event is the empty recordset here.
         event = event or self.env['hr.rfid.event.user']
+
+        if self._replayed_for_a_late_passage(person, event):
+            return super().person_left(person, event)
 
         for zone in self.filtered(lambda z: z.attendance):
             if not zone._check_employee_permit(person):

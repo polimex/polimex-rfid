@@ -374,6 +374,31 @@ longest 361 days, and each of them lent its whole length to every day it
 touched. After settling them, 551 records still cross midnight - those are the
 real night shifts, and they were not touched.
 
+### Passages reported late
+
+A module does not always report passages in the order they happened: it sends
+them in batches, and a module that was off line sends what it gathered when it
+comes back. The attendance is the same either way. When a passage arrives
+after a later passage of the same person is already recorded, that person's
+days from the late passage on are worked out again from the door events, the
+way **Re-create Attendance records** does it: an entry that came first but was
+reported second becomes the start of the stay, a morning reported after the
+afternoon began is a morning and an afternoon, and no day is counted twice.
+
+Five things to know:
+
+- Attendance somebody entered by hand is not touched, as in any rebuild.
+- If the last stay of those days was already closed as a forgotten badge, it
+  stands open again until the automatic check-out next runs and settles it
+  the same way.
+- Days on which the person passed through a zone with **Overwrite check-in**
+  are not worked out again: there a late passage is read on its own.
+- An overtime decision already taken on one of those days has to be taken
+  again if the hours of the day changed.
+- A passage reported more than seven days late is read on its own, without
+  working the days out again. If a module was off line for longer, run
+  **Re-create Attendance records** for that period once it is back.
+
 ## Which day a stay belongs to
 
 A stay belongs, whole, to the day it began on, as the person lived it: in the
