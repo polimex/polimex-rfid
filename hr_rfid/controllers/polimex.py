@@ -89,6 +89,19 @@ CARD_SCHEDULE_MAX = {'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9'
 # door.
 CARD_SCHEDULE_MISREAD_BY = frozenset({('11', '744'), ('11', '746')})
 CARD_SCHEDULE_MISREAD_MAX = 3
+# The two ways a module writes the date of an event, and what tells them
+# apart when the version cannot. A 100.1 set to report to Odoo (JSON-RPC
+# envelope, and the real-time channel) writes the month first; left in its
+# factory setting it reports as the old cloud modules do, the day first, and
+# its HTTP client names itself with this User-Agent, followed by the firmware
+# version (read in the firmware source by its team, 01.12.2026).
+DATE_DAY_FIRST = 'dmy'
+DATE_MONTH_FIRST = 'mdy'
+DATE_FORMAT_OF_ORDER = {
+    DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S',
+    DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S',
+}
+PUSH_DRIVER_USER_AGENT = 'Polimex-Device/'
 DEFAULT_IO_TABLES = [
     # [hw_version, mode, data]
     # iCON110

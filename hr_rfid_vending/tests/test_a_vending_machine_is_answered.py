@@ -245,3 +245,35 @@ class TestAVendingMachineIsAnswered(VendingFlowMixin, RFIDController, HttpCase):
         self.assertIn(module.serial, kept, "the report itself is kept")
         self.assertNotIn('"key"', kept)
         self.assertNotIn(module.key, json.loads(kept).values())
+
+    def test_a_credit_request_is_dated_the_way_its_report_writes_dates(self):
+        """A card shown now gets its credit, whichever order the module writes the date in.
+
+        A 100.1 left in its factory setting writes the day first and names
+        itself in the request; by its version alone its dates were read the
+        other way round, and a card shown a moment ago looked like one shown
+        on another day - or on no day of the calendar.
+        """
+        self._with_credit()
+        module = self.c_vending.webstack_id
+        module.version = "1.99"
+        self.assertEqual(module.time_format, "%m.%d.%y %H:%M:%S")
+
+        response = self.url_open(
+            self.app_url,
+            data=json.dumps(
+                {
+                    "convertor": module.serial,
+                    "key": module.key,
+                    "event": self._machine_report(64),
+                }
+            ),
+            timeout=60,
+            headers={
+                "Content-Type": "application/json",
+                "User-Agent": "Polimex-Device/1.99",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200, response.text[:2000])
+        self.assertEqual(response.json()["cmd"]["c"], "DB", "the credit goes out")

@@ -399,9 +399,17 @@ class HrRfidWebstack(models.Model):
                                 'This is a automatic Todo activity based on communication statistics with the module.')
                         })
 
-    @api.depends('hw_version')
+    @api.depends('hw_version', 'version')
+    @api.depends_context('hw_date_order')
     def _compute_time_format(self):
+        # What the report itself says about its dates comes first
+        # (controllers/main.py, _date_order_of_a_bare_report): the version
+        # cannot tell the two ways a 100.1 writes them apart.
+        told = polimex.DATE_FORMAT_OF_ORDER.get(self.env.context.get('hw_date_order'))
         for ws in self:
+            if told:
+                ws.time_format = told
+                continue
             # The FW version comes verbatim from the device; a non-numeric
             # value must not poison this compute (and with it every event
             # parse) - _version_num falls back to 0.0 -> legacy format.

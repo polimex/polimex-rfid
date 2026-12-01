@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.0
+module_version: 19.0.2.36.1
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee access control
-last_updated: '2026-11-30'
-source_digest: sha256:4a65a3633b6f0d6768602ee81369050e3817d0e7570d6f417127f93589da4319
+last_updated: '2026-12-01'
+source_digest: sha256:357e4b67ccab328ce89bc1bffda8becc9ea3ee519eba8a676dc230d86fda9b41
 depends:
 - hr
 - contacts
@@ -111,7 +111,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.0
+# RFID Access Control - `hr_rfid` v19.0.2.36.1
 
 Manage employee access control
 
@@ -123,7 +123,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.0`
+- **Version**: `19.0.2.36.1`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -1725,7 +1725,7 @@ Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:72`.  Model.  Inher
   - Notify Inactive
   - effects: `with_context`
   - touches: `ir.model`, `mail.activity`, `res.users`
-- **`_compute_time_format(self)`** - decorators: `@api.depends`
+- **`_compute_time_format(self)`** - decorators: `@api.depends`, `@api.depends_context`
 - **`_compute_counts(self)`** - decorators: `@api.depends`
   - touches: `hr.rfid.command`, `hr.rfid.event.system`
 - **`return_action_to_open(self)`** - decorators: -
@@ -2104,13 +2104,17 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 79
 - **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 90
 - **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 91
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 92
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 585
+- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 98
+- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 99
+- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 100
+- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 104
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 105
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 598
 
 ### `models/event_attachments.py`
 
-- **`ORPHANS_PER_BATCH`** *(scalar)* = `1000`  - line 24
-- **`ORPHAN_BATCHES_PER_SWEEP`** *(scalar)* = `20`  - line 25
+- **`ORPHANS_PER_BATCH`** *(scalar)* = `1000`  - line 25
+- **`ORPHAN_BATCHES_PER_SWEEP`** *(scalar)* = `20`  - line 26
 
 ### `models/hr_rfid_command_ws.py`
 
@@ -2163,21 +2167,21 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`WebRfidController.post_barcode(self, **post)`** (`@http.route`) - `controllers/main.py:54`
   - :param post: Dictionary of parameters sent in the POST request. :return: List of dictionaries with barcode data.
   - effects: `log_info`
-- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:266`
+- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:291`
   - This method handles the POST request to the '/hr/rfid/event' route. It processes the received data from the request and performs necessary actions based on the data.
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
-- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:463`
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:588`
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:597`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:607`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:609`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:612`
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:620`
-- **`unlink_attachments_of(env, model_name, record_ids)`** - `models/event_attachments.py:28`
+- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:488`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:601`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:610`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:620`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:622`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:625`
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:633`
+- **`unlink_attachments_of(env, model_name, record_ids)`** - `models/event_attachments.py:29`
   - Remove the files attached to records that were deleted in the database.
   - effects: `log_exception`, `sudo`
-- **`unlink_orphan_attachments(records)`** - `models/event_attachments.py:62`
+- **`unlink_orphan_attachments(records)`** - `models/event_attachments.py:74`
   - Remove files attached to records of this model that no longer exist.
   - effects: `log_info`, `sql`, `sudo`
 - **`get_local_ip()`** - `models/hr_rfid_webstack.py:42`
@@ -2196,16 +2200,21 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`WebRfidController._decode_post(self, post)`** - `controllers/main.py:95`
   - What the module sent, unwrapped - and, settled here once, the shape its reply must have (:meth:`_make_response`).
   - touches: `hr.rfid.webstack`
-- **`WebRfidController._make_response(self, result)`** - `controllers/main.py:129`
+- **`WebRfidController._date_order_of_a_bare_report(self)`** - `controllers/main.py:131`
+  - The order of day and month in a report that came without the JSON-RPC envelope, when the request itself says it - else nothing.
+- **`WebRfidController._in_the_date_order_of_this_report(self, webstack)`** - `controllers/main.py:148`
+  - The module, reading dates the way THIS report writes them.
+  - effects: `with_context`
+- **`WebRfidController._make_response(self, result)`** - `controllers/main.py:153`
   - Wrap the result for the wire the module speaks. THREE shapes:
-- **`WebRfidController._authenticate_webstack(self, post_data)`** - `controllers/main.py:175`
+- **`WebRfidController._authenticate_webstack(self, post_data)`** - `controllers/main.py:199`
   - Find and authenticate the webstack behind a hardware POST.
   - effects: `log_info`, `message_post`, `sudo`, `with_context`
   - touches: `hr.rfid.webstack`, `ir.config_parameter`, `res.company`, `res.users`
-- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:404`
+- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:429`
   - What a module is told when the handling of its report failed here.
   - effects: `log_warn`
-- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:438`
+- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:463`
   - Answer a device that speaks a shape this endpoint does not handle.
   - effects: `log_info`
 - **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:691`
@@ -2816,7 +2825,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Store command in model as in execution
 
-**TODO** in `models/hr_rfid_webstack.py:906`
+**TODO** in `models/hr_rfid_webstack.py:914`
 
 > Store command in model as in execution
 
@@ -2874,7 +2883,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > remove buttons and move actions
 
-### From `git_log` (53)
+### From `git_log` (52)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -2980,6 +2989,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:4a65a3633b6f0d6768602ee81369050e3817d0e7570d6f417127f93589da4319`
-- Generated at: `2026-11-30T10:56:30+00:00`
+- Source digest: `sha256:357e4b67ccab328ce89bc1bffda8becc9ea3ee519eba8a676dc230d86fda9b41`
+- Generated at: `2026-12-01T18:24:05+00:00`
 - Generator: `polimex_module_knowledge`

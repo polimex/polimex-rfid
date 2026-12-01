@@ -114,7 +114,8 @@ class WebRfidController(http.Controller):
         if 'jsonrpc' in post:
             # ESP32 JSON-RPC 2.0 format — unwrap params
             data = post.get('params', {})
-            shape = {'json_rpc': True, 'id': post.get('id'), 'plain': False}
+            shape = {'json_rpc': True, 'id': post.get('id'), 'plain': False,
+                     'date_order': polimex.DATE_MONTH_FIRST}
         else:
             data = post or json.loads(request.httprequest.data.decode('utf-8'))
             serial = data.get('convertor') if isinstance(data, dict) else None
@@ -122,9 +123,32 @@ class WebRfidController(http.Controller):
                 'json_rpc': False,
                 'id': None,
                 'plain': request.env['hr.rfid.webstack']._serial_is_100_1(serial),
+                'date_order': self._date_order_of_a_bare_report(),
             }
         request.rfid_reply_shape = shape
         return data
+
+    def _date_order_of_a_bare_report(self):
+        """The order of day and month in a report that came without the
+        JSON-RPC envelope, when the request itself says it - else nothing.
+
+        A 100.1 writes the date in two ways, and which one is a setting of
+        the module, not of its version: with reporting to Odoo switched on it
+        sends the JSON-RPC envelope and the month first; left as it leaves
+        the factory it reports like the old cloud modules - no envelope, the
+        DAY first - and names itself in the User-Agent. Read by its version
+        alone, such a module had the day and the month of every passage
+        swapped up to the 12th, and its passages refused after it.
+        """
+        agent = request.httprequest.headers.get('User-Agent') or ''
+        if agent.startswith(polimex.PUSH_DRIVER_USER_AGENT):
+            return polimex.DATE_DAY_FIRST
+        return None
+
+    def _in_the_date_order_of_this_report(self, webstack):
+        """The module, reading dates the way THIS report writes them."""
+        order = (getattr(request, 'rfid_reply_shape', None) or {}).get('date_order')
+        return webstack.with_context(hw_date_order=order) if order else webstack
 
     def _make_response(self, result):
         """Wrap the result for the wire the module speaks. THREE shapes:
@@ -218,6 +242,7 @@ class WebRfidController(http.Controller):
                 _logger.info('Unknown Module. Received=' + str(post_data))
                 return webstack, self._make_response({'status': 400})
 
+        webstack = self._in_the_date_order_of_this_report(webstack)
         key = str(post_data.get('key') or '')
         key_secure = bool(key) and key != '0000'
         if not webstack.key:
