@@ -110,8 +110,11 @@ class AccessImporter(PhaseImporter):
                 update_vals['inherited_ids'] = self.b._map_m2m(model, rec['inherited_ids'])
 
             if rec.get('department_ids'):
+                # A department with no company of its own is not carried by
+                # a transfer that brings companies.
                 update_vals['department_ids'] = self.b._map_m2m(
-                    'hr.department', rec['department_ids']
+                    'hr.department', rec['department_ids'],
+                    may_be_outside=True,
                 )
 
             if update_vals:

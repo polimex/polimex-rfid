@@ -18,9 +18,12 @@ class HrRfidController(models.Model):
     # works together with the write-on-change in the B3 handler
     # (hr_rfid/models/hr_rfid_webstack.py): an unchanged poll must not carry the
     # state fields along, or the write stops being ignorable.
+    # refused_event_*: the count of an event the module was told to send
+    # again; what the operator reads is the failure in the system events.
     _refresh_ignore_fields = frozenset({
         'system_voltage', 'input_voltage', 'temperature', 'humidity',
         'cards_count', 'read_b3_cmd',
+        'refused_event_key', 'refused_event_count',
     })
 
     def get_company_id(self):

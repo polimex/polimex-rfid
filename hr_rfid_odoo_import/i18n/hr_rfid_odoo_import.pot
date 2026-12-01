@@ -135,6 +135,12 @@ msgstr ""
 #. module: hr_rfid_odoo_import
 #. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
+msgid "%(kind)s №%(num)s (%(count)s link(s))"
+msgstr ""
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "%(kind)s №%(num)s from the other system has no match here"
 msgstr ""
 
@@ -263,6 +269,25 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/import_wizard.py:0
 msgid "%(names)s and others"
+msgstr ""
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
+msgid ""
+"%(total)s link(s) point at records outside what this transfer brings and "
+"were left out: %(what)s. The records of this line are here without those "
+"links."
+msgstr ""
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
+msgid ""
+"%(total)s link(s) were left out, because what they point at did not come "
+"across: %(what)s. The records of this line that came across are here without"
+" those links. Bring the missing records across - look at the step that "
+"carries them - and run the transfer again."
 msgstr ""
 
 #. module: hr_rfid_odoo_import
@@ -964,6 +989,11 @@ msgstr ""
 msgid "Import RFID Data from Odoo"
 msgstr ""
 
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_odoo_import
+msgid "Import RFID access control data from older Odoo instances (v14-v18)"
+msgstr ""
+
 #. module: hr_rfid_odoo_import
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_wiz__import_all_employees
 msgid "Import all employees"
@@ -1516,6 +1546,11 @@ msgstr ""
 #. module: hr_rfid_odoo_import
 #: model:ir.model,name:hr_rfid_odoo_import.model_hr_rfid_odoo_import_run
 msgid "RFID Data Transfer"
+msgstr ""
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_odoo_import
+msgid "RFID Odoo Data Import"
 msgstr ""
 
 #. module: hr_rfid_odoo_import

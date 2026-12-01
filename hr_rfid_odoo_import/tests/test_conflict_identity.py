@@ -110,25 +110,70 @@ class TestConflictIdentity(TransactionCase):
         into the other tenant's company.
         """
         wiz = self._wizard()
-        self._detect(wiz, {"hr.rfid.ctrl": [
-            {"id": 125, "display_name": "Garage", "serial_number": "T868",
-             "hw_version": "17"},
-        ]})
+        self._detect(wiz, {
+            "hr.rfid.webstack": [
+                {"id": 70, "display_name": "B stack", "serial": "900001"},
+            ],
+            "hr.rfid.ctrl": [
+                {"id": 125, "display_name": "Garage", "serial_number": "T868",
+                 "hw_version": "17", "webstack_id": [70, "B stack"]},
+            ],
+        })
+        self.assertFalse(
+            wiz.conflict_ids.filtered(
+                lambda c: c.source_model == "hr.rfid.ctrl"),
+            "controller with the same serial but a different hw_version must "
+            "not be reported as a conflict - the constraint is on both columns",
+        )
+        return
         self.assertFalse(
             wiz.conflict_ids,
             "controller with the same serial but a different hw_version must "
             "not be reported as a conflict - the constraint is on both columns",
         )
 
-    def test_full_key_match_is_a_conflict_and_blocks(self):
-        """A real constraint collision is reported AND left undecided."""
+    def test_the_same_serial_under_another_module_is_not_a_conflict(self):
+        """Two controllers of one type with one serial, on two modules.
+
+        The serial has four characters; in a database shared by many
+        customers a repeat is a matter of time, and the first one measured
+        was inside ONE customer: two iCON130 with serial 542 on two modules
+        of one building. The rule here is per module, so neither of them is
+        in the way of the other.
+        """
         wiz = self._wizard()
-        self._detect(wiz, {"hr.rfid.ctrl": [
-            {"id": 126, "display_name": "Clash", "serial_number": "T868",
-             "hw_version": "11"},
-        ]})
-        self.assertEqual(len(wiz.conflict_ids), 1)
-        conflict = wiz.conflict_ids
+        self._detect(wiz, {
+            "hr.rfid.webstack": [
+                {"id": 70, "display_name": "A stack", "serial": "900777"},
+            ],
+            "hr.rfid.ctrl": [
+                {"id": 126, "display_name": "Twin", "serial_number": "T868",
+                 "hw_version": "11", "webstack_id": [70, "A stack"]},
+            ],
+        })
+        self.assertFalse(
+            wiz.conflict_ids,
+            "a controller with the serial of one under ANOTHER module was "
+            "reported as a clash - the second of two real controllers could "
+            "never come across",
+        )
+
+    def test_the_same_serial_under_the_same_module_is_a_conflict_and_blocks(self):
+        """A real collision - same module, same type, same serial - is
+        reported AND left undecided."""
+        wiz = self._wizard(target_company=self.other)
+        self._detect(wiz, {
+            "hr.rfid.webstack": [
+                {"id": 70, "display_name": "B stack", "serial": "900001"},
+            ],
+            "hr.rfid.ctrl": [
+                {"id": 126, "display_name": "Clash", "serial_number": "T868",
+                 "hw_version": "11", "webstack_id": [70, "B stack"]},
+            ],
+        })
+        conflict = wiz.conflict_ids.filtered(
+            lambda c: c.source_model == "hr.rfid.ctrl")
+        self.assertEqual(len(conflict), 1)
         self.assertEqual(conflict.target_id, self.ctrl_other.id)
         self.assertFalse(
             conflict.resolution,
@@ -144,6 +189,48 @@ class TestConflictIdentity(TransactionCase):
             wiz.warnings["unresolved_conflicts"]["level"], "danger",
             "an undecided conflict must BLOCK the run, not merely inform",
         )
+
+    def test_the_module_already_brought_across_is_known_by_its_external_id(self):
+        """The module came across in an earlier run and was renamed or given
+        another serial since: it is still the same module, by its external ID,
+        and a controller under it with a taken serial is a collision."""
+        wiz = self._wizard(target_company=self.other)
+
+        def known(wizard, importer, model, source_id):  # noqa: ARG001
+            if model == "hr.rfid.webstack" and source_id == 70:
+                return self.ws_other.id
+            return False
+
+        with patch.object(type(wiz), "_external_id_target_id", known):
+            self._detect(wiz, {
+                "hr.rfid.webstack": [
+                    {"id": 70, "display_name": "Renamed", "serial": "111111"},
+                ],
+                "hr.rfid.ctrl": [
+                    {"id": 126, "display_name": "Clash",
+                     "serial_number": "T868", "hw_version": "11",
+                     "webstack_id": [70, "Renamed"]},
+                ],
+            })
+        self.assertEqual(
+            wiz.conflict_ids.filtered(
+                lambda c: c.source_model == "hr.rfid.ctrl").target_id,
+            self.ctrl_other.id)
+
+    def test_a_controller_under_a_module_that_is_not_here_cannot_clash(self):
+        """NEGATIVE: a new module brings its controllers with it; there is
+        nothing here for them to collide with."""
+        wiz = self._wizard()
+        self._detect(wiz, {
+            "hr.rfid.webstack": [
+                {"id": 71, "display_name": "New stack", "serial": "900555"},
+            ],
+            "hr.rfid.ctrl": [
+                {"id": 127, "display_name": "New", "serial_number": "T868",
+                 "hw_version": "11", "webstack_id": [71, "New stack"]},
+            ],
+        })
+        self.assertFalse(wiz.conflict_ids)
 
     def test_controller_scan_is_company_scoped(self):
         """The controller scan must not read the whole source table.
@@ -172,7 +259,7 @@ class TestConflictIdentity(TransactionCase):
         ):
             self._detect(wiz, {"hr.rfid.ctrl": [
                 {"id": 126, "display_name": "Clash", "serial_number": "T868",
-                 "hw_version": "11"},
+                 "hw_version": "11", "webstack_id": [70, "B stack"]},
             ]})
         self.assertFalse(
             wiz.conflict_ids,

@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-11-10 15:44\n"
+"PO-Revision-Date: 2026-11-30 12:52\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -162,6 +162,12 @@ msgstr "%(first)s und %(more)s weitere"
 msgid "%(kind)s could not be checked against the other system: %(problem)s"
 msgstr ""
 "%(kind)s konnte nicht mit dem anderen System abgeglichen werden: %(problem)s"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
+msgid "%(kind)s №%(num)s (%(count)s link(s))"
+msgstr "%(kind)s №%(num)s (%(count)s Verknüpfung(en))"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -324,6 +330,33 @@ msgstr "%(names)s und %(others)s weitere"
 #: code:addons/hr_rfid_odoo_import/models/import_wizard.py:0
 msgid "%(names)s and others"
 msgstr "%(names)s und andere"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
+msgid ""
+"%(total)s link(s) point at records outside what this transfer brings and "
+"were left out: %(what)s. The records of this line are here without those "
+"links."
+msgstr ""
+"%(total)s Verknüpfung(en) verweisen auf Datensätze außerhalb des Umfangs "
+"dieser Übertragung und wurden ausgelassen: %(what)s. Die Datensätze dieser "
+"Zeile sind hier ohne diese Verknüpfungen vorhanden."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
+msgid ""
+"%(total)s link(s) were left out, because what they point at did not come "
+"across: %(what)s. The records of this line that came across are here without"
+" those links. Bring the missing records across - look at the step that "
+"carries them - and run the transfer again."
+msgstr ""
+"%(total)s Verknüpfung(en) wurden ausgelassen, weil die Ziele, auf die sie "
+"verweisen, nicht übernommen wurden: %(what)s. Die übernommenen Datensätze "
+"dieser Zeile sind hier ohne diese Verknüpfungen vorhanden. Übernehmen Sie "
+"die fehlenden Datensätze (siehe den Schritt, der sie überträgt) und führen "
+"Sie die Übertragung erneut aus."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -3154,3 +3187,15 @@ msgstr "| UID:"
 #: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "№%(num)s"
 msgstr "№%(num)s"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_odoo_import
+msgid "RFID Odoo Data Import"
+msgstr "RFID-Datenimport aus Odoo"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_odoo_import
+msgid "Import RFID access control data from older Odoo instances (v14-v18)"
+msgstr ""
+"Daten der RFID-Zugangskontrolle aus älteren Odoo-Instanzen (v14-v18) "
+"importieren"

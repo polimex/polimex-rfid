@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Manage employee access control
-last_updated: '2026-11-27'
-source_digest: sha256:88fecfea6354c0ac6ee3f09dd572f2d80029f6d40f81a029dd72ddf76ba0e15e
+last_updated: '2026-11-30'
+source_digest: sha256:4a65a3633b6f0d6768602ee81369050e3817d0e7570d6f417127f93589da4319
 companion_doc: llms-full.md
 ---
 
@@ -208,6 +208,14 @@ Event Endpoint: /hr/rfid/event
      reader's type; "End last action" ends what the person's last code of the
      previous 12 hours began. The attendance and its rebuild follow the code
 
+5. **How long events are kept**
+   - **Settings → RFID Events life**: the number of days. Every night, events
+     older than that are removed, together with the files attached to them -
+     the snapshot a camera took of a passage is one. A shorter life frees
+     place on the disk at the next nightly clean-up
+   - Files left on the disk by events removed in the past are found and
+     removed by the same nightly clean-up, a thousand at a time
+
 ##### Reports
 
 - Access logs by person
@@ -277,6 +285,8 @@ access_group.emergency_open()
 - **"A vending machine asked how much credit a card has, and the vending add-on is not installed here"** - the site has a vending controller but not the vending add-on (`hr_rfid_vending`); the request is logged and the machine gets no credit. With the add-on installed, a machine is served over the classic connection and in real time alike.
 - **"The number "..." is longer than the 10 characters a card number holds. Nothing was saved."** or **"Card number must be exactly 10 digits"** - a card number has 10 digits (a 4-byte number, as "5 digits + 5 digits" or as one 10-digit number). A longer number, such as a 7-byte card number written as one decimal number, is refused when it is imported or sent through the API; it is never cut to fit. A number plate is checked after its spaces and dashes are dropped.
 - **Old passages arriving** - a module that was out of touch sends its stored passages when it is back, with their own dates. Each is recorded and counts for attendance on its own day. A passage that is more than 10 minutes old when it arrives, and comes after a newer one of the same person, does not change who is shown inside a zone, and does not change the anti-passback state of their card. A passage stamped later than the server's own time (a controller with its clock ahead) is not counted as the newer one.
+- **"A controller with serial number ... answered on this module, and one of the same type and serial number is registered as ..."** in a module's system events - a controller turned up by itself on a module while the same type and serial number is on record under another module of the company. That is how a controller looks when its module was replaced, and setting it up as a new one would erase the cards in it, so it was not added. If this module replaces the other one, use **Get controllers from ...** in the Actions menu of this module. Two different controllers may carry one serial number - the system holds it unique only within a module - and both are kept when they come with their serial numbers on record, from a transfer or a survey of the hardware.
+- **A passage that could not be processed** - when the system fails to process a passage a module reports, the module is told to keep it and send it again; a passing fault loses no passage. The failure is written in the module's system events with the report as it came. An older 10.3 module holds back the controller's other passages while it repeats one, so after five refusals the passage is accepted and stays only in that system event. A controller's question about a card (may it pass, how much credit it has) is never asked again later: its answer is for the person standing there.
 - **Enable real-time is not on the form** - the real-time connection exists on iCON1XX 100.1 modules. A 10.3 module works the classic way only: it reports in and takes its commands in the reply.
 
 ### In configuration

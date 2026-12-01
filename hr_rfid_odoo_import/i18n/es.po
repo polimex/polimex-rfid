@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-11-10 15:45\n"
+"PO-Revision-Date: 2026-11-30 12:54\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -158,6 +158,12 @@ msgstr "%(first)s y %(more)s más"
 #: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
 msgid "%(kind)s could not be checked against the other system: %(problem)s"
 msgstr "No se pudo comprobar %(kind)s con el otro sistema: %(problem)s"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
+msgid "%(kind)s №%(num)s (%(count)s link(s))"
+msgstr "%(kind)s №%(num)s (%(count)s vínculo(s))"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -318,6 +324,32 @@ msgstr "%(names)s y %(others)s más"
 #: code:addons/hr_rfid_odoo_import/models/import_wizard.py:0
 msgid "%(names)s and others"
 msgstr "%(names)s y otros"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
+msgid ""
+"%(total)s link(s) point at records outside what this transfer brings and "
+"were left out: %(what)s. The records of this line are here without those "
+"links."
+msgstr ""
+"%(total)s vínculo(s) apuntan a registros que están fuera de lo que trae esta"
+" transferencia y se omitieron: %(what)s. Los registros de esta línea están "
+"aquí sin esos vínculos."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
+msgid ""
+"%(total)s link(s) were left out, because what they point at did not come "
+"across: %(what)s. The records of this line that came across are here without"
+" those links. Bring the missing records across - look at the step that "
+"carries them - and run the transfer again."
+msgstr ""
+"%(total)s vínculo(s) se omitieron porque aquello a lo que apuntan no se "
+"importó: %(what)s. Los registros de esta línea que se importaron están aquí "
+"sin esos vínculos. Importe los registros que faltan - consulte el paso que "
+"los incluye - y ejecute la transferencia de nuevo."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -785,7 +817,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__display_name
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_wiz__display_name
 msgid "Display Name"
-msgstr "Nombre a Mostrar"
+msgstr "Nombre para mostrar"
 
 #. module: hr_rfid_odoo_import
 #: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_company_line__source_name
@@ -3158,3 +3190,15 @@ msgstr "| UID:"
 #: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "№%(num)s"
 msgstr "№%(num)s"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_odoo_import
+msgid "RFID Odoo Data Import"
+msgstr "Importación de datos RFID de Odoo"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_odoo_import
+msgid "Import RFID access control data from older Odoo instances (v14-v18)"
+msgstr ""
+"Importar datos de control de acceso RFID desde instancias anteriores de Odoo"
+" (v14-v18)"

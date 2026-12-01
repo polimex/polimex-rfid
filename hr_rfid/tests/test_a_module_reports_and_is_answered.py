@@ -44,6 +44,8 @@ from odoo.tools.safe_eval import safe_eval
 from ..controllers.polimex import (
     CMD_ANSWER_TIMEOUT_S,
     CMD_MAX_RETRIES,
+    EVENT_ASKS_THE_SERVER,
+    FAILED_EVENT_REFUSALS_MAX,
     MOMENT_COMMAND_WAIT_S,
 )
 from .hardware import one_door
@@ -811,6 +813,41 @@ class TestUpkeepAndAnswersOfTheMoment(ConversationCase):
 
 
 @tagged("post_install", "-at_install", "rfid", "rfid_conversation")
+class TestAnExitButtonIsNamedByItsNumber(ConversationCase):
+    """The log says which exit button was pressed.
+
+    The controller writes the number of the button in the reader byte of the
+    record. The number of the event is not it: an iCON110 records the button
+    of its second door as event 21, and the log used to call it "button 1"
+    (the protocol team, 27.11.2026; 17 such lines in one site's records).
+    """
+
+    def _pressed(self, ctrl, event_n, reader):
+        before = self.log_of(ctrl).ids
+        self.event(ctrl, event_n, reader=reader)
+        line = self.log_of(ctrl).filtered(lambda event: event.id not in before)
+        return line.error_description or ""
+
+    def test_the_button_of_the_second_door_is_button_two(self):
+        self.assertIn("Exit button 2", self._pressed(self.new_ctrl, 21, reader=2))
+
+    def test_the_bits_a_controller_adds_to_the_reader_are_not_the_number(self):
+        """An iCON130 adds the state of an output to the byte (35 for button 3)."""
+        self.assertIn("Exit button 3", self._pressed(self.new_ctrl, 23, reader=35))
+
+    def test_the_button_of_the_first_door_is_button_one(self):
+        """NEGATIVE: where the two numbers agree, nothing changes."""
+        self.assertIn("Exit button 1", self._pressed(self.new_ctrl, 21, reader=1))
+
+    def test_a_relay_controller_is_read_by_the_number_of_the_event(self):
+        """NEGATIVE: a relay controller fills the reader byte from the event,
+        in some builds the other way round - the event is the one to go by."""
+        self.new_ctrl.with_context(from_controller=True).hw_version = "31"
+
+        self.assertIn("Exit button 2", self._pressed(self.new_ctrl, 22, reader=1))
+
+
+@tagged("post_install", "-at_install", "rfid", "rfid_conversation")
 class TestReportsNobodyActsOn(ConversationCase):
     def test_an_alarm_zone_delay_is_kept_and_accepted(self):
         """A report the system does nothing with is still a fact of the site: logged, and accepted.
@@ -976,19 +1013,226 @@ class TestWhenItFailsHere(ConversationCase):
         )
         self.assertIn(self.new.serial, reply.failure.input_js)
 
-    def test_an_old_module_cannot_be_told_so_the_log_is_all_there_is(self):
-        """A 10.3 reads an empty reply either way, so what it reported must survive in the log.
-
-        This is the limit of the old module, not a choice made here: it has
-        no way to read "that went wrong, keep it". The record of the report
-        is therefore the one place it can be recovered from.
-        """
+    def test_a_failed_heartbeat_of_an_old_module_is_accepted_and_logged(self):
+        """NEGATIVE: a heartbeat is not something a controller keeps, so there
+        is nothing for a 10.3 to send again - it is accepted, and what it
+        reported survives in the log."""
         with self._failing():
             reply = self.heartbeat(self.old, expect_failure=True)
 
         self.assertEqual((reply.http_status, reply.text), (200, ""))
         self.assertIn("Traceback", reply.failure.error_description)
         self.assertIn(self.old.serial, reply.failure.input_js)
+
+
+@tagged("post_install", "-at_install", "rfid", "rfid_conversation")
+class TestAnOldModuleKeepsAPassageThatFailedHere(ConversationCase):
+    """A 10.3 erases an event in the controller once the reply says "200".
+
+    Read by the protocol team in the module's source (29.11.2026): only the
+    status line counts. Anything else means "not delivered" - the module
+    keeps the event and sends the same one again about every 10 seconds,
+    with no limit of its own, and reads no other event of the module
+    meanwhile. The owner's decision (30.11.2026): when handling a passage
+    fails here, the old module is told so a few times - a failure that
+    passes loses nothing - and after that the passage is accepted and
+    written down as failed, so that one passage cannot stop a site.
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.at = fields.Datetime.now().replace(microsecond=0) - timedelta(minutes=3)
+
+    def _the_passage(self, module_ctrl=None, expect_failure=False, at=None):
+        """The same passage, as the module sends it again: same place, same time."""
+        ctrl = module_ctrl or self.old_ctrl
+        return self.event(
+            ctrl,
+            GRANTED_AT_READER[1],
+            card=self.card.number,
+            reader=1,
+            when=at or self.at,
+            expect_failure=expect_failure,
+        )
+
+    def _failing(self, times=None, error=None):
+        """Handling a passage fails here - always, or the first ``times`` times."""
+        Module = type(self.env["hr.rfid.webstack"])
+        real = Module._hw_parse_event
+        tried = []
+
+        def handle(module, post_data):
+            tried.append(1)
+            if times is None or len(tried) <= times:
+                raise error or ValueError("something is wrong on this side")
+            return real(module, post_data)
+
+        return patch.object(Module, "_hw_parse_event", handle)
+
+    def _a_second_controller(self):
+        """Another controller on the old module's line."""
+        return (
+            self.env["hr.rfid.ctrl"]
+            .with_context(no_hardware_commands=True)
+            .create(
+                {
+                    "name": "Old second",
+                    "ctrl_id": self.old_ctrl.ctrl_id + 1,
+                    "webstack_id": self.old.id,
+                }
+            )
+        )
+
+    def _passages_on_record(self):
+        return self.UserEvent.search_count([("card_id", "=", self.card.id)])
+
+    def test_a_passage_that_failed_here_stays_in_the_controller(self):
+        with self._failing():
+            reply = self._the_passage(expect_failure=True)
+
+        self.assertNotEqual(
+            reply.http_status, 200, "the module would erase the passage"
+        )
+        self.assertEqual(self._passages_on_record(), 0)
+        self.assertIn(self.old.serial, reply.failure.input_js)
+
+    def test_a_failure_that_passes_loses_no_passage(self):
+        """Refused once, sent again, handled: the passage is on record once."""
+        with self._failing(times=1):
+            refused = self._the_passage(expect_failure=True)
+            again = self._the_passage()
+
+        self.assertNotEqual(refused.http_status, 200)
+        self.assertEqual(again.http_status, 200)
+        self.assertEqual(self._passages_on_record(), 1)
+
+    def test_a_passage_that_never_passes_does_not_stop_the_module(self):
+        """Refused five times; the sixth time it is accepted and written down
+        as failed - and the module's next passage is handled as usual."""
+        with self._failing():
+            replies = [self._the_passage(expect_failure=True) for _try in range(6)]
+
+        self.assertEqual(
+            [reply.http_status == 200 for reply in replies],
+            [False] * FAILED_EVENT_REFUSALS_MAX + [True],
+        )
+        self.assertEqual(replies[-1].text, "")
+        self.assertIn(self.card.number, replies[-1].failure.input_js)
+        self.assertEqual(self._passages_on_record(), 0)
+
+        after = self._the_passage(at=self.at + timedelta(minutes=1))
+        self.assertEqual(after.http_status, 200)
+        self.assertEqual(self._passages_on_record(), 1)
+
+    def test_whatever_goes_wrong_here_the_passage_stays_in_the_controller(self):
+        """A wrong value, a wrong kind, a refusal by the database: the module
+        is told the same for each, and the count is kept after each."""
+        failures = (
+            ValueError("a wrong value"),
+            TypeError("a wrong kind"),
+            pg_errors.IntegrityError("the database said no"),
+        )
+        for number, error in enumerate(failures, start=1):
+            with self.subTest(error=type(error).__name__), self._failing(error=error):
+                reply = self._the_passage(expect_failure=True)
+
+                self.assertNotEqual(reply.http_status, 200)
+                self.old_ctrl.invalidate_recordset()
+                self.assertEqual(self.old_ctrl.refused_event_count, number)
+
+    def test_two_controllers_failing_together_are_each_let_through(self):
+        """After a refusal the module may come back with the passage of
+        another of its controllers. Each controller has its own count, so
+        taking turns does not keep them both refused for ever: the sixth try
+        of each is accepted."""
+        second = self._a_second_controller()
+        told = {self.old_ctrl: [], second: []}
+        with self._failing():
+            for _round in range(FAILED_EVENT_REFUSALS_MAX + 1):
+                for ctrl in (self.old_ctrl, second):
+                    told[ctrl].append(
+                        self._the_passage(ctrl, expect_failure=True).http_status == 200
+                    )
+
+        accepted_last = [False] * FAILED_EVENT_REFUSALS_MAX + [True]
+        self.assertEqual(told[self.old_ctrl], accepted_last)
+        self.assertEqual(told[second], accepted_last)
+
+    def test_the_next_passage_of_a_controller_starts_its_own_count(self):
+        """NEGATIVE: what is counted is one passage, not the failures of the
+        controller - a passage is not accepted because another was refused."""
+        with self._failing():
+            for _try in range(FAILED_EVENT_REFUSALS_MAX):
+                self._the_passage(expect_failure=True)
+            reply = self._the_passage(
+                expect_failure=True, at=self.at + timedelta(minutes=1)
+            )
+
+        self.assertNotEqual(reply.http_status, 200)
+
+    def test_a_passage_handled_after_all_leaves_nothing_refused(self):
+        with self._failing(times=2):
+            self._the_passage(expect_failure=True)
+            self._the_passage(expect_failure=True)
+            self._the_passage()
+
+        self.old_ctrl.invalidate_recordset()
+        self.assertEqual(
+            (self.old_ctrl.refused_event_key, self.old_ctrl.refused_event_count),
+            (False, 0),
+        )
+
+    def test_an_event_from_an_address_nobody_knows_is_accepted(self):
+        """NEGATIVE: there is no controller to keep the count for, and a
+        count that cannot be kept must never hold the module."""
+        with self._failing():
+            reply = self.event_from(
+                self.old,
+                self.old_ctrl.ctrl_id + 9,
+                GRANTED_AT_READER[1],
+                card=self.card.number,
+                when=self.at,
+                expect_failure=True,
+            )
+
+        self.assertEqual((reply.http_status, reply.text), (200, ""))
+
+    def test_a_controllers_question_is_never_kept_for_later(self):
+        """NEGATIVE: "may this card pass?" is for the person standing at the
+        door. Asked again ten seconds later, the answer would open the door
+        for somebody who has walked away - so the question is accepted and
+        the failure written down, as before."""
+        with self._failing():
+            reply = self.event(
+                self.old_ctrl,
+                EVENT_ASKS_THE_SERVER,
+                card=self.card.number,
+                reader=1,
+                when=self.at,
+                expect_failure=True,
+            )
+
+        self.assertEqual((reply.http_status, reply.text), (200, ""))
+
+    def test_a_new_module_is_told_as_before(self):
+        """NEGATIVE: a 100.1 reads the answer itself and needs no error code."""
+        with self._failing():
+            reply = self._the_passage(self.new_ctrl, expect_failure=True)
+
+        self.assertEqual(reply.http_status, 200)
+        self.assertEqual(reply.told, {"status": 500})
+
+    def test_a_report_that_cannot_be_told_from_another_is_accepted(self):
+        """NEGATIVE: an event with no date and time cannot be counted, and
+        a count that cannot be kept must never hold the module."""
+        with self._failing():
+            reply = self.say(
+                self.old,
+                {"event": {"id": self.old_ctrl.ctrl_id, "event_n": 3, "bos": 8}},
+                expect_failure=True,
+            )
+
+        self.assertEqual((reply.http_status, reply.text), (200, ""))
 
 
 @tagged("post_install", "-at_install", "rfid", "rfid_conversation")

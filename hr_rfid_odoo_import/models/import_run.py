@@ -506,6 +506,7 @@ class HrRfidOdooImportRun(models.Model):
             phase.b.id_map.clear()
             phase.b.id_map.update(id_map_snapshot)
             phase.b.restore_progress(progress_snapshot)
+            phase.b.forget_pending_notes()
             # The savepoint has already undone everything this phase wrote and
             # cleared the cache with it (_FlushingSavepoint.rollback,
             # odoo/sql_db.py:137-140). Nothing more may be undone here: a plain

@@ -145,6 +145,41 @@ class CctvCameraCommand(models.Model):
     #: times over, and the camera absorbed a thousand pointless requests.
     PLATE_FAILURE_STREAK_LIMIT = 3
 
+    #: After the camera refused to have its clock set, how long before it is
+    #: asked again. A camera reports itself every half a minute or so; one
+    #: with a wrong password would otherwise be asked - and would refuse, and
+    #: fill the log and this list - on every report.
+    TIME_SYNC_RETRY_AFTER_REFUSAL_S = 3600
+
+    @api.model
+    def _queue_time_sync(self, camera, time_config):
+        """Queue setting the camera's clock, unless that is already under way
+        or the camera refused it a short while ago.
+
+        :param time_config: what set_time sends (timeMode, timeZone, localTime)
+        :return: the queued command, or an empty recordset
+        """
+        last = self.search([
+            ('camera_id', '=', camera.id),
+            ('command_type', '=', 'set_time'),
+        ], order='id desc', limit=1)
+        if last.state in ('new', 'in_progress'):
+            return self.browse()
+        if last.state == 'error':
+            asked = last.execution_time or last.create_date
+            waited = (fields.Datetime.now() - asked).total_seconds()
+            if waited < self.TIME_SYNC_RETRY_AFTER_REFUSAL_S:
+                _logger.debug(
+                    "Camera %s refused its clock %d s ago; not asked again yet.",
+                    camera.display_name, waited)
+                return self.browse()
+        return self.create([{
+            'camera_id': camera.id,
+            'command_type': 'set_time',
+            'request_data': "\n".join(
+                "%s=%s" % (key, value) for key, value in time_config.items()),
+        }])
+
     def action_execute(self):
         """
         Изпълнява командата. Методът променя състоянието на командата на 'in_progress',

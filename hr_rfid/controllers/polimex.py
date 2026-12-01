@@ -16,6 +16,22 @@ CMD_MAX_RETRIES = 5
 # seconds, so one that has not done so in a minute is out of touch, and a door
 # must not open whenever it comes back (the owner's decision, 27.11.2026).
 MOMENT_COMMAND_WAIT_S = 60
+# How many times an old module (10.3) is told "not delivered" for one event
+# whose handling failed here, before the event is accepted and written down
+# as failed. The 10.3 takes an event as delivered only when the reply starts
+# with "HTTP/1.x 200"; on anything else it keeps the event in the controller
+# and sends it again after a pause of about 10 seconds, with no limit of its
+# own; during the pause it delivers no event of any controller of the module
+# (read by the protocol team in its source, 29.11.2026). So a failure that
+# passes costs nothing, and one that does not holds a controller's events for
+# about a minute, not for ever (the owner's decision, 30.11.2026). The count
+# is per controller: after a pause the module may come back with the event of
+# another of its controllers first.
+FAILED_EVENT_REFUSALS_MAX = 5
+# The event with which a controller ASKS: may this card pass, how much credit
+# has it (external database mode, vending). Its answer is for the person
+# standing there, so it is never kept to be asked again later.
+EVENT_ASKS_THE_SERVER = 64
 #: Routine upkeep: the clock and the status reading. Their own schedule repeats
 #: them, so each is handed over once and never sent again - a controller that
 #: does not answer them holds the queue for one turn, not for six.

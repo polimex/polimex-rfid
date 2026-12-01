@@ -573,7 +573,7 @@ class CoreImporter(PhaseImporter):
             # The target's own automation may have provisioned this controller
             # already (heartbeat / lazy onboard) - matched by the SAME device
             # key that automation uses, (webstack, ctrl_id). Creating our own
-            # would trip UNIQUE(serial_number, hw_version) and orphan the
+            # would trip UNIQUE(webstack_id, serial_number, hw_version) and orphan the
             # whole chain below it.
             # Adoption is PASS-THROUGH: the record gains the transfer
             # identity and then continues down the normal path, so the
@@ -1061,7 +1061,11 @@ class CoreImporter(PhaseImporter):
             # Map M2M fields (only if they were read and exist in target)
             for m2m_field, m2m_model in m2m_models.items():
                 if rec.get(m2m_field) and m2m_field in target_fields:
-                    mapped = self.b._map_m2m(m2m_model, rec[m2m_field])
+                    # Who is in a zone and which doors it has may lie
+                    # outside what was brought: people without cards, the
+                    # doors of a module another company owns.
+                    mapped = self.b._map_m2m(
+                        m2m_model, rec[m2m_field], may_be_outside=True)
                     # Add, never replace - the same shape as the sites use
                     # (site_importer.py:225). A replace is a whole-list write,
                     # so a second run would remove everybody put into the zone
@@ -1182,8 +1186,11 @@ class CoreImporter(PhaseImporter):
                 # Boolean: copy False as well, do not fall back to the default.
                 vals['notify_followers'] = bool(rec['notify_followers'])
             if rec.get('notify_partner_ids') and 'notify_partner_ids' in target_fields:
+                # Whoever is told may be a contact nobody asked to bring:
+                # only people with cards or in access groups come by default.
                 vals['notify_partner_ids'] = self.b._map_m2m(
-                    'res.partner', rec['notify_partner_ids']
+                    'res.partner', rec['notify_partner_ids'],
+                    may_be_outside=True,
                 )
 
             data_list = [{

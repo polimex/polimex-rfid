@@ -260,6 +260,34 @@ class HrRfidWebstack(models.Model):
         deadline = fields.Datetime.subtract(fields.Datetime.now(), minutes=window_minutes)
         return bool(self.updated_at and self.updated_at > deadline)
 
+    def _controller_of(self, event):
+        """The controller of this module an event came from, by its address."""
+        self.ensure_one()
+        if not isinstance(event, dict):
+            return self.env['hr.rfid.ctrl']
+        address = event.get('id')
+        return self.sudo().controllers.filtered(lambda c: c.ctrl_id == address)[:1]
+
+    def _refuses_a_failed_event(self, event):
+        """Count one more failure of this event; say whether the module keeps it.
+
+        The count is the controller's (hr.rfid.ctrl._refuses_a_failed_event):
+        an old module repeats the event at the head of a controller's memory,
+        and after a refusal it may come back with the head of ANOTHER of its
+        controllers first. An event from an address that is no controller of
+        this module cannot be counted, and is accepted as before.
+        """
+        self.ensure_one()
+        controller = self._controller_of(event)
+        return bool(controller) and controller._refuses_a_failed_event(event)
+
+    def _forget_a_refused_event(self, event):
+        """The controller's event was handled after all: nothing is refused."""
+        self.ensure_one()
+        controller = self._controller_of(event)
+        if controller.refused_event_count:
+            controller.write({'refused_event_key': False, 'refused_event_count': 0})
+
     def _touch_from_device(self, vals):
         """Record a check-in, and announce it only if the module was dark.
 

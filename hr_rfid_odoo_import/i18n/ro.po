@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-11-10 15:45\n"
+"PO-Revision-Date: 2026-11-30 12:55\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -160,6 +160,12 @@ msgstr "%(first)s și încă %(more)s"
 #: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
 msgid "%(kind)s could not be checked against the other system: %(problem)s"
 msgstr "%(kind)s nu a putut fi verificat față de celălalt sistem: %(problem)s"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
+msgid "%(kind)s №%(num)s (%(count)s link(s))"
+msgstr "%(kind)s №%(num)s (legături: %(count)s)"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -321,6 +327,33 @@ msgstr "%(names)s și încă %(others)s"
 #: code:addons/hr_rfid_odoo_import/models/import_wizard.py:0
 msgid "%(names)s and others"
 msgstr "%(names)s și alții"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
+msgid ""
+"%(total)s link(s) point at records outside what this transfer brings and "
+"were left out: %(what)s. The records of this line are here without those "
+"links."
+msgstr ""
+"Au fost omise legăturile care indică înregistrări din afara a ceea ce aduce "
+"acest transfer (în total %(total)s): %(what)s. Înregistrările de pe această "
+"linie se află în acest sistem fără legăturile respective."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
+msgid ""
+"%(total)s link(s) were left out, because what they point at did not come "
+"across: %(what)s. The records of this line that came across are here without"
+" those links. Bring the missing records across - look at the step that "
+"carries them - and run the transfer again."
+msgstr ""
+"Au fost omise unele legături (în total %(total)s), deoarece elementele pe "
+"care le indică nu au fost aduse din celălalt sistem: %(what)s. "
+"Înregistrările de pe această linie care au fost aduse se află în acest "
+"sistem fără legăturile respective. Vă rugăm să aduceți înregistrările lipsă "
+"- consultați pasul care le transferă - și să rulați din nou transferul."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -3130,3 +3163,14 @@ msgstr "| UID:"
 #: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "№%(num)s"
 msgstr "№%(num)s"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_odoo_import
+msgid "RFID Odoo Data Import"
+msgstr "Import date RFID Odoo"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_odoo_import
+msgid "Import RFID access control data from older Odoo instances (v14-v18)"
+msgstr ""
+"Importă date de control acces RFID din instanțe Odoo mai vechi (v14-v18)"

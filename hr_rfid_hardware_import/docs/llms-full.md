@@ -2,7 +2,7 @@
 id: hr_rfid_hardware_import
 title: RFID Hardware Import
 module: hr_rfid_hardware_import
-module_version: 19.0.1.2.0
+module_version: 19.0.1.2.1
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -157,12 +157,17 @@ closed with a message that names *Reopen the survey*.
   file (matched by card number only; identical names merged, flagged for
   review). A person whose cards open one door on different schedules is
   blocked until split, because `hr_rfid` cannot hold that.
-* Conflicts with existing modules (serial), controllers (serial number) and
-  cards (number in the company) are reported as blockers with a resolution
-  (use the existing record / leave out); nothing is merged automatically,
-  and a finding without a decision means "leave out". A module or controller
-  registered by another company of the same database is reported as taken,
-  without naming that record; it can only be left out.
+* Conflicts with existing modules (serial), controllers (type and serial
+  number under the same module) and cards (number in the company) are
+  reported as blockers with a resolution (use the existing record / leave
+  out); nothing is merged automatically, and a finding without a decision
+  means "leave out". A module registered by another company of the same
+  database is reported as taken, without naming that record; it can only be
+  left out.
+* Two controllers of one type may carry the same serial number on two
+  modules: `hr_rfid` holds a serial number unique within a module only. Such
+  a controller is not taken for its twin, raises no finding and is imported
+  as a controller of its own.
 * What a device does badly is a finding, never silence: a refused request
   (the setting is skipped, the rest is read), an empty or unreadable reply
   (kept as evidence, that setting not imported), a damaged reply on every

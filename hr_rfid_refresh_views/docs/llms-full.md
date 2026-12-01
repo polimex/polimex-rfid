@@ -2,7 +2,7 @@
 id: hr_rfid_refresh_views
 title: RFID Refresh Views
 module: hr_rfid_refresh_views
-module_version: 19.0.1.3.0
+module_version: 19.0.1.3.1
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -66,7 +66,7 @@ chunking:
 ---
 
 
-# RFID Refresh Views - `hr_rfid_refresh_views` v19.0.1.3.0
+# RFID Refresh Views - `hr_rfid_refresh_views` v19.0.1.3.1
 
 
         Refresh RFID views
@@ -80,7 +80,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_refresh_views`
-- **Version**: `19.0.1.3.0`
+- **Version**: `19.0.1.3.1`
 - **Category**: Administration
 - **License**: AGPL-3
 - **Author**: Polimex Team <software@polimex.co>

@@ -540,34 +540,42 @@ class SurveyAnalyser:
                     remembered,
                     module_id=module,
                 )
-        # The search is global on purpose: the access control module keys
-        # controllers by serial number alone, so a twin in another company
-        # blocks this import just the same. What must not cross the company
-        # boundary is the name of that record.
+        # A controller is looked for under ITS OWN module only, the one this
+        # survey has linked to a record here. The access control module holds
+        # a serial number unique within a module, not in the database: a
+        # controller of the same type and serial on another module - of this
+        # company or of another - is another controller, and is no reason to
+        # stop. A module that is not linked has no controllers here to meet.
         ctrls = run.ctrl_ids.filtered(lambda c: c.include and c.serial)
-        by_serial = {}
+        by_module_and_serial = {}
         for existing in (
             self.env["hr.rfid.ctrl"]
             .sudo()
-            .search([("serial_number", "in", ctrls.mapped("serial"))])
-        ):
-            by_serial.setdefault(existing.serial_number, existing)
-        for ctrl in ctrls:
-            existing = by_serial.get(ctrl.serial)
-            owner = existing.webstack_id.company_id if existing else None
-            if existing and owner and owner != run.company_id:
-                ctrl.existing_ctrl_id = False
-                self._conflict(
-                    "conflict_ctrl",
-                    self.env._(
-                        "Controller %(ctrl)s has the serial number of a controller registered elsewhere in "
-                        "this database and cannot be imported here. Untick it to continue.",
-                        ctrl=ctrl.name,
+            .search(
+                [
+                    ("serial_number", "in", ctrls.mapped("serial")),
+                    (
+                        "webstack_id",
+                        "in",
+                        ctrls.module_id.existing_webstack_id.ids,
                     ),
-                    remembered,
-                    ctrl_id=ctrl,
-                )
-                continue
+                ]
+            )
+        ):
+            by_module_and_serial.setdefault(
+                (
+                    existing.webstack_id.id,
+                    existing.serial_number,
+                    existing.hw_version,
+                ),
+                existing,
+            )
+        for ctrl in ctrls:
+            # By type as well: the rule of the access control module is one
+            # serial per type within a module.
+            existing = by_module_and_serial.get(
+                (ctrl.module_id.existing_webstack_id.id, ctrl.serial, ctrl.hw_code)
+            )
             ctrl.existing_ctrl_id = existing.id if existing else False
             if existing:
                 self._conflict(

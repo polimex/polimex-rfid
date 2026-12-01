@@ -359,7 +359,7 @@ class CameraImporter(PhaseImporter):
             # _map_m2m returns the ORM command form [(6, 0, [ids])]; here the
             # bare ids are merged with the wired-by-camera_id ones instead.
             (_op, _zero, mapped_ids), = self.b._map_m2m(
-                'hr.rfid.reader', source_lists.get(source_id, []))
+                'hr.rfid.reader', source_lists.get(source_id, []), note=False)
             wanted = set(mapped_ids)
             wanted |= set(Reader.search([('camera_id', '=', camera.id)]).ids)
             missing = wanted - set(camera.reader_ids.ids)

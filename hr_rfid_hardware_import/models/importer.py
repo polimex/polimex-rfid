@@ -116,6 +116,39 @@ class HardwareImporter:
             )
         return self.env[model].browse()
 
+    @staticmethod
+    def _ctrl_ref(ctrl):
+        """What names a surveyed controller among the records of this import:
+        its module, its type and its serial number (its address where it has
+        none).
+
+        The serial alone does not: two controllers on two modules may carry
+        the same one, and so may two of different types on one module; all
+        of them come in.
+        """
+        return "%s_%s_%s" % (
+            ctrl.module_id.serial,
+            ctrl.hw_code or "",
+            ctrl.serial or "a%s" % ctrl.address,
+        )
+
+    def _find_ctrl(self, ctrl):
+        """The controller record an earlier survey made for this controller.
+
+        Records of surveys from before the module was part of the name are
+        named by the serial alone; such a record is this controller only if
+        it stands under this controller's module.
+        """
+        found = self._find("hr.rfid.ctrl", "ctrl", self._ctrl_ref(ctrl))
+        if found:
+            return found
+        older = self._find("hr.rfid.ctrl", "ctrl", ctrl.serial or "a%s" % ctrl.address)
+        if older.webstack_id == ctrl.module_id.webstack_id and (
+            not ctrl.hw_code or older.hw_version == ctrl.hw_code
+        ):
+            return older
+        return older.browse()
+
     def _mark(self, record, prefix, ref):
         """Remember ``record`` under its external ID; written in one batch at
         the end of the step through the core's own ``_update_xmlids``, which
@@ -320,9 +353,11 @@ class HardwareImporter:
                     )
             self._mark(existing, "ts", slot.number)
             differing = slot.ts_ids.filtered(
-                lambda t, chosen=chosen: t.ctrl_id.include
-                and not t.is_empty
-                and t.week_fingerprint != chosen.week_fingerprint
+                lambda t, chosen=chosen: (
+                    t.ctrl_id.include
+                    and not t.is_empty
+                    and t.week_fingerprint != chosen.week_fingerprint
+                )
             )
             for reading in differing:
                 self._report(
@@ -462,8 +497,9 @@ class HardwareImporter:
                 not ctrl.existing_ctrl_id
                 and self._resolution("conflict_ctrl", ctrl_id=ctrl) is not None
             ):
-                # A twin registered by another company: nothing to link to, and
-                # the access control module would refuse a second one anyway.
+                # A finding without a record to link to: a survey analysed
+                # before a serial number became unique within a module only
+                # could still carry one, with the operator's "leave out".
                 self._report(
                     self.env._(
                         "%(ctrl)s was left out (registered elsewhere in this database).",
@@ -474,7 +510,7 @@ class HardwareImporter:
                 continue
             if ctrl.existing_ctrl_id:
                 if self._resolution("conflict_ctrl", ctrl_id=ctrl) == "link":
-                    self._mark(ctrl.existing_ctrl_id, "ctrl", ctrl.serial)
+                    self._mark(ctrl.existing_ctrl_id, "ctrl", self._ctrl_ref(ctrl))
                     ctrl.write({"ctrl_rec_id": ctrl.existing_ctrl_id.id})
                     self._report(
                         self.env._(
@@ -492,9 +528,7 @@ class HardwareImporter:
                         ctrl_id=ctrl,
                     )
                 continue
-            existing = self._find(
-                "hr.rfid.ctrl", "ctrl", ctrl.serial or "a%s" % ctrl.address
-            )
+            existing = self._find_ctrl(ctrl)
             if existing:
                 ctrl.write({"ctrl_rec_id": existing.id})
                 continue
@@ -626,7 +660,7 @@ class HardwareImporter:
                 ),
                 ctrl_id=ctrl,
             )
-        self._mark(record, "ctrl", ctrl.serial or "a%s" % ctrl.address)
+        self._mark(record, "ctrl", self._ctrl_ref(ctrl))
         self._link_schedules(ctrl, record)
 
     def _mirror_settings(self, ctrl, record):

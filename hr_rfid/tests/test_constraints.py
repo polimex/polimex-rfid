@@ -1,11 +1,14 @@
 # Copyright 2024 Polimex Holding Ltd..
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+import logging
+
+from psycopg2 import errors as pg_errors
+
 from odoo.exceptions import ValidationError
 from odoo.tests.common import tagged
+from odoo.tools import mute_logger
 
 from odoo.addons.hr_rfid.tests.common import RFIDAppCase
-
-import logging
 
 _logger = logging.getLogger(__name__)
 
@@ -227,3 +230,35 @@ class TestAccessGroupConstraints(RFIDAppCase):
         })
         with self.assertRaises(ValidationError):
             ag.inherited_ids = [(4, ag.id)]
+
+
+@tagged('standard', 'at_install', 'rfid', 'rfid_constraints')
+class TestAReaderFacesOneWay(RFIDAppCase):
+    """A reader is an entry or an exit: the passage of a person is counted by it.
+
+    A reader made without a direction is not given one by guess - a guessed
+    "entry" on an exit door would put people inside who have left.
+    """
+
+    def _reader(self, **values):
+        ctrl = self.env['hr.rfid.ctrl'].create({
+            'name': 'Ctrl for a reader',
+            'ctrl_id': 61,
+            'webstack_id': self.test_webstack_10_3_id.id,
+        })
+        return self.env['hr.rfid.reader'].create(dict(
+            {'name': 'R', 'number': 1, 'controller_id': ctrl.id}, **values))
+
+    def test_a_reader_without_a_direction_is_not_guessed(self):
+        """Nothing is offered for a new reader, and one without a direction
+        is refused as a missing value - not saved facing a guessed way."""
+        self.assertFalse(
+            self.env['hr.rfid.reader'].default_get(['reader_type']).get('reader_type'))
+        with mute_logger('odoo.sql_db'), self.assertRaises(pg_errors.NotNullViolation):
+            self._reader()
+            self.env.flush_all()
+
+    def test_a_reader_with_a_direction_is_made(self):
+        """NEGATIVE: both directions are accepted as they are given."""
+        self.assertEqual(self._reader(reader_type='1').reader_type, '1')
+

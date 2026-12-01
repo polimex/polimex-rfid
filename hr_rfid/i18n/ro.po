@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-11-27 16:22\n"
+"PO-Revision-Date: 2026-11-30 12:48\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -950,11 +950,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid ""
-"A controller with serial number %s is already registered in the system. It "
-"is no possible to have 2 controllers wit same serial numbers."
+"A controller with serial number %(serial)s answered on this module, and one "
+"of the same type and serial number is registered as \"%(controller)s\" on "
+"module \"%(module)s\". It was not added here, so that the cards in it are "
+"kept. If this module replaces that one, use \"Get controllers from ...\" in "
+"the Actions menu of this module."
 msgstr ""
-"Un controler cu numărul de serie %s este deja înregistrat în sistem. Nu este"
-" posibil să aveți 2 controlere cu același număr de serie."
+"Un controler cu numărul de serie %(serial)s a răspuns pe acest modul, iar "
+"unul de același tip și cu același număr de serie este înregistrat ca "
+"\"%(controller)s\" pe modulul \"%(module)s\". Acesta nu a fost adăugat aici,"
+" pentru ca să fie păstrate cardurile din el. Dacă acest modul îl înlocuiește"
+" pe acela, utilizați \"Preia controlerele din ...\" în meniul Acțiuni al "
+"acestui modul."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__name
@@ -1012,6 +1019,15 @@ msgstr ""
 "legitimație tipărit pe cartelă (ex.: \"Badge #37\" sau \"Visitor Pass 5\"). "
 "Aceasta facilitează identificarea cartelelor fără a utiliza numărul tehnic "
 "al cartelei."
+
+#. module: hr_rfid
+#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_ctrl_rfid_controller_unique
+msgid ""
+"A module cannot have two controllers of the same type with the same serial "
+"number."
+msgstr ""
+"Un modul nu poate avea două controlere de același tip cu același număr de "
+"serie."
 
 #. module: hr_rfid
 #: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_webstack_serial_uniq
@@ -5328,6 +5344,11 @@ msgid "Event"
 msgstr "Eveniment"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__refused_event_key
+msgid "Event Being Refused"
+msgstr "Eveniment în curs de refuzare"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_employee__employee_event_count
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__user_event_count
 msgid "Event Count"
@@ -6120,6 +6141,18 @@ msgstr ""
 "Câte scanări de prezență consecutive au găsit acest modul tăcut. Resetat la "
 "următorul contact; modulul este raportat ca inactiv doar când numărul atinge"
 " limita."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_count
+msgid ""
+"How many times in a row the module was told to keep that event. After the "
+"limit the event is accepted and written down in the system events as failed,"
+" so that the controller's other events can come."
+msgstr ""
+"De câte ori la rând i s-a cerut modulului să păstreze acel eveniment. După "
+"atingerea limitei, evenimentul este acceptat și consemnat în evenimentele "
+"sistem ca eșuat, astfel încât celelalte evenimente ale controlerului să "
+"poată sosi."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.card_barcode_report_template_foldable_badge
@@ -10485,11 +10518,6 @@ msgstr ""
 "adoptarea modulului în lista înregistrată."
 
 #. module: hr_rfid
-#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_ctrl_rfid_controller_unique
-msgid "Serial numbers must be unique!"
-msgstr "Numerele de serie trebuie să fie unice!"
-
-#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_department_form_inherit_hr_rfid
 msgid "Set Default Access group"
 msgstr "Setați grupul de acces implicit"
@@ -11669,6 +11697,18 @@ msgstr ""
 "atribuirea cardului."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_key
+msgid ""
+"The event of this controller whose handling failed here and which its module"
+" was told to keep and send again: its place in the controller memory and the"
+" controller's own date and time of it. Empty when no event is being refused."
+msgstr ""
+"Evenimentul acestui controler a cărui procesare a eșuat aici și pe care "
+"modulului său i s-a cerut să îl păstreze și să îl trimită din nou: poziția "
+"sa în memoria controlerului, precum și data și ora evenimentului conform "
+"controlerului. Gol când niciun eveniment nu este refuzat."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__ex_timestamp
 msgid ""
 "The exact date and time when the controller completed processing this "
@@ -12450,6 +12490,11 @@ msgstr ""
 "\"1 secundă\", temporizatoarele releului numără în secunde. Când este setat "
 "la \"0,1 secunde\", temporizatoarele numără în decisecunde pentru un control"
 " mai precis."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__refused_event_count
+msgid "Times Refused"
+msgstr "Număr de refuzuri"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__timestamp

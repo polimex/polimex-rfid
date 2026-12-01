@@ -1,6 +1,7 @@
 from odoo import fields, models, api, exceptions, _, SUPERUSER_ID
 from odoo.addons.hr_rfid.controllers import polimex
 
+import json
 import logging
 
 from odoo.exceptions import ValidationError
@@ -123,9 +124,15 @@ class HrRfidController(models.Model):
     _name = 'hr.rfid.ctrl'
     _inherit = ['mail.thread', 'balloon.mixin']
     _description = 'Controller'
+    # Within one module, not in the whole database. A controller's serial
+    # number has four characters, so in a database shared by many sites two
+    # controllers of one type with one serial are a matter of time - the first
+    # ones met were two iCON130 with serial 542 on two modules of one
+    # building. Nothing finds a controller by its serial: reports and commands
+    # go by the module and the controller's address on its line.
     _rfid_controller_unique = models.Constraint(
-        'UNIQUE(serial_number, hw_version)',
-        'Serial numbers must be unique!'
+        'UNIQUE(webstack_id, serial_number, hw_version)',
+        'A module cannot have two controllers of the same type with the same serial number.'
     )
     _order = 'webstack_id, ctrl_id'
 
@@ -333,6 +340,25 @@ class HrRfidController(models.Model):
              'closed. Available on iCON115 and iCON130 (firmware V7.44 or newer). '
              'On legacy iCON50 firmware the same setting controlled the '
              'now-removed Master Card mode.'
+    )
+
+    refused_event_key = fields.Char(
+        string='Event Being Refused',
+        readonly=True,
+        copy=False,
+        help='The event of this controller whose handling failed here and which '
+             'its module was told to keep and send again: its place in the '
+             'controller memory and the controller\'s own date and time of it. '
+             'Empty when no event is being refused.',
+    )
+    refused_event_count = fields.Integer(
+        string='Times Refused',
+        readonly=True,
+        copy=False,
+        default=0,
+        help='How many times in a row the module was told to keep that event. '
+             'After the limit the event is accepted and written down in the system '
+             'events as failed, so that the controller\'s other events can come.',
     )
 
     max_cards_count = fields.Integer(
@@ -755,6 +781,38 @@ class HrRfidController(models.Model):
         elif self:
             self.ensure_one()
             return self.hw_version in ['30', '31', '32']
+
+    def _refuses_a_failed_event(self, event):
+        """Count one more failure of this event; say whether the module keeps it.
+
+        Asked when the handling of an event of this controller failed here,
+        for a module that repeats the event it was refused (the 10.3). It
+        repeats the one at the head of the controller's memory, so one event
+        and one count per controller are all there is to remember.
+
+        :param event: the ``event`` part of the module's report
+        :return: True while the module is to be told "not delivered"; False
+                 once the event has been refused
+                 polimex.FAILED_EVENT_REFUSALS_MAX times, and for a report
+                 that cannot be told from another (it is accepted, as before)
+        """
+        self.ensure_one()
+        try:
+            place, moment = self.env['hr.rfid.ws.dedup']._event_key(event)
+            # As text the database takes whatever a device may send (a NUL in
+            # the date, say), and compares it as it was written.
+            key = json.dumps([place, moment])
+        except (AttributeError, TypeError, ValueError, OverflowError):
+            return False
+        if not moment.strip():
+            # No date and time: two different events could not be told apart.
+            return False
+        refused = self.refused_event_count + 1 if self.refused_event_key == key else 1
+        if refused > polimex.FAILED_EVENT_REFUSALS_MAX:
+            self.sudo().write({'refused_event_key': False, 'refused_event_count': 0})
+            return False
+        self.sudo().write({'refused_event_key': key, 'refused_event_count': refused})
+        return True
 
     def _card_schedule_max(self):
         """The highest time schedule a card on this controller can be given.

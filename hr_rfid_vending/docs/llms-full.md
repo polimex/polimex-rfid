@@ -2,7 +2,7 @@
 id: hr_rfid_vending
 title: RFID Vending Control
 module: hr_rfid_vending
-module_version: 19.0.1.8.2
+module_version: 19.0.1.8.3
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -82,7 +82,7 @@ chunking:
 ---
 
 
-# RFID Vending Control - `hr_rfid_vending` v19.0.1.8.2
+# RFID Vending Control - `hr_rfid_vending` v19.0.1.8.3
 
 Manage EXECUTIVE based vending machines
 
@@ -94,7 +94,7 @@ Manage EXECUTIVE based vending machines
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_vending`
-- **Version**: `19.0.1.8.2`
+- **Version**: `19.0.1.8.3`
 - **Category**: Vending
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team

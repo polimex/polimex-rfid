@@ -336,8 +336,18 @@ class HrRfidWebstackHwEvents(models.Model):
                 'timestamp': self.get_ws_time_str(post_data=post_data['event']),
                 'event_action': '21',
             }
+            # Which button: the controller writes it in the reader byte. The
+            # event number says it only by accident - an iCON110 records the
+            # button of its second door as event 21 with reader 2, and used
+            # to be shown as "button 1". A relay controller is the exception
+            # (protocol team, 27.11.2026): it keeps no reader in the record
+            # and fills the byte from the event number, in some builds the
+            # other way round - there the event number is the one to go by.
+            button = event_action - 20
+            if reader_num and not controller_id.is_relay_ctrl():
+                button = reader_num
             event = controller_id.report_sys_ev(
-                description=_('Exit button %d pressed ', event_action-20),
+                description=self.env._('Exit button %d pressed ', button),
                 post_data=post_data,
                 sys_ev_dict=sys_event_dict
             )

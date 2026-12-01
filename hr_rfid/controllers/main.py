@@ -337,6 +337,7 @@ class WebRfidController(http.Controller):
                                 if a[0] == str(post_data['event']['event_n'])),
                         webstack_id.name, webstack_id.company_id.name)
                     result = self._parse_event(post_data=post_data, webstack=webstack_id)
+                    webstack_id._forget_a_refused_event(post_data['event'])
                 elif 'response' in post_data:
                     _logger.info('Command response from %s/%s', webstack_id.name, webstack_id.company_id.name)
                     result = webstack_id.parse_response(post_data=post_data)
@@ -368,7 +369,7 @@ class WebRfidController(http.Controller):
                 'error_description': traceback.format_exc() or str(e),
                 'input_js': json.dumps(post_data),
             })
-            return self._make_response({'status': 500})
+            return self._answer_a_failed_report(webstack_id, post_data, authenticated)
         except BadTimeException:
             _logger.error(f'Caught a time error from {webstack_id.name}/{webstack_id.company_id.name}, returning '
                           f'status=200 and creating a system event')
@@ -398,7 +399,41 @@ class WebRfidController(http.Controller):
                 'error_description': traceback.format_exc() or str(e),
                 'input_js': json.dumps(post_data),
             }])
-            return self._make_response({'status': 500})
+            return self._answer_a_failed_report(webstack_id, post_data, authenticated)
+
+    def _answer_a_failed_report(self, webstack, post_data, authenticated):
+        """What a module is told when the handling of its report failed here.
+
+        A 100.1 reads ``{"status": 500}`` and keeps its event. A 10.3 reads
+        only the status line of the reply: "200" means delivered, and it
+        erases the event in the controller; anything else means not
+        delivered, and it sends the same event again. So for an EVENT of a
+        10.3 the reply is a real error code a few times
+        (hr.rfid.webstack._refuses_a_failed_event) - a failure that passes
+        loses no passage - and after that the empty 200 it always got, so
+        that one event that cannot be handled does not hold up the others.
+
+        Everything else is answered as before: a heartbeat or the answer to
+        a command is not something the controller keeps, and a module that
+        has not proved its key is not counted for. Nor is a controller's
+        QUESTION refused (may this card pass, how much credit has it): asked
+        again ten seconds later, its answer would open a door or hand out
+        credit for somebody who has walked away.
+        """
+        shape = getattr(request, 'rfid_reply_shape', None) or {}
+        old_module = not shape.get('json_rpc') and not shape.get('plain')
+        event = post_data.get('event') if isinstance(post_data, dict) else None
+        if (old_module and authenticated and webstack
+                and isinstance(event, dict)
+                and event.get('event_n') != polimex.EVENT_ASKS_THE_SERVER
+                and webstack._refuses_a_failed_event(event)):
+            _logger.warning(
+                'Module %s is told to keep the event of its controller %s and '
+                'send it again (at most %d times).',
+                webstack.serial, event.get('id'),
+                polimex.FAILED_EVENT_REFUSALS_MAX)
+            return Response('', status=500)
+        return self._make_response({'status': 500})
 
     def _parse_raw_data(self, post_data: dict):
         """Answer a device that speaks a shape this endpoint does not handle.

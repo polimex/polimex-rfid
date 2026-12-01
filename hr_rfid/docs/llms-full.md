@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.35.0
+module_version: 19.0.2.36.0
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee access control
-last_updated: '2026-11-27'
-source_digest: sha256:88fecfea6354c0ac6ee3f09dd572f2d80029f6d40f81a029dd72ddf76ba0e15e
+last_updated: '2026-11-30'
+source_digest: sha256:4a65a3633b6f0d6768602ee81369050e3817d0e7570d6f417127f93589da4319
 depends:
 - hr
 - contacts
@@ -111,7 +111,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.35.0
+# RFID Access Control - `hr_rfid` v19.0.2.36.0
 
 Manage employee access control
 
@@ -123,7 +123,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.35.0`
+- **Version**: `19.0.2.36.0`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -301,6 +301,14 @@ Event Endpoint: /hr/rfid/event
      reader's type; "End last action" ends what the person's last code of the
      previous 12 hours began. The attendance and its rebuild follow the code
 
+5. **How long events are kept**
+   - **Settings → RFID Events life**: the number of days. Every night, events
+     older than that are removed, together with the files attached to them -
+     the snapshot a camera took of a passage is one. A shorter life frees
+     place on the disk at the next nightly clean-up
+   - Files left on the disk by events removed in the past are found and
+     removed by the same nightly clean-up, a thousand at a time
+
 ###### Reports
 
 - Access logs by person
@@ -370,6 +378,8 @@ access_group.emergency_open()
 - **"A vending machine asked how much credit a card has, and the vending add-on is not installed here"** - the site has a vending controller but not the vending add-on (`hr_rfid_vending`); the request is logged and the machine gets no credit. With the add-on installed, a machine is served over the classic connection and in real time alike.
 - **"The number "..." is longer than the 10 characters a card number holds. Nothing was saved."** or **"Card number must be exactly 10 digits"** - a card number has 10 digits (a 4-byte number, as "5 digits + 5 digits" or as one 10-digit number). A longer number, such as a 7-byte card number written as one decimal number, is refused when it is imported or sent through the API; it is never cut to fit. A number plate is checked after its spaces and dashes are dropped.
 - **Old passages arriving** - a module that was out of touch sends its stored passages when it is back, with their own dates. Each is recorded and counts for attendance on its own day. A passage that is more than 10 minutes old when it arrives, and comes after a newer one of the same person, does not change who is shown inside a zone, and does not change the anti-passback state of their card. A passage stamped later than the server's own time (a controller with its clock ahead) is not counted as the newer one.
+- **"A controller with serial number ... answered on this module, and one of the same type and serial number is registered as ..."** in a module's system events - a controller turned up by itself on a module while the same type and serial number is on record under another module of the company. That is how a controller looks when its module was replaced, and setting it up as a new one would erase the cards in it, so it was not added. If this module replaces the other one, use **Get controllers from ...** in the Actions menu of this module. Two different controllers may carry one serial number - the system holds it unique only within a module - and both are kept when they come with their serial numbers on record, from a transfer or a survey of the hardware.
+- **A passage that could not be processed** - when the system fails to process a passage a module reports, the module is told to keep it and send it again; a passing fault loses no passage. The failure is written in the module's system events with the report as it came. An older 10.3 module holds back the controller's other passages while it repeats one, so after five refusals the passage is accepted and stays only in that system event. A controller's question about a card (may it pass, how much credit it has) is never asked again later: its answer is for the person standing there.
 - **Enable real-time is not on the form** - the real-time connection exists on iCON1XX 100.1 modules. A 10.3 module works the classic way only: it reports in and takes its commands in the reply.
 
 ###### Debug Mode
@@ -951,7 +961,7 @@ Python class `HrRfidCommandWs` in `models/hr_rfid_command_ws.py:33`.  Model.  In
   - effects: `log_warn`, `sudo`
 
 ### `hr.rfid.ctrl.output.ts` <a id='model-hr-rfid-ctrl-output-ts'></a>
-Python class `HrRfidControllerOutputTS` in `models/hr_rfid_ctrl.py:11`.  Model.  Description: *Output TS for Controllers*.
+Python class `HrRfidControllerOutputTS` in `models/hr_rfid_ctrl.py:12`.  Model.  Description: *Output TS for Controllers*.
 
 #### Fields
 
@@ -971,7 +981,7 @@ Python class `HrRfidControllerOutputTS` in `models/hr_rfid_ctrl.py:11`.  Model. 
 - **`_compute_display_name(self)`** - decorators: `@api.depends`
 
 ### `hr.rfid.ctrl.input.mask` <a id='model-hr-rfid-ctrl-input-mask'></a>
-Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:69`.  Model.  Description: *Input Mask for Controllers*.  Default order: `i_number`.
+Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:70`.  Model.  Description: *Input Mask for Controllers*.  Default order: `i_number`.
 
 #### Fields
 
@@ -990,7 +1000,7 @@ Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:69`.  Model.  Desc
   - calls `super() `write``
 
 ### `hr.rfid.ctrl` <a id='model-hr-rfid-ctrl'></a>
-Python class `HrRfidController` in `models/hr_rfid_ctrl.py:122`.  Model.  Inherits: `mail.thread`, `balloon.mixin`.  Description: *Controller*.  Default order: `webstack_id, ctrl_id`.
+Python class `HrRfidController` in `models/hr_rfid_ctrl.py:123`.  Model.  Inherits: `mail.thread`, `balloon.mixin`.  Description: *Controller*.  Default order: `webstack_id, ctrl_id`.
 
 #### Fields
 
@@ -1027,6 +1037,8 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:122`.  Model.  Inheri
 | `relay_time_factor` | Selection | Relay Time Factor |  | ✓ | Time unit for relay activation duration. When set to "1 second", relay timers co |
 | `dual_person_mode` | Boolean | Dual Person Mode |  | ✓ | Two authorized persons must badge within a short time for the door to open, for  |
 | `interlocking_mode` | Boolean | Interlocking Mode |  | ✓ | Interlocking (mantrap): only one of the controller's doors may be open at a time |
+| `refused_event_key` | Char | Event Being Refused |  | ✓ | The event of this controller whose handling failed here and which its module was |
+| `refused_event_count` | Integer | Times Refused |  | ✓ | How many times in a row the module was told to keep that event. After the limit  |
 | `max_cards_count` | Integer | Maximum Cards |  | ✓ | Maximum number of access cards this controller can store in its internal memory. |
 | `cards_count` | Integer | Cards Count |  | ✓ | Current number of access cards stored in the controller's memory. When this appr |
 | `max_events_count` | Integer | Maximum Events |  | ✓ | Maximum number of access events (card swipes, door openings, alarms) the control |
@@ -1501,7 +1513,7 @@ Python class `HRRFIDEvent` in `models/hr_rfid_event.py:4`.  AbstractModel.  Desc
 - **`get_event_action_text(self)`** - decorators: -
 
 ### `hr.rfid.event.system` <a id='model-hr-rfid-event-system'></a>
-Python class `HrRfidSystemEvent` in `models/hr_rfid_event_system.py:78`.  Model.  Inherits: `hr.rfid.event`, `mail.thread`.  Description: *RFID System Event*.  Default order: `timestamp desc`.
+Python class `HrRfidSystemEvent` in `models/hr_rfid_event_system.py:80`.  Model.  Inherits: `hr.rfid.event`, `mail.thread`.  Description: *RFID System Event*.  Default order: `timestamp desc`.
 
 #### Fields
 
@@ -1537,7 +1549,7 @@ Python class `HrRfidSystemEvent` in `models/hr_rfid_event_system.py:78`.  Model.
   - calls `super() `write``
 
 ### `hr.rfid.event.sys.wiz` <a id='model-hr-rfid-event-sys-wiz'></a>
-Python class `HrRfidSystemEventWizard` in `models/hr_rfid_event_system.py:452`.  TransientModel (wizard).  Description: *Add card to employee/contact*.
+Python class `HrRfidSystemEventWizard` in `models/hr_rfid_event_system.py:466`.  TransientModel (wizard).  Description: *Add card to employee/contact*.
 
 #### Fields
 
@@ -1560,7 +1572,7 @@ Python class `HrRfidSystemEventWizard` in `models/hr_rfid_event_system.py:452`. 
   - touches: `hr.rfid.card`
 
 ### `hr.rfid.event.user` <a id='model-hr-rfid-event-user'></a>
-Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:37`.  Model.  Inherits: `hr.rfid.event`, `mail.thread`.  Description: *RFID User Event*.  Default order: `event_time desc`.
+Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:39`.  Model.  Inherits: `hr.rfid.event`, `mail.thread`.  Description: *RFID User Event*.  Default order: `event_time desc`.
 
 #### Fields
 
@@ -2080,18 +2092,25 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`CMD_ANSWER_TIMEOUT_S`** *(scalar)* = `15`  - line 11
 - **`CMD_MAX_RETRIES`** *(scalar)* = `5`  - line 13
 - **`MOMENT_COMMAND_WAIT_S`** *(scalar)* = `60`  - line 18
-- **`ROUTINE_COMMANDS`** *(collection)* = `('D7', 'B3')`  - line 22
-- **`ERROR_NO_ANSWER`** *(scalar)* = `'30'`  - line 25
-- **`ERROR_NOT_SENT`** *(scalar)* = `'32'`  - line 28
-- **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 29
-- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 32
-- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 49
-- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 56
-- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 63
-- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 74
-- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 75
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 76
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 569
+- **`FAILED_EVENT_REFUSALS_MAX`** *(scalar)* = `5`  - line 30
+- **`EVENT_ASKS_THE_SERVER`** *(scalar)* = `64`  - line 34
+- **`ROUTINE_COMMANDS`** *(collection)* = `('D7', 'B3')`  - line 38
+- **`ERROR_NO_ANSWER`** *(scalar)* = `'30'`  - line 41
+- **`ERROR_NOT_SENT`** *(scalar)* = `'32'`  - line 44
+- **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 45
+- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 48
+- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 65
+- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 72
+- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 79
+- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 90
+- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 91
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 92
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 585
+
+### `models/event_attachments.py`
+
+- **`ORPHANS_PER_BATCH`** *(scalar)* = `1000`  - line 24
+- **`ORPHAN_BATCHES_PER_SWEEP`** *(scalar)* = `20`  - line 25
 
 ### `models/hr_rfid_command_ws.py`
 
@@ -2104,13 +2123,13 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_event_system.py`
 
-- **`SYS_EV_DEDUP_WINDOW_SECONDS`** *(scalar)* = `300`  - line 17
-- **`KEPT_REPORT_MAX_CHARS`** *(scalar)* = `20000`  - line 22
+- **`SYS_EV_DEDUP_WINDOW_SECONDS`** *(scalar)* = `300`  - line 19
+- **`KEPT_REPORT_MAX_CHARS`** *(scalar)* = `20000`  - line 24
 
 ### `models/hr_rfid_event_user.py`
 
-- **`ANONYMOUS_EVENT_ACTIONS`** *(collection)* = `('47', '-1')`  - line 15
-- **`WORKCODE_MEMORY_HOURS`** *(scalar)* = `12`  - line 17
+- **`ANONYMOUS_EVENT_ACTIONS`** *(collection)* = `('47', '-1')`  - line 17
+- **`WORKCODE_MEMORY_HOURS`** *(scalar)* = `12`  - line 19
 
 ### `models/hr_rfid_webstack.py`
 
@@ -2148,13 +2167,19 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - This method handles the POST request to the '/hr/rfid/event' route. It processes the received data from the request and performs necessary actions based on the data.
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
-- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:428`
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:572`
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:581`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:591`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:593`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:596`
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:604`
+- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:463`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:588`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:597`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:607`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:609`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:612`
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:620`
+- **`unlink_attachments_of(env, model_name, record_ids)`** - `models/event_attachments.py:28`
+  - Remove the files attached to records that were deleted in the database.
+  - effects: `log_exception`, `sudo`
+- **`unlink_orphan_attachments(records)`** - `models/event_attachments.py:62`
+  - Remove files attached to records of this model that no longer exist.
+  - effects: `log_info`, `sql`, `sudo`
 - **`get_local_ip()`** - `models/hr_rfid_webstack.py:42`
   - Return the IP address of the machine running the code.
 - **`widened_period(old_start, old_end, start=None, end=None)`** - `models/res_partner.py:9`
@@ -2177,7 +2202,10 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - Find and authenticate the webstack behind a hardware POST.
   - effects: `log_info`, `message_post`, `sudo`, `with_context`
   - touches: `hr.rfid.webstack`, `ir.config_parameter`, `res.company`, `res.users`
-- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:403`
+- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:404`
+  - What a module is told when the handling of its report failed here.
+  - effects: `log_warn`
+- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:438`
   - Answer a device that speaks a shape this endpoint does not handle.
   - effects: `log_info`
 - **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:691`
@@ -2776,7 +2804,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:1363`
+**TODO** in `models/hr_rfid_ctrl.py:1421`
 
 > Check if result is usless and delete command as previos function
 
@@ -2788,7 +2816,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Store command in model as in execution
 
-**TODO** in `models/hr_rfid_webstack.py:878`
+**TODO** in `models/hr_rfid_webstack.py:906`
 
 > Store command in model as in execution
 
@@ -2846,7 +2874,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > remove buttons and move actions
 
-### From `git_log` (54)
+### From `git_log` (53)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -2952,6 +2980,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:88fecfea6354c0ac6ee3f09dd572f2d80029f6d40f81a029dd72ddf76ba0e15e`
-- Generated at: `2026-11-27T14:37:23+00:00`
+- Source digest: `sha256:4a65a3633b6f0d6768602ee81369050e3817d0e7570d6f417127f93589da4319`
+- Generated at: `2026-11-30T10:56:30+00:00`
 - Generator: `polimex_module_knowledge`

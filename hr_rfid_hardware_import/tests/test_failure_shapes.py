@@ -336,6 +336,49 @@ class TestFailureShapes(HwImportCase):
 
     # ------------------------------------------------------------ another company's records
 
+    def test_a_controller_with_the_serial_of_one_on_another_module_comes_in(self):
+        """Two real controllers of one type may carry one serial number - the
+        first met were two iCON130 with serial 542 on two modules of one
+        building. The one surveyed here is not taken for the other, raises no
+        finding, and is brought in as a controller of its own."""
+        elsewhere = self.env["hr.rfid.webstack"].create(
+            {
+                "name": "Another module of this company",
+                "serial": "240703",
+                "company_id": self.env.company.id,
+            }
+        )
+        twin = (
+            self.env["hr.rfid.ctrl"]
+            .with_context(no_hardware_commands=True)
+            .create(
+                {
+                    "name": "The twin on the other module",
+                    "ctrl_id": 31,
+                    "serial_number": "1801",
+                    "webstack_id": elsewhere.id,
+                    "hw_version": "10",
+                }
+            )
+        )
+        run = self._survey(with_b=False)
+
+        self.assertFalse(run.issue_ids.filtered(lambda i: i.kind == "conflict_ctrl"))
+        surveyed = run.ctrl_ids.filtered(lambda c: c.address == ADDR_180)
+        self.assertFalse(surveyed.existing_ctrl_id)
+
+        choose_slot_source(run, ADDR_110)
+        run.action_skip_names()
+        self._import(run)
+
+        self.assertEqual(run.state, "done", run.last_error)
+        self.assertTrue(surveyed.ctrl_rec_id)
+        self.assertNotEqual(surveyed.ctrl_rec_id, twin)
+        self.assertEqual(
+            (surveyed.ctrl_rec_id.serial_number, surveyed.ctrl_rec_id.hw_version),
+            (twin.serial_number, twin.hw_version),
+        )
+
     def test_records_of_another_company_block_the_import_without_being_named(self):
         other = self.env["res.company"].create({"name": "Other tenant"})
         webstack = (
@@ -369,15 +412,17 @@ class TestFailureShapes(HwImportCase):
         self.assertIn("elsewhere in this database", module_finding.message)
         self.assertNotIn("secret", module_finding.message)
         self.assertFalse(module_finding.target_id)
-        ctrl_finding = run.issue_ids.filtered(lambda i: i.kind == "conflict_ctrl")
-        self.assertIn("elsewhere in this database", ctrl_finding.message)
-        self.assertNotIn("secret", ctrl_finding.message)
+        # The controller under their module is theirs too, and is never
+        # matched with the one surveyed here: a serial number is unique
+        # within a module, so the same serial elsewhere is another controller
+        # and no finding of its own.
+        self.assertFalse(run.issue_ids.filtered(lambda i: i.kind == "conflict_ctrl"))
         self.assertFalse(
             run.ctrl_ids.filtered(lambda c: c.address == ADDR_180).existing_ctrl_id
         )
         self.assertTrue(run.has_blockers)
-        # The operator leaves them out and imports the rest.
-        (module_finding | ctrl_finding).write({"resolution": "skip"})
+        # The operator leaves the module out and imports the rest.
+        module_finding.write({"resolution": "skip"})
         choose_slot_source(run, ADDR_110)
         run.action_skip_names()
         self._import(run)

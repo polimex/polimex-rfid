@@ -42,8 +42,11 @@ class HrRfidReader(models.Model):
              '• In: Entry reader - used when entering an area\n'
              '• Out: Exit reader - used when leaving an area\n'
              'This affects access logs and presence tracking.',
+        # No default on purpose. It used to be '00', which is not one of the
+        # choices: a reader made without a direction died on "wrong value".
+        # A direction guessed for it would be worse - an exit counted as an
+        # entry - so whoever makes a reader says which way it faces.
         required=True,
-        default='00',
     )
 
     mode = fields.Selection(

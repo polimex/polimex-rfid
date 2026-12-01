@@ -34,9 +34,11 @@ from . import test_environment_readings
 from . import test_a_lost_race_is_retried
 from . import test_event_search_by_name
 from . import test_card_schedule_fits_the_controller
+from . import test_two_controllers_with_one_serial
 from . import test_a_module_reports_and_is_answered
 from . import test_a_card_number_is_kept_whole
 from . import test_a_controller_without_cards_asks_odoo
 from . import test_access_given_through_the_api
 from . import test_texts_find_their_language
 from . import test_a_controller_says_its_anti_passback
+from . import test_cleaned_events_take_their_files

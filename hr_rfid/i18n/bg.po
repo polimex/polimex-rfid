@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-11-27 16:09\n"
+"PO-Revision-Date: 2026-11-30 10:50\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -949,11 +949,17 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid ""
-"A controller with serial number %s is already registered in the system. It "
-"is no possible to have 2 controllers wit same serial numbers."
+"A controller with serial number %(serial)s answered on this module, and one "
+"of the same type and serial number is registered as \"%(controller)s\" on "
+"module \"%(module)s\". It was not added here, so that the cards in it are "
+"kept. If this module replaces that one, use \"Get controllers from ...\" in "
+"the Actions menu of this module."
 msgstr ""
-"Контролер със сериен номер %s вече е регистриран в системата. Не е възможно "
-"да съществуват 2 контролера с еднакви серийни номера."
+"Контролер със сериен номер %(serial)s отговори на този модул, а контролер от"
+" същия тип и със същия сериен номер е регистриран като „%(controller)s“ в "
+"модул „%(module)s“. Той не беше добавен тук, за да се запазят картите в "
+"него. Ако този модул заменя другия, използвайте „Вземи контролери от ...“ в "
+"менюто Действия на този модул."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__name
@@ -1011,6 +1017,15 @@ msgstr ""
 "значка, отпечатан на физическата карта (напр. \"Значка #37\" или \"Пропуск "
 "за посетител 5\"). Това улеснява идентифицирането на картите, без да се "
 "използва техническият номер на картата."
+
+#. module: hr_rfid
+#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_ctrl_rfid_controller_unique
+msgid ""
+"A module cannot have two controllers of the same type with the same serial "
+"number."
+msgstr ""
+"Един модул не може да има два контролера от един и същ тип с еднакъв сериен "
+"номер."
 
 #. module: hr_rfid
 #: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_webstack_serial_uniq
@@ -5315,6 +5330,11 @@ msgid "Event"
 msgstr "Събитие"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__refused_event_key
+msgid "Event Being Refused"
+msgstr "Отхвърляно събитие"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_employee__employee_event_count
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__user_event_count
 msgid "Event Count"
@@ -6110,6 +6130,17 @@ msgstr ""
 "Колко последователни проверки за присъствие са установили, че този модул "
 "мълчи. Нулира се при следващия контакт; модулът се докладва като изгубен "
 "само след като броячът достигне своя лимит."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_count
+msgid ""
+"How many times in a row the module was told to keep that event. After the "
+"limit the event is accepted and written down in the system events as failed,"
+" so that the controller's other events can come."
+msgstr ""
+"Колко пъти поред на модула е било указано да запази това събитие. След "
+"достигане на лимита събитието се приема и се записва в системните събития "
+"като неуспешно, за да могат да постъпят останалите събития на контролера."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.card_barcode_report_template_foldable_badge
@@ -10464,11 +10495,6 @@ msgstr ""
 "ключ при добавяне на модула в списъка с регистрирани."
 
 #. module: hr_rfid
-#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_ctrl_rfid_controller_unique
-msgid "Serial numbers must be unique!"
-msgstr "Серийните номера трябва да бъдат уникални!"
-
-#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_department_form_inherit_hr_rfid
 msgid "Set Default Access group"
 msgstr "Задаване на група за достъп по подразбиране"
@@ -11644,6 +11670,18 @@ msgstr ""
 " от назначението на картата."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_key
+msgid ""
+"The event of this controller whose handling failed here and which its module"
+" was told to keep and send again: its place in the controller memory and the"
+" controller's own date and time of it. Empty when no event is being refused."
+msgstr ""
+"Събитието на този контролер, чиято обработка е била неуспешна тук и за което"
+" на неговия модул е указано да го запази и да го изпрати отново: мястото му "
+"в паметта на контролера и датата и часът му по часовника на самия контролер."
+" Празно, когато няма отказвано събитие."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__ex_timestamp
 msgid ""
 "The exact date and time when the controller completed processing this "
@@ -12426,6 +12464,11 @@ msgstr ""
 "зададено на \"1 секунда\", таймерите на релето броят в секунди. Когато е "
 "зададено на \"0.1 секунди\", таймерите броят в децисекунди за по-прецизен "
 "контрол."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__refused_event_count
+msgid "Times Refused"
+msgstr "Брой отхвърляния"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__timestamp

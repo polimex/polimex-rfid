@@ -6,16 +6,12 @@
         Refresh RFID views
     """,
 
-    'description': """
-         The module refreshes the views of the models that inherit from it. Current supported views check refresh_mixin.
-    """,
-
     'author': "Polimex Team <software@polimex.co>",
     'website': "https://polimex.co",
 
     # for the full list
     'category': 'Administration',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.3.1',
     'license': 'AGPL-3',
 
     # any module necessary for this one to work correctly

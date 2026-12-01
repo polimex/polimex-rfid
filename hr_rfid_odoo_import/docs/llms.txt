@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Import RFID access control data from older Odoo instances (v14-v18)
-last_updated: '2026-11-23'
-source_digest: sha256:6aa5dabbb84ba5a4e299c9020208831bc90ed73dcb8aa67d117389a711b185ff
+last_updated: '2026-11-30'
+source_digest: sha256:7825fa8adcaed29a910e0c8211f7de1acad8a61d6edcf15408e4e109487d9829
 companion_doc: llms-full.md
 ---
 
@@ -207,6 +207,13 @@ credentials are cleared; start a new one and it will pick up the remainder.
 **Why does a step say "Partly"?** Some of the records of that kind did not
 arrive - usually because what they point at was left out of this transfer. The
 line says how many.
+
+**Why is a step a fault when all its records arrived?** One of them arrived
+without a link it had in the other system - an access group without one of its
+departments, a zone without one of its doors - because what the link points at
+did not come across. The line says how many links were left out and names what
+is missing. Bring the missing records across and run the transfer again; the
+records already here are completed, not doubled.
 
 **Do the cameras start working straight away?** They keep working throughout,
 but they still hold their old plate lists. Refresh each camera's list once the

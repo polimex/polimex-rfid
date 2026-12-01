@@ -11,3 +11,4 @@ from . import test_a_vending_machine_is_answered
 from . import test_a_vending_machine_over_real_time
 from . import test_vending_settings_name_the_field
 from . import test_a_money_report_is_booked_once
+from . import test_cleaned_vending_events_take_their_files

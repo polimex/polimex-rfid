@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-11-27 16:14\n"
+"PO-Revision-Date: 2026-11-30 12:39\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -953,11 +953,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid ""
-"A controller with serial number %s is already registered in the system. It "
-"is no possible to have 2 controllers wit same serial numbers."
+"A controller with serial number %(serial)s answered on this module, and one "
+"of the same type and serial number is registered as \"%(controller)s\" on "
+"module \"%(module)s\". It was not added here, so that the cards in it are "
+"kept. If this module replaces that one, use \"Get controllers from ...\" in "
+"the Actions menu of this module."
 msgstr ""
-"Ένας ελεγκτής με σειριακό αριθμό %s είναι ήδη καταχωρημένος στο σύστημα. Δεν"
-" είναι δυνατό να υπάρχουν 2 ελεγκτές με τον ίδιο σειριακό αριθμό."
+"Ένας ελεγκτής με σειριακό αριθμό %(serial)s απάντησε σε αυτήν τη μονάδα, ενώ"
+" ένας ελεγκτής του ίδιου τύπου και με τον ίδιο σειριακό αριθμό είναι "
+"καταχωρημένος ως \"%(controller)s\" στη μονάδα \"%(module)s\". Δεν "
+"προστέθηκε εδώ, ώστε να διατηρηθούν οι κάρτες που περιέχει. Εάν αυτή η "
+"μονάδα αντικαθιστά εκείνη, χρησιμοποιήστε την επιλογή \"Λήψη ελεγκτών από "
+"...\" στο μενού Ενέργειες αυτής της μονάδας."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__name
@@ -1015,6 +1022,15 @@ msgstr ""
 "τυπωμένος στη φυσική κάρτα (π.χ., «Κάρτα #37» ή «Κάρτα Επισκέπτη 5»). "
 "Διευκολύνει την αναγνώριση καρτών χωρίς τη χρήση του τεχνικού αριθμού "
 "κάρτας."
+
+#. module: hr_rfid
+#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_ctrl_rfid_controller_unique
+msgid ""
+"A module cannot have two controllers of the same type with the same serial "
+"number."
+msgstr ""
+"Μια μονάδα δεν μπορεί να έχει δύο ελεγκτές του ίδιου τύπου με τον ίδιο "
+"σειριακό αριθμό."
 
 #. module: hr_rfid
 #: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_webstack_serial_uniq
@@ -5361,6 +5377,11 @@ msgid "Event"
 msgstr "Συμβάν"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__refused_event_key
+msgid "Event Being Refused"
+msgstr "Συμβάν που απορρίπτεται"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_employee__employee_event_count
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__user_event_count
 msgid "Event Count"
@@ -6146,6 +6167,18 @@ msgstr ""
 "Πόσες διαδοχικές σαρώσεις παρουσίας βρήκαν αυτή τη μονάδα σιωπηλή. "
 "Μηδενίζεται με την επόμενη επικοινωνία· η μονάδα αναφέρεται ως ανενεργή μόνο"
 " όταν ο μετρητής φτάσει στο όριό του."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_count
+msgid ""
+"How many times in a row the module was told to keep that event. After the "
+"limit the event is accepted and written down in the system events as failed,"
+" so that the controller's other events can come."
+msgstr ""
+"Πόσες συνεχόμενες φορές δόθηκε εντολή στη μονάδα να διατηρήσει αυτό το "
+"συμβάν. Μετά το όριο, το συμβάν γίνεται δεκτό και καταγράφεται στα συμβάντα "
+"συστήματος ως αποτυχημένο, ώστε να μπορούν να ληφθούν τα υπόλοιπα συμβάντα "
+"του ελεγκτή."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.card_barcode_report_template_foldable_badge
@@ -10530,11 +10563,6 @@ msgstr ""
 "λίστα καταχωρημένων."
 
 #. module: hr_rfid
-#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_ctrl_rfid_controller_unique
-msgid "Serial numbers must be unique!"
-msgstr "Οι σειριακοί αριθμοί πρέπει να είναι μοναδικοί!"
-
-#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_department_form_inherit_hr_rfid
 msgid "Set Default Access group"
 msgstr "Ορισμός Προεπιλεγμένης Ομάδας Πρόσβασης"
@@ -11729,6 +11757,18 @@ msgstr ""
 "αυτόματα από την εκχώρηση κάρτας."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_key
+msgid ""
+"The event of this controller whose handling failed here and which its module"
+" was told to keep and send again: its place in the controller memory and the"
+" controller's own date and time of it. Empty when no event is being refused."
+msgstr ""
+"Το συμβάν αυτού του ελεγκτή του οποίου η επεξεργασία απέτυχε εδώ και για το "
+"οποίο δόθηκε εντολή στη μονάδα του να το διατηρήσει και να το στείλει ξανά: "
+"η θέση του στη μνήμη του ελεγκτή και η ημερομηνία και ώρα του σύμφωνα με τον"
+" ίδιο τον ελεγκτή. Κενό όταν δεν απορρίπτεται κανένα συμβάν."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__ex_timestamp
 msgid ""
 "The exact date and time when the controller completed processing this "
@@ -12521,6 +12561,11 @@ msgstr ""
 "δευτερόλεπτο\", οι χρονιστές relay μετρούν σε δευτερόλεπτα. Όταν οριστεί σε "
 "\"0,1 δευτερόλεπτα\", οι χρονιστές μετρούν σε δέκατα δευτερολέπτου για πιο "
 "ακριβή έλεγχο."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__refused_event_count
+msgid "Times Refused"
+msgstr "Φορές απόρριψης"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__timestamp

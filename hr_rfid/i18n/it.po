@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-11-27 16:19\n"
+"PO-Revision-Date: 2026-11-30 12:45\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -956,11 +956,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid ""
-"A controller with serial number %s is already registered in the system. It "
-"is no possible to have 2 controllers wit same serial numbers."
+"A controller with serial number %(serial)s answered on this module, and one "
+"of the same type and serial number is registered as \"%(controller)s\" on "
+"module \"%(module)s\". It was not added here, so that the cards in it are "
+"kept. If this module replaces that one, use \"Get controllers from ...\" in "
+"the Actions menu of this module."
 msgstr ""
-"Un controller con il numero di serie %s è già registrato nel sistema. Non è "
-"possibile avere 2 controller con lo stesso numero di serie."
+"A questo modulo ha risposto un controller con numero di Serie %(serial)s, e "
+"un controller dello stesso tipo e con lo stesso numero di Serie è registrato"
+" come \"%(controller)s\" sul modulo \"%(module)s\". Non è stato aggiunto "
+"qui, in modo da conservare le carte in esso memorizzate. Se questo modulo "
+"sostituisce quello, usare \"Get controllers from ...\" nel Menu azioni di "
+"questo modulo."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__name
@@ -1018,6 +1025,15 @@ msgstr ""
 "stampato sulla tessera fisica (es. \"Badge #37\" o \"Pass Visitatore 5\"). "
 "Semplifica l'identificazione delle tessere senza utilizzare il numero "
 "tecnico della tessera."
+
+#. module: hr_rfid
+#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_ctrl_rfid_controller_unique
+msgid ""
+"A module cannot have two controllers of the same type with the same serial "
+"number."
+msgstr ""
+"Un modulo non può avere due controller dello stesso tipo con lo stesso "
+"numero di serie."
 
 #. module: hr_rfid
 #: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_webstack_serial_uniq
@@ -5350,6 +5366,11 @@ msgid "Event"
 msgstr "Evento"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__refused_event_key
+msgid "Event Being Refused"
+msgstr "Evento in fase di rifiuto"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_employee__employee_event_count
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__user_event_count
 msgid "Event Count"
@@ -6151,6 +6172,18 @@ msgstr ""
 "Numero di scansioni di presenza consecutive in cui questo modulo è risultato"
 " silente. Azzerato al contatto successivo; il modulo viene segnalato come "
 "offline solo quando il conteggio raggiunge il proprio limite."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_count
+msgid ""
+"How many times in a row the module was told to keep that event. After the "
+"limit the event is accepted and written down in the system events as failed,"
+" so that the controller's other events can come."
+msgstr ""
+"Quante volte di seguito è stato richiesto al modulo di conservare tale "
+"evento. Superato il limite, l'evento viene accettato e registrato negli "
+"eventi di sistema come non riuscito, in modo che gli altri eventi del "
+"controller possano arrivare."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.card_barcode_report_template_foldable_badge
@@ -10530,11 +10563,6 @@ msgstr ""
 "per l'adozione del modulo nell'elenco registrato."
 
 #. module: hr_rfid
-#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_ctrl_rfid_controller_unique
-msgid "Serial numbers must be unique!"
-msgstr "I numeri di serie devono essere univoci!"
-
-#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_department_form_inherit_hr_rfid
 msgid "Set Default Access group"
 msgstr "Imposta Gruppo di Accesso Predefinito"
@@ -11725,6 +11753,18 @@ msgstr ""
 "automaticamente dall'assegnazione della tessera."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_key
+msgid ""
+"The event of this controller whose handling failed here and which its module"
+" was told to keep and send again: its place in the controller memory and the"
+" controller's own date and time of it. Empty when no event is being refused."
+msgstr ""
+"L'evento di questo controller la cui elaborazione qui non è riuscita e che "
+"al relativo modulo è stato richiesto di conservare e inviare di nuovo: la "
+"sua posizione nella memoria del controller e la data e ora del controller "
+"relative all'evento. Vuoto quando nessun evento viene rifiutato."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__ex_timestamp
 msgid ""
 "The exact date and time when the controller completed processing this "
@@ -12513,6 +12553,11 @@ msgstr ""
 "secondo\", i timer del relè contano in secondi. Se impostata su \"0,1 "
 "secondi\", i timer contano in decimi di secondo per un controllo più "
 "preciso."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__refused_event_count
+msgid "Times Refused"
+msgstr "Numero di rifiuti"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__timestamp

@@ -15,3 +15,4 @@ from . import test_discovery
 from . import test_discovery_tour
 from . import test_camera_self_test
 from . import test_lp_write_ladder
+from . import test_a_refused_clock_is_not_asked_every_report

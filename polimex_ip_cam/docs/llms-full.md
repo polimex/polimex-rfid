@@ -2,7 +2,7 @@
 id: polimex_ip_cam
 title: IP Camera Management
 module: polimex_ip_cam
-module_version: 19.0.1.20.3
+module_version: 19.0.1.20.4
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Module for managing IP cameras via manufacturers integration integration
-last_updated: '2026-11-23'
-source_digest: sha256:27cb8f32086f994e543beee81ffa8d6a8aac6c6c53f84f8e855d9dea0300534b
+last_updated: '2026-11-30'
+source_digest: sha256:3a54b421c1294e4384fd1027f1970884279cff5ca63707a1da41f9d276a4b1a0
 depends:
 - hr_rfid
 entities:
@@ -76,7 +76,7 @@ chunking:
 ---
 
 
-# IP Camera Management - `polimex_ip_cam` v19.0.1.20.3
+# IP Camera Management - `polimex_ip_cam` v19.0.1.20.4
 
 Module for managing IP cameras via manufacturers integration integration
 
@@ -88,7 +88,7 @@ Module for managing IP cameras via manufacturers integration integration
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `polimex_ip_cam`
-- **Version**: `19.0.1.20.3`
+- **Version**: `19.0.1.20.4`
 - **Category**: Hidden/Tools
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -127,6 +127,9 @@ Key features include:
 - **Plate List Management:** Add and remove license plates in the camera's two hardware lists — **Whitelist** (allow) and **Blacklist** (deny). The transport is **capability-detected**: legacy cameras use ``/ISAPI/ITC/Entrance/VCL``; TCG/7-series firmware that dropped VCL uses the LP-audit API (JSON record upsert + JSON delete). See *Hikvision ISAPI Compatibility* below.
 - **ANPR Event Handling:** The public webhook records plate detections as RFID events. Cameras are identified by their stored sub-serial (``deviceUUID``) with a trusted source-IP fallback that learns the sub-serial on first contact; the request source IP (honoured via ``proxy_mode`` behind a reverse proxy) is the authentication anchor.
 - **Clock Sync:** Heartbeats drive an automatic time-sync; the camera time zone is sent using Hikvision's POSIX/inverted sign convention to avoid an endless ``set_time`` loop.
+  A camera that refuses to have its clock set (a wrong password is the
+  usual reason) is asked again an hour later, not on every heartbeat; the
+  refused request and the camera's answer are in the camera's commands.
 - **RFID & ANPR Integration:** Link HR RFID cards (whose number is the license plate) to cameras; creating/removing a relation queues the matching add/remove command automatically.
 - **Asynchronous Command Execution:** A dedicated command model queues and executes operations (retry + state tracking), serialising commands per camera.
 
@@ -451,6 +454,9 @@ Python class `CctvCameraCommand` in `models/cctv_camera_command.py:12`.  Model. 
   - calls `super() `create``
 - **`queue_send(self)`** - decorators: -
   - effects: `sudo`
+- **`_queue_time_sync(self, camera, time_config)`** - decorators: `@api.model`
+  - Queue setting the camera's clock, unless that is already under way or the camera refused it a short while ago.
+  - effects: `create`, `log_debug`
 - **`action_execute(self)`** - decorators: -
   - Изпълнява командата. Методът променя състоянието на командата на 'in_progress', записва времето на изпълнение и извиква съответния API метод според command_type. При успех, състоянието се задава на…
   - effects: `log_error`, `log_warn`, `message_post`, `raise:UserError`, `sudo`
@@ -937,7 +943,7 @@ XML records seeded at install and scheduled actions.
 
 ## UI & Frontend <a id='assets'></a>
 
-JavaScript, SCSS, OWL components and QWeb templates shipped by this module.
+Frontend files shipped by this module, by kind.
 
 
 **Asset bundles extended in the manifest**: `web.assets_tests` (tests only)
@@ -1044,7 +1050,7 @@ HEARTBEAT_CLOCK_DRIFT_TOLERANCE. The barrier is deliberately never
 exercised. The report lives in the dialog only - the chatter is for
 conversation, not for logs. Fields: `camera_id` (M2O `cctv.camera`),
 `report` (Text).
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `code_comments` (1)
 
@@ -1128,6 +1134,6 @@ Commit `5613cc9c06` (2025-03-28): Fix typo in method name for danger balloon not
 ## Source provenance <a id='provenance'></a>
 
 - Module: `polimex_ip_cam`
-- Source digest: `sha256:27cb8f32086f994e543beee81ffa8d6a8aac6c6c53f84f8e855d9dea0300534b`
-- Generated at: `2026-11-23T10:05:54+00:00`
+- Source digest: `sha256:3a54b421c1294e4384fd1027f1970884279cff5ca63707a1da41f9d276a4b1a0`
+- Generated at: `2026-11-30T11:08:54+00:00`
 - Generator: `polimex_module_knowledge`

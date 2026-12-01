@@ -221,7 +221,9 @@ class SiteImporter(PhaseImporter):
             target_id = self.b._get_target_id(model, rec['id'])
             if not target_id:
                 continue
-            mapped = self.b._map_m2m('hr.rfid.site', rec.get('site_ids') or [])
+            # A contact may be on the sites of a company that is not coming.
+            mapped = self.b._map_m2m(
+                'hr.rfid.site', rec.get('site_ids') or [], may_be_outside=True)
             if not mapped[0][2]:
                 continue
             # Add, never replace. Two sources can write into one target (see

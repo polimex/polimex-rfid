@@ -1174,15 +1174,6 @@ msgstr ""
 
 #. module: hr_rfid_hardware_import
 #. odoo-python
-#: code:addons/hr_rfid_hardware_import/models/analyser.py:0
-msgid ""
-"Controller %(ctrl)s has the serial number of a controller registered "
-"elsewhere in this database and cannot be imported here. Untick it to "
-"continue."
-msgstr ""
-
-#. module: hr_rfid_hardware_import
-#. odoo-python
 #: code:addons/hr_rfid_hardware_import/models/exporter.py:0
 #: model:ir.model.fields,field_description:hr_rfid_hardware_import.field_hr_rfid_hw_import_cmd_log__address
 msgid "Controller address"

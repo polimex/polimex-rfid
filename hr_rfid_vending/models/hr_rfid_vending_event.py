@@ -1,5 +1,6 @@
 from odoo import fields, models, api
 from odoo.fields import Domain
+from odoo.addons.hr_rfid.models.event_attachments import unlink_attachments_of
 from datetime import timedelta, datetime
 
 import logging
@@ -208,9 +209,16 @@ Contains technical details about the hardware communication."""
                                 ORDER BY e.id
                                 LIMIT %s
                             )
+                            RETURNING id
                         """, (cutoff_date, company.id, batch_size))
 
-                        deleted_count = self.env.cr.rowcount
+                        deleted_ids = [row[0] for row in self.env.cr.fetchall()]
+                        deleted_count = len(deleted_ids)
+                        # Their files go with them (a camera's snapshot of
+                        # the passage): a deletion in the database does not
+                        # take them along by itself.
+                        unlink_attachments_of(
+                            self.env, 'hr.rfid.vending.event', deleted_ids)
 
                         if deleted_count == 0:
                             break

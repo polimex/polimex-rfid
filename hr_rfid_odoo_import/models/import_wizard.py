@@ -906,6 +906,14 @@ class HrRfidOdooImportWiz(models.TransientModel):
     # 868 и hw 11/17 не се сблъскват изобщо, но бяха обявени за един и същ уред.
     # `company_scoped=True` => ограничението е per company, тоест същата стойност
     # при друг наемател е ЗАКОННА, не конфликт.
+    # `within` => ограничението е в рамките на родителя: същата стойност под ДРУГ
+    # родител е законна. Родителят в целта се намира по външния ИД на родителя в
+    # източника, а ако още няма такъв - по собствения уникален ключ на родителя
+    # (`key`), прочетен при неговото сканиране. Затова родителският модел стои
+    # ПРЕДИ детето в този речник.
+    # Серийният на контролер е 4 знака: в обща база с много клиенти два
+    # контролера от един тип с един сериен са въпрос на време (първият измерен
+    # случай - два iCON130 със сериен 542 при един клиент, на два модула).
     _CONFLICT_KEYS = {
         'hr.rfid.webstack': {
             'fields': ('serial',),
@@ -913,7 +921,10 @@ class HrRfidOdooImportWiz(models.TransientModel):
         },
         'hr.rfid.ctrl': {
             'fields': ('serial_number', 'hw_version'),
-            'company_scoped': False,   # UNIQUE(serial_number, hw_version)
+            'company_scoped': False,
+            # UNIQUE(webstack_id, serial_number, hw_version)
+            'within': {'field': 'webstack_id', 'model': 'hr.rfid.webstack',
+                       'key': 'serial'},
         },
         'hr.rfid.card': {
             'fields': ('number',),
@@ -989,11 +1000,14 @@ class HrRfidOdooImportWiz(models.TransientModel):
         self.conflict_ids.unlink()
         conflicts = []
         importer = self._conflict_probe_importer(company_ids)
+        # What each scan read in the other system, for the models scanned
+        # after it: a controller's module is looked up among the modules.
+        scanned = {}
 
         for model, key in self._CONFLICT_KEYS.items():
             try:
                 conflicts.extend(self._detect_model_conflicts(
-                    models_proxy, importer, model, key, company_ids))
+                    models_proxy, importer, model, key, company_ids, scanned))
             except Exception:
                 # Пропуснат детектор значи прогон БЕЗ защитата, която той дава -
                 # това е WARNING, не диагностика. Не е блокиращо, защото
@@ -1008,18 +1022,48 @@ class HrRfidOdooImportWiz(models.TransientModel):
         if conflicts:
             self.env['hr.rfid.odoo.import.conflict'].create(conflicts)
 
+    def _target_parent_id(self, importer, within, rec, scanned):
+        """The record here under which this source record will land, or False.
+
+        By the parent's external ID when it was brought across already;
+        otherwise by the parent's own unique key - a parent that is not here
+        under either cannot hold anything to clash with.
+        """
+        parent = rec.get(within['field'])
+        parent_source_id = (parent[0] if isinstance(parent, (list, tuple))
+                            else parent)
+        if not parent_source_id:
+            return False
+        target_id = self._external_id_target_id(
+            importer, within['model'], parent_source_id)
+        if target_id:
+            return target_id
+        parent_key = next(
+            (p.get(within['key']) for p in scanned.get(within['model'], ())
+             if p['id'] == parent_source_id), False)
+        if not parent_key:
+            return False
+        return self.env[within['model']].sudo().with_context(
+            active_test=False).search(
+                [(within['key'], '=', parent_key)], limit=1).id
+
     def _detect_model_conflicts(self, models_proxy, importer, model, key,
-                                company_ids):
+                                company_ids, scanned=None):
         """Конфликтите за един модел. Виж `_detect_conflicts` за дисциплината."""
+        scanned = {} if scanned is None else scanned
+        within = key.get('within')
         fields_to_read = ['display_name', *key['fields']]
         if key['company_scoped']:
             fields_to_read.append('company_id')
+        if within:
+            fields_to_read.append(within['field'])
         source_records = models_proxy.execute_kw(
             self.source_db, self.source_uid, self.source_password,
             model, 'search_read',
             [self._source_scan_domain(model, company_ids)],
             {'fields': fields_to_read},
         )
+        scanned[model] = source_records
 
         Target = self.env[model].sudo().with_context(active_test=False)
         company_map = self._target_company_map()
@@ -1050,6 +1094,12 @@ class HrRfidOdooImportWiz(models.TransientModel):
                 if not target_company:
                     continue
                 domain.append(('company_id', '=', target_company))
+            if within:
+                target_parent = self._target_parent_id(
+                    importer, within, rec, scanned)
+                if not target_parent:
+                    continue
+                domain.append((within['field'], '=', target_parent))
             existing = Target.search(domain, limit=1)
             if not existing:
                 continue
@@ -1354,6 +1404,7 @@ class HrRfidOdooImportWiz(models.TransientModel):
             phase_importer.b.id_map.clear()
             phase_importer.b.id_map.update(id_map_snapshot)
             phase_importer.b.restore_progress(progress_snapshot)
+            phase_importer.b.forget_pending_notes()
             self.env['hr.rfid.odoo.import.log'].create({
                 'phase': phase_id,
                 'model': phase_name,

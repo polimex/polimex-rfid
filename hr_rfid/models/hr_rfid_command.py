@@ -1106,6 +1106,46 @@ class HrRfidCommands(models.Model):
             F0Parse.max_events_count: bytes_to_num(data, 54, 5),
         }
 
+    def _is_a_controller_of_another_module(self, module, serial_num, hw_ver):
+        """A controller new to this module that is on record under another one.
+
+        Two controllers of one type may carry one serial number, and the
+        database keeps both (hr.rfid.ctrl, _rfid_controller_unique). But a
+        controller that turns up on a module with the type and serial of one
+        on ANOTHER module of the same company is nearly always that very
+        controller: its module was replaced, or it was moved to another line.
+        Setting it up as a new one would erase the cards in it and close its
+        doors to everybody. So it is not taken in by itself: the module's log
+        says what was found and how the controllers of a replaced module are
+        moved. Real twins of one company are brought in with their serial
+        numbers already on record (a transfer from another system, a survey
+        of the hardware) and never come this way.
+
+        A controller of another company with the same serial is nobody's
+        twin here: what another company has is not this one's to read, and
+        is no reason to refuse.
+
+        :return: True when the controller must not be set up
+        """
+        twin = self.env['hr.rfid.ctrl'].sudo().search([
+            ('serial_number', '=', serial_num),
+            ('hw_version', '=', hw_ver),
+            ('webstack_id', '!=', module.id),
+            ('webstack_id.company_id', '=', module.company_id.id),
+        ], limit=1)
+        if not twin:
+            return False
+        module.sys_log(self.env._(
+            'A controller with serial number %(serial)s answered on this '
+            'module, and one of the same type and serial number is registered '
+            'as "%(controller)s" on module "%(module)s". It was not added '
+            'here, so that the cards in it are kept. If this module replaces '
+            'that one, use "Get controllers from ..." in the Actions menu of '
+            'this module.',
+            serial=serial_num, controller=twin.name,
+            module=twin.webstack_id.name))
+        return True
+
     def parse_f0_response(self, post_data: dict):
         self.ensure_one()
         ctrl_env = self.env['hr.rfid.ctrl'].with_user(SUPERUSER_ID)
@@ -1148,22 +1188,23 @@ class HrRfidCommands(models.Model):
         max_events_count = f0_parse[F0Parse.max_events_count]
         serial_num = f0_parse[F0Parse.serial_num]
 
-        old_ctrl = ctrl_env.sudo().search([
-            ('serial_number', '=', serial_num)
-        ], limit=1)
-
-        ctrl_already_existed = False
-        if old_ctrl:
-            if old_ctrl.webstack_id == self.controller_id.webstack_id:
-                ctrl_already_existed = True
-            else:
-                # old_ctrl.webstack_id = self.controller_id.webstack_id
-                self.controller_id.webstack_id.sys_log(
-                    _('A controller with serial number %s is already registered in the system. '
-                      'It is no possible to have 2 controllers wit same serial numbers.') % serial_num
-                )
+        # Known already to its own module, or describing itself for the first
+        # time. Asked within the module only: the same serial under another
+        # module is another controller (hr.rfid.ctrl, _rfid_controller_unique).
+        module = self.controller_id.webstack_id
+        ctrl_already_existed = bool(ctrl_env.sudo().search_count([
+            ('serial_number', '=', serial_num),
+            ('hw_version', '=', hw_ver),
+            ('webstack_id', '=', module.id),
+        ], limit=1))
+        if not ctrl_already_existed and self._is_a_controller_of_another_module(
+                module, serial_num, hw_ver):
+            # Not set up: setting a controller up erases the cards in it.
+            # Only the empty record made for a new address goes; one that
+            # was a working controller keeps its doors and its events.
+            if not self.controller_id.serial_number:
                 self.controller_id.unlink()
-                return
+            return
 
         old_reader_count = len(self.controller_id.reader_ids)
         old_door_count = len(self.controller_id.door_ids)

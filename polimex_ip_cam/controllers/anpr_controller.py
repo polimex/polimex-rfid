@@ -227,11 +227,8 @@ class IpcamController(Controller):
                         # public web worker (it blocks the request and can 500 /
                         # cause camera retry-storms). Queue it; cctv.camera.command
                         # delivers it asynchronously on a fresh cursor.
-                        request.env['cctv.camera.command'].sudo().create([{
-                            'camera_id': camera.id,
-                            'command_type': 'set_time',
-                            'request_data': "\n".join(f"{k}={v}" for k, v in new_time_config.items()),
-                        }])
+                        request.env['cctv.camera.command'].sudo()._queue_time_sync(
+                            camera, new_time_config)
             else:
                 _logger.warning("Heartbeat from %s did not match any configured camera IP.",
                                 request.httprequest.remote_addr)

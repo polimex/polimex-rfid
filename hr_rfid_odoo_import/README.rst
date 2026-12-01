@@ -188,6 +188,13 @@ credentials are cleared; start a new one and it will pick up the remainder.
 arrive - usually because what they point at was left out of this transfer. The
 line says how many.
 
+**Why is a step a fault when all its records arrived?** One of them arrived
+without a link it had in the other system - an access group without one of its
+departments, a zone without one of its doors - because what the link points at
+did not come across. The line says how many links were left out and names what
+is missing. Bring the missing records across and run the transfer again; the
+records already here are completed, not doubled.
+
 **Do the cameras start working straight away?** They keep working throughout,
 but they still hold their old plate lists. Refresh each camera's list once the
 transfer is done.

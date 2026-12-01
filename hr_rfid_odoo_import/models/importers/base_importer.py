@@ -433,6 +433,10 @@ class BaseImporter:
         Same key as the cursor on purpose: the totals travel with the cursor,
         so a step cannot advance its reading without advancing its count.
         """
+        # On this pass's own slice, before it joins the totals: the totals
+        # are kept from pass to pass, and must keep the right split.
+        imported_count, linked_count = self._count_refreshed_as_matched(
+            model, imported_count, linked_count)
         totals = self.accumulate(
             cursor_key,
             source=source_count, imported=imported_count,
@@ -444,6 +448,21 @@ class BaseImporter:
             totals['skipped'], duration=duration, status=status, error=error,
             rejected_count=totals['rejected'],
         )
+
+    def _count_refreshed_as_matched(self, model, imported_count, linked_count):
+        """Move the records that were here already from "brought" to "matched".
+
+        Steps that write through external IDs count every record they wrote
+        as brought. The ones that were here already (noted by _load_records)
+        are a second run finding its own work: counted as brought, a run over
+        a finished transfer reads like a first one and a real newcomer among
+        them cannot be seen.
+
+        :return: (imported_count, linked_count) of the step, put right
+        """
+        refreshed = getattr(self, '_pending_refreshed', {}).pop(model, 0)
+        refreshed = min(refreshed, imported_count)
+        return imported_count - refreshed, linked_count + refreshed
 
     def progress_snapshot(self):
         """Where every read got to and what every step has counted, copied.
@@ -620,8 +639,30 @@ class BaseImporter:
         """
         if not data_list:
             return self.env[model_name]
+        # How many of these were here already, for the protocol line of the
+        # step (_make_result): a record that is refreshed is not one that was
+        # brought. Asked before the load, which makes the missing ones.
+        already_here = self._count_already_here(data_list)
         Model = self.env[model_name].with_context(**IMPORT_CONTEXT)
-        return Model._load_records(data_list)
+        records = Model._load_records(data_list)
+        self._note_refreshed(model_name, already_here)
+        return records
+
+    def _count_already_here(self, data_list):
+        """How many of the records about to be loaded exist here already."""
+        return sum(
+            1 for data in data_list
+            if self.env.ref(data['xml_id'], raise_if_not_found=False))
+
+    def _note_refreshed(self, model_name, already_here):
+        """Remember, for the step's protocol line, records that were loaded
+        over themselves (_count_refreshed_as_matched)."""
+        if not already_here:
+            return
+        refreshed = getattr(self, '_pending_refreshed', None)
+        if refreshed is None:
+            refreshed = self._pending_refreshed = {}
+        refreshed[model_name] = refreshed.get(model_name, 0) + already_here
 
     def _try_load_records(self, model_name, data_list, note=True):
         """Load records with savepoint - skip silently on failure.
@@ -658,9 +699,12 @@ class BaseImporter:
         """
         if not data_list:
             return model_env
+        already_here = self._count_already_here(data_list)
         try:
             with self.env.cr.savepoint():
-                return model_env._load_records(data_list)
+                records = model_env._load_records(data_list)
+            self._note_refreshed(model_env._name, already_here)
+            return records
         except Exception as e:
             _logger.warning("Skipped %s create: %s", model_env._name, e)
             self.note_skip_reason(str(e).split('\n')[0][:160])
@@ -1334,8 +1378,33 @@ class BaseImporter:
             self.note_skip(model, source_id)
         return target_id or False
 
-    def _map_m2m(self, model, source_ids):
-        """Map Many2many field: [id1, id2, ...] → [(6, 0, [target_ids])]."""
+    def _map_m2m(self, model, source_ids, may_be_outside=False, note=True):
+        """Map Many2many field: [id1, id2, ...] → [(6, 0, [target_ids])].
+
+        A member with no match here is never left out in silence. The record
+        still arrives, with the members that have a match - and the protocol
+        line of the step counts and names what is missing (note_lost_link,
+        _make_result). A record that looks complete while it has lost a door,
+        a person or a group is the worst outcome a transfer has: nobody goes
+        looking for it.
+
+        What that does to the step depends on the relation:
+
+        * by default the step is reported as FAILED. The members are records
+          this transfer brings whole (the doors of a reader, the groups a
+          group inherits), so one that is missing is a fault;
+        * with ``may_be_outside`` the step is reported as PARTLY done. The
+          members may lie outside what the operator chose to bring - people
+          without cards, contacts nobody asked for, the doors of a module
+          another company owns - so a missing one is a fact to read, not a
+          fault to stop for.
+
+        A member the operator chose to leave out (None in the map) is their
+        decision, recorded where they made it; it changes nothing here.
+
+        ``note=False`` is for a second pass over a list that was mapped, and
+        noted, once already: one missing member is one line, not two.
+        """
         if not source_ids:
             return [(6, 0, [])]
         # One query for the whole list rather than one per miss.
@@ -1344,8 +1413,10 @@ class BaseImporter:
         target_ids = []
         for sid in source_ids:
             tid = self._get_target_id(model, sid)
-            if tid:  # skip None (skipped) and False (not found)
+            if tid:
                 target_ids.append(tid)
+            elif tid is not None and note:
+                self.note_lost_link(model, sid, outside=may_be_outside)
         return [(6, 0, target_ids)]
 
     def _common_fields(self, source_model, target_model):
@@ -1392,6 +1463,83 @@ class BaseImporter:
             pending = self._pending_skips = {}
         key = (None, text)
         pending[key] = pending.get(key, 0) + count
+
+    def note_lost_link(self, model, source_id, outside=False):
+        """Remember a link that could not be made, for the current protocol line.
+
+        Unlike a skipped row (note_skip), the record itself came across - it
+        is one of its links to other records that did not. Tolerant of test
+        doubles built without __init__, like note_skip.
+
+        :param outside: what the link points at may lie outside what this
+                        transfer was asked to bring (see _map_m2m)
+        """
+        name = '_pending_outside_links' if outside else '_pending_lost_links'
+        lost = getattr(self, name, None)
+        if lost is None:
+            lost = {}
+            setattr(self, name, lost)
+        key = (model, source_id)
+        lost[key] = lost.get(key, 0) + 1
+        _logger.warning(
+            "A link to %s №%s of the other system could not be made: that "
+            "record has no match here. The record that points at it came "
+            "across without the link.", model, source_id)
+
+    def forget_pending_notes(self):
+        """Drop what was noted for a protocol line that will never be written.
+
+        A step that fell over is undone and reported by its own error; what
+        it had noted about records that no longer exist must not be read
+        into the first line of the step after it.
+        """
+        self._pending_skips = {}
+        self._pending_lost_links = {}
+        self._pending_outside_links = {}
+        self._pending_refreshed = {}
+
+    def _drain_links(self, name):
+        """The links noted under ``name`` since the last line: how many, and
+        which records they point at."""
+        lost = getattr(self, name, {})
+        setattr(self, name, {})
+        if not lost:
+            return 0, ''
+
+        def describe(item):
+            (model, ident), count = item
+            label = (self.env[model]._description
+                     if model in self.env else model)
+            return self.env._(
+                "%(kind)s №%(num)s (%(count)s link(s))",
+                kind=label, num=ident, count=count)
+
+        ordered = sorted(lost.items(), key=lambda kv: (-kv[1], str(kv[0])))
+        return sum(lost.values()), self.first_few(ordered, describe, 8)
+
+    def _drain_lost_links(self):
+        """What is to be said about the links lost since the last line.
+
+        :return: (links that fail the step, links outside what was brought,
+                 the sentence for the protocol line)
+        """
+        failed, failed_what = self._drain_links('_pending_lost_links')
+        outside, outside_what = self._drain_links('_pending_outside_links')
+        parts = []
+        if failed:
+            parts.append(self.env._(
+                "%(total)s link(s) were left out, because what they point at did "
+                "not come across: %(what)s. The records of this line that came "
+                "across are here without those links. Bring the missing records across - look at "
+                "the step that carries them - and run the transfer again.",
+                total=failed, what=failed_what))
+        if outside:
+            parts.append(self.env._(
+                "%(total)s link(s) point at records outside what this transfer "
+                "brings and were left out: %(what)s. The records of this line "
+                "are here without those links.",
+                total=outside, what=outside_what))
+        return failed, outside, " | ".join(parts)
 
     def _drain_skip_summary(self):
         """The reasons collected since the last line, as one sentence."""
@@ -1445,6 +1593,17 @@ class BaseImporter:
         reasons = self._drain_skip_summary()
         if reasons:
             error = ("%s | %s" % (error, reasons)) if error else reasons
+        imported_count, linked_count = self._count_refreshed_as_matched(
+            model, imported_count, linked_count)
+        lost_links, outside_links, lost_text = self._drain_lost_links()
+        if lost_text:
+            # The rows are counted as arrived, and they did arrive - which is
+            # exactly why the line must not read as done.
+            error = ("%s | %s" % (error, lost_text)) if error else lost_text
+            if lost_links and status in ('done', 'partial'):
+                status = 'error'
+            elif outside_links and status == 'done':
+                status = 'partial'
         landed = imported_count + linked_count
         if status == 'done' and source_count and not landed:
             # The source holds records of this kind and not one arrived. That

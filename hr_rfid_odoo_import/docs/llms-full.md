@@ -2,7 +2,7 @@
 id: hr_rfid_odoo_import
 title: RFID Odoo Data Import
 module: hr_rfid_odoo_import
-module_version: 19.0.3.1.6
+module_version: 19.0.3.1.7
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Import RFID access control data from older Odoo instances (v14-v18)
-last_updated: '2026-11-23'
-source_digest: sha256:6aa5dabbb84ba5a4e299c9020208831bc90ed73dcb8aa67d117389a711b185ff
+last_updated: '2026-11-30'
+source_digest: sha256:7825fa8adcaed29a910e0c8211f7de1acad8a61d6edcf15408e4e109487d9829
 depends:
 - hr_rfid
 entities:
@@ -66,7 +66,7 @@ chunking:
 ---
 
 
-# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.6
+# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.7
 
 Import RFID access control data from older Odoo instances (v14-v18)
 
@@ -78,7 +78,7 @@ Import RFID access control data from older Odoo instances (v14-v18)
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_odoo_import`
-- **Version**: `19.0.3.1.6`
+- **Version**: `19.0.3.1.7`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -278,6 +278,13 @@ credentials are cleared; start a new one and it will pick up the remainder.
 **Why does a step say "Partly"?** Some of the records of that kind did not
 arrive - usually because what they point at was left out of this transfer. The
 line says how many.
+
+**Why is a step a fault when all its records arrived?** One of them arrived
+without a link it had in the other system - an access group without one of its
+departments, a zone without one of its doors - because what the link points at
+did not come across. The line says how many links were left out and names what
+is missing. Bring the missing records across and run the transfer again; the
+records already here are completed, not doubled.
 
 **Do the cameras start working straight away?** They keep working throughout,
 but they still hold their old plate lists. Refresh each camera's list once the
@@ -626,7 +633,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - The address of the other server, as the connection needs it.
 - **`AccessImporter.run(self, wizard)`** - `models/importers/access_importer.py:29`
   - Execute Phase 4. Each step stands on its own.
-- **`DoorRelFinisher.run(self, wizard)`** - `models/importers/access_importer.py:712`
+- **`DoorRelFinisher.run(self, wizard)`** - `models/importers/access_importer.py:715`
 - **`refused_beside(start, stop, other_start, other_stop)`** - `models/importers/attendance_importer.py:56`
   - Whether core refuses a stay of a person beside another of theirs.
 - **`people_by_id(env, ids)`** - `models/importers/attendance_importer.py:83`
@@ -642,44 +649,49 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - Whether that read has reached the end of the source.
 - **`BaseImporter.accumulated_result(self, cursor_key, model, source_count, imported_count, linked_count=0, skipped_count=0, duration=0, status='done', error='', rejected_count=0)`** - `models/importers/base_importer.py:422`
   - One protocol row for a RESUMABLE step - counting the whole transfer.
-- **`BaseImporter.progress_snapshot(self)`** - `models/importers/base_importer.py:448`
+- **`BaseImporter.progress_snapshot(self)`** - `models/importers/base_importer.py:467`
   - Where every read got to and what every step has counted, copied.
-- **`BaseImporter.restore_progress(self, snapshot)`** - `models/importers/base_importer.py:460`
+- **`BaseImporter.restore_progress(self, snapshot)`** - `models/importers/base_importer.py:479`
   - Put the reading position and the counts back where they were.
-- **`BaseImporter.rewind_cursors(self, *cursor_keys)`** - `models/importers/base_importer.py:468`
+- **`BaseImporter.rewind_cursors(self, *cursor_keys)`** - `models/importers/base_importer.py:487`
   - Forget where the named reads got to, so they start over.
-- **`BaseImporter.already_imported(self, model, source_ids)`** - `models/importers/base_importer.py:698`
+- **`BaseImporter.already_imported(self, model, source_ids)`** - `models/importers/base_importer.py:729`
   - Map source ids that were already imported to their target ids.
   - effects: `sql`
-- **`BaseImporter.prefetch_external_ids(self, model, source_ids)`** - `models/importers/base_importer.py:765`
+- **`BaseImporter.prefetch_external_ids(self, model, source_ids)`** - `models/importers/base_importer.py:796`
   - Load what a previous pass already imported into the in-memory map.
-- **`BaseImporter.find_by_external_id(self, model, source_id, expect_text=None, text_field='name')`** - `models/importers/base_importer.py:782`
+- **`BaseImporter.find_by_external_id(self, model, source_id, expect_text=None, text_field='name')`** - `models/importers/base_importer.py:813`
   - The only identity allowed: the source id, through its external ID.
   - effects: `log_warn`, `with_context`
-- **`BaseImporter.link_existing(self, model, source_id, target_id)`** - `models/importers/base_importer.py:824`
+- **`BaseImporter.link_existing(self, model, source_id, target_id)`** - `models/importers/base_importer.py:855`
   - Record a source->target mapping for a record we did NOT create.
   - effects: `sql`
-- **`BaseImporter.adopt_existing(self, model, source_id, record)`** - `models/importers/base_importer.py:1089`
+- **`BaseImporter.adopt_existing(self, model, source_id, record)`** - `models/importers/base_importer.py:1120`
   - Attach the transfer identity to a record the TARGET's own automation created - instead of building a twin next to it.
   - effects: `log_info`
   - touches: `ir.model.data`
-- **`BaseImporter.describe_unmatched_door(self, source_id)`** - `models/importers/base_importer.py:1135`
+- **`BaseImporter.describe_unmatched_door(self, source_id)`** - `models/importers/base_importer.py:1166`
   - One sentence from the SOURCE about a door we could not match.
   - effects: `log_warn`, `with_context`
   - touches: `hr.rfid.door`
-- **`BaseImporter.note_skip(self, model, source_id, count=1)`** - `models/importers/base_importer.py:1376`
+- **`BaseImporter.note_skip(self, model, source_id, count=1)`** - `models/importers/base_importer.py:1431`
   - Remember why a row was left behind, for the current protocol line.
-- **`BaseImporter.note_skip_reason(self, text, count=1)`** - `models/importers/base_importer.py:1388`
+- **`BaseImporter.note_skip_reason(self, text, count=1)`** - `models/importers/base_importer.py:1443`
   - Free-text variant for causes that are not a missing record.
-- **`BaseImporter.first_few(self, items, describe, limit, separator='; ')`** - `models/importers/base_importer.py:1421`
+- **`BaseImporter.note_lost_link(self, model, source_id, outside=False)`** - `models/importers/base_importer.py:1451`
+  - Remember a link that could not be made, for the current protocol line.
+  - effects: `log_warn`
+- **`BaseImporter.forget_pending_notes(self)`** - `models/importers/base_importer.py:1473`
+  - Drop what was noted for a protocol line that will never be written.
+- **`BaseImporter.first_few(self, items, describe, limit, separator='; ')`** - `models/importers/base_importer.py:1553`
   - ``items`` described one by one up to ``limit``, then "and N more".
 - **`CameraImporter.run(self, wizard)`** - `models/importers/camera_importer.py:54`
 - **`ConsistencyImporter.run(self, wizard)`** - `models/importers/consistency_importer.py:70`
   - effects: `log_warn`
 - **`CoreImporter.run(self, wizard)`** - `models/importers/core_importer.py:48`
   - Execute Phase 1 + Phase 3.
-- **`ZoneImporter.run(self, wizard)`** - `models/importers/core_importer.py:1230`
-- **`IoTableImporter.run(self, wizard)`** - `models/importers/core_importer.py:1258`
+- **`ZoneImporter.run(self, wizard)`** - `models/importers/core_importer.py:1237`
+- **`IoTableImporter.run(self, wizard)`** - `models/importers/core_importer.py:1265`
   - effects: `log_warn`
 - **`EventImporter.run(self, wizard)`** - `models/importers/event_importer.py:33`
   - Execute Phase 5.
@@ -707,7 +719,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`ServiceImporter.run(self, wizard)`** - `models/importers/service_importer.py:26`
   - Execute Phase 6c.
 - **`SiteImporter.run(self, wizard)`** - `models/importers/site_importer.py:48`
-- **`SiteGroupImporter.run(self, wizard)`** - `models/importers/site_importer.py:257`
+- **`SiteGroupImporter.run(self, wizard)`** - `models/importers/site_importer.py:259`
   - effects: `with_context`
 - **`VendingImporter.run(self, wizard)`** - `models/importers/vending_importer.py:50`
   - Execute Phase 6a: Vending.
@@ -717,18 +729,18 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`AccessImporter._import_access_groups(self)`** - `models/importers/access_importer.py:40`
   - Step 20: hr.rfid.access.group - TWO PASSES (inherited_ids M2M self-ref).
   - effects: `with_context`
-- **`AccessImporter._import_ag_door_rels(self)`** - `models/importers/access_importer.py:127`
+- **`AccessImporter._import_ag_door_rels(self)`** - `models/importers/access_importer.py:130`
   - Step 21: hr.rfid.access.group.door.rel - AG↔Door relations.
-- **`AccessImporter._import_ag_employee_rels(self)`** - `models/importers/access_importer.py:234`
+- **`AccessImporter._import_ag_employee_rels(self)`** - `models/importers/access_importer.py:237`
   - Step 22: hr.rfid.access.group.employee.rel - exact copy from source.
-- **`AccessImporter._copy_ag_rels_verbatim(self, model, owner_column, refused)`** - `models/importers/access_importer.py:317`
+- **`AccessImporter._copy_ag_rels_verbatim(self, model, owner_column, refused)`** - `models/importers/access_importer.py:320`
   - Copy memberships the v19 model layer refuses to create (D41).
   - effects: `log_debug`, `log_warn`, `with_context`
-- **`AccessImporter._import_ag_contact_rels(self)`** - `models/importers/access_importer.py:411`
+- **`AccessImporter._import_ag_contact_rels(self)`** - `models/importers/access_importer.py:414`
   - Step 23: hr.rfid.access.group.contact.rel - exact copy from source.
-- **`AccessImporter._import_cards(self)`** - `models/importers/access_importer.py:487`
+- **`AccessImporter._import_cards(self)`** - `models/importers/access_importer.py:490`
   - Step 24: hr.rfid.card - with EXACT active state from source.
-- **`AccessImporter._department_second_pass(self)`** - `models/importers/access_importer.py:616`
+- **`AccessImporter._department_second_pass(self)`** - `models/importers/access_importer.py:619`
   - Step 25: hr.department SECOND PASS - update AG back-references.
   - effects: `with_context`
 - **`AttendanceImporter._import_attendance(self)`** - `models/importers/attendance_importer.py:149`
@@ -797,79 +809,85 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`BaseImporter._read_all(self, model, domain, fields, cursor_key, batch_size=1000)`** - `models/importers/base_importer.py:343`
   - ID-based pagination for large datasets.
   - effects: `log_info`
-- **`BaseImporter._search_count(self, model, domain)`** - `models/importers/base_importer.py:480`
+- **`BaseImporter._count_refreshed_as_matched(self, model, imported_count, linked_count)`** - `models/importers/base_importer.py:452`
+  - Move the records that were here already from "brought" to "matched".
+- **`BaseImporter._search_count(self, model, domain)`** - `models/importers/base_importer.py:499`
   - Count records in source (including archived - see SOURCE_READ_CONTEXT).
-- **`BaseImporter._has_field(self, model, field_name)`** - `models/importers/base_importer.py:496`
+- **`BaseImporter._has_field(self, model, field_name)`** - `models/importers/base_importer.py:515`
   - Check if field exists in source model via fields_get().
-- **`BaseImporter._has_stored_field(self, model, field_name)`** - `models/importers/base_importer.py:506`
+- **`BaseImporter._has_stored_field(self, model, field_name)`** - `models/importers/base_importer.py:525`
   - Whether the source can actually READ that field back.
-- **`BaseImporter._readable_fields(self, model, candidates)`** - `models/importers/base_importer.py:524`
+- **`BaseImporter._readable_fields(self, model, candidates)`** - `models/importers/base_importer.py:543`
   - The subset of ``candidates`` this source can actually hand over.
   - effects: `log_warn`
-- **`BaseImporter._can_read_fields(self, model, fields)`** - `models/importers/base_importer.py:561`
+- **`BaseImporter._can_read_fields(self, model, fields)`** - `models/importers/base_importer.py:580`
   - Whether one row of ``model`` can be read with exactly these fields.
-- **`BaseImporter._get_source_fields(self, model)`** - `models/importers/base_importer.py:579`
+- **`BaseImporter._get_source_fields(self, model)`** - `models/importers/base_importer.py:598`
   - Get all source fields metadata (cached).
-- **`BaseImporter._has_model(self, model)`** - `models/importers/base_importer.py:585`
+- **`BaseImporter._has_model(self, model)`** - `models/importers/base_importer.py:604`
   - Check if model exists in source.
-- **`BaseImporter._load_records(self, model_name, data_list)`** - `models/importers/base_importer.py:598`
+- **`BaseImporter._load_records(self, model_name, data_list)`** - `models/importers/base_importer.py:617`
   - Create by external ID, or refresh what that external ID already names.
   - effects: `with_context`
-- **`BaseImporter._try_load_records(self, model_name, data_list, note=True)`** - `models/importers/base_importer.py:626`
+- **`BaseImporter._try_load_records(self, model_name, data_list, note=True)`** - `models/importers/base_importer.py:657`
   - Load records with savepoint - skip silently on failure.
   - effects: `log_warn`
-- **`BaseImporter._try_load_records_quiet_env(self, model_env, data_list)`** - `models/importers/base_importer.py:652`
+- **`BaseImporter._try_load_records_quiet_env(self, model_env, data_list)`** - `models/importers/base_importer.py:683`
   - _try_load_records on a caller-prepared environment.
   - effects: `log_warn`
-- **`BaseImporter._direct_sql_insert(self, table, columns, rows, batch_size=5000)`** - `models/importers/base_importer.py:669`
+- **`BaseImporter._direct_sql_insert(self, table, columns, rows, batch_size=5000)`** - `models/importers/base_importer.py:700`
   - Direct SQL INSERT into target DB - bypass ORM.
-- **`BaseImporter._match_by_external_id(self, model, source_ids)`** - `models/importers/base_importer.py:729`
+- **`BaseImporter._match_by_external_id(self, model, source_ids)`** - `models/importers/base_importer.py:760`
   - Map source records to the SAME records shipped with our modules.
   - effects: `log_warn`
-- **`BaseImporter._direct_sql_insert_tracked(self, table, columns, rows, model, source_ids, batch_size=5000)`** - `models/importers/base_importer.py:845`
+- **`BaseImporter._direct_sql_insert_tracked(self, table, columns, rows, model, source_ids, batch_size=5000)`** - `models/importers/base_importer.py:876`
   - Idempotent bulk INSERT: SQL speed + ``ir.model.data`` external ID.
   - effects: `log_info`, `log_warn`, `raise:UserError`, `sql`
-- **`BaseImporter._explain_refused_rows(self, table, columns, model, refused)`** - `models/importers/base_importer.py:957`
+- **`BaseImporter._explain_refused_rows(self, table, columns, model, refused)`** - `models/importers/base_importer.py:988`
   - Name the exact constraint behind every refused row, in the protocol.
   - effects: `log_warn`, `sql`
-- **`BaseImporter._xml_id_name(self, model_prefix, source_id)`** - `models/importers/base_importer.py:1006`
+- **`BaseImporter._xml_id_name(self, model_prefix, source_id)`** - `models/importers/base_importer.py:1037`
   - Name part of the external ID (without the module prefix).
-- **`BaseImporter._xml_id(self, model_prefix, source_id)`** - `models/importers/base_importer.py:1016`
+- **`BaseImporter._xml_id(self, model_prefix, source_id)`** - `models/importers/base_importer.py:1047`
   - Full XML ID for ir.model.data.
-- **`BaseImporter._get_target_id(self, model, source_id)`** - `models/importers/base_importer.py:1023`
+- **`BaseImporter._get_target_id(self, model, source_id)`** - `models/importers/base_importer.py:1054`
   - Get target ID from previously imported record.
-- **`BaseImporter._set_target_id(self, model, source_id, target_id)`** - `models/importers/base_importer.py:1035`
+- **`BaseImporter._set_target_id(self, model, source_id, target_id)`** - `models/importers/base_importer.py:1066`
   - Store source → target ID mapping.
-- **`BaseImporter._require_target_id(self, model, source_id, context_msg='')`** - `models/importers/base_importer.py:1039`
+- **`BaseImporter._require_target_id(self, model, source_id, context_msg='')`** - `models/importers/base_importer.py:1070`
   - Get target ID or raise error if not found (fail hard).
   - effects: `raise:UserError`
-- **`BaseImporter._resolve_from_imd(self, model, source_id)`** - `models/importers/base_importer.py:1073`
+- **`BaseImporter._resolve_from_imd(self, model, source_id)`** - `models/importers/base_importer.py:1104`
   - Try to resolve target ID from ir.model.data.
   - effects: `sudo`
   - touches: `ir.model.data`
-- **`BaseImporter._map_company(self, source_company_id)`** - `models/importers/base_importer.py:1236`
+- **`BaseImporter._map_company(self, source_company_id)`** - `models/importers/base_importer.py:1267`
   - Map source company ID to target company ID.
-- **`BaseImporter._company_domain(self)`** - `models/importers/base_importer.py:1246`
+- **`BaseImporter._company_domain(self)`** - `models/importers/base_importer.py:1277`
   - Return domain filter for source companies being imported.
-- **`BaseImporter._target_columns(self, model)`** - `models/importers/base_importer.py:1253`
+- **`BaseImporter._target_columns(self, model)`** - `models/importers/base_importer.py:1284`
   - Real database columns of a target model.
-- **`BaseImporter._scoped_domain(self, path='')`** - `models/importers/base_importer.py:1268`
+- **`BaseImporter._scoped_domain(self, path='')`** - `models/importers/base_importer.py:1299`
   - Domain restricting a model to the companies in scope.
-- **`BaseImporter._source_company_ids(self)`** - `models/importers/base_importer.py:1290`
+- **`BaseImporter._source_company_ids(self)`** - `models/importers/base_importer.py:1321`
   - Return list of source company IDs being imported.
-- **`BaseImporter._m2o_id(value)`** (`@staticmethod`) - `models/importers/base_importer.py:1297`
+- **`BaseImporter._m2o_id(value)`** (`@staticmethod`) - `models/importers/base_importer.py:1328`
   - Bare id of a Many2one value, whichever shape the read returned.
-- **`BaseImporter._map_m2o(self, model, source_val)`** - `models/importers/base_importer.py:1311`
+- **`BaseImporter._map_m2o(self, model, source_val)`** - `models/importers/base_importer.py:1342`
   - Map Many2one field: [id, name] or id → target_id or False.
-- **`BaseImporter._map_m2m(self, model, source_ids)`** - `models/importers/base_importer.py:1337`
+- **`BaseImporter._map_m2m(self, model, source_ids, may_be_outside=False)`** - `models/importers/base_importer.py:1368`
   - Map Many2many field: [id1, id2, ...] → [(6, 0, [target_ids])].
-- **`BaseImporter._common_fields(self, source_model, target_model)`** - `models/importers/base_importer.py:1351`
+- **`BaseImporter._common_fields(self, source_model, target_model)`** - `models/importers/base_importer.py:1406`
   - Get fields that exist in both source and target.
-- **`BaseImporter._drain_skip_summary(self)`** - `models/importers/base_importer.py:1396`
+- **`BaseImporter._drain_links(self, name)`** - `models/importers/base_importer.py:1485`
+  - The links noted under ``name`` since the last line: how many, and which records they point at.
+- **`BaseImporter._drain_lost_links(self)`** - `models/importers/base_importer.py:1504`
+  - What is to be said about the links lost since the last line.
+- **`BaseImporter._drain_skip_summary(self)`** - `models/importers/base_importer.py:1528`
   - The reasons collected since the last line, as one sentence.
-- **`BaseImporter._make_result(self, model, source_count, imported_count, linked_count=0, skipped_count=0, duration=0, status='done', error='', rejected_count=0)`** - `models/importers/base_importer.py:1433`
+- **`BaseImporter._make_result(self, model, source_count, imported_count, linked_count=0, skipped_count=0, duration=0, status='done', error='', rejected_count=0)`** - `models/importers/base_importer.py:1565`
   - One row of the import protocol.
-- **`BaseImporter._log(self, msg, *args)`** - `models/importers/base_importer.py:1475`
+- **`BaseImporter._log(self, msg, *args)`** - `models/importers/base_importer.py:1618`
   - Log a message.
   - effects: `log_info`
 - **`CameraImporter._check_credentials_are_readable(self)`** - `models/importers/camera_importer.py:67`
@@ -977,11 +995,11 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - Step 17: hr.rfid.ctrl.th - depends on ctrl + door.
 - **`CoreImporter._import_zones(self)`** - `models/importers/core_importer.py:1009`
   - Step 18: hr.rfid.zone - M2M: door_ids, departments, categories, employees, contacts.
-- **`CoreImporter._carry_forgotten_badge_settings(self, source_zones)`** - `models/importers/core_importer.py:1090`
+- **`CoreImporter._carry_forgotten_badge_settings(self, source_zones)`** - `models/importers/core_importer.py:1094`
   - What the OLD zones said about forgotten badges, said here properly.
   - effects: `log_info`
   - touches: `res.company`
-- **`CoreImporter._import_notifications(self)`** - `models/importers/core_importer.py:1138`
+- **`CoreImporter._import_notifications(self)`** - `models/importers/core_importer.py:1142`
   - Step 19: hr.rfid.notification - owned by its zone.
 - **`EventImporter._event_date_domain(self, field='event_time')`** - `models/importers/event_importer.py:43`
   - Build date filter domain for events.
@@ -1179,7 +1197,7 @@ XML records seeded at install and scheduled actions.
 
 ## UI & Frontend <a id='assets'></a>
 
-JavaScript, SCSS, OWL components and QWeb templates shipped by this module.
+Frontend files shipped by this module, by kind.
 
 
 **Asset bundles extended in the manifest**: `web.assets_tests` (tests only)
@@ -1667,7 +1685,7 @@ what it closed; clears the stored credentials), `_finish_reporting_failures`.
   the two constants above, source installation wildcarded)
 - **`NAMES_SHOWN`** = `3`, **`DEFAULT_LOOKBACK_DAYS`** = `30` (the same window
   the rebuild starts from when no date is given)
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `git_log` (7)
 
@@ -1703,6 +1721,6 @@ Commit `b839ce5dc2` (2026-03-19): [FIX] hr_rfid_odoo_import: Improve data comple
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_odoo_import`
-- Source digest: `sha256:6aa5dabbb84ba5a4e299c9020208831bc90ed73dcb8aa67d117389a711b185ff`
-- Generated at: `2026-11-23T10:07:38+00:00`
+- Source digest: `sha256:7825fa8adcaed29a910e0c8211f7de1acad8a61d6edcf15408e4e109487d9829`
+- Generated at: `2026-11-30T08:50:30+00:00`
 - Generator: `polimex_module_knowledge`
