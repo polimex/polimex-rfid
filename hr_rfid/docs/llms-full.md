@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.3
+module_version: 19.0.2.36.4
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-02'
-source_digest: sha256:3334a744b4bd51918f34c2858e3818b1f07f004183c4c10f697fe32e2994c4be
+source_digest: sha256:1f839fae098c5bbcdc4bd082efde5959febdc52c429419b0f79fdf8e4e154e21
 depends:
 - hr
 - contacts
@@ -111,7 +111,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.3
+# RFID Access Control - `hr_rfid` v19.0.2.36.4
 
 Manage employee access control
 
@@ -123,7 +123,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.3`
+- **Version**: `19.0.2.36.4`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -463,10 +463,10 @@ Python class `Digest` in `models/digest.py:8`.  Model.  Inherits: `digest.digest
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `kpi_hr_rfid_denied` | Boolean | Denied Events |  | ✓ | Include a 'Count of denied card swipes' KPI in the digest email — covers card-no |
-| `kpi_hr_rfid_granted` | Boolean | Granted Events |  | ✓ | Include a 'Count of granted accesses' KPI in the digest email — covers normal an |
-| `kpi_hr_rfid_system` | Boolean | System Events |  | ✓ | Include a 'Count of system events' KPI (controller power loss, tamper, etc.) in  |
-| `kpi_hr_rfid_command` | Boolean | Commands executed |  | ✓ | Include a 'Count of commands sent to controllers' KPI in the digest email — usef |
+| `kpi_hr_rfid_denied` | Boolean | Denied Events |  | ✓ | Include a 'Count of denied card swipes' KPI in the digest email — covers card-not-recognised, wrong-time-schedule, anti-passback, and similar refusals. |
+| `kpi_hr_rfid_granted` | Boolean | Granted Events |  | ✓ | Include a 'Count of granted accesses' KPI in the digest email — covers normal and emergency-mode allowed swipes. |
+| `kpi_hr_rfid_system` | Boolean | System Events |  | ✓ | Include a 'Count of system events' KPI (controller power loss, tamper, etc.) in the digest email. |
+| `kpi_hr_rfid_command` | Boolean | Commands executed |  | ✓ | Include a 'Count of commands sent to controllers' KPI in the digest email — useful for sanity-checking command queue depth. |
 | `kpi_hr_rfid_card` | Boolean | Active cards |  | ✓ | Include a 'Count of cards created this period' KPI in the digest email. |
 | `kpi_hr_rfid_denied_value` | Integer | Kpi Hr Rfid Denied Value |  | - | Live count of denied access events during the digest window. |
 | `kpi_hr_rfid_granted_value` | Integer | Kpi Hr Rfid Granted Value |  | - | Live count of granted access events during the digest window. |
@@ -481,8 +481,8 @@ Python class `HrDepartment` in `models/hr_department.py:8`.  Model.  Inherits: `
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `hr_rfid_default_access_group` | Many2one → \`hr.rfid.access.group\` | Default Access Group |  | ✓ | New employees in this department will automatically receive this access group. T |
-| `hr_rfid_allowed_access_groups` | Many2many → \`hr.rfid.access.group\` | Available Access Groups |  | ✓ | Define which access groups can be assigned to employees in this department. This |
+| `hr_rfid_default_access_group` | Many2one → \`hr.rfid.access.group\` | Default Access Group |  | ✓ | New employees in this department will automatically receive this access group. This ensures they have the basic door access needed for their work area from day one. |
+| `hr_rfid_allowed_access_groups` | Many2many → \`hr.rfid.access.group\` | Available Access Groups |  | ✓ | Define which access groups can be assigned to employees in this department. This helps maintain security by limiting access options to relevant areas only. For example, IT department can access server rooms, while HR can access personnel files. |
 
 #### Notable methods
 
@@ -501,8 +501,8 @@ Python class `HrDepartmentAccGrWizard` in `models/hr_department.py:92`.  Transie
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `dep_id` | Many2one → \`hr.department\` | Department | ✓ | ✓ | Department this wizard run targets. Set automatically from the selected record(s |
-| `acc_grs` | Many2many → \`hr.rfid.access.group\` | Department Access Groups |  | ✓ | Select all access groups that should be available for employees in this departme |
+| `dep_id` | Many2one → \`hr.department\` | Department | ✓ | ✓ | Department this wizard run targets. Set automatically from the selected record(s); read-only for the user. |
+| `acc_grs` | Many2many → \`hr.rfid.access.group\` | Department Access Groups |  | ✓ | Select all access groups that should be available for employees in this department. Only these groups can be assigned to department members. |
 
 #### Notable methods
 
@@ -515,8 +515,8 @@ Python class `HrDepartmentDefAccGrWizard` in `models/hr_department.py:131`.  Tra
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `dep_id` | Many2one → \`hr.department\` | Department | ✓ | ✓ | Department this wizard run targets. Set automatically from the selected record(s |
-| `def_acc_gr` | Many2one → \`hr.rfid.access.group\` | New Default Access Group | ✓ | ✓ | Choose the access group that new employees will automatically receive. This shou |
+| `dep_id` | Many2one → \`hr.department\` | Department | ✓ | ✓ | Department this wizard run targets. Set automatically from the selected record(s); read-only for the user. |
+| `def_acc_gr` | Many2one → \`hr.rfid.access.group\` | New Default Access Group | ✓ | ✓ | Choose the access group that new employees will automatically receive. This should include the basic areas they need to access for their daily work. |
 
 #### Notable methods
 
@@ -530,10 +530,10 @@ Python class `HrDepartmentMassAccGrsWiz` in `models/hr_department.py:170`.  Tran
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `dep_id` | Many2one → \`hr.department\` | Department | ✓ | ✓ | Department this wizard run targets. Set automatically from the selected record(s |
-| `acc_gr_ids` | Many2many → \`hr.rfid.access.group\` | Access Groups |  | ✓ | Select one or more access groups to add or remove from department employees. Thi |
-| `expiration` | Datetime | Access Expiration |  | ✓ | Set an expiration date for these access rights (optional). Perfect for temporary |
-| `exclude_ids` | Many2many → \`hr.employee\` | Exclude Employees |  | ✓ | Select specific employees who should NOT receive these access changes. Useful wh |
+| `dep_id` | Many2one → \`hr.department\` | Department | ✓ | ✓ | Department this wizard run targets. Set automatically from the selected record(s); read-only for the user. |
+| `acc_gr_ids` | Many2many → \`hr.rfid.access.group\` | Access Groups |  | ✓ | Select one or more access groups to add or remove from department employees. This is useful for granting temporary access or updating permissions in bulk. |
+| `expiration` | Datetime | Access Expiration |  | ✓ | Set an expiration date for these access rights (optional). Perfect for temporary projects, visitor access, or time-limited assignments. Leave empty for permanent access. |
+| `exclude_ids` | Many2many → \`hr.employee\` | Exclude Employees |  | ✓ | Select specific employees who should NOT receive these access changes. Useful when updating an entire department except for a few individuals. |
 
 #### Notable methods
 
@@ -547,8 +547,8 @@ Python class `HrDepartmentAddDefAccGrWizard` in `models/hr_department.py:230`.  
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `dep_id` | Many2one → \`hr.department\` | Department | ✓ | ✓ | Department this wizard run targets. Set automatically from the selected record(s |
-| `acc_gr` | Many2one → \`hr.rfid.access.group\` | New Access Group | ✓ | ✓ | This access group will be added to the department's available groups AND set as  |
+| `dep_id` | Many2one → \`hr.department\` | Department | ✓ | ✓ | Department this wizard run targets. Set automatically from the selected record(s); read-only for the user. |
+| `acc_gr` | Many2one → \`hr.rfid.access.group\` | New Access Group | ✓ | ✓ | This access group will be added to the department's available groups AND set as the default for new employees. Existing employees without access groups will also receive this group. |
 
 ### `hr.employee` <a id='model-hr-employee'></a>
 Python class `HrEmployee` in `models/hr_employee.py:7`.  Model.  Inherits: `hr.employee`.
@@ -557,13 +557,13 @@ Python class `HrEmployee` in `models/hr_employee.py:7`.  Model.  Inherits: `hr.e
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `hr_rfid_pin_code` | Char | User pin code |  | ✓ | 4-digit PIN code for secure door access. Used in combination with RFID cards for |
-| `hr_rfid_access_group_ids` | One2many → \`hr.rfid.access.group.employee.rel\` | Access Groups |  | ✓ | RFID access groups determine which doors and areas this employee can access. Acc |
-| `hr_rfid_card_ids` | One2many → \`hr.rfid.card\` | RFID Card |  | ✓ | RFID cards assigned to this employee for access control. Multiple cards can be a |
-| `hr_rfid_event_ids` | One2many → \`hr.rfid.event.user\` | RFID Events |  | ✓ | Access events log for this employee including door entries/exits, access denials |
-| `in_zone_ids` | Many2many → \`hr.rfid.zone\` | Current Zones |  | - | Security zones where this employee is currently present. Automatically updated b |
-| `employee_event_count` | Char | Event Count |  | - | Total number of RFID events recorded for this employee. Click to view detailed e |
-| `employee_doors_count` | Char | Accessible Doors Count |  | - | Number of doors this employee can access based on their assigned access groups.  |
+| `hr_rfid_pin_code` | Char | User pin code |  | ✓ | 4-digit PIN code for secure door access. Used in combination with RFID cards for two-factor authentication. Default '0000' means no PIN required. The PIN must be entered on door readers when accessing restricted areas. |
+| `hr_rfid_access_group_ids` | One2many → \`hr.rfid.access.group.employee.rel\` | Access Groups |  | ✓ | RFID access groups determine which doors and areas this employee can access. Access groups define time schedules, door permissions, and security policies. Groups can have expiration dates and are automatically synchronized with the employee's department. |
+| `hr_rfid_card_ids` | One2many → \`hr.rfid.card\` | RFID Card |  | ✓ | RFID cards assigned to this employee for access control. Multiple cards can be assigned (e.g., main card, backup card, temporary card). Cards can be activated/deactivated, have expiration dates, and support different card types (RFID, Barcode). Inactive cards are shown but won't grant access. |
+| `hr_rfid_event_ids` | One2many → \`hr.rfid.event.user\` | RFID Events |  | ✓ | Access events log for this employee including door entries/exits, access denials, and system events. Shows complete history of RFID card usage with timestamps, door information, and event status. Useful for security auditing and troubleshooting access issues. |
+| `in_zone_ids` | Many2many → \`hr.rfid.zone\` | Current Zones |  | - | Security zones where this employee is currently present. Automatically updated based on entry/exit events through RFID controlled doors. Used for tracking employee location and zone-based access control. |
+| `employee_event_count` | Char | Event Count |  | - | Total number of RFID events recorded for this employee. Click to view detailed event history. |
+| `employee_doors_count` | Char | Accessible Doors Count |  | - | Number of doors this employee can access based on their assigned access groups. Click to view the complete list of accessible doors. |
 
 #### Notable methods
 
@@ -608,19 +608,19 @@ Python class `HrRfidAccessGroup` in `models/hr_rfid_access_group.py:16`.  Model.
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Name |  | ✓ | A descriptive name for this access group. This helps you identify and organize d |
-| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company this access group belongs to. In multi-company environments, access  |
-| `delay_between_events` | Integer | Delay Between Events |  | ✓ | Anti-passback feature: Sets the minimum time (in seconds) that must pass between |
-| `employee_ids` | One2many → \`hr.rfid.access.group.employee.rel\` | Users |  | ✓ | Employees who are directly assigned to this access group. Each employee can have |
-| `contact_ids` | One2many → \`hr.rfid.access.group.contact.rel\` | Contacts |  | ✓ | External contacts (visitors, contractors, service providers) who are assigned to |
-| `door_ids` | One2many → \`hr.rfid.access.group.door.rel\` | Doors |  | ✓ | The physical doors that members of this access group can open. Each door can hav |
-| `default_department_ids` | One2many → \`hr.department\` | Department (Default) |  | ✓ | Departments where this access group is automatically assigned to all employees.  |
-| `department_ids` | Many2many → \`hr.department\` | Departments |  | ✓ | Departments that can optionally use this access group. While not automatically a |
-| `inherited_ids` | Many2many → \`hr.rfid.access.group\` | Inherited access groups |  | ✓ | Other access groups whose permissions are included in this group. This creates a |
-| `inheritor_ids` | Many2many → \`hr.rfid.access.group\` | Inheritors |  | ✓ | Access groups that inherit permissions from this group. Changes to this group's  |
-| `all_door_ids` | Many2many → \`hr.rfid.access.group.door.rel\` | All doors |  | - | Complete list of doors accessible with this group, including both directly assig |
-| `all_employee_ids` | Many2many → \`hr.rfid.access.group.employee.rel\` | All employees |  | - | Complete list of employees who have access to this group's doors, including both |
-| `all_contact_ids` | Many2many → \`hr.rfid.access.group.contact.rel\` | All contacts |  | - | Complete list of external contacts who have access to this group's doors, includ |
+| `name` | Char | Name |  | ✓ | A descriptive name for this access group. This helps you identify and organize different access permissions across your organization. For example: "Office Hours Access", "24/7 Security Access", or "Warehouse Weekend Access". |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company this access group belongs to. In multi-company environments, access groups are separated by company for security. Users from one company cannot use access groups from another company. |
+| `delay_between_events` | Integer | Delay Between Events |  | ✓ | Anti-passback feature: Sets the minimum time (in seconds) that must pass between card uses on any door in this group. This prevents rapid re-entry and card sharing. For example, setting 60 means users must wait at least 1 minute before using their card again. Set to 0 to disable this feature. Note: This only works with controllers that have External DB enabled. |
+| `employee_ids` | One2many → \`hr.rfid.access.group.employee.rel\` | Users |  | ✓ | Employees who are directly assigned to this access group. Each employee can have multiple access groups with different activation dates and expiration times. Access rights are automatically synchronized with the employee's RFID cards. |
+| `contact_ids` | One2many → \`hr.rfid.access.group.contact.rel\` | Contacts |  | ✓ | External contacts (visitors, contractors, service providers) who are assigned to this access group. Like employees, contacts can have time-limited access with specific activation and expiration dates. Perfect for managing temporary access for non-employees. |
+| `door_ids` | One2many → \`hr.rfid.access.group.door.rel\` | Doors |  | ✓ | The physical doors that members of this access group can open. Each door can have its own time schedule (e.g., business hours only) and alarm rights. Use the "Add Doors" button to assign doors to this group. |
+| `default_department_ids` | One2many → \`hr.department\` | Department (Default) |  | ✓ | Departments where this access group is automatically assigned to all employees. When a new employee joins these departments, they automatically receive this access group. This is useful for standard access rights like "All employees can access main entrance during office hours". |
+| `department_ids` | Many2many → \`hr.department\` | Departments |  | ✓ | Departments that can optionally use this access group. While not automatically assigned, employees in these departments can be manually given this access group. Useful for special permissions like "IT department can optionally have server room access". |
+| `inherited_ids` | Many2many → \`hr.rfid.access.group\` | Inherited access groups |  | ✓ | Other access groups whose permissions are included in this group. This creates a hierarchy where this group automatically includes all doors from inherited groups. For example, "Manager Access" might inherit from "Employee Access" to include all employee doors plus additional manager-only doors. |
+| `inheritor_ids` | Many2many → \`hr.rfid.access.group\` | Inheritors |  | ✓ | Access groups that inherit permissions from this group. Changes to this group's doors will automatically affect all inheritor groups. This shows which higher-level groups depend on this one. |
+| `all_door_ids` | Many2many → \`hr.rfid.access.group.door.rel\` | All doors |  | - | Complete list of doors accessible with this group, including both directly assigned doors and doors inherited from other access groups. This gives you a full overview of what areas users in this group can access. |
+| `all_employee_ids` | Many2many → \`hr.rfid.access.group.employee.rel\` | All employees |  | - | Complete list of employees who have access to this group's doors, including both directly assigned employees and those who have this access through inheritor groups. This helps you see everyone who would be affected by changes to this group. |
+| `all_contact_ids` | Many2many → \`hr.rfid.access.group.contact.rel\` | All contacts |  | - | Complete list of external contacts who have access to this group's doors, including both directly assigned contacts and those who have this access through inheritor groups. Useful for auditing who has access to specific areas. |
 
 #### Notable methods
 
@@ -672,11 +672,11 @@ Python class `HrRfidAccessGroupDoorRel` in `models/hr_rfid_access_group.py:454`.
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `access_group_id` | Many2one → \`hr.rfid.access.group\` | Access Group | ✓ | ✓ | The access group that defines which doors can be accessed. This links doors to u |
-| `door_id` | Many2one → \`hr.rfid.door\` | Door | ✓ | ✓ | The physical door or access point that members of this access group can open. Ea |
-| `card_type` | Many2one → \`hr.rfid.card.type\` | *from door_id.card_type* |  | - | The type of RFID card required for this door (automatically determined by the do |
-| `time_schedule_id` | Many2one → \`hr.rfid.time.schedule\` | Time schedule | ✓ | ✓ | Defines when this door can be accessed by this group. For example: "Monday-Frida |
-| `alarm_rights` | Boolean | Alarm Rights | ✓ | ✓ | Allow users in this group to arm/disarm the door's alarm system. This is typical |
+| `access_group_id` | Many2one → \`hr.rfid.access.group\` | Access Group | ✓ | ✓ | The access group that defines which doors can be accessed. This links doors to users through a flexible permission system. |
+| `door_id` | Many2one → \`hr.rfid.door\` | Door | ✓ | ✓ | The physical door or access point that members of this access group can open. Each door is connected to an RFID controller. |
+| `card_type` | Many2one → \`hr.rfid.card.type\` | *from door_id.card_type* |  | - | The type of RFID card required for this door (automatically determined by the door configuration). Different doors may require different card technologies. |
+| `time_schedule_id` | Many2one → \`hr.rfid.time.schedule\` | Time schedule | ✓ | ✓ | Defines when this door can be accessed by this group. For example: "Monday-Friday 8AM-6PM" or "24/7 Access". Different doors in the same group can have different schedules. |
+| `alarm_rights` | Boolean | Alarm Rights | ✓ | ✓ | Allow users in this group to arm/disarm the door's alarm system. This is typically given to security personnel or managers who need to activate/deactivate security systems. |
 
 #### Notable methods
 
@@ -707,14 +707,14 @@ Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:706
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `state` | Boolean | Active |  | ✓ | Indicates if this access group assignment is currently active. Automatically cal |
-| `internal_state` | Boolean | Internal State |  | ✓ | Internal field used to track state changes and trigger card updates. This is man |
-| `access_group_id` | Many2one → \`hr.rfid.access.group\` | Access Group | ✓ | ✓ | The access group that provides door permissions to the employee or contact. Mult |
-| `activate_on` | Datetime | Activation Date |  | ✓ | The date and time when this access group becomes active for the user. Access wil |
-| `expiration` | Datetime | Expiration Date |  | ✓ | The date and time when this access group expires and access is revoked. Leave em |
-| `visits_counting` | Boolean | Enable Visit Counting |  | ✓ | Enable visit counting to limit the number of times this access can be used. Usef |
-| `permitted_visits` | Integer | Permitted Visits |  | ✓ | Maximum number of visits allowed with this access group. After reaching this lim |
-| `visits_counter` | Integer | Visit Counter |  | ✓ | Current number of visits used. When this reaches the permitted visits limit, acc |
+| `state` | Boolean | Active |  | ✓ | Indicates if this access group assignment is currently active. Automatically calculated based on activation date, expiration date, and visit limits. |
+| `internal_state` | Boolean | Internal State |  | ✓ | Internal field used to track state changes and trigger card updates. This is managed automatically by the system. |
+| `access_group_id` | Many2one → \`hr.rfid.access.group\` | Access Group | ✓ | ✓ | The access group that provides door permissions to the employee or contact. Multiple groups can be assigned with different time periods. |
+| `activate_on` | Datetime | Activation Date |  | ✓ | The date and time when this access group becomes active for the user. Access will not be granted before this date. Useful for scheduling future access or managing new employee start dates. |
+| `expiration` | Datetime | Expiration Date |  | ✓ | The date and time when this access group expires and access is revoked. Leave empty for permanent access. Perfect for temporary employees, contractors, or time-limited projects. |
+| `visits_counting` | Boolean | Enable Visit Counting |  | ✓ | Enable visit counting to limit the number of times this access can be used. Useful for single-use passes, limited service visits, or pay-per-entry scenarios. |
+| `permitted_visits` | Integer | Permitted Visits |  | ✓ | Maximum number of visits allowed with this access group. After reaching this limit, access is automatically revoked. Set to 0 to allow unlimited visits. Example: Set to 10 for a 10-visit gym pass. |
+| `visits_counter` | Integer | Visit Counter |  | ✓ | Current number of visits used. When this reaches the permitted visits limit, access is automatically disabled. This counter increases each time the user enters through any door in this group. |
 
 #### Notable methods
 
@@ -736,7 +736,7 @@ Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:8
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `employee_id` | Many2one → \`hr.employee\` | Employee | ✓ | ✓ | The employee who is assigned to this access group. Access rights are synchronize |
+| `employee_id` | Many2one → \`hr.employee\` | Employee | ✓ | ✓ | The employee who is assigned to this access group. Access rights are synchronized with all active RFID cards belonging to this employee. |
 
 #### Notable methods
 
@@ -758,7 +758,7 @@ Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:95
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `contact_id` | Many2one → \`res.partner\` | Contact | ✓ | ✓ | The external contact (visitor, contractor, service provider) who is assigned to  |
+| `contact_id` | Many2one → \`res.partner\` | Contact | ✓ | ✓ | The external contact (visitor, contractor, service provider) who is assigned to this access group. Access rights are synchronized with all active RFID cards belonging to this contact. |
 
 #### Notable methods
 
@@ -780,11 +780,11 @@ Python class `HrRfidAccessGroupWizard` in `models/hr_rfid_access_group.py:1044`.
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `acc_gr_id` | Many2one → \`hr.rfid.access.group\` | Access Group | ✓ | ✓ | The access group you are currently configuring. This field is automatically set  |
-| `door_ids` | Many2many → \`hr.rfid.door\` | Doors | ✓ | ✓ | Select the doors you want to add to this access group. You can select multiple d |
-| `acc_gr_doors` | Many2many → \`hr.rfid.door\` | All access group doors |  | ✓ | This field stores the current doors in the access group, used internally to filt |
-| `time_schedule_id` | Many2one → \`hr.rfid.time.schedule\` | Time Schedule | ✓ | ✓ | Select when these doors can be accessed. This schedule will apply to all selecte |
-| `alarm_rights` | Boolean | Grant Alarm Rights | ✓ | ✓ | Enable this to allow users to arm/disarm the alarm system on these doors. Typica |
+| `acc_gr_id` | Many2one → \`hr.rfid.access.group\` | Access Group | ✓ | ✓ | The access group you are currently configuring. This field is automatically set based on the group you are editing. |
+| `door_ids` | Many2many → \`hr.rfid.door\` | Doors | ✓ | ✓ | Select the doors you want to add to this access group. You can select multiple doors at once. Each door will be assigned with the time schedule and alarm rights specified below. |
+| `acc_gr_doors` | Many2many → \`hr.rfid.door\` | All access group doors |  | ✓ | This field stores the current doors in the access group, used internally to filter available doors. |
+| `time_schedule_id` | Many2one → \`hr.rfid.time.schedule\` | Time Schedule | ✓ | ✓ | Select when these doors can be accessed. This schedule will apply to all selected doors. Common schedules include "Business Hours", "24/7 Access", or custom schedules for specific needs. |
+| `alarm_rights` | Boolean | Grant Alarm Rights | ✓ | ✓ | Enable this to allow users to arm/disarm the alarm system on these doors. Typically given to security staff, managers, or the last person leaving the building. |
 
 #### Notable methods
 
@@ -799,23 +799,23 @@ Python class `HrRfidCard` in `models/hr_rfid_card.py:17`.  Model.  Inherits: `ma
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `name` | Char | Name |  | - | Display name of the card - shows either the card reference or card number |
-| `internal_number` | Char | Internal Number |  | ✓ | Internal representation of the card number used by the system. This is automatic |
-| `number` | Char | Card Number | ✓ | ✓ | The unique 10-digit number printed on or associated with the RFID card. This is  |
-| `card_input_type` | Selection | Card Input Type |  | ✓ | Technical format of how the card number is encoded. Wiegand 34 bit (5d+5d) split |
-| `card_reference` | Char | Card reference |  | ✓ | A friendly name or ID for this card, such as a badge number printed on the physi |
-| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company this card belongs to. Cards are isolated between companies for secur |
-| `card_type` | Many2one → \`hr.rfid.card.type\` | Card type |  | ✓ | Defines what kind of card this is (e.g., Employee Card, Visitor Card, Service Ca |
-| `employee_id` | Many2one → \`hr.employee\` | Card Owner (Employee) |  | ✓ | The employee who owns this card. Each card must have either an employee or a con |
-| `contact_id` | Many2one → \`res.partner\` | Card Owner (Partner) |  | ✓ | The external contact (visitor, contractor, supplier) who owns this card. Each ca |
-| `activate_on` | Datetime | Activate on |  | ✓ | The date and time when this card becomes active and can be used. Perfect for tem |
-| `deactivate_on` | Datetime | Deactivate on |  | ✓ | The date and time when this card will automatically expire and stop working. Use |
-| `active` | Boolean | Active |  | ✓ | Controls whether this card is currently enabled. Inactive cards will not open an |
-| `cloud_card` | Boolean | Cloud Card | ✓ | ✓ | Cloud cards are managed centrally by the system and work with online controllers |
-| `door_rel_ids` | One2many → \`hr.rfid.card.door.rel\` | Door list |  | ✓ | Technical field linking this card to doors. The actual door access is determined |
-| `door_ids` | Many2many → \`hr.rfid.door\` | Doors |  | - | List of all doors this card currently has access to, based on the owner's access |
+| `internal_number` | Char | Internal Number |  | ✓ | Internal representation of the card number used by the system. This is automatically calculated based on the card input type. |
+| `number` | Char | Card Number | ✓ | ✓ | The unique 10-digit number printed on or associated with the RFID card. This is what the card readers recognize. Example: 0012345678 |
+| `card_input_type` | Selection | Card Input Type |  | ✓ | Technical format of how the card number is encoded. Wiegand 34 bit (5d+5d) splits the number into two 5-digit parts, while Wiegand 34 bit (10d) uses a single 10-digit format. This must match your card reader configuration. |
+| `card_reference` | Char | Card reference |  | ✓ | A friendly name or ID for this card, such as a badge number printed on the physical card (e.g., "Badge #37" or "Visitor Pass 5"). This makes it easier to identify cards without using the technical card number. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company this card belongs to. Cards are isolated between companies for security. |
+| `card_type` | Many2one → \`hr.rfid.card.type\` | Card type |  | ✓ | Defines what kind of card this is (e.g., Employee Card, Visitor Card, Service Card). Doors must be configured to accept this card type for the card to work. Different card types can have different access privileges. |
+| `employee_id` | Many2one → \`hr.employee\` | Card Owner (Employee) |  | ✓ | The employee who owns this card. Each card must have either an employee or a contact as owner, but not both. The card will inherit access rights from the employee's access groups. |
+| `contact_id` | Many2one → \`res.partner\` | Card Owner (Partner) |  | ✓ | The external contact (visitor, contractor, supplier) who owns this card. Each card must have either an employee or a contact as owner, but not both. The card will inherit access rights from the contact's access groups. |
+| `activate_on` | Datetime | Activate on |  | ✓ | The date and time when this card becomes active and can be used. Perfect for temporary access or scheduled start dates. For example, set this to Monday 8:00 AM for a new employee starting that day. |
+| `deactivate_on` | Datetime | Deactivate on |  | ✓ | The date and time when this card will automatically expire and stop working. Useful for temporary visitors, contractors with end dates, or trial periods. Leave empty for cards that should not expire. |
+| `active` | Boolean | Active |  | ✓ | Controls whether this card is currently enabled. Inactive cards will not open any doors, even if they have access rights. Use this to temporarily disable a card without deleting it (e.g., during employee leave). |
+| `cloud_card` | Boolean | Cloud Card | ✓ | ✓ | Cloud cards are managed centrally by the system and work with online controllers. Non-cloud cards are for offline/standalone controllers with their own database. Most cards should be cloud cards unless you have specific offline requirements. |
+| `door_rel_ids` | One2many → \`hr.rfid.card.door.rel\` | Door list |  | ✓ | Technical field linking this card to doors. The actual door access is determined by the card owner's access groups, not by direct card-to-door relationships. |
+| `door_ids` | Many2many → \`hr.rfid.door\` | Doors |  | - | List of all doors this card currently has access to, based on the owner's access groups and the card's active status. This is automatically calculated. |
 | `door_count` | Char | Door Count |  | - | Total number of doors this card can open. Shown as a statistic on the card form. |
-| `pin_code` | Char | Pin Code |  | - | The PIN code associated with this card's owner. Used for doors that require both |
-| `barcode_number` | Char | Barcode Number |  | - | Hexadecimal representation of the card number, used for barcode printing and sca |
+| `pin_code` | Char | Pin Code |  | - | The PIN code associated with this card's owner. Used for doors that require both card and PIN for extra security. |
+| `barcode_number` | Char | Barcode Number |  | - | Hexadecimal representation of the card number, used for barcode printing and scanning. |
 | `is_barcode` | Boolean | Is Barcode |  | - | Indicates if this card is configured as a barcode card type. |
 
 #### Notable methods
@@ -865,9 +865,9 @@ Python class `HrRfidCardType` in `models/hr_rfid_card.py:543`.  Model.  Inherits
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Type Name | ✓ | ✓ | Name for this card type (e.g., "Employee Card", "Visitor Pass", "Contractor Badg |
-| `card_ids` | One2many → \`hr.rfid.card\` | Cards |  | ✓ | All RFID cards that belong to this card type. You can see which cards are using  |
-| `door_ids` | One2many → \`hr.rfid.door\` | Doors |  | ✓ | Doors that are configured to accept this card type. Only cards of this type will |
+| `name` | Char | Type Name | ✓ | ✓ | Name for this card type (e.g., "Employee Card", "Visitor Pass", "Contractor Badge"). This helps categorize cards and control which doors they can access. |
+| `card_ids` | One2many → \`hr.rfid.card\` | Cards |  | ✓ | All RFID cards that belong to this card type. You can see which cards are using this type and manage them from here. |
+| `door_ids` | One2many → \`hr.rfid.door\` | Doors |  | ✓ | Doors that are configured to accept this card type. Only cards of this type will be able to open these doors (assuming the card owner has proper access rights). |
 
 #### Notable methods
 
@@ -886,27 +886,27 @@ Python class `HrRfidCommands` in `models/hr_rfid_command.py:31`.  Model.  Inheri
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `name` | Char | Name |  | - | User-friendly name combining command code and description |
-| `webstack_id` | Many2one → \`hr.rfid.webstack\` | Module | ✓ | ✓ | The communication module (webstack) that connects to the physical controller. Th |
-| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | The physical RFID controller device that manages card readers and access control |
-| `cmd` | Selection | Command | ✓ | ✓ | The type of operation to perform on the controller. Commands starting with "F" r |
-| `cmd_data` | Char | Command data |  | ✓ | Additional parameters or values sent with the command. This might include card n |
-| `status` | Selection | Status |  | ✓ | Current execution state of the command: • Wait: Command is queued and waiting to |
-| `error` | Selection | Error |  | ✓ | Detailed error information when a command fails. Common errors include: • Commun |
+| `webstack_id` | Many2one → \`hr.rfid.webstack\` | Module | ✓ | ✓ | The communication module (webstack) that connects to the physical controller. This module acts as a bridge between the system and the RFID hardware. |
+| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | The physical RFID controller device that manages card readers and access control. This is the hardware unit installed at doors or access points. |
+| `cmd` | Selection | Command | ✓ | ✓ | The type of operation to perform on the controller. Commands starting with "F" read data from the controller, "D" commands write/modify data, and "B" commands handle special operations like alarms or status checks. |
+| `cmd_data` | Char | Command data |  | ✓ | Additional parameters or values sent with the command. This might include card numbers, time settings, or configuration values depending on the command type. |
+| `status` | Selection | Status |  | ✓ | Current execution state of the command: • Wait: Command is queued and waiting to be sent • Process: Command is being executed by the controller • Success: Command completed successfully • Failure: Command failed (check Error field for details) |
+| `error` | Selection | Error |  | ✓ | Detailed error information when a command fails. Common errors include: • Communication errors (module not responding) • Hardware errors (card reader issues) • Configuration errors (invalid parameters) • Controller busy (another operation in progress) |
 | `create_date` | Datetime | Create Date |  | ✓ |  |
-| `ex_timestamp` | Datetime | Execution Time |  | ✓ | The exact date and time when the controller completed processing this command an |
-| `request` | Char | Request |  | ✓ | Technical details: The raw JSON data sent to the module. This is mainly used for |
-| `response` | Char | Response |  | ✓ | Technical details: The raw JSON response received from the module. Contains the  |
-| `card_number` | Char | Card |  | ✓ | The RFID card number this command is related to. For example, when adding or rem |
-| `retries` | Integer | Command retries |  | ✓ | Number of times the system has attempted to resend this command after failures.  |
-| `asked_at` | Datetime | Asked At |  | ✓ | When the command was last asked for: when it was created, when the same button w |
-| `sent_at` | Datetime | Sent At |  | ✓ | When the command was last handed to the module. A command that gets no answer sh |
-| `sent_on_channel` | Boolean | Sent in Real Time |  | ✓ | Set when the command was last handed to the module over its real-time connection |
-| `single_attempt` | Boolean | Sent Once |  | ✓ | Set on a command that is handed to the module only once: an answer to something  |
+| `ex_timestamp` | Datetime | Execution Time |  | ✓ | The exact date and time when the controller completed processing this command and sent back a response. Empty if the command hasn't been executed yet. |
+| `request` | Char | Request |  | ✓ | Technical details: The raw JSON data sent to the module. This is mainly used for troubleshooting communication issues. |
+| `response` | Char | Response |  | ✓ | Technical details: The raw JSON response received from the module. Contains the result data or error information from the controller. |
+| `card_number` | Char | Card |  | ✓ | The RFID card number this command is related to. For example, when adding or removing access rights for a specific card. |
+| `retries` | Integer | Command retries |  | ✓ | Number of times the system has attempted to resend this command after failures. Commands are automatically retried when communication issues occur. |
+| `asked_at` | Datetime | Asked At |  | ✓ | When the command was last asked for: when it was created, when the same button was pressed again while it was still waiting, or when it was marked to be sent again. A door opened or closed from the screen that has not gone out within a minute of this is closed and is not sent later. |
+| `sent_at` | Datetime | Sent At |  | ✓ | When the command was last handed to the module. A command that gets no answer shortly after that is handed over again, or closed as failed. |
+| `sent_on_channel` | Boolean | Sent in Real Time |  | ✓ | Set when the command was last handed to the module over its real-time connection. The module knows such a command by its number, so it can be handed over again right after a reconnect without being carried out twice. A command handed over in the reply to a report of the module has no number the module knows. |
+| `single_attempt` | Boolean | Sent Once |  | ✓ | Set on a command that is handed to the module only once: an answer to something the controller asked at that moment (may this card open the door, how much credit does it have), a door opened or closed from the screen, or routine upkeep that its schedule repeats anyway. Left without an answer, it is closed as failed instead of being sent again later. |
 | `pin_code` | Char | Pin Code (debug info) |  | ✓ | PIN code associated with the card for this command. Used for debugging purposes. |
-| `ts_code` | Char | TS Code (debug info) |  | ✓ | Time Schedule code that defines when the card has access. Used for debugging pur |
-| `rights_data` | Char | Rights Data (debug info) |  | ✓ | Binary representation of access rights being granted. Used for debugging purpose |
-| `rights_mask` | Char | Rights Mask (debug info) |  | ✓ | Binary mask indicating which access rights are being modified. Used for debuggin |
-| `alarm_right` | Boolean | Alarm Data (debug info) |  | ✓ | Indicates if this command includes alarm-related access rights. Used for debuggi |
+| `ts_code` | Char | TS Code (debug info) |  | ✓ | Time Schedule code that defines when the card has access. Used for debugging purposes. |
+| `rights_data` | Char | Rights Data (debug info) |  | ✓ | Binary representation of access rights being granted. Used for debugging purposes. |
+| `rights_mask` | Char | Rights Mask (debug info) |  | ✓ | Binary mask indicating which access rights are being modified. Used for debugging purposes. |
+| `alarm_right` | Boolean | Alarm Data (debug info) |  | ✓ | Indicates if this command includes alarm-related access rights. Used for debugging purposes. |
 
 #### Notable methods
 
@@ -968,11 +968,11 @@ Python class `HrRfidControllerOutputTS` in `models/hr_rfid_ctrl.py:12`.  Model. 
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `output_number` | Integer | Output number | ✓ | ✓ | Physical output number on the controller (1, 2, 3, etc.). Each output can contro |
-| `time_schedule_id` | Many2one → \`hr.rfid.time.schedule\` | Time Schedule | ✓ | ✓ | Time schedule that controls when this output will be active. The output will aut |
-| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | Controller that owns this output-to-time-schedule binding. Cascade on delete — t |
-| `output_count` | Integer | *from controller_id.outputs* |  | - | Number of physical outputs reported by the controller. Used to validate that out |
-| `max_ts` | Integer | *from controller_id.time_schedules* |  | - | Highest time-schedule slot the controller supports. Used to validate that the as |
+| `output_number` | Integer | Output number | ✓ | ✓ | Physical output number on the controller (1, 2, 3, etc.). Each output can control different devices like door locks, alarms, or lights. |
+| `time_schedule_id` | Many2one → \`hr.rfid.time.schedule\` | Time Schedule | ✓ | ✓ | Time schedule that controls when this output will be active. The output will automatically turn on/off based on the schedule. |
+| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | Controller that owns this output-to-time-schedule binding. Cascade on delete — the row disappears with its controller. |
+| `output_count` | Integer | *from controller_id.outputs* |  | - | Number of physical outputs reported by the controller. Used to validate that output_number stays in range. |
+| `max_ts` | Integer | *from controller_id.time_schedules* |  | - | Highest time-schedule slot the controller supports. Used to validate that the assigned schedule fits the controller's capacity. |
 | `time_schedule_number` | Integer | *from time_schedule_id.number* |  | - | Numeric slot of the linked time schedule, shown for quick reference in lists. |
 
 #### Notable methods
@@ -988,10 +988,10 @@ Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:70`.  Model.  Desc
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `i_number` | Integer | Number | ✓ | ✓ | Physical input number on the controller. Each input can monitor different sensor |
-| `i_mask` | Boolean | Mask (NC/NO) | ✓ | ✓ | Input type configuration: Checked = Normally Closed (NC), Unchecked = Normally O |
-| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | Controller that owns this input-mask row. Cascade on delete — the row disappears |
-| `input_count` | Integer | *from controller_id.inputs* |  | - | Total number of physical inputs on the controller — used to display only the mas |
+| `i_number` | Integer | Number | ✓ | ✓ | Physical input number on the controller. Each input can monitor different sensors or switches. |
+| `i_mask` | Boolean | Mask (NC/NO) | ✓ | ✓ | Input type configuration: Checked = Normally Closed (NC), Unchecked = Normally Open (NO). NC means the circuit is closed when inactive, NO means the circuit is open when inactive. |
+| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | Controller that owns this input-mask row. Cascade on delete — the row disappears with its controller. |
+| `input_count` | Integer | *from controller_id.inputs* |  | - | Total number of physical inputs on the controller — used to display only the masks the hardware actually has. |
 
 #### Notable methods
 
@@ -1007,68 +1007,68 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:123`.  Model.  Inheri
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Name | ✓ | ✓ | A descriptive name for this controller (e.g., "Main Entrance Controller", "2nd F |
-| `ctrl_id` | Integer | ID behind IP Module |  | ✓ | Unique identifier for this controller when multiple controllers are connected to |
-| `hw_version` | Selection | Hardware Type |  | ✓ | Hardware model of the controller. Different models support different features: d |
-| `serial_number` | Char | Serial |  | ✓ | Factory-assigned unique serial number. This 4-character code is used for hardwar |
-| `sw_version` | Char | Version |  | ✓ | Firmware version running on the controller. Format: X.YZ where X is major versio |
-| `inputs` | Integer | Inputs |  | ✓ | Number of physical input connections available on this controller. Inputs are us |
-| `inputs_mask` | Integer | Inputs Mask |  | ✓ | Binary mask that defines the type of each input (NC/NO). Each bit represents one |
-| `input_mask_ids` | One2many → \`hr.rfid.ctrl.input.mask\` | Input Masks |  | ✓ | Per-input NC/NO configuration. One row per physical input. Toggling a row sends  |
-| `input_states` | Integer | Input States |  | ✓ | Current state of all inputs as a binary value. Each bit represents one input: 1  |
-| `outputs` | Integer | Outputs |  | ✓ | Number of physical output connections (relays) available on this controller. Out |
-| `output_states` | Integer | Output States |  | ✓ | Current state of all outputs as a binary value. Each bit represents one output:  |
-| `output_ts_ids` | One2many → \`hr.rfid.ctrl.output.ts\` | Output's Time schedules |  | ✓ | Control the Output's Time schedules of the controller. You can add PLC-like logi |
-| `relay_output_mask` | Boolean | Relay Output Mask |  | ✓ | Relay output configuration for relay controllers. When enabled, relay outputs op |
-| `readers` | Integer | Readers |  | ✓ | Number of RFID card readers that can be connected to this controller. Each reade |
-| `time_schedules` | Integer | Time Schedules |  | ✓ | Maximum number of time schedules this controller can store. Time schedules defin |
-| `io_table_lines` | Integer | IO Table Lines |  | ✓ | Number of programmable logic lines in the I/O table. Each line can contain rules |
-| `alarm_lines` | Integer | Alarm Lines |  | ✓ | Number of dedicated alarm zone inputs on this controller. Each zone can monitor  |
-| `alarm_line_states` | Char | Alarm Line States |  | ✓ | Real-time status of each alarm zone as hexadecimal values. Shows if zones are ar |
-| `alarm_lines_setup` | Char | Alarm Lines Setup |  | ✓ | Configuration data for alarm zones in hexadecimal format. Defines which zones ar |
-| `alarm_sensor_events` | Boolean | Alarm Sensor Events |  | ✓ | When enabled, the controller reports all sensor state changes as events, even wh |
-| `siren_state` | Boolean | Siren State |  | - | Current state of the alarm siren. True = Siren is active/sounding, False = Siren |
-| `emergency_group_id` | Many2one → \`hr.rfid.ctrl.emergency.group\` | Emergency Group |  | ✓ | Emergency group this controller belongs to. When any controller in the group ent |
-| `emergency_state` | Selection | Emergency State |  | - | Emergency mode status: - No Emergency: Normal operation - Group Emergency: Activ |
-| `mode` | Integer | Controller Mode |  | ✓ | Operating mode that defines how many doors/devices this controller manages and h |
-| `mode_selection` | Selection | Controller mode | ✓ | - | Door control mode for standard access controllers. One door mode uses all resour |
-| `mode_selection_4` | Selection | Doors mode | ✓ | - | Door control mode for advanced access controllers that support up to 4 doors. Ea |
-| `mode_selection_31` | Selection | Relays mode | ✓ | - | Relay configuration mode: - 1 x 32: Single bank of 32 relays - 2 x 16: Two indep |
-| `external_db` | Boolean | External DB |  | ✓ | External database mode. When on, the controller does not keep the card list in i |
-| `relay_time_factor` | Selection | Relay Time Factor |  | ✓ | Time unit for relay activation duration. When set to "1 second", relay timers co |
-| `dual_person_mode` | Boolean | Dual Person Mode |  | ✓ | Two authorized persons must badge within a short time for the door to open, for  |
-| `interlocking_mode` | Boolean | Interlocking Mode |  | ✓ | Interlocking (mantrap): only one of the controller's doors may be open at a time |
-| `refused_event_key` | Char | Event Being Refused |  | ✓ | The event of this controller whose handling failed here and which its module was |
-| `refused_event_count` | Integer | Times Refused |  | ✓ | How many times in a row the module was told to keep that event. After the limit  |
-| `max_cards_count` | Integer | Maximum Cards |  | ✓ | Maximum number of access cards this controller can store in its internal memory. |
-| `cards_count` | Integer | Cards Count |  | ✓ | Current number of access cards stored in the controller's memory. When this appr |
-| `max_events_count` | Integer | Maximum Events |  | ✓ | Maximum number of access events (card swipes, door openings, alarms) the control |
-| `hotel_readers` | Integer | Hotel readers |  | ✓ | Number of hotel-style card readers connected. These readers support card inserti |
-| `hotel_readers_card_presence` | Integer | Hotel readers card presence |  | ✓ | Binary representation of which hotel readers currently have a card inserted. Eac |
-| `hotel_readers_buttons_pressed` | Integer | Hotel readers buttons pressed |  | ✓ | Binary representation of which service buttons are currently pressed on hotel re |
-| `io_table` | Char | Input/Output Table |  | ✓ | Programmable logic table in hexadecimal format. Defines automated responses link |
-| `webstack_id` | Many2one → \`hr.rfid.webstack\` | Module | ✓ | ✓ | IP communication module (webstack) this controller is connected to. The webstack |
-| `door_ids` | One2many → \`hr.rfid.door\` | Controlled Doors |  | ✓ | Doors managed by this controller. Each door has its own reader, lock, and access |
-| `reader_ids` | One2many → \`hr.rfid.reader\` | Controlled Readers |  | ✓ | RFID card readers connected to this controller. Readers scan access cards and se |
-| `alarm_line_ids` | One2many → \`hr.rfid.ctrl.alarm\` | Controlled Alarm Lines |  | ✓ | Security alarm zones monitored by this controller. Each line can connect to diff |
-| `read_b3_cmd` | Boolean | Read Controller Status |  | ✓ | When enabled, the system will periodically read the controller status (inputs, o |
-| `sensor_ids` | One2many → \`hr.rfid.ctrl.th\` | Sensors |  | ✓ | Temperature and humidity sensors connected to this controller. Used for environm |
-| `temperature` | Float | Temperature |  | ✓ | Current temperature reading from the controller's internal or primary external s |
-| `humidity` | Float | Humidity |  | ✓ | Current relative humidity percentage from the controller's internal or primary e |
-| `event_interval` | Integer | Event Interval |  | - | Interval in minutes for automatic temperature/humidity event reporting. Set to 0 |
-| `high_temperature` | Float | High Temperature |  | ✓ | Upper temperature threshold in Celsius. When exceeded, the controller triggers a |
-| `low_temperature` | Float | Low Temperature |  | ✓ | Lower temperature threshold in Celsius. When temperature drops below this value, |
-| `hysteresis` | Float | Hysteresis |  | ✓ | Temperature hysteresis (dead band) in Celsius to prevent alarm flickering. The t |
-| `system_voltage` | Float | System Voltage |  | ✓ | Current voltage level of the controller's internal power supply in VDC. Normal r |
-| `input_voltage` | Float | Input Voltage |  | ✓ | Voltage level supplied to the controller from the external power source in VDC.  |
-| `last_f0_read` | Datetime | Last System Information Update |  | ✓ | Date and time when the controller's system information (hardware details, capabi |
-| `commands_count` | Char | Commands count |  | - | Total number of commands (pending and executed) for this controller. High number |
-| `system_event_count` | Char | System Events count |  | - | Number of system events (errors, status changes, communication issues) logged by |
-| `user_event_count` | Char | User events count |  | - | Number of user access events (card swipes, access granted/denied, door forced) r |
-| `readers_count` | Char | Readers count |  | - | Number of card readers configured for this controller. Typically matches the num |
-| `doors_count` | Char | Doors count |  | - | Number of doors managed by this controller. Depends on the controller mode: sing |
-| `alarm_line_count` | Char | Alarm line count |  | - | Number of alarm zones configured for this controller. Each zone can monitor diff |
-| `default_io_table` | Char | Default Io Table |  | - | Factory default I/O table configuration for this controller model and mode. Used |
+| `name` | Char | Name | ✓ | ✓ | A descriptive name for this controller (e.g., "Main Entrance Controller", "2nd Floor Access Control"). This helps identify the controller quickly in lists and reports. |
+| `ctrl_id` | Integer | ID behind IP Module |  | ✓ | Unique identifier for this controller when multiple controllers are connected to the same IP module. Usually 0-7 for RS485 connections. This allows up to 8 controllers per IP module. |
+| `hw_version` | Selection | Hardware Type |  | ✓ | Hardware model of the controller. Different models support different features: door access control, alarm systems, relay control, temperature monitoring, turnstiles, or vending machines. |
+| `serial_number` | Char | Serial |  | ✓ | Factory-assigned unique serial number. This 4-character code is used for hardware identification and warranty tracking. |
+| `sw_version` | Char | Version |  | ✓ | Firmware version running on the controller. Format: X.YZ where X is major version, Y is minor version, Z is patch. Higher versions may support additional features. |
+| `inputs` | Integer | Inputs |  | ✓ | Number of physical input connections available on this controller. Inputs are used to connect sensors, buttons, switches, or alarm detectors. |
+| `inputs_mask` | Integer | Inputs Mask |  | ✓ | Binary mask that defines the type of each input (NC/NO). Each bit represents one input: 1 = Normally Closed, 0 = Normally Open. |
+| `input_mask_ids` | One2many → \`hr.rfid.ctrl.input.mask\` | Input Masks |  | ✓ | Per-input NC/NO configuration. One row per physical input. Toggling a row sends a write_input_masks command to the controller. |
+| `input_states` | Integer | Input States |  | ✓ | Current state of all inputs as a binary value. Each bit represents one input: 1 = Active/Triggered, 0 = Inactive. Used to monitor real-time sensor states. |
+| `outputs` | Integer | Outputs |  | ✓ | Number of physical output connections (relays) available on this controller. Outputs control devices like door locks, alarms, lights, or other equipment. |
+| `output_states` | Integer | Output States |  | ✓ | Current state of all outputs as a binary value. Each bit represents one output: 1 = On/Active, 0 = Off/Inactive. Shows which devices are currently activated. |
+| `output_ts_ids` | One2many → \`hr.rfid.ctrl.output.ts\` | Output's Time schedules |  | ✓ | Control the Output's Time schedules of the controller. You can add PLC-like logic for all controller's outputs. Choose the output number and the Time Schedule code. The relay will open working hours and closed in non-working hours |
+| `relay_output_mask` | Boolean | Relay Output Mask |  | ✓ | Relay output configuration for relay controllers. When enabled, relay outputs operate in Normally Closed (NC) mode - they are closed when inactive. When disabled, they operate in Normally Open (NO) mode - they are open when inactive. |
+| `readers` | Integer | Readers |  | ✓ | Number of RFID card readers that can be connected to this controller. Each reader can scan access cards at different locations (e.g., entry/exit points). |
+| `time_schedules` | Integer | Time Schedules |  | ✓ | Maximum number of time schedules this controller can store. Time schedules define when access is allowed, when outputs activate, or when certain rules apply. |
+| `io_table_lines` | Integer | IO Table Lines |  | ✓ | Number of programmable logic lines in the I/O table. Each line can contain rules that link inputs to outputs, creating automated responses (e.g., "if door sensor triggered, activate alarm"). |
+| `alarm_lines` | Integer | Alarm Lines |  | ✓ | Number of dedicated alarm zone inputs on this controller. Each zone can monitor different areas or sensors for security purposes. |
+| `alarm_line_states` | Char | Alarm Line States |  | ✓ | Real-time status of each alarm zone as hexadecimal values. Shows if zones are armed/disarmed, triggered, normal, or in fault condition. |
+| `alarm_lines_setup` | Char | Alarm Lines Setup |  | ✓ | Configuration data for alarm zones in hexadecimal format. Defines which zones are enabled, their AC/DC monitoring settings, and sensor event reporting. |
+| `alarm_sensor_events` | Boolean | Alarm Sensor Events |  | ✓ | When enabled, the controller reports all sensor state changes as events, even when the alarm is disarmed. Useful for monitoring sensor activity for maintenance or security analysis. |
+| `siren_state` | Boolean | Siren State |  | - | Current state of the alarm siren. True = Siren is active/sounding, False = Siren is silent. Automatically controlled by alarm triggers. |
+| `emergency_group_id` | Many2one → \`hr.rfid.ctrl.emergency.group\` | Emergency Group |  | ✓ | Emergency group this controller belongs to. When any controller in the group enters emergency mode, all controllers in the group will also activate emergency mode. |
+| `emergency_state` | Selection | Emergency State |  | - | Emergency mode status: - No Emergency: Normal operation - Group Emergency: Activated by software/group trigger, all doors unlock - Hardware Emergency: Activated by physical emergency button, cannot be overridden remotely |
+| `mode` | Integer | Controller Mode |  | ✓ | Operating mode that defines how many doors/devices this controller manages and how they are configured. Different hardware models support different modes. |
+| `mode_selection` | Selection | Controller mode | ✓ | - | Door control mode for standard access controllers. One door mode uses all resources for a single door, two door mode splits resources between two doors. |
+| `mode_selection_4` | Selection | Doors mode | ✓ | - | Door control mode for advanced access controllers that support up to 4 doors. Each door can have independent access rules and schedules. |
+| `mode_selection_31` | Selection | Relays mode | ✓ | - | Relay configuration mode: - 1 x 32: Single bank of 32 relays - 2 x 16: Two independent banks of 16 relays each - 1 x 512: Extended mode supporting up to 512 relay addresses |
+| `external_db` | Boolean | External DB |  | ✓ | External database mode. When on, the controller does not keep the card list in its own memory — on every card it asks the server in real time whether to allow or deny access. Use it for large installations where access is managed centrally. |
+| `relay_time_factor` | Selection | Relay Time Factor |  | ✓ | Time unit for relay activation duration. When set to "1 second", relay timers count in seconds. When set to "0.1 seconds", timers count in deciseconds for more precise control. |
+| `dual_person_mode` | Boolean | Dual Person Mode |  | ✓ | Two authorized persons must badge within a short time for the door to open, for high-security areas like server rooms or vaults. Available on iCON130 (firmware 7.36 or newer). |
+| `interlocking_mode` | Boolean | Interlocking Mode |  | ✓ | Interlocking (mantrap): only one of the controller's doors may be open at a time — a second door stays locked until the first one is closed. Available on iCON115 and iCON130 (firmware V7.44 or newer). On legacy iCON50 firmware the same setting controlled the now-removed Master Card mode. |
+| `refused_event_key` | Char | Event Being Refused |  | ✓ | The event of this controller whose handling failed here and which its module was told to keep and send again: its place in the controller memory and the controller's own date and time of it. Empty when no event is being refused. |
+| `refused_event_count` | Integer | Times Refused |  | ✓ | How many times in a row the module was told to keep that event. After the limit the event is accepted and written down in the system events as failed, so that the controller's other events can come. |
+| `max_cards_count` | Integer | Maximum Cards |  | ✓ | Maximum number of access cards this controller can store in its internal memory. Depends on the controller model and memory capacity. External DB mode bypasses this limit. |
+| `cards_count` | Integer | Cards Count |  | ✓ | Current number of access cards stored in the controller's memory. When this approaches the maximum, consider enabling external DB mode or removing unused cards. |
+| `max_events_count` | Integer | Maximum Events |  | ✓ | Maximum number of access events (card swipes, door openings, alarms) the controller can store before overwriting old events. Events should be regularly downloaded to prevent data loss. |
+| `hotel_readers` | Integer | Hotel readers |  | ✓ | Number of hotel-style card readers connected. These readers support card insertion detection and guest service buttons (e.g., "Do Not Disturb", "Make Up Room"). |
+| `hotel_readers_card_presence` | Integer | Hotel readers card presence |  | ✓ | Binary representation of which hotel readers currently have a card inserted. Each bit represents one reader: 1 = card present, 0 = no card. Used for energy saving systems. |
+| `hotel_readers_buttons_pressed` | Integer | Hotel readers buttons pressed |  | ✓ | Binary representation of which service buttons are currently pressed on hotel readers. Each bit represents a button state. Typically used for guest service requests. |
+| `io_table` | Char | Input/Output Table |  | ✓ | Programmable logic table in hexadecimal format. Defines automated responses linking inputs to outputs (e.g., "when input 1 triggers, activate output 3 for 5 seconds"). Advanced feature for custom automation. |
+| `webstack_id` | Many2one → \`hr.rfid.webstack\` | Module | ✓ | ✓ | IP communication module (webstack) this controller is connected to. The webstack provides network connectivity and manages communication between the server and controllers. |
+| `door_ids` | One2many → \`hr.rfid.door\` | Controlled Doors |  | ✓ | Doors managed by this controller. Each door has its own reader, lock, and access rules. The number of doors depends on the controller mode. |
+| `reader_ids` | One2many → \`hr.rfid.reader\` | Controlled Readers |  | ✓ | RFID card readers connected to this controller. Readers scan access cards and send the data to the controller for access decisions. Usually 1-2 readers per door (entry/exit). |
+| `alarm_line_ids` | One2many → \`hr.rfid.ctrl.alarm\` | Controlled Alarm Lines |  | ✓ | Security alarm zones monitored by this controller. Each line can connect to different sensors (motion, door contact, glass break, etc.) and trigger appropriate responses. |
+| `read_b3_cmd` | Boolean | Read Controller Status |  | ✓ | When enabled, the system will periodically read the controller status (inputs, outputs, alarms). Useful for real-time monitoring but increases network traffic. |
+| `sensor_ids` | One2many → \`hr.rfid.ctrl.th\` | Sensors |  | ✓ | Temperature and humidity sensors connected to this controller. Used for environmental monitoring in server rooms, warehouses, or other climate-sensitive areas. |
+| `temperature` | Float | Temperature |  | ✓ | Current temperature reading from the controller's internal or primary external sensor in Celsius. Updated when status is read. |
+| `humidity` | Float | Humidity |  | ✓ | Current relative humidity percentage from the controller's internal or primary external sensor. Updated when status is read. |
+| `event_interval` | Integer | Event Interval |  | - | Interval in minutes for automatic temperature/humidity event reporting. Set to 0 to disable automatic reporting. Valid range: 0-99 minutes. The controller will send readings at this interval. |
+| `high_temperature` | Float | High Temperature |  | ✓ | Upper temperature threshold in Celsius. When exceeded, the controller triggers a high temperature alarm event. Valid range: -55 to 125°C. Use for overheating protection. |
+| `low_temperature` | Float | Low Temperature |  | ✓ | Lower temperature threshold in Celsius. When temperature drops below this value, the controller triggers a low temperature alarm event. Valid range: -55 to 125°C. Use for freeze protection. |
+| `hysteresis` | Float | Hysteresis |  | ✓ | Temperature hysteresis (dead band) in Celsius to prevent alarm flickering. The temperature must change by this amount before the alarm state changes. Valid range: 0.5 to 9°C. Example: If high temp is 30°C with 2°C hysteresis, alarm triggers at 30°C but clears only when temp drops below 28°C. |
+| `system_voltage` | Float | System Voltage |  | ✓ | Current voltage level of the controller's internal power supply in VDC. Normal range is typically 11-14V for 12V systems. Low voltage may indicate power supply issues. |
+| `input_voltage` | Float | Input Voltage |  | ✓ | Voltage level supplied to the controller from the external power source in VDC. Should match the controller's specifications (usually 12-24V). Monitor for power stability. |
+| `last_f0_read` | Datetime | Last System Information Update |  | ✓ | Date and time when the controller's system information (hardware details, capabilities, firmware version) was last retrieved. Updates when F0 command is executed. |
+| `commands_count` | Char | Commands count |  | - | Total number of commands (pending and executed) for this controller. High numbers may indicate communication issues if commands are not being processed. |
+| `system_event_count` | Char | System Events count |  | - | Number of system events (errors, status changes, communication issues) logged by this controller. Review these events to monitor controller health. |
+| `user_event_count` | Char | User events count |  | - | Number of user access events (card swipes, access granted/denied, door forced) recorded by this controller's readers. Shows access activity level. |
+| `readers_count` | Char | Readers count |  | - | Number of card readers configured for this controller. Typically matches the number of doors multiplied by 2 (one reader per side of each door). |
+| `doors_count` | Char | Doors count |  | - | Number of doors managed by this controller. Depends on the controller mode: single door, two doors, or up to four doors for advanced models. |
+| `alarm_line_count` | Char | Alarm line count |  | - | Number of alarm zones configured for this controller. Each zone can monitor different security sensors and trigger specific responses. |
+| `default_io_table` | Char | Default Io Table |  | - | Factory default I/O table configuration for this controller model and mode. Used as a template when resetting or initializing the I/O logic table. |
 
 #### Notable methods
 
@@ -1113,20 +1113,20 @@ Python class `HrRfidCtrlAlarm` in `models/hr_rfid_ctrl_alarm.py:6`.  Model.  Inh
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Name | ✓ | ✓ | Enter a descriptive name for this alarm sensor (e.g., 'Main Entrance Motion Dete |
-| `line_number` | Integer | Line Number |  | ✓ | The physical input number on the controller where this sensor is connected (1-16 |
-| `state` | Selection | State |  | - | Current status of the alarm sensor: • Unknown - Communication lost with sensor • |
-| `armed` | Selection | Armed |  | ✓ | Security status of this alarm line: • No Alarm functionality - This line is not  |
-| `enableAC` | Boolean | Integrate with Access control |  | ✓ | When enabled, this alarm line will work together with door access control: • Aut |
-| `enableDC` | Boolean | Include Door contact |  | ✓ | Monitor the door's open/closed status as part of this alarm: • When armed, an op |
-| `enabled` | Boolean | Enabled |  | ✓ | Master switch for this alarm line: • ON - The sensor is active and can trigger a |
-| `siren_state` | Boolean | *from controller_id.siren_state* |  | - | Shows whether the alarm siren is currently sounding: • ON - Siren is active (lou |
-| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | The RFID controller device that monitors this alarm sensor. Each controller can  |
+| `name` | Char | Name | ✓ | ✓ | Enter a descriptive name for this alarm sensor (e.g., 'Main Entrance Motion Detector', 'Window Sensor - Office 1'). This name helps you quickly identify which sensor triggered an alarm. |
+| `line_number` | Integer | Line Number |  | ✓ | The physical input number on the controller where this sensor is connected (1-16). Each controller has numbered terminals for connecting alarm sensors. |
+| `state` | Selection | State |  | - | Current status of the alarm sensor: • Unknown - Communication lost with sensor • Disabled - Sensor is turned off • Short - Wiring problem detected (short circuit) • Normal - Everything is OK, no alarm • Sensor 1/2 - Motion or contact detected • Open - Wiring problem detected (open circuit) |
+| `armed` | Selection | Armed |  | ✓ | Security status of this alarm line: • No Alarm functionality - This line is not configured for alarm monitoring • Armed - Actively monitoring for intrusions (any sensor trigger will raise an alarm) • Disarmed - Temporarily disabled (sensor triggers will be ignored) |
+| `enableAC` | Boolean | Integrate with Access control |  | ✓ | When enabled, this alarm line will work together with door access control: • Automatically disarms when authorized person enters • Re-arms after the door is closed • Useful for motion detectors near controlled doors |
+| `enableDC` | Boolean | Include Door contact |  | ✓ | Monitor the door's open/closed status as part of this alarm: • When armed, an open door will trigger the alarm • Useful for securing doors outside business hours • Works with magnetic door contacts |
+| `enabled` | Boolean | Enabled |  | ✓ | Master switch for this alarm line: • ON - The sensor is active and can trigger alarms • OFF - The sensor is completely disabled Note: Even when enabled, you still need to ARM the line for it to trigger alarms |
+| `siren_state` | Boolean | *from controller_id.siren_state* |  | - | Shows whether the alarm siren is currently sounding: • ON - Siren is active (loud alarm sound) • OFF - Siren is silent The siren automatically activates when an armed sensor is triggered |
+| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | The RFID controller device that monitors this alarm sensor. Each controller can manage multiple alarm lines and is usually installed in a secure location. |
 | `control_output` | Integer | Control Output |  | ✓ | Technical field: The output number used to arm/disarm this line remotely |
-| `door_id` | Many2one → \`hr.rfid.door\` | Door |  | ✓ | Link this alarm to a specific door for integrated security: • The alarm can auto |
-| `user_event_count` | Integer | User Event Count |  | - | Number of alarm events triggered by user actions (e.g., motion detected, door op |
-| `system_event_count` | Integer | System Event Count |  | - | Number of technical events for this alarm line (e.g., sensor faults, communicati |
-| `alarm_group_id` | Many2one → \`hr.rfid.ctrl.alarm.group\` | Alarm Group |  | ✓ | Assign this alarm to a group for easier management: • Arm/disarm multiple alarms |
+| `door_id` | Many2one → \`hr.rfid.door\` | Door |  | ✓ | Link this alarm to a specific door for integrated security: • The alarm can automatically arm/disarm based on door access • Door events and alarm events will be connected • Useful for motion sensors protecting door areas |
+| `user_event_count` | Integer | User Event Count |  | - | Number of alarm events triggered by user actions (e.g., motion detected, door opened while armed) |
+| `system_event_count` | Integer | System Event Count |  | - | Number of technical events for this alarm line (e.g., sensor faults, communication errors, arm/disarm actions) |
+| `alarm_group_id` | Many2one → \`hr.rfid.ctrl.alarm.group\` | Alarm Group |  | ✓ | Assign this alarm to a group for easier management: • Arm/disarm multiple alarms at once • Organize alarms by building area or security zone • Create hierarchical alarm structures (e.g., Floor > Room > Sensor) |
 
 #### Notable methods
 
@@ -1148,13 +1148,13 @@ Python class `HrRfidCtrlAlarmGroup` in `models/hr_rfid_ctrl_alarm_group.py:4`.  
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Name | ✓ | ✓ | Enter a descriptive name for this alarm group (e.g., 'First Floor Alarms', 'Ware |
-| `color` | Integer | Color Index |  | ✓ | Choose a color to visually distinguish this group in the hierarchy view. This he |
-| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company that owns this alarm group. Used in multi-company setups to separate |
-| `state` | Selection | State |  | ✓ | Overall security status of all alarms in this group: • No Alarm functionality -  |
-| `parent_id` | Many2one → \`hr.rfid.ctrl.alarm.group\` | Parent |  | ✓ | Parent group for creating hierarchical alarm structures. For example: • Building |
-| `child_ids` | One2many → \`hr.rfid.ctrl.alarm.group\` | Child |  | ✓ | Sub-groups under this group. When you arm/disarm this group, all child groups wi |
-| `alarm_line_ids` | One2many → \`hr.rfid.ctrl.alarm\` | Alarm Line | ✓ | ✓ | Individual alarm sensors that belong to this group. You can: • Add multiple sens |
+| `name` | Char | Name | ✓ | ✓ | Enter a descriptive name for this alarm group (e.g., 'First Floor Alarms', 'Warehouse Security', 'Office Area'). Groups help you manage multiple alarms together. |
+| `color` | Integer | Color Index |  | ✓ | Choose a color to visually distinguish this group in the hierarchy view. This helps you quickly identify different security zones or areas. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company that owns this alarm group. Used in multi-company setups to separate alarm management by organization. |
+| `state` | Selection | State |  | ✓ | Overall security status of all alarms in this group: • No Alarm functionality - No active alarms in this group • Armed - All alarms are armed and monitoring • Disarmed - All alarms are disarmed • Partially armed - Some alarms are armed, others are disarmed |
+| `parent_id` | Many2one → \`hr.rfid.ctrl.alarm.group\` | Parent |  | ✓ | Parent group for creating hierarchical alarm structures. For example: • Building → Floor → Room • Campus → Building → Department This allows you to arm/disarm entire areas at once. |
+| `child_ids` | One2many → \`hr.rfid.ctrl.alarm.group\` | Child |  | ✓ | Sub-groups under this group. When you arm/disarm this group, all child groups will also be armed/disarmed. Useful for managing large facilities with multiple security zones. |
+| `alarm_line_ids` | One2many → \`hr.rfid.ctrl.alarm\` | Alarm Line | ✓ | ✓ | Individual alarm sensors that belong to this group. You can: • Add multiple sensors from different controllers • Arm/disarm all sensors at once • Monitor the combined status of all sensors Example: Group all window sensors in 'Perimeter Security' |
 
 #### Notable methods
 
@@ -1171,10 +1171,10 @@ Python class `EmergencyGroup` in `models/hr_rfid_ctrl_emergency_group.py:4`.  Mo
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Name |  | ✓ | Name of the emergency group (e.g., 'Emergency Floor 1', 'Building A Emergency'). |
-| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns this emergency group. Used to separate emergency groups betwee |
-| `controller_ids` | One2many → \`hr.rfid.ctrl\` | Controller |  | ✓ | List of controllers that belong to this emergency group. When emergency mode is  |
-| `state` | Selection | State |  | - | Current state of the emergency group: • Normal: All controllers operating normal |
+| `name` | Char | Name |  | ✓ | Name of the emergency group (e.g., 'Emergency Floor 1', 'Building A Emergency'). This helps identify which area or set of controllers this group manages. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns this emergency group. Used to separate emergency groups between different companies in a multi-company setup. |
+| `controller_ids` | One2many → \`hr.rfid.ctrl\` | Controller |  | ✓ | List of controllers that belong to this emergency group. When emergency mode is activated, all controllers in this group will switch to emergency state together. |
+| `state` | Selection | State |  | - | Current state of the emergency group: • Normal: All controllers operating normally • Emergency: Emergency mode activated - doors may unlock or follow special rules |
 
 #### Notable methods
 
@@ -1190,7 +1190,7 @@ Python class `HrRfidCtrlIoTableRow` in `models/hr_rfid_ctrl_iotable.py:5`.  Tran
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `event_number` | Selection | Event Number | ✓ | ✓ | What the outs are set to when this event occurs |
-| `out8` | Integer | Out8 | ✓ | ✓ | Output #8 setting for this event (0-99). Bound to a relay / output by the contro |
+| `out8` | Integer | Out8 | ✓ | ✓ | Output #8 setting for this event (0-99). Bound to a relay / output by the controller's wiring. |
 | `out7` | Integer | Out7 | ✓ | ✓ | Output #7 setting for this event (0-99). |
 | `out6` | Integer | Out6 | ✓ | ✓ | Output #6 setting for this event (0-99). |
 | `out5` | Integer | Out5 | ✓ | ✓ | Output #5 setting for this event (0-99). |
@@ -1206,9 +1206,9 @@ Python class `HrRfidCtrlIoTableWiz` in `models/hr_rfid_ctrl_iotable.py:83`.  Tra
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | Controller being edited. Set automatically from the active record when the wizar |
-| `io_row_ids` | Many2many → \`hr.rfid.ctrl.io.table.row\` | IO Table |  | ✓ | One row per event code (Duress, Card OK, etc.) with the values written to each o |
-| `outs` | Integer | Outs |  | ✓ | Number of output columns shown in the table (4 for relay controllers, otherwise  |
+| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | Controller being edited. Set automatically from the active record when the wizard opens. |
+| `io_row_ids` | Many2many → \`hr.rfid.ctrl.io.table.row\` | IO Table |  | ✓ | One row per event code (Duress, Card OK, etc.) with the values written to each of the 8 outputs when that event fires. |
+| `outs` | Integer | Outs |  | ✓ | Number of output columns shown in the table (4 for relay controllers, otherwise inherited from the controller's hardware capabilities). |
 
 #### Notable methods
 
@@ -1224,15 +1224,15 @@ Python class `HrRfidReader` in `models/hr_rfid_ctrl_reader.py:4`.  Model.  Inher
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Reader name |  | ✓ | Give this reader a descriptive name to easily identify it. For example: "Main En |
-| `number` | Integer | Number |  | ✓ | The physical reader number on the controller device (1-4). This corresponds to t |
-| `reader_type` | Selection | Reader type | ✓ | ✓ | Defines the direction of access: • In: Entry reader - used when entering an area |
-| `mode` | Selection | Reader mode | ✓ | ✓ | Defines the authentication method required: • Card Only: Just scan your RFID car |
-| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller |  | ✓ | The access control device that manages this reader. Controllers handle communica |
-| `webstack_id` | Many2one → \`hr.rfid.webstack\` | Module |  | - | The network module (webstack) that connects this reader's controller to the syst |
-| `user_event_ids` | One2many → \`hr.rfid.event.user\` | Events |  | ✓ | History of all access events (card scans, entries, exits) that occurred at this  |
-| `door_ids` | Many2many → \`hr.rfid.door\` | Doors |  | ✓ | Select which doors this reader can control. When access is granted, these doors  |
-| `door_id` | Many2one → \`hr.rfid.door\` | Door |  | - | The primary door controlled by this reader. This field is shown when the reader  |
+| `name` | Char | Reader name |  | ✓ | Give this reader a descriptive name to easily identify it. For example: "Main Entrance Reader" or "Server Room Exit". |
+| `number` | Integer | Number |  | ✓ | The physical reader number on the controller device (1-4). This corresponds to the terminal connection on the controller hardware. |
+| `reader_type` | Selection | Reader type | ✓ | ✓ | Defines the direction of access: • In: Entry reader - used when entering an area • Out: Exit reader - used when leaving an area This affects access logs and presence tracking. |
+| `mode` | Selection | Reader mode | ✓ | ✓ | Defines the authentication method required: • Card Only: Just scan your RFID card • Card and Pin: Scan card then enter PIN code • Card and Workcode: Scan card then enter work/project code • Card or Pin: Either scan card OR enter PIN (flexible) Note: Once set, Unknown mode cannot be selected again. |
+| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller |  | ✓ | The access control device that manages this reader. Controllers handle communication between readers and the system. |
+| `webstack_id` | Many2one → \`hr.rfid.webstack\` | Module |  | - | The network module (webstack) that connects this reader's controller to the system. This is automatically determined by the controller. |
+| `user_event_ids` | One2many → \`hr.rfid.event.user\` | Events |  | ✓ | History of all access events (card scans, entries, exits) that occurred at this reader. Useful for auditing and troubleshooting. |
+| `door_ids` | Many2many → \`hr.rfid.door\` | Doors |  | ✓ | Select which doors this reader can control. When access is granted, these doors will be unlocked. A reader can control multiple doors (e.g., main door + emergency exit). |
+| `door_id` | Many2one → \`hr.rfid.door\` | Door |  | - | The primary door controlled by this reader. This field is shown when the reader controls exactly one door. |
 | `door_count` | Char | Door Count |  | - | Number of doors controlled by this reader. |
 | `user_event_count` | Char | Event Count |  | - | Total number of access events recorded by this reader. |
 
@@ -1257,17 +1257,17 @@ Python class `CtrlTemperatureAndHumidity` in `models/hr_rfid_ctrl_th.py:9`.  Mod
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `active` | Boolean | Active |  | ✓ | When unchecked, this sensor will be hidden and stop recording data. You can reac |
-| `name` | Char | Sensor Name | ✓ | ✓ | Give this sensor a descriptive name (e.g., "Server Room Temperature", "Warehouse |
-| `uid` | Char | Serial Number |  | ✓ | The unique serial number of this temperature/humidity sensor. This is set by the |
-| `internal_number` | Char | Internal ID |  | ✓ | The internal identification number assigned by the controller. This is used for  |
-| `temperature` | Float | Current Temperature |  | ✓ | The most recent temperature reading from this sensor (in Celsius). This value up |
-| `humidity` | Float | Current Humidity |  | ✓ | The most recent humidity reading from this sensor (as a percentage). This value  |
-| `sensor_number` | Integer | Sensor Number | ✓ | ✓ | The position number of this sensor in the controller's sensor list. This is auto |
-| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | The RFID controller that manages this temperature/humidity sensor. Each sensor m |
-| `door_id` | Many2one → \`hr.rfid.door\` | Associated Door |  | ✓ | Link this sensor to a specific door to monitor its environmental conditions. Thi |
-| `th_log_ids` | One2many → \`hr.rfid.ctrl.th.log\` | Sensor Logs |  | ✓ | Historical temperature and humidity readings from this sensor. Use the "View Log |
-| `log_every_read` | Boolean | Log All Readings |  | ✓ | Check this box to save every reading from the sensor, even if values haven't cha |
+| `active` | Boolean | Active |  | ✓ | When unchecked, this sensor will be hidden and stop recording data. You can reactivate it later without losing historical data. |
+| `name` | Char | Sensor Name | ✓ | ✓ | Give this sensor a descriptive name (e.g., "Server Room Temperature", "Warehouse Humidity"). This name will appear in reports and alerts. |
+| `uid` | Char | Serial Number |  | ✓ | The unique serial number of this temperature/humidity sensor. This is set by the manufacturer and cannot be changed. |
+| `internal_number` | Char | Internal ID |  | ✓ | The internal identification number assigned by the controller. This is used for communication between the sensor and controller. |
+| `temperature` | Float | Current Temperature |  | ✓ | The most recent temperature reading from this sensor (in Celsius). This value updates automatically when the sensor sends new data. |
+| `humidity` | Float | Current Humidity |  | ✓ | The most recent humidity reading from this sensor (as a percentage). This value updates automatically when the sensor sends new data. |
+| `sensor_number` | Integer | Sensor Number | ✓ | ✓ | The position number of this sensor in the controller's sensor list. This is automatically assigned and cannot be changed. |
+| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | The RFID controller that manages this temperature/humidity sensor. Each sensor must be connected to a controller to function. |
+| `door_id` | Many2one → \`hr.rfid.door\` | Associated Door |  | ✓ | Link this sensor to a specific door to monitor its environmental conditions. This is useful for server rooms or sensitive areas. |
+| `th_log_ids` | One2many → \`hr.rfid.ctrl.th.log\` | Sensor Logs |  | ✓ | Historical temperature and humidity readings from this sensor. Use the "View Logs" button to see detailed history and trends. |
+| `log_every_read` | Boolean | Log All Readings |  | ✓ | Check this box to save every reading from the sensor, even if values haven't changed. Leave unchecked to save storage space by only recording when temperature or humidity changes. Enable this for critical areas requiring complete audit trails. |
 
 #### Notable methods
 
@@ -1290,10 +1290,10 @@ Python class `CtrlTemperatureAndHumidityLog` in `models/hr_rfid_ctrl_th_log.py:4
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `temperature` | Float | Temperature (°C) |  | ✓ | The temperature reading at this point in time (in Celsius). These historical val |
-| `humidity` | Float | Humidity (%) |  | ✓ | The humidity reading at this point in time (as a percentage). Track changes over |
-| `th_id` | Many2one → \`hr.rfid.ctrl.th\` | Sensor | ✓ | ✓ | The temperature/humidity sensor that recorded this reading. Each log entry is li |
-| `event_time` | Datetime | Reading Time |  | ✓ | The exact date and time when this temperature/humidity reading was taken. Use th |
+| `temperature` | Float | Temperature (°C) |  | ✓ | The temperature reading at this point in time (in Celsius). These historical values help identify patterns and anomalies. |
+| `humidity` | Float | Humidity (%) |  | ✓ | The humidity reading at this point in time (as a percentage). Track changes over time to ensure optimal environmental conditions. |
+| `th_id` | Many2one → \`hr.rfid.ctrl.th\` | Sensor | ✓ | ✓ | The temperature/humidity sensor that recorded this reading. Each log entry is linked to its source sensor for tracking. |
+| `event_time` | Datetime | Reading Time |  | ✓ | The exact date and time when this temperature/humidity reading was taken. Use this to analyze environmental conditions over specific time periods. |
 
 ### `hr.rfid.time.schedule` <a id='model-hr-rfid-time-schedule'></a>
 Python class `HrRfidTimeSchedule` in `models/hr_rfid_ctrl_time_schedule.py:16`.  Model.  Inherits: `mail.thread`.  Description: *Time Schedule*.
@@ -1302,13 +1302,13 @@ Python class `HrRfidTimeSchedule` in `models/hr_rfid_ctrl_time_schedule.py:16`. 
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Name | ✓ | ✓ | Give this time schedule a descriptive name that helps identify when it's used. F |
-| `number` | Integer | TS Number | ✓ | ✓ | System-assigned time schedule number (0-15). TS 0 is reserved for "Not using TS" |
-| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company this time schedule belongs to. Time schedules are company-specific a |
-| `is_empty` | Boolean | Is Empty |  | - | Indicates whether this time schedule has any active time periods defined. Empty  |
-| `ts_data` | Char | Ts Data |  | ✓ | Internal representation of the time schedule data in hexadecimal format. Contain |
-| `access_group_door_ids` | One2many → \`hr.rfid.access.group.door.rel\` | Access Group/Door Combinations |  | ✓ | Shows all doors and access groups that use this time schedule. This helps you un |
-| `controller_ids` | Many2many → \`hr.rfid.ctrl\` | Controller |  | ✓ | RFID controllers that have this time schedule programmed. The schedule is automa |
+| `name` | Char | Name | ✓ | ✓ | Give this time schedule a descriptive name that helps identify when it's used. For example: "Regular Working Hours", "Night Shift", "Weekend Access", etc. |
+| `number` | Integer | TS Number | ✓ | ✓ | System-assigned time schedule number (0-15). TS 0 is reserved for "Not using TS" which means no time restrictions. Each controller can store up to 16 time schedules. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company this time schedule belongs to. Time schedules are company-specific and cannot be shared between companies. |
+| `is_empty` | Boolean | Is Empty |  | - | Indicates whether this time schedule has any active time periods defined. Empty time schedules block all access when assigned to doors. |
+| `ts_data` | Char | Ts Data |  | ✓ | Internal representation of the time schedule data in hexadecimal format. Contains a 7x24 grid plus holiday settings. Do not modify directly - use the Details button to edit time periods through the wizard. |
+| `access_group_door_ids` | One2many → \`hr.rfid.access.group.door.rel\` | Access Group/Door Combinations |  | ✓ | Shows all doors and access groups that use this time schedule. This helps you understand which areas and employee groups are affected by changes to this schedule. |
+| `controller_ids` | Many2many → \`hr.rfid.ctrl\` | Controller |  | ✓ | RFID controllers that have this time schedule programmed. The schedule is automatically synchronized to controllers when doors using this schedule are configured. |
 
 #### Notable methods
 
@@ -1331,11 +1331,11 @@ Python class `HrRfidTimeScheduleWizDayLine` in `models/hr_rfid_ctrl_time_schedul
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `display_name` | Char | Display Name |  | - | Display name showing the day and interval number for easy identification. |
-| `begin` | Float | Begin |  | ✓ | Start time for this access period. Enter in 24-hour format (e.g., 8.5 for 8:30 A |
-| `end` | Float | End |  | ✓ | End time for this access period. Enter in 24-hour format (e.g., 17.5 for 5:30 PM |
-| `number` | Integer | Number |  | ✓ | Interval number (1-4). Each day can have up to 4 separate access periods. For ex |
+| `begin` | Float | Begin |  | ✓ | Start time for this access period. Enter in 24-hour format (e.g., 8.5 for 8:30 AM, 17.25 for 5:15 PM). Leave at 0:00 if this interval is not used. |
+| `end` | Float | End |  | ✓ | End time for this access period. Enter in 24-hour format (e.g., 17.5 for 5:30 PM, 23.75 for 11:45 PM). Must be after the begin time. Set to 0:00 to disable this interval. |
+| `number` | Integer | Number |  | ✓ | Interval number (1-4). Each day can have up to 4 separate access periods. For example: Interval 1 for morning (8:00-12:00), Interval 2 for afternoon (13:00-17:00). |
 | `day_number` | Integer | Day Number |  | ✓ | Internal day number (0-7) used for data processing. |
-| `day` | Selection | Day |  | ✓ | Day of the week or Holiday. The Holiday setting applies to all dates marked as h |
+| `day` | Selection | Day |  | ✓ | Day of the week or Holiday. The Holiday setting applies to all dates marked as holidays in the system, overriding the regular weekday schedule. |
 | `week_id` | Many2one → \`hr.rfid.ctrl.ts.week.wiz\` | Week |  | ✓ | Reference to the parent time schedule week wizard. |
 
 #### Notable methods
@@ -1354,8 +1354,8 @@ Python class `HrRfidTimeScheduleWizWeek` in `models/hr_rfid_ctrl_time_schedule.p
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `ts_id` | Many2one → \`hr.rfid.time.schedule\` | Time Schedule |  | ✓ | The time schedule being edited. This wizard allows you to configure when access  |
-| `interval_ids` | One2many → \`hr.rfid.ctrl.ts.line\` | Interval |  | ✓ | Define up to 4 time periods per day when access is allowed. The schedule works a |
+| `ts_id` | Many2one → \`hr.rfid.time.schedule\` | Time Schedule |  | ✓ | The time schedule being edited. This wizard allows you to configure when access is allowed for each day of the week and holidays. |
+| `interval_ids` | One2many → \`hr.rfid.ctrl.ts.line\` | Interval |  | ✓ | Define up to 4 time periods per day when access is allowed. The schedule works as a 7x24 grid: 7 days plus holidays, with up to 4 intervals each day. Outside these periods, access will be denied. Leave intervals at 0:00 - 0:00 to skip them. |
 
 #### Notable methods
 
@@ -1373,38 +1373,38 @@ Python class `HrRfidDoor` in `models/hr_rfid_door.py:16`.  Model.  Inherits: `ma
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Name | ✓ | ✓ | Enter a descriptive name for this door (e.g. "Main Entrance", "Server Room", "Wa |
-| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company that owns or manages this door. This is automatically determined fro |
-| `number` | Integer | Number | ✓ | ✓ | The door number as configured in the physical controller (1-4). This must match  |
-| `card_type` | Many2one → \`hr.rfid.card.type\` | Card type |  | ✓ | Select which type of RFID cards can open this door (e.g. Employee cards, Visitor |
-| `apb_mode` | Boolean | APB Mode |  | ✓ | Enable Anti-Passback (APB) mode to prevent card sharing. When active, a person m |
-| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller |  | ✓ | The physical RFID controller device that manages this door. This is set automati |
-| `hotel_readers` | Integer | *from controller_id.hotel_readers* |  | - | Number of hotel-mode readers connected to the controller. Used for hotel room ma |
-| `access_group_ids` | One2many → \`hr.rfid.access.group.door.rel\` | Door Access Groups |  | ✓ | Access groups that include this door. Members of these groups will have access t |
-| `reader_ids` | Many2many → \`hr.rfid.reader\` | Readers |  | ✓ | RFID card readers that control this door. Typically includes one reader on each  |
-| `card_rel_ids` | One2many → \`hr.rfid.card.door.rel\` | Cards |  | ✓ | All RFID cards that currently have access to this door. This list is automatical |
-| `zone_ids` | Many2many → \`hr.rfid.zone\` | Zones |  | ✓ | Security zones that include this door. Zones are used to group doors by area (e. |
-| `webstack_id` | Many2one → \`hr.rfid.webstack\` | Module |  | - | The webstack module that connects this door's controller to the system. This man |
-| `lock_time` | Integer | Lock Time |  | - | How long the door stays unlocked after a valid card is presented (in seconds). C |
-| `lock_state` | Boolean | Lock State |  | - | Current state of the door lock. When checked, the door is unlocked. When uncheck |
-| `lock_output` | Integer | Lock Output |  | - | The physical output number on the controller that controls this door's lock mech |
-| `alarm_line_ids` | One2many → \`hr.rfid.ctrl.alarm\` | Alarm Lines |  | ✓ | Alarm sensors connected to this door (e.g. door forced open sensor, door held op |
-| `alarm_state` | Selection | Alarm State |  | - | Current alarm status of this door. Armed: alarms are active and will trigger ale |
-| `siren_state` | Boolean | Siren State |  | - | Indicates if the alarm siren is currently active. When checked, the siren is sou |
-| `emergency_state` | Selection | Emergency State |  | - | Emergency unlock status. Off: normal operation. Soft: doors unlocked via softwar |
-| `th_id` | One2many → \`hr.rfid.ctrl.th\` | Temperature/Humidity Sensor |  | ✓ | Temperature and humidity sensor associated with this door. Used for environmenta |
-| `temperature` | Float | Temperature |  | - | Current temperature reading from the door's environmental sensor (in Celsius). U |
-| `humidity` | Float | Humidity |  | - | Current humidity reading from the door's environmental sensor (percentage). Impo |
-| `hb_dnd` | Boolean | DND button pressed |  | - | Do Not Disturb status for hotel mode. When checked, indicates the room occupant  |
-| `hb_clean` | Boolean | Clean button pressed |  | - | Room cleaning request for hotel mode. When checked, indicates the room occupant  |
-| `hb_card_present` | Boolean | Present card in reader |  | - | Hotel mode indicator showing if a card is currently inserted in the room's energ |
+| `name` | Char | Name | ✓ | ✓ | Enter a descriptive name for this door (e.g. "Main Entrance", "Server Room", "Warehouse Gate"). This name will be used throughout the system to identify this door. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company that owns or manages this door. This is automatically determined from the webstack module. |
+| `number` | Integer | Number | ✓ | ✓ | The door number as configured in the physical controller (1-4). This must match the door number set on the controller hardware. |
+| `card_type` | Many2one → \`hr.rfid.card.type\` | Card type |  | ✓ | Select which type of RFID cards can open this door (e.g. Employee cards, Visitor badges). Only cards matching this type will be granted access, even if they are in an access group. |
+| `apb_mode` | Boolean | APB Mode |  | ✓ | Enable Anti-Passback (APB) mode to prevent card sharing. When active, a person must exit through the same door before they can enter again. This helps prevent unauthorized access by sharing cards. |
+| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller |  | ✓ | The physical RFID controller device that manages this door. This is set automatically when the door is created by the controller. |
+| `hotel_readers` | Integer | *from controller_id.hotel_readers* |  | - | Number of hotel-mode readers connected to the controller. Used for hotel room management features. |
+| `access_group_ids` | One2many → \`hr.rfid.access.group.door.rel\` | Door Access Groups |  | ✓ | Access groups that include this door. Members of these groups will have access to this door according to their time schedules. You can add this door to multiple access groups. |
+| `reader_ids` | Many2many → \`hr.rfid.reader\` | Readers |  | ✓ | RFID card readers that control this door. Typically includes one reader on each side of the door (entry/exit). Cards presented to these readers will unlock this door if authorized. |
+| `card_rel_ids` | One2many → \`hr.rfid.card.door.rel\` | Cards |  | ✓ | All RFID cards that currently have access to this door. This list is automatically managed based on access groups and shows which cards can unlock this door. |
+| `zone_ids` | Many2many → \`hr.rfid.zone\` | Zones |  | ✓ | Security zones that include this door. Zones are used to group doors by area (e.g. "Production Floor", "Office Area") for reporting and access control purposes. |
+| `webstack_id` | Many2one → \`hr.rfid.webstack\` | Module |  | - | The webstack module that connects this door's controller to the system. This manages the network communication with the physical hardware. |
+| `lock_time` | Integer | Lock Time |  | - | How long the door stays unlocked after a valid card is presented (in seconds). Common values: 3-5 seconds for normal doors, 10-15 seconds for disabled access. Set to 0 for permanent unlock (not recommended). |
+| `lock_state` | Boolean | Lock State |  | - | Current state of the door lock. When checked, the door is unlocked. When unchecked, the door is locked. You can manually change this to remotely lock/unlock the door. |
+| `lock_output` | Integer | Lock Output |  | - | The physical output number on the controller that controls this door's lock mechanism. This is configured automatically based on the door and reader setup. |
+| `alarm_line_ids` | One2many → \`hr.rfid.ctrl.alarm\` | Alarm Lines |  | ✓ | Alarm sensors connected to this door (e.g. door forced open sensor, door held open sensor). These trigger security alerts when activated. |
+| `alarm_state` | Selection | Alarm State |  | - | Current alarm status of this door. Armed: alarms are active and will trigger alerts. Disarmed: alarms are disabled. No Alarm: this door has no alarm sensors installed. |
+| `siren_state` | Boolean | Siren State |  | - | Indicates if the alarm siren is currently active. When checked, the siren is sounding. This is controlled at the controller level. |
+| `emergency_state` | Selection | Emergency State |  | - | Emergency unlock status. Off: normal operation. Soft: doors unlocked via software command. Hard: doors unlocked by physical emergency button. In emergency state, all doors remain open for evacuation. |
+| `th_id` | One2many → \`hr.rfid.ctrl.th\` | Temperature/Humidity Sensor |  | ✓ | Temperature and humidity sensor associated with this door. Used for environmental monitoring of sensitive areas. |
+| `temperature` | Float | Temperature |  | - | Current temperature reading from the door's environmental sensor (in Celsius). Useful for monitoring server rooms or storage areas. |
+| `humidity` | Float | Humidity |  | - | Current humidity reading from the door's environmental sensor (percentage). Important for climate-controlled areas. |
+| `hb_dnd` | Boolean | DND button pressed |  | - | Do Not Disturb status for hotel mode. When checked, indicates the room occupant does not want to be disturbed. Staff cards may override this setting. |
+| `hb_clean` | Boolean | Clean button pressed |  | - | Room cleaning request for hotel mode. When checked, indicates the room occupant has requested cleaning service. |
+| `hb_card_present` | Boolean | Present card in reader |  | - | Hotel mode indicator showing if a card is currently inserted in the room's energy-saving card reader. Often used to control room electricity. |
 | `access_group_count` | Char | Access Group Count |  | - | Number of access groups that include this door. Click to see all access groups. |
-| `reader_count` | Char | Reader Count |  | - | Number of card readers connected to this door. Typically 2 (one for entry, one f |
-| `card_count` | Char | Card Count |  | - | Total number of RFID cards that have access to this door. Click to see all autho |
+| `reader_count` | Char | Reader Count |  | - | Number of card readers connected to this door. Typically 2 (one for entry, one for exit). |
+| `card_count` | Char | Card Count |  | - | Total number of RFID cards that have access to this door. Click to see all authorized cards. |
 | `zone_count` | Char | Zone Count |  | - | Number of security zones this door belongs to. Click to see all zones. |
-| `alarm_lines_count` | Char | Alarm Lines Count |  | - | Number of alarm sensors connected to this door. Click to view alarm configuratio |
-| `user_event_count` | Char | User Event Count |  | - | Total number of user access events (card swipes, entries, exits) for this door.  |
-| `system_event_count` | Char | System Event Count |  | - | Total number of system events (alarms, errors, configuration changes) for this d |
+| `alarm_lines_count` | Char | Alarm Lines Count |  | - | Number of alarm sensors connected to this door. Click to view alarm configuration. |
+| `user_event_count` | Char | User Event Count |  | - | Total number of user access events (card swipes, entries, exits) for this door. Click to view event history. |
+| `system_event_count` | Char | System Event Count |  | - | Total number of system events (alarms, errors, configuration changes) for this door. Click to view system logs. |
 
 #### Notable methods
 
@@ -1448,8 +1448,8 @@ Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:652`.  Transien
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `doors` | Many2many → \`hr.rfid.door\` | Doors to open/close | ✓ | ✓ | The doors that will be opened or closed. You can select multiple doors to contro |
-| `time` | Integer | Time | ✓ | ✓ | Duration in seconds for the door action. For opening: how long the door stays un |
+| `doors` | Many2many → \`hr.rfid.door\` | Doors to open/close | ✓ | ✓ | The doors that will be opened or closed. You can select multiple doors to control them simultaneously. |
+| `time` | Integer | Time | ✓ | ✓ | Duration in seconds for the door action. For opening: how long the door stays unlocked before automatically locking again. Common values are 3-5 seconds for normal access, 10-15 seconds for disabled access. Set to 0 to keep the door permanently open/closed (use with caution). |
 
 #### Notable methods
 
@@ -1465,10 +1465,10 @@ Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:693`.  Model.  Descr
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `card_id` | Many2one → \`hr.rfid.card\` | Card | ✓ | ✓ | The RFID card that has access to this door. This relationship is automatically m |
-| `door_id` | Many2one → \`hr.rfid.door\` | Door | ✓ | ✓ | The door that this card can access. When the card is presented to this door's re |
-| `time_schedule_id` | Many2one → \`hr.rfid.time.schedule\` | Time Schedule | ✓ | ✓ | Defines when this card can access this door. For example, "Business Hours" might |
-| `alarm_right` | Boolean | Alarm Rights | ✓ | ✓ | When enabled, this card can arm/disarm the alarm system for this door. Typically |
+| `card_id` | Many2one → \`hr.rfid.card\` | Card | ✓ | ✓ | The RFID card that has access to this door. This relationship is automatically managed by the system. |
+| `door_id` | Many2one → \`hr.rfid.door\` | Door | ✓ | ✓ | The door that this card can access. When the card is presented to this door's readers, access will be granted according to the time schedule. |
+| `time_schedule_id` | Many2one → \`hr.rfid.time.schedule\` | Time Schedule | ✓ | ✓ | Defines when this card can access this door. For example, "Business Hours" might allow access Monday-Friday 8AM-6PM, while "24/7" allows access at all times. |
+| `alarm_right` | Boolean | Alarm Rights | ✓ | ✓ | When enabled, this card can arm/disarm the alarm system for this door. Typically given to security personnel or managers who need to control the alarm system. |
 
 #### Notable methods
 
@@ -1521,19 +1521,19 @@ Python class `HrRfidSystemEvent` in `models/hr_rfid_event_system.py:80`.  Model.
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `name` | Char | Name |  | - | Auto-generated system event description combining event type and location |
-| `webstack_id` | Many2one → \`hr.rfid.webstack\` | Module |  | ✓ | The RFID webstack module (network interface) where this system event occurred. W |
-| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller |  | ✓ | The RFID controller device that generated this system event. Controllers manage  |
-| `door_id` | Many2one → \`hr.rfid.door\` | Door |  | ✓ | The specific door involved in this system event (e.g., forced open, overtime). M |
-| `alarm_line_id` | Many2one → \`hr.rfid.ctrl.alarm\` | Alarm line |  | ✓ | The alarm input/output line that triggered this event. Used for security sensors |
-| `siren` | Boolean | Siren |  | ✓ | Indicates whether the siren/alarm is currently active. True = Siren ON (alarm co |
-| `timestamp` | Datetime | Timestamp | ✓ | ✓ | Exact date and time when this system event was detected. Critical for security a |
-| `occurrences` | Integer | Occurrences |  | ✓ | Count of how many times this identical event has occurred. System groups repeate |
-| `last_occurrence` | Datetime | Last occurrence |  | ✓ | Date and time of the most recent occurrence when the same event happened multipl |
-| `event_action` | Selection | Event Type |  | ✓ | Type of system event: • Power On: Controller started • Door Overtime: Door held  |
-| `error_description` | Char | Description |  | ✓ | Detailed explanation of the error or event condition. Provides context for troub |
-| `card_number` | Char | Card number from this event |  | ✓ | RFID card number that triggered this system event. Only populated for card-relat |
-| `input_js` | Char | Input JSON |  | ✓ | Raw JSON data received from the controller. Contains technical details for debug |
-| `is_card_event` | Boolean | Is Card Event |  | - | Indicates if this system event is related to an unknown/denied card, allowing ca |
+| `webstack_id` | Many2one → \`hr.rfid.webstack\` | Module |  | ✓ | The RFID webstack module (network interface) where this system event occurred. Webstacks manage communication between controllers and the server. |
+| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller |  | ✓ | The RFID controller device that generated this system event. Controllers manage doors, readers, and alarms. |
+| `door_id` | Many2one → \`hr.rfid.door\` | Door |  | ✓ | The specific door involved in this system event (e.g., forced open, overtime). May be empty for controller-wide events. |
+| `alarm_line_id` | Many2one → \`hr.rfid.ctrl.alarm\` | Alarm line |  | ✓ | The alarm input/output line that triggered this event. Used for security sensors, fire alarms, and emergency systems. |
+| `siren` | Boolean | Siren |  | ✓ | Indicates whether the siren/alarm is currently active. True = Siren ON (alarm condition), False = Siren OFF (normal state). |
+| `timestamp` | Datetime | Timestamp | ✓ | ✓ | Exact date and time when this system event was detected. Critical for security audits and troubleshooting. |
+| `occurrences` | Integer | Occurrences |  | ✓ | Count of how many times this identical event has occurred. System groups repeated events to reduce log clutter. |
+| `last_occurrence` | Datetime | Last occurrence |  | ✓ | Date and time of the most recent occurrence when the same event happened multiple times. |
+| `event_action` | Selection | Event Type |  | ✓ | Type of system event: • Power On: Controller started • Door Overtime: Door held open too long • Forced Door: Door opened without authorization • Fire/Emergency: Emergency alarm triggered • Exit Button: Manual door release • Temperature: Environmental monitoring • Wiring Error: Hardware malfunction • Unknown Card/Plate: Unregistered access attempt |
+| `error_description` | Char | Description |  | ✓ | Detailed explanation of the error or event condition. Provides context for troubleshooting system issues. |
+| `card_number` | Char | Card number from this event |  | ✓ | RFID card number that triggered this system event. Only populated for card-related errors (unknown card, etc.). |
+| `input_js` | Char | Input JSON |  | ✓ | Raw JSON data received from the controller. Contains technical details for debugging. Only stored when system debugging is enabled. |
+| `is_card_event` | Boolean | Is Card Event |  | - | Indicates if this system event is related to an unknown/denied card, allowing card registration from the event. |
 
 #### Notable methods
 
@@ -1557,14 +1557,14 @@ Python class `HrRfidSystemEventWizard` in `models/hr_rfid_event_system.py:466`. 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `sys_ev_id` | Many2one → \`hr.rfid.event.system\` | System event | ✓ | ✓ | The system event containing the unknown card information to be registered. |
-| `employee_id` | Many2one → \`hr.employee\` | Card owner (employee) |  | ✓ | Select the employee who will own this card. Choose either an employee OR a conta |
-| `contact_id` | Many2one → \`res.partner\` | Card owner (contact) |  | ✓ | Select the external contact (visitor/contractor) who will own this card. Choose  |
-| `card_number` | Char | Card Number |  | ✓ | The RFID card number extracted from the system event. This will be registered in |
-| `card_type` | Many2one → \`hr.rfid.card.type\` | Card type |  | ✓ | Select the card technology type (e.g., Mifare, EM, HID). Only doors configured f |
-| `activate_on` | Datetime | Activate on |  | ✓ | Date and time when the card becomes active. Set to a future date for scheduled a |
-| `deactivate_on` | Datetime | Deactivate on |  | ✓ | Optional expiration date for the card. Leave empty for permanent cards. Useful f |
-| `active` | Boolean | Active |  | ✓ | Enable this card immediately. Uncheck to create an inactive card that can be act |
-| `cloud_card` | Boolean | Cloud Card | ✓ | ✓ | Cloud cards are managed centrally by the server. They work with online controlle |
+| `employee_id` | Many2one → \`hr.employee\` | Card owner (employee) |  | ✓ | Select the employee who will own this card. Choose either an employee OR a contact, not both. |
+| `contact_id` | Many2one → \`res.partner\` | Card owner (contact) |  | ✓ | Select the external contact (visitor/contractor) who will own this card. Choose either a contact OR an employee, not both. |
+| `card_number` | Char | Card Number |  | ✓ | The RFID card number extracted from the system event. This will be registered in the system. |
+| `card_type` | Many2one → \`hr.rfid.card.type\` | Card type |  | ✓ | Select the card technology type (e.g., Mifare, EM, HID). Only doors configured for this card type will accept it. |
+| `activate_on` | Datetime | Activate on |  | ✓ | Date and time when the card becomes active. Set to a future date for scheduled activation. |
+| `deactivate_on` | Datetime | Deactivate on |  | ✓ | Optional expiration date for the card. Leave empty for permanent cards. Useful for temporary visitors or contractors. |
+| `active` | Boolean | Active |  | ✓ | Enable this card immediately. Uncheck to create an inactive card that can be activated later. |
+| `cloud_card` | Boolean | Cloud Card | ✓ | ✓ | Cloud cards are managed centrally by the server. They work with online controllers but not with standalone/external database controllers. |
 
 #### Notable methods
 
@@ -1580,22 +1580,22 @@ Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:39`.  Model.  In
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `name` | Char | Name |  | - | Auto-generated event description combining person name, action, and location |
-| `ctrl_addr` | Integer | Controller ID |  | ✓ | Unique identifier for the controller within its webstack network. Used for inter |
-| `workcode` | Char | Workcode (Raw) |  | ✓ | Raw workcode number received from the RFID reader. This appears when the workcod |
-| `workcode_id` | Many2one → \`hr.rfid.workcode\` | Workcode |  | ✓ | Associated workcode defining the type of work activity (e.g., start work, break, |
-| `employee_id` | Many2one → \`hr.employee\` | Employee |  | ✓ | The employee who triggered this access event. Automatically populated from the c |
-| `contact_id` | Many2one → \`res.partner\` | Contact |  | ✓ | The external contact (visitor, contractor) who triggered this access event. Used |
-| `department_id` | Many2one → \`hr.department\` | Department |  | ✓ | Department of the employee at the time this event was recorded. Stored copy lets |
-| `door_id` | Many2one → \`hr.rfid.door\` | Door |  | ✓ | The access door where this event occurred. Represents the physical entry/exit po |
-| `reader_id` | Many2one → \`hr.rfid.reader\` | Reader | ✓ | ✓ | The RFID card reader device that captured this event. Can be an entry or exit re |
-| `alarm_line_id` | Many2one → \`hr.rfid.ctrl.alarm\` | Alarm line |  | ✓ | The alarm input/output line involved in this event. Used for security zone armin |
-| `card_id` | Many2one → \`hr.rfid.card\` | Card |  | ✓ | The RFID card used to trigger this event. Links to the card's configuration and  |
+| `ctrl_addr` | Integer | Controller ID |  | ✓ | Unique identifier for the controller within its webstack network. Used for internal communication and device identification. |
+| `workcode` | Char | Workcode (Raw) |  | ✓ | Raw workcode number received from the RFID reader. This appears when the workcode hasn't been configured in the system. Configure workcodes in Settings > RFID > Workcodes to see meaningful labels instead. |
+| `workcode_id` | Many2one → \`hr.rfid.workcode\` | Workcode |  | ✓ | Associated workcode defining the type of work activity (e.g., start work, break, stop work). Used for time tracking and attendance management. |
+| `employee_id` | Many2one → \`hr.employee\` | Employee |  | ✓ | The employee who triggered this access event. Automatically populated from the card assignment. |
+| `contact_id` | Many2one → \`res.partner\` | Contact |  | ✓ | The external contact (visitor, contractor) who triggered this access event. Used for non-employee access tracking. |
+| `department_id` | Many2one → \`hr.department\` | Department |  | ✓ | Department of the employee at the time this event was recorded. Stored copy lets us filter and group events by department directly. |
+| `door_id` | Many2one → \`hr.rfid.door\` | Door |  | ✓ | The access door where this event occurred. Represents the physical entry/exit point. |
+| `reader_id` | Many2one → \`hr.rfid.reader\` | Reader | ✓ | ✓ | The RFID card reader device that captured this event. Can be an entry or exit reader. |
+| `alarm_line_id` | Many2one → \`hr.rfid.ctrl.alarm\` | Alarm line |  | ✓ | The alarm input/output line involved in this event. Used for security zone arming/disarming operations. |
+| `card_id` | Many2one → \`hr.rfid.card\` | Card |  | ✓ | The RFID card used to trigger this event. Links to the card's configuration and access rights. |
 | `card_number` | Char | Card Number |  | - | The unique identification number of the RFID card used in this event. |
-| `command_id` | Many2one → \`hr.rfid.command\` | Response |  | ✓ | System command sent in response to this event (e.g., open door, deny access). Us |
-| `event_time` | Datetime | Timestamp | ✓ | ✓ | Exact date and time when the access event occurred at the reader. Used for atten |
-| `event_action` | Selection | Action | ✓ | ✓ | The type of access event: • Card Granted: Access allowed • Card Denied: Access b |
+| `command_id` | Many2one → \`hr.rfid.command\` | Response |  | ✓ | System command sent in response to this event (e.g., open door, deny access). Used for audit trail. |
+| `event_time` | Datetime | Timestamp | ✓ | ✓ | Exact date and time when the access event occurred at the reader. Used for attendance tracking and security logs. |
+| `event_action` | Selection | Action | ✓ | ✓ | The type of access event: • Card Granted: Access allowed • Card Denied: Access blocked (invalid rights) • Card Denied T/S: Access blocked (outside time schedule) • Card Denied APB: Anti-passback violation • Zone Arm/Disarm: Security zone control • Card Insert/Eject: Card reader operations • Request Instructions: Cloud card verification |
 | `action_string` | Char | Action String |  | - | Human-readable description of the event action for display purposes. |
-| `more_json` | Char | More info about event in JSON |  | ✓ | Additional technical details about the event in JSON format. Used for debugging  |
+| `more_json` | Char | More info about event in JSON |  | ✓ | Additional technical details about the event in JSON format. Used for debugging and advanced analysis. |
 
 #### Notable methods
 
@@ -1631,14 +1631,14 @@ Python class `RFIDNotification` in `models/hr_rfid_notification.py:11`.  Model. 
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Name |  | - | Computed display label combining the event type and notification channel (e.g. ' |
-| `zone_id` | Many2one → \`hr.rfid.zone\` | Zone | ✓ | ✓ | The zone or area where this notification rule applies. When events occur in this |
-| `company_id` | Many2one → \`res.company\` | Company | ✓ | - | Company that owns this notification. Automatically set based on the selected zon |
-| `notification_type` | Selection | Notification Type |  | ✓ | How to send the notification: • System Chat: Send instant message through Odoo's |
-| `user_event` | Selection | User Event |  | ✓ | Select a user-related event that will trigger this notification. Examples: Acces |
-| `system_event` | Selection | System Event |  | ✓ | Select a system-related event that will trigger this notification. Examples: Con |
-| `notify_followers` | Boolean | Notify Followers |  | ✓ | Send notifications to all users who follow this zone. This is useful for securit |
-| `notify_partner_ids` | Many2many → \`res.partner\` | Notify Partner |  | ✓ | Specific people to notify when this event occurs. You can add multiple recipient |
+| `name` | Char | Name |  | - | Computed display label combining the event type and notification channel (e.g. 'Door Forced Open (Email)'). |
+| `zone_id` | Many2one → \`hr.rfid.zone\` | Zone | ✓ | ✓ | The zone or area where this notification rule applies. When events occur in this zone, the notification will be triggered. |
+| `company_id` | Many2one → \`res.company\` | Company | ✓ | - | Company that owns this notification. Automatically set based on the selected zone. |
+| `notification_type` | Selection | Notification Type |  | ✓ | How to send the notification: • System Chat: Send instant message through Odoo's internal chat • Email: Send notification via email • SMS: Send text message (if available) |
+| `user_event` | Selection | User Event |  | ✓ | Select a user-related event that will trigger this notification. Examples: Access granted, Access denied, Card not found, etc. Leave empty if you want to trigger on system events instead. |
+| `system_event` | Selection | System Event |  | ✓ | Select a system-related event that will trigger this notification. Examples: Controller offline, Door forced open, Emergency activated, etc. Leave empty if you want to trigger on user events instead. |
+| `notify_followers` | Boolean | Notify Followers |  | ✓ | Send notifications to all users who follow this zone. This is useful for security teams or managers who need to monitor all activity in an area. |
+| `notify_partner_ids` | Many2many → \`res.partner\` | Notify Partner |  | ✓ | Specific people to notify when this event occurs. You can add multiple recipients. Important: • For System Chat: Recipients must have an Odoo user account • For Email: Recipients must have an email address • For SMS: Recipients must have a mobile phone number |
 
 #### Notable methods
 
@@ -1669,15 +1669,15 @@ Python class `ResConfigSettings` in `models/hr_rfid_settings.py:4`.  TransientMo
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `event_lifetime` | Integer | Event life time |  | - | Number of days to keep access events in the system. Events older than this will  |
-| `save_new_webstacks` | Boolean | Accept new Modules |  | ✓ | Allow the system to automatically register new hardware modules when they connec |
-| `save_webstack_communications` | Boolean | Debug JSON communication |  | ✓ | Save all communication between the system and hardware controllers to logs. Only |
-| `module_hr_attendance_multi_rfid` | Boolean | Time & Attendance control |  | ✓ | Enable time tracking features using RFID cards. Employees can check in/out by sc |
-| `module_hr_attendance_late` | Boolean | Time & Attendance additional calculation |  | ✓ | Add advanced attendance calculations like late arrivals, early departures, and o |
-| `module_hr_rfid_vending` | Boolean | Vending Control |  | ✓ | Control vending machines with RFID cards. Allows employees to purchase items fro |
-| `module_hr_rfid_realtime_dashboard` | Boolean | Realtime Dashboards |  | ✓ | Display live dashboards showing current access activity, who's in each area, and |
-| `module_rfid_pms_base` | Boolean | PMS Base functionality |  | ✓ | Property Management System integration. Allows using RFID system for hotel room  |
-| `module_hr_rfid_andromeda_import` | Boolean | Andromeda Import |  | ✓ | Import data from Andromeda access control systems. Use this to migrate from an e |
+| `event_lifetime` | Integer | Event life time |  | - | Number of days to keep access events in the system. Events older than this will be automatically deleted to save storage space. Default is 365 days (1 year). |
+| `save_new_webstacks` | Boolean | Accept new Modules |  | ✓ | Allow the system to automatically register new hardware modules when they connect. Enable this when adding new controllers to your system. Disable for security after all modules are registered. Note: Does not support Multi-Company setups. |
+| `save_webstack_communications` | Boolean | Debug JSON communication |  | ✓ | Save all communication between the system and hardware controllers to logs. Only enable this for troubleshooting hardware issues. It creates large log files and should be disabled during normal operation. |
+| `module_hr_attendance_multi_rfid` | Boolean | Time & Attendance control |  | ✓ | Enable time tracking features using RFID cards. Employees can check in/out by scanning their cards at designated readers. |
+| `module_hr_attendance_late` | Boolean | Time & Attendance additional calculations |  | ✓ | Add advanced attendance calculations like late arrivals, early departures, and overtime tracking to the basic time & attendance features. |
+| `module_hr_rfid_vending` | Boolean | Vending Control |  | ✓ | Control vending machines with RFID cards. Allows employees to purchase items from vending machines using their access cards. |
+| `module_hr_rfid_realtime_dashboard` | Boolean | Realtime Dashboards |  | ✓ | Display live dashboards showing current access activity, who's in each area, and real-time security monitoring. |
+| `module_rfid_pms_base` | Boolean | PMS Base functionality |  | ✓ | Property Management System integration. Allows using RFID system for hotel room access and guest management. |
+| `module_hr_rfid_andromeda_import` | Boolean | Andromeda Import |  | ✓ | Import data from Andromeda access control systems. Use this to migrate from an existing Andromeda installation. |
 
 #### Notable methods
 
@@ -1693,29 +1693,29 @@ Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:72`.  Model.  Inher
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Name | ✓ | ✓ | Enter a descriptive name to identify this module (e.g., "Main Building Module" o |
-| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Select which company this module belongs to. Controllers and access rights will  |
-| `shared_company_ids` | Many2many → \`res.company\` | Shared With |  | ✓ | Other companies that use this module together with the owner company. They can s |
-| `tz` | Selection | Timezone |  | ✓ | Select the timezone where this module is physically located. This ensures accura |
-| `tz_offset` | Char | Timezone offset |  | - | Automatically calculated timezone offset from UTC (e.g., +0200 for UTC+2). Used  |
-| `time_format` | Char | Time Format |  | - | Time format used by this module based on its hardware version. Automatically det |
-| `serial` | Char | Serial number |  | ✓ | Unique 6-digit serial number printed on the module hardware. This is automatical |
-| `active` | Boolean | Active |  | ✓ | Enable this to allow the module to communicate with Odoo. When disabled, the mod |
-| `version` | Char | Version |  | ✓ | Firmware version running on the module. This is automatically detected. Contact  |
-| `hw_version` | Char | Hardware Version |  | ✓ | Hardware model/version of the module (e.g., 10.3, 50.1, 100.1). This determines  |
-| `behind_nat` | Boolean | Behind NAT | ✓ | ✓ | Enable if the module is behind a firewall/router (most common). When enabled, th |
-| `last_ip` | Char | Last IP |  | ✓ | The IP address the module last connected from. For modules behind NAT, this is t |
-| `updated_at` | Datetime | Last Update |  | ✓ | Last time this module communicated with Odoo. If this is more than 10 minutes ag |
-| `controllers` | One2many → \`hr.rfid.ctrl\` | Controllers |  | ✓ | List of access control devices connected to this module. Each controller manages |
-| `http_link` | Char | Http Link |  | - | Direct web interface link to the module. Only available when "Behind NAT" is dis |
-| `module_username` | Selection | Module Username |  | ✓ | Username for accessing the module's web interface. Use "admin" for full access o |
-| `module_password` | Char | Module Password |  | ✓ | Password for the module's web interface. Must match the password configured in t |
-| `available` | Selection | Available? |  | ✓ | Connection status indicator: • Available (green): Module is online and respondin |
-| `presence_misses` | Integer | Missed presence checks |  | ✓ | How many presence scans in a row found this module silent. Reset by the next con |
-| `last_update` | Boolean | Contacted recently |  | ✓ | Whether the module is currently reachable. Set when it checks in and cleared by  |
-| `commands_count` | Char | Commands count |  | - | Total number of commands sent to this module. Includes pending, successful, and  |
-| `system_event_count` | Char | System Events count |  | - | Total number of system events logged by this module. Includes errors, warnings,  |
-| `controllers_count` | Char | Controllers count |  | - | Number of controllers currently connected to this module. Each controller manage |
+| `name` | Char | Name | ✓ | ✓ | Enter a descriptive name to identify this module (e.g., "Main Building Module" or "Warehouse Gate Module"). This helps you manage multiple modules in your system. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Select which company this module belongs to. Controllers and access rights will be managed within this company context. |
+| `shared_company_ids` | Many2many → \`res.company\` | Shared With |  | ✓ | Other companies that use this module together with the owner company. They can see its controllers, doors and readers and grant access to their own people with their own access groups. Setting up the module and its hardware, and how long its events are kept, stay with the owner company. |
+| `tz` | Selection | Timezone |  | ✓ | Select the timezone where this module is physically located. This ensures accurate time synchronization between the module and Odoo for access logs and schedules. |
+| `tz_offset` | Char | Timezone offset |  | - | Automatically calculated timezone offset from UTC (e.g., +0200 for UTC+2). Used internally for time synchronization. |
+| `time_format` | Char | Time Format |  | - | Time format used by this module based on its hardware version. Automatically determined. |
+| `serial` | Char | Serial number |  | ✓ | Unique 6-digit serial number printed on the module hardware. This is automatically detected when the module connects to Odoo. Contact support if you need to register a new module. |
+| `active` | Boolean | Active |  | ✓ | Enable this to allow the module to communicate with Odoo. When disabled, the module will not be able to send events or receive commands. Useful for maintenance or troubleshooting. |
+| `version` | Char | Version |  | ✓ | Firmware version running on the module. This is automatically detected. Contact support if an update is needed. |
+| `hw_version` | Char | Hardware Version |  | ✓ | Hardware model/version of the module (e.g., 10.3, 50.1, 100.1). This determines the module's capabilities and supported features. |
+| `behind_nat` | Boolean | Behind NAT | ✓ | ✓ | Enable if the module is behind a firewall/router (most common). When enabled, the module initiates connection to Odoo. When disabled, Odoo can directly connect to the module's IP address. |
+| `last_ip` | Char | Last IP |  | ✓ | The IP address the module last connected from. For modules behind NAT, this is the public IP. For direct connection modules, this is used to send commands. |
+| `updated_at` | Datetime | Last Update |  | ✓ | Last time this module communicated with Odoo. If this is more than 10 minutes ago, the module may be offline or experiencing connection issues. |
+| `controllers` | One2many → \`hr.rfid.ctrl\` | Controllers |  | ✓ | List of access control devices connected to this module. Each controller manages doors, readers, and access permissions. Click "Read controllers" to auto-detect connected devices. |
+| `http_link` | Char | Http Link |  | - | Direct web interface link to the module. Only available when "Behind NAT" is disabled. Click to access the module's configuration page. |
+| `module_username` | Selection | Module Username |  | ✓ | Username for accessing the module's web interface. Use "admin" for full access or "SDK" for API access only. Must match the username configured in the module. |
+| `module_password` | Char | Module Password |  | ✓ | Password for the module's web interface. Must match the password configured in the module. Required for direct connection and module configuration. |
+| `available` | Selection | Available? |  | ✓ | Connection status indicator: • Available (green): Module is online and responding • Unavailable (red): Module is offline or not responding Updated when using "Test module connection" button. |
+| `presence_misses` | Integer | Missed presence checks |  | ✓ | How many presence scans in a row found this module silent. Reset by the next contact; the module is reported as dark only once the count reaches its limit. |
+| `last_update` | Boolean | Contacted recently |  | ✓ | Whether the module is currently reachable. Set when it checks in and cleared by the presence scan once it has been silent for too long - a module that goes dark cannot report it itself. |
+| `commands_count` | Char | Commands count |  | - | Total number of commands sent to this module. Includes pending, successful, and failed commands. |
+| `system_event_count` | Char | System Events count |  | - | Total number of system events logged by this module. Includes errors, warnings, and diagnostic information. |
+| `controllers_count` | Char | Controllers count |  | - | Number of controllers currently connected to this module. Each controller manages doors and readers. |
 
 #### Notable methods
 
@@ -1778,8 +1778,8 @@ Python class `HrRfidWebstackDiscoveryRow` in `models/hr_rfid_webstack_discovery.
 | `last_ip` | Char | Last Ip |  | ✓ | IP address from which the module's discovery beacon was received. |
 | `version` | Char | Version |  | ✓ | Firmware/software version reported by the discovered module. |
 | `hw_version` | Char | Hw Version |  | ✓ | Hardware version reported by the discovered module. |
-| `serial` | Char | Serial |  | ✓ | Serial number reported by the discovered module — used as the unique key when ad |
-| `behind_nat` | Boolean | Behind Nat |  | ✓ | Discovery flag indicating whether the module sits behind a NAT and must initiate |
+| `serial` | Char | Serial |  | ✓ | Serial number reported by the discovered module — used as the unique key when adopting the module into the registered list. |
+| `behind_nat` | Boolean | Behind Nat |  | ✓ | Discovery flag indicating whether the module sits behind a NAT and must initiate the connection itself. |
 | `discovery_id` | Many2one → \`hr.rfid.webstack.discovery\` | Discovery |  | ✓ | Discovery wizard run that found this module. |
 
 ### `hr.rfid.webstack.discovery` <a id='model-hr-rfid-webstack-discovery'></a>
@@ -1790,7 +1790,7 @@ Python class `HrRfidWebstackDiscovery` in `models/hr_rfid_webstack_discovery.py:
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `found_webstacks` | One2many → \`hr.rfid.webstack.discovery.row\` | Found modules |  | ✓ | Modules that were just found during the discovery process |
-| `what_to_do` | Selection | What To Do | ✓ | ✓ | What happens when you click Setup — Add as Inactive: register the module but do  |
+| `what_to_do` | Selection | What To Do | ✓ | ✓ | What happens when you click Setup — Add as Inactive: register the module but do not contact it yet (useful for cabling-pending sites). Add as Active: register + immediately call Test Connection + read controllers. |
 
 #### Notable methods
 
@@ -1805,10 +1805,10 @@ Python class `HrRfidWebstackManualCreate` in `models/hr_rfid_webstack_discovery.
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `webstack_name` | Char | Module Name |  | ✓ | Friendly name for the module (e.g. 'Warehouse Gate Module'). Auto-filled from th |
-| `webstack_serial` | Char | Serial Number | ✓ | ✓ | Serial number printed on the module's label. Must be unique across the database; |
-| `behind_nat` | Boolean | Behind Nat |  | ✓ | Check if the module sits behind a NAT and Odoo cannot reach its IP directly. In  |
-| `local_ip_address` | Char | Local Ip Address |  | ✓ | Required when Behind NAT is off — the LAN IP at which Odoo can reach the module  |
+| `webstack_name` | Char | Module Name |  | ✓ | Friendly name for the module (e.g. 'Warehouse Gate Module'). Auto-filled from the serial if left empty. |
+| `webstack_serial` | Char | Serial Number | ✓ | ✓ | Serial number printed on the module's label. Must be unique across the database; used as the key to talk to the device. |
+| `behind_nat` | Boolean | Behind Nat |  | ✓ | Check if the module sits behind a NAT and Odoo cannot reach its IP directly. In that case the module initiates the connection; otherwise Odoo dials out via Last IP. |
+| `local_ip_address` | Char | Local Ip Address |  | ✓ | Required when Behind NAT is off — the LAN IP at which Odoo can reach the module to send commands. |
 
 #### Notable methods
 
@@ -1826,11 +1826,11 @@ Python class `HrRfidWebstackReplaceWiz` in `models/hr_rfid_webstack_replace_wiz.
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `source_webstack_id` | Many2one → \`hr.rfid.webstack\` | Source Webstack |  | ✓ | Old webstack being replaced. Inactive modules are included to allow swap-in of p |
-| `destination_webstack_id` | Many2one → \`hr.rfid.webstack\` | Destination Webstack |  | ✓ | New webstack that will take over the controllers. Inactive modules are included  |
-| `source_controller_ids` | Many2many → \`hr.rfid.ctrl\` | Source Controller |  | ✓ | Controllers attached to the source webstack — these will be moved to the destina |
-| `destination_controller_ids` | One2many → \`hr.rfid.ctrl\` | *from destination_webstack_id.controllers* |  | - | Controllers currently attached to the destination webstack — shown for reference |
-| `replace_existing` | Boolean | Replace Existing |  | ✓ | Replace existing controllers in destination module.  This will remove the existi |
+| `source_webstack_id` | Many2one → \`hr.rfid.webstack\` | Source Webstack |  | ✓ | Old webstack being replaced. Inactive modules are included to allow swap-in of pre-archived devices. |
+| `destination_webstack_id` | Many2one → \`hr.rfid.webstack\` | Destination Webstack |  | ✓ | New webstack that will take over the controllers. Inactive modules are included so a newly registered device can be activated as part of the swap. |
+| `source_controller_ids` | Many2many → \`hr.rfid.ctrl\` | Source Controller |  | ✓ | Controllers attached to the source webstack — these will be moved to the destination webstack on confirmation. |
+| `destination_controller_ids` | One2many → \`hr.rfid.ctrl\` | *from destination_webstack_id.controllers* |  | - | Controllers currently attached to the destination webstack — shown for reference so you can spot collisions before clicking Replace. |
+| `replace_existing` | Boolean | Replace Existing |  | ✓ | Replace existing controllers in destination module. This will remove the existing controller in destination module |
 | `destination_active_state` | Boolean | Destination Active State |  | ✓ | The Active state of the destination module. |
 
 #### Notable methods
@@ -1861,10 +1861,10 @@ Python class `HrRfidWorkcode` in `models/hr_rfid_workcode.py:5`.  Model.  Inheri
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Name | ✓ | ✓ | A descriptive name for this workcode that helps employees understand its purpose |
-| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company this workcode belongs to. In multi-company setups, each company can  |
-| `workcode` | Char | Workcode | ✓ | ✓ | A 4-digit numerical code that employees will enter on RFID terminals to record t |
-| `user_action` | Selection | User action | ✓ | ✓ | Defines what type of time tracking action this workcode represents: • Start: Rec |
+| `name` | Char | Name | ✓ | ✓ | A descriptive name for this workcode that helps employees understand its purpose. For example: "Start Work", "Lunch Break", "End of Day", etc. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company this workcode belongs to. In multi-company setups, each company can have its own set of workcodes. |
+| `workcode` | Char | Workcode | ✓ | ✓ | A 4-digit numerical code that employees will enter on RFID terminals to record their time tracking actions. Must be exactly 4 digits (0000-9999). Common examples: 0001 for start work, 0002 for break, 0003 for end work. |
+| `user_action` | Selection | User action | ✓ | ✓ | Defines what type of time tracking action this workcode represents: • Start: Records the beginning of a work shift (clock in) • Break: Records when an employee goes on break (lunch, rest, etc.) • Stop: Records the end of an action (returning from break, leaving work, etc.) |
 
 #### Notable methods
 
@@ -1905,18 +1905,18 @@ Python class `HrRfidZone` in `models/hr_rfid_zone.py:18`.  Model.  Inherits: `ma
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Zone Name | ✓ | ✓ | A descriptive name for this zone (e.g., 'Main Building', 'Production Area', 'War |
-| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company this zone belongs to. Zones are company-specific for multi-company s |
-| `anti_pass_back` | Boolean | Anti-Pass Back |  | ✓ | Security feature that prevents tailgating and ensures accurate tracking. When en |
-| `log_out_on_exit` | Boolean | Logout on Exit |  | ✓ | Automatically log out employees from the system when they exit this zone. Useful |
-| `door_ids` | Many2many → \`hr.rfid.door\` | Doors |  | ✓ | Select all doors that define the boundaries of this zone. These are the entry/ex |
-| `permitted_department_ids` | Many2many → \`hr.department\` | Departments |  | ✓ | Restrict zone access to specific departments. Only employees from selected depar |
-| `permitted_employee_category_ids` | Many2many → \`hr.employee.category\` | Tags |  | ✓ | Restrict zone access to employees with specific tags/categories. Only employees  |
-| `employee_ids` | Many2many → \`hr.employee\` | Employees |  | ✓ | Real-time list of employees currently present in this zone. This field is automa |
-| `contact_ids` | Many2many → \`res.partner\` | Contacts |  | ✓ | Real-time list of external contacts (visitors, contractors, vendors) currently i |
-| `notification_ids` | One2many → \`hr.rfid.notification\` | Notifications |  | ✓ | Configure automatic notifications for zone events. You can set up alerts for: •  |
-| `employee_count` | Char | Employee Count |  | - | Current number of employees in this zone. Automatically calculated based on entr |
-| `contact_count` | Char | Contact Count |  | - | Current number of external contacts (visitors) in this zone. Automatically calcu |
+| `name` | Char | Zone Name | ✓ | ✓ | A descriptive name for this zone (e.g., 'Main Building', 'Production Area', 'Warehouse'). This helps organize your facility into logical areas for access control and tracking. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company this zone belongs to. Zones are company-specific for multi-company setups. |
+| `anti_pass_back` | Boolean | Anti-Pass Back |  | ✓ | Security feature that prevents tailgating and ensures accurate tracking. When enabled: • People can only enter if they're currently outside the zone • People can only exit if they're currently inside the zone • Prevents using the same card twice to enter without exiting first This helps maintain accurate occupancy counts and prevents unauthorized access. |
+| `log_out_on_exit` | Boolean | Logout on Exit |  | ✓ | Automatically log out employees from the system when they exit this zone. Useful for high-security areas where you want to ensure users are logged out when they physically leave the zone. |
+| `door_ids` | Many2many → \`hr.rfid.door\` | Doors |  | ✓ | Select all doors that define the boundaries of this zone. These are the entry/exit points that will track when people enter or leave the zone. The zone will monitor access events from all selected doors to maintain accurate occupancy. |
+| `permitted_department_ids` | Many2many → \`hr.department\` | Departments |  | ✓ | Restrict zone access to specific departments. Only employees from selected departments will be tracked in this zone. Leave empty to allow all departments. This is useful for creating department-specific areas like 'IT Server Room' or 'HR Records Room'. |
+| `permitted_employee_category_ids` | Many2many → \`hr.employee.category\` | Tags |  | ✓ | Restrict zone access to employees with specific tags/categories. Only employees with at least one of the selected tags will be tracked. Leave empty to allow all employees. Useful for access control based on roles (e.g., 'Manager', 'Contractor', 'Visitor'). |
+| `employee_ids` | Many2many → \`hr.employee\` | Employees |  | ✓ | Real-time list of employees currently present in this zone. This field is automatically updated when employees enter or exit through the zone's doors. Use this to monitor current occupancy and locate employees. |
+| `contact_ids` | Many2many → \`res.partner\` | Contacts |  | ✓ | Real-time list of external contacts (visitors, contractors, vendors) currently in this zone. Automatically updated as contacts enter/exit. Useful for visitor tracking and emergency evacuation lists. |
+| `notification_ids` | One2many → \`hr.rfid.notification\` | Notifications |  | ✓ | Configure automatic notifications for zone events. You can set up alerts for: • When specific people enter/exit • When capacity thresholds are reached • Security breaches or unauthorized access attempts Notifications can be sent via email, SMS, or system messages. |
+| `employee_count` | Char | Employee Count |  | - | Current number of employees in this zone. Automatically calculated based on entry/exit events. |
+| `contact_count` | Char | Contact Count |  | - | Current number of external contacts (visitors) in this zone. Automatically calculated. |
 
 #### Notable methods
 
@@ -1949,8 +1949,8 @@ Python class `HrRfidZoneDoorsWizard` in `models/hr_rfid_zone.py:377`.  Transient
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `zone_id` | Many2one → \`hr.rfid.zone\` | Zone | ✓ | ✓ | The zone you are modifying. This field is read-only as you're working with the c |
-| `door_ids` | Many2many → \`hr.rfid.door\` | Doors | ✓ | ✓ | Select doors to add or remove from this zone. These doors will serve as entry/ex |
+| `zone_id` | Many2one → \`hr.rfid.zone\` | Zone | ✓ | ✓ | The zone you are modifying. This field is read-only as you're working with the currently selected zone. |
+| `door_ids` | Many2many → \`hr.rfid.door\` | Doors | ✓ | ✓ | Select doors to add or remove from this zone. These doors will serve as entry/exit points that track when people move in and out of the zone. Choose all doors that provide access to this physical area. |
 
 #### Notable methods
 
@@ -1997,7 +1997,7 @@ Python class `ResCompany` in `models/res_company.py:4`.  Model.  Inherits: `res.
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `event_lifetime` | Integer | Event life time |  | ✓ | Enter event lifetime. Older events will be deleted |
-| `card_input_type` | Selection | Card Input Type |  | ✓ | Format readers in this company report card numbers in — Wiegand 34 (5d+5d): faci |
+| `card_input_type` | Selection | Card Input Type |  | ✓ | Format readers in this company report card numbers in — Wiegand 34 (5d+5d): facility code + card number separated; Wiegand 34 (10d): single 10-digit decimal. Set to match how cards are printed/sourced. |
 
 #### Notable methods
 
@@ -2013,10 +2013,10 @@ Python class `ResPartner` in `models/res_partner.py:26`.  Model.  Inherits: `res
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `company_id` | Many2one → \`res.company\` | Company |  | ✓ |  |
-| `hr_rfid_pin_code` | Char | RFID PIN Code |  | ✓ | 4-digit PIN code for secure door access. Use this along with an RFID card for hi |
-| `hr_rfid_access_group_ids` | One2many → \`hr.rfid.access.group.contact.rel\` | Access Groups |  | ✓ | Door access permissions for this contact. Each group defines which doors they ca |
-| `hr_rfid_card_ids` | One2many → \`hr.rfid.card\` | RFID Cards |  | ✓ | All RFID cards assigned to this contact. A person can have multiple cards (e.g., |
-| `hr_rfid_event_ids` | One2many → \`hr.rfid.event.user\` | Access History |  | ✓ | Complete history of door access attempts by this contact. Includes successful en |
+| `hr_rfid_pin_code` | Char | RFID PIN Code |  | ✓ | 4-digit PIN code for secure door access. Use this along with an RFID card for high-security areas. Default "0000" means no PIN required - the card alone grants access. Change this to add an extra security layer. |
+| `hr_rfid_access_group_ids` | One2many → \`hr.rfid.access.group.contact.rel\` | Access Groups |  | ✓ | Door access permissions for this contact. Each group defines which doors they can open and when (time schedules). Contacts can have multiple groups for different areas. |
+| `hr_rfid_card_ids` | One2many → \`hr.rfid.card\` | RFID Cards |  | ✓ | All RFID cards assigned to this contact. A person can have multiple cards (e.g., main card, backup card, temporary card). Inactive cards are also shown for history. |
+| `hr_rfid_event_ids` | One2many → \`hr.rfid.event.user\` | Access History |  | ✓ | Complete history of door access attempts by this contact. Includes successful entries, denied access, and the reasons why. |
 | `is_employee` | Boolean | Is Employee |  | - |  |
 | `partner_event_count` | Char | Total Events |  | - | Total number of access events recorded for this contact. |
 | `partner_doors_count` | Char | Accessible Doors |  | - | Number of doors this contact can currently access based on their access groups. |
@@ -2070,9 +2070,9 @@ Python class `HrPartnerMassAccGrsWiz` in `models/res_partner.py:484`.  Transient
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `partner_ids` | Many2many → \`res.partner\` | Selected Contacts | ✓ | ✓ | The contacts whose access permissions you want to modify. |
-| `remove_existing` | Boolean | Remove Existing Groups First |  | ✓ | Check this to remove all current access groups before adding the new ones. Use w |
-| `acc_gr_ids` | Many2many → \`hr.rfid.access.group\` | Access Groups to Add |  | ✓ | Select the access groups to grant to the selected contacts. Each group defines s |
-| `expiration` | Datetime | Access Expiration |  | ✓ | Optional expiration date for these access rights. Perfect for temporary access,  |
+| `remove_existing` | Boolean | Remove Existing Groups First |  | ✓ | Check this to remove all current access groups before adding the new ones. Use with caution - this will revoke all existing access permissions. |
+| `acc_gr_ids` | Many2many → \`hr.rfid.access.group\` | Access Groups to Add |  | ✓ | Select the access groups to grant to the selected contacts. Each group defines specific doors and time schedules. |
+| `expiration` | Datetime | Access Expiration |  | ✓ | Optional expiration date for these access rights. Perfect for temporary access, visitors, or contractors. Leave empty for permanent access. |
 
 #### Notable methods
 
@@ -2842,13 +2842,13 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Debug and test relay controller with this event
 
-**TODO** in `models/hr_rfid_webstack_hw_events.py:212`
+**TODO** in `models/hr_rfid_webstack_hw_events.py:214`
 
 > Debug and test relay controller with this event
 
 #### TODO: Reader number in relay controller hold the door 1 or 2!!!!!
 
-**TODO** in `models/hr_rfid_webstack_hw_events.py:334`
+**TODO** in `models/hr_rfid_webstack_hw_events.py:336`
 
 > Reader number in relay controller hold the door 1 or 2!!!!!
 
@@ -2994,6 +2994,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:3334a744b4bd51918f34c2858e3818b1f07f004183c4c10f697fe32e2994c4be`
-- Generated at: `2026-12-02T11:47:39+00:00`
+- Source digest: `sha256:1f839fae098c5bbcdc4bd082efde5959febdc52c429419b0f79fdf8e4e154e21`
+- Generated at: `2026-12-02T14:09:49+00:00`
 - Generator: `polimex_module_knowledge`
