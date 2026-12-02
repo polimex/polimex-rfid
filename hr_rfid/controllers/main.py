@@ -196,6 +196,26 @@ class WebRfidController(http.Controller):
             return Response(body, content_type='application/json; charset=utf-8')
         return result
 
+    def _refuse_the_module(self):
+        """What a module is told when it is not accepted here: nobody
+        registered it, it is switched off, or its key is not the one on
+        record.
+
+        A module that reads the reply is told ``{"status": 400}``, as it
+        always was. An old module (10.3) reads only the status line, and for
+        it "HTTP 200" means delivered: answered so, it erased from the
+        controller every passage it had tried to hand over, and they were
+        gone for good - which is what a site lost for as long as its module
+        waited to be registered or switched on. It is refused with a real
+        error code instead, keeps its events and offers them again every
+        ten seconds or so, until it is accepted (the owner's decision,
+        02.12.2026).
+        """
+        shape = getattr(request, 'rfid_reply_shape', None) or {}
+        if shape.get('json_rpc') or shape.get('plain'):
+            return self._make_response({'status': 400})
+        return Response('', status=polimex.MODULE_NOT_ACCEPTED_HTTP_STATUS)
+
     def _authenticate_webstack(self, post_data):
         """Find and authenticate the webstack behind a hardware POST.
 
@@ -240,7 +260,7 @@ class WebRfidController(http.Controller):
                     })
             else:
                 _logger.info('Unknown Module. Received=' + str(post_data))
-                return webstack, self._make_response({'status': 400})
+                return webstack, self._refuse_the_module()
 
         webstack = self._in_the_date_order_of_this_report(webstack)
         key = str(post_data.get('key') or '')
@@ -277,12 +297,12 @@ class WebRfidController(http.Controller):
             webstack.report_sys_ev('Webstack key and key in json did not match', post_data=post_data)
             _logger.info(
                 f'Wrong Module key for {webstack.name}/{webstack.company_id.name}! Received=' + str(post_data))
-            return webstack, self._make_response({'status': 400})
+            return webstack, self._refuse_the_module()
 
         if not webstack.active:
             webstack._touch_from_device(_ws_db_update_dict())
             webstack.report_sys_ev('Webstack is not active', post_data=post_data)
-            return webstack, self._make_response({'status': 400})
+            return webstack, self._refuse_the_module()
 
         return webstack, None
 

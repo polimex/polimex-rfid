@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.1
+module_version: 19.0.2.36.2
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee access control
-last_updated: '2026-12-01'
-source_digest: sha256:357e4b67ccab328ce89bc1bffda8becc9ea3ee519eba8a676dc230d86fda9b41
+last_updated: '2026-12-02'
+source_digest: sha256:f35b03d7ffff07fa5c94d48f1e211e75cf632ef53d31e0e27b5733130c0bb4a4
 depends:
 - hr
 - contacts
@@ -111,7 +111,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.1
+# RFID Access Control - `hr_rfid` v19.0.2.36.2
 
 Manage employee access control
 
@@ -123,7 +123,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.1`
+- **Version**: `19.0.2.36.2`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -379,6 +379,7 @@ access_group.emergency_open()
 - **"The number "..." is longer than the 10 characters a card number holds. Nothing was saved."** or **"Card number must be exactly 10 digits"** - a card number has 10 digits (a 4-byte number, as "5 digits + 5 digits" or as one 10-digit number). A longer number, such as a 7-byte card number written as one decimal number, is refused when it is imported or sent through the API; it is never cut to fit. A number plate is checked after its spaces and dashes are dropped.
 - **Old passages arriving** - a module that was out of touch sends its stored passages when it is back, with their own dates. Each is recorded and counts for attendance on its own day. A passage that is more than 10 minutes old when it arrives, and comes after a newer one of the same person, does not change who is shown inside a zone, and does not change the anti-passback state of their card. A passage stamped later than the server's own time (a controller with its clock ahead) is not counted as the newer one.
 - **"A controller with serial number ... answered on this module, and one of the same type and serial number is registered as ..."** in a module's system events - a controller turned up by itself on a module while the same type and serial number is on record under another module of the company. That is how a controller looks when its module was replaced, and setting it up as a new one would erase the cards in it, so it was not added. If this module replaces the other one, use **Get controllers from ...** in the Actions menu of this module. Two different controllers may carry one serial number - the system holds it unique only within a module - and both are kept when they come with their serial numbers on record, from a transfer or a survey of the hardware.
+- **A module that is not accepted keeps its passages** - a module is not accepted when nobody has registered it here, when it is switched off (archived), or when the key it shows is not the one on record. An older 10.3 module in that position is refused in a way it understands (the access log shows its reports answered with 403): it keeps every passage in the controller and offers it again about every ten seconds, so nothing is lost while the module waits to be registered or switched on - the passages come in as soon as it is accepted. A controller holds a limited number of events, so do not leave a working site unaccepted for long. A 100.1 module is told the same in its reply. A module nobody registered leaves only a line in the server log; a switched-off module and a wrong key are written in the module's system events.
 - **A passage that could not be processed** - when the system fails to process a passage a module reports, the module is told to keep it and send it again; a passing fault loses no passage. The failure is written in the module's system events with the report as it came. An older 10.3 module holds back the controller's other passages while it repeats one, so after five refusals the passage is accepted and stays only in that system event. A controller's question about a card (may it pass, how much credit it has) is never asked again later: its answer is for the person standing there.
 - **Enable real-time is not on the form** - the real-time connection exists on iCON1XX 100.1 modules. A 10.3 module works the classic way only: it reports in and takes its commands in the reply.
 
@@ -2093,23 +2094,24 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`CMD_MAX_RETRIES`** *(scalar)* = `5`  - line 13
 - **`MOMENT_COMMAND_WAIT_S`** *(scalar)* = `60`  - line 18
 - **`FAILED_EVENT_REFUSALS_MAX`** *(scalar)* = `5`  - line 30
-- **`EVENT_ASKS_THE_SERVER`** *(scalar)* = `64`  - line 34
-- **`ROUTINE_COMMANDS`** *(collection)* = `('D7', 'B3')`  - line 38
-- **`ERROR_NO_ANSWER`** *(scalar)* = `'30'`  - line 41
-- **`ERROR_NOT_SENT`** *(scalar)* = `'32'`  - line 44
-- **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 45
-- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 48
-- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 65
-- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 72
-- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 79
-- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 90
-- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 91
-- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 98
-- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 99
-- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 100
-- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 104
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 105
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 598
+- **`MODULE_NOT_ACCEPTED_HTTP_STATUS`** *(scalar)* = `403`  - line 35
+- **`EVENT_ASKS_THE_SERVER`** *(scalar)* = `64`  - line 39
+- **`ROUTINE_COMMANDS`** *(collection)* = `('D7', 'B3')`  - line 43
+- **`ERROR_NO_ANSWER`** *(scalar)* = `'30'`  - line 46
+- **`ERROR_NOT_SENT`** *(scalar)* = `'32'`  - line 49
+- **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 50
+- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 53
+- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 70
+- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 77
+- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 84
+- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 95
+- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 96
+- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 103
+- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 104
+- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 105
+- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 109
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 110
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 603
 
 ### `models/event_attachments.py`
 
@@ -2167,17 +2169,17 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`WebRfidController.post_barcode(self, **post)`** (`@http.route`) - `controllers/main.py:54`
   - :param post: Dictionary of parameters sent in the POST request. :return: List of dictionaries with barcode data.
   - effects: `log_info`
-- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:291`
+- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:311`
   - This method handles the POST request to the '/hr/rfid/event' route. It processes the received data from the request and performs necessary actions based on the data.
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
-- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:488`
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:601`
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:610`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:620`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:622`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:625`
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:633`
+- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:508`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:606`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:615`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:625`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:627`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:630`
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:638`
 - **`unlink_attachments_of(env, model_name, record_ids)`** - `models/event_attachments.py:29`
   - Remove the files attached to records that were deleted in the database.
   - effects: `log_exception`, `sudo`
@@ -2207,14 +2209,16 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `with_context`
 - **`WebRfidController._make_response(self, result)`** - `controllers/main.py:153`
   - Wrap the result for the wire the module speaks. THREE shapes:
-- **`WebRfidController._authenticate_webstack(self, post_data)`** - `controllers/main.py:199`
+- **`WebRfidController._refuse_the_module(self)`** - `controllers/main.py:199`
+  - What a module is told when it is not accepted here: nobody registered it, it is switched off, or its key is not the one on record.
+- **`WebRfidController._authenticate_webstack(self, post_data)`** - `controllers/main.py:219`
   - Find and authenticate the webstack behind a hardware POST.
   - effects: `log_info`, `message_post`, `sudo`, `with_context`
   - touches: `hr.rfid.webstack`, `ir.config_parameter`, `res.company`, `res.users`
-- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:429`
+- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:449`
   - What a module is told when the handling of its report failed here.
   - effects: `log_warn`
-- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:463`
+- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:483`
   - Answer a device that speaks a shape this endpoint does not handle.
   - effects: `log_info`
 - **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:691`
@@ -2989,6 +2993,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:357e4b67ccab328ce89bc1bffda8becc9ea3ee519eba8a676dc230d86fda9b41`
-- Generated at: `2026-12-01T18:24:05+00:00`
+- Source digest: `sha256:f35b03d7ffff07fa5c94d48f1e211e75cf632ef53d31e0e27b5733130c0bb4a4`
+- Generated at: `2026-12-02T09:46:47+00:00`
 - Generator: `polimex_module_knowledge`

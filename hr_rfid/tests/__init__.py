@@ -43,3 +43,4 @@ from . import test_texts_find_their_language
 from . import test_a_controller_says_its_anti_passback
 from . import test_cleaned_events_take_their_files
 from . import test_the_date_of_a_report_is_read_as_written
+from . import test_an_emergency_group_is_switched_from_its_form

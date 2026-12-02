@@ -28,6 +28,11 @@ MOMENT_COMMAND_WAIT_S = 60
 # is per controller: after a pause the module may come back with the event of
 # another of its controllers first.
 FAILED_EVENT_REFUSALS_MAX = 5
+# What an old module (10.3) is answered when it is not accepted here at all -
+# unknown, switched off, or showing another key. Any status line but "200"
+# keeps its events in the controller; this one says why to whoever reads the
+# access log.
+MODULE_NOT_ACCEPTED_HTTP_STATUS = 403
 # The event with which a controller ASKS: may this card pass, how much credit
 # has it (external database mode, vending). Its answer is for the person
 # standing there, so it is never kept to be asked again later.

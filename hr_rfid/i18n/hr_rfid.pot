@@ -1620,6 +1620,11 @@ msgid "Are you sure to turn Emergency mode for the group"
 msgstr ""
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_form_view
+msgid "Are you sure to turn Emergency mode off for the group"
+msgstr ""
+
+#. module: hr_rfid
 #. odoo-javascript
 #: code:addons/hr_rfid/static/src/components/onboarding/onboarding.js:0
 msgid "Are you sure you want to hide these configuration steps?"
@@ -4298,13 +4303,11 @@ msgid "Emergency Input"
 msgstr ""
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_form_view
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_view_kanban
 msgid "Emergency Off"
 msgstr ""
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_form_view
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_view_kanban
 msgid "Emergency On"
 msgstr ""
@@ -11003,6 +11006,16 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_ts_line__day__1
 msgid "Tuesday"
+msgstr ""
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_form_view
+msgid "Turn Emergency Mode Off"
+msgstr ""
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_form_view
+msgid "Turn Emergency Mode On"
 msgstr ""
 
 #. module: hr_rfid

@@ -356,6 +356,107 @@ class TestWhoIsListenedTo(ConversationCase):
             self.env["hr.rfid.webstack"].search([("serial", "=", "499001")])
         )
 
+    # -- an old module that is not accepted keeps what it has to report --
+    #
+    # A 10.3 reads only the status line of the reply. "200" means delivered,
+    # and it erases the event in the controller; anything else and it keeps
+    # the event and offers it again. So a refusal it can read is a real error
+    # code, whatever the reason it is not accepted.
+    def _old_passage(self, serial, key, when):
+        """A granted passage as an old module posts it; the raw reply."""
+        local = when + self.old._get_tz_offset()
+        response = self.url_open(
+            self.URL,
+            data=json.dumps(
+                {
+                    "convertor": serial,
+                    "key": key,
+                    "event": {
+                        "id": 33,
+                        "cmd": "FA",
+                        "tos": 9,
+                        "bos": 8,
+                        "err": 0,
+                        "event_n": GRANTED_AT_READER[1],
+                        "reader": 1,
+                        "card": self.card.number,
+                        "dt": "0000",
+                        "date": local.strftime("%d.%m.%y"),
+                        "time": local.strftime("%H:%M:%S"),
+                        "day": local.isoweekday(),
+                    },
+                }
+            ),
+            timeout=60,
+            headers={"Content-Type": "application/json"},
+        )
+        self.env.invalidate_all()
+        return response
+
+    def test_an_old_module_nobody_registered_keeps_its_passages(self):
+        self.params.set_param("hr_rfid.save_new_webstacks", "False")
+
+        reply = self._old_passage("234999", "A1B2", fields.Datetime.now())
+
+        self.assertEqual((reply.status_code, reply.text), (403, ""))
+        self.assertFalse(
+            self.env["hr.rfid.webstack"]
+            .with_context(active_test=False)
+            .search([("serial", "=", "234999")])
+        )
+
+    def test_an_old_module_switched_off_keeps_its_passages_until_it_is_on(self):
+        """The passage refused while the module was off is recorded once it is on."""
+        happened = fields.Datetime.now().replace(microsecond=0) - timedelta(minutes=2)
+        self.old.active = False
+
+        refused = self._old_passage(self.old.serial, self.old.key, happened)
+
+        self.assertEqual((refused.status_code, refused.text), (403, ""))
+        self.assertFalse(self.UserEvent.search([("card_id", "=", self.card.id)]))
+
+        self.old.active = True
+        again = self._old_passage(self.old.serial, self.old.key, happened)
+
+        self.assertEqual(again.status_code, 200)
+        self.assertEqual(
+            self.UserEvent.search([("card_id", "=", self.card.id)]).mapped(
+                "event_time"
+            ),
+            [happened],
+        )
+
+    def test_an_old_module_with_another_key_keeps_its_passages(self):
+        reply = self._old_passage(self.old.serial, "FFFF", fields.Datetime.now())
+
+        self.assertEqual((reply.status_code, reply.text), (403, ""))
+        self.assertFalse(self.UserEvent.search([("card_id", "=", self.card.id)]))
+        self.assertFalse(
+            self.old.updated_at, "a stranger must not make the module look alive"
+        )
+
+    def test_an_old_module_that_is_accepted_is_answered_as_always(self):
+        """NEGATIVE: the refusal is for the module that is not accepted, and only for it."""
+        reply = self._old_passage(self.old.serial, self.old.key, fields.Datetime.now())
+
+        self.assertEqual(reply.status_code, 200)
+        self.assertTrue(self.UserEvent.search([("card_id", "=", self.card.id)]))
+
+    def test_a_new_module_that_is_not_accepted_reads_its_refusal(self):
+        """NEGATIVE: a module that reads the reply is still told in the reply."""
+        self.new.active = False
+
+        plain = self.passage(self.new_ctrl, 1)
+        wrapped = self.event(
+            self.new_ctrl,
+            GRANTED_AT_READER[1],
+            card=self.card.number,
+            json_rpc=True,
+        )
+
+        self.assertEqual((plain.http_status, plain.told), (200, {"status": 400}))
+        self.assertEqual((wrapped.http_status, wrapped.told), (200, {"status": 400}))
+
     def test_a_new_module_is_registered_and_waits_for_the_operator(self):
         """With "save new modules" on, a module that reports for the first time is registered - switched off.
 

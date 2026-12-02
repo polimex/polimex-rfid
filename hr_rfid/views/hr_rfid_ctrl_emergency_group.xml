@@ -19,18 +19,18 @@
                                 <button name="emergency_on"
                                         type="object"
                                         groups="hr_rfid.hr_rfid_view_emergency_on_off"
-                                        invisible="state in ['emergency','normal']"
+                                        invisible="state != 'normal'"
                                         confirm="Are you sure to turn Emergency mode for the group"
                                         class="oe_stat_button oe_read_only" icon="fa-free-code-camp">
-                                    Emergency On
+                                    Turn Emergency Mode On
                                 </button>
                                 <button name="emergency_off"
                                         type="object"
                                         groups="hr_rfid.hr_rfid_view_emergency_on_off"
-                                        invisible="state in ['emergency','normal']"
-                                        confirm="Are you sure to turn Emergency mode for the group"
+                                        invisible="state != 'emergency'"
+                                        confirm="Are you sure to turn Emergency mode off for the group"
                                         class="oe_stat_button oe_read_only" icon="fa-fire">
-                                    Emergency Off
+                                    Turn Emergency Mode Off
                                 </button>
                             </div>
                         </div>

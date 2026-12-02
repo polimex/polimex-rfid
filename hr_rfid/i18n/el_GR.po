@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-11-30 12:39\n"
+"PO-Revision-Date: 2026-12-02 11:35\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -1890,6 +1890,13 @@ msgstr ""
 msgid "Are you sure to turn Emergency mode for the group"
 msgstr ""
 "Είστε βέβαιοι ότι θέλετε να ενεργοποιήσετε τη λειτουργία έκτακτης ανάγκης "
+"για την ομάδα"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_form_view
+msgid "Are you sure to turn Emergency mode off for the group"
+msgstr ""
+"Είστε βέβαιοι ότι θέλετε να απενεργοποιήσετε την κατάσταση έκτακτης ανάγκης "
 "για την ομάδα"
 
 #. module: hr_rfid
@@ -4943,13 +4950,11 @@ msgid "Emergency Input"
 msgstr "Είσοδος Έκτακτης Ανάγκης"
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_form_view
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_view_kanban
 msgid "Emergency Off"
 msgstr "Έκτακτη Ανάγκη Ανενεργή"
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_form_view
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_view_kanban
 msgid "Emergency On"
 msgstr "Έκτακτη Ανάγκη Ενεργή"
@@ -12708,6 +12713,16 @@ msgstr "Δεδομένα TS"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_ts_line__day__1
 msgid "Tuesday"
 msgstr "Τρίτη"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_form_view
+msgid "Turn Emergency Mode Off"
+msgstr "Απενεργοποίηση λειτουργίας έκτακτης ανάγκης"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_form_view
+msgid "Turn Emergency Mode On"
+msgstr "Ενεργοποίηση λειτουργίας έκτακτης ανάγκης"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban

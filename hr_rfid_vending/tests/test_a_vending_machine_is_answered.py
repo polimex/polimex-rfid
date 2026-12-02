@@ -112,7 +112,9 @@ class TestAVendingMachineIsAnswered(VendingFlowMixin, RFIDController, HttpCase):
 
         The shape of the reply was remembered from one request to the next,
         so a new module with a wrong key got the empty reply of the old
-        module that had reported before it - which it reads as nothing.
+        module that had reported before it - which it reads as nothing. An
+        old module reads only the status line, so its refusal is a real
+        error code: answered "200", it would erase what it tried to report.
         """
         old = self.c_vending.webstack_id
         old.key = "AB12"
@@ -126,7 +128,7 @@ class TestAVendingMachineIsAnswered(VendingFlowMixin, RFIDController, HttpCase):
 
         self._post(new.serial, new.key, FW="1.44", heartbeat=2)
         refused = self._post(old.serial, "DEAD", FW="1.3400", heartbeat=2)
-        self.assertEqual((refused.status_code, refused.text), (200, ""))
+        self.assertEqual((refused.status_code, refused.text), (403, ""))
 
     def test_a_credit_request_handed_to_the_core_is_answered_by_the_add_on(self):
         """A credit request read where every report is read gets the machine its credit.
