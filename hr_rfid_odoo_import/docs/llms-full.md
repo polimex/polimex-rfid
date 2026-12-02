@@ -2,7 +2,7 @@
 id: hr_rfid_odoo_import
 title: RFID Odoo Data Import
 module: hr_rfid_odoo_import
-module_version: 19.0.3.1.11
+module_version: 19.0.3.1.12
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Import RFID access control data from older Odoo instances (v14-v18)
 last_updated: '2026-12-02'
-source_digest: sha256:e28511e29112f2ff9ef43361ef158a98c6d13db53e940a6e41812ca09317b282
+source_digest: sha256:1bc992487cc7d7c565bce3c4ae1395fabfbc7cbcef47a028fbbbabd2da2a4a4c
 depends:
 - hr_rfid
 entities:
@@ -66,7 +66,7 @@ chunking:
 ---
 
 
-# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.11
+# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.12
 
 Import RFID access control data from older Odoo instances (v14-v18)
 
@@ -78,7 +78,7 @@ Import RFID access control data from older Odoo instances (v14-v18)
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_odoo_import`
-- **Version**: `19.0.3.1.11`
+- **Version**: `19.0.3.1.12`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -1073,16 +1073,19 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `raise:UserError`
 - **`LeaveImporter._approvers(self, rec, fields_to_read, approver_fields)`** - `models/importers/leave_importer.py:162`
   - Who approved over there, as employees here.
-- **`LeaveImporter._leave_env(self, model, as_approved_there=None)`** - `models/importers/leave_importer.py:183`
+- **`LeaveImporter._as_counted_there(self, leave, rec, as_approved_there)`** - `models/importers/leave_importer.py:183`
+  - Give an approved absence the days and hours it has over there.
+  - effects: `log_warn`
+- **`LeaveImporter._leave_env(self, model, as_approved_there=None)`** - `models/importers/leave_importer.py:228`
   - The model, entered the way core imports leaves - quietly.
   - effects: `with_context`
-- **`LeaveImporter._import_leave_types(self)`** - `models/importers/leave_importer.py:205`
+- **`LeaveImporter._import_leave_types(self)`** - `models/importers/leave_importer.py:250`
   - Step 2c-1: hr.leave.type.
-- **`LeaveImporter._import_allocations(self)`** - `models/importers/leave_importer.py:307`
+- **`LeaveImporter._import_allocations(self)`** - `models/importers/leave_importer.py:352`
   - Step 2c-2: hr.leave.allocation - approved balances only.
   - effects: `log_warn`, `with_context`
-- **`LeaveImporter._approvers_not_here_note(self, count)`** - `models/importers/leave_importer.py:386`
-- **`LeaveImporter._import_leaves(self)`** - `models/importers/leave_importer.py:395`
+- **`LeaveImporter._approvers_not_here_note(self, count)`** - `models/importers/leave_importer.py:431`
+- **`LeaveImporter._import_leaves(self)`** - `models/importers/leave_importer.py:440`
   - Step 2c-3: hr.leave - the absences, in their real states.
 - **`PeopleImporter._contacts_this_tenant_uses(self, co_domain)`** - `models/importers/people_importer.py:35`
   - Ids of the contacts this tenant's cards and access groups refer to.
@@ -1773,6 +1776,6 @@ Commit `b839ce5dc2` (2026-03-19): [FIX] hr_rfid_odoo_import: Improve data comple
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_odoo_import`
-- Source digest: `sha256:e28511e29112f2ff9ef43361ef158a98c6d13db53e940a6e41812ca09317b282`
-- Generated at: `2026-12-02T15:34:38+00:00`
+- Source digest: `sha256:1bc992487cc7d7c565bce3c4ae1395fabfbc7cbcef47a028fbbbabd2da2a4a4c`
+- Generated at: `2026-12-02T15:46:41+00:00`
 - Generator: `polimex_module_knowledge`

@@ -125,6 +125,49 @@ class TestLeavesKeepWhoApprovedThem(TransactionCase):
         self.assertEqual(leave.first_approver_id, self.approver)
         self.assertEqual(leave.second_approver_id, self.second)
 
+    def test_an_approved_absence_keeps_its_days_and_hours(self):
+        """History is not counted again by the working schedule of this system.
+
+        A Sunday worked by people on shifts is no working day of the default
+        schedule here; counted again, the day off taken on it becomes zero.
+        """
+        self._run(
+            self._data(
+                leave={
+                    "date_from": "2025-10-12 04:30:00",
+                    "date_to": "2025-10-12 13:30:00",
+                    "request_date_from": "2025-10-12",
+                    "request_date_to": "2025-10-12",
+                    "number_of_days": 1.0,
+                }
+            )
+        )
+
+        leave = self._leave()
+        self.assertEqual(leave.number_of_days, 1.0)
+        self.assertEqual(str(leave.date_from), "2025-10-12 04:30:00")
+        self.assertEqual(str(leave.date_to), "2025-10-12 13:30:00")
+        # ... and stays so when the record is read again from the database.
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertEqual(leave.number_of_days, 1.0)
+        self.assertEqual(str(leave.date_from), "2025-10-12 04:30:00")
+
+    def test_an_absence_of_a_day_and_a_half_keeps_its_days(self):
+        self._run(
+            self._data(
+                leave={
+                    "date_from": "2026-07-01 06:00:00",
+                    "date_to": "2026-07-02 10:00:00",
+                    "request_date_from": "2026-07-01",
+                    "request_date_to": "2026-07-02",
+                    "number_of_days": 1.5,
+                }
+            )
+        )
+
+        self.assertEqual(self._leave().number_of_days, 1.5)
+
     def test_an_approver_who_was_not_brought_is_left_empty_and_counted(self):
         """NEGATIVE: nobody is better than another name."""
         results = self._run(self._data(leave={"first_approver_id": STRANGER}))

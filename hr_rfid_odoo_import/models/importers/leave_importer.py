@@ -180,6 +180,51 @@ class LeaveImporter(PhaseImporter):
                 missing += 1
         return vals, missing
 
+    def _as_counted_there(self, leave, rec, as_approved_there):
+        """Give an approved absence the days and hours it has over there.
+
+        Core counts an absence again as it is created - by the working
+        schedule the person has HERE at that moment (hr_leave.py, create:
+        "recompute now that create returned"). For history that is a second
+        opinion nobody asked for: a day off taken on a worked Sunday became
+        zero days under a Monday-to-Friday schedule, a day and a half became
+        two. The days are what the person was paid by and what the monthly
+        sheet says, so the approved absence keeps the other system's count,
+        whatever schedule the person has here now or gets later.
+
+        An absence still waiting for approval is not touched: it is decided
+        here, by this system's rules.
+
+        :return: False when the values could not be written
+        """
+        kept = {field: rec[field]
+                for field in ('date_from', 'date_to', 'number_of_days')
+                if rec.get(field) not in (None, False)}
+        if not kept:
+            return True
+        days = kept.pop('number_of_days', None)
+        try:
+            with self.env.cr.savepoint():
+                there = self._leave_env(
+                    leave._name, as_approved_there=as_approved_there,
+                ).browse(leave.id)
+                # The hours first, and what core counts from them is let to
+                # settle; the days go in last and alone, or the new hours
+                # would have them counted once more.
+                if kept:
+                    there.write(kept)
+                    there.flush_recordset()
+                if days is not None:
+                    there.write({'number_of_days': days})
+                    there.flush_recordset()
+        except Exception as exc:
+            _logger.warning(
+                "Absence %s kept the days this system counts: %s",
+                rec['id'], exc, exc_info=True)
+            self.b.note_skip_reason(str(exc).split('\n')[0][:160])
+            return False
+        return True
+
     def _leave_env(self, model, as_approved_there=None):
         """The model, entered the way core imports leaves - quietly.
 
@@ -413,6 +458,7 @@ class LeaveImporter(PhaseImporter):
             + self.b._scoped_domain('employee_id'),
             fields_to_read, cursor_key)
         imported = linked = skipped = over_balance = approvers_not_here = 0
+        not_as_counted_there = 0
         prefix = model.replace('.', '_')
 
         for rec in source_records:
@@ -458,6 +504,9 @@ class LeaveImporter(PhaseImporter):
                 self._leave_env(model, as_approved_there=let_through), data)
             if created and let_through and let_through.refusals:
                 over_balance += 1
+            if created and let_through:
+                not_as_counted_there += not self._as_counted_there(
+                    created, rec, let_through)
             if created:
                 self.b._set_target_id(model, rec['id'], created.id)
                 imported += 1
@@ -466,6 +515,12 @@ class LeaveImporter(PhaseImporter):
                 skipped += 1
 
         notes = []
+        if not_as_counted_there:
+            notes.append(self.env._(
+                "%(count)s approved absence(s) could not be given the days "
+                "and hours they have on the other system and show what this "
+                "system counts for them. Compare them by hand.",
+                count=not_as_counted_there))
         if approvers_not_here:
             notes.append(self._approvers_not_here_note(approvers_not_here))
         if over_balance:

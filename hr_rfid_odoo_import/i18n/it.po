@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-02 17:33\n"
+"PO-Revision-Date: 2026-12-02 17:45\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -79,6 +79,18 @@ msgstr ""
 "%(count)s approvazione/i sono state date nell'altro sistema da una persona "
 "che non è tra i dipendenti trasferiti qui. Questi record sono arrivati senza"
 " tale approvatore, anziché con un altro nome."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"%(count)s approved absence(s) could not be given the days and hours they "
+"have on the other system and show what this system counts for them. Compare "
+"them by hand."
+msgstr ""
+"Non è stato possibile assegnare a %(count)s assenza/e approvata/e i giorni e"
+" le ore presenti nell'altro sistema e mostrare ciò che questo sistema "
+"conteggia per esse. Confrontarle manualmente."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
