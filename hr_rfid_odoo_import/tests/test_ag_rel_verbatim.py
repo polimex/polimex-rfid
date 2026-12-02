@@ -194,7 +194,14 @@ class TestAccessGroupRelVerbatim(TransactionCase):
 
         rel = self.env[model].search([("employee_id", "=", self.orphan.id)])
         self.assertEqual(len(rel), 1, "the external ID must make the copy idempotent")
-        self.assertEqual(self._result(second, model)["imported_count"], 1)
+        self.assertEqual(self._result(first, model)["imported_count"], 1)
+        # The second run copied nothing: its line says "found here", not
+        # "brought" - a run over a finished transfer must not read like a
+        # first one (3 340 memberships "brought" twice on a customer's data).
+        again = self._result(second, model)
+        self.assertEqual(
+            (again["imported_count"], again["linked_count"], again["skipped_count"]),
+            (0, 1, 0), again)
 
     def test_unmapped_employee_is_skipped_not_copied(self):
         """A row we cannot place is a gap to report - never a row to force in."""

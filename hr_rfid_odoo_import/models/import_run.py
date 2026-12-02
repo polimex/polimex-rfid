@@ -19,8 +19,11 @@ import time
 from datetime import timedelta
 
 from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 from odoo.http import request
 from odoo.tools.misc import format_datetime
+
+from .importers.leave_importer import LEAVE_AS_APPROVED_THERE
 
 _logger = logging.getLogger(__name__)
 
@@ -42,6 +45,52 @@ class HrRfidOdooImportRun(models.Model):
     _description = 'RFID Data Transfer'
     _inherit = ['mail.thread']
     _order = 'create_date desc'
+
+    def _register_hook(self):
+        """Let the transfer bring an approved absence as it was approved.
+
+        Core checks a person's balance on every created absence
+        (hr.leave._check_validity, called by create) and has no switch for
+        it. An absence approved on the other system is history; the transfer
+        asks for it to be taken in as it stands by a context key that nothing
+        else sets (leave_importer.LEAVE_AS_APPROVED_THERE). Without the key
+        the check runs exactly as core wrote it.
+
+        Wrapped here, the way core itself wraps the methods of other models
+        (base_automation, _register_hook): this module does not depend on
+        hr_holidays and cannot inherit a model that may not be installed.
+        """
+        super()._register_hook()
+        if 'hr.leave' not in self.env.registry:
+            return
+        Leave = self.env.registry['hr.leave']
+        if getattr(Leave._check_validity, 'rfid_import_wrapper', False):
+            return
+        origin = Leave._check_validity
+
+        def _check_validity(leaves):
+            let_through = leaves.env.context.get(LEAVE_AS_APPROVED_THERE)
+            if let_through is None:
+                return origin(leaves)
+            try:
+                return origin(leaves)
+            except ValidationError as refusal:
+                # Approved history: noted for the transfer's protocol, and
+                # the absence comes across as it was approved.
+                let_through.refusals.append(str(refusal))
+                return None
+
+        _check_validity.rfid_import_wrapper = True
+        _check_validity.origin = origin
+        Leave._check_validity = _check_validity
+
+    def _unregister_hook(self):
+        result = super()._unregister_hook()
+        Leave = self.env.registry.get('hr.leave')
+        if Leave is not None and getattr(
+                Leave._check_validity, 'rfid_import_wrapper', False):
+            Leave._check_validity = Leave._check_validity.origin
+        return result
 
     name = fields.Char(
         compute='_compute_name', store=True,

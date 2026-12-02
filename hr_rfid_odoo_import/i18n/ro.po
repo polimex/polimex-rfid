@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-01 12:13\n"
+"PO-Revision-Date: 2026-12-01 12:51\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -39,20 +39,34 @@ msgstr "%(company)s: %(there)s în celălalt sistem, %(here)s aici"
 #. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
 msgid ""
-"%(count)s absence(s) already approved on the other system were not accepted "
-"here: this system requires a balance that covers them, and it does not. Two "
-"ways on, both of them yours to choose: give those people the missing "
-"allocation, or - if that kind of leave never needed a balance over there - "
-"untick \"Requires allocation\" on it here. Then run the transfer again: it "
-"brings exactly the ones still missing."
+"%(count)s absence(s) approved on the other system would not be accepted here"
+" as new requests - as a rule because they are more than the balance this "
+"system counts for the person. They were brought as they were approved; where"
+" it is the balance, it shows the difference as negative."
 msgstr ""
-"%(count)s absențe deja aprobate în celălalt sistem nu au fost acceptate "
-"aici: acest sistem cere un sold care să le acopere, iar acesta nu există. "
-"Există două variante, ambele la alegerea dumneavoastră: acordați persoanelor"
-" respective alocarea lipsă sau, dacă acest tip de concediu nu a necesitat "
-"niciodată un sold în celălalt sistem, debifați „Requires allocation” pentru "
-"acesta aici. Apoi rulați din nou transferul: acesta va aduce exact "
-"înregistrările care încă lipsesc."
+"%(count)s absențe aprobate în celălalt sistem nu ar fi acceptate aici ca "
+"cereri noi, de regulă pentru că depășesc soldul calculat de acest sistem "
+"pentru persoana respectivă. Acestea au fost aduse așa cum au fost aprobate; "
+"acolo unde cauza este soldul, acesta afișează diferența cu minus."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"%(count)s absence(s) of the other system were not accepted here. Where the "
+"reason is a balance: an absence that was still waiting for approval needs a "
+"balance that covers it. Give those people the missing allocation, or - if "
+"that kind of leave never needed a balance over there - untick \"Requires "
+"allocation\" on it here. Then run the transfer again: it brings exactly the "
+"ones still missing."
+msgstr ""
+"Numărul absențelor din celălalt sistem care nu au fost acceptate aici: "
+"%(count)s. Dacă motivul este soldul: o absență care aștepta încă aprobarea "
+"necesită un sold care să o acopere. Vă rugăm să acordați persoanelor "
+"respective alocarea lipsă sau, dacă acel tip de concediu nu a necesitat "
+"niciodată un sold în celălalt sistem, să debifați aici \"Requires "
+"allocation\" pentru acesta. Apoi rulați din nou transferul: vor fi aduse "
+"exact cele care încă lipsesc."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -75,17 +89,6 @@ msgstr ""
 "%(count)s controler(e) au fost solicitate să trimită tabelul de "
 "intrări/ieșiri. Acesta ajunge la următoarea raportare; rulați din nou dacă "
 "vreunul dintre ele a fost oprit."
-
-#. module: hr_rfid_odoo_import
-#. odoo-python
-#: code:addons/hr_rfid_odoo_import/models/importers/attendance_importer.py:0
-msgid ""
-"%(count)s day(s) had already been worked out here - the figures this system "
-"produced for them are kept, so a day is not counted twice"
-msgstr ""
-"%(count)s zile fuseseră deja calculate aici - cifrele produse de acest "
-"sistem pentru ele sunt păstrate, astfel încât o zi să nu fie numărată de "
-"două ori"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -3052,6 +3055,16 @@ msgstr "evenimente de sistem"
 #: code:addons/hr_rfid_odoo_import/models/importers/consistency_importer.py:0
 msgid "the check itself could not run: %(error)s"
 msgstr "verificarea în sine nu a putut fi executată: %(error)s"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/attendance_importer.py:0
+msgid ""
+"the day had already been worked out here - the figures this system produced "
+"for it are kept, so a day is not counted twice"
+msgstr ""
+"ziua fusese deja calculată aici - valorile produse de acest sistem pentru ea"
+" sunt păstrate, astfel încât o zi să nu fie numărată de două ori"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python

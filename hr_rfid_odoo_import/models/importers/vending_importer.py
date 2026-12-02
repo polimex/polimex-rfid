@@ -523,6 +523,7 @@ class VendingImporter(PhaseImporter):
         # someone who HAS a balance and did not get it is.
         expected = 0
         updated = 0
+        as_there = 0
 
         for rec in source_records:
             vals = {}
@@ -552,12 +553,14 @@ class VendingImporter(PhaseImporter):
             if not emp_target:
                 continue
 
-            self.env['hr.employee'].browse(emp_target).with_context(
-                **IMPORT_CONTEXT
-            ).write(vals)
-            updated += 1
+            if self.b.write_what_differs(
+                    self.env['hr.employee'].browse(emp_target), vals):
+                updated += 1
+            else:
+                as_there += 1
 
         self.results.append(self.b._make_result(
-            label, expected, updated, skipped_count=expected - updated,
+            label, expected, updated, as_there,
+            skipped_count=expected - updated - as_there,
             duration=time.time() - start,
         ))

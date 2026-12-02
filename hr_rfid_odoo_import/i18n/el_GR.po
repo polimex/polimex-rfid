@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-01 12:11\n"
+"PO-Revision-Date: 2026-12-01 12:49\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -39,20 +39,33 @@ msgstr "%(company)s: %(there)s εκεί, %(here)s εδώ"
 #. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
 msgid ""
-"%(count)s absence(s) already approved on the other system were not accepted "
-"here: this system requires a balance that covers them, and it does not. Two "
-"ways on, both of them yours to choose: give those people the missing "
-"allocation, or - if that kind of leave never needed a balance over there - "
-"untick \"Requires allocation\" on it here. Then run the transfer again: it "
-"brings exactly the ones still missing."
+"%(count)s absence(s) approved on the other system would not be accepted here"
+" as new requests - as a rule because they are more than the balance this "
+"system counts for the person. They were brought as they were approved; where"
+" it is the balance, it shows the difference as negative."
 msgstr ""
-"Απουσίες: %(count)s, ήδη εγκεκριμένες στο άλλο σύστημα, δεν έγιναν δεκτές "
-"εδώ: αυτό το σύστημα απαιτεί υπόλοιπο που να τις καλύπτει, και δεν υπάρχει. "
-"Υπάρχουν δύο τρόποι να προχωρήσετε και η επιλογή είναι δική σας: δώστε σε "
-"αυτά τα άτομα την αντίστοιχη κατανομή που λείπει ή, αν αυτός ο τύπος άδειας "
-"δεν απαιτούσε ποτέ υπόλοιπο εκεί, καταργήστε την επιλογή «Απαιτεί κατανομή» "
-"σε αυτόν εδώ. Στη συνέχεια εκτελέστε ξανά τη μεταφορά: θα φέρει ακριβώς όσες"
-" εξακολουθούν να λείπουν."
+"Απουσίες που εγκρίθηκαν στο άλλο σύστημα, αλλά δεν θα γίνονταν δεκτές εδώ ως"
+" νέα αιτήματα: %(count)s - κατά κανόνα επειδή υπερβαίνουν το υπόλοιπο που "
+"υπολογίζει αυτό το σύστημα για το άτομο. Μεταφέρθηκαν όπως εγκρίθηκαν· όπου "
+"η αιτία είναι το υπόλοιπο, αυτό εμφανίζει τη διαφορά ως αρνητική."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"%(count)s absence(s) of the other system were not accepted here. Where the "
+"reason is a balance: an absence that was still waiting for approval needs a "
+"balance that covers it. Give those people the missing allocation, or - if "
+"that kind of leave never needed a balance over there - untick \"Requires "
+"allocation\" on it here. Then run the transfer again: it brings exactly the "
+"ones still missing."
+msgstr ""
+"Απουσίες του άλλου συστήματος που δεν έγιναν δεκτές εδώ: %(count)s. Όταν ο "
+"λόγος είναι το υπόλοιπο: μια απουσία που ήταν ακόμη σε αναμονή έγκρισης "
+"χρειάζεται υπόλοιπο που να την καλύπτει. Δώστε σε αυτά τα άτομα την κατανομή"
+" που λείπει ή - αν αυτό το είδος άδειας δεν χρειάστηκε ποτέ υπόλοιπο εκεί - "
+"αποεπιλέξτε το \"Requires allocation\" σε αυτό το είδος εδώ. Στη συνέχεια, "
+"εκτελέστε ξανά τη μεταφορά: φέρνει ακριβώς όσες λείπουν ακόμη."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -75,17 +88,6 @@ msgstr ""
 "Ζητήθηκε από %(count)s ελεγκτές να αποστείλουν τον πίνακα εισόδων/εξόδων "
 "τους. Θα παραληφθεί κατά την επόμενη αναφορά τους· εκτελέστε το ξανά εάν "
 "κάποιος από αυτούς ήταν απενεργοποιημένος."
-
-#. module: hr_rfid_odoo_import
-#. odoo-python
-#: code:addons/hr_rfid_odoo_import/models/importers/attendance_importer.py:0
-msgid ""
-"%(count)s day(s) had already been worked out here - the figures this system "
-"produced for them are kept, so a day is not counted twice"
-msgstr ""
-"Ημέρες: %(count)s, είχαν ήδη υπολογιστεί εδώ - τα στοιχεία που παρήγαγε αυτό"
-" το σύστημα για αυτές διατηρούνται, ώστε καμία ημέρα να μην μετρηθεί δύο "
-"φορές"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -3081,6 +3083,16 @@ msgstr "συμβάντα συστήματος"
 #: code:addons/hr_rfid_odoo_import/models/importers/consistency_importer.py:0
 msgid "the check itself could not run: %(error)s"
 msgstr "ο ίδιος ο έλεγχος δεν μπόρεσε να εκτελεστεί: %(error)s"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/attendance_importer.py:0
+msgid ""
+"the day had already been worked out here - the figures this system produced "
+"for it are kept, so a day is not counted twice"
+msgstr ""
+"η ημέρα είχε ήδη υπολογιστεί εδώ - διατηρούνται τα στοιχεία που παρήγαγε "
+"αυτό το σύστημα γι' αυτήν, ώστε μια ημέρα να μη μετρηθεί δύο φορές"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python

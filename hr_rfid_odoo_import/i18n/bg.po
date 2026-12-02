@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-01 12:09\n"
+"PO-Revision-Date: 2026-12-01 12:48\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -39,19 +39,34 @@ msgstr "%(company)s: %(there)s в другата система, %(here)s тук
 #. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
 msgid ""
-"%(count)s absence(s) already approved on the other system were not accepted "
-"here: this system requires a balance that covers them, and it does not. Two "
-"ways on, both of them yours to choose: give those people the missing "
-"allocation, or - if that kind of leave never needed a balance over there - "
-"untick \"Requires allocation\" on it here. Then run the transfer again: it "
-"brings exactly the ones still missing."
+"%(count)s absence(s) approved on the other system would not be accepted here "
+"as new requests - as a rule because they are more than the balance this "
+"system counts for the person. They were brought as they were approved; where "
+"it is the balance, it shows the difference as negative."
 msgstr ""
-"%(count)s отсъствие(я), вече одобрени в другата система, не бяха приети тук: "
-"тази система изисква баланс, който да ги покрива, а такъв няма. Има два "
-"начина напред, и изборът е ваш: дайте на тези хора липсващото разпределение, "
-"или - ако този вид отпуск никога не е изисквал баланс там - махнете "
-"отметката „Изисква разпределение“ тук. След това стартирайте трансфера "
-"отново: той ще донесе точно липсващите."
+"Отсъствия, одобрени в другата система, които тук не биха били приети като "
+"нови заявки: %(count)s - по правило защото надхвърлят баланса, който тази "
+"система изчислява за съответното лице. Те са пренесени така, както са били "
+"одобрени; където причината е балансът, той показва разликата като "
+"отрицателна стойност."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"%(count)s absence(s) of the other system were not accepted here. Where the "
+"reason is a balance: an absence that was still waiting for approval needs a "
+"balance that covers it. Give those people the missing allocation, or - if "
+"that kind of leave never needed a balance over there - untick \"Requires "
+"allocation\" on it here. Then run the transfer again: it brings exactly the "
+"ones still missing."
+msgstr ""
+"Отсъствия от другата система, които не са приети тук: %(count)s. Когато "
+"причината е балансът: отсъствие, което все още е чакало одобрение, се нуждае "
+"от баланс, който да го покрива. Дайте на тези служители липсващото "
+"разпределение или - ако този вид отпуск никога не е изисквал баланс там - "
+"премахнете тук отметката \"Изисква разпределение\" от него. След това "
+"изпълнете трансфера отново: той пренася точно тези, които все още липсват."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -74,16 +89,6 @@ msgstr ""
 "%(count)s контролер(и) бяха помолени да изпратят своята таблица за входове/"
 "изходи. Тя пристига при следващото им отчитане; изпълнете отново, ако някои "
 "от тях са били изключени."
-
-#. module: hr_rfid_odoo_import
-#. odoo-python
-#: code:addons/hr_rfid_odoo_import/models/importers/attendance_importer.py:0
-msgid ""
-"%(count)s day(s) had already been worked out here - the figures this system "
-"produced for them are kept, so a day is not counted twice"
-msgstr ""
-"%(count)s ден(дни) вече са изчислени тук - стойностите, изчислени от тази "
-"система за тях, се запазват, така че денят не се брои двойно"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -3067,6 +3072,16 @@ msgstr "системни събития"
 #: code:addons/hr_rfid_odoo_import/models/importers/consistency_importer.py:0
 msgid "the check itself could not run: %(error)s"
 msgstr "самата проверка не можа да се изпълни: %(error)s"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/attendance_importer.py:0
+msgid ""
+"the day had already been worked out here - the figures this system produced "
+"for it are kept, so a day is not counted twice"
+msgstr ""
+"денят вече е изчислен тук - запазват се стойностите, получени за него в тази "
+"система, за да не бъде отчетен един ден два пъти"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python

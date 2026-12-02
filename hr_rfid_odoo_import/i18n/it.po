@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-01 12:12\n"
+"PO-Revision-Date: 2026-12-01 12:51\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -39,20 +39,34 @@ msgstr "%(company)s: %(there)s nell'altro sistema, %(here)s qui"
 #. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
 msgid ""
-"%(count)s absence(s) already approved on the other system were not accepted "
-"here: this system requires a balance that covers them, and it does not. Two "
-"ways on, both of them yours to choose: give those people the missing "
-"allocation, or - if that kind of leave never needed a balance over there - "
-"untick \"Requires allocation\" on it here. Then run the transfer again: it "
-"brings exactly the ones still missing."
+"%(count)s absence(s) approved on the other system would not be accepted here"
+" as new requests - as a rule because they are more than the balance this "
+"system counts for the person. They were brought as they were approved; where"
+" it is the balance, it shows the difference as negative."
 msgstr ""
-"%(count)s assenza/e già approvata/e nell'altro sistema non sono state "
-"accettate qui: questo sistema richiede un saldo che le copra, e il saldo non"
-" c'è. Ci sono due possibilità, a vostra scelta: assegnare a queste persone "
-"l'allocazione mancante oppure, se quel tipo di permesso nell'altro sistema "
-"non ha mai richiesto un saldo, deselezionare qui \"Requires allocation\". "
-"Quindi eseguire di nuovo il trasferimento: porterà esattamente quelle ancora"
-" mancanti."
+"%(count)s assenza/e approvata/e nell'altro sistema non verrebbe/ro "
+"accettata/e qui come nuova/e richiesta/e - di norma perché supera/no il "
+"saldo che questo sistema conteggia per la persona. Sono state importate così"
+" come erano state approvate; dove la causa è il saldo, questo mostra la "
+"differenza in negativo."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"%(count)s absence(s) of the other system were not accepted here. Where the "
+"reason is a balance: an absence that was still waiting for approval needs a "
+"balance that covers it. Give those people the missing allocation, or - if "
+"that kind of leave never needed a balance over there - untick \"Requires "
+"allocation\" on it here. Then run the transfer again: it brings exactly the "
+"ones still missing."
+msgstr ""
+"%(count)s assenza/e dell'altro sistema non sono state accettate qui. Dove il"
+" motivo è il saldo: un'assenza ancora in attesa di approvazione richiede un "
+"saldo che la copra. Assegnare a quelle persone l'allocazione mancante "
+"oppure, se in quel sistema quel tipo di permesso non ha mai richiesto un "
+"saldo, deselezionare \"Requires allocation\" sul tipo qui. Quindi eseguire "
+"di nuovo il trasferimento: importa esattamente quelle ancora mancanti."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -75,17 +89,6 @@ msgstr ""
 "È stato richiesto a %(count)s controller di inviare la propria tabella di "
 "ingressi/uscite. Arriverà al prossimo contatto; eseguire di nuovo se alcuni "
 "erano spenti."
-
-#. module: hr_rfid_odoo_import
-#. odoo-python
-#: code:addons/hr_rfid_odoo_import/models/importers/attendance_importer.py:0
-msgid ""
-"%(count)s day(s) had already been worked out here - the figures this system "
-"produced for them are kept, so a day is not counted twice"
-msgstr ""
-"%(count)s giorno/i erano già stati elaborati qui: i valori prodotti da "
-"questo sistema per tali giorni vengono mantenuti, così un giorno non viene "
-"conteggiato due volte"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -3077,6 +3080,17 @@ msgstr "eventi di sistema"
 #: code:addons/hr_rfid_odoo_import/models/importers/consistency_importer.py:0
 msgid "the check itself could not run: %(error)s"
 msgstr "il controllo stesso non è stato possibile eseguirlo: %(error)s"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/attendance_importer.py:0
+msgid ""
+"the day had already been worked out here - the figures this system produced "
+"for it are kept, so a day is not counted twice"
+msgstr ""
+"la giornata era già stata calcolata qui - i valori prodotti da questo "
+"sistema vengono mantenuti, affinché una giornata non sia conteggiata due "
+"volte"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python

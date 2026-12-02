@@ -4,7 +4,7 @@ import time
 import xmlrpc.client
 
 from odoo import _
-from odoo.tools import mute_logger
+from odoo.tools import float_compare, mute_logger
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
@@ -647,6 +647,35 @@ class BaseImporter:
         records = Model._load_records(data_list)
         self._note_refreshed(model_name, already_here)
         return records
+
+    def write_what_differs(self, record, vals):
+        """Write onto a record only the values it does not hold already.
+
+        For the steps that set values on records brought by another step. A
+        second run over a finished transfer changes nothing, and a step that
+        wrote - and counted - every record again read like a first run.
+
+        :param vals: plain values, a many2one as an id, a many2many as the
+                     command ``[(6, 0, ids)]`` (_map_m2m)
+        :return: True when something was written
+        """
+        differs = {}
+        for name, value in vals.items():
+            field = record._fields[name]
+            held = record[name]
+            if field.type == 'many2many':
+                same = set(held.ids) == set(value[0][2])
+            elif field.type == 'many2one':
+                same = held.id == (value or False)
+            elif field.type in ('float', 'monetary'):
+                same = float_compare(held, value or 0.0, precision_digits=6) == 0
+            else:
+                same = held == value
+            if not same:
+                differs[name] = value
+        if differs:
+            record.with_context(**IMPORT_CONTEXT).write(differs)
+        return bool(differs)
 
     def _count_already_here(self, data_list):
         """How many of the records about to be loaded exist here already."""

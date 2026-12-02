@@ -16,6 +16,7 @@ not is counted as brought, and the two add up to what the step handled.
 
 from odoo.tests.common import TransactionCase, tagged
 
+from ..models.importers.base_importer import BaseImporter
 from .test_company_scope import _FakeSource
 
 KIND = "res.partner.category"
@@ -102,3 +103,52 @@ class TestASecondRunCountsWhatWasAlreadyHere(TransactionCase):
         other = importer._make_result("res.partner.title", 2, 2)
 
         self.assertEqual((other["imported_count"], other["linked_count"]), (2, 0))
+
+
+@tagged("post_install", "-at_install", "rfid_odoo_import", "rfid_import_second_run")
+class TestValuesThatAreAlreadyAsThere(TransactionCase):
+    """A step that sets values on records counts only what it changed."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.department = cls.env["hr.department"].create({"name": "Second Run Dept"})
+        cls.groups = cls.env["hr.rfid.access.group"].create(
+            [{"name": "Second Run AG 1"}, {"name": "Second Run AG 2"}]
+        )
+        cls.base = BaseImporter.__new__(BaseImporter)
+        cls.base.env = cls.env
+
+    def test_a_record_that_differs_is_written_and_counted(self):
+        vals = {
+            "hr_rfid_default_access_group": self.groups[0].id,
+            "hr_rfid_allowed_access_groups": [(6, 0, self.groups.ids)],
+        }
+        self.assertTrue(self.base.write_what_differs(self.department, vals))
+        self.assertEqual(self.department.hr_rfid_default_access_group, self.groups[0])
+        self.assertEqual(self.department.hr_rfid_allowed_access_groups, self.groups)
+
+    def test_a_record_already_as_there_is_not_counted_again(self):
+        vals = {
+            "hr_rfid_default_access_group": self.groups[0].id,
+            "hr_rfid_allowed_access_groups": [(6, 0, self.groups.ids)],
+        }
+        self.base.write_what_differs(self.department, vals)
+        self.assertFalse(
+            self.base.write_what_differs(self.department, vals),
+            "a second run counted a record it did not change",
+        )
+
+    def test_one_value_that_changed_over_there_is_seen(self):
+        """NEGATIVE: the comparison is not a way to stop refreshing."""
+        self.base.write_what_differs(
+            self.department,
+            {"hr_rfid_allowed_access_groups": [(6, 0, self.groups.ids)]},
+        )
+        self.assertTrue(
+            self.base.write_what_differs(
+                self.department,
+                {"hr_rfid_allowed_access_groups": [(6, 0, self.groups[0].ids)]},
+            )
+        )
+        self.assertEqual(self.department.hr_rfid_allowed_access_groups, self.groups[0])

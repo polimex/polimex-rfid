@@ -162,6 +162,14 @@ other system exactly the events the transfer was set to bring. The older ones
 stay there by your choice; the line of the check says how many they are, and
 they do not make the transfer fail.
 
+**An approved absence is more than the person's balance here - does it come
+across?** Yes. An absence that was approved in the other system is history,
+so it is brought as it was approved, and the line of the step says how many
+such absences there were. The balance of those people shows the difference
+as negative; your leave types are not changed. An absence that was still
+waiting for approval is different: it is not accepted until the person has a
+balance that covers it.
+
 **What language is the summary in?** The language of the person who started
 the transfer.
 

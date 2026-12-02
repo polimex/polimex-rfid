@@ -949,6 +949,34 @@ class TestADayIsNotSummedTwice(TransactionCase):
             'друг номер е ДРУГ ред и изчезва без следа' % self.SUMMED_HERE,
         )
 
+    def test_a_day_an_earlier_run_brought_is_not_called_worked_out_here(self):
+        """Втори пуск: донесеното от първия не е "сметнато тук".
+
+        Денят е тук, защото преносът сам го е донесъл - дневникът го казва.
+        Взет за "вече сметнат от тази система", всеки втори пуск отчиташе
+        всички дни на първия като оставени и свършваше като провален, без
+        да липсва нищо (мерено: 2 785 от 2 785 при една фирма).
+        """
+        brought = self._already_summed_here()
+        source = self._source()
+        self.env['ir.model.data'].create({
+            'module': '__import__',
+            'name': source._xml_id_name('hr_attendance_extra', 1),
+            'model': 'hr.attendance.extra', 'res_id': brought.id,
+        })
+        phase = AttendanceImporter(source)
+        phase._import_attendance_extra()
+
+        call = source.last_bulk('hr.attendance.extra')
+        self.assertIn(
+            1, call['source_ids'],
+            'Денят, донесен от по-ранен пуск, е отделен като "сметнат тук", '
+            'вместо да стигне до записа, който го брои за вече пренесен')
+        row = next(r for r in phase.results
+                   if r['model'] == 'hr.attendance.extra')
+        self.assertEqual(row['skipped_count'], 0, row)
+        self.assertFalse(row['error'], row['error'])
+
     def test_the_protocol_says_how_many_days_were_left_alone(self):
         """Оставеният ден се брои и се обяснява - иначе изглежда като загуба."""
         self._already_summed_here()

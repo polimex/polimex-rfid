@@ -21,6 +21,29 @@ from .phase import PhaseImporter
 
 _logger = logging.getLogger(__name__)
 
+#: Context key under which an absence approved on the other system is taken
+#: in as it stands, where this system's own rules for a NEW request (the
+#: person's balance, a mandatory day) would refuse it. Its value is an
+#: AsApprovedThere, which collects what was let through. Read by the wrapper
+#: this module puts around hr.leave._check_validity
+#: (import_run._register_hook); nothing else sets it.
+LEAVE_AS_APPROVED_THERE = 'rfid_import_leave_as_approved_there'
+
+#: The state of an absence whose approval is finished over there. One that
+#: has only its first approval ('validate1') still waits for a decision, and
+#: that decision is made here, under this system's rules.
+APPROVED_STATES = ('validate',)
+
+
+class AsApprovedThere:
+    """What core's check for a new request said about absences that were
+    let through because they are approved history."""
+
+    __slots__ = ('refusals',)
+
+    def __init__(self):
+        self.refusals = []
+
 #: Lifecycle states worth carrying: approved history and requests mid-flight.
 #: Refused and draft ones are the other system's noise.
 LEAVE_STATES = ('confirm', 'validate1', 'validate')
@@ -82,13 +105,27 @@ class LeaveImporter(PhaseImporter):
             return known
         return bool(value)
 
-    def _leave_env(self, model):
-        """The model, entered the way core imports leaves - quietly."""
-        return self.env[model].with_context(
-            **IMPORT_CONTEXT,
-            leave_fast_create=True,
-            leave_skip_state_check=True,
-        )
+    def _leave_env(self, model, as_approved_there=None):
+        """The model, entered the way core imports leaves - quietly.
+
+        ``as_approved_there`` (an AsApprovedThere): for an absence that was
+        approved on the other system and that this system would refuse for
+        the person's balance.
+        It is history - the days were taken - so it comes across as it is
+        (the owner, 01.12.2026: a faithful copy; the balance may come out
+        negative, the customer's leave types are not changed). Core has no
+        switch for its balance check (hr_leave.py, _check_validity, called
+        by create without a context), so this module wraps it - see
+        import_run._register_hook.
+        """
+        context = dict(IMPORT_CONTEXT, leave_fast_create=True,
+                       leave_skip_state_check=True)
+        if as_approved_there:
+            # Only core's check for a new request is answered for; every
+            # other rule - two absences over the same days among them -
+            # holds for history as it does for anything else.
+            context[LEAVE_AS_APPROVED_THERE] = as_approved_there
+        return self.env[model].with_context(**context)
 
     def _import_leave_types(self):
         """Step 2c-1: hr.leave.type.
@@ -266,7 +303,7 @@ class LeaveImporter(PhaseImporter):
             [('state', 'in', list(LEAVE_STATES))]
             + self.b._scoped_domain('employee_id'),
             fields_to_read, cursor_key)
-        imported = linked = skipped = 0
+        imported = linked = skipped = over_balance = 0
         prefix = model.replace('.', '_')
 
         for rec in source_records:
@@ -297,35 +334,49 @@ class LeaveImporter(PhaseImporter):
                       'number_of_days', 'name'):
                 if f in fields_to_read and rec.get(f) not in (None, False):
                     vals[f] = rec[f]
+            data = [{
+                'xml_id': self.b._xml_id(prefix, rec['id']),
+                'values': vals,
+                'noupdate': True,
+            }]
+            let_through = (AsApprovedThere()
+                           if vals['state'] in APPROVED_STATES else None)
             created = self.b._try_load_records_quiet_env(
-                self._leave_env(model), [{
-                    'xml_id': self.b._xml_id(prefix, rec['id']),
-                    'values': vals,
-                    'noupdate': True,
-                }])
+                self._leave_env(model, as_approved_there=let_through), data)
+            if created and let_through and let_through.refusals:
+                over_balance += 1
             if created:
                 self.b._set_target_id(model, rec['id'], created.id)
                 imported += 1
             else:
                 skipped += 1
 
-        note = ''
+        notes = []
+        if over_balance:
+            notes.append(self.env._(
+                "%(count)s absence(s) approved on the other system would not "
+                "be accepted here as new requests - as a rule because they "
+                "are more than the balance this system counts for the person. "
+                "They were brought as they were approved; where it is the "
+                "balance, it shows the difference as negative.",
+                count=over_balance))
         if skipped:
             # The reasons underneath are this system's own words, and they read
             # as if the person were at fault ("X does not have a valid
-            # allocation"). What actually happened is that the absence was
-            # approved over there under a rule this system applies more
-            # strictly, so the operator needs to know it is about balances and
-            # that the transfer will finish the job once they exist.
-            note = self.env._(
-                "%(count)s absence(s) already approved on the other system "
-                "were not accepted here: this system requires a balance that "
-                "covers them, and it does not. Two ways on, both of them "
-                "yours to choose: give those people the missing allocation, "
-                "or - if that kind of leave never needed a balance over there "
-                "- untick \"Requires allocation\" on it here. Then run the "
-                "transfer again: it brings exactly the ones still missing.",
-                count=skipped)
+            # allocation"). An absence still waiting for approval over there
+            # is asked for again here under this system's rules, so the
+            # operator needs to know it is about balances and that the
+            # transfer will finish the job once they exist.
+            notes.append(self.env._(
+                "%(count)s absence(s) of the other system were not accepted "
+                "here. Where the reason is a balance: an absence that was "
+                "still waiting for approval needs a balance that covers it. "
+                "Give those people the missing allocation, or - if that kind "
+                "of leave never needed a balance over there - untick "
+                "\"Requires allocation\" on it here. Then run the transfer "
+                "again: it brings exactly the ones still missing.",
+                count=skipped))
+        note = ' '.join(notes)
         self.results.append(self.b.accumulated_result(
             cursor_key, model, len(source_records), imported, linked, skipped,
             duration=time.time() - start, error=note,

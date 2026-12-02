@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-01 12:10\n"
+"PO-Revision-Date: 2026-12-01 12:48\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -39,21 +39,35 @@ msgstr "%(company)s: %(there)s dort, %(here)s hier"
 #. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
 msgid ""
-"%(count)s absence(s) already approved on the other system were not accepted "
-"here: this system requires a balance that covers them, and it does not. Two "
-"ways on, both of them yours to choose: give those people the missing "
-"allocation, or - if that kind of leave never needed a balance over there - "
-"untick \"Requires allocation\" on it here. Then run the transfer again: it "
-"brings exactly the ones still missing."
+"%(count)s absence(s) approved on the other system would not be accepted here"
+" as new requests - as a rule because they are more than the balance this "
+"system counts for the person. They were brought as they were approved; where"
+" it is the balance, it shows the difference as negative."
 msgstr ""
-"%(count)s Abwesenheit(en), die im anderen System bereits genehmigt waren, "
-"wurden hier nicht übernommen: Dieses System verlangt ein Guthaben, das sie "
-"abdeckt, und dieses ist nicht vorhanden. Es gibt zwei Möglichkeiten, die Sie"
-" frei wählen können: Weisen Sie den betroffenen Personen die fehlende "
-"Zuteilung zu oder - falls diese Abwesenheitsart dort nie ein Guthaben "
-"benötigte - deaktivieren Sie hier bei ihr die Option \"Zuteilung "
-"erforderlich\". Führen Sie die Übertragung anschließend erneut aus: Sie "
-"übernimmt genau die noch fehlenden Abwesenheiten."
+"%(count)s im anderen System genehmigte Abwesenheit(en) würden hier als neue "
+"Anträge nicht angenommen werden - in der Regel, weil sie das Guthaben "
+"übersteigen, das dieses System für die Person errechnet. Sie wurden so "
+"übernommen, wie sie genehmigt wurden; liegt es am Guthaben, wird die "
+"Differenz dort negativ ausgewiesen."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"%(count)s absence(s) of the other system were not accepted here. Where the "
+"reason is a balance: an absence that was still waiting for approval needs a "
+"balance that covers it. Give those people the missing allocation, or - if "
+"that kind of leave never needed a balance over there - untick \"Requires "
+"allocation\" on it here. Then run the transfer again: it brings exactly the "
+"ones still missing."
+msgstr ""
+"%(count)s Abwesenheit(en) aus dem anderen System wurden hier nicht "
+"angenommen. Liegt es am Saldo: Eine Abwesenheit, die noch auf Genehmigung "
+"wartete, benötigt einen Saldo, der sie abdeckt. Geben Sie den betreffenden "
+"Personen die fehlende Zuteilung oder deaktivieren Sie hier bei dieser "
+"Abwesenheitsart \"Zuteilung erforderlich\", falls sie dort nie einen Saldo "
+"benötigt hat. Führen Sie anschließend die Übertragung erneut aus: Dabei "
+"werden genau die noch fehlenden Abwesenheiten übernommen."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -76,16 +90,6 @@ msgstr ""
 "%(count)s Controller wurden aufgefordert, ihre Input/Output-Tabelle zu "
 "senden. Sie trifft ein, sobald sie sich das nächste Mal melden; führen Sie "
 "dies erneut aus, falls einige ausgeschaltet waren."
-
-#. module: hr_rfid_odoo_import
-#. odoo-python
-#: code:addons/hr_rfid_odoo_import/models/importers/attendance_importer.py:0
-msgid ""
-"%(count)s day(s) had already been worked out here - the figures this system "
-"produced for them are kept, so a day is not counted twice"
-msgstr ""
-"%(count)s Tag(e) waren hier bereits berechnet - die von diesem System dafür "
-"ermittelten Werte bleiben erhalten, damit kein Tag doppelt gezählt wird"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -3078,6 +3082,16 @@ msgstr "Systemereignisse"
 #: code:addons/hr_rfid_odoo_import/models/importers/consistency_importer.py:0
 msgid "the check itself could not run: %(error)s"
 msgstr "die Prüfung selbst konnte nicht ausgeführt werden: %(error)s"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/attendance_importer.py:0
+msgid ""
+"the day had already been worked out here - the figures this system produced "
+"for it are kept, so a day is not counted twice"
+msgstr ""
+"der Tag war hier bereits berechnet worden - die von diesem System "
+"ermittelten Werte bleiben erhalten, damit ein Tag nicht doppelt gezählt wird"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python

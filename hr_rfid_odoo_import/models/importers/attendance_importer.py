@@ -719,6 +719,12 @@ class AttendanceImporter(PhaseImporter):
         out from the attendances of a day that may still be running, and
         replacing it with a figure taken before midnight would be the same
         double bookkeeping in reverse.
+
+        A day this transfer brought itself on an earlier run is not one of
+        those: it is here because it came across, the ledger says so, and it
+        goes on to be counted as already brought. Taken for a day "worked out
+        here", every second run reported all of the first run's days as left
+        out and ended as failed with nothing missing.
         """
         if not rows or 'for_date' not in columns:
             return rows, src_ids, 0
@@ -754,11 +760,12 @@ class AttendanceImporter(PhaseImporter):
         taken = {day_key(rec['employee_id'], rec['for_date'],
                          rec.get('shift_number'))
                  for rec in here}
+        brought_before = self.b.already_imported('hr.attendance.extra', src_ids)
         kept_rows, kept_ids, dropped = [], [], 0
         for row, source_id in zip(rows, src_ids):
             key = day_key(row[emp_at], row[date_at],
                           row[shift_at] if shift_at is not None else None)
-            if key in taken:
+            if key in taken and source_id not in brought_before:
                 dropped += 1
                 continue
             kept_rows.append(row)
@@ -843,10 +850,13 @@ class AttendanceImporter(PhaseImporter):
         rows, src_ids, ours = self._drop_days_already_summed_here(
             columns, rows, src_ids)
         if ours:
+            # The number is the reason's own count, not part of its text:
+            # a long step reports in several passes, and a text with a number
+            # in it showed the number of one pass beside the total of all.
             self.b.note_skip_reason(self.env._(
-                "%(count)s day(s) had already been worked out here - the "
-                "figures this system produced for them are kept, so a day is "
-                "not counted twice", count=ours))
+                "the day had already been worked out here - the figures this "
+                "system produced for it are kept, so a day is not counted "
+                "twice"), count=ours)
         skipped += ours
 
         if rows:

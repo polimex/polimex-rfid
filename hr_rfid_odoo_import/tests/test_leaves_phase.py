@@ -139,3 +139,96 @@ class TestLeavesComeAcrossQuietly(TransactionCase):
 
         self.assertEqual(self.env['hr.leave.type'].search_count([]), before,
                          "Доставеният тип се разпознава, не се създава втори")
+
+    # ── одобрен отпуск над баланса ────────────────────────────
+
+    def _over_the_balance(self, state):
+        """Вид отпуск, който иска баланс; балансът е 1 ден, отпускът - 3."""
+        data = self._leave_data()
+        data['hr.leave.type'][0]['requires_allocation'] = 'yes'
+        data['hr.leave.allocation'][0]['number_of_days'] = 1.0
+        data['hr.leave'][0]['state'] = state
+        return data
+
+    def _run_leaves(self, data):
+        from ..models.importers.leave_importer import LeaveImporter
+        results = LeaveImporter(self._importer(data)).run(None)
+        leaves = self.env['hr.leave'].search(
+            [('employee_id', '=', self.employee.id)])
+        row = [r for r in results if r['model'] == 'hr.leave'][0]
+        return leaves, row
+
+    def test_an_approved_leave_over_the_balance_comes_as_it_was_approved(self):
+        """Одобреният отпуск е история: дните са взети.
+
+        Решение на собственика (01.12.2026): пренася се както е, балансът
+        на човека излиза отрицателен, видът отпуск на клиента не се пипа.
+        Преди това такъв отпуск се отказваше и изчезваше от досието.
+        """
+        leaves, row = self._run_leaves(self._over_the_balance('validate'))
+
+        self.assertEqual(len(leaves), 1, row)
+        self.assertEqual(leaves.state, 'validate')
+        self.assertTrue(
+            leaves.holiday_status_id.requires_allocation,
+            'Видът отпуск е сменен, за да мине отпускът')
+        self.assertEqual(row['imported_count'], 1, row)
+        self.assertIn('1 absence(s) approved on the other system', row['error'],
+                      'Протоколът не казва, че отпускът е над баланса')
+
+    def test_an_approved_leave_within_the_balance_is_not_called_over_it(self):
+        """ОТРИЦАТЕЛЕН: обикновеният одобрен отпуск не получава бележката."""
+        leaves, row = self._run_leaves(self._leave_data())
+
+        self.assertEqual(len(leaves), 1, row)
+        self.assertNotIn('would not be accepted here', row['error'] or '')
+
+    def test_an_approved_leave_over_days_already_taken_here_is_not_forced_in(self):
+        """ОТРИЦАТЕЛЕН: балансът не е ключ за всяка врата.
+
+        Одобрен отпуск върху дни, за които тук вече има отпуск, остава
+        отказан: два отпуска за едни и същи дни биха броили дните двойно.
+        """
+        data = self._over_the_balance('validate')
+        self._run_leaves(data)
+        data['hr.leave'].append(dict(data['hr.leave'][0], id=32, name='Same days'))
+
+        leaves, row = self._run_leaves(data)
+
+        self.assertEqual(len(leaves), 1, 'Втори отпуск върху същите дни е влязъл')
+        self.assertEqual(row['skipped_count'], 1, row)
+
+    def test_a_leave_with_only_its_first_approval_is_not_forced_in(self):
+        """ОТРИЦАТЕЛЕН: първото одобрение още не е решение."""
+        leaves, _row = self._run_leaves(self._over_the_balance('validate1'))
+
+        self.assertFalse(leaves, 'Отпуск само с първо одобрение е влязъл над баланса')
+
+    def test_a_leave_still_waiting_over_the_balance_is_not_forced_in(self):
+        """ОТРИЦАТЕЛЕН: неодобрената заявка не е история.
+
+        Тя тепърва ще се одобрява тук, по правилата на тази система;
+        ако влезе над баланса, изключението е станало сито.
+        """
+        leaves, row = self._run_leaves(self._over_the_balance('confirm'))
+
+        self.assertFalse(leaves, 'Неодобрена заявка над баланса е влязла')
+        self.assertIn('were not accepted', row['error'])
+
+    def test_outside_the_transfer_the_balance_is_checked_as_before(self):
+        """ОТРИЦАТЕЛЕН: никой друг не получава отпуск над баланса."""
+        from odoo.exceptions import ValidationError
+        self._run_leaves(self._over_the_balance('validate'))
+        leave_type = self.env['hr.leave.type'].search(
+            [('name', '=', 'Migrated PTO')], limit=1)
+
+        with self.assertRaises(ValidationError):
+            self.env['hr.leave'].with_context(
+                leave_fast_create=True, leave_skip_state_check=True,
+                leave_skip_date_check=True,
+            ).create({
+                'employee_id': self.employee.id,
+                'holiday_status_id': leave_type.id,
+                'request_date_from': '2026-08-03',
+                'request_date_to': '2026-08-05',
+            })

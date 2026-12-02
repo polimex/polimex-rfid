@@ -302,12 +302,13 @@ class AccessImporter(PhaseImporter):
             else:
                 refused.append((rec['id'], vals))
 
-        copied = self._copy_ag_rels_verbatim(model, 'employee_id', refused)
-        skipped += len(refused) - copied
+        copied, here_before = self._copy_ag_rels_verbatim(
+            model, 'employee_id', refused)
+        skipped += len(refused) - copied - here_before
 
         self.results.append(self.b._make_result(
-            model, len(source_records), imported + copied, 0, skipped,
-            duration=time.time() - start,
+            model, len(source_records), imported + copied, here_before,
+            skipped, duration=time.time() - start,
         ))
 
     # Written by the ORM, so a verbatim row must carry exactly these columns
@@ -340,9 +341,13 @@ class AccessImporter(PhaseImporter):
         logic. Only the Python-level check is bypassed; every database
         constraint still applies, so a genuinely broken row is still rejected
         and reported rather than forced in.
+
+        :return: (copied now, copied by an earlier run and still here) - a
+                 second run over a finished transfer copies nothing, and its
+                 line must not read like a first one
         """
         if not refused:
-            return 0
+            return 0, 0
         Model = self.env[model]
         value_columns = list(self._AG_REL_COLUMNS) + [owner_column]
         # The model's OWN defaults for whatever the source did not carry, so a
@@ -372,9 +377,8 @@ class AccessImporter(PhaseImporter):
             with self.env.cr.savepoint():
                 inserted, already, rejected = self.b._direct_sql_insert_tracked(
                     Model._table, columns, rows, model, source_ids)
-                copied = inserted + already
-                if not copied:
-                    return 0
+                if not inserted + already:
+                    return 0, 0
                 if inserted:
                     # The module's own activation builds the card→door
                     # permissions. It is a no-op while the tenant's cards are
@@ -397,7 +401,7 @@ class AccessImporter(PhaseImporter):
                 "%s: the verbatim copy of %d refused membership(s) failed - "
                 "they stay unmigrated and are reported as skipped",
                 model, len(refused), exc_info=True)
-            return 0
+            return 0, 0
 
         if inserted or rejected:
             _logger.warning(
@@ -409,7 +413,7 @@ class AccessImporter(PhaseImporter):
             # not something an operator needs to be told about again.
             _logger.debug("%s: %d refused membership(s) already copied earlier",
                           model, already)
-        return copied
+        return inserted, already
 
     def _import_ag_contact_rels(self):
         """Step 23: hr.rfid.access.group.contact.rel - exact copy from source."""
@@ -479,12 +483,13 @@ class AccessImporter(PhaseImporter):
             else:
                 refused.append((rec['id'], vals))
 
-        copied = self._copy_ag_rels_verbatim(model, 'contact_id', refused)
-        skipped += len(refused) - copied
+        copied, here_before = self._copy_ag_rels_verbatim(
+            model, 'contact_id', refused)
+        skipped += len(refused) - copied - here_before
 
         self.results.append(self.b._make_result(
-            model, len(source_records), imported + copied, 0, skipped,
-            duration=time.time() - start,
+            model, len(source_records), imported + copied, here_before,
+            skipped, duration=time.time() - start,
         ))
 
     def _import_cards(self):
@@ -652,6 +657,7 @@ class AccessImporter(PhaseImporter):
         # miss, while a department that HAS one and did not get it is.
         expected = 0
         updated = 0
+        as_there = 0
 
         for rec in source_records:
             update_vals = {}
@@ -681,14 +687,15 @@ class AccessImporter(PhaseImporter):
             if not target_id or not update_vals:
                 continue
 
-            self.env[model].browse(target_id).with_context(
-                **IMPORT_CONTEXT
-            ).write(update_vals)
-            updated += 1
+            if self.b.write_what_differs(
+                    self.env[model].browse(target_id), update_vals):
+                updated += 1
+            else:
+                as_there += 1
 
         self.results.append(self.b._make_result(
-            label, expected, updated,
-            skipped_count=expected - updated,
+            label, expected, updated, as_there,
+            skipped_count=expected - updated - as_there,
             duration=time.time() - start,
         ))
 
