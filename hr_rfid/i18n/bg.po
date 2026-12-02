@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-02 11:29\n"
+"PO-Revision-Date: 2026-12-02 16:59\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -44,6 +44,18 @@ msgstr "\"Сигурност на първия етаж\" - Всички сен�
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_alarm_group_action
 msgid "\"Warehouse Perimeter\" - All door and window sensors around the warehouse"
 msgstr "\"Периметър на склада\" - Всички сензори на врати и прозорци около склада"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
+msgid ""
+"%(person)s would hold the door \"%(doors)s\" through more than one access "
+"group (%(groups)s), counting the groups they inherit. A door may reach a "
+"person through one access group only."
+msgstr ""
+"%(person)s би имал/а достъп до вратата „%(doors)s“ през повече от една група"
+" за достъп (%(groups)s), включително наследените групи. Една врата може да "
+"достига до човек само през една група за достъп."
 
 #. module: hr_rfid
 #. odoo-python
@@ -5002,16 +5014,6 @@ msgid "Employee"
 msgstr "Служител"
 
 #. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
-msgid ""
-"Employee %s have the %s door twice via different access groups. This is not "
-"allowed."
-msgstr ""
-"Служител %s има вратата %s два пъти чрез различни групи за достъп. Това не е"
-" разрешено."
-
-#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__employee_count
 msgid "Employee Count"
 msgstr "Брой служители"
@@ -8772,16 +8774,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_alarm_group__state__mixed
 msgid "Partially armed"
 msgstr "Частично активирана"
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
-msgid ""
-"Partner %s have the %s door twice via different access groups. This is not "
-"allowed."
-msgstr ""
-"Партньор %s има вратата %s два пъти чрез различни групи за достъп. Това не е"
-" разрешено."
 
 #. module: hr_rfid
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_partners

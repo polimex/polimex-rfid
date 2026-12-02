@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-02 11:35\n"
+"PO-Revision-Date: 2026-12-02 17:05\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -47,6 +47,19 @@ msgid "\"Warehouse Perimeter\" - All door and window sensors around the warehous
 msgstr ""
 "\"Περίμετρος Αποθήκης\" - Όλοι οι αισθητήρες πορτών και παραθύρων γύρω από "
 "την αποθήκη"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
+msgid ""
+"%(person)s would hold the door \"%(doors)s\" through more than one access "
+"group (%(groups)s), counting the groups they inherit. A door may reach a "
+"person through one access group only."
+msgstr ""
+"Ο/Η %(person)s θα είχε πρόσβαση στην πόρτα «%(doors)s» μέσω περισσότερων από"
+" μία ομάδων πρόσβασης (%(groups)s), λαμβάνοντας υπόψη και τις ομάδες που "
+"κληρονομεί. Μια πόρτα μπορεί να φτάνει σε ένα άτομο μέσω μίας μόνο ομάδας "
+"πρόσβασης."
 
 #. module: hr_rfid
 #. odoo-python
@@ -5045,16 +5058,6 @@ msgid "Employee"
 msgstr "Υπάλληλος"
 
 #. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
-msgid ""
-"Employee %s have the %s door twice via different access groups. This is not "
-"allowed."
-msgstr ""
-"Ο υπάλληλος %s έχει την πόρτα %s δύο φορές μέσω διαφορετικών ομάδων "
-"πρόσβασης. Αυτό δεν επιτρέπεται."
-
-#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__employee_count
 msgid "Employee Count"
 msgstr "Πλήθος εργαζομένων"
@@ -8840,16 +8843,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_alarm_group__state__mixed
 msgid "Partially armed"
 msgstr "Μερικώς ενεργοποιημένος"
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
-msgid ""
-"Partner %s have the %s door twice via different access groups. This is not "
-"allowed."
-msgstr ""
-"Η επαφή %s έχει την πόρτα %s δύο φορές μέσω διαφορετικών ομάδων πρόσβασης. "
-"Αυτό δεν επιτρέπεται."
 
 #. module: hr_rfid
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_partners

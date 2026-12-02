@@ -1187,9 +1187,14 @@ class HrRfidWebstack(models.Model):
         # Compare like with like: the field truncates at its size, so an
         # untruncated payload would never equal the stored value and the guard
         # would silently degrade back into a write on every heartbeat.
-        version = str(post_data['FW'])[:self._fields['version'].size]
-        if self.version != version:
-            self.version = version
+        # The version comes as text, as a number, or not at all: the oldest
+        # modules send no "FW" in their heartbeat. A heartbeat without it is
+        # still a heartbeat, and what is known of the module stays as it is.
+        reported = post_data.get('FW')
+        if reported not in (None, ''):
+            version = str(reported)[:self._fields['version'].size]
+            if self.version != version:
+                self.version = version
         # New firmware reports the controllers it currently detects on the bus in
         # the heartbeat. Pre-provision any we don't have locally yet so their
         # setup (F0) is queued proactively, before their first event, instead of

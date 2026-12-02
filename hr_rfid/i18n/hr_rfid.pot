@@ -43,6 +43,15 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
+msgid ""
+"%(person)s would hold the door \"%(doors)s\" through more than one access "
+"group (%(groups)s), counting the groups they inherit. A door may reach a "
+"person through one access group only."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0
 msgid ""
 "%d is not a valid number for the io table. Valid values range from 0 to 99"
@@ -4385,14 +4394,6 @@ msgid "Employee"
 msgstr ""
 
 #. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
-msgid ""
-"Employee %s have the %s door twice via different access groups. This is not "
-"allowed."
-msgstr ""
-
-#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__employee_count
 msgid "Employee Count"
 msgstr ""
@@ -7743,14 +7744,6 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_alarm_group__state__mixed
 msgid "Partially armed"
-msgstr ""
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
-msgid ""
-"Partner %s have the %s door twice via different access groups. This is not "
-"allowed."
 msgstr ""
 
 #. module: hr_rfid

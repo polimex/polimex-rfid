@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.4
+module_version: 19.0.2.36.5
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-02'
-source_digest: sha256:1f839fae098c5bbcdc4bd082efde5959febdc52c429419b0f79fdf8e4e154e21
+source_digest: sha256:9f40b4fb4faf19a5261934ea3be1b49a895a547e10211fe3806cd9c265051661
 depends:
 - hr
 - contacts
@@ -111,7 +111,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.4
+# RFID Access Control - `hr_rfid` v19.0.2.36.5
 
 Manage employee access control
 
@@ -123,7 +123,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.4`
+- **Version**: `19.0.2.36.5`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -586,7 +586,7 @@ Python class `HrEmployee` in `models/hr_employee.py:7`.  Model.  Inherits: `hr.e
   - touches: `hr.rfid.access.group.door.rel`
 - **`check_access_group(self)`** - decorators: `@api.constrains`
   - effects: `raise:ValidationError`
-  - touches: `hr.rfid.door`
+  - touches: `hr.rfid.access.group`, `hr.rfid.door`
 - **`_check_pin_code(self)`** - decorators: `@api.constrains`
   - effects: `raise:ValidationError`
 - **`generate_random_barcode_card(self)`** - decorators: -
@@ -626,9 +626,12 @@ Python class `HrRfidAccessGroup` in `models/hr_rfid_access_group.py:16`.  Model.
 
 - **`access_group_generate_name(self)`** - decorators: -
   - touches: `hr.rfid.access.group`
-- **`check_doors(self)`** - decorators: -
+- **`_check_the_doors_of(self, person)`** - decorators: `@api.model`
+  - Object to a door this one person holds through two access groups.
   - effects: `log_error`, `raise:ValidationError`, `sudo`
   - touches: `ir.config_parameter`
+- **`check_doors(self)`** - decorators: -
+  - Look at everybody in these groups: who holds a door twice.
 - **`add_doors(self, door_ids, time_schedule=None, alarm_rights=False)`** - decorators: -
   - effects: `raise:ValidationError`
   - touches: `hr.rfid.access.group.door.rel`, `hr.rfid.time.schedule`
@@ -666,7 +669,7 @@ Python class `HrRfidAccessGroup` in `models/hr_rfid_access_group.py:16`.  Model.
   - calls `super() `unlink``
 
 ### `hr.rfid.access.group.door.rel` <a id='model-hr-rfid-access-group-door-rel'></a>
-Python class `HrRfidAccessGroupDoorRel` in `models/hr_rfid_access_group.py:454`.  Model.  Description: *Relation between access groups and doors*.
+Python class `HrRfidAccessGroupDoorRel` in `models/hr_rfid_access_group.py:462`.  Model.  Description: *Relation between access groups and doors*.
 
 #### Fields
 
@@ -701,7 +704,7 @@ Python class `HrRfidAccessGroupDoorRel` in `models/hr_rfid_access_group.py:454`.
   - touches: `hr.rfid.card.door.rel`
 
 ### `hr.rfid.access.group.rel` <a id='model-hr-rfid-access-group-rel'></a>
-Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:706`.  AbstractModel.  Description: *Relation between access groups and employees*.
+Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:714`.  AbstractModel.  Description: *Relation between access groups and employees*.
 
 #### Fields
 
@@ -730,7 +733,7 @@ Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:706
   - calls `super() `write``
 
 ### `hr.rfid.access.group.employee.rel` <a id='model-hr-rfid-access-group-employee-rel'></a>
-Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:876`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and employees*.
+Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:884`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and employees*.
 
 #### Fields
 
@@ -752,7 +755,7 @@ Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:8
   - calls `super() `unlink``
 
 ### `hr.rfid.access.group.contact.rel` <a id='model-hr-rfid-access-group-contact-rel'></a>
-Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:959`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and contacts*.
+Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:967`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and contacts*.
 
 #### Fields
 
@@ -774,7 +777,7 @@ Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:95
   - calls `super() `unlink``
 
 ### `hr.rfid.access.group.wizard` <a id='model-hr-rfid-access-group-wizard'></a>
-Python class `HrRfidAccessGroupWizard` in `models/hr_rfid_access_group.py:1044`.  TransientModel (wizard).  Description: *Add or remove doors to the access group*.
+Python class `HrRfidAccessGroupWizard` in `models/hr_rfid_access_group.py:1052`.  TransientModel (wizard).  Description: *Add or remove doors to the access group*.
 
 #### Fields
 
@@ -2028,7 +2031,7 @@ Python class `ResPartner` in `models/res_partner.py:26`.  Model.  Inherits: `res
 - **`button_doors_list(self)`** - decorators: -
   - effects: `i18n`
 - **`add_acc_gr(self, access_groups, expiration=None)`** - decorators: -
-  - touches: `hr.rfid.access.group.contact.rel`
+  - touches: `hr.rfid.access.group`, `hr.rfid.access.group.contact.rel`
 - **`remove_acc_gr(self, access_groups)`** - decorators: -
   - touches: `hr.rfid.access.group.contact.rel`
 - **`get_doors(self, excluding_acc_grs=None, including_acc_grs=None)`** - decorators: -
@@ -2039,7 +2042,7 @@ Python class `ResPartner` in `models/res_partner.py:26`.  Model.  Inherits: `res
   - touches: `hr.rfid.access.group.door.rel`
 - **`check_access_group(self)`** - decorators: `@api.constrains`
   - effects: `raise:ValidationError`
-  - touches: `hr.rfid.door`
+  - touches: `hr.rfid.access.group`, `hr.rfid.door`
 - **`_check_pin_code(self)`** - decorators: `@api.constrains`
   - effects: `raise:ValidationError`
 - **`write(self, vals)`** - decorators: -
@@ -2222,7 +2225,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:490`
   - Answer a device that speaks a shape this endpoint does not handle.
   - effects: `log_info`
-- **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:691`
+- **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:699`
 - **`_tz_get(self)`** - `models/hr_rfid_webstack.py:64`
 
 
@@ -2800,13 +2803,13 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Need to review and delete this
 
-**TODO** in `models/hr_rfid_access_group.py:445`
+**TODO** in `models/hr_rfid_access_group.py:453`
 
 > Need to review and delete this
 
 #### TODO: New field. Need to implemented in cron job tasks!!!
 
-**TODO** in `models/hr_rfid_access_group.py:729`
+**TODO** in `models/hr_rfid_access_group.py:737`
 
 > New field. Need to implemented in cron job tasks!!!
 
@@ -2994,6 +2997,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:1f839fae098c5bbcdc4bd082efde5959febdc52c429419b0f79fdf8e4e154e21`
-- Generated at: `2026-12-02T14:09:49+00:00`
+- Source digest: `sha256:9f40b4fb4faf19a5261934ea3be1b49a895a547e10211fe3806cd9c265051661`
+- Generated at: `2026-12-02T15:16:43+00:00`
 - Generator: `polimex_module_knowledge`

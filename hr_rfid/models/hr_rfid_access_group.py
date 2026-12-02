@@ -131,50 +131,58 @@ class HrRfidAccessGroup(models.Model):
                 last_event += ag_last_event
         return last_event
 
+    @api.model
+    def _check_the_doors_of(self, person):
+        """Object to a door this one person holds through two access groups.
+
+        Only the groups of ``person`` are looked at. Saving a person asks
+        about that person: what somebody else in the same groups holds is not
+        a reason to refuse them (it used to be - a colleague, even an archived
+        one, who held a door twice kept every newcomer out of the group).
+
+        :param person: one hr.employee or one res.partner
+        :return: the objection as text, or '' when there is none
+        :raise ValidationError: when the installation refuses a door held twice
+        """
+        groups = person.hr_rfid_access_group_ids.mapped('access_group_id')
+        doors = []
+        for ag in groups:
+            doors += ag.all_door_ids.mapped('door_id')
+        duplicates = [door for door, count in Counter(doors).items() if count > 1]
+        if not duplicates:
+            return ''
+        # The groups are named: a door may reach a group through a group it
+        # inherits, and then it is not in the group's own list of doors.
+        through = groups.filtered(
+            lambda ag: any(door in duplicates for door in ag.all_door_ids.mapped('door_id')))
+        message = self.env._(
+            '%(person)s would hold the door "%(doors)s" through more than one '
+            'access group (%(groups)s), counting the groups they inherit. A '
+            'door may reach a person through one access group only.',
+            person=person.name,
+            doors=', '.join(d.name for d in duplicates),
+            groups=', '.join(through.mapped('name')),
+        )
+        if self.env['ir.config_parameter'].sudo().get_param('hr_rfid.raise_if_duplicate_doors') in ['true',
+                                                                                                    'True',
+                                                                                                    '1']:
+            raise exceptions.ValidationError(message)
+        _logger.error('%s', message)
+        return message + '\n'
+
     def check_doors(self):
+        """Look at everybody in these groups: who holds a door twice.
+
+        This is the question of a GROUP - asked when its doors change and from
+        its "check" action. A person being saved is checked alone, with
+        ``_check_the_doors_of``.
+        """
         errors = ''
         for g in self:
             for p in g.all_contact_ids.mapped('contact_id'):
-                doors = []
-                for ag in p.hr_rfid_access_group_ids.mapped('access_group_id'):
-                    doors += ag.all_door_ids.mapped('door_id')
-                if len(doors) != len(set(doors)):
-                    counter = Counter(doors)
-                    duplicates = [item for item, count in counter.items() if count > 1]
-                    if self.env['ir.config_parameter'].sudo().get_param('hr_rfid.raise_if_duplicate_doors') in ['true',
-                                                                                                                'True',
-                                                                                                                '1']:
-                        raise exceptions.ValidationError(
-                            _('Partner %s have the %s door twice via different access groups. This is not allowed.') %
-                            (p.name, ','.join([d.name for d in duplicates])))
-                    else:
-                        _logger.error(
-                            'Partner %s have the %s door twice via different access groups. This is not allowed.',
-                            p.name, ','.join([d.name for d in duplicates]))
-                        errors += _(
-                            'Partner %s have the %s door twice via different access groups. This is not allowed.') % (
-                                      p.name, ','.join([d.name for d in duplicates])) + '\n'
+                errors += self._check_the_doors_of(p)
             for p in g.all_employee_ids.mapped('employee_id'):
-                doors = []
-                for ag in p.hr_rfid_access_group_ids.mapped('access_group_id'):
-                    doors += ag.all_door_ids.mapped('door_id')
-                if len(doors) != len(set(doors)):
-                    counter = Counter(doors)
-                    duplicates = [item for item, count in counter.items() if count > 1]
-                    if self.env['ir.config_parameter'].sudo().get_param('hr_rfid.raise_if_duplicate_doors') in ['true',
-                                                                                                                'True',
-                                                                                                                '1']:
-                        raise exceptions.ValidationError(
-                            _('Employee %s have the %s door twice via different access groups. This is not allowed.') %
-                            (p.name, ','.join([d.name for d in duplicates])))
-                    else:
-                        _logger.error(
-                            'Employee %s have the %s door twice via different access groups. This is not allowed.',
-                            p.name,
-                            ','.join([d.name for d in duplicates]))
-                        errors += _(
-                            'Employee %s have the %s door twice via different access groups. This is not allowed.') % (
-                                      p.name, ','.join([d.name for d in duplicates])) + '\n'
+                errors += self._check_the_doors_of(p)
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",

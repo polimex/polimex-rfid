@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-02 11:40\n"
+"PO-Revision-Date: 2026-12-02 17:11\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -47,6 +47,18 @@ msgid "\"Warehouse Perimeter\" - All door and window sensors around the warehous
 msgstr ""
 "\"Perimetro Magazzino\" - Tutti i sensori di porte e finestre intorno al "
 "magazzino"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
+msgid ""
+"%(person)s would hold the door \"%(doors)s\" through more than one access "
+"group (%(groups)s), counting the groups they inherit. A door may reach a "
+"person through one access group only."
+msgstr ""
+"%(person)s avrebbe accesso alla porta \"%(doors)s\" tramite più di un gruppo"
+" di accesso (%(groups)s), considerando anche i gruppi ereditati. Una porta "
+"può raggiungere una persona tramite un solo gruppo di accesso."
 
 #. module: hr_rfid
 #. odoo-python
@@ -5039,16 +5051,6 @@ msgid "Employee"
 msgstr "Dipendente"
 
 #. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
-msgid ""
-"Employee %s have the %s door twice via different access groups. This is not "
-"allowed."
-msgstr ""
-"Il dipendente %s ha la porta %s due volte tramite gruppi di accesso diversi."
-" Questo non è consentito."
-
-#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__employee_count
 msgid "Employee Count"
 msgstr "Numero Dipendenti"
@@ -8839,16 +8841,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_alarm_group__state__mixed
 msgid "Partially armed"
 msgstr "Parzialmente attivato"
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
-msgid ""
-"Partner %s have the %s door twice via different access groups. This is not "
-"allowed."
-msgstr ""
-"Il contatto %s ha la porta %s due volte tramite gruppi di accesso diversi. "
-"Questo non è consentito."
 
 #. module: hr_rfid
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_partners

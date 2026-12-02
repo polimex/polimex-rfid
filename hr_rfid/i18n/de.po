@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-02 11:32\n"
+"PO-Revision-Date: 2026-12-02 17:02\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -45,6 +45,18 @@ msgstr "\"Sicherheit Erste Etage\" - Alle Sensoren im ersten Stockwerk"
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_alarm_group_action
 msgid "\"Warehouse Perimeter\" - All door and window sensors around the warehouse"
 msgstr "\"Lagerperimeter\" - Alle Tür- und Fenstersensoren rund um das Lager"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
+msgid ""
+"%(person)s would hold the door \"%(doors)s\" through more than one access "
+"group (%(groups)s), counting the groups they inherit. A door may reach a "
+"person through one access group only."
+msgstr ""
+"%(person)s würde die Tür „%(doors)s“ über mehr als eine Zutrittsgruppe "
+"(%(groups)s) erhalten, einschließlich der geerbten Gruppen. Eine Tür darf "
+"eine Person nur über eine Zutrittsgruppe erreichen."
 
 #. module: hr_rfid
 #. odoo-python
@@ -5034,16 +5046,6 @@ msgid "Employee"
 msgstr "Mitarbeiter"
 
 #. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
-msgid ""
-"Employee %s have the %s door twice via different access groups. This is not "
-"allowed."
-msgstr ""
-"Mitarbeiter %s hat die Tür %s zweimal über verschiedene Zugangsgruppen. Dies"
-" ist nicht erlaubt."
-
-#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__employee_count
 msgid "Employee Count"
 msgstr "Mitarbeiteranzahl"
@@ -8831,16 +8833,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_alarm_group__state__mixed
 msgid "Partially armed"
 msgstr "Teilweise bewaffnet"
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
-msgid ""
-"Partner %s have the %s door twice via different access groups. This is not "
-"allowed."
-msgstr ""
-"Partner %s hat die Tür %s zweimal über verschiedene Zugangsgruppen. Dies ist"
-" nicht erlaubt."
 
 #. module: hr_rfid
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_partners
