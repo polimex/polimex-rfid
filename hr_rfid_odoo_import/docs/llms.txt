@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Import RFID access control data from older Odoo instances (v14-v18)
-last_updated: '2026-12-01'
-source_digest: sha256:273f9ac4f0dcaa6414c9db2a075a15e60ca4123c3dd5807b4ce68397095d7068
+last_updated: '2026-12-02'
+source_digest: sha256:f263222351959ac48267ffa53c81be73ba885a4940f07eb0ad6076755fb0a159
 companion_doc: llms-full.md
 ---
 
@@ -189,6 +189,13 @@ such absences there were. The balance of those people shows the difference
 as negative; your leave types are not changed. An absence that was still
 waiting for approval is different: it is not accepted until the person has a
 balance that covers it.
+
+**The users step is "Partly" and names a login - what do I do?** A user of the
+other system has a login that another user already has here - most often the
+other system's administrator, tied to an employee there. They are two different
+accounts, so they are not merged: the employee comes across without a user, and
+the step says which login it is. Decide by hand whose account it is - give the
+employee the right user here, or create one with another login.
 
 **What language is the summary in?** The language of the person who started
 the transfer.

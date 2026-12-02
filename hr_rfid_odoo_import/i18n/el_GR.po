@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-01 12:49\n"
+"PO-Revision-Date: 2026-12-02 11:57\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -2544,6 +2544,19 @@ msgstr ""
 "Αποεπιλέξτε για να παραλείψετε εντελώς αυτή την εταιρεία προέλευσης. Χρήσιμο"
 " όταν θέλετε να μεταφέρετε μόνο έναν πελάτη (tenant) από μια πηγή πολλαπλών "
 "εταιρειών."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/people_importer.py:0
+msgid ""
+"User \"%(login)s\" was not brought across: that login already belongs to "
+"another user here. The two are not merged by themselves - decide by hand "
+"whose account it is; the employee came across without a user."
+msgstr ""
+"Ο χρήστης \"%(login)s\" δεν μεταφέρθηκε: αυτό το όνομα σύνδεσης ανήκει ήδη "
+"σε άλλον χρήστη εδώ. Οι δύο χρήστες δεν συγχωνεύονται αυτόματα - αποφασίστε "
+"χειροκίνητα σε ποιον ανήκει ο λογαριασμός· ο εργαζόμενος μεταφέρθηκε χωρίς "
+"χρήστη."
 
 #. module: hr_rfid_odoo_import
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_wiz__source_login

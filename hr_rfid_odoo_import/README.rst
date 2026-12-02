@@ -170,6 +170,13 @@ as negative; your leave types are not changed. An absence that was still
 waiting for approval is different: it is not accepted until the person has a
 balance that covers it.
 
+**The users step is "Partly" and names a login - what do I do?** A user of the
+other system has a login that another user already has here - most often the
+other system's administrator, tied to an employee there. They are two different
+accounts, so they are not merged: the employee comes across without a user, and
+the step says which login it is. Decide by hand whose account it is - give the
+employee the right user here, or create one with another login.
+
 **What language is the summary in?** The language of the person who started
 the transfer.
 

@@ -354,6 +354,54 @@ class TestCompanyScope(TransactionCase):
         self.assertEqual(user.company_id, self.mine)
         self.assertEqual(user.company_ids, self.mine)
 
+    def _users_step(self, logins):
+        """The protocol line of the users step, for source users with these logins."""
+        base = self._importer({
+            'hr.employee': [
+                {'id': 50 + n, 'name': 'Emp %s' % n, 'user_id': [90 + n, 'u'],
+                 'company_id': [101, 'A']} for n, _login in enumerate(logins)],
+            'res.users': [
+                {'id': 90 + n, 'name': 'Source user %s' % n, 'login': login,
+                 'active': True, 'partner_id': False, 'groups_id': [],
+                 'company_id': [101, 'A']} for n, login in enumerate(logins)],
+        }, import_users=True)
+        from ..models.importers.people_importer import PeopleImporter
+        importer = PeopleImporter(base)
+        importer._import_users()
+        return base, next(r for r in importer.results if r['model'] == 'res.users')
+
+    def test_a_login_taken_here_is_named_and_left_to_the_operator(self):
+        """The other system's administrator is tied to an employee; this one has its own.
+
+        The two are different people behind one login, so they are not
+        merged. That is a decision for the operator, not a broken transfer:
+        the line says which login it is and is not an error that sends them
+        to look at another step.
+        """
+        mine = self.env.ref('base.user_admin')
+        base, line = self._users_step([mine.login])
+
+        self.assertFalse(base._get_target_id('res.users', 90))
+        self.assertEqual(line['status'], 'partial')
+        self.assertEqual((line['imported_count'], line['skipped_count']), (0, 1))
+        self.assertIn(mine.login, line['error'])
+        self.assertNotIn('step before', line['error'])
+
+    def test_the_users_that_can_come_still_come(self):
+        mine = self.env.ref('base.user_admin')
+        base, line = self._users_step([mine.login, 'scope.second.user@example.com'])
+
+        self.assertTrue(base._get_target_id('res.users', 91))
+        self.assertEqual(line['status'], 'partial')
+        self.assertEqual((line['imported_count'], line['skipped_count']), (1, 1))
+        self.assertIn(mine.login, line['error'])
+
+    def test_users_that_all_came_are_a_finished_line(self):
+        """NEGATIVE: with no login taken, nothing is said and nothing is partial."""
+        _base, line = self._users_step(['scope.third.user@example.com'])
+
+        self.assertEqual((line['status'], line['error']), ('done', ''))
+
     # ----------------------------------------------------------- attendance
     def test_attendance_counts_what_it_drops(self):
         """0 imported / 0 skipped hid whether there was any data at all."""

@@ -2221,6 +2221,15 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/people_importer.py:0
+msgid ""
+"User \"%(login)s\" was not brought across: that login already belongs to "
+"another user here. The two are not merged by themselves - decide by hand "
+"whose account it is; the employee came across without a user."
+msgstr ""
+
+#. module: hr_rfid_odoo_import
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_wiz__source_login
 msgid "Username"
 msgstr ""

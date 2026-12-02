@@ -1,0 +1,3 @@
+{
+  "User \"%(login)s\" was not brought across: that login already belongs to another user here. The two are not merged by themselves - decide by hand whose account it is; the employee came across without a user.": "Потребител \"%(login)s\" не е пренесен: това потребителско име вече е на друг потребител тук. Двамата не се сливат сами - решете на ръка чий е профилът; служителят е пренесен без потребител."
+}

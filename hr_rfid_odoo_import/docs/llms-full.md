@@ -2,7 +2,7 @@
 id: hr_rfid_odoo_import
 title: RFID Odoo Data Import
 module: hr_rfid_odoo_import
-module_version: 19.0.3.1.9
+module_version: 19.0.3.1.10
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Import RFID access control data from older Odoo instances (v14-v18)
-last_updated: '2026-12-01'
-source_digest: sha256:273f9ac4f0dcaa6414c9db2a075a15e60ca4123c3dd5807b4ce68397095d7068
+last_updated: '2026-12-02'
+source_digest: sha256:f263222351959ac48267ffa53c81be73ba885a4940f07eb0ad6076755fb0a159
 depends:
 - hr_rfid
 entities:
@@ -66,7 +66,7 @@ chunking:
 ---
 
 
-# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.9
+# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.10
 
 Import RFID access control data from older Odoo instances (v14-v18)
 
@@ -78,7 +78,7 @@ Import RFID access control data from older Odoo instances (v14-v18)
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_odoo_import`
-- **Version**: `19.0.3.1.9`
+- **Version**: `19.0.3.1.10`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -260,6 +260,13 @@ such absences there were. The balance of those people shows the difference
 as negative; your leave types are not changed. An absence that was still
 waiting for approval is different: it is not accepted until the person has a
 balance that covers it.
+
+**The users step is "Partly" and names a login - what do I do?** A user of the
+other system has a login that another user already has here - most often the
+other system's administrator, tied to an employee there. They are two different
+accounts, so they are not merged: the employee comes across without a user, and
+the step says which login it is. Decide by hand whose account it is - give the
+employee the right user here, or create one with another login.
 
 **What language is the summary in?** The language of the person who started
 the transfer.
@@ -1077,10 +1084,10 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`PeopleImporter._import_users(self)`** - `models/importers/people_importer.py:237`
   - Step 6: res.users - optional, match by login.
   - effects: `log_warn`, `with_context`
-- **`PeopleImporter._transfer_groups(self, user, source_group_ids)`** - `models/importers/people_importer.py:337`
+- **`PeopleImporter._transfer_groups(self, user, source_group_ids)`** - `models/importers/people_importer.py:352`
   - Transfer user groups from source by matching xml_id.
   - effects: `log_warn`, `with_context`
-- **`PeopleImporter._import_employees(self)`** - `models/importers/people_importer.py:366`
+- **`PeopleImporter._import_employees(self)`** - `models/importers/people_importer.py:381`
   - Step 7: hr.employee - scope depends on user choice.
   - effects: `log_info`, `with_context`
   - touches: `hr.employee`
@@ -1753,6 +1760,6 @@ Commit `b839ce5dc2` (2026-03-19): [FIX] hr_rfid_odoo_import: Improve data comple
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_odoo_import`
-- Source digest: `sha256:273f9ac4f0dcaa6414c9db2a075a15e60ca4123c3dd5807b4ce68397095d7068`
-- Generated at: `2026-12-01T10:52:05+00:00`
+- Source digest: `sha256:f263222351959ac48267ffa53c81be73ba885a4940f07eb0ad6076755fb0a159`
+- Generated at: `2026-12-02T09:59:50+00:00`
 - Generator: `polimex_module_knowledge`

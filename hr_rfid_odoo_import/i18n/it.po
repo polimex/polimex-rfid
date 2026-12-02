@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-01 12:51\n"
+"PO-Revision-Date: 2026-12-02 11:58\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -2541,6 +2541,19 @@ msgid ""
 msgstr ""
 "Deselezionare per escludere completamente questa azienda di origine. Utile "
 "quando si vuole migrare un solo tenant da un'origine multi-azienda."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/people_importer.py:0
+msgid ""
+"User \"%(login)s\" was not brought across: that login already belongs to "
+"another user here. The two are not merged by themselves - decide by hand "
+"whose account it is; the employee came across without a user."
+msgstr ""
+"L'utente \"%(login)s\" non è stato importato: questo login appartiene già a "
+"un altro utente qui. I due non vengono uniti automaticamente: decidere "
+"manualmente a chi appartiene l'account; il dipendente è stato importato "
+"senza utente."
 
 #. module: hr_rfid_odoo_import
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_wiz__source_login

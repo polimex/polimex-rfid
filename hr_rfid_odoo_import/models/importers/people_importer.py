@@ -262,6 +262,7 @@ class PeopleImporter(PhaseImporter):
         imported = 0
         linked = 0
         skipped = 0
+        taken_here = 0
         prefix = model.replace('.', '_')
 
         for rec in source_records:
@@ -282,6 +283,15 @@ class PeopleImporter(PhaseImporter):
                 [('login', '=', rec['login'])], limit=1)
             if clash:
                 skipped += 1
+                taken_here += 1
+                # Said in the protocol, with the name: the operator decides
+                # by hand whose account it is, and has to know which one.
+                self.b.note_skip_reason(self.env._(
+                    "User \"%(login)s\" was not brought across: that login "
+                    "already belongs to another user here. The two are not "
+                    "merged by themselves - decide by hand whose account it "
+                    "is; the employee came across without a user.",
+                    login=rec['login']))
                 _logger.warning(
                     "Потребител %s от източника не е внесен: login-ът вече е зает "
                     "от %s в целта, а външния идентификатор не сочи към него - изисква решение "
@@ -329,9 +339,14 @@ class PeopleImporter(PhaseImporter):
                 _logger.warning("Failed to create user %s: %s", rec['login'], e,
                                 exc_info=True)
 
+        # A login taken here is a decision left to the operator, not a
+        # transfer that fell through: when that is all that kept users back,
+        # the line is partial and says who - never "look at the step before".
+        only_logins_taken = taken_here and skipped == taken_here
         self.results.append(self.b._make_result(
             model, len(source_records), imported, linked, skipped,
             duration=time.time() - start,
+            status='partial' if only_logins_taken else 'done',
         ))
 
     def _transfer_groups(self, user, source_group_ids):
