@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-02 11:57\n"
+"PO-Revision-Date: 2026-12-02 17:32\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -66,6 +66,18 @@ msgstr ""
 " που λείπει ή - αν αυτό το είδος άδειας δεν χρειάστηκε ποτέ υπόλοιπο εκεί - "
 "αποεπιλέξτε το \"Requires allocation\" σε αυτό το είδος εδώ. Στη συνέχεια, "
 "εκτελέστε ξανά τη μεταφορά: φέρνει ακριβώς όσες λείπουν ακόμη."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"%(count)s approval(s) were given over there by somebody who is not among the"
+" employees brought here. Those records came without that approver rather "
+"than with another name."
+msgstr ""
+"Εγκρίσεις που δόθηκαν εκεί από άτομο εκτός των εργαζομένων που μεταφέρθηκαν "
+"εδώ: %(count)s. Οι εγγραφές αυτές μεταφέρθηκαν χωρίς αυτόν τον εγκρίνοντα "
+"και όχι με άλλο όνομα."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -2219,6 +2231,18 @@ msgstr ""
 "λογαριασμός που χρησιμοποιείται για την ανάγνωση του άλλου συστήματος δεν "
 "επιτρέπεται να τις δει. Δώστε σε αυτόν τον λογαριασμό δικαιώματα διαχειριστή"
 " καμερών εκεί και ξεκινήστε ξανά τη μεταφορά."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"The leave type \"%(type)s\" of the other system says \"%(word)s\" about who "
+"approves (%(field)s). This transfer does not know that word and will not "
+"guess it. Nothing of the leaves was brought."
+msgstr ""
+"Ο τύπος άδειας \"%(type)s\" του άλλου συστήματος έχει την τιμή \"%(word)s\" "
+"για το ποιος εγκρίνει (%(field)s). Αυτή η μεταφορά δεν γνωρίζει αυτή τη λέξη"
+" και δεν θα την εικάσει. Καμία από τις άδειες δεν μεταφέρθηκε."
 
 #. module: hr_rfid_odoo_import
 #: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_conflict__source_ref

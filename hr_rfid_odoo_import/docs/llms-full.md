@@ -2,7 +2,7 @@
 id: hr_rfid_odoo_import
 title: RFID Odoo Data Import
 module: hr_rfid_odoo_import
-module_version: 19.0.3.1.10
+module_version: 19.0.3.1.11
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Import RFID access control data from older Odoo instances (v14-v18)
 last_updated: '2026-12-02'
-source_digest: sha256:f263222351959ac48267ffa53c81be73ba885a4940f07eb0ad6076755fb0a159
+source_digest: sha256:e28511e29112f2ff9ef43361ef158a98c6d13db53e940a6e41812ca09317b282
 depends:
 - hr_rfid
 entities:
@@ -66,7 +66,7 @@ chunking:
 ---
 
 
-# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.10
+# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.11
 
 Import RFID access control data from older Odoo instances (v14-v18)
 
@@ -78,7 +78,7 @@ Import RFID access control data from older Odoo instances (v14-v18)
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_odoo_import`
-- **Version**: `19.0.3.1.10`
+- **Version**: `19.0.3.1.11`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -397,12 +397,12 @@ Python class `HrRfidOdooImportConflict` in `models/import_conflict.py:7`.  Trans
 | `wizard_id` | Many2one → \`hr.rfid.odoo.import.wiz\` | Wizard | ✓ | ✓ | Parent import-run wizard this conflict belongs to. |
 | `source_model` | Char | Model |  | ✓ | Odoo model name of the conflicting record (e.g. hr.rfid.card, res.partner). |
 | `source_id` | Integer | Source ID |  | ✓ | Database ID of the record on the source instance. |
-| `source_name` | Char | Source Record |  | ✓ | Display name of the record on the source instance - shown so the operator can id |
-| `source_ref` | Char | Unique Key |  | ✓ | The natural key that triggered the conflict (e.g. card number, EGN). Both sides  |
+| `source_name` | Char | Source Record |  | ✓ | Display name of the record on the source instance - shown so the operator can identify it. |
+| `source_ref` | Char | Unique Key |  | ✓ | The natural key that triggered the conflict (e.g. card number, EGN). Both sides match on this value. |
 | `target_id` | Integer | Target ID |  | ✓ | Database ID of the matching record on this (target) instance. |
-| `target_name` | Char | Existing in Target |  | ✓ | Display name of the existing target record - operator decides whether to keep it |
-| `conflict_field` | Char | Conflict Field |  | ✓ | Field on which the two records collide (typically the unique constraint that fir |
-| `resolution` | Selection | Resolution |  | ✓ | What to do with this conflict during the import - Link: treat the existing recor |
+| `target_name` | Char | Existing in Target |  | ✓ | Display name of the existing target record - operator decides whether to keep it (Link) or create a new one (Create). |
+| `conflict_field` | Char | Conflict Field |  | ✓ | Field on which the two records collide (typically the unique constraint that fired). |
+| `resolution` | Selection | Resolution |  | ✓ | What to do with this conflict during the import - Link: treat the existing record here as the same thing and re-use it. Create: bring the record over as a separate one. Skip: leave it out of the import. Left empty the import will not start, so nothing is merged behind your back. |
 
 ### `hr.rfid.odoo.import.log` <a id='model-hr-rfid-odoo-import-log'></a>
 Python class `HrRfidOdooImportLog` in `models/import_conflict.py:62`.  Model.  Description: *RFID Odoo Import Log*.  Default order: `id`.
@@ -414,16 +414,16 @@ Python class `HrRfidOdooImportLog` in `models/import_conflict.py:62`.  Model.  D
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `run_id` | Many2one → \`hr.rfid.odoo.import.run\` | Run |  | ✓ | The transfer this line belongs to. |
-| `phase` | Char | Phase |  | ✓ | Stage of the import pipeline (e.g. 'companies', 'access_groups', 'users', 'event |
+| `phase` | Char | Phase |  | ✓ | Stage of the import pipeline (e.g. 'companies', 'access_groups', 'users', 'events'). Used to group log rows for the operator. |
 | `model` | Char | Model |  | ✓ | Odoo model processed during this phase. |
 | `source_count` | Integer | Source Count |  | ✓ | Number of records the source instance reported for this model+phase. |
 | `imported_count` | Integer | Imported |  | ✓ | Number of records actually created in the target during this phase. |
-| `skipped_count` | Integer | Skipped |  | ✓ | Number of records skipped (operator chose Skip in conflicts, or validation rejec |
-| `rejected_count` | Integer | Rejected |  | ✓ | Number of records the database refused because another record already holds the  |
-| `linked_count` | Integer | Linked |  | ✓ | Number of source records mapped to an existing target record instead of being cr |
-| `status` | Selection | Status |  | ✓ | How this step ended. Done: everything the other system had came across. Partly:  |
+| `skipped_count` | Integer | Skipped |  | ✓ | Number of records skipped (operator chose Skip in conflicts, or validation rejected them). |
+| `rejected_count` | Integer | Rejected |  | ✓ | Number of records the database refused because another record already holds the same unique value. Unlike Skipped, these were meant to come across - any figure above zero means data did not arrive and the run needs a look. A missing required value is a different case: it fails the whole step, which shows up as Error. |
+| `linked_count` | Integer | Linked |  | ✓ | Number of source records mapped to an existing target record instead of being created anew. |
+| `status` | Selection | Status |  | ✓ | How this step ended. Done: everything the other system had came across. Partly: some records did not - the Error column says how many. Error: nothing came across, or the step could not run. Skipped: there was nothing to do, either because the option was left unticked or because the other system does not keep this kind of record. |
 | `duration` | Float | Duration (s) |  | ✓ | Wall-clock seconds this phase took. Useful to spot slow phases for the next run. |
-| `error_message` | Text | Error |  | ✓ | Error message captured if the phase status is Error - full traceback for debuggi |
+| `error_message` | Text | Error |  | ✓ | Error message captured if the phase status is Error - full traceback for debugging. |
 
 ### `hr.rfid.odoo.import.company.line` <a id='model-hr-rfid-odoo-import-company-line'></a>
 Python class `HrRfidOdooImportCompanyLine` in `models/import_conflict.py:153`.  TransientModel (wizard).  Description: *RFID Odoo Import Company Mapping*.
@@ -433,10 +433,10 @@ Python class `HrRfidOdooImportCompanyLine` in `models/import_conflict.py:153`.  
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `wizard_id` | Many2one → \`hr.rfid.odoo.import.wiz\` | Wizard | ✓ | ✓ | Parent import-run wizard this company mapping belongs to. |
-| `source_id` | Integer | Source Company ID |  | ✓ | res.company ID on the source instance - the natural key used to match across ins |
-| `source_name` | Char | Source Company |  | ✓ | Display name of the company on the source instance - shown for operator cross-ch |
-| `do_import` | Boolean | Import |  | ✓ | Untick to skip this source company entirely. Useful when you only want to migrat |
-| `target_company_id` | Many2one → \`res.company\` | Target Company |  | ✓ | Which company here receives this tenant's data. It must already exist - create i |
+| `source_id` | Integer | Source Company ID |  | ✓ | res.company ID on the source instance - the natural key used to match across instances. |
+| `source_name` | Char | Source Company |  | ✓ | Display name of the company on the source instance - shown for operator cross-check. |
+| `do_import` | Boolean | Import |  | ✓ | Untick to skip this source company entirely. Useful when you only want to migrate one tenant out of a multi-company source. |
+| `target_company_id` | Many2one → \`res.company\` | Target Company |  | ✓ | Which company here receives this tenant's data. It must already exist - create it first if it does not, or untick Import to leave this tenant behind. |
 
 ### `hr.rfid.odoo.import.run` <a id='model-hr-rfid-odoo-import-run'></a>
 Python class `HrRfidOdooImportRun` in `models/import_run.py:43`.  Model.  Inherits: `mail.thread`.  Description: *RFID Data Transfer*.  Default order: `create_date desc`.
@@ -447,20 +447,20 @@ Python class `HrRfidOdooImportRun` in `models/import_run.py:43`.  Model.  Inheri
 |---|---|---|---|---|---|
 | `name` | Char | Name |  | ✓ | Short label of this transfer, built from the source it reads. |
 | `state` | Selection | State | ✓ | ✓ | Where this transfer has got to. It continues on its own; you can close the page. |
-| `user_id` | Many2one → \`res.users\` | Started by | ✓ | ✓ | Who started the transfer. The work runs in the background, so this is who gets t |
+| `user_id` | Many2one → \`res.users\` | Started by | ✓ | ✓ | Who started the transfer. The work runs in the background, so this is who gets told when it finishes. |
 | `source_url` | Char | Source Url | ✓ | ✓ | Address of the system being read. |
 | `source_db` | Char | Source Db |  | ✓ | Which database on that system. |
 | `source_login` | Char | Source Login | ✓ | ✓ | Account used to read it. |
-| `source_password` | Char | Source Password |  | ✓ | Password for that account. Kept only while the transfer runs and cleared the mom |
+| `source_password` | Char | Source Password |  | ✓ | Password for that account. Kept only while the transfer runs and cleared the moment it ends. |
 | `source_uid` | Integer | Source Uid |  | ✓ | Internal id of that account, from the login. |
-| `source_slug` | Char | Source Slug |  | ✓ | Which source system these records are recorded against. Left empty it follows th |
+| `source_slug` | Char | Source Slug |  | ✓ | Which source system these records are recorded against. Left empty it follows the database name of the system being read. |
 | `installed_modules_json` | Text | Installed Modules Json |  | ✓ | What the other system was found to keep. |
 | `options_json` | Text | Options Json |  | ✓ | What the operator chose to bring across. |
 | `company_map_json` | Text | Company Map Json |  | ✓ | Which company on the other side becomes which here. |
 | `resolution_json` | Text | Resolution Json |  | ✓ | Decisions the operator made about records that clash with existing ones. |
 | `done_phases_json` | Text | Done Phases Json |  | ✓ | Which steps have already finished, so a resumed transfer does not repeat them. |
-| `read_cursors_json` | Text | Read Cursors Json |  | ✓ | How far each long read got, so the next pass carries on instead of reading the s |
-| `step_totals_json` | Text | Step Totals Json |  | ✓ | Running totals of the resumable steps. A pass counts only the slice it read itse |
+| `read_cursors_json` | Text | Read Cursors Json |  | ✓ | How far each long read got, so the next pass carries on instead of reading the same records again. |
+| `step_totals_json` | Text | Step Totals Json |  | ✓ | Running totals of the resumable steps. A pass counts only the slice it read itself; the protocol reports the whole transfer. |
 | `current_phase` | Char | Current Phase |  | ✓ | The step being worked on right now. |
 | `done_count` | Integer | Done Count |  | ✓ | Steps finished. |
 | `total_count` | Integer | Total Count |  | ✓ | Steps in total. |
@@ -493,56 +493,56 @@ Python class `HrRfidOdooImportWiz` in `models/import_wizard.py:32`.  TransientMo
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `state` | Selection | State | ✓ | ✓ | Step the wizard is currently on - Connection: enter source URL + creds. Configur |
+| `state` | Selection | State | ✓ | ✓ | Step the wizard is currently on - Connection: enter source URL + creds. Configure: pick what to import. Confirm: review preview + conflicts. Importing: run in progress. Done: results shown. |
 | `source_url` | Char | Source URL | ✓ | ✓ | Full URL of the source Odoo server, e.g. https://erp.example.com |
-| `source_db` | Char | Source Database |  | ✓ | Leave empty if the source server hosts a single database - it will be auto-detec |
-| `source_slug` | Char | Source Identity |  | ✓ | Which system the records come from. Leave it empty and it follows the name of th |
-| `source_login` | Char | Username | ✓ | ✓ | Login of an admin-level user on the source Odoo instance - the user must have re |
-| `source_password` | Char | Password | ✓ | ✓ | Password for the source user above. Use an API key if the source enforces 2FA. S |
-| `source_version` | Char | Source Odoo Version |  | ✓ | Major Odoo version detected on the source instance (e.g. '14.0', '15.0'). Used t |
+| `source_db` | Char | Source Database |  | ✓ | Leave empty if the source server hosts a single database - it will be auto-detected. If the source has multiple databases, enter the exact database name here. |
+| `source_slug` | Char | Source Identity |  | ✓ | Which system the records come from. Leave it empty and it follows the name of the database being read, which is right for a one-off transfer. Fill it in when the same system is read from more than one place - a restored backup for the bulk of it, then the live server for what changed since. Both transfers must carry the SAME identity here, or the second one treats the live server as a different system and brings everything across a second time. |
+| `source_login` | Char | Username | ✓ | ✓ | Login of an admin-level user on the source Odoo instance - the user must have read access to every model the import will fetch. |
+| `source_password` | Char | Password | ✓ | ✓ | Password for the source user above. Use an API key if the source enforces 2FA. Stored only for the wizard's lifetime. |
+| `source_version` | Char | Source Odoo Version |  | ✓ | Major Odoo version detected on the source instance (e.g. '14.0', '15.0'). Used to dispatch the right importer per phase. |
 | `source_uid` | Integer | Source UID |  | ✓ | res.users ID of the connected source user. Cached after Test Connection. |
 | `installed_modules_json` | Text | Installed Modules (JSON) |  | ✓ | JSON list of installed modules on the source instance. |
-| `company_line_ids` | One2many → \`hr.rfid.odoo.import.company.line\` | Company Mapping |  | ✓ | One row per company discovered on the source. Operator picks which to import and |
+| `company_line_ids` | One2many → \`hr.rfid.odoo.import.company.line\` | Company Mapping |  | ✓ | One row per company discovered on the source. Operator picks which to import and which existing target company to merge into. |
 | `import_hardware` | Boolean | Import Hardware |  | ✓ | Include webstacks, controllers, doors, readers and time schedules. |
-| `import_people` | Boolean | Import People |  | ✓ | Include employees and partner contacts referenced by the imported access groups  |
+| `import_people` | Boolean | Import People |  | ✓ | Include employees and partner contacts referenced by the imported access groups and cards. |
 | `import_access` | Boolean | Import Access Control |  | ✓ | Include access groups (and their door/department bindings) and zones. |
-| `import_cards` | Boolean | Import Cards |  | ✓ | Include hr.rfid.card records, including their owner and access-group memberships |
-| `import_sites` | Boolean | Import sites |  | ✓ | Include the tree of sites, the equipment assigned to them and the contacts that  |
-| `import_cameras` | Boolean | Import cameras |  | ✓ | Include ANPR cameras, the readers and doors that belong to them, and the plate l |
-| `import_leaves` | Boolean | Import leaves |  | ✓ | Include leave types, approved allocations and the absences themselves (approved  |
+| `import_cards` | Boolean | Import Cards |  | ✓ | Include hr.rfid.card records, including their owner and access-group memberships. |
+| `import_sites` | Boolean | Import sites |  | ✓ | Include the tree of sites, the equipment assigned to them and the contacts that belong to them. |
+| `import_cameras` | Boolean | Import cameras |  | ✓ | Include ANPR cameras, the readers and doors that belong to them, and the plate lists they hold. |
+| `import_leaves` | Boolean | Import leaves |  | ✓ | Include leave types, approved allocations and the absences themselves (approved or awaiting approval). They come across quietly - no approval emails are sent again. |
 | `import_all_partners` | Boolean | Import all partners |  | ✓ | Import all partners from selected companies, not just RFID-linked ones. |
 | `import_all_employees` | Boolean | Import all employees |  | ✓ | Import all employees from selected companies, not just RFID-linked ones. |
 | `import_images` | Boolean | Import photos |  | ✓ | Import employee and partner photos (may slow down import). |
-| `import_users` | Boolean | Create users |  | ✓ | Create res.users for imported employees (matched by login or created with temp p |
+| `import_users` | Boolean | Create users |  | ✓ | Create res.users for imported employees (matched by login or created with temp password). |
 | `import_user_groups` | Boolean | Transfer user groups |  | ✓ | Copy security group assignments from source users (matched by xml_id). |
-| `import_user_events` | Boolean | Import user events |  | ✓ | Include the historical hr.rfid.event.user log. Can be large - disable for first  |
-| `import_system_events` | Boolean | Import system events |  | ✓ | Include the historical hr.rfid.event.system log (controller power loss, tamper,  |
-| `import_th_logs` | Boolean | Import temperature/humidity logs |  | ✓ | Include temperature-controller log records. Disable unless the source actually u |
+| `import_user_events` | Boolean | Import user events |  | ✓ | Include the historical hr.rfid.event.user log. Can be large - disable for first pass, re-run separately later if needed. |
+| `import_system_events` | Boolean | Import system events |  | ✓ | Include the historical hr.rfid.event.system log (controller power loss, tamper, etc.). |
+| `import_th_logs` | Boolean | Import temperature/humidity logs |  | ✓ | Include temperature-controller log records. Disable unless the source actually used temperature controllers. |
 | `event_date_from` | Date | Events from date |  | ✓ | Only import events newer than this date. Leave empty for all events. |
-| `orphan_event_cutoff` | Date | Module-only events from date |  | ✓ | Some system events are recorded against the communication module alone, with no  |
-| `import_vending` | Boolean | Import vending data |  | ✓ | Include vending balances, history and events. Only visible if both source and ta |
+| `orphan_event_cutoff` | Date | Module-only events from date |  | ✓ | Some system events are recorded against the communication module alone, with no controller attached (power-on, module connected). They are usually the bulk of the log. Set a date to bring across only the recent ones and leave the older noise behind; leave empty to bring all of them. Events that do name a controller are always imported in full. |
+| `import_vending` | Boolean | Import vending data |  | ✓ | Include vending balances, history and events. Only visible if both source and target have hr_rfid_vending installed. |
 | `import_attendance` | Boolean | Import attendance |  | ✓ | Include hr.attendance records linked to RFID events. |
-| `import_attendance_extra` | Boolean | Import attendance extra |  | ✓ | Include the daily roll-ups produced by hr_attendance_late (late/overtime/extra t |
+| `import_attendance_extra` | Boolean | Import attendance extra |  | ✓ | Include the daily roll-ups produced by hr_attendance_late (late/overtime/extra time). |
 | `import_service` | Boolean | Import service data |  | ✓ | Include rfid.service catalog and rfid.service.sale records from the source. |
-| `source_has_vending` | Boolean | Source Has Vending |  | ✓ | Source instance has the hr_rfid_vending module installed (detected from Test Con |
+| `source_has_vending` | Boolean | Source Has Vending |  | ✓ | Source instance has the hr_rfid_vending module installed (detected from Test Connection). |
 | `source_has_attendance` | Boolean | Source Has Attendance |  | ✓ | Source instance has hr_attendance_multi_rfid installed. |
 | `source_has_attendance_late` | Boolean | Source Has Attendance Late |  | ✓ | Source instance has hr_attendance_late installed. |
 | `source_has_service` | Boolean | Source Has Service |  | ✓ | Source instance has rfid_service_base installed. |
-| `target_has_vending` | Boolean | Target Has Vending |  | - | This (target) instance has hr_rfid_vending installed - the related import_vendin |
+| `target_has_vending` | Boolean | Target Has Vending |  | - | This (target) instance has hr_rfid_vending installed - the related import_vending toggle is only meaningful when both source and target have it. |
 | `target_has_attendance` | Boolean | Target Has Attendance |  | - | This (target) instance has hr_attendance_multi_rfid installed. |
 | `target_has_attendance_late` | Boolean | Target Has Attendance Late |  | - | This (target) instance has hr_attendance_late installed. |
 | `target_has_service` | Boolean | Target Has Service |  | - | This (target) instance has rfid_service_base installed. |
-| `warnings` | Json | Warnings |  | - | Pre-flight warnings calculated from the configuration (e.g. asked to import vend |
+| `warnings` | Json | Warnings |  | - | Pre-flight warnings calculated from the configuration (e.g. asked to import vending but target doesn't have the module). Shown on the confirm page. |
 | `has_blocking` | Boolean | Has Blocking |  | - | True while something must be sorted out before the transfer can start. |
 | `has_advisory` | Boolean | Has Advisory |  | - | True when there is something worth knowing that does not stop the transfer. |
 | `blocking_html` | Html | Blocking Html |  | - | What must be sorted out first, written for the operator to read. |
 | `advisory_html` | Html | Advisory Html |  | - | What is worth knowing before starting, written for the operator to read. |
-| `preview_text` | Text | Preview |  | ✓ | Human-readable summary of what will be created/linked if the operator confirms.  |
-| `conflict_ids` | One2many → \`hr.rfid.odoo.import.conflict\` | Conflicts |  | ✓ | Per-record collisions detected against the target. Operator must pick a resoluti |
+| `preview_text` | Text | Preview |  | ✓ | Human-readable summary of what will be created/linked if the operator confirms. Filled by the dry-run preview. |
+| `conflict_ids` | One2many → \`hr.rfid.odoo.import.conflict\` | Conflicts |  | ✓ | Per-record collisions detected against the target. Operator must pick a resolution (Link / Create / Skip) before running the import. |
 | `dry_run` | Boolean | Full dry-run |  | ✓ | Execute full import + rollback to verify everything works. |
-| `progress_text` | Text | Progress |  | ✓ | Live status of the running import job (current phase, processed records). Update |
-| `progress_percent` | Float | Progress % |  | ✓ | Estimated completion percentage. Driven by the phase log - useful for the operat |
-| `error_message` | Text | Error |  | ✓ | Top-level error captured if the run aborted mid-way. Individual phase errors are |
+| `progress_text` | Text | Progress |  | ✓ | Live status of the running import job (current phase, processed records). Updated by the worker that performs the import. |
+| `progress_percent` | Float | Progress % |  | ✓ | Estimated completion percentage. Driven by the phase log - useful for the operator to gauge runtime. |
+| `error_message` | Text | Error |  | ✓ | Top-level error captured if the run aborted mid-way. Individual phase errors are also stored on their log rows. |
 
 #### Notable methods
 
@@ -619,10 +619,17 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/importers/leave_importer.py`
 
-- **`LEAVE_AS_APPROVED_THERE`** *(scalar)* = `'rfid_import_leave_as_approved_there'`  - line 30
-- **`APPROVED_STATES`** *(collection)* = `('validate',)`  - line 35
-- **`LEAVE_STATES`** *(collection)* = `('confirm', 'validate1', 'validate')`  - line 49
-- **`NEEDS_BALANCE_WORDS`** *(collection)* = `{'yes': True, 'true': True, '1': True, 'no': False, 'false': False, '0': False, '': False, 'fixed': True, 'fixed_allocation': True, 'unlimited': False}`  - line 59
+- **`LEAVE_AS_APPROVED_THERE`** *(scalar)* = `'rfid_import_leave_as_approved_there'`  - line 32
+- **`APPROVED_STATES`** *(collection)* = `('validate',)`  - line 37
+- **`LEAVE_STATES`** *(collection)* = `('confirm', 'validate1', 'validate')`  - line 51
+- **`NEEDS_BALANCE_WORDS`** *(collection)* = `{'yes': True, 'true': True, '1': True, 'no': False, 'false': False, '0': False, '': False, 'fixed': True, 'fixed_allocation': True, 'unlimited': False}`  - line 61
+- **`LEAVE_TYPE_SAME_NAME_FIELDS`** *(collection)* = `('active', 'requires_allocation', 'request_unit', 'time_type', 'color', 'company_id', 'sequence', 'unpaid', 'support_document', 'create_calendar_meeting', 'overtime_deductible', 'form76_code', 'form76_description')`  - line 77
+- **`WHO_APPROVES`** *(collection)* = `{'officer': 'hr', 'no': 'no_validation', 'no_validation': 'no_validation', 'hr': 'hr', 'manager': 'manager', 'both': 'both'}`  - line 88
+- **`WHO_APPROVES_FIELDS`** *(collection)* = `('leave_validation_type', 'allocation_validation_type')`  - line 96
+- **`HOLIDAYS_LEFT_OUT_THERE`** *(scalar)* = `'exclude_public_holidays'`  - line 100
+- **`HOLIDAYS_COUNTED_HERE`** *(scalar)* = `'include_public_holidays_in_duration'`  - line 101
+- **`LEAVE_APPROVERS`** *(collection)* = `('first_approver_id', 'second_approver_id')`  - line 104
+- **`ALLOCATION_APPROVERS`** *(collection)* = `('approver_id', 'second_approver_id')`  - line 105
 
 ### `models/importers/phase.py`
 
@@ -727,7 +734,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - What the other system calls the time of a system event.
 - **`EventImporter.run(self, wizard)`** - `models/importers/event_importer.py:64`
   - Execute Phase 5.
-- **`LeaveImporter.run(self, wizard)`** - `models/importers/leave_importer.py:82`
+- **`LeaveImporter.run(self, wizard)`** - `models/importers/leave_importer.py:118`
 - **`PeopleImporter.run(self, wizard)`** - `models/importers/people_importer.py:27`
   - Execute Phase 2.
 - **`PhaseImporter.run(self, wizard)`** - `models/importers/phase.py:80`
@@ -1057,19 +1064,25 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`EventImporter._import_th_logs(self)`** - `models/importers/event_importer.py:543`
   - Step 28: hr.rfid.ctrl.th.log - Direct SQL batch.
   - effects: `log_error`
-- **`AsApprovedThere.__init__(self)`** - `models/importers/leave_importer.py:44`
-- **`LeaveImporter._needs_balance(value)`** (`@staticmethod`) - `models/importers/leave_importer.py:90`
+- **`AsApprovedThere.__init__(self)`** - `models/importers/leave_importer.py:46`
+- **`LeaveImporter._needs_balance(value)`** (`@staticmethod`) - `models/importers/leave_importer.py:126`
   - The older system's word for it, as the yes/no box here.
   - effects: `log_warn`
-- **`LeaveImporter._leave_env(self, model, as_approved_there=None)`** - `models/importers/leave_importer.py:108`
+- **`LeaveImporter._who_approves(self, rec, field)`** - `models/importers/leave_importer.py:144`
+  - The other system's word for who approves, in this system's words.
+  - effects: `raise:UserError`
+- **`LeaveImporter._approvers(self, rec, fields_to_read, approver_fields)`** - `models/importers/leave_importer.py:162`
+  - Who approved over there, as employees here.
+- **`LeaveImporter._leave_env(self, model, as_approved_there=None)`** - `models/importers/leave_importer.py:183`
   - The model, entered the way core imports leaves - quietly.
   - effects: `with_context`
-- **`LeaveImporter._import_leave_types(self)`** - `models/importers/leave_importer.py:130`
+- **`LeaveImporter._import_leave_types(self)`** - `models/importers/leave_importer.py:205`
   - Step 2c-1: hr.leave.type.
-- **`LeaveImporter._import_allocations(self)`** - `models/importers/leave_importer.py:214`
+- **`LeaveImporter._import_allocations(self)`** - `models/importers/leave_importer.py:307`
   - Step 2c-2: hr.leave.allocation - approved balances only.
   - effects: `log_warn`, `with_context`
-- **`LeaveImporter._import_leaves(self)`** - `models/importers/leave_importer.py:288`
+- **`LeaveImporter._approvers_not_here_note(self, count)`** - `models/importers/leave_importer.py:386`
+- **`LeaveImporter._import_leaves(self)`** - `models/importers/leave_importer.py:395`
   - Step 2c-3: hr.leave - the absences, in their real states.
 - **`PeopleImporter._contacts_this_tenant_uses(self, co_domain)`** - `models/importers/people_importer.py:35`
   - Ids of the contacts this tenant's cards and access groups refer to.
@@ -1760,6 +1773,6 @@ Commit `b839ce5dc2` (2026-03-19): [FIX] hr_rfid_odoo_import: Improve data comple
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_odoo_import`
-- Source digest: `sha256:f263222351959ac48267ffa53c81be73ba885a4940f07eb0ad6076755fb0a159`
-- Generated at: `2026-12-02T09:59:50+00:00`
+- Source digest: `sha256:e28511e29112f2ff9ef43361ef158a98c6d13db53e940a6e41812ca09317b282`
+- Generated at: `2026-12-02T15:34:38+00:00`
 - Generator: `polimex_module_knowledge`

@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-02 11:56\n"
+"PO-Revision-Date: 2026-12-02 17:30\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -67,6 +67,18 @@ msgstr ""
 "разпределение или - ако този вид отпуск никога не е изисквал баланс там - "
 "премахнете тук отметката \"Изисква разпределение\" от него. След това "
 "изпълнете трансфера отново: той пренася точно тези, които все още липсват."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"%(count)s approval(s) were given over there by somebody who is not among the "
+"employees brought here. Those records came without that approver rather than "
+"with another name."
+msgstr ""
+"Одобрения в другата система: %(count)s. Дадени са от човек, който не е сред "
+"служителите, импортирани тук. Тези записи са импортирани без този одобряващ, "
+"а не с друго име."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -2205,6 +2217,18 @@ msgstr ""
 "използван за четене на другата система, няма право да ги вижда. Дайте на "
 "този акаунт права на администратор на камери там и стартирайте трансфера "
 "отново."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"The leave type \"%(type)s\" of the other system says \"%(word)s\" about who "
+"approves (%(field)s). This transfer does not know that word and will not "
+"guess it. Nothing of the leaves was brought."
+msgstr ""
+"Типът отпуск \"%(type)s\" в другата система съдържа \"%(word)s\" за това кой "
+"одобрява (%(field)s). Този трансфер не познава тази стойност и няма да я "
+"налучква. Нито един от отпуските не е импортиран."
 
 #. module: hr_rfid_odoo_import
 #: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_conflict__source_ref

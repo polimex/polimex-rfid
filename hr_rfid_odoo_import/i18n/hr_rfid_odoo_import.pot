@@ -59,6 +59,15 @@ msgstr ""
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"%(count)s approval(s) were given over there by somebody who is not among the"
+" employees brought here. Those records came without that approver rather "
+"than with another name."
+msgstr ""
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/camera_importer.py:0
 msgid ""
 "%(count)s camera(s) arrived without a password and cannot be reached until "
@@ -1957,6 +1966,15 @@ msgid ""
 "The cameras cannot be brought across with their access details: the account "
 "used to read the other system is not allowed to see them. Give that account "
 "camera-manager rights there and start the transfer again."
+msgstr ""
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"The leave type \"%(type)s\" of the other system says \"%(word)s\" about who "
+"approves (%(field)s). This transfer does not know that word and will not "
+"guess it. Nothing of the leaves was brought."
 msgstr ""
 
 #. module: hr_rfid_odoo_import

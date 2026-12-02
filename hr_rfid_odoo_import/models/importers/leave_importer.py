@@ -16,6 +16,8 @@ the validate ACTION, which history never fires again.
 import logging
 import time
 
+from odoo.exceptions import UserError
+
 from .base_importer import IMPORT_CONTEXT
 from .phase import PhaseImporter
 
@@ -69,6 +71,40 @@ NEEDS_BALANCE_WORDS = {'yes': True, 'true': True, '1': True,
                        'unlimited': False}
 
 
+#: What a kind of leave says about itself under the same name on both sides,
+#: carried as it stands. Read only where both systems have the field - the
+#: Form 76 pair exists only with that module installed on both.
+LEAVE_TYPE_SAME_NAME_FIELDS = (
+    'active', 'requires_allocation', 'request_unit', 'time_type', 'color',
+    'company_id', 'sequence', 'unpaid', 'support_document',
+    'create_calendar_meeting', 'overtime_deductible', 'form76_code',
+    'form76_description',
+)
+
+#: Who approves, in this system's words. The older systems call the Time Off
+#: Officer 'officer' and "nobody" 'no'; the rest is spelled the same. A word
+#: that is not here is NOT guessed: the default would quietly change who has
+#: to approve that kind of leave.
+WHO_APPROVES = {
+    'officer': 'hr',
+    'no': 'no_validation',
+    'no_validation': 'no_validation',
+    'hr': 'hr',
+    'manager': 'manager',
+    'both': 'both',
+}
+WHO_APPROVES_FIELDS = ('leave_validation_type', 'allocation_validation_type')
+
+#: Asked the other way round over there: "public holidays are left out of
+#: the absence" there, "public holidays count in the absence" here.
+HOLIDAYS_LEFT_OUT_THERE = 'exclude_public_holidays'
+HOLIDAYS_COUNTED_HERE = 'include_public_holidays_in_duration'
+
+#: Who approved, and the rest of an absence that is carried as it stands.
+LEAVE_APPROVERS = ('first_approver_id', 'second_approver_id')
+ALLOCATION_APPROVERS = ('approver_id', 'second_approver_id')
+
+
 class LeaveImporter(PhaseImporter):
     """Leave types, allocations, leaves - in that order (each needs the last)."""
 
@@ -105,6 +141,45 @@ class LeaveImporter(PhaseImporter):
             return known
         return bool(value)
 
+    def _who_approves(self, rec, field):
+        """The other system's word for who approves, in this system's words.
+
+        :raise UserError: for a word this transfer does not know. It stops
+            there: taken as the default, the kind of leave would be approved
+            by somebody else than over there, and nothing would say so.
+        """
+        word = rec.get(field)
+        known = WHO_APPROVES.get(str(word).strip().lower())
+        if known is None:
+            raise UserError(self.env._(
+                'The leave type "%(type)s" of the other system says '
+                '"%(word)s" about who approves (%(field)s). This transfer '
+                'does not know that word and will not guess it. Nothing of '
+                'the leaves was brought.',
+                type=rec.get('name'), word=word, field=field))
+        return known
+
+    def _approvers(self, rec, fields_to_read, approver_fields):
+        """Who approved over there, as employees here.
+
+        An approver who is not part of this transfer is left empty rather
+        than replaced by somebody else: the record then says nobody, not the
+        wrong person.
+
+        :return: (values, how many approvers could not be found here)
+        """
+        vals = {}
+        missing = 0
+        for field in approver_fields:
+            if field not in fields_to_read or not rec.get(field):
+                continue
+            approver = self.b._map_m2o('hr.employee', rec[field])
+            if approver:
+                vals[field] = approver
+            else:
+                missing += 1
+        return vals, missing
+
     def _leave_env(self, model, as_approved_there=None):
         """The model, entered the way core imports leaves - quietly.
 
@@ -140,9 +215,14 @@ class LeaveImporter(PhaseImporter):
         target_fields = set(self.env[model]._fields.keys())
 
         fields_to_read = ['name'] + [
-            f for f in ('active', 'requires_allocation', 'request_unit',
-                        'time_type', 'color', 'company_id')
+            f for f in LEAVE_TYPE_SAME_NAME_FIELDS + WHO_APPROVES_FIELDS
             if f in source_fields and f in target_fields]
+        holidays_asked_the_other_way = (
+            HOLIDAYS_LEFT_OUT_THERE in source_fields
+            and HOLIDAYS_COUNTED_HERE in target_fields
+            and HOLIDAYS_COUNTED_HERE not in source_fields)
+        if holidays_asked_the_other_way:
+            fields_to_read.append(HOLIDAYS_LEFT_OUT_THERE)
         # The same question under the name the older versions use. Read
         # separately because the field does not exist HERE, so the intersection
         # above would drop it.
@@ -176,6 +256,19 @@ class LeaveImporter(PhaseImporter):
                     and rec.get(f) not in (None, False)}
             if 'active' in fields_to_read:
                 vals['active'] = bool(rec.get('active'))
+            # A yes/no answer that is "no" is an answer too: left out, the
+            # box would take this system's default.
+            for answer in ('unpaid', 'support_document',
+                           'create_calendar_meeting', 'overtime_deductible'):
+                if answer in fields_to_read:
+                    vals[answer] = bool(rec.get(answer))
+            if holidays_asked_the_other_way:
+                vals.pop(HOLIDAYS_LEFT_OUT_THERE, None)
+                vals[HOLIDAYS_COUNTED_HERE] = not rec.get(
+                    HOLIDAYS_LEFT_OUT_THERE)
+            for who in WHO_APPROVES_FIELDS:
+                if who in vals:
+                    vals[who] = self._who_approves(rec, who)
             if older_name:
                 vals.pop(older_name, None)
                 if 'requires_allocation' in target_fields:
@@ -220,14 +313,14 @@ class LeaveImporter(PhaseImporter):
 
         fields_to_read = ['employee_id', 'holiday_status_id', 'state'] + [
             f for f in ('name', 'number_of_days', 'date_from', 'date_to',
-                        'allocation_type')
+                        'allocation_type') + ALLOCATION_APPROVERS
             if f in source_fields and f in target_fields]
         cursor_key = 'leaves:%s' % model
         source_records = self.b._read_all(
             model,
             [('state', '=', 'validate')] + self.b._scoped_domain('employee_id'),
             fields_to_read, cursor_key)
-        imported = linked = skipped = 0
+        imported = linked = skipped = approvers_not_here = 0
         prefix = model.replace('.', '_')
 
         for rec in source_records:
@@ -257,6 +350,9 @@ class LeaveImporter(PhaseImporter):
                       'allocation_type'):
                 if f in fields_to_read and rec.get(f) not in (None, False):
                     vals[f] = rec[f]
+            approvers, missing = self._approvers(
+                rec, fields_to_read, ALLOCATION_APPROVERS)
+            vals.update(approvers)
             created = self.b._try_load_records_quiet_env(
                 self._leave_env(model), [{
                     'xml_id': self.b._xml_id(prefix, rec['id']),
@@ -277,13 +373,24 @@ class LeaveImporter(PhaseImporter):
                     self.b.note_skip_reason(str(exc).split('\n')[0][:160])
                 self.b._set_target_id(model, rec['id'], created.id)
                 imported += 1
+                approvers_not_here += missing
             else:
                 skipped += 1
 
         self.results.append(self.b.accumulated_result(
             cursor_key, model, len(source_records), imported, linked, skipped,
             duration=time.time() - start,
+            error=self._approvers_not_here_note(approvers_not_here),
         ))
+
+    def _approvers_not_here_note(self, count):
+        if not count:
+            return ''
+        return self.env._(
+            "%(count)s approval(s) were given over there by somebody who is "
+            "not among the employees brought here. Those records came "
+            "without that approver rather than with another name.",
+            count=count)
 
     def _import_leaves(self):
         """Step 2c-3: hr.leave - the absences, in their real states."""
@@ -295,7 +402,9 @@ class LeaveImporter(PhaseImporter):
         fields_to_read = ['employee_id', 'holiday_status_id', 'state',
                           'date_from', 'date_to'] + [
             f for f in ('request_date_from', 'request_date_to',
-                        'number_of_days', 'name')
+                        'number_of_days', 'name', 'private_name',
+                        'request_unit_half', 'request_date_from_period')
+            + LEAVE_APPROVERS
             if f in source_fields and f in target_fields]
         cursor_key = 'leaves:%s' % model
         source_records = self.b._read_all(
@@ -303,7 +412,7 @@ class LeaveImporter(PhaseImporter):
             [('state', 'in', list(LEAVE_STATES))]
             + self.b._scoped_domain('employee_id'),
             fields_to_read, cursor_key)
-        imported = linked = skipped = over_balance = 0
+        imported = linked = skipped = over_balance = approvers_not_here = 0
         prefix = model.replace('.', '_')
 
         for rec in source_records:
@@ -331,9 +440,13 @@ class LeaveImporter(PhaseImporter):
                 'date_to': rec.get('date_to'),
             }
             for f in ('request_date_from', 'request_date_to',
-                      'number_of_days', 'name'):
+                      'number_of_days', 'name', 'private_name',
+                      'request_unit_half', 'request_date_from_period'):
                 if f in fields_to_read and rec.get(f) not in (None, False):
                     vals[f] = rec[f]
+            approvers, missing = self._approvers(
+                rec, fields_to_read, LEAVE_APPROVERS)
+            vals.update(approvers)
             data = [{
                 'xml_id': self.b._xml_id(prefix, rec['id']),
                 'values': vals,
@@ -348,10 +461,13 @@ class LeaveImporter(PhaseImporter):
             if created:
                 self.b._set_target_id(model, rec['id'], created.id)
                 imported += 1
+                approvers_not_here += missing
             else:
                 skipped += 1
 
         notes = []
+        if approvers_not_here:
+            notes.append(self._approvers_not_here_note(approvers_not_here))
         if over_balance:
             notes.append(self.env._(
                 "%(count)s absence(s) approved on the other system would not "

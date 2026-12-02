@@ -15,6 +15,7 @@ from . import test_run_totals_survive_the_passes
 from . import test_consistency_phase
 from . import test_adoption_of_auto_hardware
 from . import test_leaves_phase
+from . import test_leaves_keep_who_approved_them
 from . import test_source_refuses_a_field
 from . import test_tours
 from . import test_big_tenant_finishes

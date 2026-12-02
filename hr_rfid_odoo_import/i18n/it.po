@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-02 11:58\n"
+"PO-Revision-Date: 2026-12-02 17:33\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -67,6 +67,18 @@ msgstr ""
 "oppure, se in quel sistema quel tipo di permesso non ha mai richiesto un "
 "saldo, deselezionare \"Requires allocation\" sul tipo qui. Quindi eseguire "
 "di nuovo il trasferimento: importa esattamente quelle ancora mancanti."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"%(count)s approval(s) were given over there by somebody who is not among the"
+" employees brought here. Those records came without that approver rather "
+"than with another name."
+msgstr ""
+"%(count)s approvazione/i sono state date nell'altro sistema da una persona "
+"che non è tra i dipendenti trasferiti qui. Questi record sono arrivati senza"
+" tale approvatore, anziché con un altro nome."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -2218,6 +2230,18 @@ msgstr ""
 "accesso: l'account usato per leggere l'altro sistema non ha il permesso di "
 "vederle. Concedere a quell'account i diritti di gestore telecamere sul "
 "sistema di origine e avviare di nuovo il trasferimento."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"The leave type \"%(type)s\" of the other system says \"%(word)s\" about who "
+"approves (%(field)s). This transfer does not know that word and will not "
+"guess it. Nothing of the leaves was brought."
+msgstr ""
+"Il tipo di permesso \"%(type)s\" dell'altro sistema indica \"%(word)s\" per "
+"chi approva (%(field)s). Questo trasferimento non conosce tale valore e non "
+"tenta di indovinarlo. Nessuno dei permessi è stato trasferito."
 
 #. module: hr_rfid_odoo_import
 #: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_conflict__source_ref
