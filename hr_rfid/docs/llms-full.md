@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.2
+module_version: 19.0.2.36.3
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-02'
-source_digest: sha256:f35b03d7ffff07fa5c94d48f1e211e75cf632ef53d31e0e27b5733130c0bb4a4
+source_digest: sha256:3334a744b4bd51918f34c2858e3818b1f07f004183c4c10f697fe32e2994c4be
 depends:
 - hr
 - contacts
@@ -111,7 +111,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.2
+# RFID Access Control - `hr_rfid` v19.0.2.36.3
 
 Manage employee access control
 
@@ -123,7 +123,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.2`
+- **Version**: `19.0.2.36.3`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -2106,12 +2106,12 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 84
 - **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 95
 - **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 96
-- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 103
-- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 104
-- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 105
-- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 109
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 110
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 603
+- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 105
+- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 106
+- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 107
+- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 111
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 112
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 605
 
 ### `models/event_attachments.py`
 
@@ -2169,17 +2169,17 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`WebRfidController.post_barcode(self, **post)`** (`@http.route`) - `controllers/main.py:54`
   - :param post: Dictionary of parameters sent in the POST request. :return: List of dictionaries with barcode data.
   - effects: `log_info`
-- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:311`
+- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:318`
   - This method handles the POST request to the '/hr/rfid/event' route. It processes the received data from the request and performs necessary actions based on the data.
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
-- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:508`
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:606`
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:615`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:625`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:627`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:630`
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:638`
+- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:515`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:608`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:617`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:627`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:629`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:632`
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:640`
 - **`unlink_attachments_of(env, model_name, record_ids)`** - `models/event_attachments.py:29`
   - Remove the files attached to records that were deleted in the database.
   - effects: `log_exception`, `sudo`
@@ -2202,23 +2202,24 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`WebRfidController._decode_post(self, post)`** - `controllers/main.py:95`
   - What the module sent, unwrapped - and, settled here once, the shape its reply must have (:meth:`_make_response`).
   - touches: `hr.rfid.webstack`
-- **`WebRfidController._date_order_of_a_bare_report(self)`** - `controllers/main.py:131`
+- **`WebRfidController._date_order_of_a_bare_report(self, serial)`** - `controllers/main.py:131`
   - The order of day and month in a report that came without the JSON-RPC envelope, when the request itself says it - else nothing.
-- **`WebRfidController._in_the_date_order_of_this_report(self, webstack)`** - `controllers/main.py:148`
+  - touches: `hr.rfid.webstack`
+- **`WebRfidController._in_the_date_order_of_this_report(self, webstack)`** - `controllers/main.py:155`
   - The module, reading dates the way THIS report writes them.
   - effects: `with_context`
-- **`WebRfidController._make_response(self, result)`** - `controllers/main.py:153`
+- **`WebRfidController._make_response(self, result)`** - `controllers/main.py:160`
   - Wrap the result for the wire the module speaks. THREE shapes:
-- **`WebRfidController._refuse_the_module(self)`** - `controllers/main.py:199`
+- **`WebRfidController._refuse_the_module(self)`** - `controllers/main.py:206`
   - What a module is told when it is not accepted here: nobody registered it, it is switched off, or its key is not the one on record.
-- **`WebRfidController._authenticate_webstack(self, post_data)`** - `controllers/main.py:219`
+- **`WebRfidController._authenticate_webstack(self, post_data)`** - `controllers/main.py:226`
   - Find and authenticate the webstack behind a hardware POST.
   - effects: `log_info`, `message_post`, `sudo`, `with_context`
   - touches: `hr.rfid.webstack`, `ir.config_parameter`, `res.company`, `res.users`
-- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:449`
+- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:456`
   - What a module is told when the handling of its report failed here.
   - effects: `log_warn`
-- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:483`
+- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:490`
   - Answer a device that speaks a shape this endpoint does not handle.
   - effects: `log_info`
 - **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:691`
@@ -2887,7 +2888,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > remove buttons and move actions
 
-### From `git_log` (52)
+### From `git_log` (51)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -2993,6 +2994,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:f35b03d7ffff07fa5c94d48f1e211e75cf632ef53d31e0e27b5733130c0bb4a4`
-- Generated at: `2026-12-02T09:46:47+00:00`
+- Source digest: `sha256:3334a744b4bd51918f34c2858e3818b1f07f004183c4c10f697fe32e2994c4be`
+- Generated at: `2026-12-02T11:47:39+00:00`
 - Generator: `polimex_module_knowledge`

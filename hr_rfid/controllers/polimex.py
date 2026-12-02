@@ -97,9 +97,11 @@ CARD_SCHEDULE_MISREAD_MAX = 3
 # The two ways a module writes the date of an event, and what tells them
 # apart when the version cannot. A 100.1 set to report to Odoo (JSON-RPC
 # envelope, and the real-time channel) writes the month first; left in its
-# factory setting it reports as the old cloud modules do, the day first, and
-# its HTTP client names itself with this User-Agent, followed by the firmware
-# version (read in the firmware source by its team, 01.12.2026).
+# factory setting it reports as the old cloud modules do, the day first, with
+# no envelope - that, and its serial, is what tells (firmware 1.66, 1.69 and
+# 1.99, read in the source by its team, 02.12.2026). From 1.99 its HTTP client
+# also names itself with this User-Agent, followed by the firmware version;
+# the older ones send no such header.
 DATE_DAY_FIRST = 'dmy'
 DATE_MONTH_FIRST = 'mdy'
 DATE_FORMAT_OF_ORDER = {

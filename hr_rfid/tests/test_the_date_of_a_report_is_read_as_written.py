@@ -4,9 +4,11 @@ Modules write the date of an event in two orders. The old cloud modules
 (10.3) write the day first. A 100.1 writes the month first when it is set to
 report to Odoo - it then wraps every report in JSON-RPC - and the DAY first
 when it is left as it leaves the factory: then it reports the way the old
-modules do, with no envelope, and names itself in the User-Agent of the
-request. The firmware version is the same in both settings, so it cannot
-tell them apart; the request can.
+modules do, with no envelope. The newer firmware also names itself in the
+User-Agent of the request; the older ones (1.66, 1.69) send no such header.
+The firmware version is the same in both settings, so it cannot tell them
+apart; the request can: a 100.1 is known by its serial, and its report
+either has the envelope or has not.
 
 Read by its version, a 100.1 in the factory setting had its passages of the
 1st to the 12th written down on another day of another month, and those of
@@ -21,7 +23,9 @@ What is promised:
 - a module that reports to Odoo is read right from its first report, before
   Odoo has heard what version it is;
 - the old modules are read as they always were;
-- a 100.1 that says nothing about itself is read as it was until now.
+- a 100.1 in the factory setting is read right also when its firmware does
+  not name itself;
+- a module that is not a 100.1 is read by its version, as it was until now.
 """
 
 import json
@@ -189,7 +193,9 @@ class TestTheDateOfAReportIsReadAsWritten(ConversationCase):
         self._passage_written(self.new, 34, self.late, DAY_FIRST, agent=FACTORY_AGENT)
 
         self.assertEqual(self.new.time_format, "%m.%d.%y %H:%M:%S")
-        self._passage_written(self.new, 34, self.late - timedelta(days=1), MONTH_FIRST)
+        self._passage_written(
+            self.new, 34, self.late - timedelta(days=1), MONTH_FIRST, json_rpc=True
+        )
         self.assertEqual(
             self._recorded(self.new),
             [
@@ -213,23 +219,47 @@ class TestTheDateOfAReportIsReadAsWritten(ConversationCase):
 
         self.assertEqual(self._recorded(self.old), [self._as_kept(self.old, self.late)])
 
-    def test_a_new_module_that_does_not_name_itself_is_read_as_before(self):
-        """NEGATIVE: only the request's own word changes the reading."""
-        self._passage_written(self.new, 34, self.late, MONTH_FIRST)
+    def test_an_older_firmware_that_does_not_name_itself_keeps_day_and_month_apart(
+        self,
+    ):
+        """Firmware 1.66 and 1.69 send no User-Agent at all in the factory setting."""
+        self.new.version = "1.69"
 
+        self._passage_written(self.new, 34, self.early, DAY_FIRST)
+
+        self.assertEqual(
+            self._recorded(self.new), [self._as_kept(self.new, self.early)]
+        )
+
+    def test_an_older_firmware_keeps_its_passages_after_the_twelfth(self):
+        self.new.version = "1.66"
+
+        self._passage_written(self.new, 34, self.late, DAY_FIRST)
+
+        self.assertFalse(self._refused_dates(self.new))
         self.assertEqual(self._recorded(self.new), [self._as_kept(self.new, self.late)])
+
+    def test_a_module_that_is_not_a_100_1_is_read_by_its_version_as_before(self):
+        """NEGATIVE: with no envelope, only a 100.1 is known to write the day first."""
+        self.old.hw_version = "50.1"
+
+        self._passage_written(self.old, 33, self.late, MONTH_FIRST)
+
+        self.assertEqual(self._recorded(self.old), [self._as_kept(self.old, self.late)])
 
     def test_another_client_is_not_taken_for_the_factory_setting(self):
         """NEGATIVE: a name that only resembles it changes nothing."""
+        self.old.hw_version = "50.1"
+
         self._passage_written(
-            self.new,
-            34,
+            self.old,
+            33,
             self.late,
             MONTH_FIRST,
             agent="Mozilla/5.0 Polimex-Device/1.99",
         )
 
-        self.assertEqual(self._recorded(self.new), [self._as_kept(self.new, self.late)])
+        self.assertEqual(self._recorded(self.old), [self._as_kept(self.old, self.late)])
 
     def test_the_format_shown_on_the_module_is_its_own(self):
         """NEGATIVE: outside a report the module is described by its version."""

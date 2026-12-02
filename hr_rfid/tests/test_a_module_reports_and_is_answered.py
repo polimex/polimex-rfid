@@ -175,9 +175,16 @@ class ConversationCase(HttpCase):
     def event_from(
         self, module, ctrl_number, event_n, card=NO_CARD, reader=1, when=None, **how
     ):
-        """An event as the module reports it: in its own date format and local time."""
+        """An event as the module reports it: in its own date format and local time.
+
+        A 100.1 (serial starting with 4) writes the month first only inside
+        the JSON-RPC envelope; without it, it writes the day first, as the old
+        modules do (read in the firmware source by its team: 1.66, 1.69, 1.99).
+        """
         local = (when or fields.Datetime.now()) + module._get_tz_offset()
         date_format, time_format = module.time_format.split(" ")
+        if module._serial_is_100_1(module.serial):
+            date_format = "%m.%d.%y" if how.get("json_rpc") else "%d.%m.%y"
         return self.say(
             module,
             {

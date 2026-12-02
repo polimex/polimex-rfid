@@ -123,12 +123,12 @@ class WebRfidController(http.Controller):
                 'json_rpc': False,
                 'id': None,
                 'plain': request.env['hr.rfid.webstack']._serial_is_100_1(serial),
-                'date_order': self._date_order_of_a_bare_report(),
+                'date_order': self._date_order_of_a_bare_report(serial),
             }
         request.rfid_reply_shape = shape
         return data
 
-    def _date_order_of_a_bare_report(self):
+    def _date_order_of_a_bare_report(self, serial):
         """The order of day and month in a report that came without the
         JSON-RPC envelope, when the request itself says it - else nothing.
 
@@ -136,12 +136,19 @@ class WebRfidController(http.Controller):
         the module, not of its version: with reporting to Odoo switched on it
         sends the JSON-RPC envelope and the month first; left as it leaves
         the factory it reports like the old cloud modules - no envelope, the
-        DAY first - and names itself in the User-Agent. Read by its version
-        alone, such a module had the day and the month of every passage
-        swapped up to the 12th, and its passages refused after it.
+        DAY first. Read by its version alone, such a module had the day and
+        the month of every passage swapped up to the 12th, and its passages
+        refused after it.
+
+        So a report of a 100.1 with no envelope is day first, whatever its
+        firmware: its reporting to Odoo never goes without the envelope. The
+        module is known by its serial, which rides in every report. The newer
+        firmware also names itself in the User-Agent; the older ones (1.66,
+        1.69) send no such header, so the name confirms and is not required.
         """
         agent = request.httprequest.headers.get('User-Agent') or ''
-        if agent.startswith(polimex.PUSH_DRIVER_USER_AGENT):
+        if (request.env['hr.rfid.webstack']._serial_is_100_1(serial)
+                or agent.startswith(polimex.PUSH_DRIVER_USER_AGENT)):
             return polimex.DATE_DAY_FIRST
         return None
 
