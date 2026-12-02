@@ -130,10 +130,25 @@ class HrRfidAccessGroup(models.Model):
                 last_event += ag_last_event
         return last_event
 
-    def check_doors(self):
+    def check_doors(self, person=None):
+        """Who holds a door through two of their access groups.
+
+        Without ``person`` everybody in these groups is looked at: the
+        question of a GROUP, asked when its doors change and from its "check"
+        action. With ``person`` (one hr.employee or res.partner) only that
+        person is: saving a person asks about that person, and what somebody
+        else in the same groups holds is not a reason to refuse them (it used
+        to be - a colleague, even an archived one, who held a door twice kept
+        every newcomer out of the group).
+        """
         errors = ''
         for g in self:
-            for p in g.all_contact_ids.mapped('contact_id'):
+            contacts = g.all_contact_ids.mapped('contact_id')
+            employees = g.all_employee_ids.mapped('employee_id')
+            if person is not None:
+                contacts = person if person._name == 'res.partner' else contacts.browse()
+                employees = person if person._name == 'hr.employee' else employees.browse()
+            for p in contacts:
                 doors = []
                 for ag in p.hr_rfid_access_group_ids.mapped('access_group_id'):
                     doors += ag.all_door_ids.mapped('door_id')
@@ -153,7 +168,7 @@ class HrRfidAccessGroup(models.Model):
                         errors += _(
                             'Partner %s have the %s door twice via different access groups. This is not allowed.') % (
                                       p.name, ','.join([d.name for d in duplicates])) + '\n'
-            for p in g.all_employee_ids.mapped('employee_id'):
+            for p in employees:
                 doors = []
                 for ag in p.hr_rfid_access_group_ids.mapped('access_group_id'):
                     doors += ag.all_door_ids.mapped('door_id')

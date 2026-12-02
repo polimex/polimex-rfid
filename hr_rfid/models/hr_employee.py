@@ -202,7 +202,7 @@ class HrEmployee(models.Model):
     def check_access_group(self):
         for user in self:
             user.check_for_ts_inconsistencies()
-            user.hr_rfid_access_group_ids.mapped('access_group_id').check_doors()
+            user.hr_rfid_access_group_ids.mapped('access_group_id').check_doors(person=user)
             for acc_gr_rel in user.hr_rfid_access_group_ids:
                 acc_gr = acc_gr_rel.access_group_id
                 if acc_gr not in user.department_id.hr_rfid_allowed_access_groups:
@@ -211,7 +211,6 @@ class HrEmployee(models.Model):
 
             doors = user.hr_rfid_access_group_ids.mapped('access_group_id') \
                 .mapped('all_door_ids').mapped('door_id')
-            user.hr_rfid_access_group_ids.mapped('access_group_id').check_doors()
             relay_doors = dict()
             for door in doors:
                 ctrl = door.controller_id
