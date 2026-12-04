@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.6
+module_version: 19.0.2.36.8
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-04'
-source_digest: sha256:4386a9837b1bd527dfbcdacca22878ad2e727799a5a63eab8cc66b21d6d4edbf
+source_digest: sha256:4c6002439d4048d78de1b2ae8964fb7cfaf6883d405c3adcb8158f1ba5152f22
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.6
+# RFID Access Control - `hr_rfid` v19.0.2.36.8
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.6`
+- **Version**: `19.0.2.36.8`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -2125,31 +2125,33 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `controllers/polimex.py`
 
-- **`MAX_DIRECT_EXECUTE`** *(scalar)* = `10`  - line 3
-- **`MAX_DIRECT_EXECUTE_TIME`** *(scalar)* = `5`  - line 4
-- **`CMD_ANSWER_TIMEOUT_S`** *(scalar)* = `15`  - line 11
-- **`CMD_MAX_RETRIES`** *(scalar)* = `5`  - line 13
-- **`MOMENT_COMMAND_WAIT_S`** *(scalar)* = `60`  - line 18
-- **`FAILED_EVENT_REFUSALS_MAX`** *(scalar)* = `5`  - line 30
-- **`OLD_CLOUD_EVENT_PATH`** *(scalar)* = `'/v11'`  - line 32
-- **`MODULE_NOT_ACCEPTED_HTTP_STATUS`** *(scalar)* = `403`  - line 37
-- **`EVENT_ASKS_THE_SERVER`** *(scalar)* = `64`  - line 41
-- **`ROUTINE_COMMANDS`** *(collection)* = `('D7', 'B3')`  - line 45
-- **`ERROR_NO_ANSWER`** *(scalar)* = `'30'`  - line 48
-- **`ERROR_NOT_SENT`** *(scalar)* = `'32'`  - line 51
-- **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 52
-- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 55
-- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 72
-- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 79
-- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 86
-- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 97
-- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 98
-- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 107
-- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 108
-- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 109
-- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 113
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 114
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 607
+- **`MAX_DIRECT_EXECUTE`** *(scalar)* = `10`  - line 4
+- **`MAX_DIRECT_EXECUTE_TIME`** *(scalar)* = `5`  - line 5
+- **`CMD_ANSWER_TIMEOUT_S`** *(scalar)* = `15`  - line 12
+- **`CMD_MAX_RETRIES`** *(scalar)* = `5`  - line 14
+- **`MOMENT_COMMAND_WAIT_S`** *(scalar)* = `60`  - line 19
+- **`FAILED_EVENT_REFUSALS_MAX`** *(scalar)* = `5`  - line 31
+- **`OLD_CLOUD_EVENT_PATH`** *(scalar)* = `'/v11'`  - line 33
+- **`MODULE_NOT_ACCEPTED_HTTP_STATUS`** *(scalar)* = `403`  - line 38
+- **`MODULE_KEY`** *(expression)* = `re.compile('[0-9A-Fa-f]{4}')`  - line 43
+- **`UNPROVISIONED_MODULE_KEY`** *(scalar)* = `'0000'`  - line 44
+- **`EVENT_ASKS_THE_SERVER`** *(scalar)* = `64`  - line 48
+- **`ROUTINE_COMMANDS`** *(collection)* = `('D7', 'B3')`  - line 52
+- **`ERROR_NO_ANSWER`** *(scalar)* = `'30'`  - line 55
+- **`ERROR_NOT_SENT`** *(scalar)* = `'32'`  - line 58
+- **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 59
+- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 62
+- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 79
+- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 86
+- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 93
+- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 104
+- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 105
+- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 114
+- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 115
+- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 116
+- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 120
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 121
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 614
 
 ### `models/event_attachments.py`
 
@@ -2207,17 +2209,17 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`WebRfidController.post_barcode(self, **post)`** (`@http.route`) - `controllers/main.py:54`
   - :param post: Dictionary of parameters sent in the POST request. :return: List of dictionaries with barcode data.
   - effects: `log_info`
-- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:322`
+- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:326`
   - This method handles the POST request to the '/hr/rfid/event' route. It processes the received data from the request and performs necessary actions based on the data.
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
-- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:519`
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:610`
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:619`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:629`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:631`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:634`
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:642`
+- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:523`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:617`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:626`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:636`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:638`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:641`
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:649`
 - **`unlink_attachments_of(env, model_name, record_ids)`** - `models/event_attachments.py:29`
   - Remove the files attached to records that were deleted in the database.
   - effects: `log_exception`, `sudo`
@@ -2254,10 +2256,10 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - Find and authenticate the webstack behind a hardware POST.
   - effects: `log_info`, `message_post`, `sudo`, `with_context`
   - touches: `hr.rfid.webstack`, `ir.config_parameter`, `res.company`, `res.users`
-- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:460`
+- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:464`
   - What a module is told when the handling of its report failed here.
   - effects: `log_warn`
-- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:494`
+- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:498`
   - Answer a device that speaks a shape this endpoint does not handle.
   - effects: `log_info`
 - **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:724`
@@ -2937,7 +2939,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > remove buttons and move actions
 
-### From `git_log` (50)
+### From `git_log` (49)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -3043,6 +3045,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:4386a9837b1bd527dfbcdacca22878ad2e727799a5a63eab8cc66b21d6d4edbf`
-- Generated at: `2026-12-04T15:18:14+00:00`
+- Source digest: `sha256:4c6002439d4048d78de1b2ae8964fb7cfaf6883d405c3adcb8158f1ba5152f22`
+- Generated at: `2026-12-04T15:23:31+00:00`
 - Generator: `polimex_module_knowledge`

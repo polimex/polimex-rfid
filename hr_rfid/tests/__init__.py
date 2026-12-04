@@ -50,3 +50,4 @@ from . import test_a_heartbeat_says_its_version_or_not
 from . import test_a_reader_keeps_its_schedule_when_its_mode_changes
 from . import test_the_inheritance_of_groups_is_a_tree_to_look_at
 from . import test_the_old_cloud_address_is_served
+from . import test_a_module_takes_only_a_key_its_firmware_can_have

@@ -1,4 +1,5 @@
 import math
+import re
 
 MAX_DIRECT_EXECUTE = 10  # command count for direct execute
 MAX_DIRECT_EXECUTE_TIME = 5  # last X seconds for counting executed cmds
@@ -35,6 +36,12 @@ OLD_CLOUD_EVENT_PATH = '/v11'
 # keeps its events in the controller; this one says why to whoever reads the
 # access log.
 MODULE_NOT_ACCEPTED_HTTP_STATUS = 403
+# The key of a module as its firmware keeps and sends it: a 16-bit number in
+# four hexadecimal digits (100.1: FlashConfig.server_push_key, sent "%04X";
+# "0000" is the factory default, a module nobody has keyed yet). Only such a
+# key is taken as a module's own; anything else is not a key it can have.
+MODULE_KEY = re.compile(r'[0-9A-Fa-f]{4}')
+UNPROVISIONED_MODULE_KEY = '0000'
 # The event with which a controller ASKS: may this card pass, how much credit
 # has it (external database mode, vending). Its answer is for the person
 # standing there, so it is never kept to be asked again later.

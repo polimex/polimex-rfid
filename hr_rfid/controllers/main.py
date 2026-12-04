@@ -271,7 +271,11 @@ class WebRfidController(http.Controller):
 
         webstack = self._in_the_date_order_of_this_report(webstack)
         key = str(post_data.get('key') or '')
-        key_secure = bool(key) and key != '0000'
+        # Only a key the firmware can have is ever taken as the module's own:
+        # four hexadecimal digits, not the factory "0000". Anything longer
+        # used to be cut to four characters by the field and kept.
+        key_secure = (bool(polimex.MODULE_KEY.fullmatch(key))
+                      and key != polimex.UNPROVISIONED_MODULE_KEY)
         if not webstack.key:
             # First contact for a keyless module. Adopt only a real (NON-zero)
             # key - NEVER persist the insecure '0000' placeholder (owner + FW-Q26,
@@ -291,7 +295,7 @@ class WebRfidController(http.Controller):
                     'Module %s contacted us with the insecure key %r - kept '
                     'unprovisioned; it needs a real generated key.',
                     webstack.serial, key)
-        elif str(webstack.key) == '0000' and key_secure:
+        elif str(webstack.key) == polimex.UNPROVISIONED_MODULE_KEY and key_secure:
             # G1 heal: a legacy '0000' module now presents a real generated key ->
             # adopt it (replace the insecure placeholder). '0000' is unprovisioned,
             # so this is a provisioning, not a credential override of a real key;
