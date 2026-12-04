@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-02 17:14\n"
+"PO-Revision-Date: 2026-12-04 13:50\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -105,11 +105,6 @@ msgstr "1 secundă"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_31__1
 msgid "1 x 32 Relays"
 msgstr "1 x 32 relee"
-
-#. module: hr_rfid
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_31__3
-msgid "1 x 512 Relays"
-msgstr "1 x 512 relee"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__45
@@ -5521,6 +5516,11 @@ msgid "Exit button %d pressed "
 msgstr "Buton de ieșire %d apăsat "
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_31__3
+msgid "Expansion boards (up to 1000 relays)"
+msgstr "Plăci de extensie (până la 1000 de relee)"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_contact_rel__expiration
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_employee_rel__expiration
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_rel__expiration
@@ -6158,6 +6158,17 @@ msgstr ""
 "atingerea limitei, evenimentul este acceptat și consemnat în evenimentele "
 "sistem ca eșuat, astfel încât celelalte evenimente ale controlerului să "
 "poată sosi."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__schedule_setting
+msgid ""
+"How the reader works by a time schedule, as the controller reported it: the "
+"mode it switches to and the number of the schedule. It is set on the "
+"controller itself and is kept when the reader mode is changed here."
+msgstr ""
+"Modul în care cititorul funcționează după un program de timp, așa cum a fost"
+" raportat de controler: modul în care comută și numărul programului. Este "
+"setat pe controler și se păstrează atunci când se schimbă mod cititor aici."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.card_barcode_report_template_foldable_badge
@@ -7520,6 +7531,11 @@ msgstr "Verificări de prezență ratate"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_view_kanban
 msgid "Mixed"
 msgstr "Mixt"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__mode_waits_to_be_sent
+msgid "Mode waits to be sent"
+msgstr "Modul așteaptă să fie trimis"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_webstack
@@ -9596,6 +9612,11 @@ msgid "Reader name"
 msgstr "Nume cititor"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__schedule_setting
+msgid "Reader schedule setting"
+msgstr "Setare program cititor"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__reader_type
 msgid "Reader type"
 msgstr "Tip cititor"
@@ -9849,12 +9870,12 @@ msgid ""
 "Relay configuration mode:\n"
 "- 1 x 32: Single bank of 32 relays\n"
 "- 2 x 16: Two independent banks of 16 relays each\n"
-"- 1 x 512: Extended mode supporting up to 512 relay addresses"
+"- Expansion boards: relay expansion boards connected to the controller, up to 1000 relays in total"
 msgstr ""
-"Mod configurare releu:\n"
-"- 1 x 32: Un singur grup de 32 de relee\n"
-"- 2 x 16: Două grupuri independente de câte 16 relee\n"
-"- 1 x 512: Mod extins suportând până la 512 adrese releu"
+"Mod de configurare a releelor:\n"
+"- 1 x 32: Un singur bloc de 32 de relee\n"
+"- 2 x 16: Două blocuri independente de câte 16 relee fiecare\n"
+"- Plăci de extensie: plăci de extensie pentru relee conectate la controler, până la 1000 de relee în total"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__relay_output_mask
@@ -11978,6 +11999,17 @@ msgid ""
 msgstr ""
 "Ușa principală controlată de acest cititor. Acest câmp este afișat când "
 "cititorul controlează exact o singură ușă."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__mode_waits_to_be_sent
+msgid ""
+"The reader mode was changed here before the controller reported its reader "
+"schedule setting. The mode is sent as soon as the controller reports it, so "
+"that the schedule set on the controller is kept."
+msgstr ""
+"Mod cititor a fost schimbat aici înainte ca controlerul să raporteze setarea"
+" programului cititorului. Modul este trimis imediat ce controlerul îl "
+"raportează, astfel încât programul setat pe controler să fie păstrat."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_provision_pending

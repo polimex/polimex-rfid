@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-02 17:11\n"
+"PO-Revision-Date: 2026-12-04 13:47\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -107,11 +107,6 @@ msgstr "1 secondo"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_31__1
 msgid "1 x 32 Relays"
 msgstr "1 x 32 Relè"
-
-#. module: hr_rfid
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_31__3
-msgid "1 x 512 Relays"
-msgstr "1 x 512 Relè"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__45
@@ -5548,6 +5543,11 @@ msgid "Exit button %d pressed "
 msgstr "Pulsante di uscita %d premuto "
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_31__3
+msgid "Expansion boards (up to 1000 relays)"
+msgstr "Schede di espansione (fino a 1000 relè)"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_contact_rel__expiration
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_employee_rel__expiration
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_rel__expiration
@@ -6189,6 +6189,18 @@ msgstr ""
 "evento. Superato il limite, l'evento viene accettato e registrato negli "
 "eventi di sistema come non riuscito, in modo che gli altri eventi del "
 "controller possano arrivare."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__schedule_setting
+msgid ""
+"How the reader works by a time schedule, as the controller reported it: the "
+"mode it switches to and the number of the schedule. It is set on the "
+"controller itself and is kept when the reader mode is changed here."
+msgstr ""
+"Come funziona il lettore secondo la pianificazione Oraria, come comunicato "
+"dal controller: la modalità a cui passa e il numero della pianificazione. È "
+"impostato sul controller stesso e viene mantenuto quando la modalità lettore"
+" viene modificata qui."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.card_barcode_report_template_foldable_badge
@@ -7564,6 +7576,11 @@ msgstr "Controlli di presenza mancati"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_view_kanban
 msgid "Mixed"
 msgstr "Misto"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__mode_waits_to_be_sent
+msgid "Mode waits to be sent"
+msgstr "La modalità è in attesa di invio"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_webstack
@@ -9636,6 +9653,11 @@ msgid "Reader name"
 msgstr "Nome lettore"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__schedule_setting
+msgid "Reader schedule setting"
+msgstr "Impostazione della pianificazione del lettore"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__reader_type
 msgid "Reader type"
 msgstr "Tipo lettore"
@@ -9893,12 +9915,12 @@ msgid ""
 "Relay configuration mode:\n"
 "- 1 x 32: Single bank of 32 relays\n"
 "- 2 x 16: Two independent banks of 16 relays each\n"
-"- 1 x 512: Extended mode supporting up to 512 relay addresses"
+"- Expansion boards: relay expansion boards connected to the controller, up to 1000 relays in total"
 msgstr ""
-"Modalità di configurazione relè:\n"
-"- 1 x 32: Banco singolo di 32 relè\n"
-"- 2 x 16: Due banchi indipendenti di 16 relè ciascuno\n"
-"- 1 x 512: Modalità estesa con supporto fino a 512 indirizzi relè"
+"Modalità di configurazione dei relè:\n"
+"- 1 x 32: banco singolo da 32 relè\n"
+"- 2 x 16: due banchi indipendenti da 16 relè ciascuno\n"
+"- Schede di espansione: schede di espansione relè collegate al controller, fino a 1000 relè in totale"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__relay_output_mask
@@ -12036,6 +12058,18 @@ msgid ""
 msgstr ""
 "La porta principale controllata da questo lettore. Questo campo viene "
 "visualizzato quando il lettore controlla esattamente una porta."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__mode_waits_to_be_sent
+msgid ""
+"The reader mode was changed here before the controller reported its reader "
+"schedule setting. The mode is sent as soon as the controller reports it, so "
+"that the schedule set on the controller is kept."
+msgstr ""
+"La modalità lettore è stata modificata qui prima che il controller "
+"comunicasse l'impostazione della pianificazione del lettore. La modalità "
+"viene inviata non appena il controller la comunica, in modo da mantenere la "
+"pianificazione impostata sul controller."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_provision_pending

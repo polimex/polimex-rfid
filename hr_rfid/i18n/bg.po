@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-02 16:59\n"
+"PO-Revision-Date: 2026-12-04 13:36\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -103,11 +103,6 @@ msgstr "1 секунда"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_31__1
 msgid "1 x 32 Relays"
 msgstr "1 x 32 релета"
-
-#. module: hr_rfid
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_31__3
-msgid "1 x 512 Relays"
-msgstr "1 x 512 релета"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__45
@@ -5512,6 +5507,11 @@ msgid "Exit button %d pressed "
 msgstr "Бутон за изход %d е натиснат "
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_31__3
+msgid "Expansion boards (up to 1000 relays)"
+msgstr "Разширителни платки (до 1000 релета)"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_contact_rel__expiration
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_employee_rel__expiration
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_rel__expiration
@@ -6146,6 +6146,17 @@ msgstr ""
 "Колко пъти поред на модула е било указано да запази това събитие. След "
 "достигане на лимита събитието се приема и се записва в системните събития "
 "като неуспешно, за да могат да постъпят останалите събития на контролера."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__schedule_setting
+msgid ""
+"How the reader works by a time schedule, as the controller reported it: the "
+"mode it switches to and the number of the schedule. It is set on the "
+"controller itself and is kept when the reader mode is changed here."
+msgstr ""
+"Как четецът работи по времеви график, както е докладвано от контролера: "
+"режимът, към който превключва, и номерът на графика. Това е настроено на "
+"самия контролер и се запазва, когато режимът на четеца се променя тук."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.card_barcode_report_template_foldable_badge
@@ -7503,6 +7514,11 @@ msgstr "Пропуснати проверки за присъствие"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_view_kanban
 msgid "Mixed"
 msgstr "Смесен"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__mode_waits_to_be_sent
+msgid "Mode waits to be sent"
+msgstr "Режимът чака изпращане"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_webstack
@@ -9572,6 +9588,11 @@ msgid "Reader name"
 msgstr "Име на четеца"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__schedule_setting
+msgid "Reader schedule setting"
+msgstr "Настройка на графика на четеца"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__reader_type
 msgid "Reader type"
 msgstr "Тип на четеца"
@@ -9827,12 +9848,12 @@ msgid ""
 "Relay configuration mode:\n"
 "- 1 x 32: Single bank of 32 relays\n"
 "- 2 x 16: Two independent banks of 16 relays each\n"
-"- 1 x 512: Extended mode supporting up to 512 relay addresses"
+"- Expansion boards: relay expansion boards connected to the controller, up to 1000 relays in total"
 msgstr ""
 "Режим на конфигурация на релетата:\n"
-"- 1 x 32: Единична банка от 32 релета\n"
-"- 2 x 16: Две независими банки от по 16 релета всяка\n"
-"- 1 x 512: Разширен режим, поддържащ до 512 адреса на релета"
+"- 1 x 32: Една банка от 32 релета\n"
+"- 2 x 16: Две независими банки по 16 релета всяка\n"
+"- Разширителни платки: релейни разширителни платки, свързани към контролера, общо до 1000 релета"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__relay_output_mask
@@ -11951,6 +11972,17 @@ msgid ""
 msgstr ""
 "Основната врата, контролирана от този четец. Това поле се показва, когато "
 "четецът контролира точно една врата."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__mode_waits_to_be_sent
+msgid ""
+"The reader mode was changed here before the controller reported its reader "
+"schedule setting. The mode is sent as soon as the controller reports it, so "
+"that the schedule set on the controller is kept."
+msgstr ""
+"Режимът на четеца беше променен тук, преди контролерът да докладва "
+"настройката на графика на четеца. Режимът се изпраща веднага щом контролерът"
+" я докладва, за да се запази графикът, настроен на контролера."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_provision_pending

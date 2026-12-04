@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee access control
-last_updated: '2026-12-02'
-source_digest: sha256:9f40b4fb4faf19a5261934ea3be1b49a895a547e10211fe3806cd9c265051661
+last_updated: '2026-12-04'
+source_digest: sha256:c41d4796ea24824c3ba8d70be180248e1619f4b7e5e38290e913af90660bf3e5
 depends:
 - hr
 - contacts
@@ -253,7 +253,7 @@ Event Endpoint: /hr/rfid/event
 - **iCON130**: 2-4 doors, 4 readers, IO support
 - **turnstile**: 1 doors, 4 readers, IO support with specific turnstile features
 - **iCON180**: 2-4 doors, 4 readers, IO support, alarm support
-- **Relay**: up to 512 door, 2 readers, IO support with relays for elevator control and etc.
+- **Relay**: up to 1000 relays on expansion boards, 2 readers, IO support with relays for elevator control and etc.
 - **Fire**: IO support with fire alarm control panel with 4 analog fire line inputs
 - **iTemp**: up to 90 temperature sensors, IO support with temperature monitoring
 
@@ -1036,7 +1036,7 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:123`.  Model.  Inheri
 | `mode` | Integer | Controller Mode |  | ✓ | Operating mode that defines how many doors/devices this controller manages and how they are configured. Different hardware models support different modes. |
 | `mode_selection` | Selection | Controller mode | ✓ | - | Door control mode for standard access controllers. One door mode uses all resources for a single door, two door mode splits resources between two doors. |
 | `mode_selection_4` | Selection | Doors mode | ✓ | - | Door control mode for advanced access controllers that support up to 4 doors. Each door can have independent access rules and schedules. |
-| `mode_selection_31` | Selection | Relays mode | ✓ | - | Relay configuration mode: - 1 x 32: Single bank of 32 relays - 2 x 16: Two independent banks of 16 relays each - 1 x 512: Extended mode supporting up to 512 relay addresses |
+| `mode_selection_31` | Selection | Relays mode | ✓ | - | Relay configuration mode: - 1 x 32: Single bank of 32 relays - 2 x 16: Two independent banks of 16 relays each - Expansion boards: relay expansion boards connected to the controller, up to 1000 relays in total |
 | `external_db` | Boolean | External DB |  | ✓ | External database mode. When on, the controller does not keep the card list in its own memory — on every card it asks the server in real time whether to allow or deny access. Use it for large installations where access is managed centrally. |
 | `relay_time_factor` | Selection | Relay Time Factor |  | ✓ | Time unit for relay activation duration. When set to "1 second", relay timers count in seconds. When set to "0.1 seconds", timers count in deciseconds for more precise control. |
 | `dual_person_mode` | Boolean | Dual Person Mode |  | ✓ | Two authorized persons must badge within a short time for the door to open, for high-security areas like server rooms or vaults. Available on iCON130 (firmware 7.36 or newer). |
@@ -1231,6 +1231,8 @@ Python class `HrRfidReader` in `models/hr_rfid_ctrl_reader.py:4`.  Model.  Inher
 | `number` | Integer | Number |  | ✓ | The physical reader number on the controller device (1-4). This corresponds to the terminal connection on the controller hardware. |
 | `reader_type` | Selection | Reader type | ✓ | ✓ | Defines the direction of access: • In: Entry reader - used when entering an area • Out: Exit reader - used when leaving an area This affects access logs and presence tracking. |
 | `mode` | Selection | Reader mode | ✓ | ✓ | Defines the authentication method required: • Card Only: Just scan your RFID card • Card and Pin: Scan card then enter PIN code • Card and Workcode: Scan card then enter work/project code • Card or Pin: Either scan card OR enter PIN (flexible) Note: Once set, Unknown mode cannot be selected again. |
+| `schedule_setting` | Char | Reader schedule setting |  | ✓ | How the reader works by a time schedule, as the controller reported it: the mode it switches to and the number of the schedule. It is set on the controller itself and is kept when the reader mode is changed here. |
+| `mode_waits_to_be_sent` | Boolean | Mode waits to be sent |  | ✓ | The reader mode was changed here before the controller reported its reader schedule setting. The mode is sent as soon as the controller reports it, so that the schedule set on the controller is kept. |
 | `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller |  | ✓ | The access control device that manages this reader. Controllers handle communication between readers and the system. |
 | `webstack_id` | Many2one → \`hr.rfid.webstack\` | Module |  | - | The network module (webstack) that connects this reader's controller to the system. This is automatically determined by the controller. |
 | `user_event_ids` | One2many → \`hr.rfid.event.user\` | Events |  | ✓ | History of all access events (card scans, entries, exits) that occurred at this reader. Useful for auditing and troubleshooting. |
@@ -1247,7 +1249,6 @@ Python class `HrRfidReader` in `models/hr_rfid_ctrl_reader.py:4`.  Model.  Inher
 - **`write(self, vals)`** - decorators: -
   - super-split (super `write`): pre=`raise:ValidationError` · post=-
   - effects: `raise:ValidationError`
-  - touches: `hr.rfid.command`
 - **`button_door_list(self)`** - decorators: -
   - effects: `i18n`
 - **`button_event_list(self)`** - decorators: -
@@ -2821,7 +2822,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:1421`
+**TODO** in `models/hr_rfid_ctrl.py:1443`
 
 > Check if result is usless and delete command as previos function
 
@@ -2997,6 +2998,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:9f40b4fb4faf19a5261934ea3be1b49a895a547e10211fe3806cd9c265051661`
-- Generated at: `2026-12-02T15:16:43+00:00`
+- Source digest: `sha256:c41d4796ea24824c3ba8d70be180248e1619f4b7e5e38290e913af90660bf3e5`
+- Generated at: `2026-12-04T11:55:37+00:00`
 - Generator: `polimex_module_knowledge`

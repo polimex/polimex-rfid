@@ -296,12 +296,12 @@ class HrRfidController(models.Model):
 
     mode_selection_31 = fields.Selection(
         string='Relays mode',
-        selection=[('0', 'Unknown'), ('1', '1 x 32 Relays'), ('2', '2 x 16 Relays'), ('3', '1 x 512 Relays')],
+        selection=[('0', 'Unknown'), ('1', '1 x 32 Relays'), ('2', '2 x 16 Relays'), ('3', 'Expansion boards (up to 1000 relays)')],
         readonly=False,
         required=True,
         compute='_compute_controller_mode_31',
         inverse='_inverse_controller_mode_31',
-        help='Relay configuration mode:\n- 1 x 32: Single bank of 32 relays\n- 2 x 16: Two independent banks of 16 relays each\n- 1 x 512: Extended mode supporting up to 512 relay addresses'
+        help='Relay configuration mode:\n- 1 x 32: Single bank of 32 relays\n- 2 x 16: Two independent banks of 16 relays each\n- Expansion boards: relay expansion boards connected to the controller, up to 1000 relays in total'
     )
 
     external_db = fields.Boolean(
@@ -1224,6 +1224,28 @@ class HrRfidController(models.Model):
 
     def read_readers_mode_cmd(self):
         return self._base_command('F6')
+
+    def _send_readers_mode(self):
+        """Send the mode of every reader of the controller (command D6).
+
+        Each reader takes three bytes: its mode, then its schedule setting
+        (the mode by time schedule and the schedule's number), which only the
+        controller knows. It is sent back as the controller reported it; while
+        it is not known the readers are read first, and the mode chosen here
+        follows the controller's reply (hr.rfid.webstack.parse_response, F6).
+        """
+        self.ensure_one()
+        readers = self.reader_ids.sorted('number')
+        if not all(readers.mapped('schedule_setting')):
+            readers.write({'mode_waits_to_be_sent': True})
+            return self.read_readers_mode_cmd()
+        readers.filtered('mode_waits_to_be_sent').write({'mode_waits_to_be_sent': False})
+        return self.env['hr.rfid.command'].with_user(SUPERUSER_ID).create({
+            'webstack_id': self.webstack_id.id,
+            'controller_id': self.id,
+            'cmd': 'D6',
+            'cmd_data': ''.join(str(r.mode) + r.schedule_setting for r in readers),
+        })
 
     def read_anti_pass_back_mode_cmd(self):
         return self._base_command('FC')

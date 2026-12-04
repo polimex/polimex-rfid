@@ -1408,11 +1408,18 @@ class HrRfidWebstack(models.Model):
                 readers[it.number - 1] = it
             for i in range(4):
                 if readers[i] is not None:
-                    mode = str(data[i * 6:i * 6 + 2])
-                    readers[i].write({
-                        'mode': mode,
-                        'no_d6_cmd': True,
-                    })
+                    vals = {'no_d6_cmd': True}
+                    schedule_setting = data[i * 6 + 2:i * 6 + 6]
+                    if len(schedule_setting) == 4:
+                        vals['schedule_setting'] = schedule_setting
+                    # A mode chosen in Odoo while the schedule setting was
+                    # not known yet stays: it is sent below, not replaced.
+                    if not readers[i].mode_waits_to_be_sent:
+                        vals['mode'] = str(data[i * 6:i * 6 + 2])
+                    readers[i].write(vals)
+            waiting = controller.reader_ids.filtered('mode_waits_to_be_sent')
+            if waiting and all(controller.reader_ids.mapped('schedule_setting')):
+                controller._send_readers_mode()
         if response['c'] == 'F9':
             if command.cmd_data != '00':  # receiving single line from IOTable
                 controller.change_io_table(new_io_table=response['d'], line=int(command.cmd_data, 16), no_command=True)

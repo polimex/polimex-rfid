@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-02 17:05\n"
+"PO-Revision-Date: 2026-12-04 13:41\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -108,11 +108,6 @@ msgstr "1 δευτερόλεπτο"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_31__1
 msgid "1 x 32 Relays"
 msgstr "1 x 32 Ρελέ"
-
-#. module: hr_rfid
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_31__3
-msgid "1 x 512 Relays"
-msgstr "1 x 512 Ρελέ"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__45
@@ -5562,6 +5557,11 @@ msgid "Exit button %d pressed "
 msgstr "Πατήθηκε το κουμπί εξόδου %d "
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_31__3
+msgid "Expansion boards (up to 1000 relays)"
+msgstr "Πλακέτες επέκτασης (έως 1000 ρελέ)"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_contact_rel__expiration
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_employee_rel__expiration
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_rel__expiration
@@ -6187,6 +6187,18 @@ msgstr ""
 "συμβάν. Μετά το όριο, το συμβάν γίνεται δεκτό και καταγράφεται στα συμβάντα "
 "συστήματος ως αποτυχημένο, ώστε να μπορούν να ληφθούν τα υπόλοιπα συμβάντα "
 "του ελεγκτή."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__schedule_setting
+msgid ""
+"How the reader works by a time schedule, as the controller reported it: the "
+"mode it switches to and the number of the schedule. It is set on the "
+"controller itself and is kept when the reader mode is changed here."
+msgstr ""
+"Πώς λειτουργεί ο αναγνώστης βάσει χρονοδιαγράμματος, όπως το ανέφερε ο "
+"ελεγκτής: η λειτουργία στην οποία μεταβαίνει και ο αριθμός του "
+"χρονοδιαγράμματος. Έχει οριστεί στον ίδιο τον ελεγκτή και διατηρείται όταν "
+"αλλάζει η λειτουργία αναγνώστη εδώ."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.card_barcode_report_template_foldable_badge
@@ -7567,6 +7579,11 @@ msgstr "Χαμένοι έλεγχοι παρουσίας"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_view_kanban
 msgid "Mixed"
 msgstr "Μικτό"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__mode_waits_to_be_sent
+msgid "Mode waits to be sent"
+msgstr "Η λειτουργία αναμένει αποστολή"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_webstack
@@ -9650,6 +9667,11 @@ msgid "Reader name"
 msgstr "Όνομα αναγνώστη"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__schedule_setting
+msgid "Reader schedule setting"
+msgstr "Ρύθμιση χρονοδιαγράμματος αναγνώστη"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__reader_type
 msgid "Reader type"
 msgstr "Τύπος αναγνώστη"
@@ -9906,12 +9928,12 @@ msgid ""
 "Relay configuration mode:\n"
 "- 1 x 32: Single bank of 32 relays\n"
 "- 2 x 16: Two independent banks of 16 relays each\n"
-"- 1 x 512: Extended mode supporting up to 512 relay addresses"
+"- Expansion boards: relay expansion boards connected to the controller, up to 1000 relays in total"
 msgstr ""
-"Λειτουργία διαμόρφωσης relay:\n"
-"- 1 x 32: Ενιαία τράπεζα 32 relay\n"
-"- 2 x 16: Δύο ανεξάρτητες τράπεζες 16 relay η καθεμία\n"
-"- 1 x 512: Εκτεταμένη λειτουργία που υποστηρίζει έως 512 διευθύνσεις relay"
+"Λειτουργία διαμόρφωσης ρελέ:\n"
+"- 1 x 32: Μία σειρά 32 ρελέ\n"
+"- 2 x 16: Δύο ανεξάρτητες σειρές των 16 ρελέ η καθεμία\n"
+"- Πλακέτες επέκτασης: πλακέτες επέκτασης ρελέ συνδεδεμένες στον ελεγκτή, έως 1000 ρελέ συνολικά"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__relay_output_mask
@@ -12044,6 +12066,18 @@ msgid ""
 msgstr ""
 "Η κύρια πόρτα που ελέγχεται από αυτόν τον αναγνώστη. Αυτό το πεδίο "
 "εμφανίζεται όταν ο αναγνώστης ελέγχει ακριβώς μία πόρτα."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__mode_waits_to_be_sent
+msgid ""
+"The reader mode was changed here before the controller reported its reader "
+"schedule setting. The mode is sent as soon as the controller reports it, so "
+"that the schedule set on the controller is kept."
+msgstr ""
+"Η λειτουργία αναγνώστη άλλαξε εδώ προτού ο ελεγκτής αναφέρει τη ρύθμιση "
+"χρονοδιαγράμματος του αναγνώστη. Η λειτουργία αποστέλλεται μόλις την "
+"αναφέρει ο ελεγκτής, ώστε να διατηρηθεί το χρονοδιάγραμμα που έχει οριστεί "
+"στον ελεγκτή."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_provision_pending

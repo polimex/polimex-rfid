@@ -47,3 +47,4 @@ from . import test_an_emergency_group_is_switched_from_its_form
 from . import test_the_extra_data_of_an_event_is_read_by_who_sent_it
 from . import test_a_person_answers_for_their_own_doors
 from . import test_a_heartbeat_says_its_version_or_not
+from . import test_a_reader_keeps_its_schedule_when_its_mode_changes

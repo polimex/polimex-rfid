@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Manage employee access control
-last_updated: '2026-12-02'
-source_digest: sha256:9f40b4fb4faf19a5261934ea3be1b49a895a547e10211fe3806cd9c265051661
+last_updated: '2026-12-04'
+source_digest: sha256:c41d4796ea24824c3ba8d70be180248e1619f4b7e5e38290e913af90660bf3e5
 companion_doc: llms-full.md
 ---
 
@@ -160,7 +160,7 @@ Event Endpoint: /hr/rfid/event
 - **iCON130**: 2-4 doors, 4 readers, IO support
 - **turnstile**: 1 doors, 4 readers, IO support with specific turnstile features
 - **iCON180**: 2-4 doors, 4 readers, IO support, alarm support
-- **Relay**: up to 512 door, 2 readers, IO support with relays for elevator control and etc.
+- **Relay**: up to 1000 relays on expansion boards, 2 readers, IO support with relays for elevator control and etc.
 - **Fire**: IO support with fire alarm control panel with 4 analog fire line inputs
 - **iTemp**: up to 90 temperature sensors, IO support with temperature monitoring
 

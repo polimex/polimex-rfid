@@ -117,7 +117,7 @@ Event Endpoint: /hr/rfid/event
 - **iCON130**: 2-4 doors, 4 readers, IO support
 - **turnstile**: 1 doors, 4 readers, IO support with specific turnstile features
 - **iCON180**: 2-4 doors, 4 readers, IO support, alarm support
-- **Relay**: up to 512 door, 2 readers, IO support with relays for elevator control and etc.
+- **Relay**: up to 1000 relays on expansion boards, 2 readers, IO support with relays for elevator control and etc.
 - **Fire**: IO support with fire alarm control panel with 4 analog fire line inputs
 - **iTemp**: up to 90 temperature sensors, IO support with temperature monitoring
 
