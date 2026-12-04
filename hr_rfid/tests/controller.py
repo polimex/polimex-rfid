@@ -114,7 +114,7 @@ class RFIDController(RFIDAppCase):
         response = self._send_cmd_response(response, '00')
         self.assertTrue(response == {}, '(%s)' % self.c_turnstile.name)
 
-    def _add_iCon180(self, module=234567, key='0000', id=5):
+    def _add_iCon180(self, module=234567, key='0000', id=None):
         id = id or self._get_id_num()
         self.c_180 = self.env['hr.rfid.ctrl'].create({
             'name': 'Controller iCON180',
