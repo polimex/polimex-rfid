@@ -116,6 +116,31 @@ class HrRfidAccessGroup(models.Model):
         compute='_compute_all_contacts',
     )
 
+    door_count = fields.Integer(
+        string='Number of Doors',
+        compute='_compute_card_counts',
+        help='How many doors the group opens in all: its own and those of the '
+             'groups it inherits, e.g. 3 own + 5 inherited = 8.',
+    )
+    employee_count = fields.Integer(
+        string='Number of Employees',
+        compute='_compute_card_counts',
+        help='How many employees are given this group directly, e.g. 12.',
+    )
+    contact_count = fields.Integer(
+        string='Number of Contacts',
+        compute='_compute_card_counts',
+        help='How many contacts (visitors, contractors) are given this group '
+             'directly, e.g. 4.',
+    )
+
+    @api.depends('door_ids', 'inherited_ids', 'employee_ids', 'contact_ids')
+    def _compute_card_counts(self):
+        for acc_gr in self:
+            acc_gr.door_count = len(acc_gr.all_door_ids.mapped('door_id'))
+            acc_gr.employee_count = len(acc_gr.employee_ids.mapped('employee_id'))
+            acc_gr.contact_count = len(acc_gr.contact_ids.mapped('contact_id'))
+
     def _calc_last_user_event_in_ag(self, partner_id=None, employee_id=None):
         last_event = self.env['hr.rfid.event.user']
         for ag in self:

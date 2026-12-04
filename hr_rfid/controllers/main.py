@@ -313,7 +313,11 @@ class WebRfidController(http.Controller):
 
         return webstack, None
 
-    @http.route(['/hr/rfid/event'], type='json2', auth='none', methods=['POST'], cors='*', csrf=False,
+    # '/v11' is the address the modules of the old cloud were set up with. A
+    # 10.3 cannot be given another path from afar, so the path lives for as
+    # long as those modules do: the same method, the same key check, the same
+    # replies.
+    @http.route(['/hr/rfid/event', polimex.OLD_CLOUD_EVENT_PATH], type='json2', auth='none', methods=['POST'], cors='*', csrf=False,
                 save_session=False, sitemap=False, readonly=False)
     def post_event(self, **post):
         """

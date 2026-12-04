@@ -5,6 +5,7 @@ from . import res_company
 from . import hr_department
 from . import hr_employee
 from . import hr_rfid_access_group
+from . import hr_rfid_access_group_tree
 from . import hr_rfid_webstack
 from . import hr_rfid_webstack_hw_events
 from . import hr_rfid_webstack_ws

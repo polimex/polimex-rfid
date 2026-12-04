@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-04 13:38\n"
+"PO-Revision-Date: 2026-12-04 14:24\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -547,9 +547,28 @@ msgstr ""
 "            "
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_hierarchy
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_kanban
+msgid ""
+"<i class=\"fa fa-address-card-o me-1\" role=\"img\" aria-label=\"Contacts\" title=\"Contacts\"/>\n"
+"                                    <span>Contacts</span>"
+msgstr ""
+"<i class=\"fa fa-address-card-o me-1\" role=\"img\" aria-label=\"Kontakte\" title=\"Kontakte\"/>\n"
+"                                    <span>Kontakte</span>"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_kanban
 msgid "<i class=\"fa fa-check-circle me-1\"/>TS is not empty"
 msgstr "<i class=\"fa fa-check-circle me-1\"/>ZP ist nicht leer"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_hierarchy
+msgid ""
+"<i class=\"fa fa-clone me-1\" role=\"img\" aria-label=\"Shown in several places\"/>\n"
+"                                    Shown in"
+msgstr ""
+"<i class=\"fa fa-clone me-1\" role=\"img\" aria-label=\"An mehreren Stellen angezeigt\"/>\n"
+"                                    Angezeigt in"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
@@ -657,6 +676,16 @@ msgid "<i class=\"fa fa-shield\" title=\"Alarm Lines\"/>"
 msgstr "<i class=\"fa fa-shield\" title=\"Alarmlinien\"/>"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_hierarchy
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_kanban
+msgid ""
+"<i class=\"fa fa-sign-in me-1\" role=\"img\" aria-label=\"Doors\" title=\"Doors\"/>\n"
+"                                    <span>Doors</span>"
+msgstr ""
+"<i class=\"fa fa-sign-in me-1\" role=\"img\" aria-label=\"Türen\" title=\"Türen\"/>\n"
+"                                    <span>Türen</span>"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 msgid "<i class=\"fa fa-sign-in\" title=\"Doors\"/>"
 msgstr "<i class=\"fa fa-sign-in\" title=\"Türen\"/>"
@@ -691,6 +720,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
 msgid "<i class=\"fa fa-user\" title=\"User Events\"/>"
 msgstr "<i class=\"fa fa-user\" title=\"Benutzerereignisse\"/>"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_hierarchy
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_kanban
+msgid ""
+"<i class=\"fa fa-users me-1\" role=\"img\" aria-label=\"Employees\" title=\"Employees\"/>\n"
+"                                    <span>Employees</span>"
+msgstr ""
+"<i class=\"fa fa-users me-1\" role=\"img\" aria-label=\"Mitarbeiter\" title=\"Mitarbeiter\"/>\n"
+"                                    <span>Mitarbeiter</span>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
@@ -1113,6 +1152,7 @@ msgstr "Zutrittsablauf"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_door_rel__access_group_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_employee_rel__access_group_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_rel__access_group_id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__group_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_wizard__acc_gr_id
 msgid "Access Group"
 msgstr "Zugangsgruppe"
@@ -1133,6 +1173,15 @@ msgstr "Zugangsgruppe 1"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__access_group_count
 msgid "Access Group Count"
 msgstr "Zugangsgruppenzahl"
+
+#. module: hr_rfid
+#: model:ir.actions.act_window,name:hr_rfid.hr_rfid_access_group_tree_action
+#: model:ir.model,name:hr_rfid.model_hr_rfid_access_group_tree
+#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_access_group_tree
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_search
+msgid "Access Group Inheritance"
+msgstr "Vererbung von Zutrittsgruppen"
 
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_acc_gr_contact_rel_action
@@ -2945,6 +2994,7 @@ msgstr "Unternehmen"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__company_id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_emergency_group__company_id
@@ -3165,6 +3215,7 @@ msgstr "Kürzlich kontaktiert"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__contact_ids
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__contact_count
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__contact_ids
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_view_form
@@ -4019,6 +4070,11 @@ msgid "Default Io Table"
 msgstr "Standard-IO-Tabelle"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_kanban
+msgid "Default for departments"
+msgstr "Standard für Abteilungen"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
 msgid ""
 "Define how long the Events in the system"
@@ -4452,6 +4508,7 @@ msgstr "Discovery-Assistentenlauf, der dieses Modul gefunden hat."
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_door_rel__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_employee_rel__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_rel__display_name
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_wizard__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_door_rel__display_name
@@ -4674,6 +4731,7 @@ msgstr "Ereignisse der Tür"
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_door_action
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__door_ids
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__door_count
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_wizard__door_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__door_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__door_ids
@@ -5046,6 +5104,7 @@ msgid "Employee Count"
 msgstr "Mitarbeiteranzahl"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__employee_count
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__employee_ids
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_employees
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -5910,6 +5969,11 @@ msgid "Group access"
 msgstr "Gruppenzugriff"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_search
+msgid "Groups With Inheritance"
+msgstr "Gruppen mit Vererbung"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
 msgid ""
 "Groups grant doors and schedules to this employee. Membership can be time-"
@@ -6164,6 +6228,37 @@ msgstr ""
 "empfohlen)."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__contact_count
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__contact_count
+msgid ""
+"How many contacts (visitors, contractors) are given this group directly, "
+"e.g. 4."
+msgstr ""
+"Wie viele Kontakte (Besucher, Auftragnehmer) diese Gruppe direkt erhalten "
+"haben, z. B. 4."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__own_door_count
+msgid "How many doors are listed in this group itself, e.g. 3."
+msgstr "Wie viele Türen in dieser Gruppe selbst aufgeführt sind, z. B. 3."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__door_count
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__door_count
+msgid ""
+"How many doors the group opens in all: its own and those of the groups it "
+"inherits, e.g. 3 own + 5 inherited = 8."
+msgstr ""
+"Wie viele Türen die Gruppe insgesamt öffnet: ihre eigenen und die der "
+"Gruppen, die sie erbt, z. B. 3 eigene + 5 geerbte = 8."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__employee_count
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__employee_count
+msgid "How many employees are given this group directly, e.g. 12."
+msgstr "Wie viele Mitarbeiter diese Gruppe direkt erhalten haben, z. B. 12."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__presence_misses
 msgid ""
 "How many presence scans in a row found this module silent. Reset by the next"
@@ -6282,6 +6377,7 @@ msgstr "I2C Fehler"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_door_rel__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_employee_rel__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_rel__id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_wizard__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_door_rel__id
@@ -6505,6 +6601,15 @@ msgstr ""
 "                                Domain}/hr/rfid/event aus, z. B. my.server.com/hr/rfid/event."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__place_count
+msgid ""
+"In how many places of the tree this group stands. More than 1 means it "
+"inherits several groups and is shown under each of them."
+msgstr ""
+"An wie vielen Stellen des Baums diese Gruppe steht. Mehr als 1 bedeutet, "
+"dass sie mehrere Gruppen erbt und unter jeder von ihnen angezeigt wird."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__enableDC
 msgid "Include Door contact"
 msgstr "Türkontakt einschließen"
@@ -6684,9 +6789,19 @@ msgid "Inherited Access Groups"
 msgstr "Geerbte Zugangskontrollgruppen"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__child_ids
+msgid "Inherited By"
+msgstr "Vererbt an"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__inherited_ids
 msgid "Inherited access groups"
 msgstr "Geerbte Zugangskontrollgruppen"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_kanban
+msgid "Inherited by"
+msgstr "Vererbt an"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -6697,6 +6812,16 @@ msgstr "Erben-Zugangskontrollgruppen"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__inheritor_ids
 msgid "Inheritors"
 msgstr "Erben"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_kanban
+msgid "Inherits"
+msgstr "Erbt"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__parent_id
+msgid "Inherits From"
+msgstr "Erbt von"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__input_js
@@ -7719,6 +7844,7 @@ msgstr "Meine Aktivitätsfrist"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__name
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__name
@@ -7852,6 +7978,11 @@ msgstr "Keine Antwort vom Controller (WebSDK)"
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_acc_gr_employee_rel_action
 msgid "No access group assignments found"
 msgstr "Keine Zutrittsgruppenzuweisungen gefunden"
+
+#. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_access_group_tree_action
+msgid "No access groups yet"
+msgstr "Noch keine Zutrittsgruppen"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_alarm_action
@@ -8070,6 +8201,21 @@ msgstr "Nummer"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Anzahl der Aktionen"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__contact_count
+msgid "Number of Contacts"
+msgstr "Anzahl der Kontakte"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__door_count
+msgid "Number of Doors"
+msgstr "Anzahl der Türen"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__employee_count
+msgid "Number of Employees"
+msgstr "Anzahl Mitarbeiter"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__readers
@@ -8512,6 +8658,16 @@ msgid "Open or close door"
 msgstr "Tür öffnen oder schließen"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_form
+msgid "Open the Access Group"
+msgstr "Zutrittsgruppe öffnen"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_hierarchy
+msgid "Open the access group"
+msgstr "Zutrittsgruppe öffnen"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__31
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__31
 msgid "Open/Close Door From PC"
@@ -8805,6 +8961,11 @@ msgstr ""
 "gefunden"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__own_door_count
+msgid "Own Doors"
+msgstr "Eigene Türen"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
 msgid "Owner"
 msgstr "Eigentümer"
@@ -8995,6 +9156,11 @@ msgstr "PIN-Code"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__pin_code
 msgid "Pin Code (debug info)"
 msgstr "PIN-Code (Debug-Informationen)"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__place_count
+msgid "Places In The Tree"
+msgstr "Stellen im Baum"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_command_view_form
@@ -10677,6 +10843,17 @@ msgstr ""
 "bekannte Nummer."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__in_inheritance
+msgid ""
+"Set when the group inherits another group or is inherited by one. A group "
+"that stands alone has nothing to show in the tree and is left out of it "
+"unless the filter is removed."
+msgstr ""
+"Wird gesetzt, wenn die Gruppe eine andere Gruppe erbt oder von einer geerbt "
+"wird. Eine einzelstehende Gruppe hat im Baum nichts anzuzeigen und wird "
+"ausgeblendet, solange der Filter nicht entfernt wird."
+
+#. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.action_hr_rfid_configuration
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_partner_form_inherit_hr_rfid
 msgid "Settings"
@@ -11081,6 +11258,11 @@ msgid "Tags"
 msgstr "Etikett "
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__in_inheritance
+msgid "Takes Part In Inheritance"
+msgstr "Nimmt an der Vererbung teil"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__request
 msgid ""
 "Technical details: The raw JSON data sent to the module. This is mainly used"
@@ -11402,6 +11584,15 @@ msgstr ""
 "physischen Ein-/Ausgangspunkt dar."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__group_id
+msgid ""
+"The access group shown at this place of the tree. A group that inherits "
+"several groups appears once under each of them."
+msgstr ""
+"Die Zutrittsgruppe, die an dieser Stelle des Baums angezeigt wird. Eine "
+"Gruppe, die mehrere Gruppen erbt, erscheint unter jeder von ihnen einmal."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_door_rel__access_group_id
 msgid ""
 "The access group that defines which doors can be accessed. This links doors "
@@ -11494,6 +11685,11 @@ msgid ""
 msgstr ""
 "Das Unternehmen, das diese Alarmgruppe besitzt. Wird in Mehrfirmen-"
 "Umgebungen verwendet, um die Alarmverwaltung nach Organisation zu trennen."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__company_id
+msgid "The company the access group belongs to."
+msgstr "Das Unternehmen, zu dem die Zutrittsgruppe gehört."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__company_id
@@ -11836,6 +12032,15 @@ msgstr ""
 "Zutrittsgruppen des Kontakts."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__parent_id
+msgid ""
+"The group above this one: this group opens all of its doors and adds its "
+"own. Empty for a group that inherits nothing."
+msgstr ""
+"Die übergeordnete Gruppe: Diese Gruppe öffnet alle deren Türen und fügt ihre"
+" eigenen hinzu. Leer bei einer Gruppe, die nichts erbt."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
 msgid "The group turn off Emergency Mode Manually"
@@ -11846,6 +12051,15 @@ msgstr "Die Gruppe hat den Notfallmodus manuell deaktiviert"
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
 msgid "The group turn on Emergency Mode Manually"
 msgstr "Die Gruppe hat den Notfallmodus manuell aktiviert"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__child_ids
+msgid ""
+"The groups that build on this one: each of them opens the doors of this "
+"group as well as its own."
+msgstr ""
+"Die Gruppen, die auf dieser aufbauen: Jede von ihnen öffnet die Türen dieser"
+" Gruppe sowie ihre eigenen."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th_log__humidity
@@ -11928,6 +12142,11 @@ msgid ""
 msgstr ""
 "Der aktuellste Temperaturwert dieses Sensors (in Celsius). Dieser Wert wird "
 "automatisch aktualisiert, wenn der Sensor neue Daten sendet."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__name
+msgid "The name of the access group, e.g. \"Office Staff\"."
+msgstr "Der Name der Zutrittsgruppe, z. B. \"Büropersonal\"."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_form_view
@@ -12361,6 +12580,12 @@ msgstr ""
 "empfehlen, beide Module inaktiv zu machen!"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_hierarchy
+msgid "This group inherits several groups and is shown under each of them"
+msgstr ""
+"Diese Gruppe erbt mehrere Gruppen und wird unter jeder von ihnen angezeigt"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
@@ -12369,6 +12594,17 @@ msgid ""
 msgstr ""
 "Dies ist eine automatische Aufgabe basierend auf den "
 "Kommunikationsstatistiken mit dem Modul."
+
+#. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_access_group_tree_action
+msgid ""
+"This is the map of which access group builds on which. At the top stand the groups that\n"
+"                    inherit nothing; under each one are the groups that open its doors and add their own.\n"
+"                    Create access groups and set \"Inherited access groups\" on them to see the tree."
+msgstr ""
+"Dies ist die Übersicht, welche Zutrittsgruppe auf welcher aufbaut. Ganz oben stehen die Gruppen,\n"
+"                    die nichts erben; darunter stehen jeweils die Gruppen, die deren Türen öffnen und ihre eigenen hinzufügen.\n"
+"                    Zutrittsgruppen anlegen und dort \"Geerbte Zugangskontrollgruppen\" festlegen, um den Baum zu sehen."
 
 #. module: hr_rfid
 #. odoo-python
@@ -13938,6 +14174,16 @@ msgstr "in Zonen"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "or"
 msgstr "oder"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_hierarchy
+msgid "own)"
+msgstr "eigene)"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_hierarchy
+msgid "places"
+msgstr "Stellen"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__32

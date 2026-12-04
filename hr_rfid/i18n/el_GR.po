@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-04 13:41\n"
+"PO-Revision-Date: 2026-12-04 14:27\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -552,9 +552,28 @@ msgstr ""
 "            "
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_hierarchy
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_kanban
+msgid ""
+"<i class=\"fa fa-address-card-o me-1\" role=\"img\" aria-label=\"Contacts\" title=\"Contacts\"/>\n"
+"                                    <span>Contacts</span>"
+msgstr ""
+"<i class=\"fa fa-address-card-o me-1\" role=\"img\" aria-label=\"Επαφές\" title=\"Επαφές\"/>\n"
+"                                    <span>Επαφές</span>"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_kanban
 msgid "<i class=\"fa fa-check-circle me-1\"/>TS is not empty"
 msgstr "<i class=\"fa fa-check-circle me-1\"/>Το χρονοδιάγραμμα δεν είναι κενό"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_hierarchy
+msgid ""
+"<i class=\"fa fa-clone me-1\" role=\"img\" aria-label=\"Shown in several places\"/>\n"
+"                                    Shown in"
+msgstr ""
+"<i class=\"fa fa-clone me-1\" role=\"img\" aria-label=\"Εμφανίζεται σε περισσότερα σημεία\"/>\n"
+"                                    Εμφανίζεται σε"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
@@ -660,6 +679,16 @@ msgid "<i class=\"fa fa-shield\" title=\"Alarm Lines\"/>"
 msgstr "<i class=\"fa fa-shield\" title=\"Γραμμές συναγερμού\"/>"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_hierarchy
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_kanban
+msgid ""
+"<i class=\"fa fa-sign-in me-1\" role=\"img\" aria-label=\"Doors\" title=\"Doors\"/>\n"
+"                                    <span>Doors</span>"
+msgstr ""
+"<i class=\"fa fa-sign-in me-1\" role=\"img\" aria-label=\"Πόρτες\" title=\"Πόρτες\"/>\n"
+"                                    <span>Πόρτες</span>"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 msgid "<i class=\"fa fa-sign-in\" title=\"Doors\"/>"
 msgstr "<i class=\"fa fa-sign-in\" title=\"Πόρτες\"/>"
@@ -694,6 +723,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
 msgid "<i class=\"fa fa-user\" title=\"User Events\"/>"
 msgstr "<i class=\"fa fa-user\" title=\"Συμβάντα χρήστη\"/>"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_hierarchy
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_kanban
+msgid ""
+"<i class=\"fa fa-users me-1\" role=\"img\" aria-label=\"Employees\" title=\"Employees\"/>\n"
+"                                    <span>Employees</span>"
+msgstr ""
+"<i class=\"fa fa-users me-1\" role=\"img\" aria-label=\"Εργαζόμενοι\" title=\"Εργαζόμενοι\"/>\n"
+"                                    <span>Εργαζόμενοι</span>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
@@ -1117,6 +1156,7 @@ msgstr "Λήξη Πρόσβασης"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_door_rel__access_group_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_employee_rel__access_group_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_rel__access_group_id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__group_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_wizard__acc_gr_id
 msgid "Access Group"
 msgstr "Ομάδα Πρόσβασης"
@@ -1137,6 +1177,15 @@ msgstr "Ομάδα πρόσβασης 1"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__access_group_count
 msgid "Access Group Count"
 msgstr "Πλήθος Ομάδων Πρόσβασης"
+
+#. module: hr_rfid
+#: model:ir.actions.act_window,name:hr_rfid.hr_rfid_access_group_tree_action
+#: model:ir.model,name:hr_rfid.model_hr_rfid_access_group_tree
+#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_access_group_tree
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_search
+msgid "Access Group Inheritance"
+msgstr "Κληρονομικότητα ομάδων πρόσβασης"
 
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_acc_gr_contact_rel_action
@@ -2948,6 +2997,7 @@ msgstr "Εταιρίες"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__company_id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_emergency_group__company_id
@@ -3169,6 +3219,7 @@ msgstr "Επικοινωνήθηκε πρόσφατα"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__contact_ids
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__contact_count
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__contact_ids
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_view_form
@@ -4029,6 +4080,11 @@ msgid "Default Io Table"
 msgstr "Προεπιλεγμένος πίνακας I/O"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_kanban
+msgid "Default for departments"
+msgstr "Προεπιλογή για τμήματα"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
 msgid ""
 "Define how long the Events in the system"
@@ -4464,6 +4520,7 @@ msgstr "Εκτέλεση οδηγού ανίχνευσης που εντόπισ
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_door_rel__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_employee_rel__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_rel__display_name
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_wizard__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_door_rel__display_name
@@ -4687,6 +4744,7 @@ msgstr "Συμβάντα Πόρτας"
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_door_action
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__door_ids
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__door_count
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_wizard__door_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__door_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__door_ids
@@ -5058,6 +5116,7 @@ msgid "Employee Count"
 msgstr "Πλήθος εργαζομένων"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__employee_count
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__employee_ids
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_employees
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -5910,6 +5969,11 @@ msgid "Group access"
 msgstr "Ομαδική Πρόσβαση"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_search
+msgid "Groups With Inheritance"
+msgstr "Ομάδες με κληρονομικότητα"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
 msgid ""
 "Groups grant doors and schedules to this employee. Membership can be time-"
@@ -6166,6 +6230,37 @@ msgstr ""
 "ξεκλείδωμα (δεν συνιστάται)."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__contact_count
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__contact_count
+msgid ""
+"How many contacts (visitors, contractors) are given this group directly, "
+"e.g. 4."
+msgstr ""
+"Πόσες επαφές (επισκέπτες, εξωτερικοί συνεργάτες) έχουν άμεσα αυτή την ομάδα,"
+" π.χ. 4."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__own_door_count
+msgid "How many doors are listed in this group itself, e.g. 3."
+msgstr "Πόσες πόρτες περιλαμβάνονται στην ίδια την ομάδα, π.χ. 3."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__door_count
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__door_count
+msgid ""
+"How many doors the group opens in all: its own and those of the groups it "
+"inherits, e.g. 3 own + 5 inherited = 8."
+msgstr ""
+"Πόσες πόρτες ανοίγει συνολικά η ομάδα: οι δικές της και αυτές των ομάδων που"
+" κληρονομεί, π.χ. 3 δικές της + 5 κληρονομούμενες = 8."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__employee_count
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__employee_count
+msgid "How many employees are given this group directly, e.g. 12."
+msgstr "Πόσοι εργαζόμενοι έχουν άμεσα αυτή την ομάδα, π.χ. 12."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__presence_misses
 msgid ""
 "How many presence scans in a row found this module silent. Reset by the next"
@@ -6284,6 +6379,7 @@ msgstr "Σφάλμα I2C"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_door_rel__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_employee_rel__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_rel__id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_wizard__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_door_rel__id
@@ -6509,6 +6605,16 @@ msgstr ""
 "                                Domain}/hr/rfid/event π.χ. my.server.com/hr/rfid/event"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__place_count
+msgid ""
+"In how many places of the tree this group stands. More than 1 means it "
+"inherits several groups and is shown under each of them."
+msgstr ""
+"Σε πόσα σημεία του δέντρου εμφανίζεται αυτή η ομάδα. Τιμή μεγαλύτερη από 1 "
+"σημαίνει ότι κληρονομεί περισσότερες ομάδες και εμφανίζεται κάτω από καθεμία"
+" από αυτές."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__enableDC
 msgid "Include Door contact"
 msgstr "Συμπερίληψη επαφής πόρτας"
@@ -6689,9 +6795,19 @@ msgid "Inherited Access Groups"
 msgstr "Κληρονομούμενες Ομάδες Πρόσβασης"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__child_ids
+msgid "Inherited By"
+msgstr "Κληρονομείται από"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__inherited_ids
 msgid "Inherited access groups"
 msgstr "Κληρονομούμενες ομάδες πρόσβασης"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_kanban
+msgid "Inherited by"
+msgstr "Κληρονομείται από"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -6702,6 +6818,16 @@ msgstr "Ομάδες Πρόσβασης Κληρονόμων"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__inheritor_ids
 msgid "Inheritors"
 msgstr "Κληρονόμοι"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_kanban
+msgid "Inherits"
+msgstr "Κληρονομεί"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__parent_id
+msgid "Inherits From"
+msgstr "Κληρονομεί από"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__input_js
@@ -7733,6 +7859,7 @@ msgstr "Η Προθεσμία της Δραστηριότητάς Μου"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__name
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__name
@@ -7866,6 +7993,11 @@ msgstr "Χωρίς Απόκριση από Ελεγκτή (WebSDK)"
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_acc_gr_employee_rel_action
 msgid "No access group assignments found"
 msgstr "Δεν βρέθηκαν αναθέσεις ομάδων πρόσβασης"
+
+#. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_access_group_tree_action
+msgid "No access groups yet"
+msgstr "Δεν υπάρχουν ακόμη ομάδες Πρόσβασης"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_alarm_action
@@ -8081,6 +8213,21 @@ msgstr "Αριθμός"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Πλήθος ενεργειών"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__contact_count
+msgid "Number of Contacts"
+msgstr "Αριθμός επαφών"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__door_count
+msgid "Number of Doors"
+msgstr "Αριθμός πορτών"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__employee_count
+msgid "Number of Employees"
+msgstr "Αριθμός εργαζομένων"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__readers
@@ -8521,6 +8668,16 @@ msgid "Open or close door"
 msgstr "Άνοιγμα ή κλείσιμο πόρτας"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_form
+msgid "Open the Access Group"
+msgstr "Άνοιγμα της ομάδας πρόσβασης"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_hierarchy
+msgid "Open the access group"
+msgstr "Άνοιγμα της ομάδας πρόσβασης"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__31
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__31
 msgid "Open/Close Door From PC"
@@ -8815,6 +8972,11 @@ msgstr ""
 " για (%s)"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__own_door_count
+msgid "Own Doors"
+msgstr "Δικές της πόρτες"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
 msgid "Owner"
 msgstr "Κάτοχος"
@@ -9005,6 +9167,11 @@ msgstr "Κωδικός PIN"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__pin_code
 msgid "Pin Code (debug info)"
 msgstr "Κωδικός PIN (πληροφορίες εντοπισμού σφαλμάτων)"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__place_count
+msgid "Places In The Tree"
+msgstr "Σημεία στο δέντρο"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_command_view_form
@@ -10675,6 +10842,17 @@ msgstr ""
 "αναφορά της μονάδας δεν έχει αριθμό που να γνωρίζει η μονάδα."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__in_inheritance
+msgid ""
+"Set when the group inherits another group or is inherited by one. A group "
+"that stands alone has nothing to show in the tree and is left out of it "
+"unless the filter is removed."
+msgstr ""
+"Ενεργοποιείται όταν η ομάδα κληρονομεί άλλη ομάδα ή κληρονομείται από "
+"κάποια. Μια ομάδα που στέκεται μόνη της δεν έχει τίποτα να εμφανίσει στο "
+"δέντρο και παραλείπεται, εκτός αν αφαιρεθεί το φίλτρο."
+
+#. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.action_hr_rfid_configuration
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_partner_form_inherit_hr_rfid
 msgid "Settings"
@@ -11079,6 +11257,11 @@ msgid "Tags"
 msgstr "Ετικέτες"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__in_inheritance
+msgid "Takes Part In Inheritance"
+msgstr "Συμμετέχει στην κληρονομικότητα"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__request
 msgid ""
 "Technical details: The raw JSON data sent to the module. This is mainly used"
@@ -11402,6 +11585,16 @@ msgstr ""
 "σημείο εισόδου/εξόδου."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__group_id
+msgid ""
+"The access group shown at this place of the tree. A group that inherits "
+"several groups appears once under each of them."
+msgstr ""
+"Η ομάδα πρόσβασης που εμφανίζεται σε αυτό το σημείο του δέντρου. Μια ομάδα "
+"που κληρονομεί περισσότερες ομάδες εμφανίζεται μία φορά κάτω από καθεμία από"
+" αυτές."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_door_rel__access_group_id
 msgid ""
 "The access group that defines which doors can be accessed. This links doors "
@@ -11495,6 +11688,11 @@ msgstr ""
 "Η εταιρεία που κατέχει αυτή την ομάδα συναγερμού. Χρησιμοποιείται σε "
 "ρυθμίσεις πολλών εταιρειών για διαχωρισμό της διαχείρισης συναγερμού ανά "
 "οργανισμό."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__company_id
+msgid "The company the access group belongs to."
+msgstr "Η εταιρεία στην οποία ανήκει η ομάδα πρόσβασης."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__company_id
@@ -11843,6 +12041,15 @@ msgstr ""
 " από τις ομάδες πρόσβασης της επαφής."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__parent_id
+msgid ""
+"The group above this one: this group opens all of its doors and adds its "
+"own. Empty for a group that inherits nothing."
+msgstr ""
+"Η ομάδα πάνω από αυτή: αυτή η ομάδα ανοίγει όλες τις πόρτες της και "
+"προσθέτει τις δικές της. Κενό για ομάδα που δεν κληρονομεί καμία."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
 msgid "The group turn off Emergency Mode Manually"
@@ -11853,6 +12060,15 @@ msgstr "Η ομάδα απενεργοποίησε χειροκίνητα τη �
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
 msgid "The group turn on Emergency Mode Manually"
 msgstr "Η ομάδα ενεργοποίησε χειροκίνητα τη λειτουργία έκτακτης ανάγκης"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__child_ids
+msgid ""
+"The groups that build on this one: each of them opens the doors of this "
+"group as well as its own."
+msgstr ""
+"Οι ομάδες που βασίζονται σε αυτή: καθεμία από αυτές ανοίγει τις πόρτες αυτής"
+" της ομάδας καθώς και τις δικές της."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th_log__humidity
@@ -11935,6 +12151,11 @@ msgid ""
 msgstr ""
 "Η πιο πρόσφατη μέτρηση θερμοκρασίας από αυτόν τον αισθητήρα (σε Κελσίου). "
 "Αυτή η τιμή ενημερώνεται αυτόματα όταν ο αισθητήρας στέλνει νέα δεδομένα."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__name
+msgid "The name of the access group, e.g. \"Office Staff\"."
+msgstr "Το όνομα της ομάδας πρόσβασης, π.χ. \"Προσωπικό γραφείου\"."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_form_view
@@ -12360,6 +12581,13 @@ msgstr ""
 "                            απενεργοποιηθεί. Η μονάδα προορισμού θα ενεργοποιηθεί. Συνιστούμε να καταστήσετε και τις δύο μονάδες ανενεργές!"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_hierarchy
+msgid "This group inherits several groups and is shown under each of them"
+msgstr ""
+"Αυτή η ομάδα κληρονομεί περισσότερες ομάδες και εμφανίζεται κάτω από καθεμία"
+" από αυτές"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
@@ -12368,6 +12596,17 @@ msgid ""
 msgstr ""
 "Αυτή είναι μια αυτόματη δραστηριότητα εργασίας βασισμένη στα στατιστικά "
 "επικοινωνίας με το module."
+
+#. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_access_group_tree_action
+msgid ""
+"This is the map of which access group builds on which. At the top stand the groups that\n"
+"                    inherit nothing; under each one are the groups that open its doors and add their own.\n"
+"                    Create access groups and set \"Inherited access groups\" on them to see the tree."
+msgstr ""
+"Αυτός είναι ο χάρτης του ποια ομάδα πρόσβασης βασίζεται σε ποια. Στην κορυφή βρίσκονται οι ομάδες που\n"
+"                    δεν κληρονομούν καμία· κάτω από καθεμία βρίσκονται οι ομάδες που ανοίγουν τις πόρτες της και προσθέτουν τις δικές τους.\n"
+"                    Δημιουργήστε ομάδες πρόσβασης και ορίστε σε αυτές τις «Κληρονομούμενες Ομάδες Πρόσβασης» για να δείτε το δέντρο."
 
 #. module: hr_rfid
 #. odoo-python
@@ -13939,6 +14178,16 @@ msgstr "σε Ζώνες"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "or"
 msgstr "ή"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_hierarchy
+msgid "own)"
+msgstr "δικές της)"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_hierarchy
+msgid "places"
+msgstr "σημεία"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__32

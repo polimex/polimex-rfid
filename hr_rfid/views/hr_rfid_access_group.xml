@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <record id="hr_rfid_acc_gr_employee_rel_action" model="ir.actions.act_window">
             <field name="name">Access Group/Employee Relations</field>
             <field name="res_model">hr.rfid.access.group.employee.rel</field>
@@ -36,7 +35,7 @@
         <record id="hr_rfid_access_group_action" model="ir.actions.act_window">
             <field name="name">Access Groups</field>
             <field name="res_model">hr.rfid.access.group</field>
-            <field name="view_mode">list,form,search</field>
+            <field name="view_mode">list,kanban,form</field>
             <field name="help" type="html">
                 <p class="o_view_nocontent_smiling_face">
                     Create your first Access Group
@@ -404,6 +403,166 @@
             </field>
         </record>
 
+        <record id="hr_rfid_access_group_view_kanban" model="ir.ui.view">
+            <field name="name">hr.rfid.access.group.kanban</field>
+            <field name="model">hr.rfid.access.group</field>
+            <field name="arch" type="xml">
+                <kanban sample="1" class="o_kanban_mobile">
+                    <templates>
+                        <t t-name="card">
+                            <div class="d-flex align-items-baseline">
+                                <field name="name" class="fw-bold fs-5 text-truncate"/>
+                                <field name="company_id" groups="base.group_multi_company"
+                                       class="ms-auto ps-2 text-muted small text-nowrap"/>
+                            </div>
+                            <div class="d-flex flex-wrap gap-3 mt-2">
+                                <span class="text-nowrap">
+                                    <i class="fa fa-sign-in me-1" role="img" aria-label="Doors" title="Doors"/>
+                                    <span>Doors</span> <field name="door_count" class="fw-bold"/>
+                                </span>
+                                <span class="text-nowrap">
+                                    <i class="fa fa-users me-1" role="img" aria-label="Employees" title="Employees"/>
+                                    <span>Employees</span> <field name="employee_count" class="fw-bold"/>
+                                </span>
+                                <span class="text-nowrap">
+                                    <i class="fa fa-address-card-o me-1" role="img" aria-label="Contacts" title="Contacts"/>
+                                    <span>Contacts</span> <field name="contact_count" class="fw-bold"/>
+                                </span>
+                            </div>
+                            <div class="mt-2" t-if="record.inherited_ids.raw_value.length">
+                                <div class="text-muted small">Inherits</div>
+                                <field name="inherited_ids" widget="many2many_tags"/>
+                            </div>
+                            <div class="mt-1" t-if="record.inheritor_ids.raw_value.length">
+                                <div class="text-muted small">Inherited by</div>
+                                <field name="inheritor_ids" widget="many2many_tags"/>
+                            </div>
+                            <div class="mt-1" t-if="record.default_department_ids.raw_value.length">
+                                <div class="text-muted small">Default for departments</div>
+                                <field name="default_department_ids" widget="many2many_tags"/>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <record id="hr_rfid_access_group_tree_view_hierarchy" model="ir.ui.view">
+            <field name="name">hr.rfid.access.group.tree.hierarchy</field>
+            <field name="model">hr.rfid.access.group.tree</field>
+            <field name="arch" type="xml">
+                <hierarchy child_field="child_ids" create="0" edit="0" delete="0" icon="fa-sitemap">
+                    <field name="name"/>
+                    <field name="group_id"/>
+                    <field name="door_count"/>
+                    <field name="own_door_count"/>
+                    <field name="employee_count"/>
+                    <field name="contact_count"/>
+                    <field name="place_count"/>
+                    <templates>
+                        <t t-name="hierarchy-box">
+                            <div class="o_hierarchy_node_header d-flex justify-content-center align-items-center o_hierarchy_node_color_0">
+                                <button class="btn btn-link fw-bold text-truncate p-0" name="action_open_group"
+                                        type="object" title="Open the access group">
+                                    <field name="name"/>
+                                </button>
+                            </div>
+                            <div class="o_hierarchy_node_body d-flex flex-column p-2">
+                                <span>
+                                    <i class="fa fa-sign-in me-1" role="img" aria-label="Doors" title="Doors"/>
+                                    <span>Doors</span> <b t-out="record.door_count.raw_value"/>
+                                    <span class="text-muted" t-if="record.door_count.raw_value != record.own_door_count.raw_value">
+                                        (<t t-out="record.own_door_count.raw_value"/> own)
+                                    </span>
+                                </span>
+                                <span t-if="record.employee_count.raw_value">
+                                    <i class="fa fa-users me-1" role="img" aria-label="Employees" title="Employees"/>
+                                    <span>Employees</span> <b t-out="record.employee_count.raw_value"/>
+                                </span>
+                                <span t-if="record.contact_count.raw_value">
+                                    <i class="fa fa-address-card-o me-1" role="img" aria-label="Contacts" title="Contacts"/>
+                                    <span>Contacts</span> <b t-out="record.contact_count.raw_value"/>
+                                </span>
+                                <span class="text-muted small" t-if="record.place_count.raw_value > 1"
+                                      title="This group inherits several groups and is shown under each of them">
+                                    <i class="fa fa-clone me-1" role="img" aria-label="Shown in several places"/>
+                                    Shown in <t t-out="record.place_count.raw_value"/> places
+                                </span>
+                            </div>
+                        </t>
+                    </templates>
+                </hierarchy>
+            </field>
+        </record>
+
+        <record id="hr_rfid_access_group_tree_view_form" model="ir.ui.view">
+            <field name="name">hr.rfid.access.group.tree.form</field>
+            <field name="model">hr.rfid.access.group.tree</field>
+            <field name="arch" type="xml">
+                <form string="Access Group Inheritance" create="0" edit="0" delete="0">
+                    <header>
+                        <button name="action_open_group" type="object" string="Open the Access Group"
+                                class="btn-primary"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1><field name="name"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="group_id"/>
+                                <field name="parent_id"/>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                            </group>
+                            <group>
+                                <field name="door_count"/>
+                                <field name="own_door_count"/>
+                                <field name="employee_count"/>
+                                <field name="contact_count"/>
+                            </group>
+                        </group>
+                        <field name="child_ids">
+                            <list>
+                                <field name="name"/>
+                                <field name="door_count"/>
+                                <field name="employee_count"/>
+                                <field name="contact_count"/>
+                            </list>
+                        </field>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="hr_rfid_access_group_tree_view_search" model="ir.ui.view">
+            <field name="name">hr.rfid.access.group.tree.search</field>
+            <field name="model">hr.rfid.access.group.tree</field>
+            <field name="arch" type="xml">
+                <search string="Access Group Inheritance">
+                    <field name="name"/>
+                    <filter name="in_inheritance" string="Groups With Inheritance"
+                            domain="[('in_inheritance', '=', True)]"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="hr_rfid_access_group_tree_action" model="ir.actions.act_window">
+            <field name="name">Access Group Inheritance</field>
+            <field name="res_model">hr.rfid.access.group.tree</field>
+            <field name="view_mode">hierarchy,form</field>
+            <field name="context">{'search_default_in_inheritance': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    No access groups yet
+                </p>
+                <p>
+                    This is the map of which access group builds on which. At the top stand the groups that
+                    inherit nothing; under each one are the groups that open its doors and add their own.
+                    Create access groups and set "Inherited access groups" on them to see the tree.
+                </p>
+            </field>
+        </record>
+
         <record id="hr_rfid_access_group_view_search" model="ir.ui.view">
             <field name="name">hr.rfid.access.group.search</field>
             <field name="model">hr.rfid.access.group</field>
@@ -519,5 +678,4 @@
         </record>
 
 
-    </data>
 </odoo>

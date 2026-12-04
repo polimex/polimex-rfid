@@ -7,7 +7,7 @@ audience:
 - user
 summary: Manage employee access control
 last_updated: '2026-12-04'
-source_digest: sha256:c41d4796ea24824c3ba8d70be180248e1619f4b7e5e38290e913af90660bf3e5
+source_digest: sha256:4386a9837b1bd527dfbcdacca22878ad2e727799a5a63eab8cc66b21d6d4edbf
 companion_doc: llms-full.md
 ---
 
@@ -324,6 +324,7 @@ For more information, visit [polimex.co](https://polimex.co)
 
 ### Available actions
 
+- **Open the Access Group** - Open the access group that stands at this place.
 - **Setup module for this odoo** - Set webstack settings for the module.
 - **Test module connection**
 - **Send Barcode Badge** - Open a window to compose an email, with the template - 'card_badge' message loaded by default

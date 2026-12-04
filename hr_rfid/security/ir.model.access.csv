@@ -69,3 +69,6 @@ access_hr_rfid_notification_officer,access_hr_rfid_notification,hr_rfid.model_hr
 access_hr_rfid_notification_manager,access_hr_rfid_notification,hr_rfid.model_hr_rfid_notification,hr_rfid.hr_rfid_group_manager,1,1,1,1
 access_res_partner_mass_wiz_officer,access_res_partner_mass_wiz_officer,hr_rfid.model_res_partner_mass_wiz,hr_rfid.hr_rfid_group_officer,1,1,1,1
 access_hr_rfid_ws_dedup_manager,access.hr.rfid.ws.dedup.manager,model_hr_rfid_ws_dedup,hr_rfid.hr_rfid_group_manager,1,0,0,0
+access_hr_rfid_rfid_data_access_group_tree,access.hr.rfid.rfid.data.access.group.tree,model_hr_rfid_access_group_tree,hr_rfid.hr_rfid_view_rfid_data,1,0,0,0
+access_hr_rfid_officer_access_group_tree,access.hr.rfid.officer.access.group.tree,model_hr_rfid_access_group_tree,hr_rfid.hr_rfid_group_officer,1,0,0,0
+access_hr_rfid_manager_access_group_tree,access.hr.rfid.manager.access.group.tree,model_hr_rfid_access_group_tree,hr_rfid.hr_rfid_group_manager,1,0,0,0

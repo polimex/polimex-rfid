@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.5
+module_version: 19.0.2.36.6
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,13 +12,14 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-04'
-source_digest: sha256:c41d4796ea24824c3ba8d70be180248e1619f4b7e5e38290e913af90660bf3e5
+source_digest: sha256:4386a9837b1bd527dfbcdacca22878ad2e727799a5a63eab8cc66b21d6d4edbf
 depends:
 - hr
 - contacts
 - digest
 - onboarding
 - polimex_ws
+- web_hierarchy
 entities:
   primary: hr.rfid.ctrl
   related:
@@ -56,10 +57,10 @@ installable: true
 application: true
 auto_install: false
 counts:
-  models: 58
-  views: 95
-  access_rules: 70
-  record_rules: 32
+  models: 59
+  views: 99
+  access_rules: 73
+  record_rules: 33
   crons: 5
   images: 8
 images:
@@ -111,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.5
+# RFID Access Control - `hr_rfid` v19.0.2.36.6
 
 Manage employee access control
 
@@ -123,14 +124,14 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.5`
+- **Version**: `19.0.2.36.6`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
 - **Application**: yes
 - **Auto-install**: no
 - **Installable**: yes
-- **Depends on**: `hr`, `contacts`, `digest`, `onboarding`, `polimex_ws`
+- **Depends on**: `hr`, `contacts`, `digest`, `onboarding`, `polimex_ws`, `web_hierarchy`
 
 ### README (verbatim)
 
@@ -621,11 +622,15 @@ Python class `HrRfidAccessGroup` in `models/hr_rfid_access_group.py:16`.  Model.
 | `all_door_ids` | Many2many → \`hr.rfid.access.group.door.rel\` | All doors |  | - | Complete list of doors accessible with this group, including both directly assigned doors and doors inherited from other access groups. This gives you a full overview of what areas users in this group can access. |
 | `all_employee_ids` | Many2many → \`hr.rfid.access.group.employee.rel\` | All employees |  | - | Complete list of employees who have access to this group's doors, including both directly assigned employees and those who have this access through inheritor groups. This helps you see everyone who would be affected by changes to this group. |
 | `all_contact_ids` | Many2many → \`hr.rfid.access.group.contact.rel\` | All contacts |  | - | Complete list of external contacts who have access to this group's doors, including both directly assigned contacts and those who have this access through inheritor groups. Useful for auditing who has access to specific areas. |
+| `door_count` | Integer | Number of Doors |  | - | How many doors the group opens in all: its own and those of the groups it inherits, e.g. 3 own + 5 inherited = 8. |
+| `employee_count` | Integer | Number of Employees |  | - | How many employees are given this group directly, e.g. 12. |
+| `contact_count` | Integer | Number of Contacts |  | - | How many contacts (visitors, contractors) are given this group directly, e.g. 4. |
 
 #### Notable methods
 
 - **`access_group_generate_name(self)`** - decorators: -
   - touches: `hr.rfid.access.group`
+- **`_compute_card_counts(self)`** - decorators: `@api.depends`
 - **`_check_the_doors_of(self, person)`** - decorators: `@api.model`
   - Object to a door this one person holds through two access groups.
   - effects: `log_error`, `raise:ValidationError`, `sudo`
@@ -665,11 +670,10 @@ Python class `HrRfidAccessGroup` in `models/hr_rfid_access_group.py:16`.  Model.
 - **`write(self, vals)`** - decorators: -
   - calls `super() `write``
   - touches: `hr.rfid.access.group`
-- **`unlink(self)`** - decorators: -
-  - calls `super() `unlink``
+- *1 more not listed*
 
 ### `hr.rfid.access.group.door.rel` <a id='model-hr-rfid-access-group-door-rel'></a>
-Python class `HrRfidAccessGroupDoorRel` in `models/hr_rfid_access_group.py:462`.  Model.  Description: *Relation between access groups and doors*.
+Python class `HrRfidAccessGroupDoorRel` in `models/hr_rfid_access_group.py:487`.  Model.  Description: *Relation between access groups and doors*.
 
 #### Fields
 
@@ -704,7 +708,7 @@ Python class `HrRfidAccessGroupDoorRel` in `models/hr_rfid_access_group.py:462`.
   - touches: `hr.rfid.card.door.rel`
 
 ### `hr.rfid.access.group.rel` <a id='model-hr-rfid-access-group-rel'></a>
-Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:714`.  AbstractModel.  Description: *Relation between access groups and employees*.
+Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:739`.  AbstractModel.  Description: *Relation between access groups and employees*.
 
 #### Fields
 
@@ -733,7 +737,7 @@ Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:714
   - calls `super() `write``
 
 ### `hr.rfid.access.group.employee.rel` <a id='model-hr-rfid-access-group-employee-rel'></a>
-Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:884`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and employees*.
+Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:909`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and employees*.
 
 #### Fields
 
@@ -755,7 +759,7 @@ Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:8
   - calls `super() `unlink``
 
 ### `hr.rfid.access.group.contact.rel` <a id='model-hr-rfid-access-group-contact-rel'></a>
-Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:967`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and contacts*.
+Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:992`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and contacts*.
 
 #### Fields
 
@@ -777,7 +781,7 @@ Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:96
   - calls `super() `unlink``
 
 ### `hr.rfid.access.group.wizard` <a id='model-hr-rfid-access-group-wizard'></a>
-Python class `HrRfidAccessGroupWizard` in `models/hr_rfid_access_group.py:1052`.  TransientModel (wizard).  Description: *Add or remove doors to the access group*.
+Python class `HrRfidAccessGroupWizard` in `models/hr_rfid_access_group.py:1077`.  TransientModel (wizard).  Description: *Add or remove doors to the access group*.
 
 #### Fields
 
@@ -793,6 +797,35 @@ Python class `HrRfidAccessGroupWizard` in `models/hr_rfid_access_group.py:1052`.
 
 - **`add_doors(self)`** - decorators: -
 - **`del_doors(self)`** - decorators: -
+
+### `hr.rfid.access.group.tree` <a id='model-hr-rfid-access-group-tree'></a>
+Python class `HrRfidAccessGroupTree` in `models/hr_rfid_access_group_tree.py:4`.  Model.  Description: *Access Group Inheritance*.  Default order: `name, id`.
+
+> The inheritance of the access groups, laid out as a tree to look at.
+
+#### Fields
+
+| Name | Type | Label | Required | Store | Help |
+|---|---|---|---|---|---|
+| `group_id` | Many2one → \`hr.rfid.access.group\` | Access Group |  | ✓ | The access group shown at this place of the tree. A group that inherits several groups appears once under each of them. |
+| `name` | Char | Name |  | ✓ | The name of the access group, e.g. "Office Staff". |
+| `parent_id` | Many2one → \`hr.rfid.access.group.tree\` | Inherits From |  | ✓ | The group above this one: this group opens all of its doors and adds its own. Empty for a group that inherits nothing. |
+| `child_ids` | One2many → \`hr.rfid.access.group.tree\` | Inherited By |  | ✓ | The groups that build on this one: each of them opens the doors of this group as well as its own. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company the access group belongs to. |
+| `in_inheritance` | Boolean | Takes Part In Inheritance |  | ✓ | Set when the group inherits another group or is inherited by one. A group that stands alone has nothing to show in the tree and is left out of it unless the filter is removed. |
+| `own_door_count` | Integer | Own Doors |  | - | How many doors are listed in this group itself, e.g. 3. |
+| `door_count` | Integer | Doors |  | - | How many doors the group opens in all: its own and those of the groups it inherits, e.g. 3 own + 5 inherited = 8. |
+| `employee_count` | Integer | Employees |  | - | How many employees are given this group directly, e.g. 12. |
+| `contact_count` | Integer | Contacts |  | - | How many contacts (visitors, contractors) are given this group directly, e.g. 4. |
+| `place_count` | Integer | Places In The Tree |  | - | In how many places of the tree this group stands. More than 1 means it inherits several groups and is shown under each of them. |
+
+#### Notable methods
+
+- **`_compute_counts(self)`** - decorators: `@api.depends`
+- **`init(self)`** - decorators: -
+  - effects: `sql`
+- **`action_open_group(self)`** - decorators: -
+  - Open the access group that stands at this place.
 
 ### `hr.rfid.card` <a id='model-hr-rfid-card'></a>
 Python class `HrRfidCard` in `models/hr_rfid_card.py:17`.  Model.  Inherits: `mail.thread`.  Description: *Card*.
@@ -2098,24 +2131,25 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`CMD_MAX_RETRIES`** *(scalar)* = `5`  - line 13
 - **`MOMENT_COMMAND_WAIT_S`** *(scalar)* = `60`  - line 18
 - **`FAILED_EVENT_REFUSALS_MAX`** *(scalar)* = `5`  - line 30
-- **`MODULE_NOT_ACCEPTED_HTTP_STATUS`** *(scalar)* = `403`  - line 35
-- **`EVENT_ASKS_THE_SERVER`** *(scalar)* = `64`  - line 39
-- **`ROUTINE_COMMANDS`** *(collection)* = `('D7', 'B3')`  - line 43
-- **`ERROR_NO_ANSWER`** *(scalar)* = `'30'`  - line 46
-- **`ERROR_NOT_SENT`** *(scalar)* = `'32'`  - line 49
-- **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 50
-- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 53
-- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 70
-- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 77
-- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 84
-- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 95
-- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 96
-- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 105
-- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 106
-- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 107
-- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 111
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 112
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 605
+- **`OLD_CLOUD_EVENT_PATH`** *(scalar)* = `'/v11'`  - line 32
+- **`MODULE_NOT_ACCEPTED_HTTP_STATUS`** *(scalar)* = `403`  - line 37
+- **`EVENT_ASKS_THE_SERVER`** *(scalar)* = `64`  - line 41
+- **`ROUTINE_COMMANDS`** *(collection)* = `('D7', 'B3')`  - line 45
+- **`ERROR_NO_ANSWER`** *(scalar)* = `'30'`  - line 48
+- **`ERROR_NOT_SENT`** *(scalar)* = `'32'`  - line 51
+- **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 52
+- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 55
+- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 72
+- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 79
+- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 86
+- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 97
+- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 98
+- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 107
+- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 108
+- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 109
+- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 113
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 114
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 607
 
 ### `models/event_attachments.py`
 
@@ -2173,17 +2207,17 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`WebRfidController.post_barcode(self, **post)`** (`@http.route`) - `controllers/main.py:54`
   - :param post: Dictionary of parameters sent in the POST request. :return: List of dictionaries with barcode data.
   - effects: `log_info`
-- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:318`
+- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:322`
   - This method handles the POST request to the '/hr/rfid/event' route. It processes the received data from the request and performs necessary actions based on the data.
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
-- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:515`
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:608`
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:617`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:627`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:629`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:632`
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:640`
+- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:519`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:610`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:619`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:629`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:631`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:634`
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:642`
 - **`unlink_attachments_of(env, model_name, record_ids)`** - `models/event_attachments.py:29`
   - Remove the files attached to records that were deleted in the database.
   - effects: `log_exception`, `sudo`
@@ -2220,13 +2254,13 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - Find and authenticate the webstack behind a hardware POST.
   - effects: `log_info`, `message_post`, `sudo`, `with_context`
   - touches: `hr.rfid.webstack`, `ir.config_parameter`, `res.company`, `res.users`
-- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:456`
+- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:460`
   - What a module is told when the handling of its report failed here.
   - effects: `log_warn`
-- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:490`
+- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:494`
   - Answer a device that speaks a shape this endpoint does not handle.
   - effects: `log_info`
-- **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:699`
+- **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:724`
 - **`_tz_get(self)`** - `models/hr_rfid_webstack.py:64`
 
 
@@ -2247,6 +2281,10 @@ List of `ir.ui.view` records created or extended by this module.
 | `hr_rfid_access_group_del_doors_wiz` | `hr.rfid.access.group.wizard` | - |  | `views/hr_rfid_access_group.xml` |
 | `hr_rfid_access_group_view_form` | `hr.rfid.access.group` | - |  | `views/hr_rfid_access_group.xml` |
 | `hr_rfid_access_group_view_list` | `hr.rfid.access.group` | - |  | `views/hr_rfid_access_group.xml` |
+| `hr_rfid_access_group_view_kanban` | `hr.rfid.access.group` | - |  | `views/hr_rfid_access_group.xml` |
+| `hr_rfid_access_group_tree_view_hierarchy` | `hr.rfid.access.group.tree` | - |  | `views/hr_rfid_access_group.xml` |
+| `hr_rfid_access_group_tree_view_form` | `hr.rfid.access.group.tree` | - |  | `views/hr_rfid_access_group.xml` |
+| `hr_rfid_access_group_tree_view_search` | `hr.rfid.access.group.tree` | - |  | `views/hr_rfid_access_group.xml` |
 | `hr_rfid_access_group_view_search` | `hr.rfid.access.group` | - |  | `views/hr_rfid_access_group.xml` |
 | `hr_rfid_access_group_door_rel_view_form` | `hr.rfid.access.group.door.rel` | - |  | `views/hr_rfid_access_group.xml` |
 | `hr_rfid_acc_gr_employee_rel_view_form` | `hr.rfid.access.group.employee.rel` | - |  | `views/hr_rfid_access_group.xml` |
@@ -2504,11 +2542,18 @@ Who can do what. Answer access-related questions from this section.
 
 | `access_hr_rfid_ws_dedup_manager` | `model_hr_rfid_ws_dedup` | `hr_rfid.hr_rfid_group_manager` | ✓ |  |  |  |
 
+| `access_hr_rfid_rfid_data_access_group_tree` | `model_hr_rfid_access_group_tree` | `hr_rfid.hr_rfid_view_rfid_data` | ✓ |  |  |  |
+
+| `access_hr_rfid_officer_access_group_tree` | `model_hr_rfid_access_group_tree` | `hr_rfid.hr_rfid_group_officer` | ✓ |  |  |  |
+
+| `access_hr_rfid_manager_access_group_tree` | `model_hr_rfid_access_group_tree` | `hr_rfid.hr_rfid_group_manager` | ✓ |  |  |  |
+
 
 ### Record rules (ir.rule)
 
 - **`ir_rule_hr_rfid_card_multi_company`** on `model_hr_rfid_card` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
 - **`ir_rule_hr_rfid_access_group_multi_company`** on `model_hr_rfid_access_group` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
+- **`ir_rule_hr_rfid_access_group_tree_multi_company`** on `model_hr_rfid_access_group_tree` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
 - **`ir_rule_hr_rfid_zone_multi_company`** on `model_hr_rfid_zone` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
 - **`ir_rule_hr_rfid_workcode_multi_company`** on `model_hr_rfid_workcode` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids + [False])]`
 - **`ir_rule_hr_rfid_webstack_multi_company`** on `model_hr_rfid_webstack` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
@@ -2570,7 +2615,7 @@ XML records seeded at install and scheduled actions.
 
 ### Data records summary
 
-- `ir.actions.act_window`: 43 record(s)
+- `ir.actions.act_window`: 44 record(s)
 - `hr.rfid.event.user`: 11 record(s)
 - `hr.rfid.card.type`: 10 record(s)
 - `ir.actions.server`: 10 record(s)
@@ -2804,13 +2849,13 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Need to review and delete this
 
-**TODO** in `models/hr_rfid_access_group.py:453`
+**TODO** in `models/hr_rfid_access_group.py:478`
 
 > Need to review and delete this
 
 #### TODO: New field. Need to implemented in cron job tasks!!!
 
-**TODO** in `models/hr_rfid_access_group.py:737`
+**TODO** in `models/hr_rfid_access_group.py:762`
 
 > New field. Need to implemented in cron job tasks!!!
 
@@ -2870,7 +2915,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: remove buttons and move actions
 
-**TODO** in `views/hr_rfid_access_group.xml:348`
+**TODO** in `views/hr_rfid_access_group.xml:347`
 
 > remove buttons and move actions
 
@@ -2892,7 +2937,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > remove buttons and move actions
 
-### From `git_log` (51)
+### From `git_log` (50)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -2998,6 +3043,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:c41d4796ea24824c3ba8d70be180248e1619f4b7e5e38290e913af90660bf3e5`
-- Generated at: `2026-12-04T11:55:37+00:00`
+- Source digest: `sha256:4386a9837b1bd527dfbcdacca22878ad2e727799a5a63eab8cc66b21d6d4edbf`
+- Generated at: `2026-12-04T15:18:14+00:00`
 - Generator: `polimex_module_knowledge`
