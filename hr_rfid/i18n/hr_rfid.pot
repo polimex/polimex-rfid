@@ -74,11 +74,6 @@ msgid "1 x 32 Relays"
 msgstr ""
 
 #. module: hr_rfid
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_31__3
-msgid "1 x 512 Relays"
-msgstr ""
-
-#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__45
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__45
 msgid "1-W ERROR (wiring problems)"
@@ -1082,6 +1077,7 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_add_card_action
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_sys_ev_wiz_action
+#: model:onboarding.onboarding.step,button_text:hr_rfid.onboarding_step_register_card
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_sys_ev_view_form
 msgid "Add Card"
 msgstr ""
@@ -1098,6 +1094,7 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_webstack_manual_create_action
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_create_module_manual
+#: model:onboarding.onboarding.step,button_text:hr_rfid.onboarding_step_add_webstack
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "Add Module"
 msgstr ""
@@ -1519,6 +1516,12 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_form_view
 msgid "Are you sure to turn Emergency mode for the group"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-javascript
+#: code:addons/hr_rfid/static/src/components/onboarding/onboarding.js:0
+msgid "Are you sure you want to hide these configuration steps?"
 msgstr ""
 
 #. module: hr_rfid
@@ -2410,6 +2413,10 @@ msgstr ""
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__company_id
@@ -2779,10 +2786,24 @@ msgid "Could not find the card"
 msgstr ""
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Could not generate a unique barcode card number after %d attempts."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_system__occurrences
 msgid ""
 "Count of how many times this identical event has occurred. System groups "
 "repeated events to reduce log clutter."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/onboarding_onboarding_step.py:0
+#: model:onboarding.onboarding.step,step_image_alt:hr_rfid.onboarding_step_create_access_group
+#: model:onboarding.onboarding.step,title:hr_rfid.onboarding_step_create_access_group
+msgid "Create Access Group"
 msgstr ""
 
 #. module: hr_rfid
@@ -4455,6 +4476,11 @@ msgid "Exit button %d pressed "
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_31__3
+msgid "Expansion boards (up to 1000 relays)"
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_contact_rel__expiration
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_employee_rel__expiration
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_rel__expiration
@@ -4866,6 +4892,18 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#. odoo-javascript
+#: code:addons/hr_rfid/static/src/components/onboarding/onboarding.js:0
+msgid "Hide"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-javascript
+#: code:addons/hr_rfid/static/src/components/onboarding/onboarding.js:0
+msgid "Hide onboarding tips"
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__high_temperature
 msgid "High Temperature"
 msgstr ""
@@ -4938,6 +4976,14 @@ msgid ""
 "How long the door stays unlocked after a valid card is presented (in "
 "seconds). Common values: 3-5 seconds for normal doors, 10-15 seconds for "
 "disabled access. Set to 0 for permanent unlock (not recommended)."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__schedule_setting
+msgid ""
+"How the reader works by a time schedule, as the controller reported it: the "
+"mode it switches to and the number of the schedule. It is set on the "
+"controller itself and is kept when the reader mode is changed here."
 msgstr ""
 
 #. module: hr_rfid
@@ -5886,6 +5932,11 @@ msgstr ""
 msgid "Manage RFID cards assigned to this employee"
 msgstr ""
 
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid
+msgid "Manage employee access control"
+msgstr ""
+
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_zone_doors_action
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_zone_doors_wiz_action
@@ -6043,6 +6094,11 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_view_kanban
 msgid "Mixed"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__mode_waits_to_be_sent
+msgid "Mode waits to be sent"
 msgstr ""
 
 #. module: hr_rfid
@@ -7189,6 +7245,11 @@ msgstr ""
 msgid "RFID Access"
 msgstr ""
 
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid
+msgid "RFID Access Control"
+msgstr ""
+
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.res_partner_mass_remove_access_group_action
 msgid "RFID Add/Remove Access Groups"
@@ -7605,6 +7666,11 @@ msgid "Reader name"
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__schedule_setting
+msgid "Reader schedule setting"
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__reader_type
 msgid "Reader type"
 msgstr ""
@@ -7737,6 +7803,12 @@ msgid "Refresh status"
 msgstr ""
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/onboarding_onboarding_step.py:0
+msgid "Register Card"
+msgstr ""
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_add_card_action
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_sys_ev_wiz_action
 msgid ""
@@ -7783,7 +7855,7 @@ msgid ""
 "Relay configuration mode:\n"
 "- 1 x 32: Single bank of 32 relays\n"
 "- 2 x 16: Two independent banks of 16 relays each\n"
-"- 1 x 512: Extended mode supporting up to 512 relay addresses"
+"- Expansion boards: relay expansion boards connected to the controller, up to 1000 relays in total"
 msgstr ""
 
 #. module: hr_rfid
@@ -9330,6 +9402,14 @@ msgstr ""
 msgid ""
 "The primary door controlled by this reader. This field is shown when the "
 "reader controls exactly one door."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__mode_waits_to_be_sent
+msgid ""
+"The reader mode was changed here before the controller reported its reader "
+"schedule setting. The mode is sent as soon as the controller reports it, so "
+"that the schedule set on the controller is kept."
 msgstr ""
 
 #. module: hr_rfid

@@ -59,6 +59,30 @@ class HrRfidReader(models.Model):
         required=True,
     )
 
+    # Bytes 2-3 of the reader in the controller's reader mode (commands F6
+    # and D6): the mode the reader switches to by a time schedule and the
+    # number of that schedule. They are set on the controller's own web page,
+    # so the system keeps them as the controller reported them and sends them
+    # back unchanged with every reader mode it sends.
+    schedule_setting = fields.Char(
+        string='Reader schedule setting',
+        help='How the reader works by a time schedule, as the controller '
+             'reported it: the mode it switches to and the number of the '
+             'schedule. It is set on the controller itself and is kept when '
+             'the reader mode is changed here.',
+        readonly=True,
+        copy=False,
+    )
+    mode_waits_to_be_sent = fields.Boolean(
+        string='Mode waits to be sent',
+        help='The reader mode was changed here before the controller reported '
+             'its reader schedule setting. The mode is sent as soon as the '
+             'controller reports it, so that the schedule set on the '
+             'controller is kept.',
+        readonly=True,
+        copy=False,
+    )
+
     controller_id = fields.Many2one(
         'hr.rfid.ctrl',
         string='Controller',
@@ -156,19 +180,7 @@ class HrRfidReader(models.Model):
             new_mode = reader.mode
 
             if old_mode != new_mode:
-                ctrl = reader.controller_id
-                cmd_env = self.env['hr.rfid.command'].with_user(SUPERUSER_ID)
-
-                data = ''
-                for r in ctrl.reader_ids:
-                    data = data + str(r.mode) + '0100'
-
-                cmd_env.create({
-                    'webstack_id': ctrl.webstack_id.id,
-                    'controller_id': ctrl.id,
-                    'cmd': 'D6',
-                    'cmd_data': data,
-                })
+                reader.controller_id._send_readers_mode()
 
     def button_door_list(self):
         self.ensure_one()

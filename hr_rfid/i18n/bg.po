@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-06-23 09:57+0000\n"
-"PO-Revision-Date: 2026-06-10 17:18\n"
+"PO-Revision-Date: 2026-12-04 13:48\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -77,11 +77,6 @@ msgstr "1 секунда"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_31__1
 msgid "1 x 32 Relays"
 msgstr "1 x 32 релета"
-
-#. module: hr_rfid
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_31__3
-msgid "1 x 512 Relays"
-msgstr "1 x 512 релета"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__45
@@ -1271,6 +1266,7 @@ msgstr "Икона за тип дейност"
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_add_card_action
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_sys_ev_wiz_action
+#: model:onboarding.onboarding.step,button_text:hr_rfid.onboarding_step_register_card
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_sys_ev_view_form
 msgid "Add Card"
 msgstr "Добавяне на карта"
@@ -1287,6 +1283,7 @@ msgstr "Добавяне на врати"
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_webstack_manual_create_action
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_create_module_manual
+#: model:onboarding.onboarding.step,button_text:hr_rfid.onboarding_step_add_webstack
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "Add Module"
 msgstr "Добавяне на модул"
@@ -1755,6 +1752,12 @@ msgstr "Сигурни ли сте, че искате да деактивира�
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_form_view
 msgid "Are you sure to turn Emergency mode for the group"
 msgstr "Сигурни ли сте, че искате да включите авариен режим за групата"
+
+#. module: hr_rfid
+#. odoo-javascript
+#: code:addons/hr_rfid/static/src/components/onboarding/onboarding.js:0
+msgid "Are you sure you want to hide these configuration steps?"
+msgstr "Сигурни ли сте, че искате да скриете тези стъпки на конфигурацията?"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
@@ -2712,6 +2715,10 @@ msgstr "Често срещаните типове аларми включват
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_res_company
+msgid "Companies"
+msgstr "Фирми"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__company_id
@@ -3142,6 +3149,13 @@ msgid "Could not find the card"
 msgstr "Картата не е намерена"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Could not generate a unique barcode card number after %d attempts."
+msgstr ""
+"Не можа да се генерира уникален номер на карта за баркод след %d опита."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_system__occurrences
 msgid ""
 "Count of how many times this identical event has occurred. System groups "
@@ -3149,6 +3163,14 @@ msgid ""
 msgstr ""
 "Брой на повторенията на това идентично събитие. Системата групира "
 "повтарящите се събития, за да намали безпорядъка в дневника."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/onboarding_onboarding_step.py:0
+#: model:onboarding.onboarding.step,step_image_alt:hr_rfid.onboarding_step_create_access_group
+#: model:onboarding.onboarding.step,title:hr_rfid.onboarding_step_create_access_group
+msgid "Create Access Group"
+msgstr "Създаване на група за достъп"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_form_view
@@ -4584,8 +4606,8 @@ msgid ""
 "Employee %s have the %s door twice via different access groups. This is not "
 "allowed."
 msgstr ""
-"Служител %s има достъп до врата %s два пъти чрез различни групи "
-"за достъп. Това не е разрешено."
+"Служител %s има достъп до врата %s два пъти чрез различни групи за достъп. "
+"Това не е разрешено."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__employee_count
@@ -5062,6 +5084,11 @@ msgid "Exit button %d pressed "
 msgstr "Бутон за изход %d натиснат "
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_31__3
+msgid "Expansion boards (up to 1000 relays)"
+msgstr "Разширителни платки (до 1000 реле)"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_contact_rel__expiration
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_employee_rel__expiration
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_rel__expiration
@@ -5514,6 +5541,18 @@ msgstr ""
 "сканиране на баркод."
 
 #. module: hr_rfid
+#. odoo-javascript
+#: code:addons/hr_rfid/static/src/components/onboarding/onboarding.js:0
+msgid "Hide"
+msgstr "Скриване"
+
+#. module: hr_rfid
+#. odoo-javascript
+#: code:addons/hr_rfid/static/src/components/onboarding/onboarding.js:0
+msgid "Hide onboarding tips"
+msgstr "Скриване на съветите за въвеждане"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__high_temperature
 msgid "High Temperature"
 msgstr "Висока температура"
@@ -5599,6 +5638,17 @@ msgstr ""
 "карта (в секунди). Обичайни стойности: 3-5 секунди за нормални врати, 10-15 "
 "секунди за врати с ограничен достъп. Задайте 0 за постоянно отключване (не "
 "се препоръчва)."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__schedule_setting
+msgid ""
+"How the reader works by a time schedule, as the controller reported it: the "
+"mode it switches to and the number of the schedule. It is set on the "
+"controller itself and is kept when the reader mode is changed here."
+msgstr ""
+"Как четецът работи по времеви график, както е отчетен от контролера: "
+"режимът, в който превключва, и номерът на графика. Настроено е на самия "
+"контролер и се запазва, когато режимът на четеца се променя оттук."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.card_barcode_report_template_foldable_badge
@@ -6819,6 +6869,11 @@ msgstr "Съобщения"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_view_kanban
 msgid "Mixed"
 msgstr "Смесен"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__mode_waits_to_be_sent
+msgid "Mode waits to be sent"
+msgstr "Режимът чака да бъде изпратен"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_webstack
@@ -8535,6 +8590,11 @@ msgid "Reader name"
 msgstr "Име на четеца"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__schedule_setting
+msgid "Reader schedule setting"
+msgstr "Настройка на графика на четеца"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__reader_type
 msgid "Reader type"
 msgstr "Тип на четеца"
@@ -8680,6 +8740,12 @@ msgid "Refresh status"
 msgstr "Обнови статуса"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/onboarding_onboarding_step.py:0
+msgid "Register Card"
+msgstr "Регистриране на карта"
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_add_card_action
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_sys_ev_wiz_action
 msgid ""
@@ -8730,12 +8796,12 @@ msgid ""
 "Relay configuration mode:\n"
 "- 1 x 32: Single bank of 32 relays\n"
 "- 2 x 16: Two independent banks of 16 relays each\n"
-"- 1 x 512: Extended mode supporting up to 512 relay addresses"
+"- Expansion boards: relay expansion boards connected to the controller, up to 1000 relays in total"
 msgstr ""
 "Режим на конфигурация на релетата:\n"
-"- 1 x 32: Единична банка от 32 релета\n"
-"- 2 x 16: Две независими банки от по 16 релета всяка\n"
-"- 1 x 512: Разширен режим, поддържащ до 512 адреса на релета"
+"- 1 x 32: Един блок от 32 релета\n"
+"- 2 x 16: Два независими блока от по 16 релета\n"
+"- Разширителни платки: разширителни платки за релета, свързани към контролера, до 1000 релета общо"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__relay_output_mask
@@ -10580,6 +10646,17 @@ msgstr ""
 "четецът контролира точно една врата."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__mode_waits_to_be_sent
+msgid ""
+"The reader mode was changed here before the controller reported its reader "
+"schedule setting. The mode is sent as soon as the controller reports it, so "
+"that the schedule set on the controller is kept."
+msgstr ""
+"Режимът на четеца беше променен оттук, преди контролерът да отчете "
+"настройката на графика на четеца. Режимът се изпраща веднага щом контролерът"
+" я отчете, така че графикът, зададен на контролера, да се запази."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "The requested day is not in the range!"
@@ -12292,3 +12369,13 @@ msgstr "{hw_type} СН:{serial} ИД:{id}"
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
 msgid "{} in zones"
 msgstr "{} в зони"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid
+msgid "RFID Access Control"
+msgstr "RFID контрол на достъп"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid
+msgid "Manage employee access control"
+msgstr "Управление на контрола на достъпа на служителите"
