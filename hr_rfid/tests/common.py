@@ -563,10 +563,7 @@ class RFIDAppCase(common.TransactionCase):
 
         response = self._send_cmd_response(response, new_F0)
         while response != {} and response['cmd']['c'] == 'D9':
-            response = self._send_cmd_response(response)  # To F0 to confirm the mode
-
-        response = self._send_cmd_response(response, '00')  # To FC read APB
-        pass
+            response = self._send_cmd_response(response)  # IO table update commands
 
     def _ev64(self, ctrl):
         if not ctrl.external_db:
