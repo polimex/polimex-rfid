@@ -316,7 +316,11 @@ class TestNamesAndImport(HwImportCase):
         self._import(again)
         self.assertEqual(again.state, "done", again.last_error)
         self.assertEqual(self._counts(), counts)
-        one = self._person(run, "Demo Holder One")[:1]
+        # The holder of THIS card in the first survey: two namesakes are called
+        # "Demo Holder One" there (cards ...001 and ...005), so a lookup by the
+        # name picked either of them, in whatever order they came.
+        one = self._card(run, "0000100001").person_id
+        self.assertEqual(one.name, "Demo Holder One")
         self.assertEqual(
             self._card(again, "0000100001").person_id.partner_id,
             one.partner_id,
