@@ -33,7 +33,18 @@ F0_ICON130_542 = (
 )
 
 
-@tagged("standard", "at_install", "rfid", "rfid_hardware", "rfid_one_serial")
+# After install, like every test here that creates a company: run at install
+# on a database where a module of the set that gives the company a required
+# field is already installed, the registry does not have that module yet and
+# the new company is refused (NOT NULL), whatever the test is about.
+@tagged(
+    "standard",
+    "post_install",
+    "-at_install",
+    "rfid",
+    "rfid_hardware",
+    "rfid_one_serial",
+)
 class TestTwoControllersWithOneSerial(RFIDController, HttpCase):
     _registry_readonly_enabled = False
 
