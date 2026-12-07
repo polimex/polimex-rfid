@@ -2,7 +2,7 @@
 id: refresh_mixin
 title: Polimex Refresh Mixin
 module: refresh_mixin
-module_version: 19.0.1.5.2
+module_version: 19.0.1.5.3
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Refresh Mixin for Odoo models
-last_updated: '2026-11-23'
-source_digest: sha256:d12b067ae069abd5c23d8f01e7b378eb508e2bd7f42715fed11e85d9b8aeecf0
+last_updated: '2026-12-07'
+source_digest: sha256:eb3719356c64475abf92a3b19265a46e7c0731bc927d0e8fcb23d0bd53f32aae
 depends:
 - web
 - bus
@@ -60,7 +60,7 @@ chunking:
 ---
 
 
-# Polimex Refresh Mixin - `refresh_mixin` v19.0.1.5.2
+# Polimex Refresh Mixin - `refresh_mixin` v19.0.1.5.3
 
 Refresh Mixin for Odoo models
 
@@ -72,7 +72,7 @@ Refresh Mixin for Odoo models
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `refresh_mixin`
-- **Version**: `19.0.1.5.2`
+- **Version**: `19.0.1.5.3`
 - **Category**: Technical
 - **License**: LGPL-3
 - **Author**: Polimex Team <software@polimex.co>
@@ -497,7 +497,7 @@ Python class `RefreshMixin` in `models/refresh_mixin.py:6`.  AbstractModel.  Des
   - Every company that should receive the realtime refresh for these records. Defaults to the single company from :meth:`get_company_id`; override when a record concerns more than one company (e.g.…
   - touches: `res.company`
 - **`send_notice(self, operation)`** - decorators: `@api.private`
-  - Send bus notification for dashboard refresh. Server-side only: create() and write() call it; it is closed to remote calls, so a client cannot make every open dashboard reload.
+  - Send bus notification for dashboard refresh.
   - effects: `log_debug`, `log_warn`, `sudo`
   - touches: `bus.bus`
 - **`write(self, vals)`** - decorators: -
@@ -512,7 +512,7 @@ Python class `Company` in `models/res_company.py:4`.  Model.  Inherits: `res.com
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `realtime_refresh` | Boolean | Real-time View Refresh |  | ✓ | Enable automatic refresh of views when data changes.  • When enabled: Views auto |
+| `realtime_refresh` | Boolean | Real-time View Refresh |  | ✓ | Enable automatic refresh of views when data changes. • When enabled: Views automatically update when records change • Live updates: Users see changes immediately without manual page refresh • Performance: Uses browser notifications to update only when necessary • Use cases: Control rooms, monitoring, real-time dashboards Note: Requires modern browser with WebSocket support. |
 
 
 ## Module Constants <a id='constants'></a>
@@ -552,7 +552,7 @@ No XML data records or cron jobs are declared by this module.
 
 ## UI & Frontend <a id='assets'></a>
 
-JavaScript, SCSS, OWL components and QWeb templates shipped by this module.
+Frontend files shipped by this module, by kind.
 
 
 **JS files** (4): `static/src/js/hierarchy_refresh_view.js`, `static/src/js/kanban_refresh_view.js`, `static/src/js/list_refresh_view.js`, `static/src/js/use_bus_refresh.js`
@@ -588,7 +588,7 @@ Visual assets shipped with the module.
 
 
 ## FAQ & Troubleshooting <a id='faq'></a>
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `git_log` (4)
 
@@ -612,6 +612,6 @@ Commit `b44350f777` (2025-12-19): [FIX] refresh_mixin: Add missing res_company m
 ## Source provenance <a id='provenance'></a>
 
 - Module: `refresh_mixin`
-- Source digest: `sha256:d12b067ae069abd5c23d8f01e7b378eb508e2bd7f42715fed11e85d9b8aeecf0`
-- Generated at: `2026-11-23T09:43:04+00:00`
+- Source digest: `sha256:eb3719356c64475abf92a3b19265a46e7c0731bc927d0e8fcb23d0bd53f32aae`
+- Generated at: `2026-12-07T16:38:24+00:00`
 - Generator: `polimex_module_knowledge`

@@ -1,6 +1,8 @@
 /** @odoo-module **/
 
 import {expect, test} from "@odoo/hoot";
+import {animationFrame} from "@odoo/hoot-mock";
+import {Deferred} from "@web/core/utils/concurrency";
 import {Component, useState, xml} from "@odoo/owl";
 import {
     asyncStep,
@@ -67,7 +69,7 @@ function mockBusService() {
 test("record_changed triggers reload only when visible id matches", async () => {
     mockBusService();
     const model = new FakeModel();
-    const env = await mountWithCleanup(HostComponent, {
+    const {env} = await mountWithCleanup(HostComponent, {
         props: {resModel: "hr.rfid.card", model},
     });
 
@@ -86,7 +88,7 @@ test("record_changed triggers reload only when visible id matches", async () => 
 test("record_created skips when payload company_id differs", async () => {
     mockBusService();
     const model = new FakeModel();
-    const env = await mountWithCleanup(HostComponent, {
+    const {env} = await mountWithCleanup(HostComponent, {
         props: {resModel: "hr.rfid.card", model},
     });
 
@@ -100,7 +102,7 @@ test("record_created honours the multi-company list of a shared record", async (
     mockBusService();
     patchWithCleanup(user, {activeCompany: {id: 7}});
     const model = new FakeModel();
-    const env = await mountWithCleanup(HostComponent, {
+    const {env} = await mountWithCleanup(HostComponent, {
         props: {resModel: "hr.rfid.card", model},
     });
 
@@ -121,10 +123,44 @@ test("record_created honours the multi-company list of a shared record", async (
     expect(model.loadCount).toBe(1);
 });
 
+test("a notice during a filtered load waits for it, then reloads with the filter", async () => {
+    // The user turns a filter on; the list loads with the new domain. A notice
+    // that arrives meanwhile must not start a reload of its own on the old
+    // configuration (it would be the LAST load and win - the unfiltered list
+    // under the filter): it waits, then reloads what the user asked for.
+    mockBusService();
+    const model = new FakeModel();
+    const searching = new Deferred();
+    model.load = async function (params = {}) {
+        this.loadCount += 1;
+        if (params.domain) {
+            asyncStep("load with the filter");
+            await searching;
+            this.domain = params.domain;
+        } else {
+            asyncStep(`reload on ${JSON.stringify(this.domain || [])}`);
+        }
+    };
+    const {env} = await mountWithCleanup(HostComponent, {
+        props: {resModel: "hr.rfid.card", model},
+    });
+
+    const filtered = model.load({domain: [["active", "=", true]]});
+    env.services.bus_service._dispatch("polimex.hr.rfid.card.record_changed", {
+        record_ids: [12],
+    });
+    await animationFrame();
+    await waitForSteps(["load with the filter"]);
+
+    searching.resolve();
+    await filtered;
+    await waitForSteps([`reload on ${JSON.stringify([["active", "=", true]])}`]);
+});
+
 test("reloadOnAnyChange forces reload regardless of visible ids", async () => {
     mockBusService();
     const model = new FakeModel();
-    const env = await mountWithCleanup(HostComponent, {
+    const {env} = await mountWithCleanup(HostComponent, {
         props: {resModel: "hr.rfid.site", model, reloadOnAnyChange: true},
     });
 

@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import {onWillDestroy, status, useComponent} from "@odoo/owl";
+import {patch} from "@web/core/utils/patch";
 import {useService} from "@web/core/utils/hooks";
 import {user} from "@web/core/user";
 
@@ -28,13 +29,40 @@ export function useBusRefresh({resModel, model, reloadOnAnyChange = false}) {
 
     const isAlive = () => status(component) !== "destroyed";
 
+    // Every load of the model, not only ours. The search loads it with a new
+    // domain, and core runs only the LAST load started (keepLast) while it
+    // takes the new configuration only once the data is back
+    // (RelationalModel.load). A reload started in between runs on the old
+    // configuration and wins: the unfiltered list under an active filter.
+    const loading = new Set();
+    const unpatch = patch(model, {
+        load(...args) {
+            const loaded = super.load(...args);
+            loading.add(loaded);
+            loaded.then(
+                () => loading.delete(loaded),
+                () => loading.delete(loaded)
+            );
+            return loaded;
+        },
+    });
+
     const reload = async () => {
         if (state.inFlight) {
             state.pending = true;
             return;
         }
         try {
-            state.inFlight = model.load();
+            state.inFlight = (async () => {
+                // Whatever is already on its way lands first, so the reload
+                // starts from what the user asked for last.
+                while (loading.size) {
+                    await Promise.allSettled([...loading]);
+                }
+                if (isAlive()) {
+                    await model.load();
+                }
+            })();
             await state.inFlight;
         } finally {
             state.inFlight = null;
@@ -77,6 +105,7 @@ export function useBusRefresh({resModel, model, reloadOnAnyChange = false}) {
     busService.subscribe(`${channelName}.record_created`, onRecordCreate);
 
     onWillDestroy(() => {
+        unpatch();
         busService.unsubscribe(`${channelName}.record_changed`, onRecordUpdate);
         busService.unsubscribe(`${channelName}.record_created`, onRecordCreate);
         busService.deleteChannel(channelName);
