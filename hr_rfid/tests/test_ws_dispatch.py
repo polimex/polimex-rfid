@@ -188,6 +188,23 @@ class TestWsDispatch(RFIDAppCase):
         self.assertEqual(len(acks), 1)
         self.assertFalse(acks[0].args[2]['ok'])
 
+    def test_a_switched_off_module_with_its_own_key_is_not_a_wrong_key(self):
+        """An archived module, or one whose channel is off, keeps sending with
+        its right key. It is refused, but never counted as a wrong key: that
+        count ends in a warning about a key that is right."""
+        ws = self._enable()
+        Sys = self.env['hr.rfid.event.system']
+        before = Sys.search_count([('webstack_id', '=', ws.id)])
+        for switch_off in ({'active': False}, {'ws_enabled': False}):
+            ws.sudo().write(dict(switch_off))
+            for _i in range(WS_AUTH_FAIL_THRESHOLD + 3):
+                self._dispatch(self._msg('hb'))
+            self.assertFalse(ws.ws_last_seen, 'a switched-off module is not processed')
+            self.assertFalse(ws.sudo().ws_auth_fail_count, 'nothing counted as a wrong key')
+            ws.sudo().write({'active': True, 'ws_enabled': True})
+        self.assertEqual(Sys.search_count([('webstack_id', '=', ws.id)]), before,
+                         'no "wrong key" warning for a right key')
+
     def test_unknown_serial_is_safe(self):
         self._dispatch({'v': 3, 's': '999999', 'k': 'a' * 32, 't': 'hello'})
         # nothing to assert beyond "no exception, no records"
