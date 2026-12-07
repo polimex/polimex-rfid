@@ -168,6 +168,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
 msgid ""
+"%(kind)s: %(count)s left out by the operator's decision, and with them all "
+"that hangs on them - %(modules)s."
+msgstr ""
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
+msgid ""
 "%(kind)s: %(count)s older record(s) of the other system are before the dates"
 " this transfer was set to bring events from, so they were not brought and "
 "are not counted here."
@@ -180,6 +188,14 @@ msgid ""
 "%(kind)s: %(count)s record(s) of the other system belong to %(owners)s that "
 "are not in this system, and %(owners)s were not part of this transfer - "
 "%(where)s."
+msgstr ""
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
+msgid ""
+"%(kind)s: %(count)s record(s) of the other system were left out by the "
+"operator's decision and are counted as accounted for."
 msgstr ""
 
 #. module: hr_rfid_odoo_import
@@ -975,6 +991,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__id
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_wiz__id
 msgid "ID"
+msgstr ""
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
+msgid "ID %(id)s, serial %(serial)s (%(company)s)"
 msgstr ""
 
 #. module: hr_rfid_odoo_import

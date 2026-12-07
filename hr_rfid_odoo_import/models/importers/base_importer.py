@@ -1609,7 +1609,7 @@ class BaseImporter:
 
     def _make_result(self, model, source_count, imported_count, linked_count=0,
                      skipped_count=0, duration=0, status='done', error='',
-                     rejected_count=0):
+                     rejected_count=0, decided_count=0):
         """One row of the import protocol.
 
         The counts must add up: a source row is imported, linked to an
@@ -1633,7 +1633,10 @@ class BaseImporter:
                 status = 'error'
             elif outside_links and status == 'done':
                 status = 'partial'
-        landed = imported_count + linked_count
+        # Left over there by the operator's decision is accounted for, not
+        # lost: the line says so (``decided_count``) and is not failed for it.
+        landed = imported_count + linked_count + decided_count
+        skipped_count += decided_count
         if status == 'done' and source_count and not landed:
             # The source holds records of this kind and not one arrived. That
             # is not "there was nothing to move" - it is "all of it fell

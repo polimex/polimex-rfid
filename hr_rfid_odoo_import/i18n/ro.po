@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-02 17:46\n"
+"PO-Revision-Date: 2026-12-07 11:06\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -204,6 +204,16 @@ msgstr "%(kind)s nr.%(num)s din celălalt sistem nu are corespondent aici"
 #. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
 msgid ""
+"%(kind)s: %(count)s left out by the operator's decision, and with them all "
+"that hangs on them - %(modules)s."
+msgstr ""
+"%(kind)s: %(count)s omise prin decizia operatorului și, odată cu ele, tot ce"
+" depinde de ele - %(modules)s."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
+msgid ""
 "%(kind)s: %(count)s older record(s) of the other system are before the dates"
 " this transfer was set to bring events from, so they were not brought and "
 "are not counted here."
@@ -223,6 +233,16 @@ msgstr ""
 "%(kind)s: %(count)s înregistrări din celălalt sistem aparțin unor %(owners)s"
 " care nu există în acest sistem, iar %(owners)s nu au făcut parte din acest "
 "transfer - %(where)s."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
+msgid ""
+"%(kind)s: %(count)s record(s) of the other system were left out by the "
+"operator's decision and are counted as accounted for."
+msgstr ""
+"%(kind)s: %(count)s înregistrări din celălalt sistem au fost omise prin "
+"decizia operatorului și sunt considerate justificate."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -1118,6 +1138,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_wiz__id
 msgid "ID"
 msgstr "ID"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
+msgid "ID %(id)s, serial %(serial)s (%(company)s)"
+msgstr "ID %(id)s, număr de serie %(serial)s (%(company)s)"
 
 #. module: hr_rfid_odoo_import
 #: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__message_needaction

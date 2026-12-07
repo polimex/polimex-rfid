@@ -2,7 +2,7 @@
 id: hr_rfid_odoo_import
 title: RFID Odoo Data Import
 module: hr_rfid_odoo_import
-module_version: 19.0.3.1.12
+module_version: 19.0.3.1.13
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Import RFID access control data from older Odoo instances (v14-v18)
-last_updated: '2026-12-02'
-source_digest: sha256:1bc992487cc7d7c565bce3c4ae1395fabfbc7cbcef47a028fbbbabd2da2a4a4c
+last_updated: '2026-12-07'
+source_digest: sha256:649205b23313f399cfd1daac26a72d5cfe9ee9e6af93778fd32fbbe6f4f819aa
 depends:
 - hr_rfid
 entities:
@@ -66,7 +66,7 @@ chunking:
 ---
 
 
-# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.12
+# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.13
 
 Import RFID access control data from older Odoo instances (v14-v18)
 
@@ -78,7 +78,7 @@ Import RFID access control data from older Odoo instances (v14-v18)
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_odoo_import`
-- **Version**: `19.0.3.1.12`
+- **Version**: `19.0.3.1.13`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -927,9 +927,9 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - What is to be said about the links lost since the last line.
 - **`BaseImporter._drain_skip_summary(self)`** - `models/importers/base_importer.py:1573`
   - The reasons collected since the last line, as one sentence.
-- **`BaseImporter._make_result(self, model, source_count, imported_count, linked_count=0, skipped_count=0, duration=0, status='done', error='', rejected_count=0)`** - `models/importers/base_importer.py:1610`
+- **`BaseImporter._make_result(self, model, source_count, imported_count, linked_count=0, skipped_count=0, duration=0, status='done', error='', rejected_count=0, decided_count=0)`** - `models/importers/base_importer.py:1610`
   - One row of the import protocol.
-- **`BaseImporter._log(self, msg, *args)`** - `models/importers/base_importer.py:1663`
+- **`BaseImporter._log(self, msg, *args)`** - `models/importers/base_importer.py:1666`
   - Log a message.
   - effects: `log_info`
 - **`CameraImporter._check_credentials_are_readable(self)`** - `models/importers/camera_importer.py:67`
@@ -1120,42 +1120,48 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - Whether this transfer was asked to bring that kind.
 - **`ReconcileImporter._reconcile(self, model, path, label, start, extra=())`** - `models/importers/reconcile_importer.py:225`
   - One protocol line for one kind: its numbers there and here.
-- **`ReconcileImporter._explained_by_owners(self, model, path, source_company, extra, gap)`** - `models/importers/reconcile_importer.py:300`
+- **`ReconcileImporter._skipped_by_decision(self, model)`** - `models/importers/reconcile_importer.py:307`
+  - Source ids of ``model`` the operator chose not to bring over.
+- **`ReconcileImporter._left_out_by_decision(self, model, path, source_company, extra)`** - `models/importers/reconcile_importer.py:318`
+  - How many of that tenant's records stayed over there by decision.
+- **`ReconcileImporter._left_out_note(self, model, label, count)`** - `models/importers/reconcile_importer.py:339`
+  - The protocol's sentence for what was left out by decision.
+- **`ReconcileImporter._explained_by_owners(self, model, path, source_company, extra, gap)`** - `models/importers/reconcile_importer.py:359`
   - How much of a tenant's gap the records of owners not here explain.
-- **`ReconcileImporter._verdict(self, label, carried, owners, found, unplaced_total)`** - `models/importers/reconcile_importer.py:319`
+- **`ReconcileImporter._verdict(self, label, carried, owners, found, unplaced_total)`** - `models/importers/reconcile_importer.py:378`
   - The line's status and the sentences that explain it.
-- **`ReconcileImporter._kept_here_on_purpose(self, model, target_company)`** - `models/importers/reconcile_importer.py:379`
+- **`ReconcileImporter._kept_here_on_purpose(self, model, target_company)`** - `models/importers/reconcile_importer.py:438`
   - Records of that tenant the transfer left out because this system has its own.
-- **`ReconcileImporter._attendance_verdicts(self)`** - `models/importers/reconcile_importer.py:398`
+- **`ReconcileImporter._attendance_verdicts(self)`** - `models/importers/reconcile_importer.py:457`
   - What the attendance step decided, as far as this check can know it.
   - effects: `sudo`
   - touches: `hr.rfid.odoo.import.run`
-- **`ReconcileImporter._as_far_back_as_carried(self, model)`** - `models/importers/reconcile_importer.py:422`
+- **`ReconcileImporter._as_far_back_as_carried(self, model)`** - `models/importers/reconcile_importer.py:481`
   - The date limits the steps themselves read events with.
-- **`ReconcileImporter._older_than_carried(self, model, path, extra)`** - `models/importers/reconcile_importer.py:438`
+- **`ReconcileImporter._older_than_carried(self, model, path, extra)`** - `models/importers/reconcile_importer.py:497`
   - How many records of the tenants compared lie before those dates.
-- **`ReconcileImporter._count_on_the_source(self, model, path, source_company, extra=())`** - `models/importers/reconcile_importer.py:459`
+- **`ReconcileImporter._count_on_the_source(self, model, path, source_company, extra=())`** - `models/importers/reconcile_importer.py:518`
   - How many the OTHER system holds for that tenant.
   - effects: `log_warn`
-- **`ReconcileImporter._count_that_arrived(self, model, path, source_company, target_company)`** - `models/importers/reconcile_importer.py:477`
+- **`ReconcileImporter._count_that_arrived(self, model, path, source_company, target_company)`** - `models/importers/reconcile_importer.py:536`
   - How many of that tenant's records are HERE, by transfer identity.
   - effects: `log_warn`, `with_context`
-- **`ReconcileImporter._owned_by_owners_not_here(self, model, path, source_company, extra)`** - `models/importers/reconcile_importer.py:501`
+- **`ReconcileImporter._owned_by_owners_not_here(self, model, path, source_company, extra)`** - `models/importers/reconcile_importer.py:560`
   - How many of that tenant's records over there belong to an owner that is not here, of a kind this transfer did not carry. ``None`` when it cannot be told.
-- **`ReconcileImporter._owners_here_of(self, owner)`** - `models/importers/reconcile_importer.py:533`
+- **`ReconcileImporter._owners_here_of(self, owner)`** - `models/importers/reconcile_importer.py:592`
   - The other system's ids of that owner kind still here, read once a phase.
-- **`ReconcileImporter._identity_prefix(self, model)`** - `models/importers/reconcile_importer.py:539`
+- **`ReconcileImporter._identity_prefix(self, model)`** - `models/importers/reconcile_importer.py:598`
   - How this transfer starts the identity name of a record of that model.
-- **`ReconcileImporter._ledger(self, model)`** - `models/importers/reconcile_importer.py:543`
+- **`ReconcileImporter._ledger(self, model)`** - `models/importers/reconcile_importer.py:602`
   - This transfer's identity rows for that model: [{'name', 'res_id'}].
   - effects: `sudo`
   - touches: `ir.model.data`
-- **`ReconcileImporter._ids_brought_over(self, model)`** - `models/importers/reconcile_importer.py:559`
+- **`ReconcileImporter._ids_brought_over(self, model)`** - `models/importers/reconcile_importer.py:618`
   - Target ids this transfer recorded for that model, from its own name.
-- **`ReconcileImporter._source_ids_here(self, model)`** - `models/importers/reconcile_importer.py:563`
+- **`ReconcileImporter._source_ids_here(self, model)`** - `models/importers/reconcile_importer.py:622`
   - The other system's ids of that kind that this system still holds.
   - effects: `log_warn`, `sudo`
-- **`ReconcileImporter._name_them(self, rows)`** - `models/importers/reconcile_importer.py:589`
+- **`ReconcileImporter._name_them(self, rows)`** - `models/importers/reconcile_importer.py:648`
   - touches: `res.company`
 - **`ServiceImporter._import_service_tags(self)`** - `models/importers/service_importer.py:33`
   - Step 38: rfid.service.tags - ORM create.
@@ -1776,6 +1782,6 @@ Commit `b839ce5dc2` (2026-03-19): [FIX] hr_rfid_odoo_import: Improve data comple
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_odoo_import`
-- Source digest: `sha256:1bc992487cc7d7c565bce3c4ae1395fabfbc7cbcef47a028fbbbabd2da2a4a4c`
-- Generated at: `2026-12-02T15:46:41+00:00`
+- Source digest: `sha256:649205b23313f399cfd1daac26a72d5cfe9ee9e6af93778fd32fbbe6f4f819aa`
+- Generated at: `2026-12-07T09:07:36+00:00`
 - Generator: `polimex_module_knowledge`

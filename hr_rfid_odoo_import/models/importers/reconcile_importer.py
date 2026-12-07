@@ -250,6 +250,7 @@ class ReconcileImporter(PhaseImporter):
         found = {'short': [], 'surplus': [], 'unplaced': [], 'untold': [],
                  'unaccountable': []}
         unplaced_total = source_total = arrived_total = kept_total = 0
+        decided_total = 0
         for source_company, target_company in sorted(
                 (self.b.company_map or {}).items(),
                 key=lambda pair: pair[0]):
@@ -271,10 +272,13 @@ class ReconcileImporter(PhaseImporter):
             source_total += there
             arrived_total += here
             kept_total += kept
-            accounted = held
-            if owners and held < there:
+            decided = self._left_out_by_decision(model, path, source_company,
+                                                 extra)
+            decided_total += decided
+            accounted = held + decided
+            if owners and accounted < there:
                 finding, orphans = self._explained_by_owners(
-                    model, path, source_company, extra, there - held)
+                    model, path, source_company, extra, there - accounted)
                 if finding:
                     found[finding].append((target_company, there, held))
                 unplaced_total += orphans
@@ -286,6 +290,8 @@ class ReconcileImporter(PhaseImporter):
 
         status, notes = self._verdict(label, carried, owners, found,
                                       unplaced_total)
+        if decided_total:
+            notes.append(self._left_out_note(model, label, decided_total))
         older = self._older_than_carried(model, path, extra)
         if older:
             notes.append(self.env._(
@@ -295,7 +301,60 @@ class ReconcileImporter(PhaseImporter):
                 kind=label, count=older))
         return self.b._make_result(
             label, source_total, arrived_total, linked_count=kept_total,
-            duration=time.time() - start, status=status, error=' '.join(notes))
+            duration=time.time() - start, status=status, error=' '.join(notes),
+            decided_count=decided_total)
+
+    def _skipped_by_decision(self, model):
+        """Source ids of ``model`` the operator chose not to bring over.
+
+        The decision is the run's own ("Skip this record", kept in the run and
+        re-applied on every pass - ``_apply_resolutions``): such a record has
+        no target in the transfer's map, on purpose.
+        """
+        return sorted(source_id for source_id, target_id
+                      in (self.b.id_map.get(model) or {}).items()
+                      if target_id is None)
+
+    def _left_out_by_decision(self, model, path, source_company, extra):
+        """How many of that tenant's records stayed over there by decision.
+
+        The records the operator skipped, and everything that hangs on a
+        communication module he skipped (its controllers, doors, readers,
+        events). They are accounted for, not missing: the protocol says why
+        they are not here instead of calling the tenant's transfer a failure.
+        """
+        domains = []
+        own = self._skipped_by_decision(model)
+        if own:
+            domains.append([('id', 'in', own)])
+        modules = self._skipped_by_decision('hr.rfid.webstack')
+        if modules and path.endswith('webstack_id'):
+            domains.append([(path, 'in', modules)])
+        if not domains:
+            return 0
+        which = domains[0] if len(domains) == 1 else ['|'] + domains[0] + domains[1]
+        return self._count_on_the_source(
+            model, path, source_company, list(extra) + which) or 0
+
+    def _left_out_note(self, model, label, count):
+        """The protocol's sentence for what was left out by decision."""
+        if model == 'hr.rfid.webstack':
+            rows = self.b._search_read(
+                model, [('id', 'in', self._skipped_by_decision(model))],
+                ['serial', 'company_id'])
+            named = ', '.join(
+                self.env._("ID %(id)s, serial %(serial)s (%(company)s)",
+                           id=row['id'], serial=row.get('serial') or '-',
+                           company=(row.get('company_id') or [0, '-'])[1])
+                for row in rows)
+            return self.env._(
+                "%(kind)s: %(count)s left out by the operator's decision, and "
+                "with them all that hangs on them - %(modules)s.",
+                kind=label, count=count, modules=named)
+        return self.env._(
+            "%(kind)s: %(count)s record(s) of the other system were left out "
+            "by the operator's decision and are counted as accounted for.",
+            kind=label, count=count)
 
     def _explained_by_owners(self, model, path, source_company, extra, gap):
         """How much of a tenant's gap the records of owners not here explain.

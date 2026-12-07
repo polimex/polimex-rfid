@@ -139,6 +139,14 @@ class _PerTenantCountProxy:
                 actives = list(value)
             elif op == '>=':
                 others.append((name, op, value))
+            elif op == 'in' and name != 'active':
+                # What the operator left out by decision: by its own id, or
+                # by the module it hangs on.
+                if not any(name in row for row in self.counts.get(model, [])):
+                    self._refuse_the_fixture(
+                        'никой ред на %s няма поле %s - фикстурата не казва '
+                        'кое е пропуснато' % (model, name))
+                others.append((name, op, value))
             elif op == 'not in' or (op in ('!=', '=') and value is False):
                 if op == 'not in' and not any(
                         name in row for row in self.counts.get(model, [])):
@@ -181,6 +189,8 @@ class _PerTenantCountProxy:
         """A leaf on a many2one, as the server reads it (False = no link)."""
         if op == 'not in':
             return field_value not in value
+        if op == 'in':
+            return field_value in value
         if op == '>=':
             return bool(field_value) and str(field_value) >= str(value)
         if op == '!=':
@@ -312,6 +322,49 @@ class TestReconcileWithTheSource(TransactionCase):
             'забрави - точно така 152 469 дневни обобщения останаха отвъд без '
             'нито един ред в протокола',
         )
+
+    # ── оставено по решение ───────────────────────────────────
+
+    def _with_a_module_left_out(self, decided):
+        """Наемател 101 има два модула там; на единия виси контролер.
+
+        Модул 228 (сериен 243585) говори с друга система и операторът реши да
+        не го пренася оттук; другият пристигна. ``decided`` казва дали
+        решението е записано в пускането.
+        """
+        modules = [dict(company=101, active=True, state=None, id=228),
+                   dict(company=101, active=True, state=None, id=229)]
+        controllers = [dict(company=101, active=True, state=None, webstack_id=228)]
+        source = _CountingSource(
+            self.env, dict(self.company_map), dict(EVERYTHING_CARRIED),
+            {'hr.rfid.webstack': modules, 'hr.rfid.ctrl': controllers},
+            extra_data={'hr.rfid.webstack': [
+                {'id': 228, 'serial': '243585', 'company_id': [101, 'Наемател А']}]})
+        self._arrived(source, 'hr.rfid.webstack', 229, self.webstack)
+        if decided:
+            source._set_target_id('hr.rfid.webstack', 228, None)
+        return self._rows(source)
+
+    def test_a_module_left_out_by_decision_is_accounted_for_and_named(self):
+        """Пропуснатото по решение не е загуба: редът казва кое и защо."""
+        rows = self._with_a_module_left_out(decided=True)
+
+        modules = rows[str(KIND_LABELS['hr.rfid.webstack'])]
+        self.assertNotEqual(modules['status'], 'error', modules['error'])
+        self.assertIn('243585', modules['error'], 'протоколът не казва кой модул е оставен')
+        self.assertIn('228', modules['error'])
+        self.assertIn('decision', modules['error'])
+        controllers = rows[str(KIND_LABELS['hr.rfid.ctrl'])]
+        self.assertNotEqual(controllers['status'], 'error',
+                            'контролерът на оставения модул е отчетен с него: %s'
+                            % controllers['error'])
+
+    def test_without_the_decision_the_missing_module_is_still_a_loss(self):
+        """Отрицателният близнак: без решение липсващият модул е грешка."""
+        rows = self._with_a_module_left_out(decided=False)
+
+        self.assertEqual(rows[str(KIND_LABELS['hr.rfid.webstack'])]['status'], 'error')
+        self.assertEqual(rows[str(KIND_LABELS['hr.rfid.ctrl'])]['status'], 'error')
 
     # ── съгласие ──────────────────────────────────────────────
 
