@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-04 14:24\n"
+"PO-Revision-Date: 2026-12-08 16:53\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -11749,6 +11749,16 @@ msgstr "Die Kontakte, deren Zutrittsberechtigungen Sie ändern möchten."
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The controller mode value is invalid. Please check it!"
 msgstr "Der Controller-Moduswert ist ungültig. Bitte überprüfen Sie ihn!"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid ""
+"The controller's number on its module must be from 0 to 255, not %(number)s "
+"(controller %(name)s)."
+msgstr ""
+"Die Nummer des Controllers auf seinem Modul muss zwischen 0 und 255 liegen, "
+"nicht %(number)s (Controller %(name)s)."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_contact_rel__activate_on

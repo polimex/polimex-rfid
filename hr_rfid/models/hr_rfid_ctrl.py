@@ -473,6 +473,23 @@ class HrRfidController(models.Model):
             io_line = c._get_io_line(1)
             c.event_interval = len(io_line) > 0 and io_line[4] or 0
 
+    @api.constrains('ctrl_id')
+    def _check_ctrl_id_fits_the_line(self):
+        """A controller's number on the module's line is one byte (0-255).
+
+        The module carries it in one byte: 100.1 refuses a command for any
+        other number (e 31) since its firmware of 08.12.2026, and before that
+        it cut the number and another controller ran the command (332 ran on
+        76). A number that cannot be on the line is refused here, where it is
+        typed in.
+        """
+        for ctrl in self:
+            if not 0 <= ctrl.ctrl_id <= 255:
+                raise ValidationError(self.env._(
+                    "The controller's number on its module must be from 0 to 255, "
+                    "not %(number)s (controller %(name)s).",
+                    number=ctrl.ctrl_id, name=ctrl.display_name))
+
     @api.constrains('event_interval')
     def _check_value(self):
         if self.event_interval > 99 or self.event_interval < 0:

@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.8
+module_version: 19.0.2.36.11
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee access control
-last_updated: '2026-12-04'
-source_digest: sha256:4c6002439d4048d78de1b2ae8964fb7cfaf6883d405c3adcb8158f1ba5152f22
+last_updated: '2026-12-08'
+source_digest: sha256:b9d923fe8ea0640d04f67eca90355b76d486cfb6f22a66ef6b6918420d1aa694
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.8
+# RFID Access Control - `hr_rfid` v19.0.2.36.11
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.8`
+- **Version**: `19.0.2.36.11`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -1109,6 +1109,9 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:123`.  Model.  Inheri
 #### Notable methods
 
 - **`_compute_event_interval(self)`** - decorators: `@api.depends`
+- **`_check_ctrl_id_fits_the_line(self)`** - decorators: `@api.constrains`
+  - A controller's number on the module's line is one byte (0-255).
+  - effects: `raise:ValidationError`
 - **`_check_value(self)`** - decorators: `@api.constrains`
   - effects: `raise:ValidationError`
 - **`_check_value(self)`** - decorators: `@api.constrains`
@@ -1139,8 +1142,7 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:123`.  Model.  Inheri
 - **`is_alarm_ctrl(self, hw_version=None)`** - decorators: -
 - **`is_relay_ctrl(self, hw_version=None)`** - decorators: -
 - **`is_vending_ctrl(self, hw_version=None)`** - decorators: -
-- **`is_turnstile_ctrl(self, hw_version=None)`** - decorators: -
-- *40 more not listed*
+- *41 more not listed*
 
 ### `hr.rfid.ctrl.alarm` <a id='model-hr-rfid-ctrl-alarm'></a>
 Python class `HrRfidCtrlAlarm` in `models/hr_rfid_ctrl_alarm.py:6`.  Model.  Inherits: `mail.thread`, `balloon.mixin`.  Description: *Controller Alarm Lines*.  Default order: `controller_id, line_number`.
@@ -2869,7 +2871,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:1443`
+**TODO** in `models/hr_rfid_ctrl.py:1460`
 
 > Check if result is usless and delete command as previos function
 
@@ -2939,7 +2941,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > remove buttons and move actions
 
-### From `git_log` (49)
+### From `git_log` (48)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -3045,6 +3047,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:4c6002439d4048d78de1b2ae8964fb7cfaf6883d405c3adcb8158f1ba5152f22`
-- Generated at: `2026-12-04T15:23:31+00:00`
+- Source digest: `sha256:b9d923fe8ea0640d04f67eca90355b76d486cfb6f22a66ef6b6918420d1aa694`
+- Generated at: `2026-12-08T15:08:16+00:00`
 - Generator: `polimex_module_knowledge`
