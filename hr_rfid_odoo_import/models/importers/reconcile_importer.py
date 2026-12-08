@@ -345,7 +345,7 @@ class ReconcileImporter(PhaseImporter):
             named = ', '.join(
                 self.env._("ID %(id)s, serial %(serial)s (%(company)s)",
                            id=row['id'], serial=row.get('serial') or '-',
-                           company=(row.get('company_id') or [0, '-'])[1])
+                           company=self._company_named(row.get('company_id')))
                 for row in rows)
             return self.env._(
                 "%(kind)s: %(count)s left out by the operator's decision, and "
@@ -355,6 +355,19 @@ class ReconcileImporter(PhaseImporter):
             "%(kind)s: %(count)s record(s) of the other system were left out "
             "by the operator's decision and are counted as accounted for.",
             kind=label, count=count)
+
+    def _company_named(self, company):
+        """The company of a record of the other system, as the operator knows it.
+
+        The other system's reads give a many2one as a bare id, the test
+        doubles as (id, name): both are taken. The name is the company it
+        became here; one that did not come across is named by its id there.
+        """
+        source_id = company[0] if isinstance(company, (list, tuple)) else company
+        target_id = (self.b.company_map or {}).get(source_id)
+        if target_id:
+            return self.env['res.company'].sudo().browse(target_id).display_name
+        return self.env._("company %(id)s of the other system", id=source_id or '-')
 
     def _explained_by_owners(self, model, path, source_company, extra, gap):
         """How much of a tenant's gap the records of owners not here explain.

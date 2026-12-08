@@ -339,7 +339,7 @@ class TestReconcileWithTheSource(TransactionCase):
             self.env, dict(self.company_map), dict(EVERYTHING_CARRIED),
             {'hr.rfid.webstack': modules, 'hr.rfid.ctrl': controllers},
             extra_data={'hr.rfid.webstack': [
-                {'id': 228, 'serial': '243585', 'company_id': [101, 'Наемател А']}]})
+                {'id': 228, 'serial': '243585', 'company_id': 101}]})  # a bare id, as the other system reads it
         self._arrived(source, 'hr.rfid.webstack', 229, self.webstack)
         if decided:
             source._set_target_id('hr.rfid.webstack', 228, None)
@@ -353,6 +353,7 @@ class TestReconcileWithTheSource(TransactionCase):
         self.assertNotEqual(modules['status'], 'error', modules['error'])
         self.assertIn('243585', modules['error'], 'протоколът не казва кой модул е оставен')
         self.assertIn('228', modules['error'])
+        self.assertIn(self.tenant.name, modules['error'], 'the company is named as it is here')
         self.assertIn('decision', modules['error'])
         controllers = rows[str(KIND_LABELS['hr.rfid.ctrl'])]
         self.assertNotEqual(controllers['status'], 'error',
