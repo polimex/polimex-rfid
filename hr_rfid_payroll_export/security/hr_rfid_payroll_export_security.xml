@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="ir_rule_hr_rfid_payroll_export_multi_company" model="ir.rule">
+        <field name="name">Payroll export profile: multi-company</field>
+        <field name="model_id" ref="model_hr_rfid_payroll_export"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="ir_rule_hr_rfid_payroll_export_run_multi_company" model="ir.rule">
+        <field name="name">Payroll export run: multi-company</field>
+        <field name="model_id" ref="model_hr_rfid_payroll_export_run"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+</odoo>

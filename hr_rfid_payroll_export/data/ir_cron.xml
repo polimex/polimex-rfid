@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hourly on purpose: each export has its own hour of the day; the cron
+     makes the file of every export that has handed no file over (no run
+     ended done) since its hour last passed on the company's wall clock -
+     today's hour once passed, else yesterday's (_last_run_time). A file
+     not made or not delivered is tried again at the next check
+     (hr.rfid.payroll.export._is_due). -->
+<odoo noupdate="1">
+    <record id="ir_cron_hr_rfid_payroll_export_run_due" model="ir.cron">
+        <field name="name">Payroll exports: make the daily files</field>
+        <field name="model_id" ref="model_hr_rfid_payroll_export"/>
+        <field name="code">model._cron_run_due_exports()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <!-- Not at once on install: the server's old processes run between
+             the module update and the restart, without this module's code. -->
+        <field name="nextcall" eval="(DateTime.now() + timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="hr_rfid_payroll_export_run_view_list" model="ir.ui.view">
+        <field name="name">hr.rfid.payroll.export.run.view.list</field>
+        <field name="model">hr.rfid.payroll.export.run</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" sample="1"
+                  decoration-warning="state == 'delivery_failed'"
+                  decoration-danger="state == 'failed'">
+                <field name="started"/>
+                <field name="profile_id"/>
+                <field name="period_from" optional="show"/>
+                <field name="period_to" optional="show"/>
+                <field name="row_count"/>
+                <field name="skipped_count" optional="show"/>
+                <field name="delivered" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-warning="state == 'delivery_failed'"
+                       decoration-danger="state == 'failed'"/>
+                <field name="company_id" optional="hide" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_rfid_payroll_export_run_view_kanban" model="ir.ui.view">
+        <field name="name">hr.rfid.payroll.export.run.view.kanban</field>
+        <field name="model">hr.rfid.payroll.export.run</field>
+        <field name="arch" type="xml">
+            <kanban create="0" class="o_kanban_mobile" sample="1">
+                <field name="delivered"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="profile_id" class="fw-bold"/>
+                            <field name="state" widget="label_selection"
+                                   options="{'classes': {'done': 'success', 'delivery_failed': 'warning', 'failed': 'danger'}}"/>
+                        </div>
+                        <field name="started" class="text-muted"/>
+                        <div>
+                            <field name="row_count"/> <span>lines</span>
+                            <span invisible="not delivered"> - delivered</span>
+                        </div>
+                        <field name="message" class="text-danger" invisible="not message"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="hr_rfid_payroll_export_run_view_form" model="ir.ui.view">
+        <field name="name">hr.rfid.payroll.export.run.view.form</field>
+        <field name="model">hr.rfid.payroll.export.run</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_deliver_again" type="object" string="Deliver again"
+                            class="btn-primary"
+                            invisible="not can_deliver_again"/>
+                    <field name="state" widget="statusbar" statusbar_visible="done"/>
+                </header>
+                <div class="alert alert-danger mb-0" role="alert" invisible="not message">
+                    <field name="message"/>
+                </div>
+                <div class="alert alert-info mb-0" role="status" invisible="not file_removed">
+                    The file was deleted when the time files are kept ran out; this
+                    record of what was handed over stays.
+                </div>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="File">
+                            <field name="file_removed" invisible="1"/>
+                            <field name="can_deliver_again" invisible="1"/>
+                            <field name="file" filename="file_name" invisible="not file"/>
+                            <label for="file_name" string="File" invisible="file or not file_name"/>
+                            <div class="o_row" invisible="file or not file_name">
+                                <field name="file_name"/>
+                                <span class="text-muted" invisible="file_removed or row_count">(empty - nothing to export for these days)</span>
+                                <span class="text-muted" invisible="not file_removed">(deleted)</span>
+                            </div>
+                            <label for="period_from" string="Days"/>
+                            <div class="o_row">
+                                <field name="period_from"/>
+                                <span>-</span>
+                                <field name="period_to"/>
+                            </div>
+                            <field name="row_count"/>
+                            <field name="skipped_count"/>
+                        </group>
+                        <group string="Delivery">
+                            <field name="profile_id"/>
+                            <field name="started"/>
+                            <field name="scheduled"/>
+                            <field name="delivered"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="People left out of the file" invisible="not skipped_count">
+                        <field name="skipped_note" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="hr_rfid_payroll_export_run_view_search" model="ir.ui.view">
+        <field name="name">hr.rfid.payroll.export.run.view.search</field>
+        <field name="model">hr.rfid.payroll.export.run</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="profile_id"/>
+                <filter name="not_delivered" string="Not delivered"
+                        domain="[('state', '=', 'delivery_failed')]"/>
+                <filter name="not_made" string="Not made"
+                        domain="[('state', '=', 'failed')]"/>
+                <separator/>
+                <filter name="started" string="Made at" date="started"/>
+                <group>
+                    <filter name="group_profile" string="Export"
+                            context="{'group_by': 'profile_id'}"/>
+                    <filter name="group_state" string="Result"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="hr_rfid_payroll_export_run_action" model="ir.actions.act_window">
+        <field name="name">Runs</field>
+        <field name="res_model">hr.rfid.payroll.export.run</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No file made yet</p>
+            <p>Every file an export makes is kept here with what happened to its
+               delivery. Press "Generate now" on the export, or let it run every day.</p>
+        </field>
+    </record>
+
+</odoo>

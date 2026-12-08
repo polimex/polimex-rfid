@@ -1,0 +1,112 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* hr_rfid_payroll_export_hermes
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-07 17:31+0000\n"
+"PO-Revision-Date: 2026-12-08 10:59\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: bg\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: hr_rfid_payroll_export_hermes
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export_hermes/models/hr_rfid_payroll_export.py:0
+msgid ""
+"%(identifier)s '%(value)s' is not a number, and HeRMeS takes numbers only"
+msgstr "%(identifier)s '%(value)s' не е число, а HeRMeS приема само числа"
+
+#. module: hr_rfid_payroll_export_hermes
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export_hermes.field_hr_rfid_payroll_export__display_name
+msgid "Display Name"
+msgstr "Име за показване"
+
+#. module: hr_rfid_payroll_export_hermes
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export_hermes/models/hr_rfid_payroll_export.py:0
+msgid "Fill in the HeRMeS organisation code (export %s)."
+msgstr "Попълнете кода на организацията в HeRMeS (експорт %s)."
+
+#. module: hr_rfid_payroll_export_hermes
+#: model:ir.model.fields.selection,name:hr_rfid_payroll_export_hermes.selection__hr_rfid_payroll_export__target__hermes
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export_hermes.hr_rfid_payroll_export_view_form
+msgid "HeRMeS"
+msgstr "HeRMeS"
+
+#. module: hr_rfid_payroll_export_hermes
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export_hermes.field_hr_rfid_payroll_export__id
+msgid "ID"
+msgstr "ID"
+
+#. module: hr_rfid_payroll_export_hermes
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export_hermes.field_hr_rfid_payroll_export__hermes_org_code
+msgid "Organisation code"
+msgstr "Код на организацията"
+
+#. module: hr_rfid_payroll_export_hermes
+#: model:ir.model,name:hr_rfid_payroll_export_hermes.model_hr_rfid_payroll_export
+msgid "Payroll export profile"
+msgstr "Профил за износ към ТРЗ"
+
+#. module: hr_rfid_payroll_export_hermes
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export_hermes.field_hr_rfid_payroll_export__target
+msgid "Payroll system"
+msgstr "Система за заплати"
+
+#. module: hr_rfid_payroll_export_hermes
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export_hermes/models/hr_rfid_payroll_export.py:0
+msgid ""
+"The HeRMeS organisation code may hold only Latin letters, digits and signs, "
+"without ';' (export %s)."
+msgstr ""
+"Кодът на организацията в HeRMeS може да съдържа само латински букви, цифри и"
+" знаци, без ';' (експорт %s)."
+
+#. module: hr_rfid_payroll_export_hermes
+#: model:ir.model.fields,help:hr_rfid_payroll_export_hermes.field_hr_rfid_payroll_export__hermes_org_code
+msgid ""
+"The code of your organisation in HeRMeS - the first column of every line of "
+"the file. Ask the HeRMeS administrator for it; Latin letters, digits and "
+"signs only."
+msgstr ""
+"Кодът на Вашата организация в HeRMeS - първата колона на всеки ред от файла."
+" Поискайте го от администратора на HeRMeS; само латински букви, цифри и "
+"знаци."
+
+#. module: hr_rfid_payroll_export_hermes
+#: model:ir.model.fields,help:hr_rfid_payroll_export_hermes.field_hr_rfid_payroll_export__target
+msgid ""
+"The payroll system that reads the file. It decides the file's name, its "
+"layout and what it takes - passes or attendance. Each system comes with its "
+"own module."
+msgstr ""
+"Системата за заплати, която чете файла. Тя определя името на файла, "
+"структурата му и какво приема - преминавания или присъствия. Всяка система "
+"идва със собствен модул."
+
+#. module: hr_rfid_payroll_export_hermes
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export_hermes.hr_rfid_payroll_export_view_form
+msgid "e.g. ORG01"
+msgstr "напр. ORG01"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_payroll_export_hermes
+msgid "RFID Payroll Export - HeRMeS"
+msgstr "RFID износ към ТРЗ - HeRMeS"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_payroll_export_hermes
+msgid ""
+"The passes through the doors as the HeRMeS import file IMP_PA_CHECKINS.TXT -"
+" entries and exits with the person's number, replaced on every run"
+msgstr ""
+"Преминаванията през вратите като файл за импорт в HeRMeS IMP_PA_CHECKINS.TXT"
+" - влизания и излизания с номера на лицето, заменя се при всяко изпълнение"

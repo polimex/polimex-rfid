@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="hr_rfid_payroll_export_view_form" model="ir.ui.view">
+        <field name="name">hr.rfid.payroll.export.view.form.inherit.hermes</field>
+        <field name="model">hr.rfid.payroll.export</field>
+        <field name="inherit_id" ref="hr_rfid_payroll_export.hr_rfid_payroll_export_view_form"/>
+        <field name="arch" type="xml">
+            <group name="main" position="after">
+                <group name="hermes" string="HeRMeS" invisible="target != 'hermes'">
+                    <group>
+                        <field name="hermes_org_code" required="target == 'hermes'"
+                               placeholder="e.g. ORG01"/>
+                    </group>
+                </group>
+            </group>
+        </field>
+    </record>
+
+</odoo>

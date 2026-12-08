@@ -1,0 +1,104 @@
+---
+id: hr_rfid_payroll_export_hermes
+title: RFID Payroll Export - HeRMeS
+module: hr_rfid_payroll_export_hermes
+doc_type: user_guide
+audience:
+- user
+summary: The passes through the doors as the HeRMeS import file IMP_PA_CHECKINS.TXT - entries and exits
+  with the person's number, replaced on every run
+last_updated: '2026-12-08'
+source_digest: sha256:3318ce22b2ed06a8c613ca3ac30ee588da6cc993bff338bbc2355246729d3845
+companion_doc: llms-full.md
+---
+
+
+# RFID Payroll Export - HeRMeS
+
+> The passes through the doors as the HeRMeS import file IMP_PA_CHECKINS.TXT - entries and exits with the person's number, replaced on every run
+
+
+## What this module does
+
+The passes through the doors as the HeRMeS import file IMP_PA_CHECKINS.TXT - entries and exits with the person's number, replaced on every run.
+
+This guide is for users who **configure** and **use** the module. If you need to install, upgrade, integrate or extend it, see the technical reference in [`llms-full.md`](llms-full.md).
+
+
+## How to use it
+
+.. image:: https://img.shields.io/badge/licence-AGPL--3-blue.svg
+   :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
+   :alt: License: AGPL-3
+
+### RFID Payroll Export - HeRMeS
+
+Gives the HeRMeS payroll system the entries and exits of the company's people
+through the doors, as the file HeRMeS imports: ``IMP_PA_CHECKINS.TXT``, the
+layout of the HeRMeS import sheet "Data for entries and exits from the access
+control system". The file is replaced on every run, so HeRMeS always reads the
+passes of the last days.
+
+The making of the file, the daily schedule, the delivery to a folder or an
+SFTP server and the record of every file made come from
+``hr_rfid_payroll_export``, installed with this module; its README describes
+them.
+
+#### Configuration
+
+1. Ask the HeRMeS administrator for the code of your organisation in HeRMeS,
+   and which number HeRMeS knows each person by.
+2. Open *RFID System > Configuration > Payroll exports* and create an export
+   with *Payroll system* HeRMeS.
+3. *Organisation code*: the code from step 1 - Latin letters, digits and
+   signs, without ``;``.
+4. *Person is known by*: the employee field that holds the number HeRMeS
+   knows (for example the identification number), or the number of the RFID
+   card of the pass.
+5. *Days back*, *Run every day* and *Where the file goes*: as in
+   ``hr_rfid_payroll_export`` - usually the folder or the SFTP server HeRMeS
+   imports from.
+
+#### Usage
+
+Every line of the file is one pass that a door of the company let through, in
+or out, in the days of the export:
+
+::
+
+    ORG01;2026-11-10 08:00:00;1001;IN;AUTO
+
+- the organisation code;
+- the moment of the pass in the person's own local time
+  (``YYYY-MM-DD HH:MM:SS``) - a pass shortly after midnight belongs to the
+  person's day, not to the day on the server's clock;
+- the person's number;
+- ``IN`` or ``OUT``: the direction of the reader, or, at a reader where people
+  choose a work code, the way that code means;
+- ``AUTO``, the device code the sheet asks for.
+
+The lines are sorted by time. A refused pass, a pass let through without an
+entry, a pass whose way cannot be told and a pass through a door of another
+company are not in the file. A pass belongs to the company of the door, so a
+person who passes the doors of two companies is in the file of each.
+
+HeRMeS takes numbers only: a person without the number, or with a number that
+holds anything but the digits 0-9 (also digits of another script, such as
+full-width ones), is left out of the file with all their passes. The
+run names each such person with the reason, so the number can be filled in;
+the others are in the file.
+
+An export for HeRMeS cannot be saved without the organisation code, with a
+``;`` or a letter outside Latin in it, or with attendance instead of passes.
+
+When nobody passed in the days of the export, an empty file is handed over,
+so HeRMeS does not import the previous file a second time.
+
+#### Known issues
+
+- The lines end with CR LF. The HeRMeS import sheet does not say which line
+  end HeRMeS reads; this is an assumption to confirm with the HeRMeS vendor.
+
+##### Maintainer
+
+Polimex Dev Team - https://polimex.co

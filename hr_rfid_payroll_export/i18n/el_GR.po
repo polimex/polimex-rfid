@@ -1,0 +1,1271 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* hr_rfid_payroll_export
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-07 17:28+0000\n"
+"PO-Revision-Date: 2026-12-08 11:10\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: el_GR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"%(server)s cannot be the address of a server (%(reason)s). Correct the SFTP "
+"server of the export %(export)s as its administrator gave it, e.g. "
+"sftp.example.com."
+msgstr ""
+"Το %(server)s δεν μπορεί να είναι διεύθυνση διακομιστή (%(reason)s). "
+"Διορθώστε τον διακομιστή SFTP της εξαγωγής %(export)s όπως σας τον έδωσε ο "
+"διαχειριστής του, π.χ. sftp.example.com."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "%(system)s does not take %(what)s. Choose another 'What is exported'."
+msgstr ""
+"Το %(system)s δεν δέχεται %(what)s. Επιλέξτε άλλη τιμή στο πεδίο «Τι "
+"εξάγεται»."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_form
+msgid ""
+"<span class=\"text-muted\" invisible=\"file_removed or row_count\">(empty - nothing to export for these days)</span>\n"
+"                                <span class=\"text-muted\" invisible=\"not file_removed\">(deleted)</span>"
+msgstr ""
+"<span class=\"text-muted\" invisible=\"file_removed or row_count\">(κενό - δεν υπάρχει τίποτα προς εξαγωγή για αυτές τις ημέρες)</span>\n"
+"                                <span class=\"text-muted\" invisible=\"not file_removed\">(διαγράφηκε)</span>"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_form
+msgid "<span>-</span>"
+msgstr "<span>-</span>"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_kanban
+msgid ""
+"<span>lines</span>\n"
+"                            <span invisible=\"not delivered\"> - delivered</span>"
+msgstr ""
+"<span>γραμμές</span>\n"
+"                            <span invisible=\"not delivered\"> - παραδόθηκε</span>"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid ""
+"<strong invisible=\"last_run_state != 'failed'\">The last file could not be made. </strong>\n"
+"                    <strong invisible=\"last_run_state != 'delivery_failed'\">The last file was made but not delivered. </strong>"
+msgstr ""
+"<strong invisible=\"last_run_state != 'failed'\">Δεν ήταν δυνατή η δημιουργία του τελευταίου αρχείου. </strong>\n"
+"                    <strong invisible=\"last_run_state != 'delivery_failed'\">Το τελευταίο αρχείο δημιουργήθηκε, αλλά δεν παραδόθηκε. </strong>"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid ""
+"A newer file of this export was made since (%(newer)s); it holds these days "
+"too, and this one would replace it. Deliver that one instead, or make a new "
+"one with 'Generate now' on the export."
+msgstr ""
+"Από τότε δημιουργήθηκε νεότερο αρχείο αυτής της εξαγωγής (%(newer)s)· "
+"περιέχει και αυτές τις ημέρες και το παρόν αρχείο θα το αντικαθιστούσε. "
+"Παραδώστε καλύτερα εκείνο ή δημιουργήστε νέο με το «Δημιουργία τώρα» στην "
+"εξαγωγή."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_needaction
+msgid "Action Needed"
+msgstr "Απαιτείται Ενέργεια"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_host
+msgid ""
+"Address of the payroll system's SFTP server, as its administrator gave it."
+msgstr ""
+"Διεύθυνση του διακομιστή SFTP του συστήματος μισθοδοσίας, όπως τη δόθηκε από"
+" τον διαχειριστή του."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.actions.act_window,help:hr_rfid_payroll_export.hr_rfid_payroll_export_action
+msgid ""
+"An export makes the file your payroll system reads - from the passes\n"
+"               through the doors or the attendance of each day - and puts it in a\n"
+"               folder or on an SFTP server, by hand or every day at a set hour."
+msgstr ""
+"Μια εξαγωγή δημιουργεί το αρχείο που διαβάζει το σύστημα μισθοδοσίας σας - από τις διελεύσεις\n"
+"               από τις πόρτες ή τις παρουσίες κάθε ημέρας - και το τοποθετεί σε\n"
+"               φάκελο ή σε διακομιστή SFTP, χειροκίνητα ή κάθε ημέρα σε καθορισμένη ώρα."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_host_key_offered
+msgid ""
+"Another key than the trusted one, shown by the SFTP server at the last "
+"delivery or test; nothing was sent to it. Compare it with the key the "
+"server's administrator gives you. Only when they match, press 'Trust the new"
+" server key'."
+msgstr ""
+"Κλειδί διαφορετικό από το έμπιστο, το οποίο παρουσίασε ο διακομιστής SFTP "
+"στην τελευταία παράδοση ή δοκιμή· δεν στάλθηκε τίποτα σε αυτόν. Συγκρίνετέ "
+"το με το κλειδί που σας δίνει ο διαχειριστής του διακομιστή. Μόνο όταν "
+"ταιριάζουν, πατήστε «Εμπιστοσύνη στο νέο κλειδί διακομιστή»."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__run_hour
+msgid "At"
+msgstr "Ώρα"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_attachment_count
+msgid "Attachment Count"
+msgstr "Αριθμός Συνημμένων"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields.selection,name:hr_rfid_payroll_export.selection__hr_rfid_payroll_export__source__attendance
+msgid "Attendance by day"
+msgstr "Παρουσίες ανά ημέρα"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__scheduled
+msgid "By the schedule"
+msgstr "Από το πρόγραμμα"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__can_deliver_again
+msgid "Can Deliver Again"
+msgstr "Δυνατότητα νέας παράδοσης"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__company_id
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__company_id
+msgid "Company"
+msgstr "Εταιρεία"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__company_id
+msgid ""
+"Company whose doors the passes in the file are from, as it was when the file"
+" was made."
+msgstr ""
+"Η εταιρεία από τις πόρτες της οποίας προέρχονται οι διελεύσεις του αρχείου, "
+"όπως ήταν όταν δημιουργήθηκε το αρχείο."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__create_uid
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__create_uid
+msgid "Created by"
+msgstr "Δημιουργήθηκε από"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__create_date
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__create_date
+msgid "Created on"
+msgstr "Δημιουργήθηκε στις"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_form
+msgid "Days"
+msgstr "Ημέρες"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__days_back
+msgid "Days back"
+msgstr "Ημέρες πίσω"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "Days back must be from 1 to %(most)s (export %(export)s)."
+msgstr ""
+"Η τιμή «Ημέρες πίσω» πρέπει να είναι από 1 έως %(most)s (εξαγωγή "
+"%(export)s)."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_form
+msgid "Deliver again"
+msgstr "Νέα παράδοση"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__delivered
+msgid "Delivered"
+msgstr "Παραδόθηκαν"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__delivery
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_search
+msgid "Delivery"
+msgstr "Παράδοση"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "Delivery works"
+msgstr "Η παράδοση λειτουργεί"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__display_name
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__display_name
+msgid "Display Name"
+msgstr "Εμφανιζόμενο όνομα"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields.selection,name:hr_rfid_payroll_export.selection__hr_rfid_payroll_export_run__state__done
+msgid "Done"
+msgstr "Ολοκληρωμένη"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__state
+msgid ""
+"Done: the file was made and handed over as the export says. Not delivered: "
+"the file was made but did not reach its folder or SFTP server; fix the cause"
+" and press 'Deliver again'. Not made: the file could not be made; the "
+"message says why."
+msgstr ""
+"Ολοκληρώθηκε: το αρχείο δημιουργήθηκε και παραδόθηκε όπως ορίζει η εξαγωγή. "
+"Δεν παραδόθηκε: το αρχείο δημιουργήθηκε, αλλά δεν έφτασε στον φάκελο ή στον "
+"διακομιστή SFTP· διορθώστε την αιτία και πατήστε «Νέα παράδοση». Δεν "
+"δημιουργήθηκε: δεν ήταν δυνατή η δημιουργία του αρχείου· το μήνυμα εξηγεί "
+"τον λόγο."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__skipped_note
+msgid ""
+"Each person left out of the file and why. Fill in what is missing on the "
+"employee and make the file again."
+msgstr ""
+"Κάθε άτομο που έμεινε εκτός του αρχείου και ο λόγος. Συμπληρώστε στον "
+"εργαζόμενο τα στοιχεία που λείπουν και δημιουργήστε ξανά το αρχείο."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.actions.act_window,help:hr_rfid_payroll_export.hr_rfid_payroll_export_run_action
+msgid ""
+"Every file an export makes is kept here with what happened to its\n"
+"               delivery. Press \"Generate now\" on the export, or let it run every day."
+msgstr ""
+"Κάθε αρχείο που δημιουργεί μια εξαγωγή διατηρείται εδώ, μαζί με το τι συνέβη στην\n"
+"               παράδοσή του. Πατήστε «Δημιουργία τώρα» στην εξαγωγή ή αφήστε την να εκτελείται κάθε ημέρα."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__run_ids
+msgid ""
+"Every file this export has made, newest first, with what happened to its "
+"delivery."
+msgstr ""
+"Όλα τα αρχεία που έχει δημιουργήσει αυτή η εξαγωγή, με τα νεότερα πρώτα, "
+"μαζί με το τι συνέβη στην παράδοσή τους."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__profile_id
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_search
+msgid "Export"
+msgstr "Εξαγωγή"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__file
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_form
+msgid "File"
+msgstr "Αρχείο"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__file_name
+msgid "File Name"
+msgstr "Όνομα Αρχείου"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__file_removed
+msgid "File Removed"
+msgstr "Το αρχείο αφαιρέθηκε"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "Fill in the SFTP server and the SFTP user (export %s)."
+msgstr "Συμπληρώστε τον διακομιστή SFTP και τον χρήστη SFTP (εξαγωγή %s)."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"Fill in the folder the file is written into (export %s). Only an "
+"administrator of the system can set it."
+msgstr ""
+"Συμπληρώστε τον φάκελο στον οποίο γράφεται το αρχείο (εξαγωγή %s). Μόνο "
+"διαχειριστής του συστήματος μπορεί να τον ορίσει."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__period_from
+msgid "First day in the file."
+msgstr "Πρώτη ημέρα στο αρχείο."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__folder_path
+msgid "Folder"
+msgstr "Φάκελος"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_path
+msgid ""
+"Folder on the SFTP server the file goes into, written with forward slashes. "
+"Empty means the folder the user lands in."
+msgstr ""
+"Φάκελος στον διακομιστή SFTP όπου τοποθετείται το αρχείο, γραμμένος με "
+"καθέτους (/). Αν μείνει κενό, χρησιμοποιείται ο φάκελος στον οποίο καταλήγει"
+" ο χρήστης κατά τη σύνδεση."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__folder_path_display
+#: model:ir.model.fields.selection,name:hr_rfid_payroll_export.selection__hr_rfid_payroll_export__delivery__folder
+msgid "Folder on the server"
+msgstr "Φάκελος στον διακομιστή"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_follower_ids
+msgid "Followers"
+msgstr "Ακόλουθοι"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Ακόλουθοι (Συνεργάτες)"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__period_from
+msgid "From"
+msgstr "Από"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__folder_path
+msgid ""
+"Full path of the folder on the Odoo server the file is written into. The "
+"folder must exist and Odoo must be allowed to write there; the file in it is"
+" replaced on every run. Only an administrator of the system can set it, "
+"because it is a place on the server itself."
+msgstr ""
+"Πλήρης διαδρομή του φακέλου στον διακομιστή Odoo στον οποίο γράφεται το "
+"αρχείο. Ο φάκελος πρέπει να υπάρχει και το Odoo πρέπει να έχει δικαίωμα "
+"εγγραφής σε αυτόν· το αρχείο μέσα του αντικαθίσταται σε κάθε εκτέλεση. Μόνο "
+"διαχειριστής του συστήματος μπορεί να τον ορίσει, επειδή πρόκειται για θέση "
+"στον ίδιο τον διακομιστή."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "Generate now"
+msgstr "Δημιουργία τώρα"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.actions.act_window,help:hr_rfid_payroll_export.hr_rfid_payroll_export_action
+msgid "Hand the passes to your payroll system"
+msgstr "Παραδώστε τις διελεύσεις στο σύστημα μισθοδοσίας σας"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__has_message
+msgid "Has Message"
+msgstr "Έχει Μήνυμα"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__run_hour
+msgid ""
+"Hour of the day the daily file is made, in the company's time zone. The "
+"schedule checks every hour, so the file is made within the hour after this "
+"time, once a day."
+msgstr ""
+"Ώρα της ημέρας κατά την οποία δημιουργείται το ημερήσιο αρχείο, στη ζώνη "
+"ώρας της εταιρείας. Ο προγραμματισμός ελέγχει κάθε ώρα, επομένως το αρχείο "
+"δημιουργείται μέσα στην ώρα που ακολουθεί, μία φορά την ημέρα."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__run_count
+msgid "How many files this export has made."
+msgstr "Πόσα αρχεία έχει δημιουργήσει αυτή η εξαγωγή."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__row_count
+msgid "How many lines the file holds."
+msgstr "Πόσες γραμμές περιέχει το αρχείο."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__skipped_count
+msgid ""
+"How many people were left out because the payroll system could not know them"
+" by the chosen number. Their names are below."
+msgstr ""
+"Πόσα άτομα έμειναν εκτός, επειδή το σύστημα μισθοδοσίας δεν θα μπορούσε να "
+"τα αναγνωρίσει με τον επιλεγμένο αριθμό. Τα ονόματά τους εμφανίζονται "
+"παρακάτω."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__days_back
+msgid ""
+"How many whole days before today go into the file, together with today so "
+"far. With 3, a file made on the 7th holds the 4th, 5th and 6th and the 7th "
+"until the moment it is made. From 1 to 366. Each person's day is counted in "
+"their own time zone."
+msgstr ""
+"Πόσες ολόκληρες ημέρες πριν από τη σημερινή περιλαμβάνονται στο αρχείο, μαζί"
+" με τη σημερινή ημέρα έως τώρα. Με τιμή 3, ένα αρχείο που δημιουργείται στις"
+" 7 του μήνα περιέχει τις 4, 5 και 6, καθώς και τις 7 έως τη στιγμή της "
+"δημιουργίας του. Από 1 έως 366. Η ημέρα κάθε ατόμου υπολογίζεται στη δική "
+"του ζώνη ώρας."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__id
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__id
+msgid "ID"
+msgstr "Κωδικός"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+"Αν είναι επιλεγμένο, υπάρχουν νέα μηνύματα που απαιτούν την προσοχή σας."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_has_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Αν είναι επιλεγμένο, ορισμένα μηνύματα έχουν σφάλμα παράδοσης."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_is_follower
+msgid "Is Follower"
+msgstr "Είναι Ακόλουθος"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields.selection,name:hr_rfid_payroll_export.selection__hr_rfid_payroll_export__delivery__download
+msgid "Keep for download"
+msgstr "Διατήρηση για λήψη"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_host_key_offered
+msgid "Key the server shows now"
+msgstr "Κλειδί που παρουσιάζει τώρα ο διακομιστής"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__write_uid
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__write_uid
+msgid "Last Updated by"
+msgstr "Τελευταία ενημέρωση από"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__write_date
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__write_date
+msgid "Last Updated on"
+msgstr "Τελευταία ενημέρωση στις"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__period_to
+msgid ""
+"Last day in the file; when it is the day the file was made, the file holds "
+"that day up to the moment it was made."
+msgstr ""
+"Τελευταία ημέρα στο αρχείο· όταν είναι η ημέρα δημιουργίας του αρχείου, το "
+"αρχείο περιέχει αυτή την ημέρα έως τη στιγμή της δημιουργίας του."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__last_run_id
+msgid "Last run"
+msgstr "Τελευταία εκτέλεση"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__last_run_started
+msgid "Last run at"
+msgstr "Τελευταία εκτέλεση στις"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__last_run_message
+msgid "Last run problem"
+msgstr "Πρόβλημα τελευταίας εκτέλεσης"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__last_run_state
+msgid "Last run result"
+msgstr "Αποτέλεσμα τελευταίας εκτέλεσης"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__skipped_note
+msgid "Left out"
+msgstr "Εκτός αρχείου"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__row_count
+msgid "Lines"
+msgstr "Γραμμές"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__started
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_search
+msgid "Made at"
+msgstr "Δημιουργήθηκε στις"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__auto_run
+msgid ""
+"Make and deliver the file once a day, at the hour below. When off, a file is"
+" made only with 'Generate now'."
+msgstr ""
+"Δημιουργία και παράδοση του αρχείου μία φορά την ημέρα, την παρακάτω ώρα. "
+"Όταν είναι ανενεργό, αρχείο δημιουργείται μόνο με το «Δημιουργία τώρα»."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__message
+msgid "Message"
+msgstr "Μήνυμα"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_has_error
+msgid "Message Delivery error"
+msgstr "Σφάλμα Παράδοσης Μηνύματος"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_ids
+msgid "Messages"
+msgstr "Μηνύματα"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__name
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__name
+msgid "Name"
+msgstr "Όνομα"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__file_name
+msgid "Name of the file, as the payroll system expects it."
+msgstr "Όνομα του αρχείου, όπως το αναμένει το σύστημα μισθοδοσίας."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"No file layout is installed for %s. Install the module of this payroll "
+"system."
+msgstr ""
+"Δεν έχει εγκατασταθεί διάταξη αρχείου για το %s. Εγκαταστήστε τη μονάδα "
+"αυτού του συστήματος μισθοδοσίας."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.actions.act_window,help:hr_rfid_payroll_export.hr_rfid_payroll_export_run_action
+msgid "No file made yet"
+msgstr "Δεν έχει δημιουργηθεί ακόμη αρχείο"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+#: model:ir.model.fields.selection,name:hr_rfid_payroll_export.selection__hr_rfid_payroll_export_run__state__delivery_failed
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_search
+msgid "Not delivered"
+msgstr "Δεν παραδόθηκε"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields.selection,name:hr_rfid_payroll_export.selection__hr_rfid_payroll_export_run__state__failed
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_search
+msgid "Not made"
+msgstr "Δεν δημιουργήθηκε"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Πλήθος ενεργειών"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_has_error_counter
+msgid "Number of errors"
+msgstr "Αριθμός σφαλμάτων"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Αριθμός μηνυμάτων που απαιτούν ενέργεια"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Αριθμός μηνυμάτων με σφάλμα παράδοσης"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "Odoo can write into the folder %s."
+msgstr "Το Odoo μπορεί να γράψει στον φάκελο %s."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"Odoo could not work with the SFTP server %(server)s:%(port)s (%(reason)s). "
+"Check the server's address and port, the user and the password, and the "
+"folder, or ask the server's administrator whether it is reachable from the "
+"Odoo server."
+msgstr ""
+"Το Odoo δεν μπόρεσε να συνεργαστεί με τον διακομιστή SFTP "
+"%(server)s:%(port)s (%(reason)s). Ελέγξτε τη διεύθυνση και τη θύρα του "
+"διακομιστή, τον χρήστη και τον κωδικό πρόσβασης, καθώς και τον φάκελο, ή "
+"ρωτήστε τον διαχειριστή του διακομιστή αν αυτός είναι προσβάσιμος από τον "
+"διακομιστή Odoo."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"Odoo is not allowed to write into the folder %s. Ask whoever runs the server"
+" to give it the right."
+msgstr ""
+"Το Odoo δεν έχει δικαίωμα εγγραφής στον φάκελο %s. Ζητήστε από τον υπεύθυνο "
+"του διακομιστή να του δώσει το δικαίωμα."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "Odoo logged in to %(server)s and sees the folder %(folder)s."
+msgstr "Το Odoo συνδέθηκε στον %(server)s και βλέπει τον φάκελο %(folder)s."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid ""
+"Odoo will send the files only to a server that shows this new key. Do this "
+"only after the server's administrator confirmed that this is the key of the "
+"server."
+msgstr ""
+"Το Odoo θα στέλνει τα αρχεία μόνο σε διακομιστή που παρουσιάζει αυτό το νέο "
+"κλειδί. Κάντε το μόνο αφού ο διαχειριστής του διακομιστή επιβεβαιώσει ότι "
+"αυτό είναι το κλειδί του διακομιστή."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__scheduled
+msgid ""
+"On when the daily schedule made this file; off when a person pressed "
+"'Generate now'."
+msgstr ""
+"Ενεργό όταν το αρχείο δημιουργήθηκε από το ημερήσιο πρόγραμμα· ανενεργό όταν"
+" κάποιος πάτησε «Δημιουργία τώρα»."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__delivered
+msgid ""
+"On when the file reached its folder or SFTP server. Off for a file kept for "
+"download only and for a delivery that failed."
+msgstr ""
+"Ενεργό όταν το αρχείο έφτασε στον φάκελο ή στον διακομιστή SFTP. Ανενεργό "
+"για αρχείο που διατηρείται μόνο για λήψη και για παράδοση που απέτυχε."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__file_removed
+msgid ""
+"On when the file was deleted 90 days after it was made. The run stays as the"
+" record of what was handed over and when."
+msgstr ""
+"Ενεργό όταν το αρχείο διαγράφηκε 90 ημέρες μετά τη δημιουργία του. Η "
+"εκτέλεση παραμένει ως αρχείο καταγραφής του τι παραδόθηκε και πότε."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__can_deliver_again
+msgid ""
+"On when this file was not delivered and is still the newest file of its "
+"export, so sending it again cannot replace a newer one."
+msgstr ""
+"Ενεργό όταν αυτό το αρχείο δεν παραδόθηκε και εξακολουθεί να είναι το "
+"νεότερο αρχείο της εξαγωγής του, ώστε η εκ νέου αποστολή του να μην μπορεί "
+"να αντικαταστήσει νεότερο."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid "Only a file that was not delivered can be delivered again."
+msgstr "Μόνο αρχείο που δεν παραδόθηκε μπορεί να παραδοθεί ξανά."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields.selection,name:hr_rfid_payroll_export.selection__hr_rfid_payroll_export__source__passes
+msgid "Passes through the doors"
+msgstr "Διελεύσεις από τις πόρτες"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__source
+msgid ""
+"Passes: every entry and exit through a reader with a direction, only when "
+"the door let the person through. Attendance: one line per person and day "
+"with the first arrival and the last departure. Some payroll systems take "
+"only one of the two."
+msgstr ""
+"Διελεύσεις: κάθε είσοδος και έξοδος από αναγνώστη με κατεύθυνση, μόνο όταν η"
+" πόρτα επέτρεψε στο άτομο να περάσει. Παρουσίες: μία γραμμή ανά άτομο και "
+"ημέρα με την πρώτη άφιξη και την τελευταία αναχώρηση. Ορισμένα συστήματα "
+"μισθοδοσίας δέχονται μόνο το ένα από τα δύο."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_password
+msgid ""
+"Password of the SFTP user. Only access control managers can see or change "
+"it."
+msgstr ""
+"Κωδικός πρόσβασης του χρήστη SFTP. Μόνο οι διαχειριστές ελέγχου πρόσβασης "
+"μπορούν να τον δουν ή να τον αλλάξουν."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "Payroll export"
+msgstr "Εξαγωγή μισθοδοσίας"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model,name:hr_rfid_payroll_export.model_hr_rfid_payroll_export
+msgid "Payroll export profile"
+msgstr "Προφίλ εξαγωγής μισθοδοσίας"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model,name:hr_rfid_payroll_export.model_hr_rfid_payroll_export_run
+msgid "Payroll export run"
+msgstr "Εκτέλεση εξαγωγής μισθοδοσίας"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.actions.act_window,name:hr_rfid_payroll_export.hr_rfid_payroll_export_action
+#: model:ir.ui.menu,name:hr_rfid_payroll_export.hr_rfid_payroll_export_menu
+msgid "Payroll exports"
+msgstr "Εξαγωγές μισθοδοσίας"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.actions.server,name:hr_rfid_payroll_export.ir_cron_hr_rfid_payroll_export_run_due_ir_actions_server
+msgid "Payroll exports: make the daily files"
+msgstr "Εξαγωγές μισθοδοσίας: δημιουργία των ημερήσιων αρχείων"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__target
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_search
+msgid "Payroll system"
+msgstr "Σύστημα μισθοδοσίας"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__skipped_count
+msgid "People left out"
+msgstr "Άτομα εκτός αρχείου"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_form
+msgid "People left out of the file"
+msgstr "Άτομα που έμειναν εκτός του αρχείου"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__employee_identifier
+msgid "Person is known by"
+msgstr "Το άτομο αναγνωρίζεται με"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_port
+msgid "Port of the SFTP server; 22 unless its administrator said otherwise."
+msgstr ""
+"Θύρα του διακομιστή SFTP· 22, εκτός αν ο διαχειριστής του έχει ορίσει "
+"διαφορετικά."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "RFID card number"
+msgstr "Αριθμός κάρτας RFID"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__state
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_search
+msgid "Result"
+msgstr "Αποτέλεσμα"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__run_count
+msgid "Run Count"
+msgstr "Πλήθος εκτελέσεων"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__auto_run
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_search
+msgid "Run every day"
+msgstr "Εκτέλεση κάθε ημέρα"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.actions.act_window,name:hr_rfid_payroll_export.hr_rfid_payroll_export_run_action
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__run_ids
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "Runs"
+msgstr "Εκτελέσεις"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_path
+msgid "SFTP folder"
+msgstr "Φάκελος SFTP"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_password
+msgid "SFTP password"
+msgstr "Κωδικός πρόσβασης SFTP"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_port
+msgid "SFTP port"
+msgstr "Θύρα SFTP"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_host
+#: model:ir.model.fields.selection,name:hr_rfid_payroll_export.selection__hr_rfid_payroll_export__delivery__sftp
+msgid "SFTP server"
+msgstr "Διακομιστής SFTP"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_user
+msgid "SFTP user"
+msgstr "Χρήστης SFTP"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"Sending over SFTP needs the SFTP library (paramiko) on the Odoo server. Ask "
+"whoever runs the server to install it, or choose another delivery."
+msgstr ""
+"Η αποστολή μέσω SFTP απαιτεί τη βιβλιοθήκη SFTP (paramiko) στον διακομιστή "
+"Odoo. Ζητήστε από τον υπεύθυνο του διακομιστή να την εγκαταστήσει ή επιλέξτε"
+" άλλον τρόπο παράδοσης."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "Test delivery"
+msgstr "Δοκιμή παράδοσης"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "The SFTP port must be a number from 1 to 65535 (export %s)."
+msgstr "Η θύρα SFTP πρέπει να είναι αριθμός από 1 έως 65535 (εξαγωγή %s)."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"The SFTP server %(server)s shows another key (%(seen)s) than the one Odoo "
+"trusts, so nothing was sent to it. Ask its administrator for the key of the "
+"server; only if it is this one, press 'Trust the new server key' on the "
+"export."
+msgstr ""
+"Ο διακομιστής SFTP %(server)s παρουσιάζει κλειδί (%(seen)s) διαφορετικό από "
+"εκείνο που εμπιστεύεται το Odoo, γι' αυτό δεν στάλθηκε τίποτα σε αυτόν. "
+"Ζητήστε από τον διαχειριστή του το κλειδί του διακομιστή· μόνο αν είναι "
+"αυτό, πατήστε «Εμπιστοσύνη στο νέο κλειδί διακομιστή» στην εξαγωγή."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"The SFTP server has shown another key (%s) since this page was opened, so "
+"nothing was trusted. Reload the page, compare the key it shows with the one "
+"the server's administrator gives you, and trust it only if they match."
+msgstr ""
+"Ο διακομιστής SFTP εμφάνισε άλλο κλειδί (%s) από τότε που ανοίχτηκε αυτή η "
+"σελίδα, επομένως δεν ορίστηκε τίποτα ως έμπιστο. Φορτώστε ξανά τη σελίδα, "
+"συγκρίνετε το κλειδί που εμφανίζει με αυτό που θα σας δώσει ο διαχειριστής "
+"του διακομιστή και εμπιστευτείτε το μόνο αν ταιριάζουν."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "The SFTP server has shown no other key; there is nothing new to trust."
+msgstr ""
+"Ο διακομιστής SFTP δεν έχει παρουσιάσει άλλο κλειδί· δεν υπάρχει νέο κλειδί "
+"προς εμπιστοσύνη."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "The SFTP server shows another key"
+msgstr "Ο διακομιστής SFTP παρουσιάζει άλλο κλειδί"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_host_key
+msgid ""
+"The SFTP server's key, remembered at the first delivery or test that worked."
+" Odoo sends the file only to a server that shows this key, so no other "
+"machine can pose as it."
+msgstr ""
+"Το κλειδί του διακομιστή SFTP, το οποίο αποθηκεύτηκε στην πρώτη επιτυχημένη "
+"παράδοση ή δοκιμή. Το Odoo στέλνει το αρχείο μόνο σε διακομιστή που "
+"παρουσιάζει αυτό το κλειδί, ώστε κανένα άλλο μηχάνημα να μην μπορεί να "
+"παριστάνει ότι είναι αυτός."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"The daily file was made but not delivered: %s It is tried again every hour; "
+"'Deliver again' on the run sends it once the cause is fixed."
+msgstr ""
+"Το ημερήσιο αρχείο δημιουργήθηκε, αλλά δεν παραδόθηκε: %s Γίνεται νέα "
+"προσπάθεια κάθε ώρα· με τη «Νέα παράδοση» στην εκτέλεση το αρχείο "
+"αποστέλλεται μόλις διορθωθεί η αιτία."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "The daily file was not made: %s"
+msgstr "Το ημερήσιο αρχείο δεν δημιουργήθηκε: %s"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"The export %s has already made files for its company, so its company cannot "
+"change. Make a new export for the other company."
+msgstr ""
+"Η εξαγωγή %s έχει ήδη δημιουργήσει αρχεία για την εταιρεία της, επομένως η "
+"εταιρεία της δεν μπορεί να αλλάξει. Δημιουργήστε νέα εξαγωγή για την άλλη "
+"εταιρεία."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__name
+msgid "The export and the moment this file was made."
+msgstr "Η εξαγωγή και η στιγμή δημιουργίας αυτού του αρχείου."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid ""
+"The export now keeps its files for download only, so there is nowhere to "
+"deliver this one. Download it from this run."
+msgstr ""
+"Η εξαγωγή πλέον διατηρεί τα αρχεία της μόνο για λήψη, επομένως δεν υπάρχει "
+"προορισμός για την παράδοση αυτού του αρχείου. Κάντε λήψη του από αυτή την "
+"εκτέλεση."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__profile_id
+msgid "The export this file was made for."
+msgstr "Η εξαγωγή για την οποία δημιουργήθηκε αυτό το αρχείο."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid "The file %s was delivered."
+msgstr "Το αρχείο %s παραδόθηκε."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__file
+msgid "The file as it was made and handed over."
+msgstr "Το αρχείο όπως δημιουργήθηκε και παραδόθηκε."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"The file could not be written into the folder %(folder)s (%(reason)s). Check"
+" that Odoo may write there and that the disk is not full, then deliver the "
+"file again."
+msgstr ""
+"Δεν ήταν δυνατή η εγγραφή του αρχείου στον φάκελο %(folder)s (%(reason)s). "
+"Ελέγξτε ότι το Odoo έχει δικαίωμα εγγραφής εκεί και ότι ο δίσκος δεν είναι "
+"γεμάτος και, στη συνέχεια, παραδώστε ξανά το αρχείο."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__company_id
+msgid ""
+"The file holds the passes through the doors of this company - the doors of "
+"its access control modules - or the attendance of its employees. It cannot "
+"be changed once the export has made a file."
+msgstr ""
+"Το αρχείο περιέχει τις διελεύσεις από τις πόρτες αυτής της εταιρείας - τις "
+"πόρτες των μονάδων ελέγχου πρόσβασής της - ή τις παρουσίες των εργαζομένων "
+"της. Δεν μπορεί να αλλάξει αφού η εξαγωγή δημιουργήσει ένα αρχείο."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid ""
+"The file of this run (%s lines) is missing from the files of the database, "
+"so nothing was sent. Make a new file with 'Generate now' on the export."
+msgstr ""
+"Το αρχείο αυτής της εκτέλεσης (%s γραμμές) λείπει από τα αρχεία της βάσης "
+"δεδομένων, επομένως δεν στάλθηκε τίποτα. Δημιουργήστε νέο αρχείο με την "
+"επιλογή «Δημιουργία τώρα» στην εξαγωγή."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid ""
+"The file of this run was deleted %s days after it was made. Make a new one "
+"with 'Generate now' on the export."
+msgstr ""
+"Το αρχείο αυτής της εκτέλεσης διαγράφηκε %s ημέρες μετά τη δημιουργία του. "
+"Δημιουργήστε νέο με το «Δημιουργία τώρα» στην εξαγωγή."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_form
+msgid ""
+"The file was deleted when the time files are kept ran out; this\n"
+"                    record of what was handed over stays."
+msgstr ""
+"Το αρχείο διαγράφηκε όταν έληξε ο χρόνος διατήρησης των αρχείων· αυτή η\n"
+"                    καταγραφή του τι παραδόθηκε παραμένει."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"The file was not made because of an error in the system. The server log of "
+"this time has the details."
+msgstr ""
+"Το αρχείο δεν δημιουργήθηκε λόγω σφάλματος του συστήματος. Οι λεπτομέρειες "
+"βρίσκονται στο αρχείο καταγραφής του διακομιστή για τη συγκεκριμένη ώρα."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"The folder %s does not exist on the Odoo server. Ask whoever runs the server"
+" to create it, or an administrator of the system to set another folder on "
+"the export."
+msgstr ""
+"Ο φάκελος %s δεν υπάρχει στον διακομιστή Odoo. Ζητήστε από τον υπεύθυνο του "
+"διακομιστή να τον δημιουργήσει ή από διαχειριστή του συστήματος να ορίσει "
+"άλλον φάκελο στην εξαγωγή."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__folder_path_display
+msgid ""
+"The folder on the Odoo server the file is written into. Only an "
+"administrator of the system can change it."
+msgstr ""
+"Ο φάκελος στον διακομιστή Odoo στον οποίο γράφεται το αρχείο. Μόνο "
+"διαχειριστής του συστήματος μπορεί να τον αλλάξει."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "The hour of the daily run must be between 00:00 and 23:59 (export %s)."
+msgstr ""
+"Η ώρα της ημερήσιας εκτέλεσης πρέπει να είναι μεταξύ 00:00 και 23:59 "
+"(εξαγωγή %s)."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__last_run_id
+msgid "The most recent file this export made."
+msgstr "Το πιο πρόσφατο αρχείο που δημιούργησε αυτή η εξαγωγή."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"The new file could not be put in place on the SFTP server (%(reason)s), and "
+"the old file could not be put back either: it is now %(backup)s on the "
+"server. Ask the server's administrator to rename it back to %(final)s, or "
+"deliver the file again once the server works."
+msgstr ""
+"Το νέο αρχείο δεν ήταν δυνατό να τοποθετηθεί στη θέση του στον διακομιστή "
+"SFTP (%(reason)s), ούτε ήταν δυνατό να επαναφερθεί το παλιό αρχείο: τώρα "
+"βρίσκεται στον διακομιστή ως %(backup)s. Ζητήστε από τον διαχειριστή του "
+"διακομιστή να το μετονομάσει ξανά σε %(final)s ή παραδώστε ξανά το αρχείο "
+"μόλις λειτουργήσει ο διακομιστής."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"The number this export knows people by (%s) is no longer in the system - the"
+" module that brought it was removed. Choose another 'Person is known by' on "
+"the export."
+msgstr ""
+"Ο αριθμός με τον οποίο αυτή η εξαγωγή αναγνωρίζει τα άτομα (%s) δεν υπάρχει "
+"πλέον στο σύστημα - η ενότητα που τον παρείχε καταργήθηκε. Επιλέξτε άλλη "
+"τιμή στο πεδίο «Person is known by» της εξαγωγής."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__target
+msgid ""
+"The payroll system that reads the file. It decides the file's name, its "
+"layout and what it takes - passes or attendance. Each system comes with its "
+"own module."
+msgstr ""
+"Το σύστημα μισθοδοσίας που διαβάζει το αρχείο. Καθορίζει το όνομα του "
+"αρχείου, τη διάταξή του και τι δέχεται - διελεύσεις ή παρουσίες. Κάθε "
+"σύστημα διατίθεται με δική του μονάδα."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"This export keeps the file for download only; there is no delivery to test."
+msgstr ""
+"Αυτή η εξαγωγή διατηρεί το αρχείο μόνο για λήψη· δεν υπάρχει παράδοση προς "
+"δοκιμή."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__period_to
+msgid "To"
+msgstr "Έως"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "Trust the new server key"
+msgstr "Εμπιστοσύνη στο νέο κλειδί διακομιστή"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_host_key
+msgid "Trusted server key"
+msgstr "Έμπιστο κλειδί διακομιστή"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_user
+msgid "User name for the SFTP server."
+msgstr "Όνομα χρήστη για τον διακομιστή SFTP."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__website_message_ids
+msgid "Website Messages"
+msgstr "Μηνύματα Ιστότοπου"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__website_message_ids
+msgid "Website communication history"
+msgstr "Ιστορικό επικοινωνίας ιστότοπου"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "What goes into the file"
+msgstr "Τι περιλαμβάνεται στο αρχείο"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__last_run_state
+msgid ""
+"What happened with the most recent file: delivered, made but not delivered, "
+"or not made at all."
+msgstr ""
+"Τι συνέβη με το πιο πρόσφατο αρχείο: παραδόθηκε, δημιουργήθηκε αλλά δεν "
+"παραδόθηκε ή δεν δημιουργήθηκε καθόλου."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__source
+msgid "What is exported"
+msgstr "Τι εξάγεται"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__name
+msgid ""
+"What this export is called in the list, e.g. the payroll system and the site"
+" it serves: 'HeRMeS - head office'."
+msgstr ""
+"Η ονομασία αυτής της εξαγωγής στη λίστα, π.χ. το σύστημα μισθοδοσίας και η "
+"εγκατάσταση που εξυπηρετεί: «HeRMeS - κεντρικά γραφεία»."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__last_run_message
+msgid "What went wrong with the most recent file, if anything."
+msgstr "Τι πήγε στραβά με το πιο πρόσφατο αρχείο, αν υπήρξε κάποιο πρόβλημα."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__message
+msgid "What went wrong, when something did."
+msgstr "Τι πήγε στραβά, όταν προέκυψε κάποιο πρόβλημα."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "When"
+msgstr "Πότε"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__started
+msgid "When the file was made."
+msgstr "Πότε δημιουργήθηκε το αρχείο."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__last_run_started
+msgid "When the most recent file was made."
+msgstr "Πότε δημιουργήθηκε το πιο πρόσφατο αρχείο."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "Where the file goes"
+msgstr "Προορισμός του αρχείου"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__delivery
+msgid ""
+"Where the file goes after it is made. Keep for download: it stays only on "
+"the run. Folder: written into a folder on the server Odoo runs on, e.g. a "
+"folder the payroll server shares. SFTP: sent to the payroll system's SFTP "
+"server. Every run keeps its file either way."
+msgstr ""
+"Πού πηγαίνει το αρχείο μετά τη δημιουργία του. Διατήρηση για λήψη: παραμένει"
+" μόνο στην εκτέλεση. Φάκελος: γράφεται σε φάκελο στον διακομιστή όπου "
+"εκτελείται το Odoo, π.χ. σε φάκελο που μοιράζεται ο διακομιστής μισθοδοσίας."
+" SFTP: αποστέλλεται στον διακομιστή SFTP του συστήματος μισθοδοσίας. Σε κάθε"
+" περίπτωση, κάθε εκτέλεση διατηρεί το αρχείο της."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__employee_identifier
+msgid ""
+"Which number of the person the payroll system knows them by. A person who "
+"has no such number is left out of the file and named in the run, so it can "
+"be filled in."
+msgstr ""
+"Με ποιον αριθμό του ατόμου το αναγνωρίζει το σύστημα μισθοδοσίας. Ένα άτομο "
+"που δεν έχει τέτοιον αριθμό μένει εκτός του αρχείου και αναφέρεται "
+"ονομαστικά στην εκτέλεση, ώστε να μπορεί να συμπληρωθεί ο αριθμός."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "e.g. /import"
+msgstr "π.χ. /import"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "e.g. /mnt/payroll/import"
+msgstr "π.χ. /mnt/payroll/import"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "e.g. HeRMeS - head office"
+msgstr "π.χ. HeRMeS - κεντρικά γραφεία"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "e.g. access_control"
+msgstr "π.χ. access_control"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "e.g. sftp.example.com"
+msgstr "π.χ. sftp.example.com"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "has more than one active card"
+msgstr "έχει περισσότερες από μία ενεργές κάρτες"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "has no %s"
+msgstr "δεν έχει %s"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "has no card in the system for this pass"
+msgstr "δεν έχει κάρτα στο σύστημα για αυτή τη διέλευση"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_payroll_export
+msgid "RFID Payroll Export"
+msgstr "Εξαγωγή μισθοδοσίας RFID"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_payroll_export
+msgid ""
+"Hand the passes through the doors or the attendance of each day to a payroll"
+" system as a file - kept for download, written to a folder or sent over "
+"SFTP, by hand or every day at a set hour"
+msgstr ""
+"Παράδοση των διελεύσεων από τις πόρτες ή των παρουσιών κάθε ημέρας σε "
+"σύστημα μισθοδοσίας ως αρχείο - με διατήρηση για λήψη, εγγραφή σε φάκελο ή "
+"αποστολή μέσω SFTP, χειροκίνητα ή κάθε ημέρα σε καθορισμένη ώρα"

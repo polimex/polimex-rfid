@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hr_rfid_payroll_export_manager,hr.rfid.payroll.export manager,model_hr_rfid_payroll_export,hr_rfid.hr_rfid_group_manager,1,1,1,1
+access_hr_rfid_payroll_export_run_manager,hr.rfid.payroll.export.run manager,model_hr_rfid_payroll_export_run,hr_rfid.hr_rfid_group_manager,1,0,0,0

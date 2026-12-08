@@ -1,0 +1,1280 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* hr_rfid_payroll_export
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-07 17:27+0000\n"
+"PO-Revision-Date: 2026-12-08 11:10\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"%(server)s cannot be the address of a server (%(reason)s). Correct the SFTP "
+"server of the export %(export)s as its administrator gave it, e.g. "
+"sftp.example.com."
+msgstr ""
+"%(server)s kann nicht die Adresse eines Servers sein (%(reason)s). "
+"Korrigieren Sie den SFTP-Server des Exports %(export)s so, wie ihn dessen "
+"Administrator angegeben hat, z. B. sftp.example.com."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "%(system)s does not take %(what)s. Choose another 'What is exported'."
+msgstr ""
+"%(system)s kann %(what)s nicht übernehmen. Wählen Sie bei „Was exportiert "
+"wird“ eine andere Option."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_form
+msgid ""
+"<span class=\"text-muted\" invisible=\"file_removed or row_count\">(empty - nothing to export for these days)</span>\n"
+"                                <span class=\"text-muted\" invisible=\"not file_removed\">(deleted)</span>"
+msgstr ""
+"<span class=\"text-muted\" invisible=\"file_removed or row_count\">(leer - für diese Tage gibt es nichts zu exportieren)</span>\n"
+"                                <span class=\"text-muted\" invisible=\"not file_removed\">(gelöscht)</span>"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_form
+msgid "<span>-</span>"
+msgstr "<span>-</span>"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_kanban
+msgid ""
+"<span>lines</span>\n"
+"                            <span invisible=\"not delivered\"> - delivered</span>"
+msgstr ""
+"<span>Zeilen</span>\n"
+"                            <span invisible=\"not delivered\"> - übermittelt</span>"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid ""
+"<strong invisible=\"last_run_state != 'failed'\">The last file could not be made. </strong>\n"
+"                    <strong invisible=\"last_run_state != 'delivery_failed'\">The last file was made but not delivered. </strong>"
+msgstr ""
+"<strong invisible=\"last_run_state != 'failed'\">Die letzte Datei konnte nicht erstellt werden. </strong>\n"
+"                    <strong invisible=\"last_run_state != 'delivery_failed'\">Die letzte Datei wurde erstellt, aber nicht übermittelt. </strong>"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid ""
+"A newer file of this export was made since (%(newer)s); it holds these days "
+"too, and this one would replace it. Deliver that one instead, or make a new "
+"one with 'Generate now' on the export."
+msgstr ""
+"Seitdem wurde eine neuere Datei dieses Exports erstellt (%(newer)s). Sie "
+"enthält auch diese Tage, und die vorliegende Datei würde sie ersetzen. "
+"Übermitteln Sie stattdessen die neuere Datei oder erstellen Sie beim Export "
+"mit „Jetzt erstellen“ eine neue."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_needaction
+msgid "Action Needed"
+msgstr "Aktion erforderlich"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_host
+msgid ""
+"Address of the payroll system's SFTP server, as its administrator gave it."
+msgstr ""
+"Adresse des SFTP-Servers des Lohnabrechnungssystems, wie sie dessen "
+"Administrator angegeben hat."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.actions.act_window,help:hr_rfid_payroll_export.hr_rfid_payroll_export_action
+msgid ""
+"An export makes the file your payroll system reads - from the passes\n"
+"               through the doors or the attendance of each day - and puts it in a\n"
+"               folder or on an SFTP server, by hand or every day at a set hour."
+msgstr ""
+"Ein Export erstellt die Datei, die Ihr Lohnabrechnungssystem einliest - aus den\n"
+"               Durchgängen durch die Türen oder der Anwesenheit jedes Tages - und legt sie in\n"
+"               einem Ordner oder auf einem SFTP-Server ab, manuell oder täglich zu einer festgelegten Uhrzeit."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_host_key_offered
+msgid ""
+"Another key than the trusted one, shown by the SFTP server at the last "
+"delivery or test; nothing was sent to it. Compare it with the key the "
+"server's administrator gives you. Only when they match, press 'Trust the new"
+" server key'."
+msgstr ""
+"Ein anderer als der vertrauenswürdige Schlüssel, den der SFTP-Server bei der"
+" letzten Übermittlung oder beim letzten Test vorgewiesen hat; es wurde "
+"nichts an ihn gesendet. Vergleichen Sie ihn mit dem Schlüssel, den Sie vom "
+"Administrator des Servers erhalten. Klicken Sie nur dann auf „Neuem "
+"Serverschlüssel vertrauen“, wenn beide übereinstimmen."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__run_hour
+msgid "At"
+msgstr "Um"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_attachment_count
+msgid "Attachment Count"
+msgstr "Anzahl Anhänge"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields.selection,name:hr_rfid_payroll_export.selection__hr_rfid_payroll_export__source__attendance
+msgid "Attendance by day"
+msgstr "Anwesenheit nach Tagen"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__scheduled
+msgid "By the schedule"
+msgstr "Durch den Zeitplan"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__can_deliver_again
+msgid "Can Deliver Again"
+msgstr "Erneute Übermittlung möglich"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__company_id
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__company_id
+msgid "Company"
+msgstr "Unternehmen"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__company_id
+msgid ""
+"Company whose doors the passes in the file are from, as it was when the file"
+" was made."
+msgstr ""
+"Unternehmen, von dessen Türen die Durchgänge in der Datei stammen, Stand zum"
+" Zeitpunkt der Dateierstellung."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__create_uid
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__create_uid
+msgid "Created by"
+msgstr "Erstellt von"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__create_date
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__create_date
+msgid "Created on"
+msgstr "Erstellt am"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_form
+msgid "Days"
+msgstr "Tage"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__days_back
+msgid "Days back"
+msgstr "Tage rückwirkend"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "Days back must be from 1 to %(most)s (export %(export)s)."
+msgstr ""
+"„Tage rückwirkend“ muss zwischen 1 und %(most)s liegen (Export %(export)s)."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_form
+msgid "Deliver again"
+msgstr "Erneut übermitteln"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__delivered
+msgid "Delivered"
+msgstr "Zugestellt"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__delivery
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_search
+msgid "Delivery"
+msgstr "Lieferung"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "Delivery works"
+msgstr "Die Übermittlung funktioniert"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__display_name
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__display_name
+msgid "Display Name"
+msgstr "Anzeigename"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields.selection,name:hr_rfid_payroll_export.selection__hr_rfid_payroll_export_run__state__done
+msgid "Done"
+msgstr "Erledigt"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__state
+msgid ""
+"Done: the file was made and handed over as the export says. Not delivered: "
+"the file was made but did not reach its folder or SFTP server; fix the cause"
+" and press 'Deliver again'. Not made: the file could not be made; the "
+"message says why."
+msgstr ""
+"Erledigt: Die Datei wurde erstellt und wie im Export festgelegt übergeben. "
+"Nicht übermittelt: Die Datei wurde erstellt, hat aber ihren Ordner oder "
+"SFTP-Server nicht erreicht; beheben Sie die Ursache und klicken Sie auf "
+"„Erneut übermitteln“. Nicht erstellt: Die Datei konnte nicht erstellt "
+"werden; die Meldung nennt den Grund."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__skipped_note
+msgid ""
+"Each person left out of the file and why. Fill in what is missing on the "
+"employee and make the file again."
+msgstr ""
+"Jede Person, die nicht in die Datei aufgenommen wurde, mit dem Grund dafür. "
+"Ergänzen Sie die fehlenden Angaben beim Mitarbeiter und erstellen Sie die "
+"Datei erneut."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.actions.act_window,help:hr_rfid_payroll_export.hr_rfid_payroll_export_run_action
+msgid ""
+"Every file an export makes is kept here with what happened to its\n"
+"               delivery. Press \"Generate now\" on the export, or let it run every day."
+msgstr ""
+"Jede Datei, die ein Export erstellt, wird hier zusammen mit dem aufbewahrt, was bei ihrer\n"
+"               Übermittlung geschehen ist. Klicken Sie beim Export auf „Jetzt erstellen“ oder lassen Sie ihn täglich ausführen."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__run_ids
+msgid ""
+"Every file this export has made, newest first, with what happened to its "
+"delivery."
+msgstr ""
+"Alle Dateien, die dieser Export erstellt hat, die neuesten zuerst, jeweils "
+"mit dem, was bei der Übermittlung geschehen ist."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__profile_id
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_search
+msgid "Export"
+msgstr "Exportieren"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__file
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_form
+msgid "File"
+msgstr "Datei"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__file_name
+msgid "File Name"
+msgstr "Dateiname"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__file_removed
+msgid "File Removed"
+msgstr "Datei entfernt"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "Fill in the SFTP server and the SFTP user (export %s)."
+msgstr "Geben Sie den SFTP-Server und den SFTP-Benutzer an (Export %s)."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"Fill in the folder the file is written into (export %s). Only an "
+"administrator of the system can set it."
+msgstr ""
+"Geben Sie den Ordner an, in den die Datei geschrieben wird (Export %s). Nur "
+"ein Administrator des Systems kann ihn festlegen."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__period_from
+msgid "First day in the file."
+msgstr "Erster Tag in der Datei."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__folder_path
+msgid "Folder"
+msgstr "Ordner"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_path
+msgid ""
+"Folder on the SFTP server the file goes into, written with forward slashes. "
+"Empty means the folder the user lands in."
+msgstr ""
+"Ordner auf dem SFTP-Server, in dem die Datei abgelegt wird, mit "
+"Schrägstrichen (/) geschrieben. Bleibt das Feld leer, wird der Ordner "
+"verwendet, in dem der Benutzer nach der Anmeldung landet."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__folder_path_display
+#: model:ir.model.fields.selection,name:hr_rfid_payroll_export.selection__hr_rfid_payroll_export__delivery__folder
+msgid "Folder on the server"
+msgstr "Ordner auf dem Server"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_follower_ids
+msgid "Followers"
+msgstr "Follower"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Follower (Partner)"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__period_from
+msgid "From"
+msgstr "Von"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__folder_path
+msgid ""
+"Full path of the folder on the Odoo server the file is written into. The "
+"folder must exist and Odoo must be allowed to write there; the file in it is"
+" replaced on every run. Only an administrator of the system can set it, "
+"because it is a place on the server itself."
+msgstr ""
+"Vollständiger Pfad des Ordners auf dem Odoo-Server, in den die Datei "
+"geschrieben wird. Der Ordner muss vorhanden sein und Odoo muss dort "
+"Schreibrechte haben; die Datei darin wird bei jedem Lauf ersetzt. Nur ein "
+"Administrator des Systems kann ihn festlegen, da es sich um einen "
+"Speicherort auf dem Server selbst handelt."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "Generate now"
+msgstr "Jetzt erstellen"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.actions.act_window,help:hr_rfid_payroll_export.hr_rfid_payroll_export_action
+msgid "Hand the passes to your payroll system"
+msgstr "Übergeben Sie die Durchgänge an Ihr Lohnabrechnungssystem"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__has_message
+msgid "Has Message"
+msgstr "Hat eine Nachricht"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__run_hour
+msgid ""
+"Hour of the day the daily file is made, in the company's time zone. The "
+"schedule checks every hour, so the file is made within the hour after this "
+"time, once a day."
+msgstr ""
+"Uhrzeit, zu der die tägliche Datei erstellt wird, in der Zeitzone des "
+"Unternehmens. Der Zeitplan prüft jede Stunde, sodass die Datei einmal "
+"täglich innerhalb der Stunde nach dieser Uhrzeit erstellt wird."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__run_count
+msgid "How many files this export has made."
+msgstr "Wie viele Dateien dieser Export erstellt hat."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__row_count
+msgid "How many lines the file holds."
+msgstr "Wie viele Zeilen die Datei enthält."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__skipped_count
+msgid ""
+"How many people were left out because the payroll system could not know them"
+" by the chosen number. Their names are below."
+msgstr ""
+"Wie viele Personen nicht aufgenommen wurden, weil das Lohnabrechnungssystem "
+"sie anhand der gewählten Nummer nicht zuordnen könnte. Ihre Namen stehen "
+"unten."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__days_back
+msgid ""
+"How many whole days before today go into the file, together with today so "
+"far. With 3, a file made on the 7th holds the 4th, 5th and 6th and the 7th "
+"until the moment it is made. From 1 to 366. Each person's day is counted in "
+"their own time zone."
+msgstr ""
+"Wie viele ganze Tage vor dem heutigen Tag in die Datei aufgenommen werden, "
+"zusammen mit dem bisherigen heutigen Tag. Bei 3 enthält eine am 7. erstellte"
+" Datei den 4., 5. und 6. sowie den 7. bis zum Zeitpunkt der Erstellung. Von "
+"1 bis 366. Der Tag jeder Person wird in ihrer eigenen Zeitzone gerechnet."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__id
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__id
+msgid "ID"
+msgstr "ID"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Wenn aktiviert, erfordern neue Nachrichten Ihre Aufmerksamkeit."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_has_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+"Wenn aktiviert, liegt bei einigen Nachrichten ein Übermittlungsfehler vor."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_is_follower
+msgid "Is Follower"
+msgstr "Ist Follower"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields.selection,name:hr_rfid_payroll_export.selection__hr_rfid_payroll_export__delivery__download
+msgid "Keep for download"
+msgstr "Zum Download bereithalten"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_host_key_offered
+msgid "Key the server shows now"
+msgstr "Schlüssel, den der Server jetzt vorweist"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__write_uid
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__write_uid
+msgid "Last Updated by"
+msgstr "Zuletzt aktualisiert von"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__write_date
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__write_date
+msgid "Last Updated on"
+msgstr "Zuletzt aktualisiert am"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__period_to
+msgid ""
+"Last day in the file; when it is the day the file was made, the file holds "
+"that day up to the moment it was made."
+msgstr ""
+"Letzter Tag in der Datei. Ist es der Tag, an dem die Datei erstellt wurde, "
+"enthält sie diesen Tag bis zum Zeitpunkt der Erstellung."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__last_run_id
+msgid "Last run"
+msgstr "Letzter Lauf"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__last_run_started
+msgid "Last run at"
+msgstr "Letzter Lauf am"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__last_run_message
+msgid "Last run problem"
+msgstr "Problem beim letzten Lauf"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__last_run_state
+msgid "Last run result"
+msgstr "Ergebnis des letzten Laufs"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__skipped_note
+msgid "Left out"
+msgstr "Nicht aufgenommen"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__row_count
+msgid "Lines"
+msgstr "Zeilen"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__started
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_search
+msgid "Made at"
+msgstr "Erstellt am"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__auto_run
+msgid ""
+"Make and deliver the file once a day, at the hour below. When off, a file is"
+" made only with 'Generate now'."
+msgstr ""
+"Die Datei einmal täglich zur unten angegebenen Uhrzeit erstellen und "
+"übermitteln. Ist die Option deaktiviert, wird eine Datei nur mit „Jetzt "
+"erstellen“ erzeugt."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__message
+msgid "Message"
+msgstr "Nachricht"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_has_error
+msgid "Message Delivery error"
+msgstr "Nachricht mit Übermittlungsfehler"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_ids
+msgid "Messages"
+msgstr "Nachrichten"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__name
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__name
+msgid "Name"
+msgstr "Name"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__file_name
+msgid "Name of the file, as the payroll system expects it."
+msgstr "Name der Datei, wie ihn das Lohnabrechnungssystem erwartet."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"No file layout is installed for %s. Install the module of this payroll "
+"system."
+msgstr ""
+"Für %s ist kein Dateiaufbau installiert. Installieren Sie das Modul dieses "
+"Lohnabrechnungssystems."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.actions.act_window,help:hr_rfid_payroll_export.hr_rfid_payroll_export_run_action
+msgid "No file made yet"
+msgstr "Noch keine Datei erstellt"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+#: model:ir.model.fields.selection,name:hr_rfid_payroll_export.selection__hr_rfid_payroll_export_run__state__delivery_failed
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_search
+msgid "Not delivered"
+msgstr "Nicht übermittelt"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields.selection,name:hr_rfid_payroll_export.selection__hr_rfid_payroll_export_run__state__failed
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_search
+msgid "Not made"
+msgstr "Nicht erstellt"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Anzahl Aktionen"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_has_error_counter
+msgid "Number of errors"
+msgstr "Anzahl Fehler"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Anzahl der Nachrichten, die eine Aktion erfordern"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Anzahl Nachrichten mit Übermittlungsfehler"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "Odoo can write into the folder %s."
+msgstr "Odoo kann in den Ordner %s schreiben."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"Odoo could not work with the SFTP server %(server)s:%(port)s (%(reason)s). "
+"Check the server's address and port, the user and the password, and the "
+"folder, or ask the server's administrator whether it is reachable from the "
+"Odoo server."
+msgstr ""
+"Odoo konnte nicht mit dem SFTP-Server %(server)s:%(port)s arbeiten "
+"(%(reason)s). Prüfen Sie Adresse und Port des Servers, Benutzer und Passwort"
+" sowie den Ordner, oder fragen Sie den Administrator des Servers, ob dieser "
+"vom Odoo-Server aus erreichbar ist."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"Odoo is not allowed to write into the folder %s. Ask whoever runs the server"
+" to give it the right."
+msgstr ""
+"Odoo darf nicht in den Ordner %s schreiben. Bitten Sie den Betreiber des "
+"Servers, Odoo dieses Recht zu erteilen."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "Odoo logged in to %(server)s and sees the folder %(folder)s."
+msgstr ""
+"Odoo hat sich bei %(server)s angemeldet und sieht den Ordner %(folder)s."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid ""
+"Odoo will send the files only to a server that shows this new key. Do this "
+"only after the server's administrator confirmed that this is the key of the "
+"server."
+msgstr ""
+"Odoo sendet die Dateien dann nur an einen Server, der diesen neuen Schlüssel"
+" vorweist. Tun Sie dies erst, nachdem der Administrator des Servers "
+"bestätigt hat, dass dies der Schlüssel des Servers ist."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__scheduled
+msgid ""
+"On when the daily schedule made this file; off when a person pressed "
+"'Generate now'."
+msgstr ""
+"Aktiviert, wenn der tägliche Zeitplan diese Datei erstellt hat; deaktiviert,"
+" wenn eine Person auf „Jetzt erstellen“ geklickt hat."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__delivered
+msgid ""
+"On when the file reached its folder or SFTP server. Off for a file kept for "
+"download only and for a delivery that failed."
+msgstr ""
+"Aktiviert, wenn die Datei ihren Ordner oder SFTP-Server erreicht hat. "
+"Deaktiviert bei einer Datei, die nur zum Download bereitgehalten wird, und "
+"bei einer fehlgeschlagenen Übermittlung."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__file_removed
+msgid ""
+"On when the file was deleted 90 days after it was made. The run stays as the"
+" record of what was handed over and when."
+msgstr ""
+"Aktiviert, wenn die Datei 90 Tage nach ihrer Erstellung gelöscht wurde. Der "
+"Lauf bleibt als Nachweis darüber erhalten, was wann übergeben wurde."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__can_deliver_again
+msgid ""
+"On when this file was not delivered and is still the newest file of its "
+"export, so sending it again cannot replace a newer one."
+msgstr ""
+"Aktiviert, wenn diese Datei nicht übermittelt wurde und noch die neueste "
+"Datei ihres Exports ist, sodass ein erneutes Senden keine neuere Datei "
+"ersetzen kann."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid "Only a file that was not delivered can be delivered again."
+msgstr ""
+"Nur eine Datei, die nicht übermittelt wurde, kann erneut übermittelt werden."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields.selection,name:hr_rfid_payroll_export.selection__hr_rfid_payroll_export__source__passes
+msgid "Passes through the doors"
+msgstr "Durchgänge durch die Türen"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__source
+msgid ""
+"Passes: every entry and exit through a reader with a direction, only when "
+"the door let the person through. Attendance: one line per person and day "
+"with the first arrival and the last departure. Some payroll systems take "
+"only one of the two."
+msgstr ""
+"Durchgänge: jeder Eintritt und Austritt über einen Leser mit "
+"Richtungsangabe, jedoch nur, wenn die Tür die Person durchgelassen hat. "
+"Anwesenheit: eine Zeile je Person und Tag mit dem ersten Kommen und dem "
+"letzten Gehen. Manche Lohnabrechnungssysteme übernehmen nur eines von "
+"beiden."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_password
+msgid ""
+"Password of the SFTP user. Only access control managers can see or change "
+"it."
+msgstr ""
+"Passwort des SFTP-Benutzers. Nur Manager der Zutrittskontrolle können es "
+"sehen oder ändern."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "Payroll export"
+msgstr "Lohnabrechnungsexport"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model,name:hr_rfid_payroll_export.model_hr_rfid_payroll_export
+msgid "Payroll export profile"
+msgstr "Profil für den Lohnabrechnungsexport"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model,name:hr_rfid_payroll_export.model_hr_rfid_payroll_export_run
+msgid "Payroll export run"
+msgstr "Lauf des Lohnabrechnungsexports"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.actions.act_window,name:hr_rfid_payroll_export.hr_rfid_payroll_export_action
+#: model:ir.ui.menu,name:hr_rfid_payroll_export.hr_rfid_payroll_export_menu
+msgid "Payroll exports"
+msgstr "Lohnabrechnungsexporte"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.actions.server,name:hr_rfid_payroll_export.ir_cron_hr_rfid_payroll_export_run_due_ir_actions_server
+msgid "Payroll exports: make the daily files"
+msgstr "Lohnabrechnungsexporte: tägliche Dateien erstellen"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__target
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_search
+msgid "Payroll system"
+msgstr "Lohnabrechnungssystem"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__skipped_count
+msgid "People left out"
+msgstr "Nicht aufgenommene Personen"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_form
+msgid "People left out of the file"
+msgstr "Nicht in die Datei aufgenommene Personen"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__employee_identifier
+msgid "Person is known by"
+msgstr "Person wird erkannt an"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_port
+msgid "Port of the SFTP server; 22 unless its administrator said otherwise."
+msgstr ""
+"Port des SFTP-Servers; 22, sofern dessen Administrator nichts anderes "
+"angegeben hat."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "RFID card number"
+msgstr "Nummer der RFID Karte"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__state
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_search
+msgid "Result"
+msgstr "Ergebnis"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__run_count
+msgid "Run Count"
+msgstr "Anzahl Läufe"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__auto_run
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_search
+msgid "Run every day"
+msgstr "Täglich ausführen"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.actions.act_window,name:hr_rfid_payroll_export.hr_rfid_payroll_export_run_action
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__run_ids
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "Runs"
+msgstr "Läufe"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_path
+msgid "SFTP folder"
+msgstr "SFTP-Ordner"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_password
+msgid "SFTP password"
+msgstr "SFTP-Passwort"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_port
+msgid "SFTP port"
+msgstr "SFTP-Port"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_host
+#: model:ir.model.fields.selection,name:hr_rfid_payroll_export.selection__hr_rfid_payroll_export__delivery__sftp
+msgid "SFTP server"
+msgstr "SFTP-Server"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_user
+msgid "SFTP user"
+msgstr "SFTP-Benutzer"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"Sending over SFTP needs the SFTP library (paramiko) on the Odoo server. Ask "
+"whoever runs the server to install it, or choose another delivery."
+msgstr ""
+"Für das Senden über SFTP wird die SFTP-Bibliothek (paramiko) auf dem Odoo-"
+"Server benötigt. Bitten Sie den Betreiber des Servers, sie zu installieren, "
+"oder wählen Sie eine andere Art der Übermittlung."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "Test delivery"
+msgstr "Übermittlung testen"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "The SFTP port must be a number from 1 to 65535 (export %s)."
+msgstr "Der SFTP-Port muss eine Zahl von 1 bis 65535 sein (Export %s)."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"The SFTP server %(server)s shows another key (%(seen)s) than the one Odoo "
+"trusts, so nothing was sent to it. Ask its administrator for the key of the "
+"server; only if it is this one, press 'Trust the new server key' on the "
+"export."
+msgstr ""
+"Der SFTP-Server %(server)s weist einen anderen Schlüssel (%(seen)s) vor als "
+"den, dem Odoo vertraut. Deshalb wurde nichts an ihn gesendet. Fragen Sie "
+"dessen Administrator nach dem Schlüssel des Servers; nur wenn es dieser ist,"
+" klicken Sie beim Export auf „Neuem Serverschlüssel vertrauen“."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"The SFTP server has shown another key (%s) since this page was opened, so "
+"nothing was trusted. Reload the page, compare the key it shows with the one "
+"the server's administrator gives you, and trust it only if they match."
+msgstr ""
+"Der SFTP-Server hat seit dem Öffnen dieser Seite einen anderen Schlüssel "
+"(%s) vorgewiesen, daher wurde nichts als vertrauenswürdig eingestuft. Laden "
+"Sie die Seite neu, vergleichen Sie den angezeigten Schlüssel mit dem, den "
+"Ihnen der Administrator des Servers nennt, und vertrauen Sie ihm nur, wenn "
+"beide übereinstimmen."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "The SFTP server has shown no other key; there is nothing new to trust."
+msgstr ""
+"Der SFTP-Server hat keinen anderen Schlüssel vorgewiesen; es gibt keinen "
+"neuen Schlüssel, dem vertraut werden könnte."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "The SFTP server shows another key"
+msgstr "Der SFTP-Server weist einen anderen Schlüssel vor"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_host_key
+msgid ""
+"The SFTP server's key, remembered at the first delivery or test that worked."
+" Odoo sends the file only to a server that shows this key, so no other "
+"machine can pose as it."
+msgstr ""
+"Der Schlüssel des SFTP-Servers, gespeichert bei der ersten erfolgreichen "
+"Übermittlung oder beim ersten erfolgreichen Test. Odoo sendet die Datei nur "
+"an einen Server, der diesen Schlüssel vorweist, sodass sich kein anderer "
+"Rechner als dieser Server ausgeben kann."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"The daily file was made but not delivered: %s It is tried again every hour; "
+"'Deliver again' on the run sends it once the cause is fixed."
+msgstr ""
+"Die tägliche Datei wurde erstellt, aber nicht übermittelt: %s Die "
+"Übermittlung wird jede Stunde erneut versucht; sobald die Ursache behoben "
+"ist, wird die Datei mit „Erneut übermitteln“ beim Lauf gesendet."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "The daily file was not made: %s"
+msgstr "Die tägliche Datei wurde nicht erstellt: %s"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"The export %s has already made files for its company, so its company cannot "
+"change. Make a new export for the other company."
+msgstr ""
+"Der Export %s hat bereits Dateien für sein Unternehmen erstellt, daher kann "
+"das Unternehmen nicht geändert werden. Legen Sie für das andere Unternehmen "
+"einen neuen Export an."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__name
+msgid "The export and the moment this file was made."
+msgstr "Der Export und der Zeitpunkt, zu dem diese Datei erstellt wurde."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid ""
+"The export now keeps its files for download only, so there is nowhere to "
+"deliver this one. Download it from this run."
+msgstr ""
+"Der Export hält seine Dateien jetzt nur noch zum Download bereit, daher gibt"
+" es kein Ziel, an das diese Datei übermittelt werden kann. Laden Sie sie aus"
+" diesem Lauf herunter."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__profile_id
+msgid "The export this file was made for."
+msgstr "Der Export, für den diese Datei erstellt wurde."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid "The file %s was delivered."
+msgstr "Die Datei %s wurde übermittelt."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__file
+msgid "The file as it was made and handed over."
+msgstr "Die Datei, wie sie erstellt und übergeben wurde."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"The file could not be written into the folder %(folder)s (%(reason)s). Check"
+" that Odoo may write there and that the disk is not full, then deliver the "
+"file again."
+msgstr ""
+"Die Datei konnte nicht in den Ordner %(folder)s geschrieben werden "
+"(%(reason)s). Prüfen Sie, ob Odoo dort schreiben darf und der Datenträger "
+"nicht voll ist, und übermitteln Sie die Datei dann erneut."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__company_id
+msgid ""
+"The file holds the passes through the doors of this company - the doors of "
+"its access control modules - or the attendance of its employees. It cannot "
+"be changed once the export has made a file."
+msgstr ""
+"Die Datei enthält die Durchgänge durch die Türen dieses Unternehmens - die "
+"Türen seiner Zutrittskontrollmodule - oder die Anwesenheit seiner "
+"Mitarbeiter. Das Unternehmen kann nicht mehr geändert werden, sobald der "
+"Export eine Datei erstellt hat."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid ""
+"The file of this run (%s lines) is missing from the files of the database, "
+"so nothing was sent. Make a new file with 'Generate now' on the export."
+msgstr ""
+"Die Datei dieses Laufs (%s Zeilen) fehlt unter den Dateien der Datenbank, "
+"daher wurde nichts gesendet. Erstellen Sie mit „Jetzt erstellen“ im Export "
+"eine neue Datei."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid ""
+"The file of this run was deleted %s days after it was made. Make a new one "
+"with 'Generate now' on the export."
+msgstr ""
+"Die Datei dieses Laufs wurde %s Tage nach ihrer Erstellung gelöscht. "
+"Erstellen Sie beim Export mit „Jetzt erstellen“ eine neue."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_run_view_form
+msgid ""
+"The file was deleted when the time files are kept ran out; this\n"
+"                    record of what was handed over stays."
+msgstr ""
+"Die Datei wurde nach Ablauf der Aufbewahrungsfrist für Dateien gelöscht; dieser\n"
+"                    Nachweis darüber, was übergeben wurde, bleibt erhalten."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"The file was not made because of an error in the system. The server log of "
+"this time has the details."
+msgstr ""
+"Die Datei wurde aufgrund eines Systemfehlers nicht erstellt. Einzelheiten "
+"stehen im Serverprotokoll zu diesem Zeitpunkt."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"The folder %s does not exist on the Odoo server. Ask whoever runs the server"
+" to create it, or an administrator of the system to set another folder on "
+"the export."
+msgstr ""
+"Der Ordner %s ist auf dem Odoo-Server nicht vorhanden. Bitten Sie den "
+"Betreiber des Servers, ihn anzulegen, oder einen Administrator des Systems, "
+"beim Export einen anderen Ordner festzulegen."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__folder_path_display
+msgid ""
+"The folder on the Odoo server the file is written into. Only an "
+"administrator of the system can change it."
+msgstr ""
+"Der Ordner auf dem Odoo-Server, in den die Datei geschrieben wird. Nur ein "
+"Administrator des Systems kann ihn ändern."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "The hour of the daily run must be between 00:00 and 23:59 (export %s)."
+msgstr ""
+"Die Uhrzeit des täglichen Laufs muss zwischen 00:00 und 23:59 liegen (Export"
+" %s)."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__last_run_id
+msgid "The most recent file this export made."
+msgstr "Die neueste Datei, die dieser Export erstellt hat."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"The new file could not be put in place on the SFTP server (%(reason)s), and "
+"the old file could not be put back either: it is now %(backup)s on the "
+"server. Ask the server's administrator to rename it back to %(final)s, or "
+"deliver the file again once the server works."
+msgstr ""
+"Die neue Datei konnte auf dem SFTP-Server nicht an ihren Platz gebracht "
+"werden (%(reason)s), und auch die alte Datei konnte nicht zurückgelegt "
+"werden: Sie liegt jetzt als %(backup)s auf dem Server. Bitten Sie den "
+"Administrator des Servers, sie wieder in %(final)s umzubenennen, oder "
+"übermitteln Sie die Datei erneut, sobald der Server funktioniert."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"The number this export knows people by (%s) is no longer in the system - the"
+" module that brought it was removed. Choose another 'Person is known by' on "
+"the export."
+msgstr ""
+"Die Nummer, an der dieser Export Personen erkennt (%s), ist nicht mehr im "
+"System vorhanden - das Modul, das sie bereitgestellt hat, wurde entfernt. "
+"Wählen Sie im Export unter „Person is known by“ eine andere Option aus."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__target
+msgid ""
+"The payroll system that reads the file. It decides the file's name, its "
+"layout and what it takes - passes or attendance. Each system comes with its "
+"own module."
+msgstr ""
+"Das Lohnabrechnungssystem, das die Datei einliest. Es bestimmt den Namen der"
+" Datei, ihren Aufbau und was es übernimmt - Durchgänge oder Anwesenheit. "
+"Jedes System wird mit einem eigenen Modul bereitgestellt."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid ""
+"This export keeps the file for download only; there is no delivery to test."
+msgstr ""
+"Dieser Export hält die Datei nur zum Download bereit; es gibt keine "
+"Übermittlung, die getestet werden könnte."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__period_to
+msgid "To"
+msgstr "Bis"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "Trust the new server key"
+msgstr "Neuem Serverschlüssel vertrauen"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_host_key
+msgid "Trusted server key"
+msgstr "Vertrauenswürdiger Serverschlüssel"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__sftp_user
+msgid "User name for the SFTP server."
+msgstr "Benutzername für den SFTP-Server."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__website_message_ids
+msgid "Website Messages"
+msgstr "Website-Nachrichten"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__website_message_ids
+msgid "Website communication history"
+msgstr "Website-Kommunikationsverlauf"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "What goes into the file"
+msgstr "Inhalt der Datei"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__last_run_state
+msgid ""
+"What happened with the most recent file: delivered, made but not delivered, "
+"or not made at all."
+msgstr ""
+"Was mit der neuesten Datei geschehen ist: übermittelt, erstellt, aber nicht "
+"übermittelt, oder gar nicht erstellt."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__source
+msgid "What is exported"
+msgstr "Was exportiert wird"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__name
+msgid ""
+"What this export is called in the list, e.g. the payroll system and the site"
+" it serves: 'HeRMeS - head office'."
+msgstr ""
+"Bezeichnung dieses Exports in der Liste, z. B. das Lohnabrechnungssystem und"
+" der Standort, für den er bestimmt ist: „HeRMeS - Zentrale“."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__last_run_message
+msgid "What went wrong with the most recent file, if anything."
+msgstr ""
+"Was bei der neuesten Datei schiefgegangen ist, falls es ein Problem gab."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__message
+msgid "What went wrong, when something did."
+msgstr "Was schiefgegangen ist, falls es ein Problem gab."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "When"
+msgstr "Wann"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export_run__started
+msgid "When the file was made."
+msgstr "Zeitpunkt, zu dem die Datei erstellt wurde."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__last_run_started
+msgid "When the most recent file was made."
+msgstr "Zeitpunkt, zu dem die neueste Datei erstellt wurde."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "Where the file goes"
+msgstr "Ziel der Datei"
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__delivery
+msgid ""
+"Where the file goes after it is made. Keep for download: it stays only on "
+"the run. Folder: written into a folder on the server Odoo runs on, e.g. a "
+"folder the payroll server shares. SFTP: sent to the payroll system's SFTP "
+"server. Every run keeps its file either way."
+msgstr ""
+"Ziel der Datei nach ihrer Erstellung. Zum Download bereithalten: Sie "
+"verbleibt nur beim Lauf. Ordner: Sie wird in einen Ordner auf dem Server "
+"geschrieben, auf dem Odoo läuft, z. B. in einen Ordner, den der "
+"Lohnabrechnungsserver freigibt. SFTP: Sie wird an den SFTP-Server des "
+"Lohnabrechnungssystems gesendet. In jedem Fall bewahrt jeder Lauf seine "
+"Datei auf."
+
+#. module: hr_rfid_payroll_export
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__employee_identifier
+msgid ""
+"Which number of the person the payroll system knows them by. A person who "
+"has no such number is left out of the file and named in the run, so it can "
+"be filled in."
+msgstr ""
+"Die Nummer, anhand derer das Lohnabrechnungssystem die Person kennt. Eine "
+"Person ohne eine solche Nummer wird nicht in die Datei aufgenommen und im "
+"Lauf namentlich genannt, damit die Nummer nachgetragen werden kann."
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "e.g. /import"
+msgstr "z. B. /import"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "e.g. /mnt/payroll/import"
+msgstr "z. B. /mnt/payroll/import"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "e.g. HeRMeS - head office"
+msgstr "z. B. HeRMeS - Zentrale"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "e.g. access_control"
+msgstr "z. B. access_control"
+
+#. module: hr_rfid_payroll_export
+#: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
+msgid "e.g. sftp.example.com"
+msgstr "z. B. sftp.example.com"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "has more than one active card"
+msgstr "hat mehr als eine aktive Karte"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "has no %s"
+msgstr "hat keine %s"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
+msgid "has no card in the system for this pass"
+msgstr "hat für diesen Durchgang keine Karte im System"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_payroll_export
+msgid "RFID Payroll Export"
+msgstr "RFID-Lohnabrechnungsexport"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_payroll_export
+msgid ""
+"Hand the passes through the doors or the attendance of each day to a payroll"
+" system as a file - kept for download, written to a folder or sent over "
+"SFTP, by hand or every day at a set hour"
+msgstr ""
+"Die Durchgänge durch die Türen oder die Anwesenheit jedes Tages als Datei an"
+" ein Lohnabrechnungssystem übergeben - zum Download bereitgehalten, in einen"
+" Ordner geschrieben oder über SFTP gesendet, manuell oder täglich zu einer "
+"festgelegten Uhrzeit"

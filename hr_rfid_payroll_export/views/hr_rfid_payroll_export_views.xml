@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="hr_rfid_payroll_export_view_list" model="ir.ui.view">
+        <field name="name">hr.rfid.payroll.export.view.list</field>
+        <field name="model">hr.rfid.payroll.export</field>
+        <field name="arch" type="xml">
+            <list sample="1">
+                <field name="name"/>
+                <field name="target"/>
+                <field name="source" optional="hide"/>
+                <field name="delivery"/>
+                <field name="auto_run" optional="show"/>
+                <field name="run_hour" widget="float_time" optional="show"
+                       invisible="not auto_run"/>
+                <field name="last_run_started" optional="show"/>
+                <field name="last_run_state" widget="badge" optional="show"
+                       decoration-success="last_run_state == 'done'"
+                       decoration-warning="last_run_state == 'delivery_failed'"
+                       decoration-danger="last_run_state == 'failed'"/>
+                <field name="company_id" optional="hide" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_rfid_payroll_export_view_kanban" model="ir.ui.view">
+        <field name="name">hr.rfid.payroll.export.view.kanban</field>
+        <field name="model">hr.rfid.payroll.export</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1">
+                <field name="last_run_id"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="fw-bold"/>
+                            <field name="last_run_state" widget="label_selection"
+                                   invisible="not last_run_id"
+                                   options="{'classes': {'done': 'success', 'delivery_failed': 'warning', 'failed': 'danger'}}"/>
+                        </div>
+                        <field name="target" class="text-muted"/>
+                        <field name="delivery"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="hr_rfid_payroll_export_view_form" model="ir.ui.view">
+        <field name="name">hr.rfid.payroll.export.view.form</field>
+        <field name="model">hr.rfid.payroll.export</field>
+        <field name="arch" type="xml">
+            <form string="Payroll export">
+                <header>
+                    <button name="action_generate" type="object" string="Generate now"
+                            class="btn-primary"/>
+                    <button name="action_test_delivery" type="object" string="Test delivery"
+                            invisible="delivery == 'download'"/>
+                </header>
+                <div class="alert alert-danger mb-0" role="alert"
+                     invisible="last_run_state not in ('failed', 'delivery_failed')">
+                    <strong invisible="last_run_state != 'failed'">The last file could not be made. </strong>
+                    <strong invisible="last_run_state != 'delivery_failed'">The last file was made but not delivered. </strong>
+                    <field name="last_run_message" class="d-inline"/>
+                </div>
+                <sheet>
+                    <div name="button_box" class="oe_button_box">
+                        <button name="action_view_runs" type="object" class="oe_stat_button"
+                                icon="fa-history" invisible="not run_count">
+                            <field name="run_count" widget="statinfo" string="Runs"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. HeRMeS - head office"/></h1>
+                    </div>
+                    <group name="main">
+                        <group name="content" string="What goes into the file">
+                            <field name="target"/>
+                            <field name="source"/>
+                            <field name="employee_identifier"/>
+                            <field name="days_back"/>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   readonly="run_count"/>
+                        </group>
+                        <group name="schedule" string="When">
+                            <field name="auto_run" widget="boolean_toggle"/>
+                            <field name="run_hour" widget="float_time" invisible="not auto_run"/>
+                            <field name="last_run_started" invisible="not last_run_id"/>
+                            <field name="last_run_state" invisible="not last_run_id"/>
+                            <field name="last_run_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group name="delivery" string="Where the file goes">
+                        <group>
+                            <field name="delivery" widget="radio"/>
+                            <field name="folder_path" invisible="delivery != 'folder'"
+                                   required="delivery == 'folder'"
+                                   groups="base.group_system"
+                                   placeholder="e.g. /mnt/payroll/import"/>
+                            <field name="folder_path_display" invisible="delivery != 'folder'"
+                                   groups="!base.group_system"/>
+                        </group>
+                        <group invisible="delivery != 'sftp'">
+                            <field name="sftp_host" required="delivery == 'sftp'"
+                                   placeholder="e.g. sftp.example.com"/>
+                            <field name="sftp_port"/>
+                            <field name="sftp_user" required="delivery == 'sftp'"
+                                   placeholder="e.g. access_control"/>
+                            <field name="sftp_password" password="True"/>
+                            <field name="sftp_path" placeholder="e.g. /import"/>
+                            <field name="sftp_host_key" invisible="not sftp_host_key"/>
+                            <label for="sftp_host_key_offered" invisible="not sftp_host_key_offered"/>
+                            <div class="o_row" invisible="not sftp_host_key_offered">
+                                <field name="sftp_host_key_offered" class="text-danger"/>
+                                <button name="action_trust_new_host_key" type="object"
+                                        string="Trust the new server key" class="btn-link"
+                                        context="{'shown_key': sftp_host_key_offered}"
+                                        icon="fa-unlock"
+                                        groups="hr_rfid.hr_rfid_group_manager"
+                                        confirm="Odoo will send the files only to a server that shows this new key. Do this only after the server's administrator confirmed that this is the key of the server."/>
+                            </div>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="hr_rfid_payroll_export_view_search" model="ir.ui.view">
+        <field name="name">hr.rfid.payroll.export.view.search</field>
+        <field name="model">hr.rfid.payroll.export</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="auto_run" string="Run every day" domain="[('auto_run', '=', True)]"/>
+                <group>
+                    <filter name="group_target" string="Payroll system"
+                            context="{'group_by': 'target'}"/>
+                    <filter name="group_delivery" string="Delivery"
+                            context="{'group_by': 'delivery'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="hr_rfid_payroll_export_action" model="ir.actions.act_window">
+        <field name="name">Payroll exports</field>
+        <field name="res_model">hr.rfid.payroll.export</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Hand the passes to your payroll system</p>
+            <p>An export makes the file your payroll system reads - from the passes
+               through the doors or the attendance of each day - and puts it in a
+               folder or on an SFTP server, by hand or every day at a set hour.</p>
+        </field>
+    </record>
+
+    <menuitem id="hr_rfid_payroll_export_menu"
+              name="Payroll exports"
+              parent="hr_rfid.hr_rfid_settings_menu"
+              action="hr_rfid_payroll_export_action"
+              groups="hr_rfid.hr_rfid_group_manager"
+              sequence="30"/>
+
+</odoo>

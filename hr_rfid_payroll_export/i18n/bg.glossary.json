@@ -1,0 +1,19 @@
+{
+  "What is exported": "Данни",
+  "Export": "Износ",
+  "export": "износ",
+  "Payroll exports": "Износ към ТРЗ",
+  "Payroll export": "Износ към ТРЗ",
+  "Payroll export profile": "Профил за износ към ТРЗ",
+  "Payroll export run": "Пускане на износ към ТРЗ",
+  "Payroll system": "Система за ТРЗ",
+  "Runs": "Пускания",
+  "Run Count": "Брой пускания",
+  "Last run": "Последно пускане",
+  "Last run at": "Последно пускане в",
+  "Last run result": "Резултат от последното пускане",
+  "Last run problem": "Проблем при последното пускане",
+  "Generate now": "Генерирай сега",
+  "Test delivery": "Пробвай доставянето",
+  "Run every day": "Автоматично, всеки ден"
+}
