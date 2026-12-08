@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-08 10:39\n"
+"PO-Revision-Date: 2026-12-08 10:48\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -125,6 +125,16 @@ msgstr ""
 "%(count)s Tür(en) sind ohne die Kartenart eingetroffen, die sie akzeptieren,"
 " weil diese Art hier nicht vorhanden ist. Legen Sie sie an jeder Tür fest, "
 "bevor die Schranke wieder benutzt wird."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/core_importer.py:0
+msgid ""
+"%(count)s left out by the operator's decision, and with them all that hangs "
+"on them - %(modules)s."
+msgstr ""
+"%(count)s wurde(n) auf Entscheidung des Bedieners weggelassen, und mit ihnen"
+" alles, was daran hängt - %(modules)s."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -1149,7 +1159,7 @@ msgstr "ID"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
-#: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "ID %(id)s, serial %(serial)s (%(company)s)"
 msgstr "ID %(id)s, Seriennummer %(serial)s (%(company)s)"
 
@@ -2914,7 +2924,7 @@ msgstr "Kommunikationsmodule"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
-#: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "company %(id)s of the other system"
 msgstr "Unternehmen %(id)s des anderen Systems"
 

@@ -1306,6 +1306,27 @@ class BaseImporter:
                 num=source_id,
             ), True
 
+    def _source_company_named(self, company):
+        """The company of a record of the other system, as the operator knows it.
+
+        The other system's reads give a many2one as a bare id, the test
+        doubles as (id, name): both are taken. The name is the company it
+        became here; one that did not come across is named by its id there.
+        """
+        source_id = company[0] if isinstance(company, (list, tuple)) else company
+        target_id = (self.company_map or {}).get(source_id)
+        if target_id:
+            return self.env['res.company'].sudo().browse(target_id).display_name
+        return self.env._("company %(id)s of the other system", id=source_id or '-')
+
+    def _modules_left_out_named(self, rows):
+        """'ID 228, serial 243585 (ESBC)' for each module left out by decision."""
+        return ', '.join(
+            self.env._("ID %(id)s, serial %(serial)s (%(company)s)",
+                       id=row['id'], serial=row.get('serial') or '-',
+                       company=self._source_company_named(row.get('company_id')))
+            for row in rows)
+
     def _map_company(self, source_company_id):
         """Map source company ID to target company ID."""
         if not source_company_id:

@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-08 10:39\n"
+"PO-Revision-Date: 2026-12-08 10:48\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -124,6 +124,16 @@ msgstr ""
 "%(count)s врата(и) пристигнаха без вида карта, който приемат, защото този "
 "вид не е налице тук. Задайте го на всяка врата, преди бариерата да бъде "
 "използвана отново."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/core_importer.py:0
+msgid ""
+"%(count)s left out by the operator's decision, and with them all that hangs "
+"on them - %(modules)s."
+msgstr ""
+"%(count)s са пропуснати по решение на оператора, а с тях и всичко, което "
+"зависи от тях - %(modules)s."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -1146,7 +1156,7 @@ msgstr "ID"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
-#: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "ID %(id)s, serial %(serial)s (%(company)s)"
 msgstr "ID %(id)s, сериен номер %(serial)s (%(company)s)"
 
@@ -2905,7 +2915,7 @@ msgstr "комуникационни модули"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
-#: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "company %(id)s of the other system"
 msgstr "фирма %(id)s от другата система"
 

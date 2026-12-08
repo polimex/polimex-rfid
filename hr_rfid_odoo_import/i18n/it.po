@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-08 10:40\n"
+"PO-Revision-Date: 2026-12-08 10:50\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -124,6 +124,16 @@ msgstr ""
 "%(count)s porta/e arrivata/e senza il tipo di scheda accettato, perché quel "
 "tipo non è presente qui. Impostarlo su ogni porta prima di riutilizzare la "
 "barriera."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/core_importer.py:0
+msgid ""
+"%(count)s left out by the operator's decision, and with them all that hangs "
+"on them - %(modules)s."
+msgstr ""
+"%(count)s esclusi per decisione dell'operatore e, con essi, tutto ciò che ne"
+" dipende - %(modules)s."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -1145,7 +1155,7 @@ msgstr "ID"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
-#: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "ID %(id)s, serial %(serial)s (%(company)s)"
 msgstr "ID %(id)s, seriale %(serial)s (%(company)s)"
 
@@ -2911,7 +2921,7 @@ msgstr "moduli di comunicazione"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
-#: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "company %(id)s of the other system"
 msgstr "azienda %(id)s dell'altro sistema"
 

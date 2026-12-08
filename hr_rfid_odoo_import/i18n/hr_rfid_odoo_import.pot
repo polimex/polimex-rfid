@@ -102,6 +102,14 @@ msgstr ""
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/core_importer.py:0
+msgid ""
+"%(count)s left out by the operator's decision, and with them all that hangs "
+"on them - %(modules)s."
+msgstr ""
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "%(count)s more refused row(s) were not examined one by one"
 msgstr ""
@@ -995,7 +1003,7 @@ msgstr ""
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
-#: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "ID %(id)s, serial %(serial)s (%(company)s)"
 msgstr ""
 
@@ -2536,7 +2544,7 @@ msgstr ""
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
-#: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "company %(id)s of the other system"
 msgstr ""
 

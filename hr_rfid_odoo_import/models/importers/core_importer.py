@@ -484,6 +484,7 @@ class CoreImporter(PhaseImporter):
         imported = 0
         linked = 0
         skipped = 0
+        left_out = []
         prefix = model.replace('.', '_')
 
         for rec in source_records:
@@ -497,6 +498,7 @@ class CoreImporter(PhaseImporter):
                 # downstream controllers/doors will report skips too, and
                 # without this row the operator cannot see the root cause.
                 skipped += 1
+                left_out.append(rec)
                 continue
 
             target_company_id = self.b._map_company(rec['company_id'])
@@ -528,9 +530,18 @@ class CoreImporter(PhaseImporter):
                 self.b._set_target_id(model, rec['id'], created.id)
                 imported += 1
 
+        # Said on the step where the module stays out, not only in the final
+        # check: "partial" with no reason sends the operator looking.
+        error = ''
+        if left_out:
+            error = self.env._(
+                "%(count)s left out by the operator's decision, and with them "
+                "all that hangs on them - %(modules)s.",
+                count=len(left_out),
+                modules=self.b._modules_left_out_named(left_out))
         self.results.append(self.b._make_result(
             model, len(source_records), imported, linked, skipped,
-            duration=time.time() - start,
+            duration=time.time() - start, error=error,
         ))
 
     def _import_controllers(self):

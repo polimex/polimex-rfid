@@ -556,6 +556,32 @@ class TestCompanyScope(TransactionCase):
             base._scoped_domain('door_id.controller_id.webstack_id'),
             [('door_id.controller_id.webstack_id.company_id', 'in', [101])])
 
+    def test_a_module_left_out_by_decision_is_named_on_its_own_step(self):
+        """The step where the module stays out says which one and why.
+
+        A "partial" line with no reason sent the operator looking; the final
+        check named it, the step did not. The company comes as a bare id,
+        as the other system reads it.
+        """
+        base = self._importer({'hr.rfid.webstack': [
+            {'id': 228, 'name': 'Left out', 'serial': '243585', 'key': '0000',
+             'company_id': 101, 'active': True, 'behind_nat': False, 'available': 'a'},
+            {'id': 229, 'name': 'Brought', 'serial': '555111', 'key': '0000',
+             'company_id': 101, 'active': True, 'behind_nat': False, 'available': 'a'},
+        ]})
+        base._set_target_id('hr.rfid.webstack', 228, None)
+        core = CoreImporter(base)
+
+        core._import_webstacks()
+
+        line = core.results[-1]
+        self.assertEqual((line['imported_count'], line['skipped_count']), (1, 1))
+        self.assertIn('243585', line['error'])
+        self.assertIn('228', line['error'])
+        self.assertIn(self.mine.name, line['error'])
+        self.assertIn('decision', line['error'])
+        self.assertNotIn('555111', line['error'], 'only the module left out is named')
+
 
 class _RecordingProxy:
     """Captures the kwargs each source call was made with."""
