@@ -396,7 +396,15 @@ class WebRfidController(http.Controller):
                         ''.join(a[1] for a in system_action_selection
                                 if a[0] == str(post_data['event']['event_n'])),
                         webstack_id.name, webstack_id.company_id.name)
-                    result = self._parse_event(post_data=post_data, webstack=webstack_id)
+                    if webstack_id._a_report_already_handled(post_data['event']):
+                        # Sent again because our answer did not reach the
+                        # module in time: it is told "accepted" once more and
+                        # the event is not recorded a second time.
+                        _logger.info('The same event again from %s: already handled', webstack_id.name)
+                        result = webstack_id.check_for_unsent_cmd(200)
+                    else:
+                        result = self._parse_event(post_data=post_data, webstack=webstack_id)
+                        webstack_id._settle_the_report_claim(post_data['event'], result)
                     webstack_id._forget_a_refused_event(post_data['event'])
                 elif 'response' in post_data:
                     _logger.info('Command response from %s/%s', webstack_id.name, webstack_id.company_id.name)

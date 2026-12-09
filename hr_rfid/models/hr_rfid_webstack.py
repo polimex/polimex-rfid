@@ -281,6 +281,61 @@ class HrRfidWebstack(models.Model):
         controller = self._controller_of(event)
         return bool(controller) and controller._refuses_a_failed_event(event)
 
+    def _report_key(self, event):
+        """What tells this report of a controller's event from its repeat.
+
+        The controller, the place of the event in the controller's memory, the
+        controller's own date and time of it and what the event is - the same
+        key as over the real-time channel (hr.rfid.ws.dedup). None for a report that
+        is answered every time it comes: a question (may this card pass, how
+        much credit has it) is asked again only when the answer did not arrive,
+        and a report without its place in the memory, or one that cannot be
+        keyed (hr.rfid.ws.dedup._claim_key), is handled as it always was.
+        """
+        self.ensure_one()
+        try:
+            ctrl_num = int(event.get('id'))
+            event_n = int(event.get('event_n'))
+        except (AttributeError, TypeError, ValueError):
+            return None
+        if event_n == polimex.EVENT_ASKS_THE_SERVER:
+            return None
+        key = self.env['hr.rfid.ws.dedup']._claim_key(event)
+        if not key or not key[0]:
+            # No place in the memory: it cannot be told from another event
+            # of the same second.
+            return None
+        return (ctrl_num, *key)
+
+    def _a_report_already_handled(self, event):
+        """True for a report of an event that was already handled here.
+
+        A module that does not get our answer in time sends the same event
+        again, while the first report may still be on its way through here;
+        both used to be recorded. The first report of an event claims it
+        before it is handled, so a repeat - also one that arrives at the same
+        moment - finds the claim and is not handled a second time.
+        """
+        key = self._report_key(event)
+        if not key:
+            return False
+        Dedup = self.env['hr.rfid.ws.dedup']
+        # Seen first: the usual repeat is answered without a refused INSERT,
+        # which the database log would show as an error each time.
+        return Dedup._seen(self, *key) or not Dedup._claim(self, *key)
+
+    def _settle_the_report_claim(self, event, result):
+        """Give the claim back when the event was not accepted after all.
+
+        A module told anything but "accepted" keeps the event and sends it
+        again, and that repeat must then be handled.
+        """
+        if isinstance(result, dict) and result.get('status') == 200:
+            return
+        key = self._report_key(event)
+        if key:
+            self.env['hr.rfid.ws.dedup']._release(self, *key)
+
     def _forget_a_refused_event(self, event):
         """The controller's event was handled after all: nothing is refused."""
         self.ensure_one()

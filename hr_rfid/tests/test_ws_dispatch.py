@@ -334,6 +334,21 @@ class TestWsDispatch(RFIDAppCase):
         payload = sendone.call_args_list[-1].args[2]
         self.assertEqual(payload['res'], [{'i': 0, 'ok': True, 'dup': True}])
 
+    def test_two_events_in_one_second_at_one_place_are_both_kept(self):
+        """The controller erases an event once it is delivered and puts the
+        next one in the same place of its memory; two passages in the same
+        second then share the place and the moment. What the event is tells
+        them apart - only a true repeat is left out."""
+        ws = self._enable()
+        self._known_controller(ws)
+        with patch.object(type(self.env['bus.bus']), '_sendone'):
+            self._dispatch(self._msg('ev', bid=211, ev=[self._event_dict(bos=1, reader=1)]))
+        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
+            self._dispatch(self._msg('ev', bid=212, ev=[self._event_dict(bos=1, reader=2)]))
+        payload = sendone.call_args_list[-1].args[2]
+        self.assertEqual(payload['res'], [{'i': 0, 'ok': True, 'dup': False}],
+                         'the second passage is handled, not taken for a repeat')
+
     def test_ev_malformed_entry_is_consumed_not_looped(self):
         """A non-dict / unparseable entry is FINAL - consume it (ok:true +
         system event) so a device does not loop re-sending garbage, and
@@ -571,7 +586,7 @@ class TestWsDispatch(RFIDAppCase):
     def test_dedup_gc(self):
         ws = self._enable()
         Dedup = self.env['hr.rfid.ws.dedup']
-        self.assertTrue(Dedup._claim(ws, 1, 1, 'x'))
+        self.assertTrue(Dedup._claim(ws, 1, 1, 'x', 'sig'))
         old = Dedup.sudo().search([('webstack_id', '=', ws.id)], limit=1)
         old.create_date = fields.Datetime.now() - timedelta(
             days=WS_DEDUP_RETENTION_DAYS + 1)

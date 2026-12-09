@@ -38,6 +38,20 @@ PRICE_TABLE_ROWS = 18
 class HrRfidWebstack(models.Model):
     _inherit = "hr.rfid.webstack"
 
+    def _report_key(self, event):
+        """A vending machine's report is not held as handled by the core.
+
+        Its money reports keep their own account of what was booked
+        (_hw_vending_money_once), under the same key. Claimed by the core
+        first, the report would already be "seen" when the booking looks, and
+        no sale would ever be booked; and a sale that could not be booked - a
+        card nobody has yet - must be booked when it is reported again.
+        """
+        controller = self._controller_of(event)
+        if controller and controller.is_vending_ctrl():
+            return None
+        return super()._report_key(event)
+
     def _hw_parse_event(self, post_data: dict):
         """A vending machine's reports are answered here; all others by the core."""
         controller = self.controllers.filtered(
@@ -149,7 +163,13 @@ class HrRfidWebstack(models.Model):
             # Inside the real-time batch, which keeps this account itself.
             return book(controller, post_data)
         Dedup = self.env["hr.rfid.ws.dedup"]
-        key = (self.sudo(), controller.ctrl_id, *Dedup._event_key(post_data["event"]))
+        # The same key as the real-time channel, so a sale reported once
+        # there and again here is still one sale.
+        claim_key = Dedup._claim_key(post_data["event"])
+        if not claim_key:
+            # Nothing to tell it from its repeat by: booked as it comes.
+            return book(controller, post_data)
+        key = (self.sudo(), controller.ctrl_id, *claim_key)
         # Seen first: the usual repeat is answered without a refused INSERT,
         # which the database log would show as an error each time.
         if Dedup._seen(*key) or not Dedup._claim(*key):

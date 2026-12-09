@@ -375,8 +375,8 @@ class HrRfidWebstackWs(models.Model):
                 continue
             try:
                 with self.env.cr.savepoint():
-                    bos, ev_ts = Dedup._event_key(event)
-                    if Dedup._seen(rec, ctrl_num, bos, ev_ts):
+                    key = Dedup._claim_key(event)
+                    if key and Dedup._seen(rec, ctrl_num, *key):
                         entry.update(ok=True, dup=True)
                         results.append(entry)
                         continue
@@ -389,8 +389,8 @@ class HrRfidWebstackWs(models.Model):
                     )._hw_parse_event({'convertor': rec.serial, 'event': event})
                     status = result.get('status') if isinstance(result, dict) else None
                     entry['ok'] = status == 200
-                    if entry['ok']:
-                        Dedup._claim(rec, ctrl_num, bos, ev_ts)
+                    if entry['ok'] and key:
+                        Dedup._claim(rec, ctrl_num, *key)
                     # An event may spawn an immediate command - the ev64
                     # cloud-permission reply (status 200) or the F0 setup of
                     # a new controller (status 400). Carry it inline in the
@@ -453,7 +453,8 @@ class HrRfidWebstackWs(models.Model):
         commands travel as their own publishes). The ``cid`` correlation
         targets the exact command, so two identical queued commands can
         never swallow each other's response; an unusable cid falls back to
-        the classic (controller, cmd) match."""
+        the classic (controller, cmd) match, and the cid of a command that is
+        no longer waiting marks an answer that came again, left alone."""
         self.ensure_one()
         response = data.get('r')
         if not isinstance(response, dict):
@@ -463,13 +464,24 @@ class HrRfidWebstackWs(models.Model):
         cid = data.get('cid')
         if isinstance(cid, int) and cid > 0:
             candidate = self.env['hr.rfid.command'].sudo().browse(cid).exists()
-            # Accept the cid pre-match only if it is this webstack's, still in
-            # flight, AND its command code matches the response - so a stale /
-            # wrong cid cannot attach the answer to another command; otherwise
-            # fall back to the classic (controller, cmd) match (F2).
+            # The cid is taken only when it is this webstack's AND its command
+            # code matches the response, so a wrong cid cannot attach the
+            # answer to another command (F2); a cid that does not fit falls
+            # back to the classic (controller, cmd) match. A fitting cid of a
+            # command no longer in flight is an answer that came again: the
+            # module repeats the answer it kept when the same command reaches
+            # it again (the bus hands a reconnecting module what went out on
+            # its channel in the last moments, bus.py _poll), or answers late
+            # a command already closed. It is left alone: matched by code it
+            # would close another command of the same kind still waiting.
             if (candidate and candidate.webstack_id == rec
-                    and candidate.status == 'Process'
                     and candidate.cmd[:2] == str(response.get('c'))):
+                if candidate.status != 'Process':
+                    _logger.debug(
+                        'WS: module %s answered again command %s, which is '
+                        'no longer waiting (%s)', rec.serial, cid,
+                        candidate.status)
+                    return
                 command = candidate
         rec.parse_response(
             {'convertor': rec.serial, 'response': response},

@@ -113,6 +113,37 @@ class TestWsCommands(RFIDAppCase):
         self.assertEqual(db_cmd.status, 'Process',
                          'the mismatched-cid DB command is left untouched')
 
+    def test_a_repeated_answer_to_an_answered_command_changes_nothing(self):
+        """A module that gets a command again after reconnecting answers it
+        again from memory, with the same cid. The command was answered the
+        first time: the repeat must not be taken for an answer to another
+        waiting command of the same kind, nor reported as a stray answer."""
+        ws = self._ws()
+        ctrl = self._go_online(ws)
+        SysEv = self.env['hr.rfid.event.system'].sudo()
+        # answered, given up on, and handed back to the queue (e=24/20)
+        for closed in ('Success', 'Failure', 'Wait'):
+            with self.subTest(status=closed):
+                with patch.object(type(self.env['bus.bus']), '_sendone'):
+                    first = self._mk_cmd(ctrl, cmd='D7', cmd_data='')
+                    waiting = self._mk_cmd(ctrl, cmd='D7', cmd_data='')
+                first.write({'status': closed})
+                waiting.write({'status': 'Process'})
+                before = SysEv.search_count([])
+                with patch.object(type(self.env['bus.bus']), '_sendone'):
+                    self.env['ir.websocket']._serve_ir_websocket('hr_rfid', {
+                        'v': 3, 's': ws.serial, 'k': ws.sudo().key, 't': 'rsp',
+                        'cid': first.id,
+                        'r': {'id': ctrl.ctrl_id, 'c': 'D7', 'e': 0, 'd': ''}})
+                self.assertEqual(
+                    waiting.status, 'Process',
+                    'the other clock command still waits for its own answer')
+                self.assertEqual(first.status, closed)
+                self.assertEqual(
+                    SysEv.search_count([]), before,
+                    'a repeated answer is not a stray answer to report')
+                waiting.write({'status': 'Success'})
+
     def test_poison_command_does_not_abort_sync_on_connect(self):
         """F4/F12: the OLDEST queued command raising in send_command must not
         abort the whole hello - the hello_ack still goes out and the poison is

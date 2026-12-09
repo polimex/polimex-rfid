@@ -4696,6 +4696,11 @@ msgid "Error while trying to connect to the module. Information:\n"
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ws_dedup__ev_sig
+msgid "Ev Sig"
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ws_dedup__ev_ts
 msgid "Ev Ts"
 msgstr ""
@@ -11795,6 +11800,15 @@ msgid ""
 "What happens when you click Setup — Add as Inactive: register the module but"
 " do not contact it yet (useful for cabling-pending sites). Add as Active: "
 "register + immediately call Test Connection + read controllers."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ev_sig
+msgid ""
+"What the event is: its code, reader, card and extra data. Two passages in "
+"the same second take the same place in the memory of the controller when the"
+" first is read and erased before the second comes; this tells them apart. "
+"\"-\" for a claim kept without it."
 msgstr ""
 
 #. module: hr_rfid

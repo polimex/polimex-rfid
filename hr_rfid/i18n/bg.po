@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-08 16:50\n"
+"PO-Revision-Date: 2026-12-09 05:04\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -5376,6 +5376,11 @@ msgstr "Грешен отговор от уеб стека. {} ({})"
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "Error while trying to connect to the module. Information:\n"
 msgstr "Грешка при опит за свързване с модула. Информация:\n"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ws_dedup__ev_sig
+msgid "Ev Sig"
+msgstr "Подпис на събитието"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ws_dedup__ev_ts
@@ -13487,6 +13492,19 @@ msgstr ""
 "регистрира модула, но не го свързва все още (полезно за обекти с незавършено"
 " окабеляване). Добави като активен: регистрира + незабавно извиква Тест на "
 "връзката + чете контролерите."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ev_sig
+msgid ""
+"What the event is: its code, reader, card and extra data. Two passages in "
+"the same second take the same place in the memory of the controller when the"
+" first is read and erased before the second comes; this tells them apart. "
+"\"-\" for a claim kept without it."
+msgstr ""
+"Какво представлява събитието: неговия код, четец, карта и допълнителни "
+"данни. Две преминавания в една и съща секунда заемат едно и също място в "
+"паметта на контролера, когато първото е прочетено и изтрито, преди да дойде "
+"второто; това поле ги различава. \"-\" за заявка, запазена без него."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_row__event_number

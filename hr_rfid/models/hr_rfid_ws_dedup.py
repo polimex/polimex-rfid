@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Exactly-once guard for hardware events arriving over the websocket.
+"""Exactly-once guard for hardware events, over the websocket and over HTTP
+(an HTTP report is claimed before it is handled: hr.rfid.webstack
+``_a_report_already_handled``).
 
 The controller EEPROM FIFO delivers at-least-once: a lost ``ev_ack`` makes
 the device re-send the same event (it is still at the BOS position). This
@@ -19,6 +21,11 @@ from odoo.tools import mute_logger
 # Keep claims long enough to cover any realistic re-send window; the
 # controller re-sends within seconds, days only accumulate on a dead link.
 WS_DEDUP_RETENTION_DAYS = 7
+# ev_sig of the claims written before ev_sig existed. A claim lives for
+# seconds of use (a repeat comes within a minute), so they are not matched.
+NO_SIGNATURE = '-'
+# What fits in ev_ts: "MM.DD.YY HH:MM:SS" and the like.
+EV_TS_SIZE = 20
 GC_UNLINK_LIMIT = 1000
 
 
@@ -31,22 +38,60 @@ class HrRfidWsDedup(models.Model):
         'hr.rfid.webstack', required=True, index=True, ondelete='cascade')
     ctrl_id_num = fields.Integer(required=True)
     bos = fields.Integer(required=True)
-    ev_ts = fields.Char(size=20, required=True,
+    ev_ts = fields.Char(size=EV_TS_SIZE, required=True,
                         help='Controller date+time string of the event.')
+    ev_sig = fields.Char(
+        required=True, default=NO_SIGNATURE,
+        help='What the event is: its code, reader, card and extra data. Two '
+             'passages in the same second take the same place in the memory '
+             'of the controller when the first is read and erased before the '
+             'second comes; this tells them apart. "-" for a claim kept '
+             'without it.')
     create_date = fields.Datetime(default=fields.Datetime.now)
 
     _ws_dedup_key_uniq = models.Constraint(
-        'UNIQUE(webstack_id, ctrl_id_num, bos, ev_ts)',
+        'UNIQUE(webstack_id, ctrl_id_num, bos, ev_ts, ev_sig)',
         'Duplicate real-time event claim.'
     )
 
     @api.model
-    def _event_key(self, event):
-        """What tells one hardware report from its repeat: ``(bos, ev_ts)``.
+    def _event_sig(self, event):
+        """What the event is, beyond its place and moment (see ``ev_sig``)."""
+        return '%s|%s|%s|%s' % (
+            event.get('event_n'), event.get('reader'),
+            event.get('card') or '', event.get('dt') or '')
 
-        The place of the event in the controller's memory and the
-        controller's own date and time of it. A report sent again carries
-        both unchanged; the place alone is reused once the memory wraps.
+    @api.model
+    def _claim_key(self, event):
+        """What tells one hardware report from its repeat: ``(bos, ev_ts, ev_sig)``.
+
+        The place of the event in the controller's memory, the controller's
+        own date and time of it, and what the event is. A report sent again
+        carries all three unchanged. The place and the moment alone are not
+        enough: once an event is erased the next one takes the same place,
+        and two passages in one second would be one.
+
+        None for a report that cannot be keyed - values the table cannot
+        hold: such a report is handled every time, as it was before it could
+        be told from its repeat.
+        """
+        try:
+            bos, ev_ts = self._event_key(event)
+            ev_sig = self._event_sig(event)
+        except (AttributeError, TypeError, ValueError, OverflowError):
+            return None
+        if (len(ev_ts) > EV_TS_SIZE
+                or '\x00' in ev_ts or '\x00' in ev_sig):
+            return None
+        return bos, ev_ts, ev_sig
+
+    @api.model
+    def _event_key(self, event):
+        """The place of the event in the controller's memory and the
+        controller's own date and time of it: ``(bos, ev_ts)``.
+
+        Part of what tells a report from its repeat (``_claim_key``); the
+        place alone is reused once the memory wraps or is emptied.
         """
         return (
             int(event.get('bos') or 0),
@@ -54,17 +99,18 @@ class HrRfidWsDedup(models.Model):
         )
 
     @api.model
-    def _seen(self, webstack, ctrl_id_num, bos, ev_ts):
+    def _seen(self, webstack, ctrl_id_num, bos, ev_ts, ev_sig):
         """True when this event key was already successfully processed."""
         return bool(self.sudo().search_count([
             ('webstack_id', '=', webstack.id),
             ('ctrl_id_num', '=', ctrl_id_num),
             ('bos', '=', bos),
             ('ev_ts', '=', ev_ts or ''),
+            ('ev_sig', '=', ev_sig),
         ], limit=1))
 
     @api.model
-    def _claim(self, webstack, ctrl_id_num, bos, ev_ts):
+    def _claim(self, webstack, ctrl_id_num, bos, ev_ts, ev_sig):
         """Record a SUCCESSFULLY processed event key (claim only on success:
         an event answered with a non-200 status stays unclaimed so its
         re-send gets processed - mirrors the HTTP path where a non-200
@@ -89,13 +135,14 @@ class HrRfidWsDedup(models.Model):
                     'ctrl_id_num': ctrl_id_num,
                     'bos': bos,
                     'ev_ts': ev_ts or '',
+                    'ev_sig': ev_sig,
                 })
             return True
         except psycopg2.IntegrityError:
             return False
 
     @api.model
-    def _release(self, webstack, ctrl_id_num, bos, ev_ts):
+    def _release(self, webstack, ctrl_id_num, bos, ev_ts, ev_sig):
         """Give up a claim taken BEFORE the event was processed.
 
         For a caller that claims first, so that two reports of the same event
@@ -107,6 +154,7 @@ class HrRfidWsDedup(models.Model):
             ('ctrl_id_num', '=', ctrl_id_num),
             ('bos', '=', bos),
             ('ev_ts', '=', ev_ts or ''),
+            ('ev_sig', '=', ev_sig),
         ]).unlink()
 
     @api.autovacuum
