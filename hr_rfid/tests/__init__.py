@@ -10,3 +10,4 @@ from . import test_a_person_answers_for_their_own_doors
 from . import test_a_reader_keeps_its_schedule_when_its_mode_changes
 from . import test_a_mode_change_is_sent_once
 from . import test_apb_zones
+from . import test_a_relay_icon115_opens_by_the_reader

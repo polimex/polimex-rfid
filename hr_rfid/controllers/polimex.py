@@ -18,6 +18,15 @@ HW_TYPES = [('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140
             ('39', 'RelayControl'), ('40', 'MFReader'), ('41', 'MFReader'), ('42', 'MFReader'),
             ('43', 'MFReader'), ('44', 'MFReader'), ('45', 'MFReader'), ('46', 'MFReader'),
             ('47', 'MFReader'), ('48', 'MFReader'), ('49', 'MFReader'), ('50', 'iMotor')]
+# Relay hardware codes whose answer to a card asked about (event 64, command
+# DB 0x40) must name the reader and the verdict in its second byte, as for a
+# door: 3 / 7 open by reader 1 / 2, 4 / 8 refuse by reader 1 / 2. Read in
+# command_db of the relay iCON115 (every build 7.40 - 7.51) and of the iCON EL
+# elevator (7.39), both hardware 31 with two readers: any other value opens
+# nothing. Hardware 30 (iCON110 relay, out of production) and 32 (a label of
+# the firmware update only) keep 00 - no firmware source is kept for them.
+# Protocol team, 11.12.2026.
+RELAY_HW_VERSIONS_NAMING_THE_READER = ('31',)
 DEFAULT_IO_TABLES = [
     # [hw_version, mode, data]
     # iCON110
