@@ -84,6 +84,15 @@ VENDING_HW_VERSIONS = ('16', '20', '21')
 # on iCON50 the same bit stops anti-passback, and the older iCON180 and iCON115
 # refuse the whole mode write (0xE4). So the bit goes to these codes only.
 DUAL_PERSON_HW_VERSIONS = ('17',)
+# Relay hardware codes whose answer to a card asked about (event 64, command
+# DB 0x40) must name the reader and the verdict in its second byte, as for a
+# door: 3 / 7 open by reader 1 / 2, 4 / 8 refuse by reader 1 / 2. Read in
+# command_db of the relay iCON115 (every build 7.40 - 7.51) and of the iCON EL
+# elevator (7.39), both hardware 31 with two readers: any other value opens
+# nothing. Hardware 30 (iCON110 relay, out of production) and 32 (a label of
+# the firmware update only) keep 00 - no firmware source is kept for them.
+# Protocol team, 11.12.2026.
+RELAY_HW_VERSIONS_NAMING_THE_READER = ('31',)
 # The highest time schedule number a card write (D1) may carry, per controller
 # model. Read by the protocol team from command_d1 of each firmware (protocol
 # change D47, 12.11.2026): iCON130 and iCON180 (hotel too) keep 2 bits per
