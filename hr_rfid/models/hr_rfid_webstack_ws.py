@@ -70,7 +70,9 @@ class HrRfidWebstackWs(models.Model):
     _inherits = {'polimex.ws.endpoint': 'endpoint_id'}
     endpoint_id = fields.Many2one(
         'polimex.ws.endpoint', string='Real-time endpoint',
-        required=True, ondelete='restrict', index=True, copy=False)
+        required=True, ondelete='restrict', index=True, copy=False,
+        help='The real-time connection of the module, found by its serial number. '
+             'A device that is also an IoT gateway shares this one connection.')
 
     # ------------------------------------------------------------------
     # polimex.ws.mixin hooks - the Access-Control branch specifics.

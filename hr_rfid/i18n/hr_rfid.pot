@@ -1624,6 +1624,15 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
+msgid ""
+"An emergency group links several controllers. When one of them receives an\n"
+"                    emergency signal on its input (from a fire alarm, for example), all controllers\n"
+"                    of the group switch to emergency mode, and they return to normal when the signal ends.\n"
+"                    The group can also be switched on and off by hand."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_res_config_settings__module_hr_rfid_andromeda_import
 msgid "Andromeda Import"
 msgstr ""
@@ -3113,6 +3122,11 @@ msgid "Create an Access Group with a descriptive name"
 msgstr ""
 
 #. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
+msgid "Create an emergency group"
+msgstr ""
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_access_group_action
 msgid "Create your first Access Group"
 msgstr ""
@@ -4384,13 +4398,6 @@ msgid "Emergency distribution group"
 msgstr ""
 
 #. module: hr_rfid
-#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
-msgid ""
-"Emergency distribution group manage the emergency signal from one controller to a group.\n"
-"                    The function decrease installation cost and manage the"
-msgstr ""
-
-#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_hw_events.py:0
 msgid "Emergency from %s %s"
@@ -5470,6 +5477,14 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_count
+msgid ""
+"How many real-time messages came with a wrong key within one minute of the "
+"time below; after that minute the count starts again. The administrators are"
+" told once when there are too many."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_count
 msgid ""
 "How many times in a row the module was told to keep that event. After the "
@@ -6217,6 +6232,11 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery_row__last_ip
 msgid "Last Ip"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_n
+msgid "Last Proven Connection Number"
 msgstr ""
 
 #. module: hr_rfid
@@ -7462,6 +7482,18 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ctrl_id_num
+msgid "Number of the controller in the module (0 - 255) whose event this is."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_last_n
+msgid ""
+"Number of the last connection the device proved with its firmware. A "
+"connection with this number or a lower one is a replay and is refused."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__retries
 msgid ""
 "Number of times the system has attempted to resend this command after "
@@ -8023,6 +8055,13 @@ msgid "Pin Code (debug info)"
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__bos
+msgid ""
+"Place of the event in the memory of the controller. The memory is reused in "
+"a circle, so the place alone does not tell events apart."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__place_count
 msgid "Places In The Tree"
 msgstr ""
@@ -8031,11 +8070,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_command_view_form
 msgid ""
 "Please confirm! The execution again may override already executed commands."
-msgstr ""
-
-#. module: hr_rfid
-#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
-msgid "Please create a new group from the Create button"
 msgstr ""
 
 #. module: hr_rfid
@@ -8805,6 +8839,16 @@ msgid "Refresh status"
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_count
+msgid "Refused Messages (Wrong Key)"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
+msgid "Refused Since"
+msgstr ""
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/onboarding_onboarding_step.py:0
 msgid "Register Card"
@@ -9493,6 +9537,12 @@ msgid ""
 "handed over again right after a reconnect without being carried out twice. A"
 " command handed over in the reply to a report of the module has no number "
 "the module knows."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_res_partner__is_employee
+#: model:ir.model.fields,help:hr_rfid.field_res_users__is_employee
+msgid "Set when the contact is linked to at least one employee."
 msgstr ""
 
 #. module: hr_rfid
@@ -10567,6 +10617,11 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__webstack_id
+msgid "The module that sent the event."
+msgstr ""
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
@@ -10699,6 +10754,13 @@ msgid ""
 "The reader mode was changed here before the controller reported its reader "
 "schedule setting. The mode is sent as soon as the controller reports it, so "
 "that the schedule set on the controller is kept."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__endpoint_id
+msgid ""
+"The real-time connection of the module, found by its serial number. A device"
+" that is also an IoT gateway shares this one connection."
 msgstr ""
 
 #. module: hr_rfid
@@ -11873,6 +11935,11 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
+msgid "When the first message with a wrong key of the current count came."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__active
 msgid ""
 "When unchecked, this sensor will be hidden and stop recording data. You can "
@@ -12066,21 +12133,6 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__4
 msgid "Wrong Value/Parameter"
-msgstr ""
-
-#. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_count
-msgid "Ws Auth Fail Count"
-msgstr ""
-
-#. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
-msgid "Ws Auth Fail Since"
-msgstr ""
-
-#. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_n
-msgid "Ws Last N"
 msgstr ""
 
 #. module: hr_rfid

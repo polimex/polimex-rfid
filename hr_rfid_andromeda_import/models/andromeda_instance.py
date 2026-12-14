@@ -89,8 +89,8 @@ class AndromedaWelcomeWiz(models.Model):
         if not con.closed:
             try:
                 con.close()
-            except:
-                pass
+            except fdb.Error as e:
+                _logger.warning("Andromeda: the connection could not be closed: %s", e)
 
         # return {
         #         'type': 'ir.actions.client',

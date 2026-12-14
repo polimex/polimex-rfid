@@ -68,7 +68,9 @@ class ResPartner(models.Model):
         groups="hr_rfid.hr_rfid_group_officer"
     )
 
-    is_employee = fields.Boolean(compute='_compute_is_employee')
+    is_employee = fields.Boolean(
+        compute='_compute_is_employee',
+        help='Set when the contact is linked to at least one employee.')
 
     partner_event_count = fields.Char(
         string='Total Events',

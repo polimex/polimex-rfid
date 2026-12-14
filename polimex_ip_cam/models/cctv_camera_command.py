@@ -26,7 +26,11 @@ class CctvCameraCommand(models.Model):
         ('remove_plate', "Remove Plate"),
         ('set_time', "Set Time"),
         ('other', "Other"),
-    ], string="Command Type", required=True, tracking=True)
+    ], string="Command Type", required=True, tracking=True,
+        help="What the camera is asked to do: where to send its events (Set HTTP Host), "
+             "take a picture, open or close the barrier, add or remove plates, or set its "
+             "clock. Update List is not supported and is refused: the camera's plate list "
+             "is kept in step on the camera itself.")
     execution_time = fields.Datetime(
         string="Execution Time",
         readonly=True,

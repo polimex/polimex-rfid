@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.11
+module_version: 19.0.2.36.14
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee access control
-last_updated: '2026-12-08'
-source_digest: sha256:b9d923fe8ea0640d04f67eca90355b76d486cfb6f22a66ef6b6918420d1aa694
+last_updated: '2026-12-14'
+source_digest: sha256:c7e77685c337a74f679d26b39b6686d458a03179ba8a59e2b5db50d21d9c6d01
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.11
+# RFID Access Control - `hr_rfid` v19.0.2.36.14
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.11`
+- **Version**: `19.0.2.36.14`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -1885,7 +1885,7 @@ Python class `HrRfidWebstackWs` in `models/hr_rfid_webstack_ws.py:56`.  Model.  
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `endpoint_id` | Many2one → \`polimex.ws.endpoint\` | Real-time endpoint | ✓ | ✓ |  |
+| `endpoint_id` | Many2one → \`polimex.ws.endpoint\` | Real-time endpoint | ✓ | ✓ | The real-time connection of the module, found by its serial number. A device that is also an IoT gateway shares this one connection. |
 
 #### Notable methods
 
@@ -1911,29 +1911,34 @@ Python class `HrRfidWorkcode` in `models/hr_rfid_workcode.py:5`.  Model.  Inheri
   - effects: `raise:ValidationError`
 
 ### `hr.rfid.ws.dedup` <a id='model-hr-rfid-ws-dedup'></a>
-Python class `HrRfidWsDedup` in `models/hr_rfid_ws_dedup.py:25`.  Model.  Description: *Real-time Event Deduplication*.
+Python class `HrRfidWsDedup` in `models/hr_rfid_ws_dedup.py:32`.  Model.  Description: *Real-time Event Deduplication*.
 
 #### Fields
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `webstack_id` | Many2one → \`hr.rfid.webstack\` | Webstack | ✓ | ✓ |  |
-| `ctrl_id_num` | Integer | Ctrl Id Num | ✓ | ✓ |  |
-| `bos` | Integer | Bos | ✓ | ✓ |  |
+| `webstack_id` | Many2one → \`hr.rfid.webstack\` | Webstack | ✓ | ✓ | The module that sent the event. |
+| `ctrl_id_num` | Integer | Ctrl Id Num | ✓ | ✓ | Number of the controller in the module (0 - 255) whose event this is. |
+| `bos` | Integer | Bos | ✓ | ✓ | Place of the event in the memory of the controller. The memory is reused in a circle, so the place alone does not tell events apart. |
 | `ev_ts` | Char | Ev Ts | ✓ | ✓ | Controller date+time string of the event. |
+| `ev_sig` | Char | Ev Sig | ✓ | ✓ | What the event is: its code, reader, card and extra data. Two passages in the same second take the same place in the memory of the controller when the first is read and erased before the second comes; this tells them apart. "-" for a claim kept without it. |
 | `create_date` | Datetime | Create Date |  | ✓ |  |
 
 #### Notable methods
 
+- **`_event_sig(self, event)`** - decorators: `@api.model`
+  - What the event is, beyond its place and moment (see ``ev_sig``).
+- **`_claim_key(self, event)`** - decorators: `@api.model`
+  - What tells one hardware report from its repeat: ``(bos, ev_ts, ev_sig)``.
 - **`_event_key(self, event)`** - decorators: `@api.model`
-  - What tells one hardware report from its repeat: ``(bos, ev_ts)``.
-- **`_seen(self, webstack, ctrl_id_num, bos, ev_ts)`** - decorators: `@api.model`
+  - The place of the event in the controller's memory and the controller's own date and time of it: ``(bos, ev_ts)``.
+- **`_seen(self, webstack, ctrl_id_num, bos, ev_ts, ev_sig)`** - decorators: `@api.model`
   - True when this event key was already successfully processed.
   - effects: `sudo`
-- **`_claim(self, webstack, ctrl_id_num, bos, ev_ts)`** - decorators: `@api.model`
+- **`_claim(self, webstack, ctrl_id_num, bos, ev_ts, ev_sig)`** - decorators: `@api.model`
   - Record a SUCCESSFULLY processed event key (claim only on success: an event answered with a non-200 status stays unclaimed so its re-send gets processed - mirrors the HTTP path where a non-200…
   - effects: `sudo`
-- **`_release(self, webstack, ctrl_id_num, bos, ev_ts)`** - decorators: `@api.model`
+- **`_release(self, webstack, ctrl_id_num, bos, ev_ts, ev_sig)`** - decorators: `@api.model`
   - Give up a claim taken BEFORE the event was processed.
   - effects: `sudo`
 
@@ -2056,7 +2061,7 @@ Python class `ResPartner` in `models/res_partner.py:26`.  Model.  Inherits: `res
 | `hr_rfid_access_group_ids` | One2many → \`hr.rfid.access.group.contact.rel\` | Access Groups |  | ✓ | Door access permissions for this contact. Each group defines which doors they can open and when (time schedules). Contacts can have multiple groups for different areas. |
 | `hr_rfid_card_ids` | One2many → \`hr.rfid.card\` | RFID Cards |  | ✓ | All RFID cards assigned to this contact. A person can have multiple cards (e.g., main card, backup card, temporary card). Inactive cards are also shown for history. |
 | `hr_rfid_event_ids` | One2many → \`hr.rfid.event.user\` | Access History |  | ✓ | Complete history of door access attempts by this contact. Includes successful entries, denied access, and the reasons why. |
-| `is_employee` | Boolean | Is Employee |  | - |  |
+| `is_employee` | Boolean | Is Employee |  | - | Set when the contact is linked to at least one employee. |
 | `partner_event_count` | Char | Total Events |  | - | Total number of access events recorded for this contact. |
 | `partner_doors_count` | Char | Accessible Doors |  | - | Number of doors this contact can currently access based on their access groups. |
 
@@ -2102,7 +2107,7 @@ Python class `ResPartner` in `models/res_partner.py:26`.  Model.  Inherits: `res
   - This function receives a string containing the Machine Readable Zone (MRZ) data of a personal document, decodes the MRZ data and returns it as a dictionary. The function also performs basic…
 
 ### `res.partner.mass.wiz` <a id='model-res-partner-mass-wiz'></a>
-Python class `HrPartnerMassAccGrsWiz` in `models/res_partner.py:484`.  TransientModel (wizard).  Description: *Bulk Access Group Management for Contacts*.
+Python class `HrPartnerMassAccGrsWiz` in `models/res_partner.py:486`.  TransientModel (wizard).  Description: *Bulk Access Group Management for Contacts*.
 
 #### Fields
 
@@ -2145,15 +2150,16 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 62
 - **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 79
 - **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 86
-- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 93
-- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 104
-- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 105
-- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 114
-- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 115
-- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 116
-- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 120
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 121
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 614
+- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 95
+- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 102
+- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 113
+- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 114
+- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 123
+- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 124
+- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 125
+- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 129
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 130
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 623
 
 ### `models/event_attachments.py`
 
@@ -2193,8 +2199,10 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_ws_dedup.py`
 
-- **`WS_DEDUP_RETENTION_DAYS`** *(scalar)* = `7`  - line 21
-- **`GC_UNLINK_LIMIT`** *(scalar)* = `1000`  - line 22
+- **`WS_DEDUP_RETENTION_DAYS`** *(scalar)* = `7`  - line 23
+- **`NO_SIGNATURE`** *(scalar)* = `'-'`  - line 26
+- **`EV_TS_SIZE`** *(scalar)* = `20`  - line 28
+- **`GC_UNLINK_LIMIT`** *(scalar)* = `1000`  - line 29
 
 ### `models/hr_rfid_zone.py`
 
@@ -2215,13 +2223,13 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - This method handles the POST request to the '/hr/rfid/event' route. It processes the received data from the request and performs necessary actions based on the data.
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
-- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:523`
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:617`
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:626`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:636`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:638`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:641`
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:649`
+- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:531`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:626`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:635`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:645`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:647`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:650`
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:658`
 - **`unlink_attachments_of(env, model_name, record_ids)`** - `models/event_attachments.py:29`
   - Remove the files attached to records that were deleted in the database.
   - effects: `log_exception`, `sudo`
@@ -2258,10 +2266,10 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - Find and authenticate the webstack behind a hardware POST.
   - effects: `log_info`, `message_post`, `sudo`, `with_context`
   - touches: `hr.rfid.webstack`, `ir.config_parameter`, `res.company`, `res.users`
-- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:464`
+- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:472`
   - What a module is told when the handling of its report failed here.
   - effects: `log_warn`
-- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:498`
+- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:506`
   - Answer a device that speaks a shape this endpoint does not handle.
   - effects: `log_info`
 - **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:724`
@@ -2883,7 +2891,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Store command in model as in execution
 
-**TODO** in `models/hr_rfid_webstack.py:914`
+**TODO** in `models/hr_rfid_webstack.py:969`
 
 > Store command in model as in execution
 
@@ -2941,7 +2949,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > remove buttons and move actions
 
-### From `git_log` (48)
+### From `git_log` (46)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -3047,6 +3055,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:b9d923fe8ea0640d04f67eca90355b76d486cfb6f22a66ef6b6918420d1aa694`
-- Generated at: `2026-12-08T15:08:16+00:00`
+- Source digest: `sha256:c7e77685c337a74f679d26b39b6686d458a03179ba8a59e2b5db50d21d9c6d01`
+- Generated at: `2026-12-14T10:14:08+00:00`
 - Generator: `polimex_module_knowledge`

@@ -35,9 +35,15 @@ class HrRfidWsDedup(models.Model):
     _log_access = False  # hot-path table: one insert per hw event
 
     webstack_id = fields.Many2one(
-        'hr.rfid.webstack', required=True, index=True, ondelete='cascade')
-    ctrl_id_num = fields.Integer(required=True)
-    bos = fields.Integer(required=True)
+        'hr.rfid.webstack', required=True, index=True, ondelete='cascade',
+        help='The module that sent the event.')
+    ctrl_id_num = fields.Integer(
+        required=True,
+        help='Number of the controller in the module (0 - 255) whose event this is.')
+    bos = fields.Integer(
+        required=True,
+        help='Place of the event in the memory of the controller. The memory is '
+             'reused in a circle, so the place alone does not tell events apart.')
     ev_ts = fields.Char(size=EV_TS_SIZE, required=True,
                         help='Controller date+time string of the event.')
     ev_sig = fields.Char(

@@ -2,7 +2,7 @@
 id: polimex_ip_cam
 title: IP Camera Management
 module: polimex_ip_cam
-module_version: 19.0.1.20.4
+module_version: 19.0.1.20.5
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Module for managing IP cameras via manufacturers integration integration
-last_updated: '2026-11-30'
-source_digest: sha256:3a54b421c1294e4384fd1027f1970884279cff5ca63707a1da41f9d276a4b1a0
+last_updated: '2026-12-14'
+source_digest: sha256:d36dac5e4e65932590038c1746c4526bec77828780618a5a205bbfdbad42573f
 depends:
 - hr_rfid
 entities:
@@ -76,7 +76,7 @@ chunking:
 ---
 
 
-# IP Camera Management - `polimex_ip_cam` v19.0.1.20.4
+# IP Camera Management - `polimex_ip_cam` v19.0.1.20.5
 
 Module for managing IP cameras via manufacturers integration integration
 
@@ -88,7 +88,7 @@ Module for managing IP cameras via manufacturers integration integration
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `polimex_ip_cam`
-- **Version**: `19.0.1.20.4`
+- **Version**: `19.0.1.20.5`
 - **Category**: Hidden/Tools
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -349,19 +349,19 @@ Python class `CctvCamera` in `models/cctv_camera.py:41`.  Model.  Inherits: `mai
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `name` | Char | Name | ✓ | ✓ | Camera name for easy identification |
-| `active` | Boolean | Active |  | ✓ | Uncheck to archive the camera. Inactive cameras no longer receive commands or ac |
-| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns the camera. Cameras are isolated per company; record rules pre |
-| `tz` | Selection | Timezone |  | ✓ | The timezone of the camera's location. The camera's on-screen clock (burned onto |
-| `tz_offset` | Char | Timezone offset |  | - | UTC offset string derived from the timezone above. Sent to the camera when synch |
+| `active` | Boolean | Active |  | ✓ | Uncheck to archive the camera. Inactive cameras no longer receive commands or accept push events; existing plate-list records remain for history. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns the camera. Cameras are isolated per company; record rules prevent users seeing devices outside their allowed companies. |
+| `tz` | Selection | Timezone |  | ✓ | The timezone of the camera's location. The camera's on-screen clock (burned onto recordings) and the plate timestamps are set in this timezone; Odoo stores everything in UTC and converts. |
+| `tz_offset` | Char | Timezone offset |  | - | UTC offset string derived from the timezone above. Sent to the camera when synchronising clocks. |
 | `behind_nat` | Boolean | Behind NAT |  | ✓ | Camera is behind a NAT (Network Address Translation) router |
 | `ip_address` | Char | IP Address | ✓ | ✓ | Camera IP address |
 | `port` | Integer | Port |  | ✓ | Camera port (usually 80 or 8000) |
 | `username` | Char | Username |  | ✓ | Camera access username |
-| `password` | Char | Password |  | ✓ | Camera access password. Restricted to CCTV managers — it is the credential an at |
-| `brand` | Selection | Brand | ✓ | ✓ | Camera brand. 'ONVIF (generic)' is set by network discovery for a non-Hikvision  |
+| `password` | Char | Password |  | ✓ | Camera access password. Restricted to CCTV managers — it is the credential an attacker would need; do not expose it to plain CCTV users or in shared exports. |
+| `brand` | Selection | Brand | ✓ | ✓ | Camera brand. 'ONVIF (generic)' is set by network discovery for a non-Hikvision device that answered ONVIF — it supports the standard ONVIF surface (video, device info) but not the Hikvision-specific ANPR/plate-list features. |
 | `model` | Char | Model |  | ✓ | Camera model (obtained via ISAPI) |
 | `serial_number` | Char | Serial Number |  | ✓ | Camera serial number |
-| `sub_serial_number` | Char | Sub-Serial (Device UUID) |  | ✓ | Short device serial the camera reports as 'deviceUUID' in ANPR events (ISAPI sub |
+| `sub_serial_number` | Char | Sub-Serial (Device UUID) |  | ✓ | Short device serial the camera reports as 'deviceUUID' in ANPR events (ISAPI subSerialNumber). Incoming plate events are matched to this camera by this value. Filled automatically on Check Connection, or learned from the first event received from the camera's IP. |
 | `firmware` | Char | Firmware |  | ✓ | Camera firmware version |
 | `description` | Text | Description |  | ✓ | Additional camera information |
 | `server_setup` | Text | Server Setup |  | ✓ | Camera server setup configuration (param=value per line) |
@@ -369,17 +369,17 @@ Python class `CctvCamera` in `models/cctv_camera.py:41`.  Model.  Inherits: `mai
 | `snapshot` | Image | Snapshot |  | ✓ | Camera snapshot image (base64 encoded) |
 | `integration_type` | Selection | Integration Type |  | ✓ | Type of integration logic used for this camera |
 | `connection_status` | Selection | Connection Status |  | ✓ | Latest connection check result |
-| `connection_message` | Char | Connection Details |  | - | Plain-language explanation of the latest connection status and what to do about  |
+| `connection_message` | Char | Connection Details |  | - | Plain-language explanation of the latest connection status and what to do about it. |
 | `last_seen` | Datetime | Last Seen Online |  | ✓ | When the camera last answered a connection check successfully. |
-| `connection_error_detail` | Text | Technical Details |  | ✓ | Raw error returned by the last failed connection check (for support/diagnostics) |
+| `connection_error_detail` | Text | Technical Details |  | ✓ | Raw error returned by the last failed connection check (for support/diagnostics). |
 | `last_heart_beat` | Datetime | Last Heartbeat |  | ✓ | Last successful received HeartBeat from the camera |
 | `reader_ids` | Many2many → \`hr.rfid.reader\` | Reader |  | ✓ | RFID reader linked to this camera |
-| `door_id` | One2many → \`hr.rfid.door\` | Door |  | ✓ | RFID doors whose readers are wired to this camera. Card assignments on these doo |
+| `door_id` | One2many → \`hr.rfid.door\` | Door |  | ✓ | RFID doors whose readers are wired to this camera. Card assignments on these doors are mirrored to the camera's plate whitelist automatically. |
 | `rfid_rel_ids` | One2many → \`cctv.camera.rfid.rel\` | RFID Card Relations |  | ✓ | Relations linking this camera with RFID cards and their list types |
-| `rfid_card_ids` | Many2many → \`hr.rfid.card\` | RFID Cards |  | - | Flat view of every RFID card registered with this camera, across all list catego |
-| `rfid_whitelist_count` | Integer | Whitelist Count |  | ✓ | Live count of plates classified as Whitelist (auto-grant). Used by the smart but |
-| `rfid_blacklist_count` | Integer | Blacklist Count |  | ✓ | Live count of plates classified as Blacklist (auto-deny). Used by the smart butt |
-| `lp_record_shape` | Selection | Lp Record Shape | ✓ | ✓ | What a plate record sent to this camera may contain. Filled in automatically: wh |
+| `rfid_card_ids` | Many2many → \`hr.rfid.card\` | RFID Cards |  | - | Flat view of every RFID card registered with this camera, across all list categories. Convenience field for searches and reports. |
+| `rfid_whitelist_count` | Integer | Whitelist Count |  | ✓ | Live count of plates classified as Whitelist (auto-grant). Used by the smart button on the form. |
+| `rfid_blacklist_count` | Integer | Blacklist Count |  | ✓ | Live count of plates classified as Blacklist (auto-deny). Used by the smart button on the form. |
+| `lp_record_shape` | Selection | Lp Record Shape | ✓ | ✓ | What a plate record sent to this camera may contain. Filled in automatically: when the camera refuses a detail (some firmware versions do), the record is retried without it and the accepted form is remembered here, so every later plate goes straight through. Entry and exit decisions are unaffected - they are taken by the lists in this system, not by these details. |
 
 #### Notable methods
 
@@ -438,13 +438,13 @@ Python class `CctvCameraCommand` in `models/cctv_camera_command.py:12`.  Model. 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `name` | Char | Command Reference |  | ✓ |  |
-| `command_type` | Selection | Command Type | ✓ | ✓ |  |
-| `execution_time` | Datetime | Execution Time |  | ✓ | Timestamp the command was successfully delivered to the camera. Empty while the  |
-| `request_data` | Text | Request Data |  | ✓ | Data sent to the camera as part of the command, e.g. in param=value per line for |
+| `command_type` | Selection | Command Type | ✓ | ✓ | What the camera is asked to do: where to send its events (Set HTTP Host), take a picture, open or close the barrier, add or remove plates, or set its clock. Update List is not supported and is refused: the camera's plate list is kept in step on the camera itself. |
+| `execution_time` | Datetime | Execution Time |  | ✓ | Timestamp the command was successfully delivered to the camera. Empty while the command is queued or has failed. |
+| `request_data` | Text | Request Data |  | ✓ | Data sent to the camera as part of the command, e.g. in param=value per line format. |
 | `response_data` | Text | Response Data |  | ✓ | Raw response returned by the camera, kept for audit / debugging. |
-| `camera_id` | Many2one → \`cctv.camera\` | Camera | ✓ | ✓ | Camera this command targets. If the camera is deleted, queued commands cascade-d |
-| `retry_count` | Integer | Retry Count |  | ✓ | How many times this command has been retried. Capped at 5 — beyond that the comm |
-| `state` | Selection | State |  | ✓ | Lifecycle of the command — New: queued, not yet sent. In Progress: handler is cu |
+| `camera_id` | Many2one → \`cctv.camera\` | Camera | ✓ | ✓ | Camera this command targets. If the camera is deleted, queued commands cascade-delete with it. |
+| `retry_count` | Integer | Retry Count |  | ✓ | How many times this command has been retried. Capped at 5 — beyond that the command stays in Error state and must be re-sent manually. |
+| `state` | Selection | State |  | ✓ | Lifecycle of the command — New: queued, not yet sent. In Progress: handler is currently delivering. Done: camera acknowledged. Error: delivery failed (see Response Data). Use the Restart Sending server action to requeue an Error command. |
 
 #### Notable methods
 
@@ -471,7 +471,7 @@ Python class `CctvCameraDiagnostic` in `models/cctv_camera_diagnostic.py:5`.  Tr
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `camera_id` | Many2one → \`cctv.camera\` | Camera | ✓ | ✓ | The camera this self-test was run against. |
-| `report` | Text | Report |  | ✓ | Every problem found first, then every detail the camera reported. Copy it if you |
+| `report` | Text | Report |  | ✓ | Every problem found first, then every detail the camera reported. Copy it if you need to keep or send it. |
 
 ### `cctv.camera.discovery.line` <a id='model-cctv-camera-discovery-line'></a>
 Python class `CctvCameraDiscoveryLine` in `models/cctv_camera_discovery_wizard.py:22`.  TransientModel (wizard).  Description: *Discovered Camera*.
@@ -481,17 +481,17 @@ Python class `CctvCameraDiscoveryLine` in `models/cctv_camera_discovery_wizard.p
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `discovery_id` | Many2one → \`cctv.camera.discovery\` | Discovery |  | ✓ | Discovery run that found this camera. |
-| `name` | Char | Camera Name |  | ✓ | Name the camera will be created with. Pre-filled from the model and address; edi |
+| `name` | Char | Camera Name |  | ✓ | Name the camera will be created with. Pre-filled from the model and address; edit it to something meaningful before adopting. |
 | `ip_address` | Char | Ip Address |  | ✓ | Address the camera reported on the local segment. |
-| `brand` | Selection | Brand |  | ✓ | Detected from the discovery reply (SADP/ONVIF). Generic ONVIF for non-Hikvision  |
+| `brand` | Selection | Brand |  | ✓ | Detected from the discovery reply (SADP/ONVIF). Generic ONVIF for non-Hikvision devices. |
 | `model` | Char | Model |  | ✓ | Hardware model as reported by the device. |
 | `serial_number` | Char | Serial Number |  | ✓ | Device serial number from the discovery reply. |
 | `mac_address` | Char | Mac Address |  | ✓ | Hardware (MAC) address — stable identity across DHCP changes. |
 | `http_port` | Char | Http Port |  | ✓ | HTTP/ISAPI port the device serves on (default 80). |
 | `discovery_method` | Char | Discovery Method |  | ✓ | Which probe found it: SADP, ONVIF, or both. |
-| `existing_camera_id` | Many2one → \`cctv.camera\` | Existing Camera |  | ✓ | The camera record this device already is, recognised by its serial number (or, f |
-| `status` | Selection | Status |  | ✓ | Whether this device is already registered here. The scan recognises registered c |
-| `activated` | Boolean | Activated |  | ✓ | Hikvision cameras must be activated (password set) before use. Unchecked devices |
+| `existing_camera_id` | Many2one → \`cctv.camera\` | Existing Camera |  | ✓ | The camera record this device already is, recognised by its serial number (or, failing that, its address). Filled in by the scan; such a device will not be added a second time. |
+| `status` | Selection | Status |  | ✓ | Whether this device is already registered here. The scan recognises registered cameras by serial number, so the list doubles as a check that they are alive on the network. |
+| `activated` | Boolean | Activated |  | ✓ | Hikvision cameras must be activated (password set) before use. Unchecked devices are still factory-default and need activation first. |
 
 ### `cctv.camera.discovery` <a id='model-cctv-camera-discovery'></a>
 Python class `CctvCameraDiscovery` in `models/cctv_camera_discovery_wizard.py:68`.  TransientModel (wizard).  Description: *Camera Discovery*.
@@ -500,7 +500,7 @@ Python class `CctvCameraDiscovery` in `models/cctv_camera_discovery_wizard.py:68
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `found_camera_ids` | One2many → \`cctv.camera.discovery.line\` | Discovered Cameras |  | ✓ | Cameras found on the local network. Remove the ones you do not want, then click  |
+| `found_camera_ids` | One2many → \`cctv.camera.discovery.line\` | Discovered Cameras |  | ✓ | Cameras found on the local network. Remove the ones you do not want, then click Add Cameras. |
 
 #### Notable methods
 
@@ -539,7 +539,7 @@ Python class `HrRfidCard` in `models/hr_rfid_card.py:3`.  Model.  Inherits: `hr.
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `camera_rel_ids` | One2many → \`cctv.camera.rfid.rel\` | Camera Relations |  | ✓ | List of cameras in which this card is included |
-| `camera_count` | Integer | Camera Count |  | ✓ | Number of ANPR cameras this card (license plate) is registered with. Drives the  |
+| `camera_count` | Integer | Camera Count |  | ✓ | Number of ANPR cameras this card (license plate) is registered with. Drives the Cameras smart button on the card form. |
 
 #### Notable methods
 
@@ -564,7 +564,7 @@ Python class `HrRfidReader` in `models/hr_rfid_ctrl_reader.py:4`.  Model.  Inher
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `camera_id` | Many2one → \`cctv.camera\` | Camera |  | ✓ | ANPR camera assigned to this reader. When set, the door inherits the camera link |
+| `camera_id` | Many2one → \`cctv.camera\` | Camera |  | ✓ | ANPR camera assigned to this reader. When set, the door inherits the camera link and card assignments are mirrored to the camera's whitelist. |
 
 ### `hr.rfid.door` <a id='model-hr-rfid-door'></a>
 Python class `HrRfidDoor` in `models/hr_rfid_door.py:4`.  Model.  Inherits: `hr.rfid.door`.
@@ -573,7 +573,7 @@ Python class `HrRfidDoor` in `models/hr_rfid_door.py:4`.  Model.  Inherits: `hr.
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `camera_id` | Many2one → \`cctv.camera\` | Camera |  | ✓ | ANPR camera bound to this door's reader (inherited via the reader). When set, ca |
+| `camera_id` | Many2one → \`cctv.camera\` | Camera |  | ✓ | ANPR camera bound to this door's reader (inherited via the reader). When set, card-to-door assignments are mirrored to the camera's whitelist automatically. |
 
 #### Notable methods
 
@@ -1134,6 +1134,6 @@ Commit `5613cc9c06` (2025-03-28): Fix typo in method name for danger balloon not
 ## Source provenance <a id='provenance'></a>
 
 - Module: `polimex_ip_cam`
-- Source digest: `sha256:3a54b421c1294e4384fd1027f1970884279cff5ca63707a1da41f9d276a4b1a0`
-- Generated at: `2026-11-30T11:08:54+00:00`
+- Source digest: `sha256:d36dac5e4e65932590038c1746c4526bec77828780618a5a205bbfdbad42573f`
+- Generated at: `2026-12-14T10:14:08+00:00`
 - Generator: `polimex_module_knowledge`

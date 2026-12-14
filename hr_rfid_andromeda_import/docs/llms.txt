@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Import access control data from Polimex Andromeda Database
-last_updated: '2026-11-23'
-source_digest: sha256:ac5bbfb25af5026261791ef3f8217541593c809ab2dc5a25a45738591a0c3a2f
+last_updated: '2026-12-14'
+source_digest: sha256:d5751ebada137da92a999f8926f16b2ca5f4fd7ca325471027c4a30fca27b78a
 companion_doc: llms-full.md
 ---
 
@@ -33,6 +33,27 @@ This module extends the RFID Access Control (hr_rfid) module, allowing it to imp
 * Import all Users and cards.
 * Import All Access Control Groups.
 * Import all Access Users Rights.
+
+### Configuration
+
+Nothing is set up in Odoo after installing. What the import needs is outside
+Odoo, on the server that runs it:
+
+1. The Firebird client library and the Python package `fdb` (see Requirements
+   below).
+2. The Windows computer with Andromeda must be reachable from the Odoo server on
+   the Firebird port (3050).
+
+### Usage
+
+1. Switch on the developer mode (the menu is shown only there).
+2. Open RFID System > Hardware Manager > Andromeda Import.
+3. Type the IP address of the Andromeda computer and the path of its database
+   file, choose what to import (people, access groups) and whether people come in
+   as employees or as contacts, then press "Check Connection & continue".
+4. In the next window choose the department or company for people that have none
+   in Andromeda, tick the people to import (or "Select all") and press
+   "Start Full Import".
 
 ### Running the import again
 

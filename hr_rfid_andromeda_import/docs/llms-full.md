@@ -2,7 +2,7 @@
 id: hr_rfid_andromeda_import
 title: RFID Andromeda Data Import
 module: hr_rfid_andromeda_import
-module_version: 19.0.1.4.0
+module_version: 19.0.1.4.1
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Import access control data from Polimex Andromeda Database
-last_updated: '2026-11-23'
-source_digest: sha256:ac5bbfb25af5026261791ef3f8217541593c809ab2dc5a25a45738591a0c3a2f
+last_updated: '2026-12-14'
+source_digest: sha256:d5751ebada137da92a999f8926f16b2ca5f4fd7ca325471027c4a30fca27b78a
 depends:
 - hr_rfid
 entities:
@@ -65,7 +65,7 @@ chunking:
 ---
 
 
-# RFID Andromeda Data Import - `hr_rfid_andromeda_import` v19.0.1.4.0
+# RFID Andromeda Data Import - `hr_rfid_andromeda_import` v19.0.1.4.1
 
 Import access control data from Polimex Andromeda Database
 
@@ -77,7 +77,7 @@ Import access control data from Polimex Andromeda Database
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_andromeda_import`
-- **Version**: `19.0.1.4.0`
+- **Version**: `19.0.1.4.1`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex
@@ -96,6 +96,27 @@ This module extends the RFID Access Control (hr_rfid) module, allowing it to imp
 * Import all Users and cards.
 * Import All Access Control Groups.
 * Import all Access Users Rights.
+
+#### Configuration
+
+Nothing is set up in Odoo after installing. What the import needs is outside
+Odoo, on the server that runs it:
+
+1. The Firebird client library and the Python package `fdb` (see Requirements
+   below).
+2. The Windows computer with Andromeda must be reachable from the Odoo server on
+   the Firebird port (3050).
+
+#### Usage
+
+1. Switch on the developer mode (the menu is shown only there).
+2. Open RFID System > Hardware Manager > Andromeda Import.
+3. Type the IP address of the Andromeda computer and the path of its database
+   file, choose what to import (people, access groups) and whether people come in
+   as employees or as contacts, then press "Check Connection & continue".
+4. In the next window choose the department or company for people that have none
+   in Andromeda, tick the people to import (or "Select all") and press
+   "Start Full Import".
 
 #### Running the import again
 
@@ -155,19 +176,19 @@ Python class `AndromedaImportusers` in `models/import_wizard.py:45`.  TransientM
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `do_import` | Boolean | Import This User |  | ✓ | Select whether to import this specific user.                  • When enabled: Us |
-| `import_as` | Selection | Import As |  | ✓ | Choose how to import this user into Odoo.                  • Contact: Creates a  |
-| `u_id` | Integer | Internal ID |  | ✓ | Unique user identifier from Andromeda system.                  • Source: Androme |
-| `u_code` | Char | User Code |  | ✓ | User identification code from Andromeda system.                  • Usage: Employ |
-| `u_name` | Char | Username |  | ✓ | Username from Andromeda access control system.                  • Login: Origina |
-| `u_fname` | Char | First Name |  | ✓ | First name field from the Andromeda DB. Maps to the Odoo record's structured nam |
+| `do_import` | Boolean | Import This User |  | ✓ | Select whether to import this specific user. • When enabled: User will be included in the import process • When disabled: User will be skipped during import • Bulk control: Use 'Select All' to toggle all users at once Note: Only selected users will be imported from the Andromeda database. |
+| `import_as` | Selection | Import As |  | ✓ | Choose how to import this user into Odoo. • Contact: Creates a contact/partner record • Employee: Creates an employee record with HR functionality • Default: Set by the wizard's global import type Note: Employee import includes HR features like attendance and access groups. |
+| `u_id` | Integer | Internal ID |  | ✓ | Unique user identifier from Andromeda system. • Source: Andromeda database user ID • Purpose: Links imported records back to original system • Reference: Used for avoiding duplicate imports Note: This ID is used to track which users have already been imported. |
+| `u_code` | Char | User Code |  | ✓ | User identification code from Andromeda system. • Usage: Employee badge number or identification code • Import: Becomes employee identification_id or card reference • Format: Alphanumeric code unique per user Note: This code often matches physical RFID card numbers. |
+| `u_name` | Char | Username |  | ✓ | Username from Andromeda access control system. • Login: Original login name in Andromeda • Reference: Used for cross-system identification • Display: Shown for administrator reference Note: May differ from the person's actual name - often a login identifier. |
+| `u_fname` | Char | First Name |  | ✓ | First name field from the Andromeda DB. Maps to the Odoo record's structured name. |
 | `u_sname` | Char | Second Name |  | ✓ | Middle / second name from the Andromeda DB. |
 | `u_lname` | Char | Last Name |  | ✓ | Last name from the Andromeda DB. |
-| `d_id` | Integer | Department ID |  | ✓ | Numeric department ID from Andromeda. Translated to a local hr.department throug |
+| `d_id` | Integer | Department ID |  | ✓ | Numeric department ID from Andromeda. Translated to a local hr.department through the welcome-wizard mapping. |
 | `d_name` | Char | Department Name |  | ✓ | Department display name from Andromeda — shown for human cross-check. |
-| `c_id` | Integer | Company ID |  | ✓ | Numeric company ID from Andromeda. Translated to a local res.company via company |
+| `c_id` | Integer | Company ID |  | ✓ | Numeric company ID from Andromeda. Translated to a local res.company via company_dict. |
 | `c_name` | Char | Company Name |  | ✓ | Company display name from Andromeda — shown for human cross-check. |
-| `import_id` | Many2one → \`hr.rfid.andromeda.import.wiz\` | Import |  | ✓ | Parent import-run wizard this user row belongs to. Set automatically when the wi |
+| `import_id` | Many2one → \`hr.rfid.andromeda.import.wiz\` | Import |  | ✓ | Parent import-run wizard this user row belongs to. Set automatically when the wizard fetches the user list. |
 
 #### Notable methods
 
@@ -183,13 +204,13 @@ Python class `AndromedaImportWiz` in `models/import_wizard.py:149`.  TransientMo
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `company_list` | Selection | Company List |  | ✓ |  |
+| `company_list` | Selection | Company List |  | ✓ | The companies found in the Andromeda database being imported. |
 | `default_department` | Many2one → \`hr.department\` | Default Department |  | ✓ | Use this department if Employee have no Company and Department |
 | `force_default_department` | Boolean | Force Default Department |  | ✓ | Force use only this department for selected import |
 | `default_company` | Many2one → \`res.partner\` | Default Company |  | ✓ | Use this company if Contact have no Company and Department |
 | `force_default_company` | Boolean | Force Default Company |  | ✓ | Force use only this company for selected import |
-| `users_ids` | One2many → \`hr.rfid.andromeda.import.users\` | Users |  | ✓ | Users discovered in the Andromeda DB. Operator picks per-row which ones to impor |
-| `import_as` | Selection | Import As |  | ✓ | Bulk-applied default for the per-row Import As column. Changing this rewrites ev |
+| `users_ids` | One2many → \`hr.rfid.andromeda.import.users\` | Users |  | ✓ | Users discovered in the Andromeda DB. Operator picks per-row which ones to import and as what (contact vs employee). |
+| `import_as` | Selection | Import As |  | ✓ | Bulk-applied default for the per-row Import As column. Changing this rewrites every users_ids row. |
 | `select_all` | Boolean | Select All |  | ✓ | Master toggle that ticks/un-ticks the do_import flag on every users_ids row. |
 
 #### Notable methods
@@ -237,15 +258,15 @@ Python class `AndromedaWelcomeWiz` in `models/welcome_wizard.py:11`.  TransientM
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `ip_address` | Char | IP address | ✓ | ✓ | IP address of the Windows host running the Andromeda Firebird DB engine. Reachab |
-| `database_path` | Char | Database Path | ✓ | ✓ | Absolute path to the Andromeda.fdb file as seen by the Firebird server (Windows  |
-| `users_count` | Integer | Users Count |  | ✓ | Number of users discovered in the Andromeda DB after Test Connection — informati |
-| `company_dict` | Char | Company Dict |  | ✓ | Internal JSON mapping (Andromeda company ID → Odoo res.company ID) populated aft |
-| `ag_dict` | Char | Ag Dict |  | ✓ | Internal JSON mapping (Andromeda access group → Odoo hr.rfid.access.group) popul |
-| `connection_checked` | Boolean | Connection Checked |  | ✓ | True after a successful Firebird login and structural probe. Gates the Import bu |
-| `default_import_as` | Selection | Default Import As |  | ✓ | Where Andromeda users land in Odoo by default — hr.employee for staff, res.partn |
+| `ip_address` | Char | IP address | ✓ | ✓ | IP address of the Windows host running the Andromeda Firebird DB engine. Reachable from this Odoo box on the Firebird port (3050). |
+| `database_path` | Char | Database Path | ✓ | ✓ | Absolute path to the Andromeda.fdb file as seen by the Firebird server (Windows path on a Windows host). Default points to a typical install. |
+| `users_count` | Integer | Users Count |  | ✓ | Number of users discovered in the Andromeda DB after Test Connection — informational, used to size the import. |
+| `company_dict` | Char | Company Dict |  | ✓ | Internal JSON mapping (Andromeda company ID → Odoo res.company ID) populated after Test Connection. Not user-editable. |
+| `ag_dict` | Char | Ag Dict |  | ✓ | Internal JSON mapping (Andromeda access group → Odoo hr.rfid.access.group) populated after Test Connection. Not user-editable. |
+| `connection_checked` | Boolean | Connection Checked |  | ✓ | True after a successful Firebird login and structural probe. Gates the Import button. |
+| `default_import_as` | Selection | Default Import As |  | ✓ | Where Andromeda users land in Odoo by default — hr.employee for staff, res.partner for external contacts. |
 | `import_access_groups` | Boolean | Import Access Groups |  | ✓ | Include Andromeda access groups and their door bindings in the import. |
-| `import_users` | Boolean | Import Users |  | ✓ | Include Andromeda users (with cards) in the import. Disable to import only struc |
+| `import_users` | Boolean | Import Users |  | ✓ | Include Andromeda users (with cards) in the import. Disable to import only structure first. |
 
 #### Notable methods
 
@@ -424,7 +445,7 @@ this logic.
   tokens. USERS and COMPANY both land in `res.partner`, so the reference has to
   say which Andromeda table an id came from, or user 7 and company 7 are the
   same record.
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `git_log` (4)
 
@@ -448,6 +469,6 @@ Commit `8a074b5388` (2022-05-12): fix from 14.0
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_andromeda_import`
-- Source digest: `sha256:ac5bbfb25af5026261791ef3f8217541593c809ab2dc5a25a45738591a0c3a2f`
-- Generated at: `2026-11-23T10:04:47+00:00`
+- Source digest: `sha256:d5751ebada137da92a999f8926f16b2ca5f4fd7ca325471027c4a30fca27b78a`
+- Generated at: `2026-12-14T10:14:08+00:00`
 - Generator: `polimex_module_knowledge`

@@ -151,7 +151,9 @@ class AndromedaImportWiz(models.TransientModel):
     _inherit = 'hr.rfid.andromeda.welcome.wiz'
     _description = 'Import'
 
-    company_list = fields.Selection(selection=lambda self: self.get_context_list('company_dict'))
+    company_list = fields.Selection(
+        selection=lambda self: self.get_context_list('company_dict'),
+        help='The companies found in the Andromeda database being imported.')
     default_department = fields.Many2one(
         comodel_name='hr.department',
         default=lambda self: self.env['hr.department'].search([])[0].id,

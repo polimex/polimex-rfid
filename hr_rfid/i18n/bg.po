@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-09 05:04\n"
+"PO-Revision-Date: 2026-12-14 11:56\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -1887,6 +1887,20 @@ msgstr ""
 "или мениджъри, които трябва да активират/деактивират охранителните системи."
 
 #. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
+msgid ""
+"An emergency group links several controllers. When one of them receives an\n"
+"                    emergency signal on its input (from a fire alarm, for example), all controllers\n"
+"                    of the group switch to emergency mode, and they return to normal when the signal ends.\n"
+"                    The group can also be switched on and off by hand."
+msgstr ""
+"Групата за спешни случаи свързва няколко контролера. Когато един от тях "
+"получи сигнал за авария на входа си (например от пожароизвестяване), всички "
+"контролери от групата преминават в аварийен режим и се връщат към нормална "
+"работа, когато сигналът изчезне. Групата може да се включва и изключва и "
+"ръчно."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_res_config_settings__module_hr_rfid_andromeda_import
 msgid "Andromeda Import"
 msgstr "Импортиране от Андромеда"
@@ -3546,6 +3560,11 @@ msgid "Create an Access Group with a descriptive name"
 msgstr "Създайте Група за Достъп с описателно име"
 
 #. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
+msgid "Create an emergency group"
+msgstr "Създаване на група за спешни случаи"
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_access_group_action
 msgid "Create your first Access Group"
 msgstr "Създайте първата си Група за Достъп"
@@ -4999,15 +5018,6 @@ msgid "Emergency distribution group"
 msgstr "Група за аварийно разпределение"
 
 #. module: hr_rfid
-#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
-msgid ""
-"Emergency distribution group manage the emergency signal from one controller to a group.\n"
-"                    The function decrease installation cost and manage the"
-msgstr ""
-"Групата за аварийно разпределение управлява аварийния сигнал от един контролер към група.\n"
-"                    Функцията намалява разходите за инсталация и управлява"
-
-#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_hw_events.py:0
 msgid "Emergency from %s %s"
@@ -6141,7 +6151,7 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_ts_line__day__7
 msgid "Holiday"
-msgstr "Почивeн ден"
+msgstr "Почивен ден"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__38
@@ -6235,6 +6245,17 @@ msgstr ""
 "Колко последователни проверки за присъствие са установили, че този модул "
 "мълчи. Нулира се при следващия контакт; модулът се докладва като изгубен "
 "само след като броячът достигне своя лимит."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_count
+msgid ""
+"How many real-time messages came with a wrong key within one minute of the "
+"time below; after that minute the count starts again. The administrators are"
+" told once when there are too many."
+msgstr ""
+"Колко съобщения в реално време са пристигнали с грешен ключ в рамките на "
+"една минута от посоченото по-долу време; след тази минута броячът започва "
+"отначало. Администраторите се уведомяват веднъж, когато те са твърде много."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_count
@@ -7068,6 +7089,11 @@ msgstr "Последен IP"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery_row__last_ip
 msgid "Last Ip"
 msgstr "Последен IP"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_n
+msgid "Last Proven Connection Number"
+msgstr "Последен потвърден номер на връзката"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_seen
@@ -8454,6 +8480,22 @@ msgstr ""
 "комуникационни грешки, активиране/деактивиране)"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ctrl_id_num
+msgid "Number of the controller in the module (0 - 255) whose event this is."
+msgstr ""
+"Номер на контролера в модула (0 - 255), към който принадлежи това събитие."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_last_n
+msgid ""
+"Number of the last connection the device proved with its firmware. A "
+"connection with this number or a lower one is a replay and is refused."
+msgstr ""
+"Номер на последната връзка, потвърдена от устройството с неговия фърмуер. "
+"Връзка с този или с по-нисък номер е повторно изпращане (replay) и се "
+"отхвърля."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__retries
 msgid ""
 "Number of times the system has attempted to resend this command after "
@@ -9098,6 +9140,15 @@ msgid "Pin Code (debug info)"
 msgstr "ПИН код (отладъчна информация)"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__bos
+msgid ""
+"Place of the event in the memory of the controller. The memory is reused in "
+"a circle, so the place alone does not tell events apart."
+msgstr ""
+"Място на събитието в паметта на контролера. Паметта се използва циклично, "
+"затова само мястото не различава събитията едно от друго."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__place_count
 msgid "Places In The Tree"
 msgstr "Места в дървото"
@@ -9109,11 +9160,6 @@ msgid ""
 msgstr ""
 "Моля, потвърдете! Повторното изпълнение може да презапише вече изпълнени "
 "команди."
-
-#. module: hr_rfid
-#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
-msgid "Please create a new group from the Create button"
-msgstr "Моля, създайте нова група от бутона Създай"
 
 #. module: hr_rfid
 #. odoo-python
@@ -9939,6 +9985,16 @@ msgstr "Обнови настройките"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 msgid "Refresh status"
 msgstr "Обнови статуса"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_count
+msgid "Refused Messages (Wrong Key)"
+msgstr "Отхвърлени съобщения (грешен ключ)"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
+msgid "Refused Since"
+msgstr "Отхвърляни от"
 
 #. module: hr_rfid
 #. odoo-python
@@ -10771,6 +10827,12 @@ msgstr ""
 " да бъде предадена отново веднага след повторно свързване, без да бъде "
 "изпълнена два пъти. Команда, предадена в отговор на отчет от модула, няма "
 "номер, който модулът да познава."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_res_partner__is_employee
+#: model:ir.model.fields,help:hr_rfid.field_res_users__is_employee
+msgid "Set when the contact is linked to at least one employee."
+msgstr "Задава се, когато контактът е свързан поне с един служител."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__in_inheritance
@@ -12045,6 +12107,11 @@ msgstr ""
 "време не е налична."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__webstack_id
+msgid "The module that sent the event."
+msgstr "Модулът, който е изпратил събитието."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
@@ -12217,6 +12284,15 @@ msgstr ""
 "Режимът на четеца беше променен тук, преди контролерът да докладва "
 "настройката на графика на четеца. Режимът се изпраща веднага щом контролерът"
 " я докладва, за да се запази графикът, настроен на контролера."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__endpoint_id
+msgid ""
+"The real-time connection of the module, found by its serial number. A device"
+" that is also an IoT gateway shares this one connection."
+msgstr ""
+"Връзката в реално време на модула, намираща се по неговия сериен номер. "
+"Устройство, което е и IoT шлюз, ползва съвместно тази връзка."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_provision_pending
@@ -13590,6 +13666,12 @@ msgstr ""
 "неуспешна."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
+msgid "When the first message with a wrong key of the current count came."
+msgstr ""
+"Кога е пристигнало първото съобщение с грешен ключ от текущото броене."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__active
 msgid ""
 "When unchecked, this sensor will be hidden and stop recording data. You can "
@@ -13806,21 +13888,6 @@ msgstr "Запис на времеви графици"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__4
 msgid "Wrong Value/Parameter"
 msgstr "Грешна стойност/параметър"
-
-#. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_count
-msgid "Ws Auth Fail Count"
-msgstr "Брой неуспешни WS удостоверявания"
-
-#. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
-msgid "Ws Auth Fail Since"
-msgstr "WS неуспешно удостоверяване от"
-
-#. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_n
-msgid "Ws Last N"
-msgstr "Ws Последни N"
 
 #. module: hr_rfid
 #. odoo-python
@@ -14072,12 +14139,12 @@ msgstr "iCON50"
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__25
 msgid "iGas"
-msgstr "iГаз"
+msgstr "iGas"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__50
 msgid "iMotor"
-msgstr "iМотор"
+msgstr "iMotor"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_form

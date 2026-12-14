@@ -6,6 +6,27 @@ This module extends the RFID Access Control (hr_rfid) module, allowing it to imp
 * Import All Access Control Groups.
 * Import all Access Users Rights.
 
+# Configuration
+
+Nothing is set up in Odoo after installing. What the import needs is outside
+Odoo, on the server that runs it:
+
+1. The Firebird client library and the Python package `fdb` (see Requirements
+   below).
+2. The Windows computer with Andromeda must be reachable from the Odoo server on
+   the Firebird port (3050).
+
+# Usage
+
+1. Switch on the developer mode (the menu is shown only there).
+2. Open RFID System > Hardware Manager > Andromeda Import.
+3. Type the IP address of the Andromeda computer and the path of its database
+   file, choose what to import (people, access groups) and whether people come in
+   as employees or as contacts, then press "Check Connection & continue".
+4. In the next window choose the department or company for people that have none
+   in Andromeda, tick the people to import (or "Select all") and press
+   "Start Full Import".
+
 # Running the import again
 
 The import can be run as often as you like. Everything it creates is marked

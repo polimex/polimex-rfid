@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <record id="emergency_group_form_view" model="ir.ui.view">
             <field name="name">emergency.group.form.view</field>
             <field name="model">hr.rfid.ctrl.emergency.group</field>
@@ -161,15 +160,16 @@
             <field name="res_model">hr.rfid.ctrl.emergency.group</field>
             <field name="view_mode">kanban,list,form</field>
             <field name="help" type="html">
-                <p class="oe_view_nocontent_create">
-                    Please create a new group from the Create button
+                <p class="o_view_nocontent_smiling_face">
+                    Create an emergency group
                 </p>
                 <p>
-                    Emergency distribution group manage the emergency signal from one controller to a group.
-                    The function decrease installation cost and manage the
+                    An emergency group links several controllers. When one of them receives an
+                    emergency signal on its input (from a fire alarm, for example), all controllers
+                    of the group switch to emergency mode, and they return to normal when the signal ends.
+                    The group can also be switched on and off by hand.
                 </p>
             </field>
         </record>
 
-    </data>
 </odoo>

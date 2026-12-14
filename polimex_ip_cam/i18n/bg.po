@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 16:33+0000\n"
-"PO-Revision-Date: 2026-08-16 19:33\n"
+"PO-Revision-Date: 2026-12-14 12:00\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: Polimex Team\n"
 "Language: bg\n"
@@ -2191,8 +2191,8 @@ msgstr "CST6CDT"
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_event_system__camera_id
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_event_user__camera_id
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_reader__camera_id
-#: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_vending_event__camera_id
 #: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_filter
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_vending_event__camera_id
 msgid "Camera"
 msgstr "Камера"
 
@@ -2465,7 +2465,7 @@ msgstr "Карта"
 #. module: polimex_ip_cam
 #: model:ir.model,name:polimex_ip_cam.model_hr_rfid_card_door_rel
 msgid "Card and door relation model"
-msgstr "Модел за връзка с карти и врати"
+msgstr "Модел за връзка между карта и врата"
 
 #. module: polimex_ip_cam
 #: model:ir.actions.server,name:polimex_ip_cam.action_server_check_card_len
@@ -2523,7 +2523,7 @@ msgstr "Час на командата"
 #. module: polimex_ip_cam
 #: model:ir.model,name:polimex_ip_cam.model_hr_rfid_command
 msgid "Command to controller"
-msgstr "Команда към контролера"
+msgstr "Команда към контролер"
 
 #. module: polimex_ip_cam
 #: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_command_search
@@ -3537,7 +3537,7 @@ msgstr "HTTP порт"
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_event_user__id
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_reader__id
 msgid "ID"
-msgstr "ИН"
+msgstr "ID"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__ip_address
@@ -3579,8 +3579,8 @@ msgstr "Ако е маркирано, новите съобщения изиск
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__message_has_error
-#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__message_has_sms_error
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__message_has_error
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__message_has_sms_error
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Ако е маркирано, някои съобщения имат грешка при доставянето."
@@ -4476,12 +4476,12 @@ msgstr "Карти RFID"
 #. module: polimex_ip_cam
 #: model:ir.model,name:polimex_ip_cam.model_hr_rfid_event_system
 msgid "RFID System Event"
-msgstr "RFID Системно събитие"
+msgstr "RFID системно събитие"
 
 #. module: polimex_ip_cam
 #: model:ir.model,name:polimex_ip_cam.model_hr_rfid_event_user
 msgid "RFID User Event"
-msgstr "RFID потребителско събитие"
+msgstr "RFID събитие на потребител"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__door_id
@@ -5220,6 +5220,20 @@ msgstr ""
 "система, а не от тези детайли."
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__command_type
+msgid ""
+"What the camera is asked to do: where to send its events (Set HTTP Host), "
+"take a picture, open or close the barrier, add or remove plates, or set its "
+"clock. Update List is not supported and is refused: the camera's plate list "
+"is kept in step on the camera itself."
+msgstr ""
+"Какво се възлага на камерата: накъде да изпраща събитията си (Задаване на "
+"HTTP хост), да направи снимка, да отвори или затвори бариерата, да добави "
+"или премахне номера или да зададе часовника си. Обнови списък не се поддържа"
+" и се отхвърля: списъкът с номера на камерата се поддържа синхронизиран на "
+"самата камера."
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__last_seen
 msgid "When the camera last answered a connection check successfully."
 msgstr ""
@@ -5551,3 +5565,14 @@ msgid ""
 msgstr ""
 "вашите реални записи носят същите полета като минималния - няма какво повече"
 " да се сравнява"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_polimex_ip_cam
+msgid "IP Camera Management"
+msgstr "Управление на IP камери"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_polimex_ip_cam
+msgid ""
+"Module for managing IP cameras via manufacturers integration integration"
+msgstr "Модул за управление на IP камери чрез интеграция с производителите"
