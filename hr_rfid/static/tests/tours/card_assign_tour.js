@@ -1,7 +1,7 @@
 import { registry } from "@web/core/registry";
 
 /**
- * E2E tour — issue an RFID card to a contact.
+ * E2E tour - issue an RFID card to a contact.
  *
  * Process: An admin opens RFID Cards, clicks New, types the 10-digit
  * card number, picks an existing contact as the owner, saves. The new
@@ -46,7 +46,7 @@ registry.category("web_tour.tours").add("hr_rfid_card_assign_tour", {
             run: "click",
         },
         {
-            content: "Saved — breadcrumb shows the card number",
+            content: "Saved - breadcrumb shows the card number",
             trigger: ".o_form_view .o_breadcrumb:contains(8000000123)",
         },
     ],

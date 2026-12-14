@@ -1,7 +1,7 @@
 import { registry } from "@web/core/registry";
 
 /**
- * E2E tour — the RFID onboarding banner renders natively and is actionable.
+ * E2E tour - the RFID onboarding banner renders natively and is actionable.
  *
  * Process: an admin opens the User Events list on a freshly-set-up system.
  * The standard Odoo onboarding banner is rendered above the list (core

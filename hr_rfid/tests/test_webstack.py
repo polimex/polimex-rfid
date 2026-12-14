@@ -86,7 +86,7 @@ class TestWebstackHeartbeat(RFIDAppCase, HttpCase):
 
     def test_heartbeat_provisions_detected_controller(self):
         """A heartbeat reporting an unknown controller creates it and queues F0
-        proactively — no event from the controller required."""
+        proactively - no event from the controller required."""
         new_id = self._get_id_num()
         self.assertFalse(self._ctrl(new_id), 'precondition: controller absent')
         response = self._hearbeat(self.test_webstack_10_3_id, controllers=[new_id])
@@ -148,7 +148,7 @@ class TestWebstackHeartbeat(RFIDAppCase, HttpCase):
         """A malformed 'controllers' value must never break the heartbeat (no 500)."""
         before = self.env['hr.rfid.ctrl'].search_count([
             ('webstack_id', '=', self.test_webstack_10_3_id.id)])
-        # int (old devFound shape) and bad elements — must be ignored, status 200.
+        # int (old devFound shape) and bad elements - must be ignored, status 200.
         self._hearbeat(self.test_webstack_10_3_id, controllers=2)
         self._hearbeat(self.test_webstack_10_3_id, controllers=[None, True, 'x'])
         after = self.env['hr.rfid.ctrl'].search_count([
@@ -157,7 +157,7 @@ class TestWebstackHeartbeat(RFIDAppCase, HttpCase):
 
     def test_heartbeat_provision_caps_oversized_list(self):
         """An oversized 'controllers' array (beyond the hardware bus max) is
-        ignored wholesale — no mass record creation from a hostile payload."""
+        ignored wholesale - no mass record creation from a hostile payload."""
         before = self.env['hr.rfid.ctrl'].search_count([
             ('webstack_id', '=', self.test_webstack_10_3_id.id)])
         oversized = list(range(1000, 1100))  # 100 ids > MAX_DETECTED_CONTROLLERS (64)

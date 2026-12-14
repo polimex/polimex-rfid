@@ -150,7 +150,7 @@ class TestHrRfidTours(HttpCase):
         new_ag = self.env["hr.rfid.access.group"].search([
             ("name", "=", "AGTour Lobby Access"),
         ], limit=1)
-        # door_ids is the AccessGroupDoorRel One2many — verify our seeded
+        # door_ids is the AccessGroupDoorRel One2many - verify our seeded
         # door is now attached.
         self.assertIn(self.door, new_ag.door_ids.mapped("door_id"))
 

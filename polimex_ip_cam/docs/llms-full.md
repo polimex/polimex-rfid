@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Module for managing IP cameras via manufacturers integration integration
 last_updated: '2026-12-14'
-source_digest: sha256:d36dac5e4e65932590038c1746c4526bec77828780618a5a205bbfdbad42573f
+source_digest: sha256:103cee9510d257ea06d538f5324e7e64fde71fffa8a2cf4eb1acc5334824814a
 depends:
 - hr_rfid
 entities:
@@ -124,7 +124,7 @@ Key features include:
 
 - **Camera Management:** Store and update camera details (IP, port, credentials, brand, etc.), check connection status, and retrieve snapshots. Connection check also records the model, serial number and the short *sub-serial* (the identifier the camera reports as ``deviceUUID`` in ANPR events).
 - **HTTP Host Configuration:** Configure and read the camera's HTTP host (event-notification) settings. The ``SubscribeEvent`` heartbeat is **clamped to the camera's advertised range** (read from the device capabilities) so an out-of-range value can no longer be rejected with *"Invalid XML Content"*; the host document is updated read-modify-write so fields the module does not manage (e.g. ``checkResponseEnabled``) are preserved.
-- **Plate List Management:** Add and remove license plates in the camera's two hardware lists — **Whitelist** (allow) and **Blacklist** (deny). The transport is **capability-detected**: legacy cameras use ``/ISAPI/ITC/Entrance/VCL``; TCG/7-series firmware that dropped VCL uses the LP-audit API (JSON record upsert + JSON delete). See *Hikvision ISAPI Compatibility* below.
+- **Plate List Management:** Add and remove license plates in the camera's two hardware lists - **Whitelist** (allow) and **Blacklist** (deny). The transport is **capability-detected**: legacy cameras use ``/ISAPI/ITC/Entrance/VCL``; TCG/7-series firmware that dropped VCL uses the LP-audit API (JSON record upsert + JSON delete). See *Hikvision ISAPI Compatibility* below.
 - **ANPR Event Handling:** The public webhook records plate detections as RFID events. Cameras are identified by their stored sub-serial (``deviceUUID``) with a trusted source-IP fallback that learns the sub-serial on first contact; the request source IP (honoured via ``proxy_mode`` behind a reverse proxy) is the authentication anchor.
 - **Clock Sync:** Heartbeats drive an automatic time-sync; the camera time zone is sent using Hikvision's POSIX/inverted sign convention to avoid an endless ``set_time`` loop.
   A camera that refuses to have its clock set (a wrong password is the
@@ -234,8 +234,8 @@ The module talks to Hikvision cameras through the ``HikvisionCamera`` helper
 (``helpers/camera_api.py``) over ISAPI with HTTP Digest auth:
 
 - **Connection & Snapshot:** ``check_connection()`` (also stores ``serialNumber`` and ``subSerialNumber``) and ``get_snapshot()``.
-- **HTTP Host Configuration:** ``set_http_host(config)`` / ``get_http_host()`` — heartbeat is clamped to ``get_http_host_capabilities()``; the document is updated read-modify-write.
-- **Plate List Commands:** ``add_plate_to_list(plate_entries)`` / ``delete_plate_from_list(plate_entries)`` — routed by ``_uses_lp_audit_api()`` to the VCL or LP-audit implementation (see below).
+- **HTTP Host Configuration:** ``set_http_host(config)`` / ``get_http_host()`` - heartbeat is clamped to ``get_http_host_capabilities()``; the document is updated read-modify-write.
+- **Plate List Commands:** ``add_plate_to_list(plate_entries)`` / ``delete_plate_from_list(plate_entries)`` - routed by ``_uses_lp_audit_api()`` to the VCL or LP-audit implementation (see below).
 - **Time Sync:** ``set_time_config(...)`` driven from the ANPR webhook on heartbeat drift.
 
 Hikvision ISAPI Compatibility
@@ -247,12 +247,12 @@ and routes accordingly. Both paths are exercised by the test suite; the
 LP-audit contract below was verified live against a **DS-TCG406-E (firmware
 V5.4.4)**.
 
-**Legacy — VCL** (``/ISAPI/ITC/Entrance/VCL``, older cameras):
+**Legacy - VCL** (``/ISAPI/ITC/Entrance/VCL``, older cameras):
 
 - Add: ``PUT`` ``<SetVCLData>`` with ``<singleVCLData>`` rows (``listType`` ``0`` whitelist / ``1`` blacklist).
 - Delete: ``DELETE`` ``<VCLDelCond>`` by ``plateNum``.
 
-**Current — LP-audit** (``/ISAPI/Traffic/channels/<n>/...``, TCG / 7-series
+**Current - LP-audit** (``/ISAPI/Traffic/channels/<n>/...``, TCG / 7-series
 firmware that returns *notSupport* for VCL):
 
 - Read: ``POST searchLPListAudit`` (XML ``<LPListAuditSearchDescription>``)
@@ -273,19 +273,19 @@ firmware that returns *notSupport* for VCL):
   ``{"deleteAllEnabled": false, "CompoundCond": {"plateColor": "", "licensePlate": "<plate>"}}``.
 
 **Camera identification (NAT-proof):** ``action_set_http_host`` embeds the
-camera's sub-serial (deviceUUID) in the callback URL —
+camera's sub-serial (deviceUUID) in the callback URL -
 ``/ipcam/anpr/event/<sub_serial>``. Every notification (ANPR event *and*
 heartbeat, whose body carries no UUID) therefore arrives with the camera
 identity in the path, which is stable even when the camera is behind NAT and
 its source/body IPs do not match the stored address. The webhook resolves the
 camera by this URL token first; when so identified, the token is the
 authentication and the source-IP check (which cannot work behind NAT) is
-skipped. Note: the token is the camera sub-serial, not a secret — on an
+skipped. Note: the token is the camera sub-serial, not a secret - on an
 untrusted segment, prefer a per-camera random token. Body-reported IP is never
 used for identification (informational/debug only).
 
 **Travel direction:** read from ``<direction>`` inside the ``<ANPR>`` block
-(``forward`` / ``reverse``) — forward books the In reader, reverse the Out
+(``forward`` / ``reverse``) - forward books the In reader, reverse the Out
 reader. The companion ``detectDir`` / ``carDirectionType`` are recorded in the
 event description for diagnosis.
 
@@ -357,8 +357,8 @@ Python class `CctvCamera` in `models/cctv_camera.py:41`.  Model.  Inherits: `mai
 | `ip_address` | Char | IP Address | ✓ | ✓ | Camera IP address |
 | `port` | Integer | Port |  | ✓ | Camera port (usually 80 or 8000) |
 | `username` | Char | Username |  | ✓ | Camera access username |
-| `password` | Char | Password |  | ✓ | Camera access password. Restricted to CCTV managers — it is the credential an attacker would need; do not expose it to plain CCTV users or in shared exports. |
-| `brand` | Selection | Brand | ✓ | ✓ | Camera brand. 'ONVIF (generic)' is set by network discovery for a non-Hikvision device that answered ONVIF — it supports the standard ONVIF surface (video, device info) but not the Hikvision-specific ANPR/plate-list features. |
+| `password` | Char | Password |  | ✓ | Camera access password. Restricted to CCTV managers - it is the credential an attacker would need; do not expose it to plain CCTV users or in shared exports. |
+| `brand` | Selection | Brand | ✓ | ✓ | Camera brand. 'ONVIF (generic)' is set by network discovery for a non-Hikvision device that answered ONVIF - it supports the standard ONVIF surface (video, device info) but not the Hikvision-specific ANPR/plate-list features. |
 | `model` | Char | Model |  | ✓ | Camera model (obtained via ISAPI) |
 | `serial_number` | Char | Serial Number |  | ✓ | Camera serial number |
 | `sub_serial_number` | Char | Sub-Serial (Device UUID) |  | ✓ | Short device serial the camera reports as 'deviceUUID' in ANPR events (ISAPI subSerialNumber). Incoming plate events are matched to this camera by this value. Filled automatically on Check Connection, or learned from the first event received from the camera's IP. |
@@ -443,8 +443,8 @@ Python class `CctvCameraCommand` in `models/cctv_camera_command.py:12`.  Model. 
 | `request_data` | Text | Request Data |  | ✓ | Data sent to the camera as part of the command, e.g. in param=value per line format. |
 | `response_data` | Text | Response Data |  | ✓ | Raw response returned by the camera, kept for audit / debugging. |
 | `camera_id` | Many2one → \`cctv.camera\` | Camera | ✓ | ✓ | Camera this command targets. If the camera is deleted, queued commands cascade-delete with it. |
-| `retry_count` | Integer | Retry Count |  | ✓ | How many times this command has been retried. Capped at 5 — beyond that the command stays in Error state and must be re-sent manually. |
-| `state` | Selection | State |  | ✓ | Lifecycle of the command — New: queued, not yet sent. In Progress: handler is currently delivering. Done: camera acknowledged. Error: delivery failed (see Response Data). Use the Restart Sending server action to requeue an Error command. |
+| `retry_count` | Integer | Retry Count |  | ✓ | How many times this command has been retried. Capped at 5 - beyond that the command stays in Error state and must be re-sent manually. |
+| `state` | Selection | State |  | ✓ | Lifecycle of the command - New: queued, not yet sent. In Progress: handler is currently delivering. Done: camera acknowledged. Error: delivery failed (see Response Data). Use the Restart Sending server action to requeue an Error command. |
 
 #### Notable methods
 
@@ -486,7 +486,7 @@ Python class `CctvCameraDiscoveryLine` in `models/cctv_camera_discovery_wizard.p
 | `brand` | Selection | Brand |  | ✓ | Detected from the discovery reply (SADP/ONVIF). Generic ONVIF for non-Hikvision devices. |
 | `model` | Char | Model |  | ✓ | Hardware model as reported by the device. |
 | `serial_number` | Char | Serial Number |  | ✓ | Device serial number from the discovery reply. |
-| `mac_address` | Char | Mac Address |  | ✓ | Hardware (MAC) address — stable identity across DHCP changes. |
+| `mac_address` | Char | Mac Address |  | ✓ | Hardware (MAC) address - stable identity across DHCP changes. |
 | `http_port` | Char | Http Port |  | ✓ | HTTP/ISAPI port the device serves on (default 80). |
 | `discovery_method` | Char | Discovery Method |  | ✓ | Which probe found it: SADP, ONVIF, or both. |
 | `existing_camera_id` | Many2one → \`cctv.camera\` | Existing Camera |  | ✓ | The camera record this device already is, recognised by its serial number (or, failing that, its address). Filled in by the scan; such a device will not be added a second time. |
@@ -739,7 +739,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`CameraDiscoverer.discover_sadp(self)`** - `helpers/ipcam_discovery.py:250`
 - **`CameraDiscoverer.discover_onvif(self)`** - `helpers/ipcam_discovery.py:253`
 - **`CameraDiscoverer.discover(self)`** - `helpers/ipcam_discovery.py:256`
-  - Run every transport and merge by IP (a device seen by SADP and ONVIF is one record). SADP is probed FIRST so its richer identity — Hikvision brand, serial, activation — wins the merge over the ONVIF reply (whose brand…
+  - Run every transport and merge by IP (a device seen by SADP and ONVIF is one record). SADP is probed FIRST so its richer identity - Hikvision brand, serial, activation - wins the merge over the ONVIF reply (whose brand…
   - effects: `log_info`
 - **`parse_untrusted_xml(data)`** - `helpers/safe_xml.py:40`
   - Safely parse untrusted XML and return an ``lxml.etree._Element``.
@@ -1134,6 +1134,6 @@ Commit `5613cc9c06` (2025-03-28): Fix typo in method name for danger balloon not
 ## Source provenance <a id='provenance'></a>
 
 - Module: `polimex_ip_cam`
-- Source digest: `sha256:d36dac5e4e65932590038c1746c4526bec77828780618a5a205bbfdbad42573f`
-- Generated at: `2026-12-14T10:14:08+00:00`
+- Source digest: `sha256:103cee9510d257ea06d538f5324e7e64fde71fffa8a2cf4eb1acc5334824814a`
+- Generated at: `2026-12-14T13:11:20+00:00`
 - Generator: `polimex_module_knowledge`

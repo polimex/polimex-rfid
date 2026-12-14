@@ -23,7 +23,7 @@ Key features include:
 
 - **Camera Management:** Store and update camera details (IP, port, credentials, brand, etc.), check connection status, and retrieve snapshots. Connection check also records the model, serial number and the short *sub-serial* (the identifier the camera reports as ``deviceUUID`` in ANPR events).
 - **HTTP Host Configuration:** Configure and read the camera's HTTP host (event-notification) settings. The ``SubscribeEvent`` heartbeat is **clamped to the camera's advertised range** (read from the device capabilities) so an out-of-range value can no longer be rejected with *"Invalid XML Content"*; the host document is updated read-modify-write so fields the module does not manage (e.g. ``checkResponseEnabled``) are preserved.
-- **Plate List Management:** Add and remove license plates in the camera's two hardware lists — **Whitelist** (allow) and **Blacklist** (deny). The transport is **capability-detected**: legacy cameras use ``/ISAPI/ITC/Entrance/VCL``; TCG/7-series firmware that dropped VCL uses the LP-audit API (JSON record upsert + JSON delete). See *Hikvision ISAPI Compatibility* below.
+- **Plate List Management:** Add and remove license plates in the camera's two hardware lists - **Whitelist** (allow) and **Blacklist** (deny). The transport is **capability-detected**: legacy cameras use ``/ISAPI/ITC/Entrance/VCL``; TCG/7-series firmware that dropped VCL uses the LP-audit API (JSON record upsert + JSON delete). See *Hikvision ISAPI Compatibility* below.
 - **ANPR Event Handling:** The public webhook records plate detections as RFID events. Cameras are identified by their stored sub-serial (``deviceUUID``) with a trusted source-IP fallback that learns the sub-serial on first contact; the request source IP (honoured via ``proxy_mode`` behind a reverse proxy) is the authentication anchor.
 - **Clock Sync:** Heartbeats drive an automatic time-sync; the camera time zone is sent using Hikvision's POSIX/inverted sign convention to avoid an endless ``set_time`` loop.
   A camera that refuses to have its clock set (a wrong password is the
@@ -133,8 +133,8 @@ The module talks to Hikvision cameras through the ``HikvisionCamera`` helper
 (``helpers/camera_api.py``) over ISAPI with HTTP Digest auth:
 
 - **Connection & Snapshot:** ``check_connection()`` (also stores ``serialNumber`` and ``subSerialNumber``) and ``get_snapshot()``.
-- **HTTP Host Configuration:** ``set_http_host(config)`` / ``get_http_host()`` — heartbeat is clamped to ``get_http_host_capabilities()``; the document is updated read-modify-write.
-- **Plate List Commands:** ``add_plate_to_list(plate_entries)`` / ``delete_plate_from_list(plate_entries)`` — routed by ``_uses_lp_audit_api()`` to the VCL or LP-audit implementation (see below).
+- **HTTP Host Configuration:** ``set_http_host(config)`` / ``get_http_host()`` - heartbeat is clamped to ``get_http_host_capabilities()``; the document is updated read-modify-write.
+- **Plate List Commands:** ``add_plate_to_list(plate_entries)`` / ``delete_plate_from_list(plate_entries)`` - routed by ``_uses_lp_audit_api()`` to the VCL or LP-audit implementation (see below).
 - **Time Sync:** ``set_time_config(...)`` driven from the ANPR webhook on heartbeat drift.
 
 Hikvision ISAPI Compatibility
@@ -146,12 +146,12 @@ and routes accordingly. Both paths are exercised by the test suite; the
 LP-audit contract below was verified live against a **DS-TCG406-E (firmware
 V5.4.4)**.
 
-**Legacy — VCL** (``/ISAPI/ITC/Entrance/VCL``, older cameras):
+**Legacy - VCL** (``/ISAPI/ITC/Entrance/VCL``, older cameras):
 
 - Add: ``PUT`` ``<SetVCLData>`` with ``<singleVCLData>`` rows (``listType`` ``0`` whitelist / ``1`` blacklist).
 - Delete: ``DELETE`` ``<VCLDelCond>`` by ``plateNum``.
 
-**Current — LP-audit** (``/ISAPI/Traffic/channels/<n>/...``, TCG / 7-series
+**Current - LP-audit** (``/ISAPI/Traffic/channels/<n>/...``, TCG / 7-series
 firmware that returns *notSupport* for VCL):
 
 - Read: ``POST searchLPListAudit`` (XML ``<LPListAuditSearchDescription>``)
@@ -172,19 +172,19 @@ firmware that returns *notSupport* for VCL):
   ``{"deleteAllEnabled": false, "CompoundCond": {"plateColor": "", "licensePlate": "<plate>"}}``.
 
 **Camera identification (NAT-proof):** ``action_set_http_host`` embeds the
-camera's sub-serial (deviceUUID) in the callback URL —
+camera's sub-serial (deviceUUID) in the callback URL -
 ``/ipcam/anpr/event/<sub_serial>``. Every notification (ANPR event *and*
 heartbeat, whose body carries no UUID) therefore arrives with the camera
 identity in the path, which is stable even when the camera is behind NAT and
 its source/body IPs do not match the stored address. The webhook resolves the
 camera by this URL token first; when so identified, the token is the
 authentication and the source-IP check (which cannot work behind NAT) is
-skipped. Note: the token is the camera sub-serial, not a secret — on an
+skipped. Note: the token is the camera sub-serial, not a secret - on an
 untrusted segment, prefer a per-camera random token. Body-reported IP is never
 used for identification (informational/debug only).
 
 **Travel direction:** read from ``<direction>`` inside the ``<ANPR>`` block
-(``forward`` / ``reverse``) — forward books the In reader, reverse the Out
+(``forward`` / ``reverse``) - forward books the In reader, reverse the Out
 reader. The companion ``detectDir`` / ``carDirectionType`` are recorded in the
 event description for diagnosis.
 

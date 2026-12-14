@@ -38,7 +38,7 @@ class TestPolimexIpCamSmoke(TransactionCase):
 
     def test_rfid_card_extension_loaded(self):
         # The module extends hr.rfid.card; just verify the model loads
-        # and accepts records — no behaviour change at smoke level.
+        # and accepts records - no behaviour change at smoke level.
         partner = self.env["res.partner"].create({"name": "Holder"})
         card = self.env["hr.rfid.card"].create({
             "number": "0011223344",

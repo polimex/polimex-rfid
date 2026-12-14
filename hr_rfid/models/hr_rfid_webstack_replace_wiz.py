@@ -24,13 +24,13 @@ class HrRfidWebstackReplaceWiz(models.TransientModel):
     )
     source_controller_ids = fields.Many2many(
         comodel_name='hr.rfid.ctrl',
-        help="Controllers attached to the source webstack — these will be moved to the destination webstack on confirmation.",
+        help="Controllers attached to the source webstack - these will be moved to the destination webstack on confirmation.",
     )
     destination_controller_ids = fields.One2many(
         'hr.rfid.ctrl',
         'webstack_id',
         related='destination_webstack_id.controllers',
-        help="Controllers currently attached to the destination webstack — shown for reference so you can spot collisions before clicking Replace.",
+        help="Controllers currently attached to the destination webstack - shown for reference so you can spot collisions before clicking Replace.",
     )
     replace_existing = fields.Boolean(
         help="Replace existing controllers in destination module. \n"

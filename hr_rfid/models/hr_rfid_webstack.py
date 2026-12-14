@@ -16,7 +16,7 @@ import logging
 
 _logger = logging.getLogger(__name__)
 
-# Upper bound on the controllers a single heartbeat may provision — defence in
+# Upper bound on the controllers a single heartbeat may provision - defence in
 # depth against an oversized/hostile `controllers` array from an (authenticated)
 # module. The hardware bus tops out at 64 devices (`maxDevInList` in the module
 # SDK), so a larger list is never a real bus and is ignored wholesale.
@@ -1254,7 +1254,7 @@ class HrRfidWebstack(models.Model):
         # the heartbeat. Pre-provision any we don't have locally yet so their
         # setup (F0) is queued proactively, before their first event, instead of
         # being onboarded lazily on that event. The queued F0 is delivered by the
-        # check_for_unsent_cmd(200) below — no explicit send (see the method doc).
+        # check_for_unsent_cmd(200) below - no explicit send (see the method doc).
         self._provision_detected_controllers(post_data.get('controllers'))
         return self.check_for_unsent_cmd(200)
 
@@ -1267,7 +1267,7 @@ class HrRfidWebstack(models.Model):
         the inline command fire: create the ``hr.rfid.ctrl`` record and call
         :meth:`~odoo.addons.hr_rfid.models.hr_rfid_ctrl.HrRfidController.read_controller_information_cmd`
         to QUEUE the F0 (read information). We deliberately do NOT ``send_command``
-        it — the ``check_for_unsent_cmd(200)`` that :meth:`parse_heartbeat` returns
+        it - the ``check_for_unsent_cmd(200)`` that :meth:`parse_heartbeat` returns
         drains the queued F0 into the heartbeat response naturally.
 
         Add-only: a controller that drops out of the array is never removed (it
@@ -1286,7 +1286,7 @@ class HrRfidWebstack(models.Model):
         if not detected_ids or not isinstance(detected_ids, (list, tuple)):
             return
         if len(detected_ids) > MAX_DETECTED_CONTROLLERS:
-            # A real bus never has this many — treat an oversized list as
+            # A real bus never has this many - treat an oversized list as
             # malformed/hostile and skip it rather than mass-creating records.
             _logger.warning(
                 "Webstack %s reported %d controllers in its heartbeat "
@@ -1308,7 +1308,7 @@ class HrRfidWebstack(models.Model):
             # controller is still onboarded lazily on its first event
             # (controllers/main.py::_parse_event). Keep each one strictly
             # best-effort inside a savepoint so one bad entry can never abort the
-            # heartbeat's primary job — delivering queued commands via the
+            # heartbeat's primary job - delivering queued commands via the
             # check_for_unsent_cmd(200) that parse_heartbeat returns. A savepoint
             # is required so a DB-level error does not leave the cursor aborted.
             try:

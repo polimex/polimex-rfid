@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <record id="hr_rfid_webstack_view_form" model="ir.ui.view">
             <field name="name">hr.rfid.webstack.form</field>
             <field name="model">hr.rfid.webstack</field>
@@ -86,7 +85,7 @@
                             </group>
                             <p class="text-muted" colspan="2">
                                 <i class="fa fa-lightbulb-o" role="img"/>
-                                Tip: turn Behind NAT on when the module sits on a private LAN and Odoo cannot reach its IP directly — in that case the module dials out to Odoo. Leave it off and fill Last IP when Odoo can dial the module on the LAN.
+                                Tip: turn Behind NAT on when the module sits on a private LAN and Odoo cannot reach its IP directly - in that case the module dials out to Odoo. Leave it off and fill Last IP when Odoo can dial the module on the LAN.
                             </p>
                             <group string="Status">
                                 <field name="last_ip"/>
@@ -339,5 +338,4 @@
             </field>
         </record>
 
-    </data>
 </odoo>

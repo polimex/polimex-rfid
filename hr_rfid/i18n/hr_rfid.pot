@@ -491,7 +491,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid ""
 "<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
-"                                Tip: turn Behind NAT on when the module sits on a private LAN and Odoo cannot reach its IP directly — in that case the module dials out to Odoo. Leave it off and fill Last IP when Odoo can dial the module on the LAN."
+"                                Tip: turn Behind NAT on when the module sits on a private LAN and Odoo cannot reach its IP directly - in that case the module dials out to Odoo. Leave it off and fill Last IP when Odoo can dial the module on the LAN."
 msgstr ""
 
 #. module: hr_rfid
@@ -2960,7 +2960,7 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_input_mask__controller_id
 msgid ""
-"Controller that owns this input-mask row. Cascade on delete — the row "
+"Controller that owns this input-mask row. Cascade on delete - the row "
 "disappears with its controller."
 msgstr ""
 
@@ -2968,7 +2968,7 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_output_ts__controller_id
 msgid ""
 "Controller that owns this output-to-time-schedule binding. Cascade on delete"
-" — the row disappears with its controller."
+" - the row disappears with its controller."
 msgstr ""
 
 #. module: hr_rfid
@@ -2997,7 +2997,7 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_replace_wiz__source_controller_ids
 msgid ""
-"Controllers attached to the source webstack — these will be moved to the "
+"Controllers attached to the source webstack - these will be moved to the "
 "destination webstack on confirmation."
 msgstr ""
 
@@ -3016,7 +3016,7 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_replace_wiz__destination_controller_ids
 msgid ""
-"Controllers currently attached to the destination webstack — shown for "
+"Controllers currently attached to the destination webstack - shown for "
 "reference so you can spot collisions before clicking Replace."
 msgstr ""
 
@@ -4332,7 +4332,7 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_io_table_wiz
 msgid ""
-"Edit how the controller responds to each event — for every event row, set "
+"Edit how the controller responds to each event - for every event row, set "
 "the value written to outputs 1-8 (range 0-99). Use Load factory defaults to "
 "reset the table to the values shipped with the controller's hardware "
 "version."
@@ -4933,7 +4933,7 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__external_db
 msgid ""
 "External database mode. When on, the controller does not keep the card list "
-"in its own memory — on every card it asks the server in real time whether to"
+"in its own memory - on every card it asks the server in real time whether to"
 " allow or deny access. Use it for large installations where access is "
 "managed centrally."
 msgstr ""
@@ -5058,7 +5058,7 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_res_company__card_input_type
 msgid ""
-"Format readers in this company report card numbers in — Wiegand 34 (5d+5d): "
+"Format readers in this company report card numbers in - Wiegand 34 (5d+5d): "
 "facility code + card number separated; Wiegand 34 (10d): single 10-digit "
 "decimal. Set to match how cards are printed/sourced."
 msgstr ""
@@ -5811,14 +5811,14 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_digest_digest__kpi_hr_rfid_command
 msgid ""
-"Include a 'Count of commands sent to controllers' KPI in the digest email — "
+"Include a 'Count of commands sent to controllers' KPI in the digest email - "
 "useful for sanity-checking command queue depth."
 msgstr ""
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_digest_digest__kpi_hr_rfid_denied
 msgid ""
-"Include a 'Count of denied card swipes' KPI in the digest email — covers "
+"Include a 'Count of denied card swipes' KPI in the digest email - covers "
 "card-not-recognised, wrong-time-schedule, anti-passback, and similar "
 "refusals."
 msgstr ""
@@ -5826,7 +5826,7 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_digest_digest__kpi_hr_rfid_granted
 msgid ""
-"Include a 'Count of granted accesses' KPI in the digest email — covers "
+"Include a 'Count of granted accesses' KPI in the digest email - covers "
 "normal and emergency-mode allowed swipes."
 msgstr ""
 
@@ -6052,7 +6052,7 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__interlocking_mode
 msgid ""
 "Interlocking (mantrap): only one of the controller's doors may be open at a "
-"time — a second door stays locked until the first one is closed. Available "
+"time - a second door stays locked until the first one is closed. Available "
 "on iCON115 and iCON130 (firmware V7.44 or newer). On legacy iCON50 firmware "
 "the same setting controlled the now-removed Master Card mode."
 msgstr ""
@@ -6093,7 +6093,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
 "Internal debug fields, visible to developers only. Shows raw input/output "
-"masks and state bitmaps as reported by the controller — useful for protocol "
+"masks and state bitmaps as reported by the controller - useful for protocol "
 "troubleshooting."
 msgstr ""
 
@@ -6478,7 +6478,7 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
-"Live telemetry from the controller — emergency state, on-board temperature "
+"Live telemetry from the controller - emergency state, on-board temperature "
 "and humidity, power rails, and the current card count. Use this tab to "
 "diagnose a controller that misbehaves in production."
 msgstr ""
@@ -6851,7 +6851,7 @@ msgstr ""
 msgid ""
 "Modules detected by a UDP broadcast on the local network. Delete the rows "
 "you don't want to register, pick how the rest should be added (Inactive only"
-" — register without contact; Active — also read controllers), then click "
+" - register without contact; Active - also read controllers), then click "
 "Process."
 msgstr ""
 
@@ -7680,7 +7680,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
 "Operating mode and behavioural flags for this controller. Most fields depend"
-" on the controller's hardware version — irrelevant options are hidden "
+" on the controller's hardware version - irrelevant options are hidden "
 "automatically. Use Read Input Masks to refresh the live input wiring map."
 msgstr ""
 
@@ -8872,7 +8872,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_sys_ev_wiz_form
 msgid ""
 "Register the unknown card recorded by the system event. Assign it to an "
-"employee or contact, pick the card type, and set the validity window — once "
+"employee or contact, pick the card type, and set the validity window - once "
 "saved, the next swipe will be granted as expected."
 msgstr ""
 
@@ -9051,7 +9051,7 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_manual_create__local_ip_address
 msgid ""
-"Required when Behind NAT is off — the LAN IP at which Odoo can reach the "
+"Required when Behind NAT is off - the LAN IP at which Odoo can reach the "
 "module to send commands."
 msgstr ""
 
@@ -9466,7 +9466,7 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery_row__serial
 msgid ""
-"Serial number reported by the discovered module — used as the unique key "
+"Serial number reported by the discovered module - used as the unique key "
 "when adopting the module into the registered list."
 msgstr ""
 
@@ -10778,7 +10778,7 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid ""
-"The resolved door list — direct doors plus every door inherited from the "
+"The resolved door list - direct doors plus every door inherited from the "
 "groups above."
 msgstr ""
 
@@ -11276,7 +11276,7 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_input_mask__input_count
 msgid ""
-"Total number of physical inputs on the controller — used to display only the"
+"Total number of physical inputs on the controller - used to display only the"
 " masks the hardware actually has."
 msgstr ""
 
@@ -11859,7 +11859,7 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery__what_to_do
 msgid ""
-"What happens when you click Setup — Add as Inactive: register the module but"
+"What happens when you click Setup - Add as Inactive: register the module but"
 " do not contact it yet (useful for cabling-pending sites). Add as Active: "
 "register + immediately call Test Connection + read controllers."
 msgstr ""

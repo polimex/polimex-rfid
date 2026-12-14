@@ -22,7 +22,7 @@ _XXE = (
 @tagged("post_install", "-at_install", "polimex_ip_cam", "ipcam_xxe")
 class TestSafeXml(TransactionCase):
     """The untrusted-XML helper must neutralise XXE, entity-expansion and
-    external-DTD attacks — the protection we used to get from defusedxml,
+    external-DTD attacks - the protection we used to get from defusedxml,
     now from lxml configured like Odoo core (resolve_entities=False)."""
 
     def test_xxe_external_entity_not_resolved(self):
@@ -73,8 +73,8 @@ class TestSafeXml(TransactionCase):
 
     def test_comments_and_pis_stripped(self):
         # The tag walkers (anpr parse_xml_to_dict, discovery _local_text) iterate
-        # children and call tag.split/.rsplit; comment/PI nodes — whose .tag is a
-        # callable in lxml — must not leak into the tree.
+        # children and call tag.split/.rsplit; comment/PI nodes - whose .tag is a
+        # callable in lxml - must not leak into the tree.
         root = parse_untrusted_xml(b"<r><!-- c --><?pi x?><a>1</a></r>")
         self.assertEqual([child.tag for child in root], ["a"])
 

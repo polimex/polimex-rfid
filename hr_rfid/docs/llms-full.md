@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-14'
-source_digest: sha256:c7e77685c337a74f679d26b39b6686d458a03179ba8a59e2b5db50d21d9c6d01
+source_digest: sha256:ff7d13ceea4df6ae0c5f35ab509ec36bb60f996caaf656b07d8e25ef424a437b
 depends:
 - hr
 - contacts
@@ -464,10 +464,10 @@ Python class `Digest` in `models/digest.py:8`.  Model.  Inherits: `digest.digest
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `kpi_hr_rfid_denied` | Boolean | Denied Events |  | ✓ | Include a 'Count of denied card swipes' KPI in the digest email — covers card-not-recognised, wrong-time-schedule, anti-passback, and similar refusals. |
-| `kpi_hr_rfid_granted` | Boolean | Granted Events |  | ✓ | Include a 'Count of granted accesses' KPI in the digest email — covers normal and emergency-mode allowed swipes. |
+| `kpi_hr_rfid_denied` | Boolean | Denied Events |  | ✓ | Include a 'Count of denied card swipes' KPI in the digest email - covers card-not-recognised, wrong-time-schedule, anti-passback, and similar refusals. |
+| `kpi_hr_rfid_granted` | Boolean | Granted Events |  | ✓ | Include a 'Count of granted accesses' KPI in the digest email - covers normal and emergency-mode allowed swipes. |
 | `kpi_hr_rfid_system` | Boolean | System Events |  | ✓ | Include a 'Count of system events' KPI (controller power loss, tamper, etc.) in the digest email. |
-| `kpi_hr_rfid_command` | Boolean | Commands executed |  | ✓ | Include a 'Count of commands sent to controllers' KPI in the digest email — useful for sanity-checking command queue depth. |
+| `kpi_hr_rfid_command` | Boolean | Commands executed |  | ✓ | Include a 'Count of commands sent to controllers' KPI in the digest email - useful for sanity-checking command queue depth. |
 | `kpi_hr_rfid_card` | Boolean | Active cards |  | ✓ | Include a 'Count of cards created this period' KPI in the digest email. |
 | `kpi_hr_rfid_denied_value` | Integer | Kpi Hr Rfid Denied Value |  | - | Live count of denied access events during the digest window. |
 | `kpi_hr_rfid_granted_value` | Integer | Kpi Hr Rfid Granted Value |  | - | Live count of granted access events during the digest window. |
@@ -1006,7 +1006,7 @@ Python class `HrRfidControllerOutputTS` in `models/hr_rfid_ctrl.py:12`.  Model. 
 |---|---|---|---|---|---|
 | `output_number` | Integer | Output number | ✓ | ✓ | Physical output number on the controller (1, 2, 3, etc.). Each output can control different devices like door locks, alarms, or lights. |
 | `time_schedule_id` | Many2one → \`hr.rfid.time.schedule\` | Time Schedule | ✓ | ✓ | Time schedule that controls when this output will be active. The output will automatically turn on/off based on the schedule. |
-| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | Controller that owns this output-to-time-schedule binding. Cascade on delete — the row disappears with its controller. |
+| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | Controller that owns this output-to-time-schedule binding. Cascade on delete - the row disappears with its controller. |
 | `output_count` | Integer | *from controller_id.outputs* |  | - | Number of physical outputs reported by the controller. Used to validate that output_number stays in range. |
 | `max_ts` | Integer | *from controller_id.time_schedules* |  | - | Highest time-schedule slot the controller supports. Used to validate that the assigned schedule fits the controller's capacity. |
 | `time_schedule_number` | Integer | *from time_schedule_id.number* |  | - | Numeric slot of the linked time schedule, shown for quick reference in lists. |
@@ -1026,8 +1026,8 @@ Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:70`.  Model.  Desc
 |---|---|---|---|---|---|
 | `i_number` | Integer | Number | ✓ | ✓ | Physical input number on the controller. Each input can monitor different sensors or switches. |
 | `i_mask` | Boolean | Mask (NC/NO) | ✓ | ✓ | Input type configuration: Checked = Normally Closed (NC), Unchecked = Normally Open (NO). NC means the circuit is closed when inactive, NO means the circuit is open when inactive. |
-| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | Controller that owns this input-mask row. Cascade on delete — the row disappears with its controller. |
-| `input_count` | Integer | *from controller_id.inputs* |  | - | Total number of physical inputs on the controller — used to display only the masks the hardware actually has. |
+| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | Controller that owns this input-mask row. Cascade on delete - the row disappears with its controller. |
+| `input_count` | Integer | *from controller_id.inputs* |  | - | Total number of physical inputs on the controller - used to display only the masks the hardware actually has. |
 
 #### Notable methods
 
@@ -1070,10 +1070,10 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:123`.  Model.  Inheri
 | `mode_selection` | Selection | Controller mode | ✓ | - | Door control mode for standard access controllers. One door mode uses all resources for a single door, two door mode splits resources between two doors. |
 | `mode_selection_4` | Selection | Doors mode | ✓ | - | Door control mode for advanced access controllers that support up to 4 doors. Each door can have independent access rules and schedules. |
 | `mode_selection_31` | Selection | Relays mode | ✓ | - | Relay configuration mode: - 1 x 32: Single bank of 32 relays - 2 x 16: Two independent banks of 16 relays each - Expansion boards: relay expansion boards connected to the controller, up to 1000 relays in total |
-| `external_db` | Boolean | External DB |  | ✓ | External database mode. When on, the controller does not keep the card list in its own memory — on every card it asks the server in real time whether to allow or deny access. Use it for large installations where access is managed centrally. |
+| `external_db` | Boolean | External DB |  | ✓ | External database mode. When on, the controller does not keep the card list in its own memory - on every card it asks the server in real time whether to allow or deny access. Use it for large installations where access is managed centrally. |
 | `relay_time_factor` | Selection | Relay Time Factor |  | ✓ | Time unit for relay activation duration. When set to "1 second", relay timers count in seconds. When set to "0.1 seconds", timers count in deciseconds for more precise control. |
 | `dual_person_mode` | Boolean | Dual Person Mode |  | ✓ | Two authorized persons must badge within a short time for the door to open, for high-security areas like server rooms or vaults. Available on iCON130 (firmware 7.36 or newer). |
-| `interlocking_mode` | Boolean | Interlocking Mode |  | ✓ | Interlocking (mantrap): only one of the controller's doors may be open at a time — a second door stays locked until the first one is closed. Available on iCON115 and iCON130 (firmware V7.44 or newer). On legacy iCON50 firmware the same setting controlled the now-removed Master Card mode. |
+| `interlocking_mode` | Boolean | Interlocking Mode |  | ✓ | Interlocking (mantrap): only one of the controller's doors may be open at a time - a second door stays locked until the first one is closed. Available on iCON115 and iCON130 (firmware V7.44 or newer). On legacy iCON50 firmware the same setting controlled the now-removed Master Card mode. |
 | `refused_event_key` | Char | Event Being Refused |  | ✓ | The event of this controller whose handling failed here and which its module was told to keep and send again: its place in the controller memory and the controller's own date and time of it. Empty when no event is being refused. |
 | `refused_event_count` | Integer | Times Refused |  | ✓ | How many times in a row the module was told to keep that event. After the limit the event is accepted and written down in the system events as failed, so that the controller's other events can come. |
 | `max_cards_count` | Integer | Maximum Cards |  | ✓ | Maximum number of access cards this controller can store in its internal memory. Depends on the controller model and memory capacity. External DB mode bypasses this limit. |
@@ -1817,7 +1817,7 @@ Python class `HrRfidWebstackDiscoveryRow` in `models/hr_rfid_webstack_discovery.
 | `last_ip` | Char | Last Ip |  | ✓ | IP address from which the module's discovery beacon was received. |
 | `version` | Char | Version |  | ✓ | Firmware/software version reported by the discovered module. |
 | `hw_version` | Char | Hw Version |  | ✓ | Hardware version reported by the discovered module. |
-| `serial` | Char | Serial |  | ✓ | Serial number reported by the discovered module — used as the unique key when adopting the module into the registered list. |
+| `serial` | Char | Serial |  | ✓ | Serial number reported by the discovered module - used as the unique key when adopting the module into the registered list. |
 | `behind_nat` | Boolean | Behind Nat |  | ✓ | Discovery flag indicating whether the module sits behind a NAT and must initiate the connection itself. |
 | `discovery_id` | Many2one → \`hr.rfid.webstack.discovery\` | Discovery |  | ✓ | Discovery wizard run that found this module. |
 
@@ -1829,7 +1829,7 @@ Python class `HrRfidWebstackDiscovery` in `models/hr_rfid_webstack_discovery.py:
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `found_webstacks` | One2many → \`hr.rfid.webstack.discovery.row\` | Found modules |  | ✓ | Modules that were just found during the discovery process |
-| `what_to_do` | Selection | What To Do | ✓ | ✓ | What happens when you click Setup — Add as Inactive: register the module but do not contact it yet (useful for cabling-pending sites). Add as Active: register + immediately call Test Connection + read controllers. |
+| `what_to_do` | Selection | What To Do | ✓ | ✓ | What happens when you click Setup - Add as Inactive: register the module but do not contact it yet (useful for cabling-pending sites). Add as Active: register + immediately call Test Connection + read controllers. |
 
 #### Notable methods
 
@@ -1847,7 +1847,7 @@ Python class `HrRfidWebstackManualCreate` in `models/hr_rfid_webstack_discovery.
 | `webstack_name` | Char | Module Name |  | ✓ | Friendly name for the module (e.g. 'Warehouse Gate Module'). Auto-filled from the serial if left empty. |
 | `webstack_serial` | Char | Serial Number | ✓ | ✓ | Serial number printed on the module's label. Must be unique across the database; used as the key to talk to the device. |
 | `behind_nat` | Boolean | Behind Nat |  | ✓ | Check if the module sits behind a NAT and Odoo cannot reach its IP directly. In that case the module initiates the connection; otherwise Odoo dials out via Last IP. |
-| `local_ip_address` | Char | Local Ip Address |  | ✓ | Required when Behind NAT is off — the LAN IP at which Odoo can reach the module to send commands. |
+| `local_ip_address` | Char | Local Ip Address |  | ✓ | Required when Behind NAT is off - the LAN IP at which Odoo can reach the module to send commands. |
 
 #### Notable methods
 
@@ -1867,8 +1867,8 @@ Python class `HrRfidWebstackReplaceWiz` in `models/hr_rfid_webstack_replace_wiz.
 |---|---|---|---|---|---|
 | `source_webstack_id` | Many2one → \`hr.rfid.webstack\` | Source Webstack |  | ✓ | Old webstack being replaced. Inactive modules are included to allow swap-in of pre-archived devices. |
 | `destination_webstack_id` | Many2one → \`hr.rfid.webstack\` | Destination Webstack |  | ✓ | New webstack that will take over the controllers. Inactive modules are included so a newly registered device can be activated as part of the swap. |
-| `source_controller_ids` | Many2many → \`hr.rfid.ctrl\` | Source Controller |  | ✓ | Controllers attached to the source webstack — these will be moved to the destination webstack on confirmation. |
-| `destination_controller_ids` | One2many → \`hr.rfid.ctrl\` | *from destination_webstack_id.controllers* |  | - | Controllers currently attached to the destination webstack — shown for reference so you can spot collisions before clicking Replace. |
+| `source_controller_ids` | Many2many → \`hr.rfid.ctrl\` | Source Controller |  | ✓ | Controllers attached to the source webstack - these will be moved to the destination webstack on confirmation. |
+| `destination_controller_ids` | One2many → \`hr.rfid.ctrl\` | *from destination_webstack_id.controllers* |  | - | Controllers currently attached to the destination webstack - shown for reference so you can spot collisions before clicking Replace. |
 | `replace_existing` | Boolean | Replace Existing |  | ✓ | Replace existing controllers in destination module. This will remove the existing controller in destination module |
 | `destination_active_state` | Boolean | Destination Active State |  | ✓ | The Active state of the destination module. |
 
@@ -2041,7 +2041,7 @@ Python class `ResCompany` in `models/res_company.py:4`.  Model.  Inherits: `res.
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `event_lifetime` | Integer | Event life time |  | ✓ | Enter event lifetime. Older events will be deleted |
-| `card_input_type` | Selection | Card Input Type |  | ✓ | Format readers in this company report card numbers in — Wiegand 34 (5d+5d): facility code + card number separated; Wiegand 34 (10d): single 10-digit decimal. Set to match how cards are printed/sourced. |
+| `card_input_type` | Selection | Card Input Type |  | ✓ | Format readers in this company report card numbers in - Wiegand 34 (5d+5d): facility code + card number separated; Wiegand 34 (10d): single 10-digit decimal. Set to match how cards are printed/sourced. |
 
 #### Notable methods
 
@@ -2949,7 +2949,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > remove buttons and move actions
 
-### From `git_log` (46)
+### From `git_log` (45)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -3055,6 +3055,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:c7e77685c337a74f679d26b39b6686d458a03179ba8a59e2b5db50d21d9c6d01`
-- Generated at: `2026-12-14T10:14:08+00:00`
+- Source digest: `sha256:ff7d13ceea4df6ae0c5f35ab509ec36bb60f996caaf656b07d8e25ef424a437b`
+- Generated at: `2026-12-14T13:11:19+00:00`
 - Generator: `polimex_module_knowledge`

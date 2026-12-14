@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-12-14 12:00\n"
+"PO-Revision-Date: 2026-12-14 14:34\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -133,8 +133,9 @@ msgstr "Име на фирмата"
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__c_name
-msgid "Company display name from Andromeda — shown for human cross-check."
-msgstr "Име на фирмата от Andromeda - показва се за човешка проверка."
+msgid "Company display name from Andromeda - shown for human cross-check."
+msgstr ""
+"Име за показване на фирмата от Andromeda - показва се за проверка от човек."
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__connection_checked
@@ -202,8 +203,9 @@ msgstr "Име на Отдел"
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__d_name
-msgid "Department display name from Andromeda — shown for human cross-check."
-msgstr "Име на отдела от Andromeda - показва се за човешка проверка."
+msgid "Department display name from Andromeda - shown for human cross-check."
+msgstr ""
+"Име за показване на отдела от Andromeda - показва се за проверка от човек."
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__display_name
@@ -459,11 +461,11 @@ msgstr "Презиме от базата данни Andromeda."
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__users_count
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_welcome_wiz__users_count
 msgid ""
-"Number of users discovered in the Andromeda DB after Test Connection — "
+"Number of users discovered in the Andromeda DB after Test Connection - "
 "informational, used to size the import."
 msgstr ""
-"Брой потребители, открити в базата данни Andromeda след Проверка на връзката "
-"- информативно, използва се за определяне на обхвата на импорта."
+"Брой потребители, открити в базата данни на Andromeda след проверка на "
+"връзката - с информативна цел, за преценка на обема на импорта."
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__c_id
@@ -681,16 +683,6 @@ msgstr "Добре дошли в Андромеда Импорт"
 msgid "Welcome to Andromeda Import Wizard"
 msgstr "Добре дошли в помощник за Андромеда Импорт"
 
-#. module: hr_rfid_andromeda_import
-#: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__default_import_as
-#: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_welcome_wiz__default_import_as
-msgid ""
-"Where Andromeda users land in Odoo by default — hr.employee for staff, res."
-"partner for external contacts."
-msgstr ""
-"Къде попадат потребителите на Andromeda в Odoo по подразбиране - hr.employee "
-"за персонал, res.partner за външни контакти."
-
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_andromeda_import
 msgid "RFID Andromeda Data Import"
@@ -701,3 +693,13 @@ msgstr "RFID Импорт на Андромеда Данни"
 msgid "Import access control data from Polimex Andromeda Database"
 msgstr ""
 "Импорт на данни за контрол на достъпа от базата данни на Polimex Andromeda"
+
+#. module: hr_rfid_andromeda_import
+#: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__default_import_as
+#: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_welcome_wiz__default_import_as
+msgid ""
+"Where Andromeda users land in Odoo by default - hr.employee for staff, res."
+"partner for external contacts."
+msgstr ""
+"Къде попадат по подразбиране потребителите от Andromeda в Odoo - hr.employee "
+"за персонала, res.partner за външни контакти."

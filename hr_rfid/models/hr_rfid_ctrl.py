@@ -31,7 +31,7 @@ class HrRfidControllerOutputTS(models.Model):
         comodel_name='hr.rfid.ctrl',
         required=True,
         ondelete='cascade',
-        help="Controller that owns this output-to-time-schedule binding. Cascade on delete — the row disappears with its controller.",
+        help="Controller that owns this output-to-time-schedule binding. Cascade on delete - the row disappears with its controller.",
     )
     output_count = fields.Integer(
         related='controller_id.outputs',
@@ -91,11 +91,11 @@ class HrRfidCtrlInputMask(models.Model):
         comodel_name='hr.rfid.ctrl',
         required=True,
         ondelete='cascade',
-        help="Controller that owns this input-mask row. Cascade on delete — the row disappears with its controller.",
+        help="Controller that owns this input-mask row. Cascade on delete - the row disappears with its controller.",
     )
     input_count = fields.Integer(
         related='controller_id.inputs',
-        help="Total number of physical inputs on the controller — used to display only the masks the hardware actually has.",
+        help="Total number of physical inputs on the controller - used to display only the masks the hardware actually has.",
     )
 
     @api.model
@@ -307,7 +307,7 @@ class HrRfidController(models.Model):
     external_db = fields.Boolean(
         string='External DB',
         help='External database mode. When on, the controller does not keep the '
-             'card list in its own memory — on every card it asks the server in '
+             'card list in its own memory - on every card it asks the server in '
              'real time whether to allow or deny access. Use it for large '
              'installations where access is managed centrally.',
         default=False,
@@ -336,7 +336,7 @@ class HrRfidController(models.Model):
         default=False,
         tracking=True,
         help='Interlocking (mantrap): only one of the controller\'s doors may be '
-             'open at a time — a second door stays locked until the first one is '
+             'open at a time - a second door stays locked until the first one is '
              'closed. Available on iCON115 and iCON130 (firmware V7.44 or newer). '
              'On legacy iCON50 firmware the same setting controlled the '
              'now-removed Master Card mode.'

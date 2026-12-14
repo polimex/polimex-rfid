@@ -26,7 +26,7 @@ class HrRfidWebstackDiscoveryRow(models.TransientModel):
     )
     serial = fields.Char(
         readonly=True,
-        help="Serial number reported by the discovered module — used as the unique key when adopting the module into the registered list.",
+        help="Serial number reported by the discovered module - used as the unique key when adopting the module into the registered list.",
     )
     behind_nat = fields.Boolean(
         readonly=True,
@@ -116,7 +116,7 @@ class HrRfidWebstackDiscovery(models.TransientModel):
         ],
         default='add',
         required=True,
-        help="What happens when you click Setup — Add as Inactive: register the module but do not contact it yet (useful for cabling-pending sites). Add as Active: register + immediately call Test Connection + read controllers.",
+        help="What happens when you click Setup - Add as Inactive: register the module but do not contact it yet (useful for cabling-pending sites). Add as Active: register + immediately call Test Connection + read controllers.",
     )
 
     def setup_modules(self):
@@ -158,7 +158,7 @@ class HrRfidWebstackManualCreate(models.TransientModel):
         help="Check if the module sits behind a NAT and Odoo cannot reach its IP directly. In that case the module initiates the connection; otherwise Odoo dials out via Last IP.",
     )
     local_ip_address = fields.Char(
-        help="Required when Behind NAT is off — the LAN IP at which Odoo can reach the module to send commands.",
+        help="Required when Behind NAT is off - the LAN IP at which Odoo can reach the module to send commands.",
     )
 
     @api.onchange('webstack_serial')

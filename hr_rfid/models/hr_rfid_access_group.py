@@ -795,7 +795,7 @@ class HrRfidAccessGroupRelations(models.AbstractModel):
         <= 0) or visits remaining (``visits_counter < permitted_visits``).
 
         Mirrors the visit clause of :meth:`_compute_state`. An empty
-        recordset reports False — a sale without an access relation grants
+        recordset reports False - a sale without an access relation grants
         no access.
         """
         if not self:

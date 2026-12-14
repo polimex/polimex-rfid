@@ -5,7 +5,7 @@
 Bug history: when an old access_group_contact_rel expired exactly as a new one
 activated (typical monthly subscription renewal), _deactivate used to wipe the
 card.door.rel unconditionally. If _activate ran first via lazy _compute_state
-recompute, create_rel hit its idempotency guard and skipped the ADD command —
+recompute, create_rel hit its idempotency guard and skipped the ADD command -
 then _deactivate erased the rel anyway. Result on the controller: card lost
 its permission, only a REMOVE D1 was sent, no ADD followed.
 
@@ -26,7 +26,7 @@ class TestOverlappingAccessGroups(RFIDAppCase):
 
     def setUp(self):
         super().setUp()
-        # Build controller + door + reader directly (no F0 handshake — we only
+        # Build controller + door + reader directly (no F0 handshake - we only
         # need the model relationships for card.door.rel generation, not real
         # hardware emulation).
         ctrl = self.env['hr.rfid.ctrl'].create({
@@ -106,7 +106,7 @@ class TestOverlappingAccessGroups(RFIDAppCase):
         })
 
     # ============================================================
-    # REGRESSION — normal flows should still work after fix.
+    # REGRESSION - normal flows should still work after fix.
     # ============================================================
 
     def test_r1_new_rel_activate_creates_door_rel_and_add(self):
@@ -173,7 +173,7 @@ class TestOverlappingAccessGroups(RFIDAppCase):
         self.env.flush_all()
         before = self._card_state()
 
-        # No-op write — same value, but vals.keys() includes 'deactivate_on' → triggers update_card_rels
+        # No-op write - same value, but vals.keys() includes 'deactivate_on' → triggers update_card_rels
         self.test_card_partner.write({'deactivate_on': self.test_card_partner.deactivate_on})
         self.env.flush_all()
         after = self._card_state()
@@ -184,7 +184,7 @@ class TestOverlappingAccessGroups(RFIDAppCase):
                          'no duplicate commands should be enqueued')
 
     # ============================================================
-    # EDGE CASES — overlap rels (the bug scenarios)
+    # EDGE CASES - overlap rels (the bug scenarios)
     # ============================================================
 
     def test_e1_activate_before_deactivate_preserves_access(self):
@@ -193,14 +193,14 @@ class TestOverlappingAccessGroups(RFIDAppCase):
         Without fix: card.door.rel wiped + only REMOVE enqueued (production bug).
         With fix:    card.door.rel preserved + 0 churn (continuous access).
         """
-        # Old rel — currently active. Use SQL to bypass overlap constraint when we
+        # Old rel - currently active. Use SQL to bypass overlap constraint when we
         # later move dates around.
         old_rel = self._make_rel(self.now - relativedelta(days=30), self.now + relativedelta(hours=1))
         self.env.flush_all()
         self.assertGreaterEqual(len(self.test_card_partner.door_rel_ids), 1,
                                 'old rel should have created the door rel')
 
-        # New rel — created as future via direct SQL to skip overlap constraint
+        # New rel - created as future via direct SQL to skip overlap constraint
         new_rel_id = self._raw_insert_rel(
             self.now + relativedelta(hours=2),
             self.now + relativedelta(days=30),

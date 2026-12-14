@@ -20,7 +20,7 @@ _logger = logging.getLogger(__name__)
 # ISAPI ver20 namespace used by the HttpHostNotification messages. Registering
 # it as the default (empty) prefix makes ElementTree re-serialise parsed or
 # qualified trees with a plain `xmlns="..."` on the root instead of `ns0:`
-# prefixes — which is what the camera expects on the wire.
+# prefixes - which is what the camera expects on the wire.
 ISAPI_VER20_NS = "http://www.isapi.org/ver20/XMLSchema"
 ET.register_namespace("", ISAPI_VER20_NS)
 
@@ -558,7 +558,7 @@ class HikvisionCamera(BaseCamera):
         # Read-modify-write: start from the camera's current document so its own
         # element ordering and any fields we do not manage (e.g.
         # checkResponseEnabled) survive untouched. Fall back to building a fresh
-        # document if the GET fails — the camera accepts that document too, it
+        # document if the GET fails - the camera accepts that document too, it
         # just cannot carry forward the unmanaged fields.
         root = self._fetch_current_http_host_tree()
         if root is None:
@@ -574,12 +574,12 @@ class HikvisionCamera(BaseCamera):
         self._set_child(root, "userName", config.get("userName", ""))
         self._set_child(root, "httpAuthenticationMethod", config.get("httpAuthenticationMethod", "none"))
 
-        # ANPR block — which image type to upload.
+        # ANPR block - which image type to upload.
         anpr_elem = self._get_or_create_child(root, "ANPR")
         self._set_child(anpr_elem, "detectionUpLoadPicturesType",
                         anpr.get("detectionUpLoadPicturesType", "all"))
 
-        # SubscribeEvent block — event subscription + clamped heartbeat.
+        # SubscribeEvent block - event subscription + clamped heartbeat.
         subscribe_elem = self._get_or_create_child(root, "SubscribeEvent")
         self._set_child(subscribe_elem, "heartbeat", heartbeat)
         self._set_child(subscribe_elem, "eventMode", subscribe.get("eventMode", "all"))
@@ -752,7 +752,7 @@ class HikvisionCamera(BaseCamera):
                             "operation.", e)
             return True
         except Exception as e:
-            # Probe unreachable — assume the modern API (the deployed TCG
+            # Probe unreachable - assume the modern API (the deployed TCG
             # cameras) for THIS call and let the actual operation surface the
             # error, but do NOT cache so a transient blip can't pin the instance.
             _logger.warning("Hikvision plate-list capability probe failed (%s); "

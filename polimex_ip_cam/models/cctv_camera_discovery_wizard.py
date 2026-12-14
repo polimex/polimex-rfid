@@ -7,7 +7,7 @@ one action creates the real cctv.camera records.
 
 The network probe is isolated in helpers/ipcam_discovery.CameraDiscoverer.
 A context key ``ipcam_discovery_results`` (a list of normalised record dicts)
-short-circuits the socket probe — the deterministic seam used by tests and the
+short-circuits the socket probe - the deterministic seam used by tests and the
 UI tour so they never depend on real cameras being on the wire.
 """
 from odoo import api, fields, models, _
@@ -42,7 +42,7 @@ class CctvCameraDiscoveryLine(models.TransientModel):
     )
     model = fields.Char(readonly=True, help="Hardware model as reported by the device.")
     serial_number = fields.Char(readonly=True, help="Device serial number from the discovery reply.")
-    mac_address = fields.Char(readonly=True, help="Hardware (MAC) address — stable identity across DHCP changes.")
+    mac_address = fields.Char(readonly=True, help="Hardware (MAC) address - stable identity across DHCP changes.")
     http_port = fields.Char(readonly=True, help="HTTP/ISAPI port the device serves on (default 80).")
     discovery_method = fields.Char(readonly=True, help="Which probe found it: SADP, ONVIF, or both.")
     existing_camera_id = fields.Many2one(
@@ -95,7 +95,7 @@ class CctvCameraDiscovery(models.TransientModel):
         # Create real transient line records and return their ids (the canonical
         # scan-wizard pattern, mirroring hr.rfid.webstack.discovery). Returning
         # (0,0,{...}) command tuples instead would lose the readonly field values
-        # on form save — the web client does not echo readonly fields back, so the
+        # on form save - the web client does not echo readonly fields back, so the
         # adopted line would have an empty ip_address/serial.
         line_env = self.env["cctv.camera.discovery.line"]
         line_ids = []

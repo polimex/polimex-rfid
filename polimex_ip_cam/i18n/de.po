@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 16:33+0000\n"
-"PO-Revision-Date: 2026-08-16 19:33\n"
+"PO-Revision-Date: 2026-12-14 14:39\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: Polimex Team\n"
 "Language: de\n"
@@ -2193,8 +2193,8 @@ msgstr "CST6CDT"
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_event_system__camera_id
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_event_user__camera_id
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_reader__camera_id
-#: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_vending_event__camera_id
 #: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_filter
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_vending_event__camera_id
 msgid "Camera"
 msgstr "Kamera"
 
@@ -2253,13 +2253,13 @@ msgstr "Kamera-Selbsttestbericht"
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__password
 msgid ""
-"Camera access password. Restricted to CCTV managers — it is the credential "
+"Camera access password. Restricted to CCTV managers - it is the credential "
 "an attacker would need; do not expose it to plain CCTV users or in shared "
 "exports."
 msgstr ""
-"Kamerazugriffspasswort. Nur für CCTV-Manager zugänglich - dies sind die "
-"Anmeldedaten, die ein Angreifer benötigen würde; nicht für einfache CCTV-"
-"Benutzer oder in gemeinsamen Exporten freigeben."
+"Passwort für den Kamerazugang. Auf CCTV-Manager beschränkt - es sind genau "
+"die Zugangsdaten, die ein Angreifer benötigen würde; machen Sie es nicht für"
+" einfache CCTV-Benutzer und nicht in freigegebenen Exporten sichtbar."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__username
@@ -2270,14 +2270,15 @@ msgstr "Kamera-Zugangsbenutzername"
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__brand
 msgid ""
 "Camera brand. 'ONVIF (generic)' is set by network discovery for a non-"
-"Hikvision device that answered ONVIF — it supports the standard ONVIF "
+"Hikvision device that answered ONVIF - it supports the standard ONVIF "
 "surface (video, device info) but not the Hikvision-specific ANPR/plate-list "
 "features."
 msgstr ""
-"Kameramarke. 'ONVIF (generic)' wird bei der Netzwerkerkennung für ein Nicht-"
-"Hikvision-Gerät gesetzt, das auf ONVIF geantwortet hat - es unterstützt die "
-"ONVIF-Standardoberfläche (Video, Geräteinformationen), jedoch nicht die "
-"Hikvision-spezifischen ANPR-/Kennzeichenlisten-Funktionen."
+"Kameramarke. „ONVIF (generic)“ wird von der Netzwerk-Gerätesuche für ein "
+"Gerät eines anderen Herstellers als Hikvision gesetzt, das auf ONVIF "
+"geantwortet hat - es unterstützt den Standardumfang von ONVIF (Video, "
+"Geräteinformationen), aber nicht die Hikvision-spezifischen Funktionen für "
+"ANPR und Kennzeichenlisten."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__entrance_setup
@@ -2399,19 +2400,20 @@ msgstr ""
 msgid ""
 "Cameras found on your local network (Hikvision SADP and ONVIF).\n"
 "                    The ones you already have are recognised by their serial number\n"
-"                    and carry their name here — seeing them in the list confirms\n"
+"                    and carry their name here - seeing them in the list confirms\n"
 "                    they are alive; they will not be added again. Remove the new\n"
 "                    ones you do not want, rename the rest if you like, then click\n"
 "                    Add Cameras. Connection details are completed afterwards with\n"
 "                    Check Connection on each new camera."
 msgstr ""
-"Kameras, die in Ihrem lokalen Netzwerk gefunden wurden (Hikvision SADP und ONVIF).\n"
-"                    Bereits vorhandene werden anhand ihrer Seriennummer erkannt\n"
-"                    und tragen hier ihren Namen — ihr Erscheinen in der Liste bestätigt,\n"
-"                    dass sie aktiv sind; sie werden nicht erneut hinzugefügt. Entfernen Sie\n"
-"                    die neuen, die Sie nicht möchten, benennen Sie die übrigen bei Bedarf um,\n"
-"                    und klicken Sie dann auf Kameras hinzufügen. Die Verbindungsdetails werden\n"
-"                    anschließend mit Verbindung prüfen für jede neue Kamera vervollständigt."
+"In Ihrem lokalen Netzwerk gefundene Kameras (Hikvision SADP und ONVIF).\n"
+"                    Die bereits vorhandenen werden an ihrer Seriennummer erkannt\n"
+"                    und erscheinen hier mit ihrem Namen - dass sie in der Liste stehen,\n"
+"                    bestätigt, dass sie aktiv sind; sie werden nicht erneut hinzugefügt.\n"
+"                    Entfernen Sie die neuen Kameras, die Sie nicht möchten, benennen Sie\n"
+"                    die übrigen bei Bedarf um und klicken Sie dann auf\n"
+"                    „Kameras hinzufügen“. Die Verbindungsdetails werden anschließend mit\n"
+"                    „Verbindung prüfen“ bei jeder neuen Kamera vervollständigt."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__tz__canada/atlantic
@@ -2466,7 +2468,7 @@ msgstr "Karte"
 #. module: polimex_ip_cam
 #: model:ir.model,name:polimex_ip_cam.model_hr_rfid_card_door_rel
 msgid "Card and door relation model"
-msgstr "Modell für Karten- und Türverknüpfung"
+msgstr "Karten- und Türbeziehungsmodell"
 
 #. module: polimex_ip_cam
 #: model:ir.actions.server,name:polimex_ip_cam.action_server_check_card_len
@@ -2525,7 +2527,7 @@ msgstr "Befehlszeitpunkt"
 #. module: polimex_ip_cam
 #: model:ir.model,name:polimex_ip_cam.model_hr_rfid_command
 msgid "Command to controller"
-msgstr "Befehl an Controller"
+msgstr "Befehl an den Controller"
 
 #. module: polimex_ip_cam
 #: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_command_search
@@ -2583,8 +2585,8 @@ msgstr ""
 #. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
-msgid "Connection error — see the technical details below."
-msgstr "Verbindungsfehler - siehe technische Details unten."
+msgid "Connection error - see the technical details below."
+msgstr "Verbindungsfehler - siehe die technischen Details unten."
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -3475,8 +3477,8 @@ msgstr "HTTP/ISAPI-Port, auf dem das Gerät antwortet (Standard: 80)."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_discovery_line__mac_address
-msgid "Hardware (MAC) address — stable identity across DHCP changes."
-msgstr "Hardware-(MAC-)Adresse - stabile Kennung bei DHCP-Änderungen."
+msgid "Hardware (MAC) address - stable identity across DHCP changes."
+msgstr "Hardwareadresse (MAC) - bleibende Identität auch bei DHCP-Änderungen."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_discovery_line__model
@@ -3513,11 +3515,12 @@ msgstr "Hongkong"
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__retry_count
 msgid ""
-"How many times this command has been retried. Capped at 5 — beyond that the "
+"How many times this command has been retried. Capped at 5 - beyond that the "
 "command stays in Error state and must be re-sent manually."
 msgstr ""
-"Anzahl der Wiederholungsversuche für diesen Befehl. Maximal 5 - danach "
-"bleibt der Befehl im Fehlerstatus und muss manuell erneut gesendet werden."
+"Wie oft dieser Befehl erneut versucht wurde. Auf 5 begrenzt - darüber hinaus"
+" bleibt der Befehl im Status „Fehler“ und muss manuell erneut gesendet "
+"werden."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_discovery_line__http_port
@@ -3581,8 +3584,8 @@ msgstr "Wenn aktiviert, erfordern neue Nachrichten Ihre Aufmerksamkeit."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__message_has_error
-#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__message_has_sms_error
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__message_has_error
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__message_has_sms_error
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Wenn aktiviert, weisen einige Nachrichten einen Zustellfehler auf."
@@ -3770,16 +3773,16 @@ msgstr ""
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__state
 msgid ""
-"Lifecycle of the command — New: queued, not yet sent. In Progress: handler "
+"Lifecycle of the command - New: queued, not yet sent. In Progress: handler "
 "is currently delivering. Done: camera acknowledged. Error: delivery failed "
 "(see Response Data). Use the Restart Sending server action to requeue an "
 "Error command."
 msgstr ""
-"Lebenszyklus des Befehls - Neu: in der Warteschlange, noch nicht gesendet. "
-"In Bearbeitung: Handler liefert gerade aus. Erledigt: von der Kamera "
-"bestätigt. Fehler: Zustellung fehlgeschlagen (siehe Antwortdaten). Verwenden"
-" Sie die Serveraktion „Senden neu starten“, um einen fehlerhaften Befehl "
-"erneut in die Warteschlange zu stellen."
+"Lebenszyklus des Befehls - Neu: in die Warteschlange eingereiht, noch nicht "
+"gesendet. In Bearbeitung: Der Handler stellt den Befehl gerade zu. Erledigt:"
+" Die Kamera hat den Empfang bestätigt. Fehler: Zustellung fehlgeschlagen "
+"(siehe Antwortdaten). Verwenden Sie die Serveraktion „Senden neu starten“, "
+"um einen Befehl mit Fehler erneut in die Warteschlange einzureihen."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_rfid_rel__card_id
@@ -3990,11 +3993,11 @@ msgstr "Heute keine Kamerabefehle gesendet"
 msgid ""
 "No cameras answered on this network segment. Make sure Odoo runs on\n"
 "                    the same LAN as the cameras (discovery does not cross routers), then\n"
-"                    try again — or add a camera manually."
+"                    try again - or add a camera manually."
 msgstr ""
-"Keine Kameras haben auf diesem Netzwerksegment geantwortet. Stellen Sie sicher, dass Odoo im\n"
-"                    selben LAN wie die Kameras betrieben wird (die Erkennung überquert keine Router), und\n"
-"                    versuchen Sie es erneut - oder fügen Sie eine Kamera manuell hinzu."
+"In diesem Netzwerksegment hat keine Kamera geantwortet. Stellen Sie sicher, dass Odoo im\n"
+"                    selben LAN wie die Kameras läuft (die Gerätesuche überschreitet keine Router), und\n"
+"                    versuchen Sie es dann erneut - oder fügen Sie eine Kamera manuell hinzu."
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -4103,7 +4106,7 @@ msgstr "Verbunden"
 #. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
-msgid "Online — the camera is reachable and responding."
+msgid "Online - the camera is reachable and responding."
 msgstr "Online - die Kamera ist erreichbar und antwortet."
 
 #. module: polimex_ip_cam
@@ -4478,7 +4481,7 @@ msgstr "RFID-Karten"
 #. module: polimex_ip_cam
 #: model:ir.model,name:polimex_ip_cam.model_hr_rfid_event_system
 msgid "RFID System Event"
-msgstr "RFID-Systemereignis"
+msgstr "RFID-System-Ereignis"
 
 #. module: polimex_ip_cam
 #: model:ir.model,name:polimex_ip_cam.model_hr_rfid_event_user
@@ -5231,6 +5234,21 @@ msgstr ""
 "getroffen, nicht von diesen Details."
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__command_type
+msgid ""
+"What the camera is asked to do: where to send its events (Set HTTP Host), "
+"take a picture, open or close the barrier, add or remove plates, or set its "
+"clock. Update List is not supported and is refused: the camera's plate list "
+"is kept in step on the camera itself."
+msgstr ""
+"Was die Kamera tun soll: festlegen, wohin sie ihre Ereignisse sendet (HTTP-"
+"Host setzen), ein Bild aufnehmen, die Schranke öffnen oder schließen, "
+"Kennzeichen hinzufügen oder entfernen oder ihre Uhr stellen. „Liste "
+"aktualisieren“ wird nicht unterstützt und wird abgelehnt: Die "
+"Kennzeichenliste der Kamera wird auf der Kamera selbst auf dem aktuellen "
+"Stand gehalten."
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__last_seen
 msgid "When the camera last answered a connection check successfully."
 msgstr ""
@@ -5566,3 +5584,14 @@ msgid ""
 msgstr ""
 "Ihre echten Datensätze tragen dieselben Felder wie der minimale - nichts "
 "weiter zu vergleichen"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_polimex_ip_cam
+msgid "IP Camera Management"
+msgstr "IP-Kamera-Verwaltung"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_polimex_ip_cam
+msgid ""
+"Module for managing IP cameras via manufacturers integration integration"
+msgstr "Modul zur Verwaltung von IP-Kameras über Herstellerintegrationen"

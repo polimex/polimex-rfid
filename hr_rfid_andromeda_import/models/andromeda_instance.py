@@ -36,7 +36,7 @@ class AndromedaWelcomeWiz(models.Model):
             ('done', "Import Done"),
         ],
         string="State", default='new',
-        help="Lifecycle of this Andromeda connection record — New: not yet probed. Confirmed: Firebird login succeeded. Done: at least one successful import has been run.",
+        help="Lifecycle of this Andromeda connection record - New: not yet probed. Confirmed: Firebird login succeeded. Done: at least one successful import has been run.",
     )
 
     def do_check_connection(self):

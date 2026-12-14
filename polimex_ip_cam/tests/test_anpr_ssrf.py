@@ -19,7 +19,7 @@ class TestAnprSsrf(HttpCase):
     def setUp(self):
         super().setUp()
         # These tests target the body-IP overwrite (SSRF), not the source-IP
-        # webhook auth — disable the latter so the request reaches parse_event
+        # webhook auth - disable the latter so the request reaches parse_event
         # regardless of the test client's source IP.
         self.env['ir.config_parameter'].sudo().set_param(
             'polimex_ip_cam.anpr_verify_source_ip', '0')
@@ -76,7 +76,7 @@ class TestAnprSsrf(HttpCase):
         self.assertEqual(self.camera.ip_address, self.stored_ip)
 
     def test_missing_datetime_does_not_crash_webhook(self):
-        """An ANPR event without a dateTime must not 500 the public webhook —
+        """An ANPR event without a dateTime must not 500 the public webhook -
         the required timestamp falls back to server time (C1)."""
         xml = (
             '<EventNotificationAlert xmlns="http://www.isapi.org/ver20/XMLSchema">'

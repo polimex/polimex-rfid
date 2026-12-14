@@ -14,7 +14,7 @@ registry.category("web_tour.tours").add("ipcam_discovery_tour", {
             trigger: ".modal .o_field_x2many td:contains(AC-9000)",
         },
         {
-            // Drop the generic ONVIF device — only the Hikvision one is adopted.
+            // Drop the generic ONVIF device - only the Hikvision one is adopted.
             trigger: ".modal .o_data_row:contains(AC-9000) .o_list_record_remove",
             run: "click",
         },
@@ -27,7 +27,7 @@ registry.category("web_tour.tours").add("ipcam_discovery_tour", {
         },
         {
             // Adopt succeeded: the wizard closed (the created camera is asserted
-            // server-side in the HttpCase — more robust than racing the list nav).
+            // server-side in the HttpCase - more robust than racing the list nav).
             trigger: "body:not(:has(.modal))",
         },
     ],

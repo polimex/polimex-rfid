@@ -112,7 +112,7 @@ class WebRfidController(http.Controller):
         always wraps and is unaffected.
         """
         if 'jsonrpc' in post:
-            # ESP32 JSON-RPC 2.0 format — unwrap params
+            # ESP32 JSON-RPC 2.0 format - unwrap params
             data = post.get('params', {})
             shape = {'json_rpc': True, 'id': post.get('id'), 'plain': False,
                      'date_order': polimex.DATE_MONTH_FIRST}
@@ -233,7 +233,7 @@ class WebRfidController(http.Controller):
 
         Shared by the base ``/hr/rfid/event`` handler and the
         ``hr_rfid_vending`` override so that BOTH validate the module key with
-        a constant-time compare before any event is processed — a forged event
+        a constant-time compare before any event is processed - a forged event
         for a known serial must not be able to drive a controller without the
         key.
         """

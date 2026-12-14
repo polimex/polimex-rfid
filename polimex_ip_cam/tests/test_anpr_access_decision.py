@@ -88,7 +88,7 @@ class TestAnprAccessDecision(TransactionCase):
 
     def test_blacklist_wins_over_whitelist_conflict(self):
         # No unique constraint on (camera, card): a card can carry both a
-        # whitelist and a blacklist relation. Fail safe — deny.
+        # whitelist and a blacklist relation. Fail safe - deny.
         card = self._card("PB6666DE")
         self._rel(card, "whitelist")
         self._rel(card, "blacklist")
@@ -101,7 +101,7 @@ class TestAnprAccessDecision(TransactionCase):
 
     def test_barrier_ctrl_type_does_not_override_blacklist(self):
         # Even if the camera reports barrierGateCtrlType='1', a blacklisted
-        # plate stays denied — the Odoo list is authoritative.
+        # plate stays denied - the Odoo list is authoritative.
         card = self._card("PB5555CD")
         self._rel(card, "blacklist")
         self.cam.parse_event(self._files("PB5555CD", barrier="1"))

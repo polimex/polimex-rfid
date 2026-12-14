@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'RFID Andromeda Data Import',
-    'version': '19.0.1.4.1',
+    'version': '19.0.1.4.2',
     'category': 'HR',
     'summary': 'Import access control data from Polimex Andromeda Database',
     'author': 'Polimex',

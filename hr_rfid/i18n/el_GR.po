@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-09 05:10\n"
+"PO-Revision-Date: 2026-12-14 14:41\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -631,10 +631,10 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid ""
 "<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
-"                                Tip: turn Behind NAT on when the module sits on a private LAN and Odoo cannot reach its IP directly — in that case the module dials out to Odoo. Leave it off and fill Last IP when Odoo can dial the module on the LAN."
+"                                Tip: turn Behind NAT on when the module sits on a private LAN and Odoo cannot reach its IP directly - in that case the module dials out to Odoo. Leave it off and fill Last IP when Odoo can dial the module on the LAN."
 msgstr ""
 "<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
-"                                Συμβουλή: ενεργοποιήστε το Behind NAT όταν η μονάδα βρίσκεται σε ιδιωτικό LAN και το Odoo δεν μπορεί να προσπελάσει απευθείας τη διεύθυνση IP της - σε αυτή την περίπτωση η μονάδα καλεί το Odoo. Αφήστε το απενεργοποιημένο και συμπληρώστε το Last IP όταν το Odoo μπορεί να καλέσει τη μονάδα στο LAN."
+"                                Συμβουλή: ενεργοποιήστε την επιλογή «Πίσω από NAT» όταν η μονάδα βρίσκεται σε ιδιωτικό LAN και το Odoo δεν μπορεί να προσπελάσει απευθείας την IP της - σε αυτή την περίπτωση η μονάδα συνδέεται η ίδια προς το Odoo. Αφήστε την απενεργοποιημένη και συμπληρώστε το πεδίο «Τελευταία IP» όταν το Odoo μπορεί να καλέσει τη μονάδα μέσω του LAN."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
@@ -1896,6 +1896,19 @@ msgstr ""
 "σύστημα συναγερμού της πόρτας. Αυτό χορηγείται συνήθως σε προσωπικό "
 "ασφαλείας ή διευθυντές που χρειάζεται να ενεργοποιούν/απενεργοποιούν "
 "συστήματα ασφαλείας."
+
+#. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
+msgid ""
+"An emergency group links several controllers. When one of them receives an\n"
+"                    emergency signal on its input (from a fire alarm, for example), all controllers\n"
+"                    of the group switch to emergency mode, and they return to normal when the signal ends.\n"
+"                    The group can also be switched on and off by hand."
+msgstr ""
+"Μια ομάδα έκτακτης ανάγκης συνδέει πολλούς ελεγκτές. Όταν ένας από αυτούς λάβει\n"
+"                    σήμα έκτακτης ανάγκης στην είσοδό του (για παράδειγμα, από συναγερμό πυρκαγιάς), όλοι οι ελεγκτές\n"
+"                    της ομάδας μεταβαίνουν σε κατάσταση έκτακτης ανάγκης και επιστρέφουν στην κανονική λειτουργία όταν λήξει το σήμα.\n"
+"                    Η ομάδα μπορεί επίσης να ενεργοποιηθεί και να απενεργοποιηθεί χειροκίνητα."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_res_config_settings__module_hr_rfid_andromeda_import
@@ -3382,20 +3395,20 @@ msgstr "Ο ελεγκτής μας έστειλε απάντηση σε εντο
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_input_mask__controller_id
 msgid ""
-"Controller that owns this input-mask row. Cascade on delete — the row "
+"Controller that owns this input-mask row. Cascade on delete - the row "
 "disappears with its controller."
 msgstr ""
-"Ελεγκτής στον οποίο ανήκει αυτή η γραμμή μάσκας εισόδου. Διαγράφεται σε "
-"αλυσίδα - η γραμμή εξαφανίζεται μαζί με τον ελεγκτή της."
+"Ο ελεγκτής στον οποίο ανήκει αυτή η γραμμή μάσκας εισόδου. Διαδοχική "
+"διαγραφή - η γραμμή διαγράφεται μαζί με τον ελεγκτή της."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_output_ts__controller_id
 msgid ""
 "Controller that owns this output-to-time-schedule binding. Cascade on delete"
-" — the row disappears with its controller."
+" - the row disappears with its controller."
 msgstr ""
-"Ελεγκτής στον οποίο ανήκει αυτή η σύνδεση εξόδου-Χρονικού Προγράμματος. "
-"Διαγράφεται σε αλυσίδα - η γραμμή εξαφανίζεται μαζί με τον ελεγκτή της."
+"Ο ελεγκτής στον οποίο ανήκει αυτή η σύνδεση εξόδου με χρονοπρόγραμμα. "
+"Διαδοχική διαγραφή - η γραμμή διαγράφεται μαζί με τον ελεγκτή της."
 
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_ctrl_action
@@ -3427,11 +3440,11 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_replace_wiz__source_controller_ids
 msgid ""
-"Controllers attached to the source webstack — these will be moved to the "
+"Controllers attached to the source webstack - these will be moved to the "
 "destination webstack on confirmation."
 msgstr ""
-"Ελεγκτές συνδεδεμένοι στο webstack προέλευσης - αυτοί θα μετακινηθούν στο "
-"webstack προορισμού κατά την επιβεβαίωση."
+"Ελεγκτές συνδεδεμένοι στο Webstack προέλευσης - θα μεταφερθούν στο Webstack "
+"προορισμού μετά την επιβεβαίωση."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_action
@@ -3450,11 +3463,12 @@ msgstr "Πλήθος ελεγκτών"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_replace_wiz__destination_controller_ids
 msgid ""
-"Controllers currently attached to the destination webstack — shown for "
+"Controllers currently attached to the destination webstack - shown for "
 "reference so you can spot collisions before clicking Replace."
 msgstr ""
-"Ελεγκτές συνδεδεμένοι αυτή τη στιγμή στο webstack προορισμού - εμφανίζονται "
-"για αναφορά ώστε να εντοπίσετε συγκρούσεις πριν πατήσετε Αντικατάσταση."
+"Ελεγκτές που είναι αυτή τη στιγμή συνδεδεμένοι στο Webstack προορισμού - "
+"εμφανίζονται για αναφορά, ώστε να εντοπίσετε τυχόν συγκρούσεις πριν κάνετε "
+"κλικ στην «Αντικατάσταση»."
 
 #. module: hr_rfid
 #: model:onboarding.onboarding.step,done_text:hr_rfid.onboarding_step_scan_controllers
@@ -3570,6 +3584,11 @@ msgstr ""
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_access_group_action
 msgid "Create an Access Group with a descriptive name"
 msgstr "Δημιουργήστε μια Ομάδα Πρόσβασης με περιγραφικό όνομα"
+
+#. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
+msgid "Create an emergency group"
+msgstr "Δημιουργήστε μια ομάδα έκτακτης ανάγκης"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_access_group_action
@@ -4972,16 +4991,16 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_io_table_wiz
 msgid ""
-"Edit how the controller responds to each event — for every event row, set "
+"Edit how the controller responds to each event - for every event row, set "
 "the value written to outputs 1-8 (range 0-99). Use Load factory defaults to "
 "reset the table to the values shipped with the controller's hardware "
 "version."
 msgstr ""
-"Επεξεργαστείτε τον τρόπο απόκρισης του ελεγκτή σε κάθε συμβάν - για κάθε "
-"γραμμή συμβάντος, ορίστε την τιμή που γράφεται στις εξόδους 1-8 (εύρος "
-"0-99). Χρησιμοποιήστε το Φόρτωση εργοστασιακών προεπιλογών για να "
-"επαναφέρετε τον πίνακα στις τιμές που αποστέλλονται με την έκδοση υλικού του"
-" ελεγκτή."
+"Επεξεργαστείτε τον τρόπο με τον οποίο ο ελεγκτής αποκρίνεται σε κάθε συμβάν "
+"- για κάθε γραμμή συμβάντος, ορίστε την τιμή που εγγράφεται στις εξόδους 1-8"
+" (εύρος 0-99). Χρησιμοποιήστε τη «Φόρτωση εργοστασιακών προεπιλογών» για να "
+"επαναφέρετε τον πίνακα στις τιμές που συνοδεύουν την έκδοση υλικού του "
+"ελεγκτή."
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__37
@@ -5041,15 +5060,6 @@ msgstr "Κατάσταση Έκτακτης Ανάγκης"
 #: model:ir.actions.act_window,name:hr_rfid.emergency_group_act
 msgid "Emergency distribution group"
 msgstr "Ομάδα διανομής έκτακτης ανάγκης"
-
-#. module: hr_rfid
-#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
-msgid ""
-"Emergency distribution group manage the emergency signal from one controller to a group.\n"
-"                    The function decrease installation cost and manage the"
-msgstr ""
-"Η ομάδα διανομής έκτακτης ανάγκης διαχειρίζεται το σήμα έκτακτης ανάγκης από έναν ελεγκτή σε μια ομάδα.\n"
-"                    Η λειτουργία μειώνει το κόστος εγκατάστασης και διαχειρίζεται το"
 
 #. module: hr_rfid
 #. odoo-python
@@ -5667,14 +5677,14 @@ msgstr "Περιγραφή εξωτερικών επαφών"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__external_db
 msgid ""
 "External database mode. When on, the controller does not keep the card list "
-"in its own memory — on every card it asks the server in real time whether to"
+"in its own memory - on every card it asks the server in real time whether to"
 " allow or deny access. Use it for large installations where access is "
 "managed centrally."
 msgstr ""
 "Λειτουργία εξωτερικής βάσης δεδομένων. Όταν είναι ενεργή, ο ελεγκτής δεν "
-"διατηρεί τη λίστα καρτών στη δική του μνήμη - για κάθε κάρτα ρωτά τον server"
-" σε πραγματικό χρόνο αν θα επιτρέψει ή θα απορρίψει την πρόσβαση. "
-"Χρησιμοποιήστε το για μεγάλες εγκαταστάσεις όπου η πρόσβαση διαχειρίζεται "
+"διατηρεί τη λίστα καρτών στη δική του μνήμη - σε κάθε κάρτα ρωτά τον "
+"διακομιστή σε πραγματικό χρόνο αν θα επιτρέψει ή θα απορρίψει την πρόσβαση. "
+"Χρησιμοποιήστε την σε μεγάλες εγκαταστάσεις όπου η πρόσβαση διαχειρίζεται "
 "κεντρικά."
 
 #. module: hr_rfid
@@ -5797,14 +5807,14 @@ msgstr "Βίαιο Άνοιγμα Πόρτας"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_res_company__card_input_type
 msgid ""
-"Format readers in this company report card numbers in — Wiegand 34 (5d+5d): "
+"Format readers in this company report card numbers in - Wiegand 34 (5d+5d): "
 "facility code + card number separated; Wiegand 34 (10d): single 10-digit "
 "decimal. Set to match how cards are printed/sourced."
 msgstr ""
-"Μορφή στην οποία οι αναγνώστες αυτής της εταιρείας αναφέρουν αριθμούς κάρτας"
-" - Wiegand 34 (5d+5d): κωδικός εγκατάστασης + αριθμός κάρτας χωριστά· "
-"Wiegand 34 (10d): ενιαίος δεκαδικός αριθμός 10 ψηφίων. Ορίστε ώστε να "
-"ταιριάζει με τον τρόπο εκτύπωσης/προμήθειας των καρτών."
+"Η μορφή με την οποία οι αναγνώστες αυτής της εταιρείας αναφέρουν τους "
+"αριθμούς κάρτας - Wiegand 34 (5d+5d): κωδικός εγκατάστασης + αριθμός κάρτας "
+"χωριστά. Wiegand 34 (10d): ενιαίος δεκαψήφιος δεκαδικός αριθμός. Ορίστε την "
+"σύμφωνα με τον τρόπο εκτύπωσης/προμήθειας των καρτών."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__found_webstacks
@@ -6277,6 +6287,18 @@ msgstr ""
 " όταν ο μετρητής φτάσει στο όριό του."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_count
+msgid ""
+"How many real-time messages came with a wrong key within one minute of the "
+"time below; after that minute the count starts again. The administrators are"
+" told once when there are too many."
+msgstr ""
+"Πόσα μηνύματα πραγματικού χρόνου ελήφθησαν με λανθασμένο κλειδί εντός ενός "
+"λεπτού από την παρακάτω ώρα. Μετά από αυτό το λεπτό η καταμέτρηση ξεκινά από"
+" την αρχή. Οι διαχειριστές ειδοποιούνται μία φορά όταν τα μηνύματα είναι "
+"υπερβολικά πολλά."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_count
 msgid ""
 "How many times in a row the module was told to keep that event. After the "
@@ -6635,31 +6657,33 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_digest_digest__kpi_hr_rfid_command
 msgid ""
-"Include a 'Count of commands sent to controllers' KPI in the digest email — "
+"Include a 'Count of commands sent to controllers' KPI in the digest email - "
 "useful for sanity-checking command queue depth."
 msgstr ""
-"Συμπερίληψη KPI 'Πλήθος εντολών που στάλθηκαν σε ελεγκτές' στο email σύνοψης"
-" - χρήσιμο για έλεγχο του βάθους της ουράς εντολών."
+"Συμπερίληψη του δείκτη KPI «Πλήθος εντολών που στάλθηκαν στους ελεγκτές» στο"
+" συγκεντρωτικό email - χρήσιμος για τον έλεγχο του μεγέθους της ουράς "
+"εντολών."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_digest_digest__kpi_hr_rfid_denied
 msgid ""
-"Include a 'Count of denied card swipes' KPI in the digest email — covers "
+"Include a 'Count of denied card swipes' KPI in the digest email - covers "
 "card-not-recognised, wrong-time-schedule, anti-passback, and similar "
 "refusals."
 msgstr ""
-"Συμπερίληψη KPI 'Πλήθος απορριφθέντων περασμάτων κάρτας' στο email σύνοψης -"
-" καλύπτει μη αναγνωρισμένη κάρτα, λανθασμένο Χρονικό Πρόγραμμα, anti-"
-"passback, και παρόμοιες απορρίψεις."
+"Συμπερίληψη του δείκτη KPI «Πλήθος απορριφθεισών αναγνώσεων καρτών» στο "
+"συγκεντρωτικό email - καλύπτει μη αναγνωρισμένες κάρτες, λανθασμένο "
+"χρονοπρόγραμμα, Anti-Passback και παρόμοιες απορρίψεις."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_digest_digest__kpi_hr_rfid_granted
 msgid ""
-"Include a 'Count of granted accesses' KPI in the digest email — covers "
+"Include a 'Count of granted accesses' KPI in the digest email - covers "
 "normal and emergency-mode allowed swipes."
 msgstr ""
-"Συμπερίληψη KPI 'Πλήθος επιτραπεισών προσβάσεων' στο email σύνοψης - "
-"καλύπτει κανονικά και έκτακτης ανάγκης επιτρεπόμενα περάσματα."
+"Συμπερίληψη του δείκτη KPI «Πλήθος εγκρίσεων πρόσβασης» στο συγκεντρωτικό "
+"email - καλύπτει τις επιτρεπόμενες αναγνώσεις καρτών σε κανονική λειτουργία "
+"και σε λειτουργία έκτακτης ανάγκης."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_digest_digest__kpi_hr_rfid_system
@@ -6912,15 +6936,15 @@ msgstr "Ενσωμάτωση με Έλεγχο Πρόσβασης"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__interlocking_mode
 msgid ""
 "Interlocking (mantrap): only one of the controller's doors may be open at a "
-"time — a second door stays locked until the first one is closed. Available "
+"time - a second door stays locked until the first one is closed. Available "
 "on iCON115 and iCON130 (firmware V7.44 or newer). On legacy iCON50 firmware "
 "the same setting controlled the now-removed Master Card mode."
 msgstr ""
-"Interlocking (mantrap): μόνο μία από τις πόρτες του ελεγκτή μπορεί να είναι "
-"ανοιχτή τη φορά - η δεύτερη πόρτα παραμένει κλειδωμένη μέχρι να κλείσει η "
-"πρώτη. Διαθέσιμο στα iCON115 και iCON130 (firmware V7.44 ή νεότερο). Στο "
-"παλαιότερο firmware iCON50 η ίδια ρύθμιση ήλεγχε την πλέον καταργημένη "
-"λειτουργία Master Card."
+"Αλληλομανδάλωση (mantrap): μόνο μία από τις πόρτες του ελεγκτή μπορεί να "
+"είναι ανοιχτή κάθε φορά - η δεύτερη πόρτα παραμένει κλειδωμένη μέχρι να "
+"κλείσει η πρώτη. Διαθέσιμη στα iCON115 και iCON130 (υλικολογισμικό V7.44 ή "
+"νεότερο). Σε παλαιότερο υλικολογισμικό του iCON50, η ίδια ρύθμιση έλεγχε τη "
+"λειτουργία Master Card, η οποία έχει πλέον καταργηθεί."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__interlocking_mode
@@ -6960,12 +6984,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
 "Internal debug fields, visible to developers only. Shows raw input/output "
-"masks and state bitmaps as reported by the controller — useful for protocol "
+"masks and state bitmaps as reported by the controller - useful for protocol "
 "troubleshooting."
 msgstr ""
 "Εσωτερικά πεδία εντοπισμού σφαλμάτων, ορατά μόνο σε προγραμματιστές. "
-"Εμφανίζει ακατέργαστες μάσκες εισόδου/εξόδου και bitmaps κατάστασης όπως "
-"αναφέρονται από τον ελεγκτή - χρήσιμο για αντιμετώπιση προβλημάτων "
+"Εμφανίζει τις ακατέργαστες μάσκες εισόδου/εξόδου και τα bitmap κατάστασης "
+"όπως αναφέρονται από τον ελεγκτή - χρήσιμο για την αντιμετώπιση προβλημάτων "
 "πρωτοκόλλου."
 
 #. module: hr_rfid
@@ -7119,6 +7143,11 @@ msgstr "Τελευταία IP"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery_row__last_ip
 msgid "Last Ip"
 msgstr "Τελευταία IP"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_n
+msgid "Last Proven Connection Number"
+msgstr "Αριθμός τελευταίας επαληθευμένης σύνδεσης"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_seen
@@ -7393,14 +7422,14 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
-"Live telemetry from the controller — emergency state, on-board temperature "
+"Live telemetry from the controller - emergency state, on-board temperature "
 "and humidity, power rails, and the current card count. Use this tab to "
 "diagnose a controller that misbehaves in production."
 msgstr ""
 "Ζωντανή τηλεμετρία από τον ελεγκτή - κατάσταση έκτακτης ανάγκης, θερμοκρασία"
-" και υγρασία εσωτερικού χώρου, γραμμές τροφοδοσίας, και τρέχων αριθμός "
-"καρτών. Χρησιμοποιήστε αυτή την καρτέλα για διάγνωση ελεγκτή που "
-"δυσλειτουργεί σε παραγωγικό περιβάλλον."
+" και υγρασία της πλακέτας, γραμμές τροφοδοσίας και το τρέχον πλήθος καρτών. "
+"Χρησιμοποιήστε αυτή την καρτέλα για τη διάγνωση ενός ελεγκτή που δεν "
+"λειτουργεί σωστά σε περιβάλλον παραγωγής."
 
 #. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.action_read_controller_status
@@ -7797,13 +7826,13 @@ msgstr "Ανακάλυψη Μονάδων"
 msgid ""
 "Modules detected by a UDP broadcast on the local network. Delete the rows "
 "you don't want to register, pick how the rest should be added (Inactive only"
-" — register without contact; Active — also read controllers), then click "
+" - register without contact; Active - also read controllers), then click "
 "Process."
 msgstr ""
-"Μονάδες που εντοπίστηκαν από UDP broadcast στο τοπικό δίκτυο. Διαγράψτε τις "
+"Μονάδες που εντοπίστηκαν με εκπομπή UDP στο τοπικό δίκτυο. Διαγράψτε τις "
 "γραμμές που δεν θέλετε να καταχωρίσετε, επιλέξτε πώς θα προστεθούν οι "
-"υπόλοιπες (Μόνο ανενεργές - καταχώριση χωρίς επικοινωνία· Ενεργές - επίσης "
-"ανάγνωση ελεγκτών), κατόπιν πατήστε Επεξεργασία."
+"υπόλοιπες (Μόνο ανενεργές - καταχώριση χωρίς επικοινωνία. Ενεργές - και "
+"ανάγνωση ελεγκτών) και, στη συνέχεια, κάντε κλικ στην «Επεξεργασία»."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery__found_webstacks
@@ -8524,6 +8553,22 @@ msgstr ""
 "αισθητήρα, σφάλματα επικοινωνίας, ενέργειες ενεργοποίησης/απενεργοποίησης)"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ctrl_id_num
+msgid "Number of the controller in the module (0 - 255) whose event this is."
+msgstr ""
+"Αριθμός του ελεγκτή στη μονάδα (0 - 255) στον οποίο ανήκει αυτό το συμβάν."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_last_n
+msgid ""
+"Number of the last connection the device proved with its firmware. A "
+"connection with this number or a lower one is a replay and is refused."
+msgstr ""
+"Αριθμός της τελευταίας σύνδεσης που η συσκευή επαλήθευσε με το "
+"υλικολογισμικό της. Μια σύνδεση με αυτόν ή με μικρότερο αριθμό αποτελεί "
+"επανάληψη (replay) και απορρίπτεται."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__retries
 msgid ""
 "Number of times the system has attempted to resend this command after "
@@ -8724,13 +8769,13 @@ msgstr "Η πόρτα ανοίχτηκε για %d δευτερόλεπτα."
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
 "Operating mode and behavioural flags for this controller. Most fields depend"
-" on the controller's hardware version — irrelevant options are hidden "
+" on the controller's hardware version - irrelevant options are hidden "
 "automatically. Use Read Input Masks to refresh the live input wiring map."
 msgstr ""
-"Λειτουργία και σημαίες συμπεριφοράς για αυτόν τον ελεγκτή. Τα περισσότερα "
-"πεδία εξαρτώνται από την έκδοση υλικού του ελεγκτή - άσχετες επιλογές "
-"αποκρύπτονται αυτόματα. Χρησιμοποιήστε το Ανάγνωση Μασκών Εισόδου για να "
-"ανανεώσετε τον χάρτη καλωδίωσης εισόδου σε πραγματικό χρόνο."
+"Τρόπος λειτουργίας και σημαίες συμπεριφοράς αυτού του ελεγκτή. Τα "
+"περισσότερα πεδία εξαρτώνται από την έκδοση υλικού του ελεγκτή - οι μη "
+"σχετικές επιλογές αποκρύπτονται αυτόματα. Χρησιμοποιήστε την «Ανάγνωση "
+"Μασκών Εισόδου» για να ανανεώσετε τον τρέχοντα χάρτη καλωδίωσης των εισόδων."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__mode
@@ -9174,6 +9219,16 @@ msgid "Pin Code (debug info)"
 msgstr "Κωδικός PIN (πληροφορίες εντοπισμού σφαλμάτων)"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__bos
+msgid ""
+"Place of the event in the memory of the controller. The memory is reused in "
+"a circle, so the place alone does not tell events apart."
+msgstr ""
+"Θέση του συμβάντος στη μνήμη του ελεγκτή. Η μνήμη επαναχρησιμοποιείται "
+"κυκλικά, επομένως η θέση από μόνη της δεν αρκεί για τη διάκριση των "
+"συμβάντων."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__place_count
 msgid "Places In The Tree"
 msgstr "Σημεία στο δέντρο"
@@ -9185,11 +9240,6 @@ msgid ""
 msgstr ""
 "Παρακαλώ επιβεβαιώστε! Η εκτέλεση εκ νέου ενδέχεται να αντικαταστήσει ήδη "
 "εκτελεσμένες εντολές."
-
-#. module: hr_rfid
-#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
-msgid "Please create a new group from the Create button"
-msgstr "Παρακαλώ δημιουργήστε μια νέα ομάδα από το κουμπί Δημιουργία"
 
 #. module: hr_rfid
 #. odoo-python
@@ -10021,6 +10071,16 @@ msgid "Refresh status"
 msgstr "Ανανέωση κατάστασης"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_count
+msgid "Refused Messages (Wrong Key)"
+msgstr "Απορριφθέντα μηνύματα (λανθασμένο κλειδί)"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
+msgid "Refused Since"
+msgstr "Απορρίψεις από"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/onboarding_onboarding_step.py:0
 msgid "Register Card"
@@ -10046,13 +10106,13 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_sys_ev_wiz_form
 msgid ""
 "Register the unknown card recorded by the system event. Assign it to an "
-"employee or contact, pick the card type, and set the validity window — once "
+"employee or contact, pick the card type, and set the validity window - once "
 "saved, the next swipe will be granted as expected."
 msgstr ""
 "Καταχωρίστε την άγνωστη κάρτα που καταγράφηκε από το συμβάν συστήματος. "
-"Αναθέστε τη σε εργαζόμενο ή επαφή, επιλέξτε τον τύπο κάρτας, και ορίστε το "
-"χρονικό παράθυρο ισχύος - μόλις αποθηκευτεί, το επόμενο πέρασμα θα επιτραπεί"
-" κανονικά."
+"Αντιστοιχίστε την σε εργαζόμενο ή επαφή, επιλέξτε τον τύπο κάρτας και ορίστε"
+" το διάστημα ισχύος - μόλις αποθηκευτεί, η επόμενη ανάγνωση θα εγκριθεί όπως"
+" αναμένεται."
 
 #. module: hr_rfid
 #: model:onboarding.onboarding.step,description:hr_rfid.onboarding_step_add_webstack
@@ -10250,12 +10310,12 @@ msgstr "Οδηγίες Αιτήματος"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_manual_create__local_ip_address
 msgid ""
-"Required when Behind NAT is off — the LAN IP at which Odoo can reach the "
+"Required when Behind NAT is off - the LAN IP at which Odoo can reach the "
 "module to send commands."
 msgstr ""
-"Απαιτείται όταν το Behind NAT είναι απενεργοποιημένο - η διεύθυνση IP στο "
-"LAN μέσω της οποίας το Odoo μπορεί να προσπελάσει τη μονάδα για να στείλει "
-"εντολές."
+"Απαιτείται όταν η επιλογή «Πίσω από NAT» είναι απενεργοποιημένη - η IP στο "
+"LAN στην οποία το Odoo μπορεί να προσπελάσει τη μονάδα για την αποστολή "
+"εντολών."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_command_view_form
@@ -10747,12 +10807,12 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery_row__serial
 msgid ""
-"Serial number reported by the discovered module — used as the unique key "
+"Serial number reported by the discovered module - used as the unique key "
 "when adopting the module into the registered list."
 msgstr ""
-"Σειριακός αριθμός που αναφέρεται από την ανιχνευμένη μονάδα - "
-"χρησιμοποιείται ως το μοναδικό κλειδί κατά την υιοθέτηση της μονάδας στη "
-"λίστα καταχωρημένων."
+"Σειριακός αριθμός που αναφέρεται από τη μονάδα που εντοπίστηκε - "
+"χρησιμοποιείται ως μοναδικό κλειδί κατά την προσθήκη της μονάδας στη λίστα "
+"καταχωρισμένων."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_department_form_inherit_hr_rfid
@@ -10845,6 +10905,13 @@ msgstr ""
 "αριθμό της, ώστε να μπορεί να παραδοθεί ξανά αμέσως μετά από επανασύνδεση "
 "χωρίς να εκτελεστεί δύο φορές. Μια εντολή που παραδίδεται στην απάντηση σε "
 "αναφορά της μονάδας δεν έχει αριθμό που να γνωρίζει η μονάδα."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_res_partner__is_employee
+#: model:ir.model.fields,help:hr_rfid.field_res_users__is_employee
+msgid "Set when the contact is linked to at least one employee."
+msgstr ""
+"Ορίζεται όταν η επαφή είναι συνδεδεμένη με τουλάχιστον έναν εργαζόμενο."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__in_inheritance
@@ -12140,6 +12207,11 @@ msgstr ""
 " τρόπο όποτε η σύνδεση πραγματικού χρόνου δεν είναι διαθέσιμη."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__webstack_id
+msgid "The module that sent the event."
+msgstr "Η μονάδα που έστειλε το συμβάν."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
@@ -12316,6 +12388,16 @@ msgstr ""
 "στον ελεγκτή."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__endpoint_id
+msgid ""
+"The real-time connection of the module, found by its serial number. A device"
+" that is also an IoT gateway shares this one connection."
+msgstr ""
+"Η σύνδεση πραγματικού χρόνου της μονάδας, η οποία εντοπίζεται με τον "
+"σειριακό αριθμό της. Μια συσκευή που είναι επίσης πύλη IoT μοιράζεται αυτή "
+"τη μία σύνδεση."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_provision_pending
 msgid ""
 "The real-time settings changed and will be delivered on the next check-in."
@@ -12332,11 +12414,11 @@ msgstr "Η ζητούμενη ημέρα δεν βρίσκεται εντός ε
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid ""
-"The resolved door list — direct doors plus every door inherited from the "
+"The resolved door list - direct doors plus every door inherited from the "
 "groups above."
 msgstr ""
-"Η τελική λίστα πορτών - άμεσες πόρτες συν κάθε πόρτα που κληρονομείται από "
-"τις παραπάνω ομάδες."
+"Η τελική λίστα πορτών - οι άμεσες πόρτες μαζί με όλες τις πόρτες που "
+"κληρονομούνται από τις παραπάνω ομάδες."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_system__door_id
@@ -12951,11 +13033,11 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_input_mask__input_count
 msgid ""
-"Total number of physical inputs on the controller — used to display only the"
+"Total number of physical inputs on the controller - used to display only the"
 " masks the hardware actually has."
 msgstr ""
-"Συνολικός αριθμός φυσικών εισόδων στον ελεγκτή - χρησιμοποιείται για να "
-"εμφανίζονται μόνο οι μάσκες που πραγματικά διαθέτει το υλικό."
+"Συνολικός αριθμός φυσικών εισόδων στον ελεγκτή - χρησιμοποιείται για την "
+"εμφάνιση μόνο των μασκών που διαθέτει πραγματικά το υλικό."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__system_event_count
@@ -13596,14 +13678,14 @@ msgstr "Τι να γίνει"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery__what_to_do
 msgid ""
-"What happens when you click Setup — Add as Inactive: register the module but"
+"What happens when you click Setup - Add as Inactive: register the module but"
 " do not contact it yet (useful for cabling-pending sites). Add as Active: "
 "register + immediately call Test Connection + read controllers."
 msgstr ""
-"Τι συμβαίνει όταν πατάτε Ρύθμιση - Προσθήκη ως Ανενεργή: καταχώριση της "
-"μονάδας χωρίς άμεση επικοινωνία μαζί της (χρήσιμο για χώρους σε αναμονή "
-"καλωδίωσης). Προσθήκη ως Ενεργή: καταχώριση + άμεση κλήση Δοκιμή Σύνδεσης + "
-"ανάγνωση ελεγκτών."
+"Τι συμβαίνει όταν κάνετε κλικ στη «Ρύθμιση» - Προσθήκη ως ανενεργή: "
+"καταχώριση της μονάδας χωρίς επικοινωνία με αυτήν ακόμη (χρήσιμο για "
+"εγκαταστάσεις όπου εκκρεμεί η καλωδίωση). Προσθήκη ως ενεργή: καταχώριση + "
+"άμεση εκτέλεση της «Δοκιμαστικής Σύνδεσης» + ανάγνωση ελεγκτών."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ev_sig
@@ -13701,6 +13783,12 @@ msgstr ""
 "Η χρονική στιγμή που η εντολή παραδόθηκε τελευταία φορά στη μονάδα. Μια "
 "εντολή που δεν λαμβάνει απάντηση λίγο μετά από αυτήν παραδίδεται ξανά ή "
 "κλείνει ως αποτυχημένη."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
+msgid "When the first message with a wrong key of the current count came."
+msgstr ""
+"Πότε ελήφθη το πρώτο μήνυμα με λανθασμένο κλειδί της τρέχουσας καταμέτρησης."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__active
@@ -13919,21 +14007,6 @@ msgstr "Εγγραφή Χρονοδιαγραμμάτων"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__4
 msgid "Wrong Value/Parameter"
 msgstr "Λανθασμένη Τιμή/Παράμετρος"
-
-#. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_count
-msgid "Ws Auth Fail Count"
-msgstr "Πλήθος αποτυχιών ταυτοποίησης WS"
-
-#. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
-msgid "Ws Auth Fail Since"
-msgstr "Αποτυχίες ταυτοποίησης WS από"
-
-#. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_n
-msgid "Ws Last N"
-msgstr "Τελευταία N WS"
 
 #. module: hr_rfid
 #. odoo-python

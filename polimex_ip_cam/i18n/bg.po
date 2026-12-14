@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 16:33+0000\n"
-"PO-Revision-Date: 2026-12-14 12:00\n"
+"PO-Revision-Date: 2026-12-14 14:34\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: Polimex Team\n"
 "Language: bg\n"
@@ -2251,13 +2251,13 @@ msgstr "Отчет от самодиагностика на камерата"
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__password
 msgid ""
-"Camera access password. Restricted to CCTV managers — it is the credential "
+"Camera access password. Restricted to CCTV managers - it is the credential "
 "an attacker would need; do not expose it to plain CCTV users or in shared "
 "exports."
 msgstr ""
-"Парола за достъп до камерата. Ограничена до CCTV мениджъри - това е "
-"идентификационните данни, от които би се нуждаел нападател; не я излагайте "
-"на обикновени CCTV потребители или в споделени експортирания."
+"Парола за достъп до камерата. Ограничена е до CCTV мениджърите - това са "
+"данните за удостоверяване, от които би се нуждаел нападател; не ги "
+"разкривайте на обикновени CCTV потребители или в споделени експорти."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__username
@@ -2268,14 +2268,14 @@ msgstr "Потребителско име за достъп до камерат�
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__brand
 msgid ""
 "Camera brand. 'ONVIF (generic)' is set by network discovery for a non-"
-"Hikvision device that answered ONVIF — it supports the standard ONVIF "
+"Hikvision device that answered ONVIF - it supports the standard ONVIF "
 "surface (video, device info) but not the Hikvision-specific ANPR/plate-list "
 "features."
 msgstr ""
-"Марка на камерата. 'ONVIF (generic)' се задава от мрежовото търсене за "
-"устройство, което не е Hikvision, но е отговорило на ONVIF - поддържа "
-"стандартния ONVIF интерфейс (видео, информация за устройството), но не и "
-"функциите, специфични за Hikvision (ANPR/списъци с табели)."
+"Марка на камерата. 'ONVIF (generic)' се задава от мрежовото откриване за "
+"устройство, различно от Hikvision, което е отговорило по ONVIF - то поддържа"
+" стандартните ONVIF функции (видео, информация за устройството), но не и "
+"специфичните за Hikvision функции за ANPR и списъци с регистрационни номера."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__entrance_setup
@@ -2398,19 +2398,19 @@ msgstr ""
 msgid ""
 "Cameras found on your local network (Hikvision SADP and ONVIF).\n"
 "                    The ones you already have are recognised by their serial number\n"
-"                    and carry their name here — seeing them in the list confirms\n"
+"                    and carry their name here - seeing them in the list confirms\n"
 "                    they are alive; they will not be added again. Remove the new\n"
 "                    ones you do not want, rename the rest if you like, then click\n"
 "                    Add Cameras. Connection details are completed afterwards with\n"
 "                    Check Connection on each new camera."
 msgstr ""
 "Камери, открити във вашата локална мрежа (Hikvision SADP и ONVIF).\n"
-"                    Тези, които вече имате, се разпознават по серийния им номер\n"
-"                    и запазват името си тук — виждането им в списъка потвърждава,\n"
-"                    че са активни; те няма да бъдат добавени отново. Премахнете новите,\n"
-"                    които не желаете, преименувайте останалите по желание, след което\n"
-"                    натиснете Добави камери. Данните за връзка се попълват впоследствие\n"
-"                    чрез Проверка на връзката за всяка нова камера."
+"                    Тези, които вече имате, се разпознават по техния сериен номер\n"
+"                    и тук носят своето име - появата им в списъка потвърждава,\n"
+"                    че са активни; те няма да бъдат добавени отново. Премахнете\n"
+"                    новите, които не желаете, преименувайте останалите, ако искате,\n"
+"                    след което натиснете Добави камери. Детайлите за връзката се\n"
+"                    попълват след това чрез Проверка на връзката за всяка нова камера."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__tz__canada/atlantic
@@ -2581,8 +2581,8 @@ msgstr ""
 #. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
-msgid "Connection error — see the technical details below."
-msgstr "Грешка при връзката - вижте техническите детайли по-долу."
+msgid "Connection error - see the technical details below."
+msgstr "Грешка при свързване - вижте техническите детайли по-долу."
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -3473,8 +3473,8 @@ msgstr "HTTP/ISAPI порт, на който работи устройствот
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_discovery_line__mac_address
-msgid "Hardware (MAC) address — stable identity across DHCP changes."
-msgstr "Хардуерен (MAC) адрес - стабилна идентичност при смяна на DHCP."
+msgid "Hardware (MAC) address - stable identity across DHCP changes."
+msgstr "Хардуерен (MAC) адрес - постоянна идентичност при промени от DHCP."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_discovery_line__model
@@ -3511,11 +3511,12 @@ msgstr "Хонконг"
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__retry_count
 msgid ""
-"How many times this command has been retried. Capped at 5 — beyond that the "
+"How many times this command has been retried. Capped at 5 - beyond that the "
 "command stays in Error state and must be re-sent manually."
 msgstr ""
-"Брой повторни опити за тази команда. Ограничен до 5 - след това командата "
-"остава в състояние Грешка и трябва да бъде изпратена отново ръчно."
+"Колко пъти тази команда е била опитана повторно. Ограничението е 5 - след "
+"това командата остава в състояние Грешка и трябва да бъде изпратена отново "
+"ръчно."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_discovery_line__http_port
@@ -3768,16 +3769,16 @@ msgstr ""
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__state
 msgid ""
-"Lifecycle of the command — New: queued, not yet sent. In Progress: handler "
+"Lifecycle of the command - New: queued, not yet sent. In Progress: handler "
 "is currently delivering. Done: camera acknowledged. Error: delivery failed "
 "(see Response Data). Use the Restart Sending server action to requeue an "
 "Error command."
 msgstr ""
-"Жизнен цикъл на командата - Нова: на опашка, още неизпратена. В процес: "
-"обработчикът я доставя в момента. Готова: камерата потвърди. Грешка: "
-"доставката е неуспешна (вижте „Данни от отговора“). Използвайте сървърното "
-"действие „Рестартирай изпращането“, за да поставите отново на опашка команда"
-" с грешка."
+"Жизнен цикъл на командата - Нова: на опашка, все още не е изпратена. В "
+"процес: обработчикът я доставя в момента. Завършена: камерата е потвърдила "
+"получаването. Грешка: несполучлива доставка (вижте Данни в отговор). "
+"Използвайте действието на сървър Рестартирай изпращането, за да върнете на "
+"опашка команда с грешка."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_rfid_rel__card_id
@@ -3988,10 +3989,10 @@ msgstr "Няма изпратени команди към камери днес"
 msgid ""
 "No cameras answered on this network segment. Make sure Odoo runs on\n"
 "                    the same LAN as the cameras (discovery does not cross routers), then\n"
-"                    try again — or add a camera manually."
+"                    try again - or add a camera manually."
 msgstr ""
-"Никоя камера не е отговорила в този мрежов сегмент. Уверете се, че Odoo работи в\n"
-"                    същата LAN мрежа като камерите (търсенето не преминава през рутери), след което\n"
+"Нито една камера не отговори в този мрежов сегмент. Уверете се, че Odoo работи\n"
+"                    в същата локална мрежа (LAN) като камерите (откриването не преминава през рутери), след което\n"
 "                    опитайте отново - или добавете камера ръчно."
 
 #. module: polimex_ip_cam
@@ -4100,7 +4101,7 @@ msgstr "Свързана"
 #. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
-msgid "Online — the camera is reachable and responding."
+msgid "Online - the camera is reachable and responding."
 msgstr "Онлайн - камерата е достъпна и отговаря."
 
 #. module: polimex_ip_cam

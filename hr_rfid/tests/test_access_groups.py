@@ -82,7 +82,7 @@ class TestAccessGroupBasic(RFIDAppCase):
         })
         ag = self.test_ag_employee_1
         ag.add_doors(door)
-        # Granted event "right now" — the worst case for the 0-delay window.
+        # Granted event "right now" - the worst case for the 0-delay window.
         self.env['hr.rfid.event.user'].create({
             'employee_id': self.test_employee_id.id,
             'door_id': door.id,
@@ -95,7 +95,7 @@ class TestAccessGroupBasic(RFIDAppCase):
         ag.delay_between_events = 0
         self.assertFalse(
             ag._calc_last_user_event_in_ag(employee_id=self.test_employee_id),
-            'With delay 0 the feature is disabled — nothing may block access')
+            'With delay 0 the feature is disabled - nothing may block access')
 
         ag.delay_between_events = 60
         self.assertTrue(

@@ -54,7 +54,7 @@ class CctvCameraCommand(models.Model):
         string="Retry Count",
         default=0,
         tracking=True,
-        help="How many times this command has been retried. Capped at 5 — beyond that the command stays in Error state and must be re-sent manually.",
+        help="How many times this command has been retried. Capped at 5 - beyond that the command stays in Error state and must be re-sent manually.",
     )
     state = fields.Selection(
         [
@@ -64,7 +64,7 @@ class CctvCameraCommand(models.Model):
             ('error', "Error"),
         ],
         string="State", default='new', tracking=True,
-        help="Lifecycle of the command — New: queued, not yet sent. In Progress: handler is currently delivering. Done: camera acknowledged. Error: delivery failed (see Response Data). Use the Restart Sending server action to requeue an Error command.",
+        help="Lifecycle of the command - New: queued, not yet sent. In Progress: handler is currently delivering. Done: camera acknowledged. Error: delivery failed (see Response Data). Use the Restart Sending server action to requeue an Error command.",
     )
 
     @api.constrains('retry_count')

@@ -315,7 +315,7 @@
 
                                     <page string="All Doors" name="all_doors">
                                         <p class="text-muted">
-                                            The resolved door list — direct doors plus every door inherited from the groups above.
+                                            The resolved door list - direct doors plus every door inherited from the groups above.
                                         </p>
                                         <field name="all_door_ids" readonly="1">
                                             <list string="Doors group has access to">

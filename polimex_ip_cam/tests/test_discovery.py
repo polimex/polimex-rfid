@@ -37,7 +37,7 @@ WSD_MATCH_GENERIC = (
 
 @tagged("post_install", "-at_install", "polimex_ip_cam", "ipcam_discovery")
 class TestDiscoveryParsers(TransactionCase):
-    """The probe parsers are pure — verify they extract the right identity from
+    """The probe parsers are pure - verify they extract the right identity from
     real ProbeMatch payloads and reject anything that is not a match."""
 
     def test_parse_sadp(self):

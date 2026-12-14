@@ -88,7 +88,7 @@ class TestLpAuditRouting(TransactionCase):
         self.assertEqual(info["listType"], "allowList")
 
     def test_add_reports_failure_on_non_success_status(self):
-        # 200 with statusCode != 1 means the camera rejected the record — that
+        # 200 with statusCode != 1 means the camera rejected the record - that
         # must NOT be reported as success, or a plate the camera never stored
         # would be marked done in Odoo.
         def _put(url, *a, **k):

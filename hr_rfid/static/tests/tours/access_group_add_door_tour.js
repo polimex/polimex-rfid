@@ -1,7 +1,7 @@
 import { registry } from "@web/core/registry";
 
 /**
- * E2E tour — create an Access Group and attach a door via the
+ * E2E tour - create an Access Group and attach a door via the
  * Add Doors wizard.
  *
  * Process: An admin opens Access Groups, clicks New, types a name,
@@ -38,12 +38,12 @@ registry.category("web_tour.tours").add("hr_rfid_access_group_add_door_tour", {
             run: "click",
         },
         {
-            content: "AG saved — Add Doors stat button is now visible",
+            content: "AG saved - Add Doors stat button is now visible",
             trigger: "#hr_rfid_access_group_add_doors_btn",
             run: "click",
         },
         {
-            content: "Wizard opened — focus the door m2m_tags input",
+            content: "Wizard opened - focus the door m2m_tags input",
             trigger:
                 ".modal-dialog .o_field_widget[name='door_ids'] input",
             run: "edit AGTour Door",
@@ -62,7 +62,7 @@ registry.category("web_tour.tours").add("hr_rfid_access_group_add_door_tour", {
             run: "click",
         },
         {
-            content: "Wizard closed — Doors page lists the new door",
+            content: "Wizard closed - Doors page lists the new door",
             trigger:
                 ".o_form_view .o_field_widget[name='door_ids'] td:contains(AGTour Door)",
         },

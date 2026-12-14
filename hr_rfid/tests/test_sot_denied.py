@@ -14,7 +14,7 @@ still receives 200 and stops retrying.
 
 The test picks the first existing iCON115 (hw_version='11') controller
 with a door and reader, so it works against any database that has such
-hardware — no fixed IDs, no client-specific references.
+hardware - no fixed IDs, no client-specific references.
 """
 import json
 import logging
@@ -69,7 +69,7 @@ class TestSotDenied(HttpCase):
         cls.app_url = '/hr/rfid/event'
 
         # Pick any active card on the controller's company for a known-card
-        # test case. Optional — tests 02 and 03 still run if none exists.
+        # test case. Optional - tests 02 and 03 still run if none exists.
         cls.real_card = cls.env['hr.rfid.card'].search([
             ('company_id', '=', cls.webstack.company_id.id),
             ('active', '=', True),

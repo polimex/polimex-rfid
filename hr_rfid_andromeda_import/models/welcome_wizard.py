@@ -27,7 +27,7 @@ class AndromedaWelcomeWiz(models.TransientModel):
 
     users_count = fields.Integer(
         default=0,
-        help="Number of users discovered in the Andromeda DB after Test Connection — informational, used to size the import.",
+        help="Number of users discovered in the Andromeda DB after Test Connection - informational, used to size the import.",
     )
     company_dict = fields.Char(
         help="Internal JSON mapping (Andromeda company ID → Odoo res.company ID) populated after Test Connection. Not user-editable.",
@@ -43,7 +43,7 @@ class AndromedaWelcomeWiz(models.TransientModel):
     default_import_as = fields.Selection(
         [('contact', 'Contacts'), ('employee', 'Employees')],
         default='employee',
-        help="Where Andromeda users land in Odoo by default — hr.employee for staff, res.partner for external contacts.",
+        help="Where Andromeda users land in Odoo by default - hr.employee for staff, res.partner for external contacts.",
     )
 
     import_access_groups = fields.Boolean(

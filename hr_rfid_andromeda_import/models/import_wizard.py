@@ -113,7 +113,7 @@ class AndromedaImportusers(models.TransientModel):
     )
     d_name = fields.Char(
         string='Department Name',
-        help="Department display name from Andromeda — shown for human cross-check.",
+        help="Department display name from Andromeda - shown for human cross-check.",
     )
     c_id = fields.Integer(
         string='Company ID',
@@ -121,7 +121,7 @@ class AndromedaImportusers(models.TransientModel):
     )
     c_name = fields.Char(
         string='Company Name',
-        help="Company display name from Andromeda — shown for human cross-check.",
+        help="Company display name from Andromeda - shown for human cross-check.",
     )
     import_id = fields.Many2one(
         comodel_name='hr.rfid.andromeda.import.wiz',

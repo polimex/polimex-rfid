@@ -1,7 +1,7 @@
 import { registry } from "@web/core/registry";
 
 /**
- * E2E tour — register a new RFID module (webstack) via the Manual
+ * E2E tour - register a new RFID module (webstack) via the Manual
  * Create wizard.
  *
  * Process: An admin opens the Add Module wizard, types the serial
@@ -19,7 +19,7 @@ registry.category("web_tour.tours").add("hr_rfid_add_webstack_tour", {
     url: "/odoo/action-hr_rfid.hr_rfid_webstack_manual_create_action",
     steps: () => [
         {
-            content: "Wizard opened — type the serial number",
+            content: "Wizard opened - type the serial number",
             trigger:
                 ".modal-dialog .o_field_widget[name='webstack_serial'] input, " +
                 ".o_form_view .o_field_widget[name='webstack_serial'] input",
@@ -33,7 +33,7 @@ registry.category("web_tour.tours").add("hr_rfid_add_webstack_tour", {
             run: "click",
         },
         {
-            content: "Wizard closed — Modules view rendered",
+            content: "Wizard closed - Modules view rendered",
             trigger: ".o_kanban_view, .o_list_view",
         },
     ],

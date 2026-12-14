@@ -2,12 +2,12 @@
 
 Three probes, each multicast-first then a unicast /24 sweep fallback, because
 multicast (SADP and ONVIF WS-Discovery alike) is subject to IGMP snooping on
-managed switches — verified on site: a camera answered a UNICAST probe on the
+managed switches - verified on site: a camera answered a UNICAST probe on the
 same port while the switch had stopped forwarding the multicast group to it.
 
-  * SADP  (Hikvision, UDP 37020) — primary for Hikvision: works out-of-box with
+  * SADP  (Hikvision, UDP 37020) - primary for Hikvision: works out-of-box with
     NO ONVIF and NO auth; reports IP/model/serial/MAC/HTTP port/activation.
-  * ONVIF WS-Discovery (UDP 3702) — brand-agnostic; only answers when ONVIF is
+  * ONVIF WS-Discovery (UDP 3702) - brand-agnostic; only answers when ONVIF is
     enabled on the device.
 
 Parsers are pure/static (unit-tested against canned ProbeMatch payloads); only
@@ -50,7 +50,7 @@ class CameraDiscoverer:
     """Discovers IP cameras on the Odoo host's local segment(s).
 
     Read-only: emits UDP probes and parses replies into normalised records.
-    Does NOT authenticate to or reconfigure any device — that is the wizard's
+    Does NOT authenticate to or reconfigure any device - that is the wizard's
     job once the operator adopts a result.
     """
 
@@ -78,11 +78,11 @@ class CameraDiscoverer:
         }
 
     # ------------------------------------------------------------------ #
-    # Probe builders (our own XML — trusted)
+    # Probe builders (our own XML - trusted)
     # ------------------------------------------------------------------ #
     @staticmethod
     def _sadp_probe():
-        # Hikvision SADP inquiry — verified against DS-TCG406-E firmware V5.x.
+        # Hikvision SADP inquiry - verified against DS-TCG406-E firmware V5.x.
         return (
             '<?xml version="1.0" encoding="utf-8"?>'
             "<Probe><Uuid>%s</Uuid><Types>inquiry</Types></Probe>"
@@ -107,7 +107,7 @@ class CameraDiscoverer:
         ).encode()
 
     # ------------------------------------------------------------------ #
-    # Parsers (PURE — no I/O; unit-tested)
+    # Parsers (PURE - no I/O; unit-tested)
     # ------------------------------------------------------------------ #
     @staticmethod
     def _local_text(root, name):
@@ -127,7 +127,7 @@ class CameraDiscoverer:
         except (etree.XMLSyntaxError, ValueError):
             return None
         if cls._local_text(root, "DeviceSN") == "" and cls._local_text(root, "IPv4Address") == "":
-            # Parsed as XML but carries neither serial nor address — a
+            # Parsed as XML but carries neither serial nor address - a
             # misconfigured/foreign responder. Diagnostic only (network noise is
             # expected on a discovery scan), so debug, not warning.
             _logger.debug("SADP-shaped reply without DeviceSN/IPv4Address; skipping")
@@ -165,7 +165,7 @@ class CameraDiscoverer:
                 xaddr_host = token.split("//", 1)[1].split("/", 1)[0].split(":", 1)[0]
                 break
         # Prefer the packet source IP (where the reply actually arrived from)
-        # over the XAddrs host — a hostile device could advertise a spoofed
+        # over the XAddrs host - a hostile device could advertise a spoofed
         # XAddrs to steer the operator at an attacker-chosen address.
         ip = src_ip or xaddr_host
         brand, model = BRAND_ONVIF_GENERIC, ""
@@ -233,7 +233,7 @@ class CameraDiscoverer:
             for _i in range(3):
                 sock.sendto(probe_bytes, (group, port))
             self._collect(sock, parse, seen, time.time() + MULTICAST_LISTEN)
-            # Unicast sweep — reliable regardless of switch multicast handling.
+            # Unicast sweep - reliable regardless of switch multicast handling.
             for host in range(1, 255):
                 try:
                     sock.sendto(probe_bytes, ("%s.%d" % (subnet, host), port))
@@ -255,8 +255,8 @@ class CameraDiscoverer:
 
     def discover(self):
         """Run every transport and merge by IP (a device seen by SADP and ONVIF
-        is one record). SADP is probed FIRST so its richer identity — Hikvision
-        brand, serial, activation — wins the merge over the ONVIF reply (whose
+        is one record). SADP is probed FIRST so its richer identity - Hikvision
+        brand, serial, activation - wins the merge over the ONVIF reply (whose
         brand may only be the generic fallback); ONVIF then just enriches the
         onvif_url."""
         _logger.info("Starting camera discovery (SADP + ONVIF) on the local segment")

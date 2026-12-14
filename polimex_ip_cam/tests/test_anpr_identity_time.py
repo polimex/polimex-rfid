@@ -82,7 +82,7 @@ class TestResolveAnprCamera(TransactionCase):
         self.assertFalse(found)
 
     def test_ambiguous_sub_serial_refuses_to_guess(self):
-        # Two cameras sharing a sub-serial must NOT be silently guessed — the
+        # Two cameras sharing a sub-serial must NOT be silently guessed - the
         # event would otherwise be booked against the wrong camera/company.
         self._make_camera("Dup-1", "10.0.0.8", sub="DUP123")
         self._make_camera("Dup-2", "10.0.0.9", sub="DUP123")

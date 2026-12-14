@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-09 05:18\n"
+"PO-Revision-Date: 2026-12-14 14:57\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -629,10 +629,10 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid ""
 "<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
-"                                Tip: turn Behind NAT on when the module sits on a private LAN and Odoo cannot reach its IP directly — in that case the module dials out to Odoo. Leave it off and fill Last IP when Odoo can dial the module on the LAN."
+"                                Tip: turn Behind NAT on when the module sits on a private LAN and Odoo cannot reach its IP directly - in that case the module dials out to Odoo. Leave it off and fill Last IP when Odoo can dial the module on the LAN."
 msgstr ""
 "<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
-"                                Sfat: activați Behind NAT când modulul se află într-o rețea locală privată și Odoo nu poate ajunge direct la IP-ul său - în acest caz modulul inițiază conexiunea către Odoo. Lăsați-l dezactivat și completați Last IP când Odoo poate apela modulul în rețeaua locală."
+"                                Sfat: activați În spatele NAT atunci când modulul se află într-o rețea LAN privată și Odoo nu îi poate accesa direct IP-ul - în acest caz, modulul inițiază conexiunea către Odoo. Lăsați opțiunea dezactivată și completați Ultimul IP atunci când Odoo poate apela modulul în rețeaua LAN."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
@@ -1889,6 +1889,19 @@ msgstr ""
 "Permiteți utilizatorilor din acest grup să activeze/dezactiveze sistemul de "
 "alarmă al ușii. Aceasta se acordă de obicei personalului de securitate sau "
 "managerilor care trebuie să activeze/dezactiveze sistemele de securitate."
+
+#. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
+msgid ""
+"An emergency group links several controllers. When one of them receives an\n"
+"                    emergency signal on its input (from a fire alarm, for example), all controllers\n"
+"                    of the group switch to emergency mode, and they return to normal when the signal ends.\n"
+"                    The group can also be switched on and off by hand."
+msgstr ""
+"Un grup de urgență leagă mai multe controlere. Când unul dintre ele primește un\n"
+"                    semnal de urgență la intrare (de exemplu, de la o alarmă de incendiu), toate controlerele\n"
+"                    din grup trec în modul de urgență și revin la normal când semnalul încetează.\n"
+"                    Grupul poate fi activat și dezactivat și manual."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_res_config_settings__module_hr_rfid_andromeda_import
@@ -3365,20 +3378,20 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_input_mask__controller_id
 msgid ""
-"Controller that owns this input-mask row. Cascade on delete — the row "
+"Controller that owns this input-mask row. Cascade on delete - the row "
 "disappears with its controller."
 msgstr ""
-"Controlerul căruia îi aparține acest rând de mască de intrare. Cascadă la "
-"ștergere - rândul dispare odată cu controlerul său."
+"Controlerul căruia îi aparține acest rând al măștii de intrare. Ștergere în "
+"cascadă - rândul dispare odată cu controlerul său."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_output_ts__controller_id
 msgid ""
 "Controller that owns this output-to-time-schedule binding. Cascade on delete"
-" — the row disappears with its controller."
+" - the row disappears with its controller."
 msgstr ""
-"Controlerul căruia îi aparține această asociere ieșire-program orar. Cascadă"
-" la ștergere - rândul dispare odată cu controlerul său."
+"Controlerul căruia îi aparține această asociere dintre ieșire și programul "
+"orar. Ștergere în cascadă - rândul dispare odată cu controlerul său."
 
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_ctrl_action
@@ -3410,11 +3423,11 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_replace_wiz__source_controller_ids
 msgid ""
-"Controllers attached to the source webstack — these will be moved to the "
+"Controllers attached to the source webstack - these will be moved to the "
 "destination webstack on confirmation."
 msgstr ""
-"Controlerele atașate la webstack-ul sursă - acestea vor fi mutate la "
-"webstack-ul destinație la confirmare."
+"Controlerele atașate la Webstack-ul sursă - acestea vor fi mutate la "
+"Webstack-ul destinație la confirmare."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_action
@@ -3433,12 +3446,12 @@ msgstr "Număr controlere"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_replace_wiz__destination_controller_ids
 msgid ""
-"Controllers currently attached to the destination webstack — shown for "
+"Controllers currently attached to the destination webstack - shown for "
 "reference so you can spot collisions before clicking Replace."
 msgstr ""
-"Controlerele atașate în prezent la webstack-ul destinație - afișate pentru "
-"referință, astfel încât să puteți identifica coliziunile înainte de a apăsa "
-"Înlocuiește."
+"Controlerele atașate în prezent la Webstack-ul destinație - afișate pentru "
+"referință, ca să puteți identifica eventualele conflicte înainte de a face "
+"clic pe Înlocuiește."
 
 #. module: hr_rfid
 #: model:onboarding.onboarding.step,done_text:hr_rfid.onboarding_step_scan_controllers
@@ -3553,6 +3566,11 @@ msgstr ""
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_access_group_action
 msgid "Create an Access Group with a descriptive name"
 msgstr "Creați un grup de acces cu un nume descriptiv"
+
+#. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
+msgid "Create an emergency group"
+msgstr "Creați un grup de urgență"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_access_group_action
@@ -4943,15 +4961,15 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_io_table_wiz
 msgid ""
-"Edit how the controller responds to each event — for every event row, set "
+"Edit how the controller responds to each event - for every event row, set "
 "the value written to outputs 1-8 (range 0-99). Use Load factory defaults to "
 "reset the table to the values shipped with the controller's hardware "
 "version."
 msgstr ""
 "Editați modul în care controlerul răspunde la fiecare eveniment - pentru "
-"fiecare rând de eveniment, setați valoarea scrisă pe ieșirile 1-8 (interval "
-"0-99). Folosiți Încarcă valorile din fabrică pentru a reseta tabelul la "
-"valorile livrate cu versiunea hardware a controlerului."
+"fiecare rând de eveniment, setați valoarea scrisă la ieșirile 1-8 (interval "
+"0-99). Folosiți Încărcați setările implicite din fabrică pentru a readuce "
+"tabelul la valorile livrate cu versiunea hardware a controlerului."
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__37
@@ -5011,15 +5029,6 @@ msgstr "Stare urgență"
 #: model:ir.actions.act_window,name:hr_rfid.emergency_group_act
 msgid "Emergency distribution group"
 msgstr "Grup de distribuție urgență"
-
-#. module: hr_rfid
-#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
-msgid ""
-"Emergency distribution group manage the emergency signal from one controller to a group.\n"
-"                    The function decrease installation cost and manage the"
-msgstr ""
-"Grupul de distribuție urgență gestionează semnalul de urgență de la un controler la un grup.\n"
-"                    Funcția reduce costurile de instalare și gestionează"
 
 #. module: hr_rfid
 #. odoo-python
@@ -5631,14 +5640,14 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__external_db
 msgid ""
 "External database mode. When on, the controller does not keep the card list "
-"in its own memory — on every card it asks the server in real time whether to"
+"in its own memory - on every card it asks the server in real time whether to"
 " allow or deny access. Use it for large installations where access is "
 "managed centrally."
 msgstr ""
-"Mod bază de date externă. Când este activat, controlerul nu păstrează lista "
-"de carduri în memoria proprie - la fiecare card întreabă serverul în timp "
-"real dacă permite sau refuză accesul. Folosiți-l pentru instalații mari unde"
-" accesul este gestionat centralizat."
+"Mod cu bază de date externă. Când este activat, controlerul nu păstrează "
+"lista carduri în propria memorie - la fiecare card întreabă serverul în timp"
+" real dacă să permită sau să refuze accesul. Folosiți-l pentru instalații "
+"mari în care accesul este gestionat centralizat."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__default_io_table
@@ -5770,14 +5779,14 @@ msgstr "Ușă deschisă forțat"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_res_company__card_input_type
 msgid ""
-"Format readers in this company report card numbers in — Wiegand 34 (5d+5d): "
+"Format readers in this company report card numbers in - Wiegand 34 (5d+5d): "
 "facility code + card number separated; Wiegand 34 (10d): single 10-digit "
 "decimal. Set to match how cards are printed/sourced."
 msgstr ""
-"Formatul în care cititoarele din această companie raportează numerele de "
-"card - Wiegand 34 (5d+5d): cod facilitate + număr card separate; Wiegand 34 "
-"(10d): un singur număr zecimal de 10 cifre. Setați conform modului în care "
-"sunt tipărite/emise cardurile."
+"Formatul în care cititoarele din această companie raportează numerele "
+"cardurilor - Wiegand 34 (5d+5d): codul de facilitate + numărul cardului, "
+"separate; Wiegand 34 (10d): un singur număr zecimal de 10 cifre. Setați-l "
+"conform modului în care cardurile sunt tipărite/furnizate."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__found_webstacks
@@ -6247,6 +6256,17 @@ msgstr ""
 " limita."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_count
+msgid ""
+"How many real-time messages came with a wrong key within one minute of the "
+"time below; after that minute the count starts again. The administrators are"
+" told once when there are too many."
+msgstr ""
+"Câte mesaje în timp real au sosit cu o cheie greșită în intervalul de un "
+"minut de la momentul de mai jos; după acel minut, numărătoarea începe din "
+"nou. Administratorii sunt anunțați o singură dată când sunt prea multe."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_count
 msgid ""
 "How many times in a row the module was told to keep that event. After the "
@@ -6604,31 +6624,31 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_digest_digest__kpi_hr_rfid_command
 msgid ""
-"Include a 'Count of commands sent to controllers' KPI in the digest email — "
+"Include a 'Count of commands sent to controllers' KPI in the digest email - "
 "useful for sanity-checking command queue depth."
 msgstr ""
-"Include un KPI „Număr de comenzi trimise către controlere” în e-mailul de "
-"sinteză - util pentru verificarea adâncimii cozii de comenzi."
+"Includeți în rezumatul Email un indicator KPI „Numărul de comenzi trimise "
+"către controlere” - util pentru verificarea adâncimii cozii de comenzi."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_digest_digest__kpi_hr_rfid_denied
 msgid ""
-"Include a 'Count of denied card swipes' KPI in the digest email — covers "
+"Include a 'Count of denied card swipes' KPI in the digest email - covers "
 "card-not-recognised, wrong-time-schedule, anti-passback, and similar "
 "refusals."
 msgstr ""
-"Include un KPI „Număr de citiri de card refuzate” în e-mailul de sinteză - "
-"acoperă card nerecunoscut, program orar greșit, anti-passback și refuzuri "
-"similare."
+"Includeți în rezumatul Email un indicator KPI „Numărul de citiri de card "
+"refuzate” - acoperă cardul nerecunoscut, programul orar nepotrivit, anti-"
+"passback și refuzuri similare."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_digest_digest__kpi_hr_rfid_granted
 msgid ""
-"Include a 'Count of granted accesses' KPI in the digest email — covers "
+"Include a 'Count of granted accesses' KPI in the digest email - covers "
 "normal and emergency-mode allowed swipes."
 msgstr ""
-"Include un KPI „Număr de accesuri permise” în e-mailul de sinteză - acoperă "
-"citiri permise normale și în mod de urgență."
+"Includeți în rezumatul Email un indicator KPI „Numărul de accesări permise” "
+"- acoperă citirile permise în modul normal și în modul de urgență."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_digest_digest__kpi_hr_rfid_system
@@ -6879,15 +6899,15 @@ msgstr "Integrare cu control acces"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__interlocking_mode
 msgid ""
 "Interlocking (mantrap): only one of the controller's doors may be open at a "
-"time — a second door stays locked until the first one is closed. Available "
+"time - a second door stays locked until the first one is closed. Available "
 "on iCON115 and iCON130 (firmware V7.44 or newer). On legacy iCON50 firmware "
 "the same setting controlled the now-removed Master Card mode."
 msgstr ""
-"Interlocking (mantrap): doar una dintre ușile controlerului poate fi "
-"deschisă la un moment dat - a doua ușă rămâne blocată până când prima este "
-"închisă. Disponibil pe iCON115 și iCON130 (firmware V7.44 sau mai nou). Pe "
-"firmware-ul vechi iCON50 aceeași setare controla modul Master Card, acum "
-"eliminat."
+"Interblocare (sas de securitate): doar una dintre ușile controlerului poate "
+"fi deschisă la un moment dat - a doua ușă rămâne blocată până când prima "
+"este închisă. Disponibilă pe iCON115 și iCON130 (firmware V7.44 sau mai "
+"nou). Pe firmware-ul vechi iCON50, aceeași setare controla modul Master "
+"Card, eliminat între timp."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__interlocking_mode
@@ -6925,12 +6945,12 @@ msgstr "Numărul intern al zilei (0-7) utilizat pentru procesarea datelor."
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
 "Internal debug fields, visible to developers only. Shows raw input/output "
-"masks and state bitmaps as reported by the controller — useful for protocol "
+"masks and state bitmaps as reported by the controller - useful for protocol "
 "troubleshooting."
 msgstr ""
-"Câmpuri interne de depanare, vizibile doar dezvoltatorilor. Afișează măștile"
-" brute de intrare/ieșire și hărțile de biți de stare raportate de controler "
-"- utile pentru depanarea protocolului."
+"Câmpuri interne de depanare, vizibile doar pentru dezvoltatori. Afișează "
+"măștile brute de intrare/ieșire și hărțile de biți de stare, așa cum sunt "
+"raportate de controler - utile pentru depanarea protocolului."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_contact_rel__internal_state
@@ -7082,6 +7102,11 @@ msgstr "Ultimul IP"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery_row__last_ip
 msgid "Last Ip"
 msgstr "Ultimul IP"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_n
+msgid "Last Proven Connection Number"
+msgstr "Numărul ultimei conexiuni dovedite"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_seen
@@ -7343,14 +7368,14 @@ msgstr "Număr live de evenimente de sistem în intervalul de sinteză."
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
-"Live telemetry from the controller — emergency state, on-board temperature "
+"Live telemetry from the controller - emergency state, on-board temperature "
 "and humidity, power rails, and the current card count. Use this tab to "
 "diagnose a controller that misbehaves in production."
 msgstr ""
-"Telemetrie live de la controler - stare de urgență, temperatură și umiditate"
-" internă, linii de alimentare și numărul curent de carduri. Folosiți această"
-" filă pentru a diagnostica un controler cu funcționare defectuoasă în "
-"producție."
+"Telemetrie în timp real de la controler - starea urgență, temperatură și "
+"umiditate de pe placă, liniile de alimentare și numărul carduri curent. "
+"Folosiți această filă pentru a diagnostica un controler care funcționează "
+"defectuos în producție."
 
 #. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.action_read_controller_status
@@ -7747,13 +7772,13 @@ msgstr "Descoperire module"
 msgid ""
 "Modules detected by a UDP broadcast on the local network. Delete the rows "
 "you don't want to register, pick how the rest should be added (Inactive only"
-" — register without contact; Active — also read controllers), then click "
+" - register without contact; Active - also read controllers), then click "
 "Process."
 msgstr ""
-"Module detectate printr-un broadcast UDP pe rețeaua locală. Ștergeți "
+"Module detectate printr-un broadcast UDP în rețeaua locală. Ștergeți "
 "rândurile pe care nu doriți să le înregistrați, alegeți cum să fie adăugate "
-"restul (Doar inactiv - înregistrare fără contact; Activ - se citesc și "
-"controlerele), apoi apăsați Procesează."
+"celelalte (Doar inactiv - înregistrare fără contactare; Activ - citiți și "
+"controlerele), apoi faceți clic pe Procesează."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery__found_webstacks
@@ -8473,6 +8498,22 @@ msgstr ""
 "defecțiuni senzori, erori de comunicare, acțiuni de activare/dezactivare)"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ctrl_id_num
+msgid "Number of the controller in the module (0 - 255) whose event this is."
+msgstr ""
+"Numărul controlerului din modul (0 - 255) al cărui eveniment este acesta."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_last_n
+msgid ""
+"Number of the last connection the device proved with its firmware. A "
+"connection with this number or a lower one is a replay and is refused."
+msgstr ""
+"Numărul ultimei conexiuni pe care dispozitivul a dovedit-o cu firmware-ul "
+"său. O conexiune cu acest număr sau cu unul mai mic este o reluare și este "
+"refuzată."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__retries
 msgid ""
 "Number of times the system has attempted to resend this command after "
@@ -8676,13 +8717,13 @@ msgstr "Ușa a fost deschisă pentru %d secunde."
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
 "Operating mode and behavioural flags for this controller. Most fields depend"
-" on the controller's hardware version — irrelevant options are hidden "
+" on the controller's hardware version - irrelevant options are hidden "
 "automatically. Use Read Input Masks to refresh the live input wiring map."
 msgstr ""
-"Modul de operare și indicatorii de comportament pentru acest controler. "
+"Modul de funcționare și indicatorii de comportament ai acestui controler. "
 "Majoritatea câmpurilor depind de versiunea hardware a controlerului - "
-"opțiunile irelevante sunt ascunse automat. Folosiți Citește măștile de "
-"intrare pentru a actualiza harta live a cablajului de intrare."
+"opțiunile irelevante sunt ascunse automat. Folosiți Citiți măștile de "
+"intrare pentru a actualiza harta curentă a cablării intrărilor."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__mode
@@ -9122,6 +9163,15 @@ msgid "Pin Code (debug info)"
 msgstr "Cod PIN (informații depanare)"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__bos
+msgid ""
+"Place of the event in the memory of the controller. The memory is reused in "
+"a circle, so the place alone does not tell events apart."
+msgstr ""
+"Locul evenimentului în memoria controlerului. Memoria este refolosită "
+"circular, astfel încât locul singur nu deosebește evenimentele între ele."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__place_count
 msgid "Places In The Tree"
 msgstr "Locuri în arbore"
@@ -9133,11 +9183,6 @@ msgid ""
 msgstr ""
 "Vă rugăm să confirmați! Executarea din nou poate suprascrie comenzile deja "
 "executate."
-
-#. module: hr_rfid
-#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
-msgid "Please create a new group from the Create button"
-msgstr "Vă rugăm să creați un grup nou utilizând butonul Creare"
 
 #. module: hr_rfid
 #. odoo-python
@@ -9961,6 +10006,16 @@ msgid "Refresh status"
 msgstr "Actualizați starea"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_count
+msgid "Refused Messages (Wrong Key)"
+msgstr "Mesaje refuzate (cheie greșită)"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
+msgid "Refused Since"
+msgstr "Refuzate din"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/onboarding_onboarding_step.py:0
 msgid "Register Card"
@@ -9986,13 +10041,13 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_sys_ev_wiz_form
 msgid ""
 "Register the unknown card recorded by the system event. Assign it to an "
-"employee or contact, pick the card type, and set the validity window — once "
+"employee or contact, pick the card type, and set the validity window - once "
 "saved, the next swipe will be granted as expected."
 msgstr ""
-"Înregistrați cardul necunoscut consemnat de evenimentul de sistem. "
-"Atribuiți-l unui angajat sau contact, alegeți tipul de card și setați "
-"intervalul de valabilitate - după salvare, următoarea trecere va fi permisă "
-"conform așteptărilor."
+"Înregistrați cardul necunoscut consemnat de evenimentul sistem. Atribuiți-l "
+"unui angajat sau contact, alegeți tipul cartelei și setați perioada de "
+"valabilitate - după salvare, următoarea citire va fi permisă conform "
+"așteptărilor."
 
 #. module: hr_rfid
 #: model:onboarding.onboarding.step,description:hr_rfid.onboarding_step_add_webstack
@@ -10190,11 +10245,11 @@ msgstr "Instrucțiuni solicitare"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_manual_create__local_ip_address
 msgid ""
-"Required when Behind NAT is off — the LAN IP at which Odoo can reach the "
+"Required when Behind NAT is off - the LAN IP at which Odoo can reach the "
 "module to send commands."
 msgstr ""
-"Necesar când Behind NAT este dezactivat - IP-ul din rețeaua locală la care "
-"Odoo poate ajunge la modul pentru a trimite comenzi."
+"Obligatoriu când În spatele NAT este dezactivat - IP-ul din rețeaua LAN la "
+"care Odoo poate accesa modulul pentru a trimite comenzi."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_command_view_form
@@ -10697,11 +10752,11 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery_row__serial
 msgid ""
-"Serial number reported by the discovered module — used as the unique key "
+"Serial number reported by the discovered module - used as the unique key "
 "when adopting the module into the registered list."
 msgstr ""
 "Numărul de serie raportat de modulul descoperit - folosit ca cheie unică la "
-"adoptarea modulului în lista înregistrată."
+"preluarea modulului în lista celor înregistrate."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_department_form_inherit_hr_rfid
@@ -10795,6 +10850,12 @@ msgstr ""
 "încât poate fi predată din nou imediat după o reconectare, fără a fi "
 "executată de două ori. O comandă predată în răspunsul la un raport al "
 "modulului nu are un număr cunoscut de modul."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_res_partner__is_employee
+#: model:ir.model.fields,help:hr_rfid.field_res_users__is_employee
+msgid "Set when the contact is linked to at least one employee."
+msgstr "Setat când contactul este asociat cu cel puțin un angajat."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__in_inheritance
@@ -12071,6 +12132,11 @@ msgstr ""
 "conexiunea real-time nu este disponibilă."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__webstack_id
+msgid "The module that sent the event."
+msgstr "Modulul care a trimis evenimentul."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
@@ -12245,6 +12311,15 @@ msgstr ""
 "raportează, astfel încât programul setat pe controler să fie păstrat."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__endpoint_id
+msgid ""
+"The real-time connection of the module, found by its serial number. A device"
+" that is also an IoT gateway shares this one connection."
+msgstr ""
+"Conexiunea real-time a modulului, găsită după numărul de serie. Un "
+"dispozitiv care este și gateway IoT partajează această unică conexiune."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_provision_pending
 msgid ""
 "The real-time settings changed and will be delivered on the next check-in."
@@ -12260,10 +12335,10 @@ msgstr "Ziua solicitată nu este în interval!"
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid ""
-"The resolved door list — direct doors plus every door inherited from the "
+"The resolved door list - direct doors plus every door inherited from the "
 "groups above."
 msgstr ""
-"Lista rezultată de uși - ușile directe plus fiecare ușă moștenită din "
+"Lista uși rezultată - ușile directe plus toate ușile moștenite de la "
 "grupurile de mai sus."
 
 #. module: hr_rfid
@@ -12869,11 +12944,11 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_input_mask__input_count
 msgid ""
-"Total number of physical inputs on the controller — used to display only the"
+"Total number of physical inputs on the controller - used to display only the"
 " masks the hardware actually has."
 msgstr ""
-"Numărul total de intrări fizice pe controler - folosit pentru a afișa doar "
-"măștile pe care hardware-ul le are efectiv."
+"Numărul total de intrări fizice ale controlerului - folosit pentru a afișa "
+"doar măștile pe care hardware-ul le are efectiv."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__system_event_count
@@ -13517,14 +13592,14 @@ msgstr "Ce trebuie făcut"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery__what_to_do
 msgid ""
-"What happens when you click Setup — Add as Inactive: register the module but"
+"What happens when you click Setup - Add as Inactive: register the module but"
 " do not contact it yet (useful for cabling-pending sites). Add as Active: "
 "register + immediately call Test Connection + read controllers."
 msgstr ""
-"Ce se întâmplă când apăsați Configurare - Adaugă ca inactiv: înregistrează "
-"modulul dar nu îl contactează încă (util pentru locații cu cablare în "
-"așteptare). Adaugă ca activ: înregistrează + apelează imediat Testează "
-"conexiunea + citește controlerele."
+"Ce se întâmplă când faceți clic pe Configurare - Adaugă ca inactiv: modulul "
+"este înregistrat, dar nu este contactat încă (util pentru obiectivele în "
+"care cablarea este în așteptare). Adaugă ca activ: înregistrare + apelare "
+"imediată a Test conexiune + citiți controlerele."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ev_sig
@@ -13621,6 +13696,13 @@ msgstr ""
 "Momentul în care comanda a fost transmisă ultima dată modulului. O comandă "
 "care nu primește răspuns la scurt timp după aceea este transmisă din nou sau"
 " închisă ca eșuată."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
+msgid "When the first message with a wrong key of the current count came."
+msgstr ""
+"Momentul în care a sosit primul mesaj cu cheie greșită din numărătoarea "
+"curentă."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__active
@@ -13837,21 +13919,6 @@ msgstr "Scrieți programele de timp"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__4
 msgid "Wrong Value/Parameter"
 msgstr "Valoare/Parametru incorect"
-
-#. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_count
-msgid "Ws Auth Fail Count"
-msgstr "Nr. eșecuri autentificare Ws"
-
-#. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
-msgid "Ws Auth Fail Since"
-msgstr "Eșec autentificare Ws din"
-
-#. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_n
-msgid "Ws Last N"
-msgstr "Ws ultimele N"
 
 #. module: hr_rfid
 #. odoo-python

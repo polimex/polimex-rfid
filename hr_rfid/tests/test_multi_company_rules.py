@@ -3,8 +3,8 @@
 """Regression tests: multi-company record rules must tolerate company_id=False.
 
 The company rules used the strict form [('company_id', 'in', company_ids)]
-(or its dotted variants), which hides every global / shared record — and
-every record whose company chain ends in NULL — from all non-superusers.
+(or its dotted variants), which hides every global / shared record - and
+every record whose company chain ends in NULL - from all non-superusers.
 
 Fixed forms under test (security/hr_rfid_multi_company.xml):
 - hr.rfid.workcode      [('company_id', 'in', company_ids + [False])]
@@ -17,7 +17,7 @@ Fixed forms under test (security/hr_rfid_multi_company.xml):
                               ('controller_id.webstack_id.company_id', 'in', company_ids)]
 
 The production-proven bug case is hr.rfid.event.system records created
-WITHOUT controller_id — controllers/main.py creates controller-less system
+WITHOUT controller_id - controllers/main.py creates controller-less system
 events on every unhandled exception. Those records MUST stay visible to a
 company-bound non-superuser RFID user.
 """
@@ -51,14 +51,14 @@ class TestMultiCompanySharedRecords(RFIDAppCase):
         super().setUpClass()
         # A genuinely different company is required for the inverse
         # (isolation) assertions. RFIDAppCase falls back to the same
-        # company when the DB has only one — create a dedicated one then.
+        # company when the DB has only one - create a dedicated one then.
         other = cls.env['res.company'].sudo().search(
             [('id', '!=', cls.test_company_id)], limit=1)
         cls.company_b = other or cls.env['res.company'].create(
             {'name': 'RFID Comp Rule Co B'})
         # Officer: read access on workcode, door, reader and event.system
         # (officer implies viewer), bound to company A ONLY so the record
-        # rule — not the ACL — is what is under test.
+        # rule - not the ACL - is what is under test.
         cls.rule_user = new_test_user(
             cls.env,
             login='rfid_comp_rule_officer',
@@ -89,7 +89,7 @@ class TestMultiCompanySharedRecords(RFIDAppCase):
 
     @classmethod
     def _free_workcodes(cls, count):
-        """Workcode has a global UNIQUE(workcode) constraint — pick codes
+        """Workcode has a global UNIQUE(workcode) constraint - pick codes
         not present in the target database."""
         existing = set(
             cls.env['hr.rfid.workcode'].sudo().search([]).mapped('workcode'))
@@ -103,10 +103,10 @@ class TestMultiCompanySharedRecords(RFIDAppCase):
         raise AssertionError('Could not find %d free workcodes' % count)
 
     # ------------------------------------------------------------------
-    # hr.rfid.workcode — direct company_id, [('company_id','in',cids+[False])]
+    # hr.rfid.workcode - direct company_id, [('company_id','in',cids+[False])]
     # ------------------------------------------------------------------
     def test_workcode_global_visible(self):
-        """A workcode with company_id=False is shared — must be visible."""
+        """A workcode with company_id=False is shared - must be visible."""
         code = self._free_workcodes(1)[0]
         workcode = self.env['hr.rfid.workcode'].create({
             'name': 'Comp Rule Global WC',
@@ -116,7 +116,7 @@ class TestMultiCompanySharedRecords(RFIDAppCase):
         self.assertEqual(
             self._visible('hr.rfid.workcode', workcode), workcode,
             'global (no-company) workcode must be visible to a company-A '
-            'user — the company rule must tolerate company_id=False',
+            'user - the company rule must tolerate company_id=False',
         )
 
     def test_workcode_other_company_hidden(self):
@@ -133,10 +133,10 @@ class TestMultiCompanySharedRecords(RFIDAppCase):
         )
 
     # ------------------------------------------------------------------
-    # hr.rfid.door — stored computed company_id (False when no webstack)
+    # hr.rfid.door - stored computed company_id (False when no webstack)
     # ------------------------------------------------------------------
     def test_door_without_webstack_visible(self):
-        """A door with no controller/webstack computes company_id=False —
+        """A door with no controller/webstack computes company_id=False -
         it must remain visible to a company-bound user."""
         door = self.env['hr.rfid.door'].create({
             'name': 'Comp Rule Orphan Door',
@@ -148,7 +148,7 @@ class TestMultiCompanySharedRecords(RFIDAppCase):
         self.assertEqual(
             self._visible('hr.rfid.door', door), door,
             'door with computed company_id=False must be visible to a '
-            'company-A user — the company rule must tolerate False',
+            'company-A user - the company rule must tolerate False',
         )
 
     def test_door_other_company_hidden(self):
@@ -167,11 +167,11 @@ class TestMultiCompanySharedRecords(RFIDAppCase):
         )
 
     # ------------------------------------------------------------------
-    # hr.rfid.reader — dotted rule on webstack_id.company_id
+    # hr.rfid.reader - dotted rule on webstack_id.company_id
     # ------------------------------------------------------------------
     def test_reader_without_controller_visible(self):
         """A reader with controller_id=False has webstack_id=False (related
-        via controller) — the '|' False branch must match it."""
+        via controller) - the '|' False branch must match it."""
         reader = self.env['hr.rfid.reader'].create({
             'name': 'Comp Rule Orphan Reader',
             'number': 1,
@@ -183,7 +183,7 @@ class TestMultiCompanySharedRecords(RFIDAppCase):
         self.assertEqual(
             self._visible('hr.rfid.reader', reader), reader,
             'controller-less reader (webstack chain ends in NULL) must be '
-            'visible to a company-A user — '
+            'visible to a company-A user - '
             "the ('webstack_id.company_id', '=', False) branch must match "
             'a reader whose webstack_id itself is False (dotted falsy-leaf '
             'semantics)',
@@ -204,7 +204,7 @@ class TestMultiCompanySharedRecords(RFIDAppCase):
         )
 
     # ------------------------------------------------------------------
-    # hr.rfid.event.system — TASK ZERO: controller-less system events
+    # hr.rfid.event.system - TASK ZERO: controller-less system events
     # (production case: controllers/main.py creates them on exceptions)
     # ------------------------------------------------------------------
     def test_event_system_controller_less_visible(self):
@@ -214,7 +214,7 @@ class TestMultiCompanySharedRecords(RFIDAppCase):
 
         If this FAILS, Odoo 19's dotted domain
         ('controller_id.webstack_id.company_id', '=', False) does NOT match
-        records with controller_id=False — the rule then needs an extra
+        records with controller_id=False - the rule then needs an extra
         ('controller_id', '=', False) branch.
         """
         # Production-mirror shape: webstack set (company A), no controller.
@@ -239,7 +239,7 @@ class TestMultiCompanySharedRecords(RFIDAppCase):
             self._visible('hr.rfid.event.system', event_ws), event_ws,
             'DOTTED-FALSY SEMANTICS NOT MATCHED: controller-less system '
             'event (webstack set, controller_id=False) is INVISIBLE to a '
-            'company-bound user — '
+            'company-bound user - '
             "('controller_id.webstack_id.company_id', '=', False) does not "
             'match controller_id=False in Odoo 19; the rule needs an extra '
             "('controller_id', '=', False) branch",
@@ -248,7 +248,7 @@ class TestMultiCompanySharedRecords(RFIDAppCase):
             self._visible('hr.rfid.event.system', event_bare), event_bare,
             'DOTTED-FALSY SEMANTICS NOT MATCHED: bare system event '
             '(no webstack, no controller) is INVISIBLE to a company-bound '
-            'user — the rule needs an extra '
+            'user - the rule needs an extra '
             "('controller_id', '=', False) branch",
         )
 

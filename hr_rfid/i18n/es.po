@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-09 05:13\n"
+"PO-Revision-Date: 2026-12-14 14:46\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -633,10 +633,10 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid ""
 "<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
-"                                Tip: turn Behind NAT on when the module sits on a private LAN and Odoo cannot reach its IP directly — in that case the module dials out to Odoo. Leave it off and fill Last IP when Odoo can dial the module on the LAN."
+"                                Tip: turn Behind NAT on when the module sits on a private LAN and Odoo cannot reach its IP directly - in that case the module dials out to Odoo. Leave it off and fill Last IP when Odoo can dial the module on the LAN."
 msgstr ""
 "<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
-"                                Consejo: active \"Detrás de NAT\" cuando el módulo esté en una LAN privada y Odoo no pueda alcanzar su IP directamente; en ese caso el módulo se conecta a Odoo. Déjelo desactivado y complete la Última IP cuando Odoo pueda conectarse al módulo en la LAN."
+"                                Consejo: active Detrás de NAT cuando el módulo esté en una LAN privada y Odoo no pueda acceder directamente a su IP; en ese caso, es el módulo el que inicia la conexión saliente hacia Odoo. Déjelo desactivado y rellene Última IP cuando Odoo pueda conectarse al módulo en la LAN."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
@@ -1893,6 +1893,19 @@ msgstr ""
 "Permite a los usuarios de este grupo armar/desarmar el sistema de alarma de "
 "la puerta. Normalmente se concede al personal de seguridad o a los "
 "responsables que necesitan activar/desactivar los sistemas de seguridad."
+
+#. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
+msgid ""
+"An emergency group links several controllers. When one of them receives an\n"
+"                    emergency signal on its input (from a fire alarm, for example), all controllers\n"
+"                    of the group switch to emergency mode, and they return to normal when the signal ends.\n"
+"                    The group can also be switched on and off by hand."
+msgstr ""
+"Un grupo de emergencia enlaza varios controladores. Cuando uno de ellos recibe una\n"
+"                    señal de emergencia en su entrada (por ejemplo, de una alarma de incendio), todos los controladores\n"
+"                    del grupo pasan al modo de emergencia y vuelven al modo normal cuando finaliza la señal.\n"
+"                    El grupo también se puede activar y desactivar manualmente."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_res_config_settings__module_hr_rfid_andromeda_import
@@ -3373,20 +3386,20 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_input_mask__controller_id
 msgid ""
-"Controller that owns this input-mask row. Cascade on delete — the row "
+"Controller that owns this input-mask row. Cascade on delete - the row "
 "disappears with its controller."
 msgstr ""
-"Controlador propietario de esta fila de máscara de entrada. Se elimina en "
-"cascada - la fila desaparece junto con su controlador."
+"Controlador al que pertenece esta fila de máscara de entrada. Eliminación en"
+" cascada: la fila desaparece junto con su controlador."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_output_ts__controller_id
 msgid ""
 "Controller that owns this output-to-time-schedule binding. Cascade on delete"
-" — the row disappears with its controller."
+" - the row disappears with its controller."
 msgstr ""
-"Controlador propietario de esta vinculación de salida a horario. Se elimina "
-"en cascada - la fila desaparece junto con su controlador."
+"Controlador al que pertenece esta vinculación entre salida y horario. "
+"Eliminación en cascada: la fila desaparece junto con su controlador."
 
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_ctrl_action
@@ -3418,11 +3431,11 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_replace_wiz__source_controller_ids
 msgid ""
-"Controllers attached to the source webstack — these will be moved to the "
+"Controllers attached to the source webstack - these will be moved to the "
 "destination webstack on confirmation."
 msgstr ""
-"Controladores conectados al Webstack de origen - estos se moverán al "
-"Webstack de destino al confirmar."
+"Controladores conectados al Webstack de origen; se trasladarán al Webstack "
+"de destino al confirmar."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_action
@@ -3441,11 +3454,12 @@ msgstr "Recuento de controladores"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_replace_wiz__destination_controller_ids
 msgid ""
-"Controllers currently attached to the destination webstack — shown for "
+"Controllers currently attached to the destination webstack - shown for "
 "reference so you can spot collisions before clicking Replace."
 msgstr ""
-"Controladores actualmente conectados al Webstack de destino - se muestran "
-"como referencia para detectar colisiones antes de hacer clic en Reemplazar."
+"Controladores conectados actualmente al Webstack de destino; se muestran "
+"como referencia para que pueda detectar colisiones antes de hacer clic en "
+"Reemplazar."
 
 #. module: hr_rfid
 #: model:onboarding.onboarding.step,done_text:hr_rfid.onboarding_step_scan_controllers
@@ -3561,6 +3575,11 @@ msgstr ""
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_access_group_action
 msgid "Create an Access Group with a descriptive name"
 msgstr "Cree un Grupo de Acceso con un nombre descriptivo"
+
+#. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
+msgid "Create an emergency group"
+msgstr "Crear un grupo de emergencia"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_access_group_action
@@ -4937,15 +4956,15 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_io_table_wiz
 msgid ""
-"Edit how the controller responds to each event — for every event row, set "
+"Edit how the controller responds to each event - for every event row, set "
 "the value written to outputs 1-8 (range 0-99). Use Load factory defaults to "
 "reset the table to the values shipped with the controller's hardware "
 "version."
 msgstr ""
-"Edite cómo responde el controlador a cada evento - para cada fila de evento,"
-" establezca el valor escrito en las salidas 1-8 (rango 0-99). Use Cargar "
-"valores de fábrica para restablecer la tabla a los valores de fábrica de la "
-"versión de hardware del controlador."
+"Edite cómo responde el controlador a cada evento: para cada fila de evento, "
+"defina el valor que se escribe en las salidas 1-8 (rango 0-99). Utilice "
+"Cargar valores predeterminados de fábrica para restablecer la tabla a los "
+"valores incluidos con la versión de Hardware del controlador."
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__37
@@ -5005,15 +5024,6 @@ msgstr "Estado de Emergencia"
 #: model:ir.actions.act_window,name:hr_rfid.emergency_group_act
 msgid "Emergency distribution group"
 msgstr "Grupo de distribución de emergencia"
-
-#. module: hr_rfid
-#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
-msgid ""
-"Emergency distribution group manage the emergency signal from one controller to a group.\n"
-"                    The function decrease installation cost and manage the"
-msgstr ""
-"El grupo de distribución de emergencia gestiona la señal de emergencia desde un controlador hacia un grupo.\n"
-"                    La función reduce los costes de instalación y gestiona el"
 
 #. module: hr_rfid
 #. odoo-python
@@ -5634,15 +5644,14 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__external_db
 msgid ""
 "External database mode. When on, the controller does not keep the card list "
-"in its own memory — on every card it asks the server in real time whether to"
+"in its own memory - on every card it asks the server in real time whether to"
 " allow or deny access. Use it for large installations where access is "
 "managed centrally."
 msgstr ""
 "Modo de base de datos externa. Cuando está activado, el controlador no "
-"conserva la lista de tarjetas en su propia memoria - con cada tarjeta "
-"consulta al servidor en tiempo real si debe conceder o denegar el acceso. "
-"Úselo para instalaciones grandes donde el acceso se gestiona de forma "
-"centralizada."
+"guarda la lista de tarjetas en su propia memoria: con cada tarjeta consulta "
+"al servidor en tiempo real si debe permitir o denegar el acceso. Utilícelo "
+"en instalaciones grandes donde el acceso se gestiona de forma centralizada."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__default_io_table
@@ -5776,14 +5785,14 @@ msgstr "Apertura Forzada de Puerta"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_res_company__card_input_type
 msgid ""
-"Format readers in this company report card numbers in — Wiegand 34 (5d+5d): "
+"Format readers in this company report card numbers in - Wiegand 34 (5d+5d): "
 "facility code + card number separated; Wiegand 34 (10d): single 10-digit "
 "decimal. Set to match how cards are printed/sourced."
 msgstr ""
-"Formato en el que los lectores de esta empresa reportan los números de "
-"tarjeta - Wiegand 34 (5d+5d): código de instalación + número de tarjeta "
-"separados; Wiegand 34 (10d): un único decimal de 10 dígitos. Establézcalo "
-"según cómo se imprimen/suministran las tarjetas."
+"Formato en el que los lectores de esta compañía comunican los números de "
+"tarjeta: Wiegand 34 (5d+5d): código de instalación + número de tarjeta por "
+"separado; Wiegand 34 (10d): un único decimal de 10 dígitos. Configúrelo "
+"según cómo estén impresas las tarjetas o cómo se obtengan sus números."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__found_webstacks
@@ -6255,6 +6264,18 @@ msgstr ""
 " inactivo solo cuando el contador alcanza su límite."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_count
+msgid ""
+"How many real-time messages came with a wrong key within one minute of the "
+"time below; after that minute the count starts again. The administrators are"
+" told once when there are too many."
+msgstr ""
+"Cuántos mensajes en tiempo real han llegado con una clave errónea en el "
+"minuto siguiente a la hora indicada abajo; pasado ese minuto, el recuento "
+"vuelve a empezar. Se avisa una sola vez a los administradores cuando hay "
+"demasiados."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_count
 msgid ""
 "How many times in a row the module was told to keep that event. After the "
@@ -6614,31 +6635,33 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_digest_digest__kpi_hr_rfid_command
 msgid ""
-"Include a 'Count of commands sent to controllers' KPI in the digest email — "
+"Include a 'Count of commands sent to controllers' KPI in the digest email - "
 "useful for sanity-checking command queue depth."
 msgstr ""
-"Incluir un KPI de 'Número de comandos enviados a controladores' en el correo"
-" de resumen - útil para verificar la profundidad de la cola de comandos."
+"Incluir en el correo electrónico del resumen un indicador KPI «Número de "
+"comandos enviados a los controladores»; es útil para comprobar la "
+"profundidad de la cola de comandos."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_digest_digest__kpi_hr_rfid_denied
 msgid ""
-"Include a 'Count of denied card swipes' KPI in the digest email — covers "
+"Include a 'Count of denied card swipes' KPI in the digest email - covers "
 "card-not-recognised, wrong-time-schedule, anti-passback, and similar "
 "refusals."
 msgstr ""
-"Incluir un KPI de 'Número de lecturas de tarjeta denegadas' en el correo de "
-"resumen - cubre tarjeta no reconocida, horario incorrecto, Anti-passback y "
-"rechazos similares."
+"Incluir en el correo electrónico del resumen un indicador KPI «Número de "
+"pasadas de tarjeta denegadas»; abarca los rechazos por tarjeta no "
+"reconocida, horario incorrecto, antirretorno y similares."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_digest_digest__kpi_hr_rfid_granted
 msgid ""
-"Include a 'Count of granted accesses' KPI in the digest email — covers "
+"Include a 'Count of granted accesses' KPI in the digest email - covers "
 "normal and emergency-mode allowed swipes."
 msgstr ""
-"Incluir un KPI de 'Número de accesos concedidos' en el correo de resumen - "
-"cubre lecturas permitidas en modo normal y en modo de emergencia."
+"Incluir en el correo electrónico del resumen un indicador KPI «Número de "
+"accesos concedidos»; abarca las pasadas permitidas en modo normal y en modo "
+"de emergencia."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_digest_digest__kpi_hr_rfid_system
@@ -6891,15 +6914,15 @@ msgstr "Integrar con Control de Acceso"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__interlocking_mode
 msgid ""
 "Interlocking (mantrap): only one of the controller's doors may be open at a "
-"time — a second door stays locked until the first one is closed. Available "
+"time - a second door stays locked until the first one is closed. Available "
 "on iCON115 and iCON130 (firmware V7.44 or newer). On legacy iCON50 firmware "
 "the same setting controlled the now-removed Master Card mode."
 msgstr ""
-"Interlocking (esclusa): solo una de las puertas del controlador puede estar "
-"abierta a la vez - una segunda puerta permanece bloqueada hasta que se "
-"cierre la primera. Disponible en iCON115 e iCON130 (firmware V7.44 o "
-"posterior). En el firmware antiguo del iCON50, el mismo ajuste controlaba el"
-" modo Tarjeta maestra, ya eliminado."
+"Enclavamiento (esclusa): solo una de las puertas del controlador puede estar"
+" abierta a la vez; una segunda puerta permanece cerrada hasta que se cierre "
+"la primera. Disponible en iCON115 e iCON130 (firmware V7.44 o posterior). En"
+" el firmware antiguo de iCON50, este mismo ajuste controlaba el modo de "
+"tarjeta maestra, ya eliminado."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__interlocking_mode
@@ -6937,13 +6960,13 @@ msgstr "Número de día interno (0-7) utilizado para el procesamiento de datos."
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
 "Internal debug fields, visible to developers only. Shows raw input/output "
-"masks and state bitmaps as reported by the controller — useful for protocol "
+"masks and state bitmaps as reported by the controller - useful for protocol "
 "troubleshooting."
 msgstr ""
-"Campos de depuración internos, visibles solo para desarrolladores. Muestra "
-"las máscaras de entrada/salida en bruto y los mapas de bits de estado tal "
-"como los reporta el controlador - útil para la resolución de problemas de "
-"protocolo."
+"Campos internos de depuración, visibles solo para desarrolladores. Muestra "
+"las máscaras de entrada/salida sin procesar y los mapas de bits de estado "
+"tal como los comunica el controlador; es útil para diagnosticar problemas de"
+" protocolo."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_contact_rel__internal_state
@@ -7096,6 +7119,11 @@ msgstr "Última IP"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery_row__last_ip
 msgid "Last Ip"
 msgstr "Última Ip"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_n
+msgid "Last Proven Connection Number"
+msgstr "Número de la última conexión comprobada"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_seen
@@ -7366,14 +7394,14 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
-"Live telemetry from the controller — emergency state, on-board temperature "
+"Live telemetry from the controller - emergency state, on-board temperature "
 "and humidity, power rails, and the current card count. Use this tab to "
 "diagnose a controller that misbehaves in production."
 msgstr ""
-"Telemetría en vivo del controlador - estado de emergencia, temperatura y "
-"humedad internas, líneas de alimentación y el recuento actual de tarjetas. "
-"Use esta pestaña para diagnosticar un controlador que se comporta mal en "
-"producción."
+"Telemetría en vivo del controlador: estado de emergencia, temperatura y "
+"humedad en la placa, líneas de alimentación y recuento de tarjetas actual. "
+"Utilice esta pestaña para diagnosticar un controlador que presente un "
+"comportamiento anómalo en producción."
 
 #. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.action_read_controller_status
@@ -7771,13 +7799,13 @@ msgstr "Detección de Módulos"
 msgid ""
 "Modules detected by a UDP broadcast on the local network. Delete the rows "
 "you don't want to register, pick how the rest should be added (Inactive only"
-" — register without contact; Active — also read controllers), then click "
+" - register without contact; Active - also read controllers), then click "
 "Process."
 msgstr ""
 "Módulos detectados mediante una difusión UDP en la red local. Elimine las "
-"filas que no desee registrar, elija cómo se deben añadir el resto (Solo "
-"inactivo - registrar sin contacto; Activo - leer también los controladores) "
-"y luego haga clic en Procesar."
+"filas que no desee registrar, elija cómo se deben añadir las demás (Solo "
+"inactivo: registrar sin contactar; Activo: además, leer controladores) y "
+"haga clic en Procesar."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery__found_webstacks
@@ -8500,6 +8528,22 @@ msgstr ""
 "sensor, errores de comunicación, acciones de armado/desarmado)"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ctrl_id_num
+msgid "Number of the controller in the module (0 - 255) whose event this is."
+msgstr ""
+"Número del controlador en el módulo (0 - 255) al que corresponde este "
+"evento."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_last_n
+msgid ""
+"Number of the last connection the device proved with its firmware. A "
+"connection with this number or a lower one is a replay and is refused."
+msgstr ""
+"Número de la última conexión que el dispositivo comprobó con su firmware. "
+"Una conexión con este número o uno inferior es una repetición y se rechaza."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__retries
 msgid ""
 "Number of times the system has attempted to resend this command after "
@@ -8703,13 +8747,13 @@ msgstr "Se abrió la puerta durante %d segundos."
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
 "Operating mode and behavioural flags for this controller. Most fields depend"
-" on the controller's hardware version — irrelevant options are hidden "
+" on the controller's hardware version - irrelevant options are hidden "
 "automatically. Use Read Input Masks to refresh the live input wiring map."
 msgstr ""
 "Modo de funcionamiento e indicadores de comportamiento de este controlador. "
-"La mayoría de los campos dependen de la versión de hardware del controlador "
-"- las opciones no aplicables se ocultan automáticamente. Use Leer máscaras "
-"de entrada para actualizar el mapa de cableado de entradas en vivo."
+"La mayoría de los campos dependen de la versión de Hardware del controlador;"
+" las opciones irrelevantes se ocultan automáticamente. Utilice Leer Máscaras"
+" de Entrada para actualizar el mapa en vivo del cableado de entradas."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__mode
@@ -9150,6 +9194,16 @@ msgid "Pin Code (debug info)"
 msgstr "Código PIN (información de depuración)"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__bos
+msgid ""
+"Place of the event in the memory of the controller. The memory is reused in "
+"a circle, so the place alone does not tell events apart."
+msgstr ""
+"Posición del evento en la memoria del controlador. La memoria se reutiliza "
+"de forma circular, por lo que la posición por sí sola no permite distinguir "
+"los eventos."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__place_count
 msgid "Places In The Tree"
 msgstr "Lugares en el árbol"
@@ -9161,11 +9215,6 @@ msgid ""
 msgstr ""
 "¡Por favor, confirme! La nueva ejecución puede sobrescribir comandos ya "
 "ejecutados."
-
-#. module: hr_rfid
-#: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
-msgid "Please create a new group from the Create button"
-msgstr "Por favor, cree un nuevo grupo usando el botón Crear"
 
 #. module: hr_rfid
 #. odoo-python
@@ -9992,6 +10041,16 @@ msgid "Refresh status"
 msgstr "Actualizar estado"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_count
+msgid "Refused Messages (Wrong Key)"
+msgstr "Mensajes rechazados (clave errónea)"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
+msgid "Refused Since"
+msgstr "Rechazados desde"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/onboarding_onboarding_step.py:0
 msgid "Register Card"
@@ -10017,13 +10076,13 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_sys_ev_wiz_form
 msgid ""
 "Register the unknown card recorded by the system event. Assign it to an "
-"employee or contact, pick the card type, and set the validity window — once "
+"employee or contact, pick the card type, and set the validity window - once "
 "saved, the next swipe will be granted as expected."
 msgstr ""
-"Registre la tarjeta desconocida registrada por el evento del sistema. "
-"Asígnela a un empleado o contacto, seleccione el tipo de tarjeta y "
-"establezca el período de validez - una vez guardado, la siguiente lectura se"
-" concederá con normalidad."
+"Registre la tarjeta desconocida anotada por el evento del sistema. Asígnela "
+"a un empleado o contacto, elija el tipo de tarjeta y establezca el periodo "
+"de validez; una vez guardada, la siguiente pasada se concederá según lo "
+"previsto."
 
 #. module: hr_rfid
 #: model:onboarding.onboarding.step,description:hr_rfid.onboarding_step_add_webstack
@@ -10211,11 +10270,11 @@ msgstr "Instrucciones de solicitud"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_manual_create__local_ip_address
 msgid ""
-"Required when Behind NAT is off — the LAN IP at which Odoo can reach the "
+"Required when Behind NAT is off - the LAN IP at which Odoo can reach the "
 "module to send commands."
 msgstr ""
-"Obligatorio cuando \"Detrás de NAT\" está desactivado - la IP de LAN en la "
-"que Odoo puede alcanzar el módulo para enviar comandos."
+"Obligatorio cuando Detrás de NAT está desactivado: la IP de la LAN en la que"
+" Odoo puede conectarse al módulo para enviar comandos."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_command_view_form
@@ -10725,11 +10784,11 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery_row__serial
 msgid ""
-"Serial number reported by the discovered module — used as the unique key "
+"Serial number reported by the discovered module - used as the unique key "
 "when adopting the module into the registered list."
 msgstr ""
-"Número de serie reportado por el módulo detectado - se usa como clave única "
-"al incorporar el módulo a la lista de registrados."
+"Número de serie comunicado por el módulo detectado; se utiliza como clave "
+"única al incorporar el módulo a la lista de registrados."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_department_form_inherit_hr_rfid
@@ -10822,6 +10881,12 @@ msgstr ""
 "número, por lo que puede entregarse de nuevo justo después de una reconexión"
 " sin que se ejecute dos veces. Un comando entregado en la respuesta a un "
 "informe del módulo no tiene un número que el módulo reconozca."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_res_partner__is_employee
+#: model:ir.model.fields,help:hr_rfid.field_res_users__is_employee
+msgid "Set when the contact is linked to at least one employee."
+msgstr "Se activa cuando el contacto está vinculado al menos a un empleado."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__in_inheritance
@@ -12107,6 +12172,11 @@ msgstr ""
 "tiempo real no esté disponible."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__webstack_id
+msgid "The module that sent the event."
+msgstr "El módulo que envió el evento."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
@@ -12282,6 +12352,15 @@ msgstr ""
 "controlador."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__endpoint_id
+msgid ""
+"The real-time connection of the module, found by its serial number. A device"
+" that is also an IoT gateway shares this one connection."
+msgstr ""
+"La conexión en tiempo real del módulo, localizada por su número de serie. Un"
+" dispositivo que también es una pasarela IoT comparte esta única conexión."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_provision_pending
 msgid ""
 "The real-time settings changed and will be delivered on the next check-in."
@@ -12297,11 +12376,11 @@ msgstr "¡El día solicitado no está en el rango!"
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid ""
-"The resolved door list — direct doors plus every door inherited from the "
+"The resolved door list - direct doors plus every door inherited from the "
 "groups above."
 msgstr ""
-"La lista de puertas resuelta - puertas directas más todas las puertas "
-"heredadas de los grupos anteriores."
+"La lista de puertas resultante: las puertas directas más todas las puertas "
+"heredadas de los grupos superiores."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_system__door_id
@@ -12905,11 +12984,11 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_input_mask__input_count
 msgid ""
-"Total number of physical inputs on the controller — used to display only the"
+"Total number of physical inputs on the controller - used to display only the"
 " masks the hardware actually has."
 msgstr ""
-"Número total de entradas físicas en el controlador - se usa para mostrar "
-"solo las máscaras que realmente tiene el hardware."
+"Número total de entradas físicas del controlador; se utiliza para mostrar "
+"únicamente las máscaras que el hardware tiene realmente."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__system_event_count
@@ -13550,14 +13629,14 @@ msgstr "Qué hacer"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery__what_to_do
 msgid ""
-"What happens when you click Setup — Add as Inactive: register the module but"
+"What happens when you click Setup - Add as Inactive: register the module but"
 " do not contact it yet (useful for cabling-pending sites). Add as Active: "
 "register + immediately call Test Connection + read controllers."
 msgstr ""
-"Qué ocurre al hacer clic en Configurar - Añadir como inactivo: registra el "
-"módulo pero no lo contacta todavía (útil para sitios pendientes de "
-"cableado). Añadir como activo: registra + llama inmediatamente a Probar "
-"conexión + lee los controladores."
+"Qué ocurre al hacer clic en Configurar. Añadir como inactivo: registrar el "
+"módulo sin contactarlo todavía (útil para instalaciones pendientes de "
+"cableado). Añadir como activo: registrar y ejecutar inmediatamente Probar "
+"conexión y leer controladores."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ev_sig
@@ -13654,6 +13733,12 @@ msgstr ""
 "Momento en que el comando se entregó al módulo por última vez. Un comando "
 "que no recibe respuesta poco después se entrega de nuevo o se cierra como "
 "fallido."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
+msgid "When the first message with a wrong key of the current count came."
+msgstr ""
+"Cuándo llegó el primer mensaje con una clave errónea del recuento actual."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__active
@@ -13871,21 +13956,6 @@ msgstr "Escribir horarios de acceso"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__4
 msgid "Wrong Value/Parameter"
 msgstr "Valor/Parámetro incorrecto"
-
-#. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_count
-msgid "Ws Auth Fail Count"
-msgstr "N.º de fallos de autenticación WS"
-
-#. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
-msgid "Ws Auth Fail Since"
-msgstr "Fallo de autenticación WS desde"
-
-#. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_n
-msgid "Ws Last N"
-msgstr "Últimos N de WS"
 
 #. module: hr_rfid
 #. odoo-python

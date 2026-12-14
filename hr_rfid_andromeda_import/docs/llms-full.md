@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Import access control data from Polimex Andromeda Database
 last_updated: '2026-12-14'
-source_digest: sha256:d5751ebada137da92a999f8926f16b2ca5f4fd7ca325471027c4a30fca27b78a
+source_digest: sha256:dbae4c89d5c0ea8f18746a62f23e74d6fecf97bd84640c2ad8a3476d962fa606
 depends:
 - hr_rfid
 entities:
@@ -185,9 +185,9 @@ Python class `AndromedaImportusers` in `models/import_wizard.py:45`.  TransientM
 | `u_sname` | Char | Second Name |  | ✓ | Middle / second name from the Andromeda DB. |
 | `u_lname` | Char | Last Name |  | ✓ | Last name from the Andromeda DB. |
 | `d_id` | Integer | Department ID |  | ✓ | Numeric department ID from Andromeda. Translated to a local hr.department through the welcome-wizard mapping. |
-| `d_name` | Char | Department Name |  | ✓ | Department display name from Andromeda — shown for human cross-check. |
+| `d_name` | Char | Department Name |  | ✓ | Department display name from Andromeda - shown for human cross-check. |
 | `c_id` | Integer | Company ID |  | ✓ | Numeric company ID from Andromeda. Translated to a local res.company via company_dict. |
-| `c_name` | Char | Company Name |  | ✓ | Company display name from Andromeda — shown for human cross-check. |
+| `c_name` | Char | Company Name |  | ✓ | Company display name from Andromeda - shown for human cross-check. |
 | `import_id` | Many2one → \`hr.rfid.andromeda.import.wiz\` | Import |  | ✓ | Parent import-run wizard this user row belongs to. Set automatically when the wizard fetches the user list. |
 
 #### Notable methods
@@ -260,11 +260,11 @@ Python class `AndromedaWelcomeWiz` in `models/welcome_wizard.py:11`.  TransientM
 |---|---|---|---|---|---|
 | `ip_address` | Char | IP address | ✓ | ✓ | IP address of the Windows host running the Andromeda Firebird DB engine. Reachable from this Odoo box on the Firebird port (3050). |
 | `database_path` | Char | Database Path | ✓ | ✓ | Absolute path to the Andromeda.fdb file as seen by the Firebird server (Windows path on a Windows host). Default points to a typical install. |
-| `users_count` | Integer | Users Count |  | ✓ | Number of users discovered in the Andromeda DB after Test Connection — informational, used to size the import. |
+| `users_count` | Integer | Users Count |  | ✓ | Number of users discovered in the Andromeda DB after Test Connection - informational, used to size the import. |
 | `company_dict` | Char | Company Dict |  | ✓ | Internal JSON mapping (Andromeda company ID → Odoo res.company ID) populated after Test Connection. Not user-editable. |
 | `ag_dict` | Char | Ag Dict |  | ✓ | Internal JSON mapping (Andromeda access group → Odoo hr.rfid.access.group) populated after Test Connection. Not user-editable. |
 | `connection_checked` | Boolean | Connection Checked |  | ✓ | True after a successful Firebird login and structural probe. Gates the Import button. |
-| `default_import_as` | Selection | Default Import As |  | ✓ | Where Andromeda users land in Odoo by default — hr.employee for staff, res.partner for external contacts. |
+| `default_import_as` | Selection | Default Import As |  | ✓ | Where Andromeda users land in Odoo by default - hr.employee for staff, res.partner for external contacts. |
 | `import_access_groups` | Boolean | Import Access Groups |  | ✓ | Include Andromeda access groups and their door bindings in the import. |
 | `import_users` | Boolean | Import Users |  | ✓ | Include Andromeda users (with cards) in the import. Disable to import only structure first. |
 
@@ -469,6 +469,6 @@ Commit `8a074b5388` (2022-05-12): fix from 14.0
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_andromeda_import`
-- Source digest: `sha256:d5751ebada137da92a999f8926f16b2ca5f4fd7ca325471027c4a30fca27b78a`
-- Generated at: `2026-12-14T10:14:08+00:00`
+- Source digest: `sha256:dbae4c89d5c0ea8f18746a62f23e74d6fecf97bd84640c2ad8a3476d962fa606`
+- Generated at: `2026-12-14T13:11:21+00:00`
 - Generator: `polimex_module_knowledge`

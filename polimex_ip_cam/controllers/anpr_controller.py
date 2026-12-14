@@ -20,7 +20,7 @@ def _hikvision_timezone(iso_offset):
     """Build a Hikvision <timeZone> string from an ISO offset.
 
     Hikvision follows the POSIX/inverted sign convention: a zone of UTC+3 must
-    be sent as ``GMT-03:00`` — sending ``GMT+03:00`` is applied by the camera as
+    be sent as ``GMT-03:00`` - sending ``GMT+03:00`` is applied by the camera as
     UTC-3, which keeps the clock ~2x off and triggers an endless set_time loop.
     Invert the ISO offset's sign; tolerate a missing/garbage value (-> UTC).
     """
@@ -84,7 +84,7 @@ class IpcamController(Controller):
     def receive_anpr_event(self, camera_token=None, **kwargs):
         # The camera posts to a URL that embeds its own identifier (sub-serial /
         # deviceUUID), set by action_set_http_host. That token rides in EVERY
-        # request — including the heartbeat, whose body carries no UUID — and is
+        # request - including the heartbeat, whose body carries no UUID - and is
         # stable behind NAT where the source and body IPs are not. It is the
         # primary way to identify the camera; IP is only a legacy fallback.
         token_camera = request.env['cctv.camera'].sudo().search(
@@ -126,7 +126,7 @@ class IpcamController(Controller):
             anpr_data = files_data['anpr']
             # Identify the camera by the deviceUUID it reports (its ISAPI
             # subSerialNumber, stored as sub_serial_number), with a full-serial
-            # and a trusted-source-IP fallback — see _resolve_anpr_camera.
+            # and a trusted-source-IP fallback - see _resolve_anpr_camera.
             device_uuid = anpr_data.get('deviceUUID')
             src_ip = request.httprequest.remote_addr
             # Prefer the URL token (NAT-proof); fall back to body deviceUUID / IP.
@@ -144,7 +144,7 @@ class IpcamController(Controller):
                 raise request.not_found()
             # The body-reported IP is never trusted for identification or for
             # repointing outbound calls (SSRF guard). It frequently differs from
-            # the real address (stale camera config / NAT) — log at debug only;
+            # the real address (stale camera config / NAT) - log at debug only;
             # it does NOT affect processing of the event.
             reported_ip = anpr_data.get('ipAddress')
             if reported_ip and reported_ip != camera_id.ip_address:
@@ -156,7 +156,7 @@ class IpcamController(Controller):
             _logger.info("ANPR event processed for camera %s.", camera_id.name)
         if 'heartBeat' in files_data:
             heartbeat_data = files_data["heartBeat"]
-            # The heartbeat body carries NO device UUID — only an IP — so without
+            # The heartbeat body carries NO device UUID - only an IP - so without
             # the URL token it can only be matched by IP, which fails behind NAT.
             # Prefer the URL token (NAT-proof); otherwise match by the request's
             # network source IP, and only when source verification is disabled
@@ -178,7 +178,7 @@ class IpcamController(Controller):
                     hb_time = datetime.fromisoformat(hb_time_str)
                     # Hikvision reports the heartbeat time with its INVERTED
                     # timeZone offset (e.g. '-03:00' for a UTC+3 camera, because
-                    # we configure it as GMT-03:00 — see _hikvision_timezone).
+                    # we configure it as GMT-03:00 - see _hikvision_timezone).
                     # Trusting that offset makes the comparison below see a
                     # constant ~6h false drift and re-queue set_time on every
                     # heartbeat, forever. Drop the unreliable offset and treat

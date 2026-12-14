@@ -44,7 +44,7 @@ class SharedModuleCase(RFIDController):
         cls.manager_a = _mgr('share_mgr_a', cls.company_a)
         cls.manager_b = _mgr('share_mgr_b', cls.company_b)
         cls.manager_c = _mgr('share_mgr_c', cls.company_c)
-        # Wiring a module to ANOTHER company requires seeing that company —
+        # Wiring a module to ANOTHER company requires seeing that company -
         # sharing is set up by someone with access to both (e.g. the operator
         # serving both tenants). The single-company owner manager can still
         # REVOKE sharing on their own (no read needed to remove).

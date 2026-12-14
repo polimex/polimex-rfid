@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-08-14 17:16\n"
+"PO-Revision-Date: 2026-12-14 14:40\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: \n"
 "Language: de\n"
@@ -137,8 +137,10 @@ msgstr "Unternehmensname"
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__c_name
-msgid "Company display name from Andromeda — shown for human cross-check."
-msgstr "Anzeigename der Firma aus Andromeda - dient dem manuellen Abgleich."
+msgid "Company display name from Andromeda - shown for human cross-check."
+msgstr ""
+"Anzeigename des Unternehmens aus Andromeda - wird zur manuellen Gegenprüfung "
+"angezeigt."
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__connection_checked
@@ -206,9 +208,10 @@ msgstr "Abteilungsname"
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__d_name
-msgid "Department display name from Andromeda — shown for human cross-check."
+msgid "Department display name from Andromeda - shown for human cross-check."
 msgstr ""
-"Anzeigename der Abteilung aus Andromeda - dient dem manuellen Abgleich."
+"Anzeigename der Abteilung aus Andromeda - wird zur manuellen Gegenprüfung "
+"angezeigt."
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__display_name
@@ -464,11 +467,12 @@ msgstr "Zweiter Vorname aus der Andromeda-Datenbank."
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__users_count
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_welcome_wiz__users_count
 msgid ""
-"Number of users discovered in the Andromeda DB after Test Connection — "
+"Number of users discovered in the Andromeda DB after Test Connection - "
 "informational, used to size the import."
 msgstr ""
-"Anzahl der nach dem Verbindungstest in der Andromeda-Datenbank gefundenen "
-"Benutzer - informativ, dient zur Einschätzung des Importumfangs."
+"Anzahl der Benutzer, die nach „Verbindung prüfen“ in der Andromeda-Datenbank "
+"gefunden wurden - dient nur zur Information und zur Abschätzung des "
+"Importumfangs."
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__c_id
@@ -547,6 +551,13 @@ msgid ""
 msgstr ""
 "Dem RFID-Tag ist kein Mitarbeiter oder Kontakt zugeordnet. Mit den Daten "
 "stimmt etwas nicht. Überprüfen Sie das Protokoll."
+
+#. module: hr_rfid_andromeda_import
+#: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__company_list
+msgid "The companies found in the Andromeda database being imported."
+msgstr ""
+"Die Unternehmen, die in der zu importierenden Andromeda-Datenbank gefunden "
+"wurden."
 
 #. module: hr_rfid_andromeda_import
 #. odoo-python
@@ -690,8 +701,18 @@ msgstr "Willkommen beim Andromeda Import-Assistenten"
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__default_import_as
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_welcome_wiz__default_import_as
 msgid ""
-"Where Andromeda users land in Odoo by default — hr.employee for staff, res."
+"Where Andromeda users land in Odoo by default - hr.employee for staff, res."
 "partner for external contacts."
 msgstr ""
-"Wo Andromeda-Benutzer standardmäßig in Odoo landen - hr.employee für "
-"Mitarbeiter, res.partner für externe Kontakte."
+"Legt fest, wo Andromeda-Benutzer in Odoo standardmäßig angelegt werden: hr."
+"employee für eigenes Personal, res.partner für externe Kontakte."
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_andromeda_import
+msgid "RFID Andromeda Data Import"
+msgstr "RFID Andromeda Datenimport"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_andromeda_import
+msgid "Import access control data from Polimex Andromeda Database"
+msgstr "Zutrittskontrolldaten aus der Polimex-Andromeda-Datenbank importieren"

@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-08-14 17:25\n"
+"PO-Revision-Date: 2026-12-14 14:45\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -135,10 +135,10 @@ msgstr "Επωνυμία Εταιρείας"
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__c_name
-msgid "Company display name from Andromeda — shown for human cross-check."
+msgid "Company display name from Andromeda - shown for human cross-check."
 msgstr ""
-"Εμφανιζόμενο όνομα εταιρείας από το Andromeda - προβάλλεται για οπτική "
-"επαλήθευση."
+"Εμφανιζόμενο όνομα της εταιρείας από το Andromeda - εμφανίζεται για οπτική "
+"διασταύρωση από τον χρήστη."
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__connection_checked
@@ -206,10 +206,10 @@ msgstr "Όνομα Τμήματος"
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__d_name
-msgid "Department display name from Andromeda — shown for human cross-check."
+msgid "Department display name from Andromeda - shown for human cross-check."
 msgstr ""
-"Εμφανιζόμενο όνομα τμήματος από το Andromeda - προβάλλεται για οπτική "
-"επαλήθευση."
+"Εμφανιζόμενο όνομα του τμήματος από το Andromeda - εμφανίζεται για οπτική "
+"διασταύρωση από τον χρήστη."
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__display_name
@@ -467,11 +467,11 @@ msgstr "Μεσαίο / δεύτερο όνομα από τη βάση δεδομ
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__users_count
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_welcome_wiz__users_count
 msgid ""
-"Number of users discovered in the Andromeda DB after Test Connection — "
+"Number of users discovered in the Andromeda DB after Test Connection - "
 "informational, used to size the import."
 msgstr ""
-"Αριθμός χρηστών που εντοπίστηκαν στη βάση δεδομένων Andromeda μετά τον "
-"Έλεγχο Σύνδεσης - ενημερωτικό, χρησιμοποιείται για τον προσδιορισμό του "
+"Αριθμός χρηστών που εντοπίστηκαν στη βάση δεδομένων Andromeda μετά τη "
+"«Δοκιμαστική Σύνδεση» - ενημερωτικός, χρησιμοποιείται για την εκτίμηση του "
 "μεγέθους της εισαγωγής."
 
 #. module: hr_rfid_andromeda_import
@@ -552,6 +552,11 @@ msgid ""
 msgstr ""
 "Η ετικέτα δεν έχει υπάλληλο ή επαφή. Κάτι δεν πάει καλά με τα δεδομένα. "
 "Ελέγξτε το αρχείο καταγραφής"
+
+#. module: hr_rfid_andromeda_import
+#: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__company_list
+msgid "The companies found in the Andromeda database being imported."
+msgstr "Οι εταιρείες που βρέθηκαν στη βάση δεδομένων Andromeda που εισάγεται."
 
 #. module: hr_rfid_andromeda_import
 #. odoo-python
@@ -689,8 +694,19 @@ msgstr "Καλωσορίσατε στον Οδηγό Εισαγωγής Andromed
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__default_import_as
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_welcome_wiz__default_import_as
 msgid ""
-"Where Andromeda users land in Odoo by default — hr.employee for staff, res."
+"Where Andromeda users land in Odoo by default - hr.employee for staff, res."
 "partner for external contacts."
 msgstr ""
-"Πού καταλήγουν προεπιλεγμένα οι χρήστες του Andromeda στο Odoo - hr.employee "
-"για προσωπικό, res.partner για εξωτερικές επαφές."
+"Πού καταχωρίζονται από προεπιλογή οι χρήστες του Andromeda στο Odoo - hr."
+"employee για το προσωπικό, res.partner για τις εξωτερικές επαφές."
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_andromeda_import
+msgid "RFID Andromeda Data Import"
+msgstr "RFID Εισαγωγή Δεδομένων Andromeda"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_andromeda_import
+msgid "Import access control data from Polimex Andromeda Database"
+msgstr ""
+"Εισαγωγή δεδομένων ελέγχου πρόσβασης από τη βάση δεδομένων Polimex Andromeda"

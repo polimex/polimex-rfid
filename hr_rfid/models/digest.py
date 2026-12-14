@@ -10,11 +10,11 @@ class Digest(models.Model):
 
     kpi_hr_rfid_denied = fields.Boolean(
         'Denied Events',
-        help="Include a 'Count of denied card swipes' KPI in the digest email — covers card-not-recognised, wrong-time-schedule, anti-passback, and similar refusals.",
+        help="Include a 'Count of denied card swipes' KPI in the digest email - covers card-not-recognised, wrong-time-schedule, anti-passback, and similar refusals.",
     )
     kpi_hr_rfid_granted = fields.Boolean(
         'Granted Events',
-        help="Include a 'Count of granted accesses' KPI in the digest email — covers normal and emergency-mode allowed swipes.",
+        help="Include a 'Count of granted accesses' KPI in the digest email - covers normal and emergency-mode allowed swipes.",
     )
     kpi_hr_rfid_system = fields.Boolean(
         'System Events',
@@ -22,7 +22,7 @@ class Digest(models.Model):
     )
     kpi_hr_rfid_command = fields.Boolean(
         'Commands executed',
-        help="Include a 'Count of commands sent to controllers' KPI in the digest email — useful for sanity-checking command queue depth.",
+        help="Include a 'Count of commands sent to controllers' KPI in the digest email - useful for sanity-checking command queue depth.",
     )
     kpi_hr_rfid_card = fields.Boolean(
         'Active cards',

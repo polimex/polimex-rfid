@@ -7,7 +7,7 @@ audience:
 - user
 summary: Import access control data from Polimex Andromeda Database
 last_updated: '2026-12-14'
-source_digest: sha256:d5751ebada137da92a999f8926f16b2ca5f4fd7ca325471027c4a30fca27b78a
+source_digest: sha256:dbae4c89d5c0ea8f18746a62f23e74d6fecf97bd84640c2ad8a3476d962fa606
 companion_doc: llms-full.md
 ---
 

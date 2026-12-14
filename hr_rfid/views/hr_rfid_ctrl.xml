@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <!-- Update Alarm lines -->
         <function model="hr.rfid.ctrl" name="update_ctrl_alarm_lines"/>
 
@@ -93,7 +92,7 @@
                             </page>
                             <page string="Current status" name="current_status">
                                 <p class="text-muted">
-                                    Live telemetry from the controller — emergency state, on-board temperature and humidity, power rails, and the current card count. Use this tab to diagnose a controller that misbehaves in production.
+                                    Live telemetry from the controller - emergency state, on-board temperature and humidity, power rails, and the current card count. Use this tab to diagnose a controller that misbehaves in production.
                                 </p>
                                 <group>
                                     <group>
@@ -161,7 +160,7 @@
                             </page>
                             <page string="Setup" name="setup">
                                 <p class="text-muted">
-                                    Operating mode and behavioural flags for this controller. Most fields depend on the controller's hardware version — irrelevant options are hidden automatically. Use Read Input Masks to refresh the live input wiring map.
+                                    Operating mode and behavioural flags for this controller. Most fields depend on the controller's hardware version - irrelevant options are hidden automatically. Use Read Input Masks to refresh the live input wiring map.
                                 </p>
                                 <group>
                                     <group>
@@ -216,7 +215,7 @@
                             </page>
                             <page string="Debug Information" name="debug" groups="base.group_no_one">
                                 <p class="text-muted">
-                                    Internal debug fields, visible to developers only. Shows raw input/output masks and state bitmaps as reported by the controller — useful for protocol troubleshooting.
+                                    Internal debug fields, visible to developers only. Shows raw input/output masks and state bitmaps as reported by the controller - useful for protocol troubleshooting.
                                 </p>
                                 <group>
                                     <group>
@@ -491,5 +490,4 @@
         </record>
 
 
-    </data>
 </odoo>

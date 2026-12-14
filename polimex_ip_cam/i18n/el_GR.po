@@ -7,10 +7,10 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 16:33+0000\n"
-"PO-Revision-Date: 2026-08-16 19:33\n"
+"PO-Revision-Date: 2026-12-14 14:45\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: Polimex Team\n"
-"Language: el\n"
+"Language: el_GR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -2192,8 +2192,8 @@ msgstr "CST6CDT"
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_event_system__camera_id
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_event_user__camera_id
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_reader__camera_id
-#: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_vending_event__camera_id
 #: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_filter
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_vending_event__camera_id
 msgid "Camera"
 msgstr "Κάμερα"
 
@@ -2252,12 +2252,12 @@ msgstr "Αναφορά Αυτοδιάγνωσης Κάμερας"
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__password
 msgid ""
-"Camera access password. Restricted to CCTV managers — it is the credential "
+"Camera access password. Restricted to CCTV managers - it is the credential "
 "an attacker would need; do not expose it to plain CCTV users or in shared "
 "exports."
 msgstr ""
-"Κωδικός πρόσβασης κάμερας. Προσβάσιμος μόνο από διαχειριστές CCTV - αποτελεί"
-" το διαπιστευτήριο που θα χρειαζόταν ένας εισβολέας· μην το εκθέτετε σε "
+"Κωδικός πρόσβασης της κάμερας. Περιορίζεται στους διαχειριστές CCTV - είναι "
+"το διαπιστευτήριο που θα χρειαζόταν ένας εισβολέας. Μην τον εκθέτετε σε "
 "απλούς χρήστες CCTV ή σε κοινόχρηστες εξαγωγές."
 
 #. module: polimex_ip_cam
@@ -2269,14 +2269,14 @@ msgstr "Όνομα χρήστη πρόσβασης κάμερας"
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__brand
 msgid ""
 "Camera brand. 'ONVIF (generic)' is set by network discovery for a non-"
-"Hikvision device that answered ONVIF — it supports the standard ONVIF "
+"Hikvision device that answered ONVIF - it supports the standard ONVIF "
 "surface (video, device info) but not the Hikvision-specific ANPR/plate-list "
 "features."
 msgstr ""
-"Μάρκα κάμερας. Το 'ONVIF (γενικό)' ορίζεται από την ανακάλυψη δικτύου για "
-"συσκευές που δεν είναι Hikvision αλλά απάντησαν σε ONVIF - υποστηρίζουν την "
-"τυπική επιφάνεια ONVIF (βίντεο, πληροφορίες συσκευής) αλλά όχι τις "
-"λειτουργίες ANPR/λίστας πινακίδων που είναι ειδικές για Hikvision."
+"Μάρκα κάμερας. Η τιμή «ONVIF (generic)» ορίζεται από την αναζήτηση στο "
+"δίκτυο για συσκευή που δεν είναι Hikvision και απάντησε μέσω ONVIF - "
+"υποστηρίζει τις τυπικές λειτουργίες ONVIF (βίντεο, πληροφορίες συσκευής), "
+"αλλά όχι τις ειδικές λειτουργίες ANPR/λιστών πινακίδων της Hikvision."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__entrance_setup
@@ -2398,19 +2398,19 @@ msgstr ""
 msgid ""
 "Cameras found on your local network (Hikvision SADP and ONVIF).\n"
 "                    The ones you already have are recognised by their serial number\n"
-"                    and carry their name here — seeing them in the list confirms\n"
+"                    and carry their name here - seeing them in the list confirms\n"
 "                    they are alive; they will not be added again. Remove the new\n"
 "                    ones you do not want, rename the rest if you like, then click\n"
 "                    Add Cameras. Connection details are completed afterwards with\n"
 "                    Check Connection on each new camera."
 msgstr ""
-"Κάμερες που εντοπίστηκαν στο τοπικό σας δίκτυο (Hikvision SADP και ONVIF).\n"
-"                    Όσες διαθέτετε ήδη αναγνωρίζονται από τον σειριακό τους αριθμό\n"
-"                    και εμφανίζουν το όνομά τους εδώ — η εμφάνισή τους στη λίστα επιβεβαιώνει\n"
-"                    ότι είναι ενεργές· δεν θα προστεθούν εκ νέου. Αφαιρέστε τις νέες\n"
-"                    που δεν θέλετε, μετονομάστε τις υπόλοιπες αν επιθυμείτε, και έπειτα κάντε κλικ\n"
-"                    στο Προσθήκη Καμερών. Τα στοιχεία σύνδεσης συμπληρώνονται στη συνέχεια με\n"
-"                    Έλεγχο Σύνδεσης σε κάθε νέα κάμερα."
+"Κάμερες που βρέθηκαν στο τοπικό σας δίκτυο (Hikvision SADP και ONVIF).\n"
+"                    Όσες έχετε ήδη αναγνωρίζονται από τον σειριακό αριθμό τους\n"
+"                    και εμφανίζονται εδώ με το όνομά τους - η παρουσία τους στη λίστα\n"
+"                    επιβεβαιώνει ότι είναι ενεργές. Δεν θα προστεθούν ξανά. Αφαιρέστε\n"
+"                    τις νέες που δεν θέλετε, μετονομάστε τις υπόλοιπες αν επιθυμείτε και\n"
+"                    κάντε κλικ στην Προσθήκη Καμερών. Οι λεπτομέρειες σύνδεσης συμπληρώνονται\n"
+"                    στη συνέχεια με τον Έλεγχο σύνδεσης σε κάθε νέα κάμερα."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__tz__canada/atlantic
@@ -2582,7 +2582,7 @@ msgstr ""
 #. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
-msgid "Connection error — see the technical details below."
+msgid "Connection error - see the technical details below."
 msgstr "Σφάλμα σύνδεσης - δείτε τις τεχνικές λεπτομέρειες παρακάτω."
 
 #. module: polimex_ip_cam
@@ -2699,7 +2699,7 @@ msgstr "Εκτέλεση ανακάλυψης που εντόπισε αυτή �
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_event_user__display_name
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_reader__display_name
 msgid "Display Name"
-msgstr "Εμφανιζόμενο όνομα"
+msgstr "Εμφάνιση Ονόματος"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera_command__state__done
@@ -3474,9 +3474,10 @@ msgstr "Θύρα HTTP/ISAPI στην οποία εξυπηρετεί η συσκ
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_discovery_line__mac_address
-msgid "Hardware (MAC) address — stable identity across DHCP changes."
+msgid "Hardware (MAC) address - stable identity across DHCP changes."
 msgstr ""
-"Διεύθυνση υλικού (MAC) - σταθερή ταυτότητα ανεξάρτητα από αλλαγές DHCP."
+"Διεύθυνση υλικού (MAC) - σταθερή ταυτότητα ακόμη και όταν αλλάζει η "
+"διεύθυνση μέσω DHCP."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_discovery_line__model
@@ -3513,12 +3514,12 @@ msgstr "Hongkong"
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__retry_count
 msgid ""
-"How many times this command has been retried. Capped at 5 — beyond that the "
+"How many times this command has been retried. Capped at 5 - beyond that the "
 "command stays in Error state and must be re-sent manually."
 msgstr ""
-"Πόσες φορές έχει επαναληφθεί αυτή η εντολή. Το μέγιστο είναι 5 - πέραν "
-"αυτού, η εντολή παραμένει σε κατάσταση Σφάλματος και πρέπει να αποσταλεί εκ "
-"νέου χειροκίνητα."
+"Πόσες φορές έχει γίνει νέα προσπάθεια για αυτήν την εντολή. Το όριο είναι 5 "
+"- πέρα από αυτό η εντολή παραμένει σε κατάσταση σφάλματος και πρέπει να "
+"σταλεί ξανά χειροκίνητα."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_discovery_line__http_port
@@ -3540,7 +3541,7 @@ msgstr "Θύρα HTTP"
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_event_user__id
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_reader__id
 msgid "ID"
-msgstr "ID"
+msgstr "Κωδικός"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__ip_address
@@ -3582,8 +3583,8 @@ msgstr "Εάν είναι επιλεγμένο, νέα μηνύματα απαι
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__message_has_error
-#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__message_has_sms_error
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__message_has_error
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__message_has_sms_error
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Εάν είναι επιλεγμένο, ορισμένα μηνύματα έχουν σφάλμα παράδοσης."
@@ -3771,16 +3772,16 @@ msgstr ""
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__state
 msgid ""
-"Lifecycle of the command — New: queued, not yet sent. In Progress: handler "
+"Lifecycle of the command - New: queued, not yet sent. In Progress: handler "
 "is currently delivering. Done: camera acknowledged. Error: delivery failed "
 "(see Response Data). Use the Restart Sending server action to requeue an "
 "Error command."
 msgstr ""
-"Κύκλος ζωής εντολής - Νέα: σε αναμονή, δεν έχει σταλεί ακόμη. Σε Εξέλιξη: ο "
-"χειριστής εκτελεί αυτή τη στιγμή την αποστολή. Ολοκληρώθηκε: η κάμερα "
-"επιβεβαίωσε τη λήψη. Σφάλμα: η αποστολή απέτυχε (βλ. Δεδομένα Απόκρισης). "
-"Χρησιμοποιήστε την ενέργεια διακομιστή «Επανεκκίνηση Αποστολής» για να "
-"επανατοποθετήσετε μια εντολή Σφάλματος στην ουρά."
+"Κύκλος ζωής της εντολής - Νέα: σε ουρά, δεν έχει σταλεί ακόμη. Σε εξέλιξη: ο"
+" χειριστής την παραδίδει αυτήν τη στιγμή. Ολοκληρωμένη: η κάμερα επιβεβαίωσε"
+" τη λήψη. Σφάλμα: αποτυχία παράδοσης (βλ. Δεδομένα απόκρισης). "
+"Χρησιμοποιήστε την ενέργεια διακομιστή Επανεκκίνηση Αποστολής για να θέσετε "
+"ξανά σε ουρά μια εντολή με σφάλμα."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_rfid_rel__card_id
@@ -3993,10 +3994,10 @@ msgstr "Δεν εστάλησαν εντολές κάμερας σήμερα"
 msgid ""
 "No cameras answered on this network segment. Make sure Odoo runs on\n"
 "                    the same LAN as the cameras (discovery does not cross routers), then\n"
-"                    try again — or add a camera manually."
+"                    try again - or add a camera manually."
 msgstr ""
-"Καμία κάμερα δεν απάντησε σε αυτό το τμήμα δικτύου. Βεβαιωθείτε ότι το Odoo εκτελείται στο\n"
-"                    ίδιο LAN με τις κάμερες (η ανακάλυψη δεν διασχίζει δρομολογητές), στη συνέχεια\n"
+"Καμία κάμερα δεν απάντησε σε αυτό το τμήμα δικτύου. Βεβαιωθείτε ότι το Odoo εκτελείται\n"
+"                    στο ίδιο LAN με τις κάμερες (η αναζήτηση συσκευών δεν διασχίζει δρομολογητές) και\n"
 "                    δοκιμάστε ξανά - ή προσθέστε μια κάμερα χειροκίνητα."
 
 #. module: polimex_ip_cam
@@ -4106,8 +4107,8 @@ msgstr "Συνδεδεμένο"
 #. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
-msgid "Online — the camera is reachable and responding."
-msgstr "Online - η κάμερα είναι προσβάσιμη και ανταποκρίνεται."
+msgid "Online - the camera is reachable and responding."
+msgstr "Σε σύνδεση - η κάμερα είναι προσβάσιμη και αποκρίνεται."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera_command__command_type__other
@@ -4482,12 +4483,12 @@ msgstr "Κάρτες RFID"
 #. module: polimex_ip_cam
 #: model:ir.model,name:polimex_ip_cam.model_hr_rfid_event_system
 msgid "RFID System Event"
-msgstr "Συμβάν συστήματος RFID"
+msgstr "Συμβάν Συστήματος RFID"
 
 #. module: polimex_ip_cam
 #: model:ir.model,name:polimex_ip_cam.model_hr_rfid_event_user
 msgid "RFID User Event"
-msgstr "Συμβάν χρήστη RFID"
+msgstr "Συμβάν Χρήστη RFID"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__door_id
@@ -5232,6 +5233,20 @@ msgstr ""
 "λεπτομέρειες."
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__command_type
+msgid ""
+"What the camera is asked to do: where to send its events (Set HTTP Host), "
+"take a picture, open or close the barrier, add or remove plates, or set its "
+"clock. Update List is not supported and is refused: the camera's plate list "
+"is kept in step on the camera itself."
+msgstr ""
+"Τι ζητείται από την κάμερα να κάνει: πού να στέλνει τα συμβάντα της (Ορισμός"
+" HTTP Host), να κάνει λήψη εικόνας, να ανοίξει ή να κλείσει τη μπάρα, να "
+"προσθέσει ή να αφαιρέσει πινακίδες ή να ρυθμίσει το ρολόι της. Η Ενημέρωση "
+"λίστας δεν υποστηρίζεται και απορρίπτεται: η λίστα πινακίδων της κάμερας "
+"διατηρείται ενημερωμένη στην ίδια την κάμερα."
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__last_seen
 msgid "When the camera last answered a connection check successfully."
 msgstr "Πότε απάντησε η κάμερα τελευταία φορά επιτυχώς σε έλεγχο σύνδεσης."
@@ -5565,3 +5580,15 @@ msgid ""
 msgstr ""
 "οι πραγματικές σας εγγραφές φέρουν τα ίδια πεδία με την ελάχιστη - δεν "
 "υπάρχει τίποτα άλλο για σύγκριση"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_polimex_ip_cam
+msgid "IP Camera Management"
+msgstr "Διαχείριση καμερών IP"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_polimex_ip_cam
+msgid ""
+"Module for managing IP cameras via manufacturers integration integration"
+msgstr ""
+"Module για τη διαχείριση καμερών IP μέσω ενσωμάτωσης με τους κατασκευαστές"

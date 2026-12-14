@@ -17,7 +17,7 @@ _logger = logging.getLogger(__name__)
 # open for an in-list plate. This is NOT a reliable allow/deny signal: on
 # installations where the camera does not control the barrier the field is
 # always '0', even for recognised whitelist plates (confirmed in production on
-# DS-TCG406-E V5.4.4 — the push omits the list-match result entirely, listType
+# DS-TCG406-E V5.4.4 - the push omits the list-match result entirely, listType
 # arrives empty). The granted/denied decision for user events is therefore taken
 # from this camera's own plate lists in Odoo (cctv.camera.rfid.rel), NOT from
 # this field. The constant is kept only as a descriptive hint in the
@@ -87,7 +87,7 @@ class CctvCamera(models.Model):
     password = fields.Char(
         string='Password',
         groups='polimex_ip_cam.group_cctv_manager',
-        help="Camera access password. Restricted to CCTV managers — it is the "
+        help="Camera access password. Restricted to CCTV managers - it is the "
              "credential an attacker would need; do not expose it to plain "
              "CCTV users or in shared exports.")
     brand = fields.Selection([
@@ -96,7 +96,7 @@ class CctvCamera(models.Model):
         ('onvif_generic', 'ONVIF (generic)'),
     ], string='Brand', required=True, default='hikvision', tracking=True,
         help="Camera brand. 'ONVIF (generic)' is set by network discovery for a "
-             "non-Hikvision device that answered ONVIF — it supports the standard "
+             "non-Hikvision device that answered ONVIF - it supports the standard "
              "ONVIF surface (video, device info) but not the Hikvision-specific "
              "ANPR/plate-list features.")
     model = fields.Char(string='Model', tracking=True,
@@ -209,11 +209,11 @@ class CctvCamera(models.Model):
 
     @api.depends('connection_status')
     def _compute_connection_message(self):
-        # Plain-language, actionable copy — what happened and what to do — kept
+        # Plain-language, actionable copy - what happened and what to do - kept
         # out of the server log (operators read the log; users read the form).
         messages = {
             'unknown': self.env._("Not checked yet. Use “Check Connection” to test."),
-            'connected': self.env._("Online — the camera is reachable and responding."),
+            'connected': self.env._("Online - the camera is reachable and responding."),
             'unreachable': self.env._(
                 "Camera not reachable. Check that it is powered on, the network "
                 "cable, and that the IP address is correct."),
@@ -223,7 +223,7 @@ class CctvCamera(models.Model):
             'protocol_error': self.env._(
                 "The camera answered but in an unexpected format "
                 "(wrong model or firmware?)."),
-            'error': self.env._("Connection error — see the technical details below."),
+            'error': self.env._("Connection error - see the technical details below."),
             'failed': self.env._(
                 "Connection failed. Run “Check Connection” for an updated diagnosis."),
         }
@@ -307,7 +307,7 @@ class CctvCamera(models.Model):
     def get_api(self):
         # Always connect to the admin-configured endpoint. The ANPR webhook
         # must never feed an IP from the (unauthenticated) event body into
-        # this credentialed client — see anpr_controller for the SSRF context.
+        # this credentialed client - see anpr_controller for the SSRF context.
         self.ensure_one()
         return HikvisionCamera(self.ip_address, self.port, self.username, self.password,
                                tz=self.tz, record_shape=self.lp_record_shape)
@@ -324,7 +324,7 @@ class CctvCamera(models.Model):
           2. ``serial_number`` == deviceUUID (firmwares that report the full
              serial as deviceUUID);
           3. only when the source IP is trusted (source verification on), the
-             request IP — and learn/store the deviceUUID on that camera so
+             request IP - and learn/store the deviceUUID on that camera so
              subsequent events match directly.
 
         ``device_uuid`` comes from the unauthenticated event body, so it is only
@@ -335,14 +335,14 @@ class CctvCamera(models.Model):
 
         def _single(domain):
             # Never guess: an identity matching >1 camera is a duplicate
-            # serial/sub-serial/IP misconfiguration — booking the event against
+            # serial/sub-serial/IP misconfiguration - booking the event against
             # whichever row the DB returns first could attribute it to the wrong
             # camera/company. Refuse and log loudly so the duplicate gets fixed.
             recs = Camera.search(domain)
             if len(recs) > 1:
                 _logger.error(
                     "ANPR identity matched %s cameras for %s (ids %s); refusing "
-                    "to guess — fix the duplicate serial/sub-serial/IP.",
+                    "to guess - fix the duplicate serial/sub-serial/IP.",
                     len(recs), domain, recs.ids)
                 return Camera.browse()
             return recs
@@ -388,7 +388,7 @@ class CctvCamera(models.Model):
                     "error": _("No camera API for brand '%s'.", rec.brand),
                 })
         # Feedback for the button click (single record): green when online,
-        # otherwise the plain-language reason — never a raw stack/telemetry dump.
+        # otherwise the plain-language reason - never a raw stack/telemetry dump.
         if len(self) == 1:
             if self.connection_status == 'connected':
                 return self.balloon_success(
@@ -518,7 +518,7 @@ class CctvCamera(models.Model):
                 # Приложете дефолтни стойности за липсващи ключове.
                 config.setdefault('id', '1')
                 # Embed the camera's sub-serial (deviceUUID) in the callback URL
-                # so every notification — ANPR event AND heartbeat — carries the
+                # so every notification - ANPR event AND heartbeat - carries the
                 # camera's identity in the path. The webhook then identifies the
                 # camera by this token, which is stable behind NAT (where the
                 # source/body IPs are not). Falls back to the plain path until a
@@ -699,7 +699,7 @@ class CctvCamera(models.Model):
                 nested_config['vehControlMeasure'].setdefault('plateNumColorEnable', 'false')
                 nested_config['vehControlMeasure'].setdefault('personVerificationType', 'plateAssociatedFace')
 
-                # vehInfoManagList – очакваме списък с 4 елемента
+                # vehInfoManagList - очакваме списък с 4 елемента
                 default_info = [
                     {'vehInfoManagNum': '0', 'barrierGateOper': '0', 'relayOutAlarmEnable': 'false',
                      'upAlarmEnable': 'false', 'hostUpAlarmEnable': 'false', 'emailAlarmEnable': 'false'},
@@ -720,7 +720,7 @@ class CctvCamera(models.Model):
                         else:
                             nested_config['vehInfoManagList'].append(default_entry)
 
-                # relayList – очакваме списък с 2 елемента
+                # relayList - очакваме списък с 2 елемента
                 default_relay = [
                     {'relayNum': '1', 'relayFunction': '1', 'relayOutTime': '350'},
                     {'relayNum': '2', 'relayFunction': '2', 'relayOutTime': '350'}
@@ -735,7 +735,7 @@ class CctvCamera(models.Model):
                         else:
                             nested_config['relayList'].append(default_entry)
 
-                # IOAlarmList – очакваме списък с 3 елемента
+                # IOAlarmList - очакваме списък с 3 елемента
                 default_io = [
                     {'IOAlarmNum': '1', 'IOAlarmType': '0'},
                     {'IOAlarmNum': '2', 'IOAlarmType': '0'},
@@ -928,7 +928,7 @@ class CctvCamera(models.Model):
                 macAddress = anpr_data.get('macAddress', '')
                 barrierGateCtrlType = event_info.get('barrierGateCtrlType', '9') #granted/denied
                 # Direction lives INSIDE the <ANPR> block (event_info), not at the
-                # top level — reading it from anpr_data always yielded the default
+                # top level - reading it from anpr_data always yielded the default
                 # 'forward'. The companion raw fields (detectDir / carDirectionType /
                 # relaLaneDirectionType) are recorded for diagnosis: firmware may
                 # encode the real travel direction in one of those rather than in
@@ -940,7 +940,7 @@ class CctvCamera(models.Model):
 
                 # A reader (and its door) is mandatory to record either event
                 # type. They are auto-created with the camera, but a manager can
-                # detach/delete one — guard the index access so a live event on
+                # detach/delete one - guard the index access so a live event on
                 # the public webhook can't IndexError into a 500.
                 if not self._ensure_reader_links():
                     _logger.warning(
@@ -969,7 +969,7 @@ class CctvCamera(models.Model):
                     ed+= _('but exist in the camera memory. ') if barrierGateCtrlType == BARRIER_GATE_IN_LIST else _('nor in camera memory. ')
                     # Raw camera telemetry appended for integrator diagnosis. This is
                     # NOT user-facing copy: it is a verbatim Hikvision field dump, so
-                    # it is deliberately left out of the translatable corpus —
+                    # it is deliberately left out of the translatable corpus -
                     # translating identifiers such as detectDir would be meaningless
                     # and the field names must stay exactly as the camera reports them.
                     ed+= (
@@ -995,15 +995,15 @@ class CctvCamera(models.Model):
                     # The camera push does NOT report the allow/deny result of
                     # its local plate-list match (barrierGateCtrlType reflects
                     # physical barrier control and is '0' when the camera does
-                    # not drive a barrier — see BARRIER_GATE_IN_LIST note above).
+                    # not drive a barrier - see BARRIER_GATE_IN_LIST note above).
                     # Decide granted/denied from THIS camera's plate lists in
                     # Odoo instead: a plate whose card is on the camera whitelist
-                    # is granted; blacklist — or no relation for this camera —
+                    # is granted; blacklist - or no relation for this camera -
                     # is denied. card_id is a search result that may hold more
                     # than one card for the same plate number, so collapse to a
                     # single record before use. There is no unique constraint on
                     # (camera, card), so a card may carry several relations;
-                    # fail safe — any blacklist relation denies, even if a
+                    # fail safe - any blacklist relation denies, even if a
                     # whitelist one also exists.
                     card = card_id[:1]
                     rels = self.rfid_rel_ids.filtered(
@@ -1023,7 +1023,7 @@ class CctvCamera(models.Model):
                     }
                     new_event = self.env['hr.rfid.event.user'].sudo().create([event_vals])
 
-                # Only write when the value actually changes — parse_event runs
+                # Only write when the value actually changes - parse_event runs
                 # on every car passage and the camera is a mail.thread; an
                 # unconditional write here amplified into a tracking/recompute
                 # write per event on a hot path.

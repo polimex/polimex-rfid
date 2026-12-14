@@ -8,7 +8,7 @@
                 <p class="text-muted">
                     Cameras found on your local network (Hikvision SADP and ONVIF).
                     The ones you already have are recognised by their serial number
-                    and carry their name here — seeing them in the list confirms
+                    and carry their name here - seeing them in the list confirms
                     they are alive; they will not be added again. Remove the new
                     ones you do not want, rename the rest if you like, then click
                     Add Cameras. Connection details are completed afterwards with
@@ -17,7 +17,7 @@
                 <p class="text-muted" invisible="found_camera_ids">
                     No cameras answered on this network segment. Make sure Odoo runs on
                     the same LAN as the cameras (discovery does not cross routers), then
-                    try again — or add a camera manually.
+                    try again - or add a camera manually.
                 </p>
                 <field name="found_camera_ids">
                     <list string="Discovered Cameras" create="0" delete="1" editable="bottom"

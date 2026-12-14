@@ -94,7 +94,7 @@ class HrRfidWebstackHwEvents(models.Model):
         card_env = self.env['hr.rfid.card'].sudo().with_user(SUPERUSER_ID)
         ev_env = self.env['hr.rfid.event.user'].sudo().with_user(SUPERUSER_ID)
 
-        # Find Controller — (ctrl_id, webstack_id) is logically unique,
+        # Find Controller - (ctrl_id, webstack_id) is logically unique,
         # so limit=1 lets PostgreSQL stop after the first match.
         controller_id = ctrl_env.search([
             ('ctrl_id', '=', post_data['event']['id']),
@@ -426,7 +426,7 @@ class HrRfidWebstackHwEvents(models.Model):
 
             return self._reply_with_command(controller_id.read_status(), 200)
         # SOT Denied (firmware v7.13+): arm/disarm attempt refused by controller.
-        # Same semantics as event 33 (Zone Arm/Disarm Denied) — card event with
+        # Same semantics as event 33 (Zone Arm/Disarm Denied) - card event with
         # direction derived from current zone state (line_id.armed).
         # Falls back to a system event when no cardholder is known.
         elif event_action in [32]:
@@ -449,7 +449,7 @@ class HrRfidWebstackHwEvents(models.Model):
 
                 ev_env.create(event_dict)
                 return self.check_for_unsent_cmd(200)
-            # No cardholder identified — record as system event so the
+            # No cardholder identified - record as system event so the
             # controller still gets a 200 and stops retrying.
             try:
                 reader_byte = int(post_data['event'].get('reader', 0))
