@@ -18,6 +18,8 @@ class HrRfidCard(models.Model):
     _name = 'hr.rfid.card'
     _description = 'Card'
     _rec_names_search = ['number', 'card_reference', 'employee_id', 'contact_id']
+    # The AI connector may find cards by their number, reference or owner.
+    _mcp_search_by_name = True
     _inherit = ['mail.thread']
 
     name = fields.Char(

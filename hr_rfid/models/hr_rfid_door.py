@@ -16,6 +16,8 @@ from odoo.addons.hr_rfid.models.hr_rfid_event_user import HrRfidUserEvent
 class HrRfidDoor(models.Model):
     _name = 'hr.rfid.door'
     _description = 'Door'
+    # The AI connector may find doors by their name.
+    _mcp_search_by_name = True
     _inherit = ['mail.thread', 'balloon.mixin']
     _order = "controller_id,number"
 

@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.16
+module_version: 19.0.2.36.17
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee access control
-last_updated: '2026-12-14'
-source_digest: sha256:f4dd5077e1cf41ac215158b4c79f4479965039f6e0ae708adba4b460de2e4e9b
+last_updated: '2026-12-15'
+source_digest: sha256:2ef8cafe21938991f0d99ec3716df31bc8a4f43455d322ebcc2db903d5d33961
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.16
+# RFID Access Control - `hr_rfid` v19.0.2.36.17
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.16`
+- **Version**: `19.0.2.36.17`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -895,7 +895,7 @@ Python class `HrRfidCard` in `models/hr_rfid_card.py:17`.  Model.  Inherits: `ma
 - *3 more not listed*
 
 ### `hr.rfid.card.type` <a id='model-hr-rfid-card-type'></a>
-Python class `HrRfidCardType` in `models/hr_rfid_card.py:543`.  Model.  Inherits: `mail.thread`.  Description: *Card Type*.
+Python class `HrRfidCardType` in `models/hr_rfid_card.py:545`.  Model.  Inherits: `mail.thread`.  Description: *Card Type*.
 
 #### Fields
 
@@ -1481,7 +1481,7 @@ Python class `HrRfidDoor` in `models/hr_rfid_door.py:16`.  Model.  Inherits: `ma
   - touches: `hr.rfid.card.door.rel`, `hr.rfid.command`
 
 ### `hr.rfid.door.open.close.wiz` <a id='model-hr-rfid-door-open-close-wiz'></a>
-Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:652`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Open or close door*.
+Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:654`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Open or close door*.
 
 #### Fields
 
@@ -1498,7 +1498,7 @@ Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:652`.  Transien
   - effects: `with_context`
 
 ### `hr.rfid.card.door.rel` <a id='model-hr-rfid-card-door-rel'></a>
-Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:693`.  Model.  Description: *Card and door relation model*.
+Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:695`.  Model.  Description: *Card and door relation model*.
 
 #### Fields
 
@@ -3055,6 +3055,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:f4dd5077e1cf41ac215158b4c79f4479965039f6e0ae708adba4b460de2e4e9b`
-- Generated at: `2026-12-14T15:06:39+00:00`
+- Source digest: `sha256:2ef8cafe21938991f0d99ec3716df31bc8a4f43455d322ebcc2db903d5d33961`
+- Generated at: `2026-12-15T10:30:56+00:00`
 - Generator: `polimex_module_knowledge`
