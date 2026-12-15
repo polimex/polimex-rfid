@@ -90,7 +90,7 @@ class TestRfidServiceLifecycle(TransactionCase):
         self.assertEqual(sale.state, "finished")
 
     def test_state_canceled_when_ag_rel_window_collapsed(self):
-        """The 'canceled' state is detected by a 1-second AG window —
+        """The 'canceled' state is detected by a 1-second AG window -
         cancel_sale() collapses the window to that signature."""
         ag_rel = self._attach_partner_to_ag()
         sale = self._make_sale(
@@ -131,7 +131,7 @@ class TestRfidServiceLifecycle(TransactionCase):
             ag_rel=ag_rel,
         )
         original_expiration = ag_rel.expiration
-        # cancel_sale filters out finished/canceled — no-op expected.
+        # cancel_sale filters out finished/canceled - no-op expected.
         sale.cancel_sale()
         ag_rel.invalidate_recordset()
         self.assertEqual(ag_rel.expiration, original_expiration,
@@ -163,7 +163,7 @@ class TestRfidServiceLifecycle(TransactionCase):
             ag_rel=ag_rel,
         )
         # A second sale must use a non-overlapping AG window or a
-        # different partner — the AG-rel constraint forbids overlap.
+        # different partner - the AG-rel constraint forbids overlap.
         partner2 = self.env["res.partner"].create({"name": "Visitor Two"})
         ag_rel2 = self.env["hr.rfid.access.group.contact.rel"].create({
             "access_group_id": self.access_group.id,
@@ -200,7 +200,7 @@ class TestRfidServiceLifecycle(TransactionCase):
 
     def test_print_card_returns_action(self):
         """print_card() delegates to the foldable_badge report. We just
-        assert it returns a non-empty action dict — the exact action type
+        assert it returns a non-empty action dict - the exact action type
         depends on whether the partner has a printable card on file."""
         ag_rel = self._attach_partner_to_ag()
         sale = self._make_sale(

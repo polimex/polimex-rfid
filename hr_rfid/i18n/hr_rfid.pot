@@ -4512,11 +4512,6 @@ msgid "Enable anti-passback to prevent card sharing between users"
 msgstr ""
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
-msgid "Enable for virtual/mobile cards that work through cloud services"
-msgstr ""
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__behind_nat
 msgid ""
 "Enable if the module is behind a firewall/router (most common). When "
@@ -7549,6 +7544,13 @@ msgid ""
 "On a shared module your access group can only use the unrestricted (24/7) "
 "schedule for now. Time-limited access on shared modules is set up by the "
 "owner company."
+msgstr ""
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
+msgid ""
+"On: the system sends this card to the online controllers. Off: only for "
+"standalone controllers that keep their own card list"
 msgstr ""
 
 #. module: hr_rfid

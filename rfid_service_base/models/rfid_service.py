@@ -42,7 +42,7 @@ Deactivate to stop new sales while preserving existing customer access."""
         comodel_name='res.company',
         string='Company',
         default=lambda self: self.env.company,
-        help="Company that owns this service template. Services are isolated per company — users only see services of their allowed companies.",
+        help="Company that owns this service template. Services are isolated per company - users only see services of their allowed companies.",
     )
     color = fields.Integer(
         string='Color',

@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-14 14:41\n"
+"PO-Revision-Date: 2026-12-14 16:52\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -5199,13 +5199,6 @@ msgstr ""
 "χρηστών"
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
-msgid "Enable for virtual/mobile cards that work through cloud services"
-msgstr ""
-"Ενεργοποιήστε για εικονικές/κινητές κάρτες που λειτουργούν μέσω υπηρεσιών "
-"cloud"
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__behind_nat
 msgid ""
 "Enable if the module is behind a firewall/router (most common). When "
@@ -8639,6 +8632,16 @@ msgstr ""
 "Σε κοινόχρηστη μονάδα η Ομάδα Πρόσβασής σας μπορεί προς το παρόν να "
 "χρησιμοποιεί μόνο το απεριόριστο (24/7) πρόγραμμα. Η πρόσβαση με χρονικό "
 "περιορισμό σε κοινόχρηστες μονάδες ρυθμίζεται από την ιδιοκτήτρια εταιρεία."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
+msgid ""
+"On: the system sends this card to the online controllers. Off: only for "
+"standalone controllers that keep their own card list"
+msgstr ""
+"Ενεργό: το σύστημα αποστέλλει αυτήν την κάρτα στους online ελεγκτές. "
+"Ανενεργό: μόνο για αυτόνομους ελεγκτές που διατηρούν τη δική τους λίστα "
+"καρτών"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_onboarding_onboarding_step

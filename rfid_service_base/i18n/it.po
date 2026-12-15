@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-15 12:12+0000\n"
-"PO-Revision-Date: 2026-11-16 17:52\n"
+"PO-Revision-Date: 2026-12-14 16:45\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -340,7 +340,7 @@ msgstr "Azienda"
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale__company_id
 msgid ""
-"Company that owns this sale — inherited from the underlying service. Used "
+"Company that owns this sale - inherited from the underlying service. Used "
 "for multi-company record-rule scoping."
 msgstr ""
 "Azienda proprietaria di questa vendita - ereditata dal servizio sottostante. "
@@ -349,7 +349,7 @@ msgstr ""
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service__company_id
 msgid ""
-"Company that owns this service template. Services are isolated per company — "
+"Company that owns this service template. Services are isolated per company - "
 "users only see services of their allowed companies."
 msgstr ""
 "Azienda proprietaria di questo modello di servizio. I servizi sono isolati "
@@ -905,7 +905,7 @@ msgstr "Minuti"
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__generate_barcode_card
 msgid ""
-"Mirrors the service flag — when true, the wizard auto-generates a printable "
+"Mirrors the service flag - when true, the wizard auto-generates a printable "
 "barcode instead of expecting a scanned RFID number."
 msgstr ""
 "Crea automaticamente tessere basate su codice a barre al posto delle tessere "
@@ -924,7 +924,7 @@ msgstr ""
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__fixed_time
 msgid ""
-"Mirrors the service's Fixed Time flag — when true, the end date snaps to a "
+"Mirrors the service's Fixed Time flag - when true, the end date snaps to a "
 "fixed daily cut-off instead of a rolling interval."
 msgstr ""
 "Indica se gli orari del servizio sono fissi o possono essere personalizzati "
@@ -945,7 +945,7 @@ msgstr ""
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__visits
 msgid ""
-"Mirrors the visits-per-card limit from the service template — informational "
+"Mirrors the visits-per-card limit from the service template - informational "
 "only, the wizard does not let you override it."
 msgstr ""
 "Numero massimo di volte in cui un cliente può accedere con questo servizio.\n"
@@ -1288,7 +1288,8 @@ msgid ""
 "Physical or digital card assigned to the customer for access.\n"
 "        \n"
 "• Access method: Card that customer uses to gain physical access\n"
-"• Card types: Can be RFID card, barcode card, or mobile badge\n"
+"• Card types: Can be RFID card or barcode card (the barcode can be shown on "
+"a phone screen)\n"
 "• Creation: Automatically created during service sale process\n"
 "• Security: Activated/deactivated according to service period\n"
 "        \n"
@@ -1296,15 +1297,16 @@ msgid ""
 msgstr ""
 "Tessera fisica o digitale assegnata al cliente per l'accesso.\n"
 "        \n"
-"• Metodo di accesso: Tessera che il cliente utilizza per ottenere l'accesso "
+"• Metodo di accesso: tessera che il cliente utilizza per ottenere l'accesso "
 "fisico\n"
-"• Tipi di tessera: Può essere una tessera RFID, una tessera con codice a "
-"barre o un badge mobile\n"
-"• Creazione: Creata automaticamente durante il processo di vendita del "
+"• Tipi tessera: può essere una tessera RFID o una tessera con codice a barre "
+"(il codice a barre può essere mostrato sullo schermo di un telefono)\n"
+"• Creazione: creata automaticamente durante il processo di vendita del "
 "servizio\n"
-"• Sicurezza: Attivata/disattivata in base al periodo di servizio\n"
+"• Sicurezza: attivata/disattivata in base al periodo del servizio\n"
 "        \n"
-"È il token fisico/digitale che il cliente utilizza per accedere alle aree."
+"Questo è il token fisico/digitale che il cliente utilizza per accedere alle "
+"aree."
 
 #. module: rfid_service_base
 #. odoo-python
@@ -2091,7 +2093,7 @@ msgstr "Settimane"
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__extend_sale_id
 msgid ""
-"When set, the wizard runs in Extend mode — it adds time to the linked sale "
+"When set, the wizard runs in Extend mode - it adds time to the linked sale "
 "instead of creating a new one. Populated automatically from the Extend "
 "action on the existing sale."
 msgstr ""
@@ -2156,3 +2158,15 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:rfid_service_base.sale_wiz_form
 msgid "Will be generated"
 msgstr "Verrà generato"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_rfid_service_base
+msgid "RFID Service system Base"
+msgstr "Base del sistema Servizio RFID"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_rfid_service_base
+msgid "Base module for visitor management and temporary RFID access control"
+msgstr ""
+"Modulo base per la gestione dei visitatori e il controllo accessi RFID "
+"temporaneo"

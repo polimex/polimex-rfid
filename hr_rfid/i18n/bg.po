@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-14 14:31\n"
+"PO-Revision-Date: 2026-12-14 16:46\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -5155,12 +5155,6 @@ msgstr ""
 "потребителите"
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
-msgid "Enable for virtual/mobile cards that work through cloud services"
-msgstr ""
-"Активиране за виртуални/мобилни карти, които работят чрез облачни услуги"
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__behind_nat
 msgid ""
 "Enable if the module is behind a firewall/router (most common). When "
@@ -8568,6 +8562,15 @@ msgstr ""
 "В споделен модул вашата група за достъп може да използва само неограничения "
 "(24/7) времеви график засега. Ограничен във времето достъп в споделени "
 "модули се настройва от фирмата-собственик."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
+msgid ""
+"On: the system sends this card to the online controllers. Off: only for "
+"standalone controllers that keep their own card list"
+msgstr ""
+"Включено: системата изпраща тази карта към онлайн контролерите. Изключено: "
+"само за автономни контролери, които поддържат собствен списък с карти"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_onboarding_onboarding

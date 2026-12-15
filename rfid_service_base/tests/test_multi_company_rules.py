@@ -23,7 +23,7 @@ class TestServiceTagMultiCompanyRules(TransactionCase):
         cls.company_b = other or cls.env['res.company'].create(
             {'name': 'Tag Comp Rule Co B'})
         # group_card_user (implies base.group_user) has read ACL on
-        # rfid.service.tags — only the record rule is under test.
+        # rfid.service.tags - only the record rule is under test.
         cls.rule_user = new_test_user(
             cls.env,
             login='tag_comp_rule_user',
@@ -46,12 +46,12 @@ class TestServiceTagMultiCompanyRules(TransactionCase):
             [('id', '=', record.id)])
 
     def test_global_tag_visible(self):
-        """A service tag with company_id=False is shared — must be visible."""
+        """A service tag with company_id=False is shared - must be visible."""
         tag = self._create_tag(False)
         self.assertEqual(
             self._visible(tag), tag,
             'global (no-company) service tag must be visible to a company-A '
-            'user — the company rule must tolerate company_id=False',
+            'user - the company rule must tolerate company_id=False',
         )
 
     def test_other_company_tag_hidden(self):

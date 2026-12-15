@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 
 <odoo>
-    <data>
         <record id="hr_view_employee_form_inherit_hr_rfid" model="ir.ui.view">
             <field name="name">hr.employee.rfid.info</field>
             <field name="model">hr.employee</field>
@@ -51,7 +50,7 @@
                                         <field name="activate_on" help="Date when this card becomes active (leave empty for immediate activation)"/>
                                         <field name="deactivate_on" help="Date when this card expires (leave empty for no expiration)"/>
                                         <field name="card_type" help="Type of card: RFID for proximity cards, Barcode for printed badges"/>
-                                        <field name="cloud_card" help="Enable for virtual/mobile cards that work through cloud services"/>
+                                        <field name="cloud_card" help="On: the system sends this card to the online controllers. Off: only for standalone controllers that keep their own card list"/>
                                     </list>
                                 </field>
                                 <label for="hr_rfid_card_ids" string="New Barcode card"/>
@@ -83,5 +82,4 @@
                 </notebook>
             </field>
         </record>
-    </data>
 </odoo>

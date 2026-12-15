@@ -2,7 +2,7 @@
 id: rfid_service_base
 title: RFID Service system Base
 module: rfid_service_base
-module_version: 19.0.0.12.3
+module_version: 19.0.0.12.4
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: "\n        Base module for visitor management and temporary RFID access control\n    "
-last_updated: '2026-11-23'
-source_digest: sha256:7f5165561e9c2a3797b5b3c4577d9f704c5ec023618138f3e2251ad08d762b31
+last_updated: '2026-12-14'
+source_digest: sha256:69b045ed8ee0a5a41faeafdcd598686c8df7431a776754f54f90752269a23050
 depends:
 - hr_rfid
 - onboarding
@@ -78,7 +78,7 @@ chunking:
 ---
 
 
-# RFID Service system Base - `rfid_service_base` v19.0.0.12.3
+# RFID Service system Base - `rfid_service_base` v19.0.0.12.4
 
 
         Base module for visitor management and temporary RFID access control
@@ -92,7 +92,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_service_base`
-- **Version**: `19.0.0.12.3`
+- **Version**: `19.0.0.12.4`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -455,7 +455,7 @@ Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group_conta
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `rfid_service_sale_id` | One2many → \`rfid.service.sale\` | Rfid Service Sale |  | ✓ | Visitor service sales backed by this contact-to-access-group binding. Used to ca |
+| `rfid_service_sale_id` | One2many → \`rfid.service.sale\` | Rfid Service Sale |  | ✓ | Visitor service sales backed by this contact-to-access-group binding. Used to cascade state changes to all related sales when the underlying relation activates or expires. |
 
 ### `onboarding.onboarding` <a id='model-onboarding-onboarding'></a>
 Python class `OnboardingOnboarding` in `models/onboarding_onboarding.py:4`.  Model.  Inherits: `onboarding.onboarding`.
@@ -490,7 +490,7 @@ Python class `ResPartner` in `models/res_partner.py:7`.  Model.  Inherits: `res.
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `partner_rfid_sales_count` | Char | Partner Rfid Sales Count |  | - | Number of visitor service sales registered against this contact across all servi |
+| `partner_rfid_sales_count` | Char | Partner Rfid Sales Count |  | - | Number of visitor service sales registered against this contact across all services. Used by the smart button to drive the user to the sales history. |
 
 #### Notable methods
 
@@ -504,26 +504,26 @@ Python class `BaseRFIDService` in `models/rfid_service.py:11`.  Model.  Inherits
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Service Name | ✓ | ✓ | User-friendly name for this RFID service offering.          • Purpose: Identify  |
-| `active` | Boolean | Active |  | ✓ | Whether this service is currently available for new sales.          • Active: Se |
-| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns this service template. Services are isolated per company — use |
-| `color` | Integer | Color |  | ✓ | Color coding for visual identification in kanban and other views.          • Vis |
-| `displayed_image_id` | Many2one → \`ir.attachment\` | Cover Image |  | ✓ | Visual image displayed on service cards and promotional materials.          • Pu |
-| `tag_ids` | Many2many → \`rfid.service.tags\` | Service Tags |  | ✓ | Categorization tags for organizing and filtering services.          • Organizati |
-| `service_type` | Selection | Service Type |  | ✓ | How this service controls customer access duration and usage.      • Time based: |
-| `visits` | Integer | Number of Visits |  | ✓ | Maximum number of times a customer can access with this service.          • Purp |
-| `time_interval_number` | Integer | Duration Number |  | ✓ | Numeric part of the service duration (combined with Duration Unit).          • P |
-| `time_interval_type` | Selection | Duration Unit |  | ✓ | Time unit for the service duration (combined with Duration Number).          • M |
-| `time_interval_start` | Float | Access Start Time |  | ✓ | Daily start time when access is allowed (24-hour format).          • Format: Hou |
-| `time_interval_end` | Float | Access End Time |  | ✓ | Daily end time when access is no longer allowed (24-hour format).          • For |
-| `access_group_id` | Many2one → \`hr.rfid.access.group\` | Access Group | ✓ | ✓ | RFID access group that defines which doors customers can access.          • Purp |
-| `generate_barcode_card` | Boolean | Generate Barcode Cards |  | ✓ | Automatically create barcode-based cards instead of RFID cards.          • When  |
-| `zone_id` | Many2one → \`hr.rfid.zone\` | Tracking Zone |  | ✓ | Optional zone for tracking customer presence and behavior.          • Purpose: M |
-| `parent_id` | Many2one → \`res.partner\` | Parent Customer |  | ✓ | Parent company or organization that all service customers will be linked to.     |
-| `card_type` | Many2one → \`hr.rfid.card.type\` | Card Type |  | ✓ | Type of RFID card issued to customers for this service.          • Purpose: Defi |
-| `fixed_time` | Boolean | Fixed Time Schedule |  | ✓ | Whether service times are fixed or can be customized per sale.          • Fixed  |
-| `mail_template_id` | Many2one → \`mail.template\` | Email Template |  | ✓ | Email template used when sending badges/cards to customers.          • Purpose:  |
-| `print_template_id` | Many2one → \`ir.actions.report\` | Print Template |  | ✓ | Report template used when printing physical badges/cards for customers.          |
+| `name` | Char | Service Name | ✓ | ✓ | User-friendly name for this RFID service offering. • Purpose: Identify the service for staff and customers • Examples: "Daily Visitor Pass", "Monthly Gym Access", "Conference Badge" • Usage: Displayed on service cards, reports, and customer communications • Best practice: Use clear, descriptive names that explain the service purpose This name appears throughout the system and on printed badges. |
+| `active` | Boolean | Active |  | ✓ | Whether this service is currently available for new sales. • Active: Service can be sold and new customers can register • Inactive: Service is archived and unavailable for new sales • Existing sales: Continues to work for already registered customers • Use case: Temporarily disable services or archive old offerings Deactivate to stop new sales while preserving existing customer access. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns this service template. Services are isolated per company - users only see services of their allowed companies. |
+| `color` | Integer | Color |  | ✓ | Color coding for visual identification in kanban and other views. • Visual organization: Helps distinguish different service types • User interface: Used in kanban cards and service displays • Customization: Choose colors that match your organization's branding • Default: System assigns random colors if not specified Colors improve visual organization when managing multiple services. |
+| `displayed_image_id` | Many2one → \`ir.attachment\` | Cover Image |  | ✓ | Visual image displayed on service cards and promotional materials. • Purpose: Visual identification and marketing appeal • Display: Shown in kanban view, service cards, and customer portals • Format: Supports common image formats (PNG, JPG, etc.) • Branding: Use logos, photos, or graphics that represent the service A good cover image helps customers quickly identify the service they need. |
+| `tag_ids` | Many2many → \`rfid.service.tags\` | Service Tags |  | ✓ | Categorization tags for organizing and filtering services. • Organization: Group related services together (e.g., 'VIP', 'Visitor', 'Staff') • Filtering: Use in search panels and reports to find specific service types • Color coding: Tags have colors for visual identification • Multiple tags: Services can have multiple tags for flexible categorization Use tags to create logical groupings that match your business needs. |
+| `service_type` | Selection | Service Type |  | ✓ | How this service controls customer access duration and usage. • Time based: Access valid for a specific time period (days, weeks, months) • Visits based: Access limited by number of entries (e.g., 5 visits) • Time and Visits: Both time period AND visit count restrictions apply Choose based on how you want to limit and charge for the service. |
+| `visits` | Integer | Number of Visits |  | ✓ | Maximum number of times a customer can access with this service. • Purpose: Limit usage for visit-based or combined service types • Tracking: System automatically counts and decreases available visits • Zero means: Unlimited visits (only for time-based services) • Examples: 5 visits for "Weekly Gym Pass", 1 visit for "Single Day Access" Only applies to 'Visits based' and 'Time and Visits based' service types. |
+| `time_interval_number` | Integer | Duration Number |  | ✓ | Numeric part of the service duration (combined with Duration Unit). • Purpose: Define how long the service access remains valid • Examples: 7 days, 1 month, 2 weeks, 30 minutes • Calculation: Combined with Duration Unit to create total service period • Pricing: Longer durations typically have higher prices Set to 1 for single-unit periods (1 day, 1 week, etc.). |
+| `time_interval_type` | Selection | Duration Unit |  | ✓ | Time unit for the service duration (combined with Duration Number). • Minutes: Very short access (meeting rooms, temporary access) • Hours: Short-term access (day passes, events) • Days: Short-term services (daily visitor passes) • Weeks: Medium-term access (weekly memberships) • Months: Long-term services (monthly subscriptions) Choose the unit that best matches your service offering period. |
+| `time_interval_start` | Float | Access Start Time |  | ✓ | Daily start time when access is allowed (24-hour format). • Format: Hours and minutes (e.g., 9.0 = 9:00 AM, 14.5 = 2:30 PM) • Purpose: Restrict access to specific hours of the day • 00:00 means: No time restriction (access allowed all day) • Use cases: Office hours, gym hours, restricted access periods Combine with Access End Time to create daily access windows. |
+| `time_interval_end` | Float | Access End Time |  | ✓ | Daily end time when access is no longer allowed (24-hour format). • Format: Hours and minutes (e.g., 17.0 = 5:00 PM, 23.5 = 11:30 PM) • Purpose: Automatically restrict access after business hours • 00:00 means: No time restriction (access allowed all day) • Security: Prevents after-hours access even with valid cards Must be later than Access Start Time to create a valid time window. |
+| `access_group_id` | Many2one → \`hr.rfid.access.group\` | Access Group | ✓ | ✓ | RFID access group that defines which doors customers can access. • Purpose: Controls physical access permissions for service customers • Door mapping: Determines which doors/areas this service provides access to • Security: Customers only get access to doors included in this group • Configuration: Must be set up before selling services Choose the access group that matches the physical areas this service should provide. |
+| `generate_barcode_card` | Boolean | Generate Barcode Cards |  | ✓ | Automatically create barcode-based cards instead of RFID cards. • When enabled: System generates QR/barcode cards for mobile scanning • When disabled: Traditional RFID cards are used • Use cases: Mobile-first access, temporary visitors, events • Card type: Automatically changes to barcode card type when enabled Barcode cards can be scanned with mobile devices and don't require physical RFID cards. |
+| `zone_id` | Many2one → \`hr.rfid.zone\` | Tracking Zone |  | ✓ | Optional zone for tracking customer presence and behavior. • Purpose: Monitor when and how long customers stay in specific areas • Analytics: Generate reports on zone usage and customer patterns • Integration: Works with attendance and presence tracking systems • Optional: Leave empty if zone tracking is not needed Useful for understanding customer behavior and facility utilization. |
+| `parent_id` | Many2one → \`res.partner\` | Parent Customer |  | ✓ | Parent company or organization that all service customers will be linked to. • Purpose: Group individual customers under a parent organization • Hierarchy: Creates customer hierarchy for reporting and management • Billing: Useful for corporate accounts or group bookings • Optional: Leave empty for individual customers without parent organization Example: Link all conference attendees to the hosting company. |
+| `card_type` | Many2one → \`hr.rfid.card.type\` | Card Type |  | ✓ | Type of RFID card issued to customers for this service. • Purpose: Defines the physical/technical card characteristics • Compatibility: Must match your RFID readers and system setup • Automatic: Changes to barcode type when 'Generate Barcode Cards' is enabled • Default: Uses system default card type if not specified Ensure the card type is compatible with your hardware and security requirements. |
+| `fixed_time` | Boolean | Fixed Time Schedule |  | ✓ | Whether service times are fixed or can be customized per sale. • Fixed (enabled): All sales use the same start/end times defined in service • Flexible (disabled): Staff can customize start/end times for each individual sale • Use cases: Fixed for standard services, flexible for custom bookings • Control: Determines if operators can modify service timing during sales Enable for standardized services, disable for custom or event-based access. |
+| `mail_template_id` | Many2one → \`mail.template\` | Email Template |  | ✓ | Email template used when sending badges/cards to customers. • Purpose: Customize the email content and appearance sent to customers • Content: Can include card details, access instructions, and company branding • Automation: Template is used when clicking 'Email Card' in sales process • Default: Uses system default badge email template if not specified Customize the template to match your organization's communication style. |
+| `print_template_id` | Many2one → \`ir.actions.report\` | Print Template |  | ✓ | Report template used when printing physical badges/cards for customers. • Purpose: Define the layout and content of printed badges • Customization: Can include logos, QR codes, access information, and design elements • Usage: Template is used when clicking 'Print Card' in sales process • Default: Uses system default foldable badge template if not specified Customize to create professional badges that match your organization's branding. |
 
 #### Notable methods
 
@@ -542,9 +542,9 @@ Python class `ServiceTags` in `models/rfid_service.py:296`.  Model.  Description
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Tag Name | ✓ | ✓ | Name of the service tag for categorization and filtering.          • Purpose: Cr |
-| `color` | Integer | Color |  | ✓ | Color for visual identification of this tag in lists and kanban views.           |
-| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns this tag. Tags are isolated per company so each tenant can bui |
+| `name` | Char | Tag Name | ✓ | ✓ | Name of the service tag for categorization and filtering. • Purpose: Create logical groupings of related services • Examples: 'VIP', 'Visitor', 'Staff', 'Premium', 'Basic', 'Event' • Usage: Used in search filters and service organization • Uniqueness: Tag names must be unique across the system Use clear, descriptive names that help organize your service offerings. |
+| `color` | Integer | Color |  | ✓ | Color for visual identification of this tag in lists and kanban views. • Visual organization: Helps quickly identify different tag categories • User interface: Displayed in tag widgets and service cards • Random default: System assigns random colors to new tags • Customization: Choose colors that match your organization's color scheme Colors improve visual organization when managing multiple service categories. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns this tag. Tags are isolated per company so each tenant can build its own catalog taxonomy. |
 
 ### `rfid.service.sale` <a id='model-rfid-service-sale'></a>
 Python class `BaseRFIDService` in `models/rfid_service_sale.py:11`.  Model.  Inherits: `mail.thread`.  Description: *RFID Service Sales*.  Default order: `create_date desc`.
@@ -553,17 +553,17 @@ Python class `BaseRFIDService` in `models/rfid_service_sale.py:11`.  Model.  Inh
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Sale Reference |  | ✓ | Unique identifier for this service sale transaction.          • Purpose: Track a |
-| `service_id` | Many2one → \`rfid.service\` | Service | ✓ | ✓ | RFID service that was sold to the customer.          • Purpose: Links this sale  |
-| `start_date` | Datetime | Access Start Date | ✓ | ✓ | Date and time when customer access begins.          • Activation: Customer's car |
-| `end_date` | Datetime | Access End Date | ✓ | ✓ | Date and time when customer access expires.          • Expiration: Customer's ca |
-| `state` | Selection | Status |  | ✓ | Current status of this service sale.          • Registered: Sale created but ser |
-| `company_id` | Many2one → \`res.company\` | Company |  | - | Company that owns this sale — inherited from the underlying service. Used for mu |
-| `partner_id` | Many2one → \`res.partner\` | Customer |  | ✓ | Customer who purchased this service.          • Individual: Must be a person, no |
-| `card_id` | Many2one → \`hr.rfid.card\` | RFID Card |  | ✓ | Physical or digital card assigned to the customer for access.          • Access  |
+| `name` | Char | Sale Reference |  | ✓ | Unique identifier for this service sale transaction. • Purpose: Track and reference individual service sales • Generation: Automatically generated using system sequence • Usage: Used in customer communications, reports, and internal tracking • Format: Follows company's configured numbering sequence This reference number identifies the specific sale in the system. |
+| `service_id` | Many2one → \`rfid.service\` | Service | ✓ | ✓ | RFID service that was sold to the customer. • Purpose: Links this sale to the specific service offering • Configuration: Inherits all service settings (duration, access rights, etc.) • Pricing: Service determines access permissions and time limits • Required: Every sale must be linked to a service The service defines what access and duration the customer receives. |
+| `start_date` | Datetime | Access Start Date | ✓ | ✓ | Date and time when customer access begins. • Activation: Customer's card becomes active at this date/time • Scheduling: Can be set for future activation (advance bookings) • Timezone: Interpreted according to user's timezone settings • Calculation: Combined with service duration to determine end date Customer will be able to access designated areas starting from this date/time. |
+| `end_date` | Datetime | Access End Date | ✓ | ✓ | Date and time when customer access expires. • Expiration: Customer's card becomes inactive at this date/time • Calculation: Usually computed from start date + service duration • Manual override: Can be manually adjusted for custom service periods • Security: Access is automatically revoked after this date/time Customer will lose access to designated areas after this date/time. |
+| `state` | Selection | Status |  | ✓ | Current status of this service sale. • Registered: Sale created but service period hasn't started yet • Active: Service is currently active and customer has access • Finished: Service period has ended or all visits have been used • Canceled: Service was manually canceled before completion Status is automatically calculated based on dates, visits, and access permissions. |
+| `company_id` | Many2one → \`res.company\` | Company |  | - | Company that owns this sale - inherited from the underlying service. Used for multi-company record-rule scoping. |
+| `partner_id` | Many2one → \`res.partner\` | Customer |  | ✓ | Customer who purchased this service. • Individual: Must be a person, not a company contact • Creation: Can be created automatically during service sale process • Communication: Used for sending emails and printing badges • Tracking: Links all service sales to the same customer for history This is the person who will receive access and communications about the service. |
+| `card_id` | Many2one → \`hr.rfid.card\` | RFID Card |  | ✓ | Physical or digital card assigned to the customer for access. • Access method: Card that customer uses to gain physical access • Card types: Can be RFID card or barcode card (the barcode can be shown on a phone screen) • Creation: Automatically created during service sale process • Security: Activated/deactivated according to service period This is the physical/digital token the customer uses to access areas. |
 | `card_number` | Char | Card Number |  | - | Unique identifier/number of the card assigned to this service sale. |
-| `access_group_contact_rel` | Many2one → \`hr.rfid.access.group.contact.rel\` | Access Permission |  | ✓ | Technical link between customer and access group that grants permissions.        |
-| `visits` | Integer | Remaining Visits |  | - | How many more times the customer can come in on this service. Every entry throug |
+| `access_group_contact_rel` | Many2one → \`hr.rfid.access.group.contact.rel\` | Access Permission |  | ✓ | Technical link between customer and access group that grants permissions. • Purpose: System record that actually grants access to doors/areas • Timing: Controls when access starts and ends • Visits: Tracks remaining visits for visit-based services • Automatic: Created and managed automatically by the system This is the technical record that enables physical access for the customer. |
+| `visits` | Integer | Remaining Visits |  | - | How many more times the customer can come in on this service. Every entry through a door of the service takes one; at zero the service is over. A service sold for a period only, with no limit on visits, shows 0. |
 
 #### Notable methods
 
@@ -590,20 +590,20 @@ Python class `RfidServiceBaseSaleWiz` in `models/rfid_service_sale_wiz.py:17`.  
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `extend_sale_id` | Many2one → \`rfid.service.sale\` | Extend Sale |  | ✓ | When set, the wizard runs in Extend mode — it adds time to the linked sale inste |
+| `extend_sale_id` | Many2one → \`rfid.service.sale\` | Extend Sale |  | ✓ | When set, the wizard runs in Extend mode - it adds time to the linked sale instead of creating a new one. Populated automatically from the Extend action on the existing sale. |
 | `ext_start_date` | Datetime | Old start |  | - | Original start date of the sale being extended (shown for reference). |
-| `ext_end_date` | Datetime | Old end |  | - | Original end date of the sale being extended (shown for reference). The new end  |
-| `service_id` | Many2one → \`rfid.service\` | Service |  | ✓ | Catalog entry from which the card inherits its access group, time window and car |
-| `fixed_time` | Boolean | *from service_id.fixed_time* |  | - | Mirrors the service's Fixed Time flag — when true, the end date snaps to a fixed |
-| `generate_barcode_card` | Boolean | *from service_id.generate_barcode_card* |  | - | Mirrors the service flag — when true, the wizard auto-generates a printable barc |
-| `parent_id` | Many2one → \`res.partner\` | *from service_id.parent_id* |  | - | Parent partner the new visitor contact will be filed under (inherited from the s |
+| `ext_end_date` | Datetime | Old end |  | - | Original end date of the sale being extended (shown for reference). The new end below replaces it on confirmation. |
+| `service_id` | Many2one → \`rfid.service\` | Service |  | ✓ | Catalog entry from which the card inherits its access group, time window and card type. Set automatically when the wizard is opened from a service. |
+| `fixed_time` | Boolean | *from service_id.fixed_time* |  | - | Mirrors the service's Fixed Time flag - when true, the end date snaps to a fixed daily cut-off instead of a rolling interval. |
+| `generate_barcode_card` | Boolean | *from service_id.generate_barcode_card* |  | - | Mirrors the service flag - when true, the wizard auto-generates a printable barcode instead of expecting a scanned RFID number. |
+| `parent_id` | Many2one → \`res.partner\` | *from service_id.parent_id* |  | - | Parent partner the new visitor contact will be filed under (inherited from the service template). |
 | `partner_id` | Many2one → \`res.partner\` | Partner |  | ✓ | The value will be generated automatic if empty! |
-| `email` | Char | Email |  | ✓ | Visitor email address. Pre-filled from the selected partner; editing here also u |
-| `mobile` | Char | Mobile |  | ✓ | Visitor mobile/phone number. Pre-filled from the selected partner; editing here  |
-| `start_date` | Datetime | Service start |  | ✓ | Moment the card becomes active. Defaults to a calculated start based on the serv |
-| `end_date` | Datetime | Service end |  | ✓ | Moment the card stops working. Calculated from start + the service's time interv |
-| `card_number` | Char | The card number | ✓ | ✓ | The RFID number or generated barcode the visitor will carry. For RFID services,  |
-| `visits` | Integer | *from service_id.visits* |  | - | Mirrors the visits-per-card limit from the service template — informational only |
+| `email` | Char | Email |  | ✓ | Visitor email address. Pre-filled from the selected partner; editing here also updates the partner record on confirmation. |
+| `mobile` | Char | Mobile |  | ✓ | Visitor mobile/phone number. Pre-filled from the selected partner; editing here also updates the partner's phone field on confirmation (in Odoo 19 mobile was merged into phone). |
+| `start_date` | Datetime | Service start |  | ✓ | Moment the card becomes active. Defaults to a calculated start based on the service's time interval, but you can override it. |
+| `end_date` | Datetime | Service end |  | ✓ | Moment the card stops working. Calculated from start + the service's time interval; for Fixed Time services it snaps to the daily cut-off. |
+| `card_number` | Char | The card number | ✓ | ✓ | The RFID number or generated barcode the visitor will carry. For RFID services, type or scan the printed number; for barcode services, the value is generated automatically. |
+| `visits` | Integer | *from service_id.visits* |  | - | Mirrors the visits-per-card limit from the service template - informational only, the wizard does not let you override it. |
 
 #### Notable methods
 
@@ -714,7 +714,7 @@ XML records seeded at install and scheduled actions.
 
 ## UI & Frontend <a id='assets'></a>
 
-JavaScript, SCSS, OWL components and QWeb templates shipped by this module.
+Frontend files shipped by this module, by kind.
 
 
 **Asset bundles extended in the manifest**: `web.assets_tests` (tests only)
@@ -780,7 +780,7 @@ This module's own part is `models/onboarding_onboarding.py`:
 `_prepare_rendering_values` auto-completes its two steps (a `rfid.service` exists; a `rfid.service.sale` exists) for the CURRENT company
 before delegating to core, and `action_close_panel_service_setup` is the close action named on the
 onboarding record. Nothing here has to know how the banner is drawn.
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `git_log` (14)
 
@@ -844,6 +844,6 @@ Commit `9fe5aa23d7` (2023-09-26): fix demo data
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_service_base`
-- Source digest: `sha256:7f5165561e9c2a3797b5b3c4577d9f704c5ec023618138f3e2251ad08d762b31`
-- Generated at: `2026-11-23T10:04:19+00:00`
+- Source digest: `sha256:69b045ed8ee0a5a41faeafdcd598686c8df7431a776754f54f90752269a23050`
+- Generated at: `2026-12-14T15:06:39+00:00`
 - Generator: `polimex_module_knowledge`

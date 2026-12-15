@@ -90,7 +90,7 @@ class RfidServiceBaseSaleWiz(models.TransientModel):
     extend_sale_id = fields.Many2one(
         comodel_name='rfid.service.sale',
         readonly=True,
-        help="When set, the wizard runs in Extend mode — it adds time to the linked sale instead of creating a new one. Populated automatically from the Extend action on the existing sale.",
+        help="When set, the wizard runs in Extend mode - it adds time to the linked sale instead of creating a new one. Populated automatically from the Extend action on the existing sale.",
     )
     ext_start_date = fields.Datetime(
         string="Old start",
@@ -111,12 +111,12 @@ class RfidServiceBaseSaleWiz(models.TransientModel):
     fixed_time = fields.Boolean(
         related='service_id.fixed_time',
         readonly=True,
-        help="Mirrors the service's Fixed Time flag — when true, the end date snaps to a fixed daily cut-off instead of a rolling interval.",
+        help="Mirrors the service's Fixed Time flag - when true, the end date snaps to a fixed daily cut-off instead of a rolling interval.",
     )
     generate_barcode_card = fields.Boolean(
         related='service_id.generate_barcode_card',
         readonly=True,
-        help="Mirrors the service flag — when true, the wizard auto-generates a printable barcode instead of expecting a scanned RFID number.",
+        help="Mirrors the service flag - when true, the wizard auto-generates a printable barcode instead of expecting a scanned RFID number.",
     )
     parent_id = fields.Many2one(
         comodel_name='res.partner',
@@ -163,7 +163,7 @@ class RfidServiceBaseSaleWiz(models.TransientModel):
     )
     visits = fields.Integer(
         related='service_id.visits',
-        help="Mirrors the visits-per-card limit from the service template — informational only, the wizard does not let you override it.",
+        help="Mirrors the visits-per-card limit from the service template - informational only, the wizard does not let you override it.",
     )
 
     # def _inverse_end_date(self):
@@ -381,7 +381,7 @@ class RfidServiceBaseSaleWiz(models.TransientModel):
             'start_date': self.start_date,
             'end_date': self.end_date,
             'card_id': card_id.id,
-            # create_uid / write_uid are auto-managed by Odoo — don't set them
+            # create_uid / write_uid are auto-managed by Odoo - don't set them
             # manually, especially not with a recordset value (Odoo 19 rejects
             # `res.users` recordsets where an Integer FK is expected).
             'access_group_contact_rel': access_group_contact_rel.id

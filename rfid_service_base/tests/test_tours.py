@@ -14,11 +14,11 @@ class TestRfidServiceTours(HttpCase):
         cls.company = cls.env.company
         # Force English UI so the tour's text-based selectors (e.g. the
         # "Sale RFID Service" action menu entry) match irrespective of the
-        # DB's default language (workflow rule 8 — language-agnostic).
+        # DB's default language (workflow rule 8 - language-agnostic).
         en = cls.env.ref("base.lang_en")
         if not en.active:
             en.active = True
-        # start_tour() logs in as login="admin" — switch THAT user's lang
+        # start_tour() logs in as login="admin" - switch THAT user's lang
         # and timezone (the wizard's onchange does pytz.timezone(user.tz)).
         admin = cls.env["res.users"].search([("login", "=", "admin")], limit=1)
         admin.write({"lang": "en_US", "tz": "Europe/Sofia"})

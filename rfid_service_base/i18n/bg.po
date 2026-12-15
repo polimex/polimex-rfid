@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-15 12:11+0000\n"
-"PO-Revision-Date: 2026-11-16 17:49\n"
+"PO-Revision-Date: 2026-12-14 16:43\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -259,7 +259,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service__color
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_tags__color
 msgid "Color"
-msgstr "Индекс на цветa"
+msgstr "Цвят"
 
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service__color
@@ -325,7 +325,7 @@ msgstr "Компании"
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale__company_id
 msgid ""
-"Company that owns this sale — inherited from the underlying service. Used "
+"Company that owns this sale - inherited from the underlying service. Used "
 "for multi-company record-rule scoping."
 msgstr ""
 "Фирма, която притежава тази продажба - наследена от базовата услуга. "
@@ -335,7 +335,7 @@ msgstr ""
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service__company_id
 msgid ""
-"Company that owns this service template. Services are isolated per company — "
+"Company that owns this service template. Services are isolated per company - "
 "users only see services of their allowed companies."
 msgstr ""
 "Фирма, която притежава този шаблон на услуга. Услугите са изолирани по фирма "
@@ -847,14 +847,14 @@ msgstr "Минути"
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__generate_barcode_card
 msgid ""
-"Mirrors the service flag — when true, the wizard auto-generates a printable "
+"Mirrors the service flag - when true, the wizard auto-generates a printable "
 "barcode instead of expecting a scanned RFID number."
 msgstr "Картата ще бъде генерирана автоматично за четене на баркод"
 
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__fixed_time
 msgid ""
-"Mirrors the service's Fixed Time flag — when true, the end date snaps to a "
+"Mirrors the service's Fixed Time flag - when true, the end date snaps to a "
 "fixed daily cut-off instead of a rolling interval."
 msgstr ""
 "Ако времето не е фиксирано, операторът може да промени началния и крайния "
@@ -863,7 +863,7 @@ msgstr ""
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__visits
 msgid ""
-"Mirrors the visits-per-card limit from the service template — informational "
+"Mirrors the visits-per-card limit from the service template - informational "
 "only, the wizard does not let you override it."
 msgstr "Брой посещения"
 
@@ -1178,23 +1178,24 @@ msgid ""
 "Physical or digital card assigned to the customer for access.\n"
 "        \n"
 "• Access method: Card that customer uses to gain physical access\n"
-"• Card types: Can be RFID card, barcode card, or mobile badge\n"
+"• Card types: Can be RFID card or barcode card (the barcode can be shown on "
+"a phone screen)\n"
 "• Creation: Automatically created during service sale process\n"
 "• Security: Activated/deactivated according to service period\n"
 "        \n"
 "This is the physical/digital token the customer uses to access areas."
 msgstr ""
-"Физическа или дигитална карта, присвоена на клиента за достъп.\n"
+"Физическа или дигитална карта, предоставена на клиента за достъп.\n"
 "        \n"
-"• Метод на достъп: Карта, която клиентът използва за получаване на физически "
-"достъп\n"
-"• Типове карти: Може да бъде RFID карта, баркод карта или мобилен бейдж\n"
+"• Метод на достъп: Карта, с която клиентът получава физически достъп\n"
+"• Типове карти: Може да бъде карта или карта с баркод (баркодът може да се "
+"покаже на екрана на телефон)\n"
 "• Създаване: Създава се автоматично по време на процеса на продажба на "
-"услуга\n"
-"• Сигурност: Активира/деактивира се според периода на услугата\n"
+"услугата\n"
+"• Сигурност: Активира се и се деактивира според периода на услугата\n"
 "        \n"
-"Това е физическият/дигиталният токен, който клиентът използва за достъп до "
-"области."
+"Това е физическият или дигиталният токен, с който клиентът получава достъп "
+"до зоните."
 
 #. module: rfid_service_base
 #. odoo-python
@@ -1957,7 +1958,7 @@ msgstr "Седмици"
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__extend_sale_id
 msgid ""
-"When set, the wizard runs in Extend mode — it adds time to the linked sale "
+"When set, the wizard runs in Extend mode - it adds time to the linked sale "
 "instead of creating a new one. Populated automatically from the Extend "
 "action on the existing sale."
 msgstr ""
@@ -2010,3 +2011,14 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:rfid_service_base.sale_wiz_form
 msgid "Will be generated"
 msgstr "Ще се генерира"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_rfid_service_base
+msgid "RFID Service system Base"
+msgstr "Основа на системата за RFID услуги"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_rfid_service_base
+msgid "Base module for visitor management and temporary RFID access control"
+msgstr ""
+"Базов модул за управление на посетители и временен RFID контрол на достъпа"

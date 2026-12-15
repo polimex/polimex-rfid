@@ -1,14 +1,14 @@
 import { registry } from "@web/core/registry";
 
 /**
- * E2E tour — issue a visitor card from the Services catalog.
+ * E2E tour - issue a visitor card from the Services catalog.
  *
  * Golden path:
  *   1. Open Services list, click into the seeded "Tour Day Pass".
- *   2. Open Action menu → "Sale RFID Service" — the wizard opens.
+ *   2. Open Action menu → "Sale RFID Service" - the wizard opens.
  *   3. Type the card number.
  *   4. Click Encode Card. Wizard closes.
- *   5. Open Service Sales — the freshly issued sale appears.
+ *   5. Open Service Sales - the freshly issued sale appears.
  *
  * Pre-conditions (HttpCase fixture):
  *   * one rfid.service named "Tour Day Pass" with AG + card type
@@ -51,7 +51,7 @@ registry.category("web_tour.tours").add("rfid_service_base_issue_visitor_card_to
             run: "click",
         },
         {
-            content: "Wizard opened — card_number field is editable",
+            content: "Wizard opened - card_number field is editable",
             trigger: ".modal-dialog .o_field_widget[name='card_number'] input",
             // hr.rfid.card.number is digits-only; pick a 10-digit value.
             run: "edit 9000000042",
@@ -65,7 +65,7 @@ registry.category("web_tour.tours").add("rfid_service_base_issue_visitor_card_to
             expectUnloadPage: true,
         },
         {
-            content: "Wizard closed — modal dialog is gone",
+            content: "Wizard closed - modal dialog is gone",
             trigger: "body:not(:has(.modal-dialog))",
         },
     ],

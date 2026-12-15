@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-14 14:46\n"
+"PO-Revision-Date: 2026-12-14 16:55\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -5163,13 +5163,6 @@ msgstr ""
 "usuarios"
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
-msgid "Enable for virtual/mobile cards that work through cloud services"
-msgstr ""
-"Active esta opción para tarjetas virtuales/móviles que funcionan a través de"
-" servicios en la nube"
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__behind_nat
 msgid ""
 "Enable if the module is behind a firewall/router (most common). When "
@@ -8613,6 +8606,16 @@ msgstr ""
 "En un módulo compartido, su grupo de acceso solo puede usar el horario sin "
 "restricciones (24/7) por ahora. El acceso limitado por tiempo en módulos "
 "compartidos lo configura la empresa propietaria."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
+msgid ""
+"On: the system sends this card to the online controllers. Off: only for "
+"standalone controllers that keep their own card list"
+msgstr ""
+"Activado: el sistema envía esta tarjeta a los controladores en línea. "
+"Desactivado: solo para controladores autónomos que mantienen su propia lista"
+" de tarjetas"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_onboarding_onboarding

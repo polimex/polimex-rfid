@@ -93,7 +93,7 @@ Status is automatically calculated based on dates, visits, and access permission
         comodel_name='res.company',
         string='Company',
         related='service_id.company_id',
-        help="Company that owns this sale — inherited from the underlying service. Used for multi-company record-rule scoping.",
+        help="Company that owns this sale - inherited from the underlying service. Used for multi-company record-rule scoping.",
     )
     partner_id = fields.Many2one(
         comodel_name='res.partner', 
@@ -117,7 +117,7 @@ This is the person who will receive access and communications about the service.
         help="""Physical or digital card assigned to the customer for access.
         
 • Access method: Card that customer uses to gain physical access
-• Card types: Can be RFID card, barcode card, or mobile badge
+• Card types: Can be RFID card or barcode card (the barcode can be shown on a phone screen)
 • Creation: Automatically created during service sale process
 • Security: Activated/deactivated according to service period
         
