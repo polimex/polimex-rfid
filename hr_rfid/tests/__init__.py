@@ -54,3 +54,4 @@ from . import test_a_module_takes_only_a_key_its_firmware_can_have
 from . import test_a_controller_number_fits_one_byte
 from . import test_an_event_sent_again_is_recorded_once
 from . import test_the_assistant_finds_cards_and_doors_by_name
+from . import test_a_new_company_can_be_created

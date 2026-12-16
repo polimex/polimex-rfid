@@ -27,7 +27,7 @@ class ResPartner(models.Model):
     _name = 'res.partner'
     _inherit = ['res.partner']
 
-    company_id = fields.Many2one('res.company', default=lambda self: self.env.company)
+    company_id = fields.Many2one('res.company', default=lambda self: self._default_rfid_company())
 
     hr_rfid_pin_code = fields.Char(
         string='RFID PIN Code',
@@ -38,6 +38,16 @@ class ResPartner(models.Model):
         default='0000',
         tracking=True,
     )
+
+    @api.model
+    def _default_rfid_company(self):
+        """A new contact belongs to the company it is created in. The address
+        of a new company is the exception: core creates it without a company
+        (res.company.create), and the new company's warehouse and other
+        records refuse an address that belongs to another company."""
+        if self.env.context.get('hr_rfid_new_company'):
+            return False
+        return self.env.company
 
     hr_rfid_access_group_ids = fields.One2many(
         'hr.rfid.access.group.contact.rel',

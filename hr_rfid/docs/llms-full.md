@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.17
+module_version: 19.0.2.36.18
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee access control
-last_updated: '2026-12-15'
-source_digest: sha256:2ef8cafe21938991f0d99ec3716df31bc8a4f43455d322ebcc2db903d5d33961
+last_updated: '2026-12-16'
+source_digest: sha256:562fc04ef45fc99447beaf264063dd83cf6bfce250d16d5a51f1d1f852853b2b
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.17
+# RFID Access Control - `hr_rfid` v19.0.2.36.18
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.17`
+- **Version**: `19.0.2.36.18`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -2047,6 +2047,7 @@ Python class `ResCompany` in `models/res_company.py:4`.  Model.  Inherits: `res.
 
 - **`create(self, values_list)`** - decorators: `@api.model_create_multi`
   - calls `super() `create``
+  - effects: `with_context`
   - touches: `hr.rfid.time.schedule`
 
 ### `res.partner` <a id='model-res-partner'></a>
@@ -2067,6 +2068,8 @@ Python class `ResPartner` in `models/res_partner.py:26`.  Model.  Inherits: `res
 
 #### Notable methods
 
+- **`_default_rfid_company(self)`** - decorators: `@api.model`
+  - A new contact belongs to the company it is created in. The address of a new company is the exception: core creates it without a company (res.company.create), and the new company's warehouse and other…
 - **`button_partner_events(self)`** - decorators: -
   - effects: `i18n`
 - **`button_doors_list(self)`** - decorators: -
@@ -2107,7 +2110,7 @@ Python class `ResPartner` in `models/res_partner.py:26`.  Model.  Inherits: `res
   - This function receives a string containing the Machine Readable Zone (MRZ) data of a personal document, decodes the MRZ data and returns it as a dictionary. The function also performs basic…
 
 ### `res.partner.mass.wiz` <a id='model-res-partner-mass-wiz'></a>
-Python class `HrPartnerMassAccGrsWiz` in `models/res_partner.py:486`.  TransientModel (wizard).  Description: *Bulk Access Group Management for Contacts*.
+Python class `HrPartnerMassAccGrsWiz` in `models/res_partner.py:496`.  TransientModel (wizard).  Description: *Bulk Access Group Management for Contacts*.
 
 #### Fields
 
@@ -2949,7 +2952,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > remove buttons and move actions
 
-### From `git_log` (45)
+### From `git_log` (44)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -3055,6 +3058,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:2ef8cafe21938991f0d99ec3716df31bc8a4f43455d322ebcc2db903d5d33961`
-- Generated at: `2026-12-15T10:30:56+00:00`
+- Source digest: `sha256:562fc04ef45fc99447beaf264063dd83cf6bfce250d16d5a51f1d1f852853b2b`
+- Generated at: `2026-12-16T10:10:53+00:00`
 - Generator: `polimex_module_knowledge`

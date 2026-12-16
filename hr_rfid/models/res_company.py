@@ -22,6 +22,8 @@ class ResCompany(models.Model):
 
     @api.model_create_multi
     def create(self, values_list):
-        res = super(ResCompany, self).create(values_list)
+        # The address core creates for a new company belongs to no company,
+        # as without this module (res.partner `_default_rfid_company`).
+        res = super(ResCompany, self.with_context(hr_rfid_new_company=True)).create(values_list)
         self.env['hr.rfid.time.schedule'].set_company_ts()
-        return res
+        return res.with_env(self.env)
