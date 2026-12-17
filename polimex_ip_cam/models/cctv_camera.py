@@ -41,6 +41,8 @@ PLATE_SYNC_BATCH = 50
 class CctvCamera(models.Model):
     _name = 'cctv.camera'
     _description = 'CCTV Camera Management'
+    # The AI connector may find cameras by their name.
+    _mcp_search_by_name = True
     _inherit = ['mail.thread', 'mail.activity.mixin', 'balloon.mixin']
 
     # Original fields (unchanged)
@@ -246,7 +248,9 @@ class CctvCamera(models.Model):
         for record in self:
             brand_dict = dict(record._fields['brand'].selection)
             brand_label = brand_dict.get(record.brand, record.brand)
-            record.display_name = f"{record.name} ({brand_label}/ {record.model})"
+            # The model is read from the camera; until then only the brand shows.
+            details = f"{brand_label}/ {record.model}" if record.model else brand_label
+            record.display_name = f"{record.name or ''} ({details})"
 
     def action_show_reader(self):
         reader_action = self.env.ref('hr_rfid.hr_rfid_reader_action').read()[0]

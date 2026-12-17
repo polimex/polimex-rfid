@@ -5,6 +5,8 @@ from odoo import api, fields, models, exceptions
 class HrRfidWorkcode(models.Model):
     _name = 'hr.rfid.workcode'
     _description = 'RFID Workcode for Time Tracking'
+    # The AI connector may find workcodes by their name.
+    _mcp_search_by_name = True
     _inherit = ['mail.thread']
 
     _rfid_workcode_unique = models.Constraint(

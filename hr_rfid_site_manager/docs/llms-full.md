@@ -2,7 +2,7 @@
 id: hr_rfid_site_manager
 title: RFID Site Manager
 module: hr_rfid_site_manager
-module_version: 19.0.1.5.5
+module_version: 19.0.1.5.6
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: "\n        Add classification of the access control equipment\n    "
-last_updated: '2026-11-23'
-source_digest: sha256:843bc9ff56f0c741e27657e03921f322409e1936a8c80d4cfd3428f25d71168b
+last_updated: '2026-12-15'
+source_digest: sha256:7e55b228c360cb5f3016223aa5189c8012330aac1a24cbb180c421d4db68e92f
 depends:
 - hr_rfid
 - web_hierarchy
@@ -70,7 +70,7 @@ chunking:
 ---
 
 
-# RFID Site Manager - `hr_rfid_site_manager` v19.0.1.5.5
+# RFID Site Manager - `hr_rfid_site_manager` v19.0.1.5.6
 
 
         Add classification of the access control equipment
@@ -84,7 +84,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_site_manager`
-- **Version**: `19.0.1.5.5`
+- **Version**: `19.0.1.5.6`
 - **Category**: Administration
 - **License**: AGPL-3
 - **Author**: Polimex Team <software@polimex.co>
@@ -162,7 +162,7 @@ Python class `HrRFIDAccessGroup` in `models/hr_rfid_access_group.py:6`.  Model. 
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `site_id` | Many2one → \`hr.rfid.site\` | Site |  | ✓ | Site that owns this access group. The group automatically includes all doors fro |
+| `site_id` | Many2one → \`hr.rfid.site\` | Site |  | ✓ | Site that owns this access group. The group automatically includes all doors from this site and its child sites. Deleted when the site is deleted. |
 
 #### Notable methods
 
@@ -178,7 +178,7 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:4`.  Model.  Inherits
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `site_id` | Many2one → \`hr.rfid.site\` | Site |  | ✓ | Physical site where this controller is installed. Used for organizing controller |
+| `site_id` | Many2one → \`hr.rfid.site\` | Site |  | ✓ | Physical site where this controller is installed. Used for organizing controllers by location and for site-based access control and reporting. |
 
 ### `hr.rfid.ctrl.alarm.group` <a id='model-hr-rfid-ctrl-alarm-group'></a>
 Python class `HrRfidCtrlAlarmGroup` in `models/hr_rfid_ctrl_alarm_group.py:3`.  Model.  Inherits: `hr.rfid.ctrl.alarm.group`.
@@ -187,7 +187,7 @@ Python class `HrRfidCtrlAlarmGroup` in `models/hr_rfid_ctrl_alarm_group.py:3`.  
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `site_id` | Many2one → \`hr.rfid.site\` | Site |  | ✓ | Site where this alarm group is active. Used for organizing security systems by l |
+| `site_id` | Many2one → \`hr.rfid.site\` | Site |  | ✓ | Site where this alarm group is active. Used for organizing security systems by location and enabling site-wide alarm control operations. |
 
 ### `hr.rfid.door` <a id='model-hr-rfid-door'></a>
 Python class `HrRFIDDoor` in `models/hr_rfid_door.py:3`.  Model.  Inherits: `hr.rfid.door`.
@@ -196,7 +196,7 @@ Python class `HrRFIDDoor` in `models/hr_rfid_door.py:3`.  Model.  Inherits: `hr.
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `site_id` | Many2one → \`hr.rfid.site\` | Site |  | ✓ | Physical site where this door is located. Doors are automatically included in si |
+| `site_id` | Many2one → \`hr.rfid.site\` | Site |  | ✓ | Physical site where this door is located. Doors are automatically included in site access groups and used for hierarchical access control. |
 
 #### Notable methods
 
@@ -214,7 +214,7 @@ Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:4`.  Model.  Inh
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `site_id` | Many2one → \`hr.rfid.site\` | Site |  | ✓ | Site where this RFID event occurred, computed automatically from the door, contr |
+| `site_id` | Many2one → \`hr.rfid.site\` | Site |  | ✓ | Site where this RFID event occurred, computed automatically from the door, controller, or webstack location. • Source: Determined from door location, controller site, or webstack site • Purpose: Enables site-based filtering and reporting of access events • Usage: Track activity by location, generate site-specific reports This field helps analyze access patterns and security events by physical location. |
 
 #### Notable methods
 
@@ -227,21 +227,21 @@ Python class `HrRFIDSite` in `models/hr_rfid_site.py:6`.  Model.  Inherits: `mai
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Name | ✓ | ✓ | Name of the site (building, floor, room, etc.). Must be unique within the parent |
-| `active` | Boolean | Active |  | ✓ | Uncheck to archive this site. Archived sites are hidden from most views but pres |
-| `color` | Integer | Color Index |  | ✓ | Color coding for visual identification in hierarchy view. Choose different color |
-| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns this site. Used for multi-company access control and data sepa |
-| `make_access_group` | Boolean | Make access group |  | ✓ | Automatically create and maintain an access group for this site.          • When |
+| `name` | Char | Name | ✓ | ✓ | Name of the site (building, floor, room, etc.). Must be unique within the parent site. |
+| `active` | Boolean | Active |  | ✓ | Uncheck to archive this site. Archived sites are hidden from most views but preserve historical data. |
+| `color` | Integer | Color Index |  | ✓ | Color coding for visual identification in hierarchy view. Choose different colors to distinguish site types or importance levels. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns this site. Used for multi-company access control and data separation. |
+| `make_access_group` | Boolean | Make access group |  | ✓ | Automatically create and maintain an access group for this site. • When enabled: Creates an access group containing all doors in this site and child sites • Access control: Assign people to this group to grant access to all site doors • Automatic updates: Door changes automatically update the access group Useful for: Building access, department access, or hierarchical permissions. |
 | `parent_path` | Char | Parent Path |  | ✓ |  |
-| `parent_id` | Many2one → \`hr.rfid.site\` | Parent site |  | ✓ | Parent site in the hierarchy. For example: Building > Floor > Room. Leave empty  |
-| `child_ids` | One2many → \`hr.rfid.site\` | Child sites |  | ✓ | Sites that are hierarchically below this site. For example: floors within a buil |
-| `webstack_ids` | One2many → \`hr.rfid.webstack\` | Modules |  | ✓ | RFID communication modules (webstacks) installed at this site. Each module can m |
-| `controller_ids` | One2many → \`hr.rfid.ctrl\` | Controllers |  | ✓ | RFID controllers located at this site. Controllers manage individual doors and r |
-| `door_ids` | One2many → \`hr.rfid.door\` | Doors |  | ✓ | Physical doors and access points at this site. Each door can have entry and exit |
-| `child_door_ids` | One2many → \`hr.rfid.door\` | Child doors |  | - | All doors from child sites, computed automatically. Used for hierarchical access |
-| `access_group_ids` | One2many → \`hr.rfid.access.group\` | Access groups |  | ✓ | Access control groups automatically created for this site. Groups contain all do |
-| `alarm_line_group_ids` | One2many → \`hr.rfid.ctrl.alarm.group\` | Alarm Groups |  | ✓ | Security alarm groups configured for this site. Used for arming/disarming securi |
-| `state` | Selection | Alarm Group State |  | - | Current security state of alarm groups at this site. Shows whether security syst |
+| `parent_id` | Many2one → \`hr.rfid.site\` | Parent site |  | ✓ | Parent site in the hierarchy. For example: Building > Floor > Room. Leave empty for top-level sites. Prevents deletion if child sites exist. |
+| `child_ids` | One2many → \`hr.rfid.site\` | Child sites |  | ✓ | Sites that are hierarchically below this site. For example: floors within a building, or rooms within a floor. Child sites inherit access permissions when using access groups. |
+| `webstack_ids` | One2many → \`hr.rfid.webstack\` | Modules |  | ✓ | RFID communication modules (webstacks) installed at this site. Each module can manage multiple controllers and provides network connectivity. |
+| `controller_ids` | One2many → \`hr.rfid.ctrl\` | Controllers |  | ✓ | RFID controllers located at this site. Controllers manage individual doors and readers, handling access control decisions and event logging. |
+| `door_ids` | One2many → \`hr.rfid.door\` | Doors |  | ✓ | Physical doors and access points at this site. Each door can have entry and exit readers for tracking person movement and access control. |
+| `child_door_ids` | One2many → \`hr.rfid.door\` | Child doors |  | - | All doors from child sites, computed automatically. Used for hierarchical access control - when creating access groups, doors from child sites are included. |
+| `access_group_ids` | One2many → \`hr.rfid.access.group\` | Access groups |  | ✓ | Access control groups automatically created for this site. Groups contain all doors from this site and child sites. Assign people to these groups to grant site access. |
+| `alarm_line_group_ids` | One2many → \`hr.rfid.ctrl.alarm.group\` | Alarm Groups |  | ✓ | Security alarm groups configured for this site. Used for arming/disarming security systems and managing intrusion detection across the site. |
+| `state` | Selection | Alarm Group State |  | - | Current security state of alarm groups at this site. Shows whether security systems are armed or disarmed. Changes automatically when alarm state changes. |
 | `child_count` | Integer | Child Count |  | - | Number of child sites under this site in the hierarchy. |
 | `webstack_count` | Integer | Module Count |  | - | Number of RFID communication modules (webstacks) at this site. |
 | `controller_count` | Integer | Controller Count |  | - | Number of RFID controllers at this site. |
@@ -289,7 +289,7 @@ Python class `HrRFIDWebStack` in `models/hr_rfid_webstack.py:4`.  Model.  Inheri
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `site_id` | Many2one → \`hr.rfid.site\` | Site |  | ✓ | Physical site where this communication module (webstack) is installed. Used for  |
+| `site_id` | Many2one → \`hr.rfid.site\` | Site |  | ✓ | Physical site where this communication module (webstack) is installed. Used for organizing network infrastructure and site-based management. |
 
 ### `res.partner` <a id='model-res-partner'></a>
 Python class `ResPartner` in `models/res_partner.py:4`.  Model.  Inherits: `res.partner`.
@@ -298,7 +298,7 @@ Python class `ResPartner` in `models/res_partner.py:4`.  Model.  Inherits: `res.
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `site_ids` | Many2many → \`hr.rfid.site\` | Sites |  | ✓ | Sites where this person has access or is responsible for.          • For employe |
+| `site_ids` | Many2many → \`hr.rfid.site\` | Sites |  | ✓ | Sites where this person has access or is responsible for. • For employees: Sites where they work or have access • For visitors: Sites they are permitted to visit • For companies: Sites they manage or have contracts with This affects which access groups are available for assignment. |
 
 #### Notable methods
 
@@ -396,7 +396,7 @@ XML records seeded at install and scheduled actions.
 
 ## UI & Frontend <a id='assets'></a>
 
-JavaScript, SCSS, OWL components and QWeb templates shipped by this module.
+Frontend files shipped by this module, by kind.
 
 
 **OWL components**: `SiteChart`
@@ -441,7 +441,7 @@ Visual assets shipped with the module.
 
 
 ## FAQ & Troubleshooting <a id='faq'></a>
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `git_log` (4)
 
@@ -465,6 +465,6 @@ Commit `50d27edfbb` (2025-11-03): [FIX] hr_rfid_site_manager: Fix XPath inherita
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_site_manager`
-- Source digest: `sha256:843bc9ff56f0c741e27657e03921f322409e1936a8c80d4cfd3428f25d71168b`
-- Generated at: `2026-11-23T10:04:54+00:00`
+- Source digest: `sha256:7e55b228c360cb5f3016223aa5189c8012330aac1a24cbb180c421d4db68e92f`
+- Generated at: `2026-12-15T13:39:41+00:00`
 - Generator: `polimex_module_knowledge`

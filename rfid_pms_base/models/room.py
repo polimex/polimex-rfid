@@ -5,6 +5,8 @@ from odoo.exceptions import ValidationError
 class SchEncoderRoom(models.Model):
     _name = 'rfid_pms_base.room'
     _description = 'Rooms'
+    # The AI connector may find rooms by their name.
+    _mcp_search_by_name = True
     _order = 'number'
 
     name = fields.Char(

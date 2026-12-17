@@ -124,6 +124,8 @@ class HrRfidController(models.Model):
     _name = 'hr.rfid.ctrl'
     _inherit = ['mail.thread', 'balloon.mixin']
     _description = 'Controller'
+    # The AI connector may find controllers by their name.
+    _mcp_search_by_name = True
     # Within one module, not in the whole database. A controller's serial
     # number has four characters, so in a database shared by many sites two
     # controllers of one type with one serial are a matter of time - the first

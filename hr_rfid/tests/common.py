@@ -18,6 +18,57 @@ def f0_with_mode_byte(f0, mode_byte):
     interlocking, 0x20 external database, 0x40 relay time factor."""
     return '%s%02X%s' % (f0[:42], mode_byte, f0[44:])
 
+
+def assert_found_by_name(case, records):
+    """What the AI connector does with a word a person names: every record's
+    object says it may be found by name (`_mcp_search_by_name`, read by the
+    connector with getattr), and a search by the name a person gives the
+    record finds it. Shared by the modules of the RFID set, each for the
+    objects it defines."""
+    for record in records:
+        name = record[record._rec_name]
+        with case.subTest(model=record._name, name=name):
+            # An empty name would search for everything and prove nothing.
+            case.assertTrue(isinstance(name, str) and name, "the record has no name")
+            case.assertIs(
+                getattr(case.env.registry[record._name], "_mcp_search_by_name", None),
+                True,
+            )
+            found = case.env[record._name].name_search(name)
+            case.assertIn(record.id, [row[0] for row in found])
+            case.assertFalse(case.env[record._name].name_search("Nobody Calls It This"))
+
+
+def create_controller(env, serial, ctrl_id, name=None):
+    """One controller on its own module, for a test that needs a controller
+    and nothing of the communication behind it."""
+    webstack = env["hr.rfid.webstack"].create(
+        {
+            "name": "Module %s" % serial,
+            "serial": serial,
+            "company_id": env.company.id,
+            "available": "a",
+            "tz": "Europe/Sofia",
+            "active": True,
+        }
+    )
+    return env["hr.rfid.ctrl"].create(
+        {
+            "name": name or "Controller %s" % serial,
+            "ctrl_id": ctrl_id,
+            "webstack_id": webstack.id,
+        }
+    )
+
+
+def create_door(env, name, serial, ctrl_id, number):
+    """One door on its own module and controller, for a test that needs a door
+    and nothing of the hardware behind it."""
+    ctrl = create_controller(env, serial, ctrl_id)
+    return env["hr.rfid.door"].create(
+        {"name": name, "number": number, "controller_id": ctrl.id, "company_id": env.company.id}
+    )
+
 _controllers_created = 0
 _TIMEOUT = 500
 

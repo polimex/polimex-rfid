@@ -2,7 +2,7 @@
 id: polimex_ip_cam
 title: IP Camera Management
 module: polimex_ip_cam
-module_version: 19.0.1.20.5
+module_version: 19.0.1.20.7
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Module for managing IP cameras via manufacturers integration integration
-last_updated: '2026-12-14'
-source_digest: sha256:103cee9510d257ea06d538f5324e7e64fde71fffa8a2cf4eb1acc5334824814a
+last_updated: '2026-12-15'
+source_digest: sha256:6344f8676b8fc8c4474e2ff8cfc8c6390a10ad8a7e59bb15dd724b93f57bbd23
 depends:
 - hr_rfid
 entities:
@@ -76,7 +76,7 @@ chunking:
 ---
 
 
-# IP Camera Management - `polimex_ip_cam` v19.0.1.20.5
+# IP Camera Management - `polimex_ip_cam` v19.0.1.20.7
 
 Module for managing IP cameras via manufacturers integration integration
 
@@ -88,7 +88,7 @@ Module for managing IP cameras via manufacturers integration integration
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `polimex_ip_cam`
-- **Version**: `19.0.1.20.5`
+- **Version**: `19.0.1.20.7`
 - **Category**: Hidden/Tools
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -1056,7 +1056,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: - set a default image
 
-**TODO** in `models/cctv_camera.py:124`
+**TODO** in `models/cctv_camera.py:126`
 
 > - set a default image
 
@@ -1134,6 +1134,6 @@ Commit `5613cc9c06` (2025-03-28): Fix typo in method name for danger balloon not
 ## Source provenance <a id='provenance'></a>
 
 - Module: `polimex_ip_cam`
-- Source digest: `sha256:103cee9510d257ea06d538f5324e7e64fde71fffa8a2cf4eb1acc5334824814a`
-- Generated at: `2026-12-14T13:11:20+00:00`
+- Source digest: `sha256:6344f8676b8fc8c4474e2ff8cfc8c6390a10ad8a7e59bb15dd724b93f57bbd23`
+- Generated at: `2026-12-15T13:43:22+00:00`
 - Generator: `polimex_module_knowledge`

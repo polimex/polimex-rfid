@@ -10,6 +10,8 @@ class CtrlTemperatureAndHumidity(models.Model):
     _name = 'hr.rfid.ctrl.th'
     _inherit = ['mail.thread']
     _description = 'Temperature and Humidity Sensor'
+    # The AI connector may find sensors by their name.
+    _mcp_search_by_name = True
 
     active = fields.Boolean(
         default=True,

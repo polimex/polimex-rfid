@@ -6,16 +6,12 @@
         Add classification of the access control equipment
     """,
 
-    'description': """
-         Add classification of the access control equipment for the site management
-    """,
-
     'author': "Polimex Team <software@polimex.co>",
     'website': "https://polimex.co",
 
     # for the full list
     'category': 'Administration',
-    'version': '19.0.1.5.5',
+    'version': '19.0.1.5.6',
     'license': 'AGPL-3',
 
     # any module necessary for this one to work correctly

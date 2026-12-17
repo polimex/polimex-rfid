@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: "\n        Base module for visitor management and temporary RFID access control\n    "
-last_updated: '2026-12-14'
-source_digest: sha256:69b045ed8ee0a5a41faeafdcd598686c8df7431a776754f54f90752269a23050
+last_updated: '2026-12-15'
+source_digest: sha256:df1122e448897d72214c2c3804ece53d3c9fedd8c3db1c96003bc4f1b06100af
 companion_doc: llms-full.md
 ---
 

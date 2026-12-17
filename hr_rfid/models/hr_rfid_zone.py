@@ -18,6 +18,8 @@ LATE_PASSAGE_AFTER_MINUTES = 10
 class HrRfidZone(models.Model):
     _name = 'hr.rfid.zone'
     _description = 'Zone'
+    # The AI connector may find zones by their name.
+    _mcp_search_by_name = True
     _inherit = ['mail.thread']
 
     name = fields.Char(

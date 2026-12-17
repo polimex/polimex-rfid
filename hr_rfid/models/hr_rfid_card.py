@@ -546,6 +546,8 @@ class HrRfidCardType(models.Model):
     _name = 'hr.rfid.card.type'
     _inherit = ['mail.thread']
     _description = 'Card Type'
+    # The AI connector may find card types by their name.
+    _mcp_search_by_name = True
 
     name = fields.Char(
         string='Type Name',

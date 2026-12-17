@@ -17,6 +17,8 @@ class HrRfidTimeSchedule(models.Model):
     _name = 'hr.rfid.time.schedule'
     _inherit = ['mail.thread']
     _description = 'Time Schedule'
+    # The AI connector may find time schedules by their name.
+    _mcp_search_by_name = True
 
     name = fields.Char(
         string='Name',

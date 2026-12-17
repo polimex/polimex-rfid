@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: "\n        Add classification of the access control equipment\n    "
-last_updated: '2026-11-23'
-source_digest: sha256:843bc9ff56f0c741e27657e03921f322409e1936a8c80d4cfd3428f25d71168b
+last_updated: '2026-12-15'
+source_digest: sha256:7e55b228c360cb5f3016223aa5189c8012330aac1a24cbb180c421d4db68e92f
 companion_doc: llms-full.md
 ---
 

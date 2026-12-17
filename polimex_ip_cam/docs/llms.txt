@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Module for managing IP cameras via manufacturers integration integration
-last_updated: '2026-12-14'
-source_digest: sha256:103cee9510d257ea06d538f5324e7e64fde71fffa8a2cf4eb1acc5334824814a
+last_updated: '2026-12-15'
+source_digest: sha256:6344f8676b8fc8c4474e2ff8cfc8c6390a10ad8a7e59bb15dd724b93f57bbd23
 companion_doc: llms-full.md
 ---
 

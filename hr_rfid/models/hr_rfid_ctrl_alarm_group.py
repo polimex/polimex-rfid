@@ -4,6 +4,8 @@ from odoo import fields, models, api
 class HrRfidCtrlAlarmGroup(models.Model):
     _name = 'hr.rfid.ctrl.alarm.group'
     _description = 'Alarm system groups'
+    # The AI connector may find alarm groups by their name.
+    _mcp_search_by_name = True
     _inherit = ['mail.thread', 'balloon.mixin']
 
     name = fields.Char(

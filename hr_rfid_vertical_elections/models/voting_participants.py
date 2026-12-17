@@ -4,6 +4,8 @@ from odoo import fields, models, api
 class VotingParticipants(models.Model):
     _name = 'voting.participants'
     _description = 'Voting Participants'
+    # The AI connector may find participant lists by their name.
+    _mcp_search_by_name = True
     _inherit = ['mail.thread']
 
 

@@ -9,6 +9,8 @@ class VotingDisplay(models.Model):
     _name = 'voting.display'
     _inherit = ["mail.thread"]
     _description = 'Voting Display'
+    # The AI connector may find voting displays by their name.
+    _mcp_search_by_name = True
 
 
     name = fields.Char(

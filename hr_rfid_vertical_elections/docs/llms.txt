@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: HR RFID Vertical Elections
-last_updated: '2026-11-23'
-source_digest: sha256:b54ac922530cc7e208ffeffffb8b53ae5fb8486d774b831b6aa7bfd1a12a1065
+last_updated: '2026-12-15'
+source_digest: sha256:58646190604e6c9cb4a1cee49fa4da36e2f8dffa9d1a73d3d1e67f9a02c602c9
 companion_doc: llms-full.md
 ---
 

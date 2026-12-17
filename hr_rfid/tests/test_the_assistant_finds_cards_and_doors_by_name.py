@@ -12,19 +12,11 @@ leads to finds the right record.
 
 from odoo.tests.common import tagged
 
-from .common import RFIDAppCase
+from .common import RFIDAppCase, assert_found_by_name, create_controller
 
 
 @tagged("post_install", "-at_install", "rfid", "rfid_card")
 class TestTheAssistantFindsCardsAndDoorsByName(RFIDAppCase):
-    def test_card_and_door_declare_themselves(self):
-        for model in ("hr.rfid.card", "hr.rfid.door"):
-            with self.subTest(model=model):
-                self.assertIs(
-                    getattr(self.env.registry[model], "_mcp_search_by_name", None),
-                    True,
-                )
-
     def test_a_card_is_found_by_its_number(self):
         card = self.env["hr.rfid.card"].create(
             {
@@ -33,23 +25,12 @@ class TestTheAssistantFindsCardsAndDoorsByName(RFIDAppCase):
                 "company_id": self.test_company_id,
             }
         )
+        self.assertIs(self.env.registry["hr.rfid.card"]._mcp_search_by_name, True)
         found = self.env["hr.rfid.card"].name_search("0012345678")
         self.assertEqual([row[0] for row in found], [card.id])
 
     def test_a_door_is_found_by_its_name(self):
-        webstack = self.env["hr.rfid.webstack"].create(
-            {
-                "name": "Assistant Stack",
-                "serial": "ASST00001",
-                "company_id": self.test_company_id,
-                "available": "a",
-                "tz": "Europe/Sofia",
-                "active": True,
-            }
-        )
-        ctrl = self.env["hr.rfid.ctrl"].create(
-            {"name": "Assistant Controller", "ctrl_id": 93, "webstack_id": webstack.id}
-        )
+        ctrl = create_controller(self.env, "ASST00001", 93)
         doors = self.env["hr.rfid.door"].create(
             [
                 {
@@ -61,6 +42,63 @@ class TestTheAssistantFindsCardsAndDoorsByName(RFIDAppCase):
                 for name, number in (("Archive Room", 9301), ("Loading Bay", 9302))
             ]
         )
+        assert_found_by_name(self, doors[0])
         found = self.env["hr.rfid.door"].name_search("Archive Room")
         self.assertEqual([row[0] for row in found], [doors[0].id])
         self.assertFalse(self.env["hr.rfid.door"].name_search("Boiler House"))
+
+    def test_the_hardware_and_the_access_setup_are_found_by_name(self):
+        """A person asks about "the Garage controller", "the Night Shift
+        schedule" or "the Visitors group": every object of access control a
+        person names is found by its name."""
+        env = self.env
+        ctrl = create_controller(env, "ASST00002", 94, name="Garage Controller")
+        records = [
+            ctrl.webstack_id,
+            ctrl,
+            env["hr.rfid.reader"].create(
+                {
+                    "name": "Garage Entry Reader",
+                    "controller_id": ctrl.id,
+                    "number": 1,
+                    "reader_type": "0",
+                }
+            ),
+            env["hr.rfid.access.group"].create(
+                {"name": "Visitors Group", "company_id": self.test_company_id}
+            ),
+            env["hr.rfid.zone"].create(
+                {"name": "Parking Zone", "company_id": self.test_company_id}
+            ),
+            env["hr.rfid.time.schedule"].create({"name": "Night Shift", "number": 50}),
+            env["hr.rfid.workcode"].create({"name": "Lunch Break", "workcode": "0077"}),
+            env["hr.rfid.card.type"].create({"name": "Visitor Badge"}),
+            env["hr.rfid.ctrl.alarm.group"].create(
+                {
+                    "name": "Warehouse Alarm",
+                    "company_id": self.test_company_id,
+                    "alarm_line_ids": [
+                        (
+                            0,
+                            0,
+                            {
+                                "name": "Warehouse Door Sensor",
+                                "line_number": 1,
+                                "controller_id": ctrl.id,
+                            },
+                        )
+                    ],
+                }
+            ),
+            env["hr.rfid.ctrl.emergency.group"].create(
+                {"name": "Fire Exits Group", "company_id": self.test_company_id}
+            ),
+            env["hr.rfid.ctrl.th"].create(
+                {
+                    "name": "Server Room Sensor",
+                    "sensor_number": 1,
+                    "controller_id": ctrl.id,
+                }
+            ),
+        ]
+        assert_found_by_name(self, records)

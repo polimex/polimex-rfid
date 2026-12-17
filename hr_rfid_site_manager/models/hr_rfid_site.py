@@ -6,8 +6,13 @@ from odoo.exceptions import UserError
 class HrRFIDSite(models.Model):
     _name = 'hr.rfid.site'
     _description = 'Building manager site classification'
+    # The AI connector may find sites by their name.
+    _mcp_search_by_name = True
     _inherit = ['mail.thread', 'avatar.mixin']
-    _rec_names_search=['name', 'parent_id']
+    # A site is found by its name and by the name of the site it belongs to.
+    # The parent's name, not the parent: the parent is a site too, and a search
+    # through it would search its parent the same way, without end.
+    _rec_names_search = ['name', 'parent_id.name']
     _parent_store = True
 
 

@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: RFID PMS system Base structures
-last_updated: '2026-11-23'
-source_digest: sha256:effb668d17081e4e6b350a685f41145cde41fddf74bbf3c242a0c3b510bc503b
+last_updated: '2026-12-15'
+source_digest: sha256:6c056a7bbd1a28da70d3a7bf9507a3481d369c41286cbd7a4afd6aa408e9b07b
 companion_doc: llms-full.md
 ---
 

@@ -5,6 +5,8 @@ class HrRfidReader(models.Model):
     _name = 'hr.rfid.reader'
     _inherit = ['mail.thread']
     _description = 'Reader'
+    # The AI connector may find readers by their name.
+    _mcp_search_by_name = True
 
     reader_types = [
         ('0', 'In'),

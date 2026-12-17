@@ -73,6 +73,8 @@ class HrRfidWebstack(models.Model):
     _name = 'hr.rfid.webstack'
     _inherit = ['mail.activity.mixin', 'mail.thread', 'balloon.mixin']
     _description = 'Module'
+    # The AI connector may find modules by their name.
+    _mcp_search_by_name = True
 
     _serial_uniq = models.Constraint(
         "UNIQUE (serial)",

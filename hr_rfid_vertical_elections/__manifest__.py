@@ -4,11 +4,10 @@
 {
     'name': 'RFID Elections',
     'summary': 'HR RFID Vertical Elections',
-    'description': 'Organize your elections with RFID',
     'author': "Polimex Dev Team",
     'website': "https://polimex.co",
     'category': 'Human Resources',
-    'version': '19.0.1.8.3',
+    'version': '19.0.1.8.4',
     'license': 'AGPL-3',
     'depends': ['hr_rfid', 'bus', 'onboarding'],
     'data': [

@@ -11,6 +11,8 @@ _logger = logging.getLogger(__name__)
 class BaseRFIDService(models.Model):
     _name = 'rfid.service.sale'
     _description = 'RFID Service Sales'
+    # The AI connector may find service sales by their name.
+    _mcp_search_by_name = True
     _order = 'create_date desc'
     _inherit = "mail.thread"
 
@@ -21,7 +23,8 @@ class BaseRFIDService(models.Model):
 
     name = fields.Char(
         string='Sale Reference',
-        default=lambda self: self.env['ir.sequence'].next_by_code('rfid.service'),
+        # The same numbering the sale wizard uses (data/data.xml).
+        default=lambda self: self.env['ir.sequence'].next_by_code('base.rfid.service'),
         help="""Unique identifier for this service sale transaction.
         
 • Purpose: Track and reference individual service sales

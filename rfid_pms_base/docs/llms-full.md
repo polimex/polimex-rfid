@@ -2,7 +2,7 @@
 id: rfid_pms_base
 title: RFID PMS Base
 module: rfid_pms_base
-module_version: 19.0.0.12.2
+module_version: 19.0.0.12.3
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: RFID PMS system Base structures
-last_updated: '2026-11-23'
-source_digest: sha256:effb668d17081e4e6b350a685f41145cde41fddf74bbf3c242a0c3b510bc503b
+last_updated: '2026-12-15'
+source_digest: sha256:6c056a7bbd1a28da70d3a7bf9507a3481d369c41286cbd7a4afd6aa408e9b07b
 depends:
 - hr_rfid
 - onboarding
@@ -67,7 +67,7 @@ chunking:
 ---
 
 
-# RFID PMS Base - `rfid_pms_base` v19.0.0.12.2
+# RFID PMS Base - `rfid_pms_base` v19.0.0.12.3
 
 RFID PMS system Base structures
 
@@ -79,7 +79,7 @@ RFID PMS system Base structures
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_pms_base`
-- **Version**: `19.0.0.12.2`
+- **Version**: `19.0.0.12.3`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -449,12 +449,12 @@ Python class `RfidPmsBaseCardEncodeWiz` in `models/card_encode_wiz.py:7`.  Trans
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `room_id` | Many2one → \`rfid_pms_base.room\` | Room |  | ✓ | The hotel room this card opens. Set automatically from the kanban card you click |
-| `reservation` | Char | Reservation |  | ✓ | Reservation reference used as the parent partner name (e.g. R002615). Only meani |
-| `checkin_date` | Datetime | Check In |  | ✓ | Moment the card starts working. In New mode defaults to now; in Current mode inh |
-| `checkout_date` | Datetime | Check Out |  | ✓ | Moment the card stops working. In New mode defaults to tomorrow at 09:00; in Cur |
-| `mode` | Selection | Mode |  | ✓ | New = open a fresh reservation and revoke any leftover cards; Current = add anot |
-| `card_number` | Char | The card number | ✓ | ✓ | Number printed on the RFID card or barcode. The wizard zero-pads to 10 digits be |
+| `room_id` | Many2one → \`rfid_pms_base.room\` | Room |  | ✓ | The hotel room this card opens. Set automatically from the kanban card you clicked New / Add on. |
+| `reservation` | Char | Reservation |  | ✓ | Reservation reference used as the parent partner name (e.g. R002615). Only meaningful in New mode; in Current mode the wizard reuses the existing reservation. |
+| `checkin_date` | Datetime | Check In |  | ✓ | Moment the card starts working. In New mode defaults to now; in Current mode inherits from the room's first guest card. |
+| `checkout_date` | Datetime | Check Out |  | ✓ | Moment the card stops working. In New mode defaults to tomorrow at 09:00; in Current mode inherits from the room's first guest card. Maximum 30 days from check-in. |
+| `mode` | Selection | Mode |  | ✓ | New = open a fresh reservation and revoke any leftover cards; Current = add another card to the room's existing reservation. |
+| `card_number` | Char | The card number | ✓ | ✓ | Number printed on the RFID card or barcode. The wizard zero-pads to 10 digits before checking the card pool. If the number is in use and the existing card is inactive or already linked to a contact, it gets recycled. |
 
 #### Notable methods
 
@@ -487,22 +487,22 @@ Python class `SchEncoderRoom` in `models/room.py:5`.  Model.  Description: *Room
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Name | ✓ | ✓ | Friendly label for the room shown to the receptionist (e.g. 'Suite 101' or 'Twin |
-| `group` | Char | Group |  | ✓ | Optional grouping label used to split the kanban into columns (e.g. floor or win |
-| `number` | Integer | Internal number | ✓ | ✓ | Numeric identifier the controller uses to address this room's door. Must be uniq |
-| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns the room. Hotel data is isolated per company; users only see r |
-| `door_id` | Many2one → \`hr.rfid.door\` | Room door | ✓ | ✓ | The controller door wired to this room's lock. The DND, Clean and Card-present f |
-| `access_group_id` | Many2one → \`hr.rfid.access.group\` | Guest Group | ✓ | ✓ | Access group the issued guest cards are added to. Defines which doors a card can |
+| `name` | Char | Name | ✓ | ✓ | Friendly label for the room shown to the receptionist (e.g. 'Suite 101' or 'Twin Sea View'). The internal number below is the technical identifier used by the controller. |
+| `group` | Char | Group |  | ✓ | Optional grouping label used to split the kanban into columns (e.g. floor or wing). Rooms with the same group appear side by side. |
+| `number` | Integer | Internal number | ✓ | ✓ | Numeric identifier the controller uses to address this room's door. Must be unique across the whole hotel; valid range 1–65535. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns the room. Hotel data is isolated per company; users only see rooms of their allowed companies. |
+| `door_id` | Many2one → \`hr.rfid.door\` | Room door | ✓ | ✓ | The controller door wired to this room's lock. The DND, Clean and Card-present flags shown on the kanban card mirror this door's hotel-mode state. |
+| `access_group_id` | Many2one → \`hr.rfid.access.group\` | Guest Group | ✓ | ✓ | Access group the issued guest cards are added to. Defines which doors a card can open (typically the room + common areas) and on what schedule. |
 | `all_employee_ids` | Many2many → \`hr.rfid.access.group.employee.rel\` | All employees |  | - | All employees that use this access group, including the ones from the inheritors |
 | `all_contact_ids` | Many2many → \`hr.rfid.access.group.contact.rel\` | All contacts |  | - | All contacts that use this access group, including the ones from the inheritors |
-| `reservation` | Many2one → \`res.partner\` | Reservation |  | - | Parent partner that groups every guest card currently issued for this room. Empt |
-| `hb_dnd` | Boolean | DND button pressed |  | - | True when the guest pressed Do Not Disturb on the in-room console. Staff cards s |
-| `hb_clean` | Boolean | Clean button pressed |  | - | True when the guest requested cleaning from the in-room console. Visible to hous |
-| `hb_card_present` | Boolean | Present card in reader |  | - | True while a card is inserted in the room's energy-saver reader. Used by the kan |
-| `last_temperature` | Float | Temperature |  | - | Room temperature reported by the BMS sensor. Currently a stub value until a BMS  |
-| `last_humidity` | Float | Humidity |  | - | Room humidity reported by the BMS sensor. Currently a stub value until a BMS sen |
-| `last_occupancy` | Char | Occupancy |  | - | Occupancy state reported by the BMS sensor. Currently a stub value until a BMS s |
-| `last_insert_name` | Char | Last Insert Card |  | - | Name of the employee or guest whose card was last inserted at the room's energy- |
+| `reservation` | Many2one → \`res.partner\` | Reservation |  | - | Parent partner that groups every guest card currently issued for this room. Empty when the room is free; populated automatically when the first card is encoded. |
+| `hb_dnd` | Boolean | DND button pressed |  | - | True when the guest pressed Do Not Disturb on the in-room console. Staff cards still open the door; cleaning carts visiting the room will see the DND flag on the kanban card. |
+| `hb_clean` | Boolean | Clean button pressed |  | - | True when the guest requested cleaning from the in-room console. Visible to housekeeping on the kanban so they know which rooms to prioritise. |
+| `hb_card_present` | Boolean | Present card in reader |  | - | True while a card is inserted in the room's energy-saver reader. Used by the kanban to switch the guest icon between present / absent and to gate the Last Insert Card label. |
+| `last_temperature` | Float | Temperature |  | - | Room temperature reported by the BMS sensor. Currently a stub value until a BMS sensor module is connected. |
+| `last_humidity` | Float | Humidity |  | - | Room humidity reported by the BMS sensor. Currently a stub value until a BMS sensor module is connected. |
+| `last_occupancy` | Char | Occupancy |  | - | Occupancy state reported by the BMS sensor. Currently a stub value until a BMS sensor module is connected. |
+| `last_insert_name` | Char | Last Insert Card |  | - | Name of the employee or guest whose card was last inserted at the room's energy-saver reader. Shown only while a card is currently in the reader. |
 
 #### Notable methods
 
@@ -522,8 +522,8 @@ Python class `RoomMoveWiz` in `models/room_move_wiz.py:4`.  TransientModel (wiza
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `room_from_id` | Many2one → \`rfid_pms_base.room\` | Room From |  | ✓ | Source room the reservation is currently registered against. Read-only — set aut |
-| `room_to_id` | Many2one → \`rfid_pms_base.room\` | Room To | ✓ | ✓ | Destination room. Only rooms with no active reservation are offered. After confi |
+| `room_from_id` | Many2one → \`rfid_pms_base.room\` | Room From |  | ✓ | Source room the reservation is currently registered against. Read-only — set automatically from the room you clicked Move on. |
+| `room_to_id` | Many2one → \`rfid_pms_base.room\` | Room To | ✓ | ✓ | Destination room. Only rooms with no active reservation are offered. After confirmation, the guest cards stay valid but now open the destination room's door. |
 
 #### Notable methods
 
@@ -605,7 +605,7 @@ XML records seeded at install and scheduled actions.
 
 ## UI & Frontend <a id='assets'></a>
 
-JavaScript, SCSS, OWL components and QWeb templates shipped by this module.
+Frontend files shipped by this module, by kind.
 
 
 **Asset bundles extended in the manifest**: `web.assets_tests` (tests only)
@@ -671,7 +671,7 @@ This module's own part is `models/onboarding_onboarding.py`:
 `_prepare_rendering_values` auto-completes its two steps (an `hr.rfid.access.group` with doors exists; a `rfid_pms_base.room` exists) for the CURRENT company
 before delegating to core, and `action_close_panel_pms_setup` is the close action named on the
 onboarding record. Nothing here has to know how the banner is drawn.
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `git_log` (14)
 
@@ -735,6 +735,6 @@ Commit `f387026209` (2021-09-03): [FIX] Reservation Time, User rights, User even
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_pms_base`
-- Source digest: `sha256:effb668d17081e4e6b350a685f41145cde41fddf74bbf3c242a0c3b510bc503b`
-- Generated at: `2026-11-23T10:04:19+00:00`
+- Source digest: `sha256:6c056a7bbd1a28da70d3a7bf9507a3481d369c41286cbd7a4afd6aa408e9b07b`
+- Generated at: `2026-12-15T13:31:53+00:00`
 - Generator: `polimex_module_knowledge`

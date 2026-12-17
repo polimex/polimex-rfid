@@ -8,6 +8,8 @@ _logger = logging.getLogger(__name__)
 class VotingSession(models.Model):
     _name = 'voting.session'
     _description = 'Voting Session'
+    # The AI connector may find voting sessions by their name.
+    _mcp_search_by_name = True
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
     name = fields.Char(

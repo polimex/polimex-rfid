@@ -17,6 +17,8 @@ class HrRfidAccessGroup(models.Model):
     _name = 'hr.rfid.access.group'
     _inherit = ['mail.thread']
     _description = 'Access Group'
+    # The AI connector may find access groups by their name.
+    _mcp_search_by_name = True
 
     def access_group_generate_name(self):
         env = self.env['hr.rfid.access.group'].search([])

@@ -5,6 +5,8 @@ class EmergencyGroup(models.Model):
     _name = 'hr.rfid.ctrl.emergency.group'
     _inherit = ['mail.thread', 'balloon.mixin']
     _description = 'Emergency signal distribution group'
+    # The AI connector may find emergency groups by their name.
+    _mcp_search_by_name = True
 
     name = fields.Char(
         default='Emergency Floor 1',

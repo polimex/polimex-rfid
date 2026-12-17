@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.18
+module_version: 19.0.2.36.19
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-16'
-source_digest: sha256:562fc04ef45fc99447beaf264063dd83cf6bfce250d16d5a51f1d1f852853b2b
+source_digest: sha256:f651ed5e722ba440fbe73fe945ddd02a32bbdbd3b4dec2e2b2b5577d1f6db9bf
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.18
+# RFID Access Control - `hr_rfid` v19.0.2.36.19
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.18`
+- **Version**: `19.0.2.36.19`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -673,7 +673,7 @@ Python class `HrRfidAccessGroup` in `models/hr_rfid_access_group.py:16`.  Model.
 - *1 more not listed*
 
 ### `hr.rfid.access.group.door.rel` <a id='model-hr-rfid-access-group-door-rel'></a>
-Python class `HrRfidAccessGroupDoorRel` in `models/hr_rfid_access_group.py:487`.  Model.  Description: *Relation between access groups and doors*.
+Python class `HrRfidAccessGroupDoorRel` in `models/hr_rfid_access_group.py:489`.  Model.  Description: *Relation between access groups and doors*.
 
 #### Fields
 
@@ -708,7 +708,7 @@ Python class `HrRfidAccessGroupDoorRel` in `models/hr_rfid_access_group.py:487`.
   - touches: `hr.rfid.card.door.rel`
 
 ### `hr.rfid.access.group.rel` <a id='model-hr-rfid-access-group-rel'></a>
-Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:739`.  AbstractModel.  Description: *Relation between access groups and employees*.
+Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:741`.  AbstractModel.  Description: *Relation between access groups and employees*.
 
 #### Fields
 
@@ -737,7 +737,7 @@ Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:739
   - calls `super() `write``
 
 ### `hr.rfid.access.group.employee.rel` <a id='model-hr-rfid-access-group-employee-rel'></a>
-Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:909`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and employees*.
+Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:911`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and employees*.
 
 #### Fields
 
@@ -759,7 +759,7 @@ Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:9
   - calls `super() `unlink``
 
 ### `hr.rfid.access.group.contact.rel` <a id='model-hr-rfid-access-group-contact-rel'></a>
-Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:992`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and contacts*.
+Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:994`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and contacts*.
 
 #### Fields
 
@@ -781,7 +781,7 @@ Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:99
   - calls `super() `unlink``
 
 ### `hr.rfid.access.group.wizard` <a id='model-hr-rfid-access-group-wizard'></a>
-Python class `HrRfidAccessGroupWizard` in `models/hr_rfid_access_group.py:1077`.  TransientModel (wizard).  Description: *Add or remove doors to the access group*.
+Python class `HrRfidAccessGroupWizard` in `models/hr_rfid_access_group.py:1079`.  TransientModel (wizard).  Description: *Add or remove doors to the access group*.
 
 #### Fields
 
@@ -1363,7 +1363,7 @@ Python class `HrRfidTimeSchedule` in `models/hr_rfid_ctrl_time_schedule.py:16`. 
   - touches: `hr.rfid.time.schedule`, `res.company`
 
 ### `hr.rfid.ctrl.ts.line` <a id='model-hr-rfid-ctrl-ts-line'></a>
-Python class `HrRfidTimeScheduleWizDayLine` in `models/hr_rfid_ctrl_time_schedule.py:166`.  TransientModel (wizard).  Description: *Time Schedule line Wizard*.  Default order: `day`.
+Python class `HrRfidTimeScheduleWizDayLine` in `models/hr_rfid_ctrl_time_schedule.py:168`.  TransientModel (wizard).  Description: *Time Schedule line Wizard*.  Default order: `day`.
 
 #### Fields
 
@@ -1387,7 +1387,7 @@ Python class `HrRfidTimeScheduleWizDayLine` in `models/hr_rfid_ctrl_time_schedul
 - **`get_set_str(self)`** - decorators: -
 
 ### `hr.rfid.ctrl.ts.week.wiz` <a id='model-hr-rfid-ctrl-ts-week-wiz'></a>
-Python class `HrRfidTimeScheduleWizWeek` in `models/hr_rfid_ctrl_time_schedule.py:248`.  TransientModel (wizard).  Description: *Time Schedule Week Wizard*.
+Python class `HrRfidTimeScheduleWizWeek` in `models/hr_rfid_ctrl_time_schedule.py:250`.  TransientModel (wizard).  Description: *Time Schedule Week Wizard*.
 
 #### Fields
 
@@ -1987,7 +1987,7 @@ Python class `HrRfidZone` in `models/hr_rfid_zone.py:18`.  Model.  Inherits: `ma
 - **`process_event(self, event)`** - decorators: -
 
 ### `hr.rfid.zone.doors.wiz` <a id='model-hr-rfid-zone-doors-wiz'></a>
-Python class `HrRfidZoneDoorsWizard` in `models/hr_rfid_zone.py:377`.  TransientModel (wizard).  Description: *Add or remove doors to the zone*.
+Python class `HrRfidZoneDoorsWizard` in `models/hr_rfid_zone.py:379`.  TransientModel (wizard).  Description: *Add or remove doors to the zone*.
 
 #### Fields
 
@@ -2275,7 +2275,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:506`
   - Answer a device that speaks a shape this endpoint does not handle.
   - effects: `log_info`
-- **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:724`
+- **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:726`
 - **`_tz_get(self)`** - `models/hr_rfid_webstack.py:64`
 
 
@@ -2864,13 +2864,13 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Need to review and delete this
 
-**TODO** in `models/hr_rfid_access_group.py:478`
+**TODO** in `models/hr_rfid_access_group.py:480`
 
 > Need to review and delete this
 
 #### TODO: New field. Need to implemented in cron job tasks!!!
 
-**TODO** in `models/hr_rfid_access_group.py:762`
+**TODO** in `models/hr_rfid_access_group.py:764`
 
 > New field. Need to implemented in cron job tasks!!!
 
@@ -2882,19 +2882,19 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:1460`
+**TODO** in `models/hr_rfid_ctrl.py:1462`
 
 > Check if result is usless and delete command as previos function
 
 #### TODO: Rename to just 'type'
 
-**TODO** in `models/hr_rfid_ctrl_reader.py:37`
+**TODO** in `models/hr_rfid_ctrl_reader.py:39`
 
 > Rename to just 'type'
 
 #### TODO: Store command in model as in execution
 
-**TODO** in `models/hr_rfid_webstack.py:969`
+**TODO** in `models/hr_rfid_webstack.py:971`
 
 > Store command in model as in execution
 
@@ -2952,7 +2952,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > remove buttons and move actions
 
-### From `git_log` (44)
+### From `git_log` (43)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -3058,6 +3058,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:562fc04ef45fc99447beaf264063dd83cf6bfce250d16d5a51f1d1f852853b2b`
-- Generated at: `2026-12-16T10:10:53+00:00`
+- Source digest: `sha256:f651ed5e722ba440fbe73fe945ddd02a32bbdbd3b4dec2e2b2b5577d1f6db9bf`
+- Generated at: `2026-12-16T10:15:51+00:00`
 - Generator: `polimex_module_knowledge`

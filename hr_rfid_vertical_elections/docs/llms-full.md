@@ -2,7 +2,7 @@
 id: hr_rfid_vertical_elections
 title: RFID Elections
 module: hr_rfid_vertical_elections
-module_version: 19.0.1.8.3
+module_version: 19.0.1.8.4
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: HR RFID Vertical Elections
-last_updated: '2026-11-23'
-source_digest: sha256:b54ac922530cc7e208ffeffffb8b53ae5fb8486d774b831b6aa7bfd1a12a1065
+last_updated: '2026-12-15'
+source_digest: sha256:58646190604e6c9cb4a1cee49fa4da36e2f8dffa9d1a73d3d1e67f9a02c602c9
 depends:
 - hr_rfid
 - bus
@@ -71,7 +71,7 @@ chunking:
 ---
 
 
-# RFID Elections - `hr_rfid_vertical_elections` v19.0.1.8.3
+# RFID Elections - `hr_rfid_vertical_elections` v19.0.1.8.4
 
 HR RFID Vertical Elections
 
@@ -83,7 +83,7 @@ HR RFID Vertical Elections
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_vertical_elections`
-- **Version**: `19.0.1.8.3`
+- **Version**: `19.0.1.8.4`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -484,10 +484,10 @@ Python class `Vote` in `models/vote.py:4`.  Model.  Description: *Voting Vote*.
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `voting_item_id` | Many2one → \`voting.item\` | Voting for | ✓ | ✓ | The question or motion this ballot answers. |
-| `voting_session_id` | Many2one → \`voting.session\` | Voting Session | ✓ | ✓ | Session in which the ballot was cast. New ballots can only be created against an |
-| `voter_id` | Many2one → \`res.partner\` | Voter | ✓ | ✓ | Participant who cast this ballot. Uniqueness is enforced — one ballot per voter  |
+| `voting_session_id` | Many2one → \`voting.session\` | Voting Session | ✓ | ✓ | Session in which the ballot was cast. New ballots can only be created against an Open session; if the session is deleted, its ballots cascade-delete with it. |
+| `voter_id` | Many2one → \`res.partner\` | Voter | ✓ | ✓ | Participant who cast this ballot. Uniqueness is enforced — one ballot per voter per session. |
 | `vote` | Selection | Vote | ✓ | ✓ | Voter's answer. |
-| `vote_event_id` | Many2one → \`hr.rfid.event.user\` | Vote Event |  | ✓ | The RFID Granted event recorded when the voter tapped their card on the terminal |
+| `vote_event_id` | Many2one → \`hr.rfid.event.user\` | Vote Event |  | ✓ | The RFID Granted event recorded when the voter tapped their card on the terminal. Anchors the ballot to a physical action for audit purposes. |
 | `vote_time` | Datetime | Vote Time |  | - | Exact moment the voter tapped their card (read from the linked RFID event). |
 
 #### Notable methods
@@ -502,16 +502,16 @@ Python class `VotingDisplay` in `models/voting_display.py:8`.  Model.  Inherits:
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Name of the voting Display | ✓ | ✓ | Internal name of the kiosk display (e.g. 'Main Hall Kiosk', 'Board Room Tablet') |
-| `description` | Html | Announcements |  | ✓ | HTML content shown on the kiosk while no session is open. Use it for rules, open |
+| `name` | Char | Name of the voting Display | ✓ | ✓ | Internal name of the kiosk display (e.g. 'Main Hall Kiosk', 'Board Room Tablet'). Not shown publicly — the kiosk page uses the session title instead. |
+| `description` | Html | Announcements |  | ✓ | HTML content shown on the kiosk while no session is open. Use it for rules, opening hours, or a welcome message. |
 | `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns the display. Displays are isolated per company. |
-| `voting_session_ids` | One2many → \`voting.session\` | Voting Display |  | ✓ | Sessions that have been hosted on this display. Used by the Sessions smart butto |
-| `short_code` | Char | Short Code | ✓ | ✓ | Short 8-character public identifier that appears in the kiosk URL (\`/voting_dis |
-| `access_token` | Char | Access Token | ✓ | ✓ | Internal UUID used by the bus to route real-time events to this display. Not sho |
-| `display_url` | Char | Voting Display URL |  | - | Full public URL of the kiosk page. Open this on the device that voters interact  |
+| `voting_session_ids` | One2many → \`voting.session\` | Voting Display |  | ✓ | Sessions that have been hosted on this display. Used by the Sessions smart button on the form. |
+| `short_code` | Char | Short Code | ✓ | ✓ | Short 8-character public identifier that appears in the kiosk URL (\`/voting_display/<short_code>/voting\`). Regenerate it to invalidate any printed/QR-coded links. |
+| `access_token` | Char | Access Token | ✓ | ✓ | Internal UUID used by the bus to route real-time events to this display. Not shown in the URL; rotate via Regenerate Display Key. |
+| `display_url` | Char | Voting Display URL |  | - | Full public URL of the kiosk page. Open this on the device that voters interact with. |
 | `no_voting_background_color` | Char | No Voting Background Color |  | ✓ | Hex colour for the kiosk background when no session is active (default: teal). |
 | `voting_background_color` | Char | Voting Background Color |  | ✓ | Hex colour for the kiosk background while a session is open (default: red). |
-| `display_background_image` | Image | Background Image |  | ✓ | Optional image displayed behind the kiosk content. Falls back to the colour fiel |
+| `display_background_image` | Image | Background Image |  | ✓ | Optional image displayed behind the kiosk content. Falls back to the colour fields above when empty. |
 | `voting_sessions_count` | Integer | Voting Sessions Count |  | - | Number of sessions ever hosted on this display. Updated automatically. |
 
 #### Notable methods
@@ -531,12 +531,12 @@ Python class `VotingItem` in `models/voting_item.py:4`.  Model.  Inherits: `mail
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Name of the voting Item | ✓ | ✓ | Title of the question or motion (e.g. 'Approve 2026 budget'). Shown on the kiosk |
-| `short_description` | Text | Short Description |  | ✓ | Short summary of the question shown beside the title on the kiosk. Keep it under |
+| `name` | Char | Name of the voting Item | ✓ | ✓ | Title of the question or motion (e.g. 'Approve 2026 budget'). Shown on the kiosk and on the audit report. |
+| `short_description` | Text | Short Description |  | ✓ | Short summary of the question shown beside the title on the kiosk. Keep it under two sentences — the full motion goes into the Document field. |
 | `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns the voting item. Items are isolated per company. |
-| `document` | Html | Document |  | ✓ | Full text of the motion shown on the kiosk when the voter taps Read more. Use it |
-| `voting_session_id` | One2many → \`voting.session\` | Voting Session |  | ✓ | Sessions that include this item. Read-only — managed from the session's Items li |
-| `vote_ids` | One2many → \`voting.vote\` | Votes |  | ✓ | Ballots cast for this item across all sessions. Useful for historical analysis o |
+| `document` | Html | Document |  | ✓ | Full text of the motion shown on the kiosk when the voter taps Read more. Use it for the legal wording, attached PDFs, or background information. |
+| `voting_session_id` | One2many → \`voting.session\` | Voting Session |  | ✓ | Sessions that include this item. Read-only — managed from the session's Items list. |
+| `vote_ids` | One2many → \`voting.vote\` | Votes |  | ✓ | Ballots cast for this item across all sessions. Useful for historical analysis of how the same motion fared over time. |
 
 ### `voting.participants` <a id='model-voting-participants'></a>
 Python class `VotingParticipants` in `models/voting_participants.py:4`.  Model.  Inherits: `mail.thread`.  Description: *Voting Participants*.
@@ -545,11 +545,11 @@ Python class `VotingParticipants` in `models/voting_participants.py:4`.  Model. 
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Name of the voting Group | ✓ | ✓ | Label for this participants list (e.g. 'Board of Directors', 'Shareholders Class |
-| `description` | Text | Description of the voting Group |  | ✓ | Optional notes about who this group represents — useful as context when assignin |
+| `name` | Char | Name of the voting Group | ✓ | ✓ | Label for this participants list (e.g. 'Board of Directors', 'Shareholders Class A'). Reused across multiple sessions. |
+| `description` | Text | Description of the voting Group |  | ✓ | Optional notes about who this group represents — useful as context when assigning the group to a session. |
 | `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns the participants list. Participants are isolated per company. |
-| `participant_ids` | Many2many → \`res.partner\` | Participants | ✓ | ✓ | Contacts allowed to vote. Each participant identifies themselves at the kiosk by |
-| `terminal_ids` | Many2many → \`hr.rfid.door\` | Terminals | ✓ | ✓ | RFID readers participants will tap to identify themselves before casting a ballo |
+| `participant_ids` | Many2many → \`res.partner\` | Participants | ✓ | ✓ | Contacts allowed to vote. Each participant identifies themselves at the kiosk by tapping their RFID card on one of the configured terminals. |
+| `terminal_ids` | Many2many → \`hr.rfid.door\` | Terminals | ✓ | ✓ | RFID readers participants will tap to identify themselves before casting a ballot. Multiple terminals let voters spread across separate queues. |
 
 ### `voting.session` <a id='model-voting-session'></a>
 Python class `VotingSession` in `models/voting_session.py:8`.  Model.  Inherits: `mail.thread`, `mail.activity.mixin`.  Description: *Voting Session*.
@@ -558,26 +558,26 @@ Python class `VotingSession` in `models/voting_session.py:8`.  Model.  Inherits:
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Name of the voting Session | ✓ | ✓ | Public title of the session shown on the kiosk header and in audit reports (e.g. |
-| `description` | Text | Description |  | ✓ | Optional long-form description of the session shown on the kiosk between voting  |
-| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns the session. Sessions are isolated per company; users only see |
-| `planned_date` | Date | Planned Vote Date | ✓ | ✓ | Calendar date the session is planned for. Used by filters and the calendar view; |
-| `start_datetime` | Datetime | Start Datetime |  | ✓ | Timestamp the session was actually opened. Set automatically when an admin click |
-| `end_datetime` | Datetime | End Datetime |  | ✓ | Timestamp the session was closed. Set automatically when an admin clicks Close S |
-| `state` | Selection | State | ✓ | ✓ | Lifecycle of the session — Draft: not yet open, voters cannot cast ballots. Open |
-| `new_session_id` | Many2one → \`voting.session\` | New Session |  | ✓ | If this session was re-voted, this is the replacement session that carries the n |
-| `old_session_id` | Many2one → \`voting.session\` | Old Session |  | ✓ | If this session is itself a re-vote, this links back to the original session who |
-| `participant_group_id` | Many2one → \`voting.participants\` | Participant Group | ✓ | ✓ | The participants list defining who can vote in this session. The same group can  |
-| `item_ids` | Many2many → \`voting.item\` | Voting Items | ✓ | ✓ | One or more questions presented to voters in this session. Items are shown seque |
-| `display_id` | Many2one → \`voting.display\` | Display | ✓ | ✓ | The kiosk display that hosts this session. Only one session at a time may be Ope |
+| `name` | Char | Name of the voting Session | ✓ | ✓ | Public title of the session shown on the kiosk header and in audit reports (e.g. '2026 Annual General Meeting'). |
+| `description` | Text | Description |  | ✓ | Optional long-form description of the session shown on the kiosk between voting items. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns the session. Sessions are isolated per company; users only see sessions of their allowed companies. |
+| `planned_date` | Date | Planned Vote Date | ✓ | ✓ | Calendar date the session is planned for. Used by filters and the calendar view; the actual start/end timestamps below are filled in when the session opens. |
+| `start_datetime` | Datetime | Start Datetime |  | ✓ | Timestamp the session was actually opened. Set automatically when an admin clicks Open Session. |
+| `end_datetime` | Datetime | End Datetime |  | ✓ | Timestamp the session was closed. Set automatically when an admin clicks Close Session. |
+| `state` | Selection | State | ✓ | ✓ | Lifecycle of the session — Draft: not yet open, voters cannot cast ballots. Open: kiosk is accepting votes. Closed: results frozen. Re-Voted: this session was superseded by a new one (the kiosk shows the new one instead). |
+| `new_session_id` | Many2one → \`voting.session\` | New Session |  | ✓ | If this session was re-voted, this is the replacement session that carries the new ballots. Set automatically by the Re-Vote button. |
+| `old_session_id` | Many2one → \`voting.session\` | Old Session |  | ✓ | If this session is itself a re-vote, this links back to the original session whose results were superseded. |
+| `participant_group_id` | Many2one → \`voting.participants\` | Participant Group | ✓ | ✓ | The participants list defining who can vote in this session. The same group can be reused across multiple sessions. |
+| `item_ids` | Many2many → \`voting.item\` | Voting Items | ✓ | ✓ | One or more questions presented to voters in this session. Items are shown sequentially on the kiosk; each voter casts one ballot per item. |
+| `display_id` | Many2one → \`voting.display\` | Display | ✓ | ✓ | The kiosk display that hosts this session. Only one session at a time may be Open for a given display — the framework enforces this on save. |
 | `voting_time` | Integer | Voting Time |  | ✓ | Time in seconds for voting |
 | `vote_results_time` | Integer | Vote Results Time |  | ✓ | Time in seconds for showing the vote results |
-| `vote_ids` | One2many → \`voting.vote\` | Votes |  | ✓ | Individual ballots cast in this session. Each row links a participant (or anonym |
+| `vote_ids` | One2many → \`voting.vote\` | Votes |  | ✓ | Individual ballots cast in this session. Each row links a participant (or anonymous slot) to the voting item and their answer. |
 | `vote_yes` | Integer | Yes |  | - | Live count of Yes ballots in this session. |
 | `vote_no` | Integer | No |  | - | Live count of No ballots in this session. |
 | `vote_abstain` | Integer | Abstain |  | - | Live count of Abstain ballots in this session. |
 | `vote_total` | Integer | All Votes |  | - | Total number of ballots cast in this session (Yes + No + Abstain). |
-| `final_vote` | Selection | Final Vote |  | - | Aggregate outcome computed from the running tally. Yes if Yes > No; No otherwise |
+| `final_vote` | Selection | Final Vote |  | - | Aggregate outcome computed from the running tally. Yes if Yes > No; No otherwise; No Vote if no ballots were cast. |
 
 #### Notable methods
 
@@ -706,7 +706,7 @@ XML records seeded at install and scheduled actions.
 
 ## UI & Frontend <a id='assets'></a>
 
-JavaScript, SCSS, OWL components and QWeb templates shipped by this module.
+Frontend files shipped by this module, by kind.
 
 
 **OWL components**: `DisplayTime`, `DisplayView`, `SessionRemainingTime`, `SessionVoteResult`
@@ -787,13 +787,13 @@ This module's own part is `models/onboarding_onboarding.py`:
 `_prepare_rendering_values` auto-completes its four steps (a `voting.display`, a `voting.participants`, a `voting.item` and a `voting.session` exist) for the CURRENT company
 before delegating to core, and `action_close_panel_voting_setup` is the close action named on the
 onboarding record. Nothing here has to know how the banner is drawn.
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `code_comments` (1)
 
 #### TODO: Need separation between sessions with votes and without votes
 
-**TODO** in `models/voting_session.py:235`
+**TODO** in `models/voting_session.py:237`
 
 > Need separation between sessions with votes and without votes
 
@@ -835,6 +835,6 @@ Commit `6e49a3ef0c` (2024-09-09): fix license
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_vertical_elections`
-- Source digest: `sha256:b54ac922530cc7e208ffeffffb8b53ae5fb8486d774b831b6aa7bfd1a12a1065`
-- Generated at: `2026-11-23T10:04:19+00:00`
+- Source digest: `sha256:58646190604e6c9cb4a1cee49fa4da36e2f8dffa9d1a73d3d1e67f9a02c602c9`
+- Generated at: `2026-12-15T13:40:06+00:00`
 - Generator: `polimex_module_knowledge`
