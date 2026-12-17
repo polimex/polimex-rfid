@@ -48,8 +48,7 @@ class RFIDNotification(models.Model):
         ], default='discuss',
         help="How to send the notification:\n"
              "• System Chat: Send instant message through Odoo's internal chat\n"
-             "• Email: Send notification via email\n"
-             "• SMS: Send text message (if available)"
+             "• Email: Send notification via email"
     )
     user_event = fields.Selection(
         selection=user_action_selection,
@@ -76,8 +75,7 @@ class RFIDNotification(models.Model):
         help="Specific people to notify when this event occurs. You can add multiple recipients.\n"
              "Important:\n"
              "• For System Chat: Recipients must have an Odoo user account\n"
-             "• For Email: Recipients must have an email address\n"
-             "• For SMS: Recipients must have a mobile phone number",
+             "• For Email: Recipients must have an email address",
         default=lambda self: self.env.context.get('default_contact_id', None),
         check_company=True,
         domain=[('is_company', '=', False)],

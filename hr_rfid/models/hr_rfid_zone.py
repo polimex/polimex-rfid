@@ -102,11 +102,10 @@ class HrRfidZone(models.Model):
         inverse_name='zone_id',
         string='Notifications',
         tracking=True,
-        help="Configure automatic notifications for zone events. You can set up alerts for:\n"
-             "• When specific people enter/exit\n"
-             "• When capacity thresholds are reached\n"
-             "• Security breaches or unauthorized access attempts\n"
-             "Notifications can be sent via email, SMS, or system messages."
+        help="Messages sent automatically when a chosen event happens at a door of this zone: "
+             "an access event of a person (for example access granted or denied) or a system event "
+             "(for example a door forced open or a controller offline). Each message goes by system chat "
+             "or email to the followers of the zone and to the people you add."
     )
 
     employee_count = fields.Char(

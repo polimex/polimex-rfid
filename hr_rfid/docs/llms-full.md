@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.19
+module_version: 19.0.2.36.20
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee access control
-last_updated: '2026-12-16'
-source_digest: sha256:f651ed5e722ba440fbe73fe945ddd02a32bbdbd3b4dec2e2b2b5577d1f6db9bf
+last_updated: '2026-12-17'
+source_digest: sha256:54d7b48ebab92626639667e95cf2a39f7d44defa8d225c280f88fbaa2a2560ca
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.19
+# RFID Access Control - `hr_rfid` v19.0.2.36.20
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.19`
+- **Version**: `19.0.2.36.20`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -1673,11 +1673,11 @@ Python class `RFIDNotification` in `models/hr_rfid_notification.py:11`.  Model. 
 | `name` | Char | Name |  | - | Computed display label combining the event type and notification channel (e.g. 'Door Forced Open (Email)'). |
 | `zone_id` | Many2one → \`hr.rfid.zone\` | Zone | ✓ | ✓ | The zone or area where this notification rule applies. When events occur in this zone, the notification will be triggered. |
 | `company_id` | Many2one → \`res.company\` | Company | ✓ | - | Company that owns this notification. Automatically set based on the selected zone. |
-| `notification_type` | Selection | Notification Type |  | ✓ | How to send the notification: • System Chat: Send instant message through Odoo's internal chat • Email: Send notification via email • SMS: Send text message (if available) |
+| `notification_type` | Selection | Notification Type |  | ✓ | How to send the notification: • System Chat: Send instant message through Odoo's internal chat • Email: Send notification via email |
 | `user_event` | Selection | User Event |  | ✓ | Select a user-related event that will trigger this notification. Examples: Access granted, Access denied, Card not found, etc. Leave empty if you want to trigger on system events instead. |
 | `system_event` | Selection | System Event |  | ✓ | Select a system-related event that will trigger this notification. Examples: Controller offline, Door forced open, Emergency activated, etc. Leave empty if you want to trigger on user events instead. |
 | `notify_followers` | Boolean | Notify Followers |  | ✓ | Send notifications to all users who follow this zone. This is useful for security teams or managers who need to monitor all activity in an area. |
-| `notify_partner_ids` | Many2many → \`res.partner\` | Notify Partner |  | ✓ | Specific people to notify when this event occurs. You can add multiple recipients. Important: • For System Chat: Recipients must have an Odoo user account • For Email: Recipients must have an email address • For SMS: Recipients must have a mobile phone number |
+| `notify_partner_ids` | Many2many → \`res.partner\` | Notify Partner |  | ✓ | Specific people to notify when this event occurs. You can add multiple recipients. Important: • For System Chat: Recipients must have an Odoo user account • For Email: Recipients must have an email address |
 
 #### Notable methods
 
@@ -1958,7 +1958,7 @@ Python class `HrRfidZone` in `models/hr_rfid_zone.py:18`.  Model.  Inherits: `ma
 | `permitted_employee_category_ids` | Many2many → \`hr.employee.category\` | Tags |  | ✓ | Restrict zone access to employees with specific tags/categories. Only employees with at least one of the selected tags will be tracked. Leave empty to allow all employees. Useful for access control based on roles (e.g., 'Manager', 'Contractor', 'Visitor'). |
 | `employee_ids` | Many2many → \`hr.employee\` | Employees |  | ✓ | Real-time list of employees currently present in this zone. This field is automatically updated when employees enter or exit through the zone's doors. Use this to monitor current occupancy and locate employees. |
 | `contact_ids` | Many2many → \`res.partner\` | Contacts |  | ✓ | Real-time list of external contacts (visitors, contractors, vendors) currently in this zone. Automatically updated as contacts enter/exit. Useful for visitor tracking and emergency evacuation lists. |
-| `notification_ids` | One2many → \`hr.rfid.notification\` | Notifications |  | ✓ | Configure automatic notifications for zone events. You can set up alerts for: • When specific people enter/exit • When capacity thresholds are reached • Security breaches or unauthorized access attempts Notifications can be sent via email, SMS, or system messages. |
+| `notification_ids` | One2many → \`hr.rfid.notification\` | Notifications |  | ✓ | Messages sent automatically when a chosen event happens at a door of this zone: an access event of a person (for example access granted or denied) or a system event (for example a door forced open or a controller offline). Each message goes by system chat or email to the followers of the zone and to the people you add. |
 | `employee_count` | Char | Employee Count |  | - | Current number of employees in this zone. Automatically calculated based on entry/exit events. |
 | `contact_count` | Char | Contact Count |  | - | Current number of external contacts (visitors) in this zone. Automatically calculated. |
 
@@ -1987,7 +1987,7 @@ Python class `HrRfidZone` in `models/hr_rfid_zone.py:18`.  Model.  Inherits: `ma
 - **`process_event(self, event)`** - decorators: -
 
 ### `hr.rfid.zone.doors.wiz` <a id='model-hr-rfid-zone-doors-wiz'></a>
-Python class `HrRfidZoneDoorsWizard` in `models/hr_rfid_zone.py:379`.  TransientModel (wizard).  Description: *Add or remove doors to the zone*.
+Python class `HrRfidZoneDoorsWizard` in `models/hr_rfid_zone.py:378`.  TransientModel (wizard).  Description: *Add or remove doors to the zone*.
 
 #### Fields
 
@@ -2952,7 +2952,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > remove buttons and move actions
 
-### From `git_log` (43)
+### From `git_log` (42)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -3058,6 +3058,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:f651ed5e722ba440fbe73fe945ddd02a32bbdbd3b4dec2e2b2b5577d1f6db9bf`
-- Generated at: `2026-12-16T10:15:51+00:00`
+- Source digest: `sha256:54d7b48ebab92626639667e95cf2a39f7d44defa8d225c280f88fbaa2a2560ca`
+- Generated at: `2026-12-17T12:38:21+00:00`
 - Generator: `polimex_module_knowledge`
