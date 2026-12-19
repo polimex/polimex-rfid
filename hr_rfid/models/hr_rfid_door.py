@@ -609,14 +609,14 @@ class HrRfidDoor(models.Model):
             domain = [('id', 'in', [rel.card_id.id for rel in self.card_rel_ids])]
         elif res_model == 'hr.rfid.zone':
             name = _('{} in zones').format(self.name)
-            domain = [('door_id', 'in', [rel.zone_id.id for rel in self.zone_ids])]
+            domain = [('door_ids', 'in', self.ids)]
         elif res_model == 'hr.rfid.ctrl.alarm':
             name = _('Alarm lines for {}').format(self.name)
             domain = [('door_id', 'in', [rel.door_id.id for rel in self.alarm_line_ids])]
         elif res_model == 'hr.rfid.ctrl.th.log':
             name = _('Temperature and Humidity Log for {}').format(self.name)
-            domain = [('th_id', '=', self.th_id.id)]
-            view_mode = 'graph,pivot,tree'
+            domain = [('th_id', 'in', self.th_id.ids)]
+            view_mode = 'graph,pivot,list'
         return {
             'name': name,
             'view_mode': view_mode or 'list,form',
