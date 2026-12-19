@@ -3,7 +3,7 @@
 
 {
     'name': 'RFID Access Control',
-    'version': '18.0.2.5.11',
+    'version': '18.0.2.5.12',
     'category': 'Human Resources',
     'summary': 'Manage employee access control',
     'description': """
