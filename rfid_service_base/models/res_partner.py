@@ -139,18 +139,21 @@ class ResPartner(models.Model):
 
     def write(self, vals):
         for user in self:
-            old_pin_code = user.hr_rfid_pin_code[:]
+            old_pin_code = user.sudo().hr_rfid_pin_code[:]
             old_active = user.active
             super(ResPartner, user).write(vals)
 
             if old_active != user.active:
-                user.hr_rfid_card_ids.write({'active':user.active})
+                user.sudo().hr_rfid_card_ids._follow_the_owner(user.active)
 
-            if old_pin_code != user.hr_rfid_pin_code:
-                user.hr_rfid_card_ids.mapped('door_rel_ids').pin_code_changed()
+            if old_pin_code != user.sudo().hr_rfid_pin_code:
+                user.sudo().hr_rfid_card_ids.mapped('door_rel_ids').pin_code_changed()
+        return True
 
     def unlink(self):
-        for cont in self:
+        self.check_access_rights('unlink')
+        self.check_access_rule('unlink')
+        for cont in self.sudo():
             cont.hr_rfid_card_ids.unlink()
             cont.hr_rfid_access_group_ids.unlink()
         return super(ResPartner, self).unlink()

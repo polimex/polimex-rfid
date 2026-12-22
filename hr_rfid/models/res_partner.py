@@ -16,6 +16,7 @@ class ResPartner(models.Model):
         size=4,
         default='0000',
         tracking=True,
+        groups="hr_rfid.hr_rfid_group_officer",
     )
 
     hr_rfid_access_group_ids = fields.One2many(
@@ -194,19 +195,25 @@ class ResPartner(models.Model):
                 raise exceptions.ValidationError('Invalid pin code, digits must be from 0 to 9')
 
     def write(self, vals):
-        for user in self:
+        # As with the employees: the cards follow whoever saves the contact.
+        for contact in self:
+            user = contact.sudo()
             old_pin_code = user.hr_rfid_pin_code[:]
             old_active = user.active
-            super(ResPartner, user).write(vals)
+            super(ResPartner, contact).write(vals)
 
             if old_active != user.active:
-                user.hr_rfid_card_ids.write({'active':user.active})
+                user.hr_rfid_card_ids._follow_the_owner(user.active)
 
             if old_pin_code != user.hr_rfid_pin_code:
                 user.hr_rfid_card_ids.mapped('door_rel_ids').pin_code_changed()
+        return True
 
     def unlink(self):
-        for cont in self:
+        # Before the cards: their commands may leave for the controllers at once
+        self.check_access_rights('unlink')
+        self.check_access_rule('unlink')
+        for cont in self.sudo():
             cont.hr_rfid_card_ids.unlink()
             cont.hr_rfid_access_group_ids.unlink()
         return super(ResPartner, self).unlink()
