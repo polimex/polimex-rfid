@@ -7829,8 +7829,8 @@ msgstr "Der gültige Bereich für niedrige Temperaturen liegt bei -55 bis 125 °
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 #, python-format
-msgid "Valid Low Temperature range is 0.5 .. 9 ℃"
-msgstr "Der gültige Bereich für niedrige Temperaturen liegt bei 0,5 bis 9 °C"
+msgid "Valid Hysteresis range is 0.5 .. 9 ℃"
+msgstr "Der gültige Hysteresebereich ist 0,5 .. 9 ℃"
 
 #. module: hr_rfid
 #. odoo-python
