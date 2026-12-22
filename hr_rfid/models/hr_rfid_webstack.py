@@ -971,10 +971,16 @@ class HrRfidWebstack(models.Model):
                 controller._send_readers_mode()
         if response['c'] == 'F9':
             if command.cmd_data != '00':  # receiving single line from IOTable
-                controller.change_io_table(new_io_table=response['d'], line=int(command.cmd_data, 16), no_command=True)
+                line = int(command.cmd_data, 16)
+                controller.change_io_table(
+                    new_io_table=response['d'] if command.alarm_delays_asked
+                    else controller._with_rows_still_waiting(response['d'], line),
+                    line=line, no_command=True)
+                if command.alarm_delays_asked:
+                    controller._write_alarm_delays(command)
             else:
                 controller.write({
-                    'io_table': response['d']
+                    'io_table': controller._with_rows_still_waiting(response['d'])
                 })
         if response['c'] == 'FB':
             input_masks = 0
