@@ -670,12 +670,17 @@ class HrRfidController(models.Model):
             raise "Invalid IO Line number"
         self.change_io_table(''.join([f"{line[i]:02X}" for i in reversed(range(0, 8))]), line_number)
 
-    def change_io_table(self, new_io_table, line=0, no_command=False):
+    def change_io_table(self, new_io_table, line=0, no_command=False, alarm_lines=''):
+        """
+        :param alarm_lines: OUT8 of row 27, given only when the person changed
+            it on a controller whose alarm lines are switched there
+        """
         # The line number is a byte, as in write_io_table_cmd: line 11 is 0B. Written
         # as "11" it would be line 17 - another event, opening the door of this one.
         cmd_data = f"{line:02X}" + new_io_table
         for ctrl in self:
-            if ctrl.io_table == new_io_table and not ctrl._alarm_delays_waiting():
+            if ctrl.io_table == new_io_table and not ctrl._alarm_delays_waiting() \
+                    and ctrl._io_table_with_delays_asked() == new_io_table:
                 continue
 
             if ((ctrl.io_table_lines * 8 * 2) != len(new_io_table) and line == 0) or (
@@ -693,7 +698,7 @@ class HrRfidController(models.Model):
                     known = ctrl.io_table or new_io_table
                     ctrl.io_table = new_io_table[:start] + known[start:end] + new_io_table[end:]
                 if not no_command:
-                    ctrl.write_io_table_cmd(cmd_data)
+                    ctrl.write_io_table_cmd(cmd_data, alarm_lines)
             else:  # line != 0 !!!
                 self.io_table = self.io_table or self.default_io_table
                 io_table = self.io_table[16 * (line - 1): 16 * (line - 1) + 16]
@@ -1117,10 +1122,15 @@ class HrRfidController(models.Model):
     def _keeps_alarm_state_in_io_table(self):
         return self.hw_version in polimex.ALARM_STATE_IN_IO_TABLE_HW_VERSIONS
 
-    def _with_rows_still_waiting(self, table, first=1):
+    def _with_rows_still_waiting(self, table, first=1, alarm_rows=False):
         """What the controller answered, from row ``first`` on, with the rows
-        changed since the reading was asked: they are about to be written."""
+        changed since the reading was asked: they are about to be written.
+
+        :param alarm_rows: also the rows that hold which alarm lines are on.
+            Those are kept as the controller tells them, until it takes them.
+        """
         rows = {}
+        kept = polimex.ALARM_STATE_IO_LINES if self._keeps_alarm_state_in_io_table() and not alarm_rows else ()
         for command in self.env['hr.rfid.command'].sudo().search([
             ('controller_id', '=', self.id),
             ('cmd', '=', 'D9'),
@@ -1128,17 +1138,29 @@ class HrRfidController(models.Model):
         ], order='id'):
             line, data = max(int(command.cmd_data[:2], 16), 1), command.cmd_data[2:]
             for i in range(0, len(data), 16):
-                rows[line + i // 16] = data[i:i + 16]
+                if line + i // 16 not in kept:
+                    rows[line + i // 16] = data[i:i + 16]
         return ''.join(rows.get(first + i // 16, table[i:i + 16]) for i in range(0, len(table), 16))
 
     def _io_table_with_delays_asked(self):
         """The I/O table with the delays that still wait to be written: saved
         again with another row changed, they must not be taken back."""
         table = self.io_table
+        if table and self._keeps_alarm_state_in_io_table():
+            table = self._with_rows_still_waiting(table, alarm_rows=True)
         for command in self._alarm_delays_waiting():
             line = int(command.cmd_data, 16)
-            table = table[:16 * line - 8] + command.alarm_delays_asked + table[16 * line:]
+            row = self._row_with_delays(table[16 * (line - 1):16 * line], command.alarm_delays_asked)
+            table = table[:16 * (line - 1)] + row + table[16 * line:]
         return table
+
+    @api.model
+    def _row_with_delays(self, row, asked):
+        """Row 27 or 28 with what was asked of it (alarm_delays_asked)."""
+        return asked[:-8] + row[len(asked) - 8:8] + asked[-8:]
+
+    def _switches_alarm_lines_in_io_table(self):
+        return self.hw_version in polimex.ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS
 
     def _alarm_delays_waiting(self):
         return self.env['hr.rfid.command'].sudo().search([
@@ -1150,8 +1172,16 @@ class HrRfidController(models.Model):
     def _ask_alarm_delays(self, line, delays):
         """Rows 27 and 28 hold the state of the alarm lines beside the delays:
         the row is read first and written with the state it has then
-        (_write_alarm_delays). Not read, it is not written."""
+        (_write_alarm_delays). Not read, it is not written.
+
+        :param delays: OUT4 - OUT1 of the row, with OUT8 before them when the
+            alarm lines are to be switched too
+        """
         self.ensure_one()
+        if len(delays) == 8:
+            # Lines asked to be switched and not written yet are still wanted.
+            for waiting in self._alarm_delays_waiting().filtered(lambda c: int(c.cmd_data, 16) == line)[-1:]:
+                delays = waiting.alarm_delays_asked[:-8] + delays
         return self.with_context(rfid_only_queue=True)._base_command('F9', cmd_dict={
             'webstack_id': self.webstack_id.id,
             'controller_id': self.id,
@@ -1177,10 +1207,13 @@ class HrRfidController(models.Model):
             self._ask_alarm_delays(line, delays)
             return
         row = self.io_table[16 * (line - 1):16 * line]
-        if row[8:].upper() != delays.upper():
-            self.change_io_table(row[:8] + delays, line)
+        wanted = self._row_with_delays(row, delays)
+        if row.upper() != wanted.upper():
+            # Kept in io_table once the controller has taken it: not taken,
+            # the screen must not show the lines as switched.
+            self.write_io_table_cmd('%02X' % line + wanted)
 
-    def write_io_table_cmd(self, cmd_data):
+    def write_io_table_cmd(self, cmd_data, alarm_lines=''):
         if self._keeps_alarm_state_in_io_table() and int(cmd_data[:2], 16) in (0, *polimex.ALARM_STATE_IO_LINES):
             # In the order asked, never handed over at once: a row read or
             # written ahead of the others would carry an old alarm state.
@@ -1194,7 +1227,8 @@ class HrRfidController(models.Model):
             ]
             for line in polimex.ALARM_STATE_IO_LINES:
                 if line <= len(rows):
-                    commands.append(self._ask_alarm_delays(line, rows[line - 1][8:]))
+                    switched = alarm_lines if line == polimex.ALARM_LINES_IO_LINE else ''
+                    commands.append(self._ask_alarm_delays(line, switched + rows[line - 1][8:]))
             return commands
         if self.webstack_id.is_10_3() and len(cmd_data) > (2 + 16):
             return [self._base_command('D9', '%02X' % (i + 1) + cmd_data[2 + i * 16:2 + i * 16 + 16]) for i in

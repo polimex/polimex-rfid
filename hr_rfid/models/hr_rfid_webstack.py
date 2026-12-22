@@ -944,6 +944,8 @@ class HrRfidWebstack(models.Model):
                         'mode': mode,
                         'no_d6_cmd': True,
                     })
+        if response['c'] == 'D9' and command._writes_over_alarm_state() and command.cmd_data[:2] != '00':
+            controller.change_io_table(command.cmd_data[2:], line=int(command.cmd_data[:2], 16), no_command=True)
         if response['c'] == 'F9':
             if command.cmd_data != '00':  # receiving single line from IOTable
                 line = int(command.cmd_data, 16)

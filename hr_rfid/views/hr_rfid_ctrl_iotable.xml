@@ -10,7 +10,10 @@
                         <field name="controller_id" invisible="1"/>
                         <field name="outs" invisible="1"/>
                         <field name="keeps_alarm_state" invisible="1"/>
-                        <p invisible="not keeps_alarm_state">In the rows "On Delay" and "Off Delay" only Out1 - Out4 are saved. Out5 - Out8 show whether the alarm lines are on; switch them from the alarm lines of the controller.</p>
+                        <field name="switches_alarm_lines" invisible="1"/>
+                        <field name="alarm_lines_shown" invisible="1"/>
+                        <p invisible="not keeps_alarm_state or switches_alarm_lines">In the rows "On Delay" and "Off Delay" only Out1 - Out4 are saved. Out5 - Out8 show whether the alarm lines are on; switch them from the alarm lines of the controller.</p>
+                        <p invisible="not switches_alarm_lines">Out8 of the row "On Delay" switches the alarm lines on: add 1 for line 1, 2 for line 2, 4 for line 3 and 8 for line 4; 0 switches them all off. Left as it is, the lines stay as they are.</p>
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <h1>IO table:</h1>
                             <button name="load_system_defaults" type="object" string="Load factory defaults"

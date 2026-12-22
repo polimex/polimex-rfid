@@ -71,12 +71,18 @@ class HrRfidCtrlIoTableWiz(models.TransientModel):
         if not ctrl.io_table or len(ctrl.io_table) % row_len != 0 or default:
             # fix if the module can't read io table we use default io table
             io_table = polimex.get_default_io_table(ctrl.hw_version, ctrl.mode)
-            # raise exceptions.ValidationError('Controller does now have an input/output table loaded!')
+            if not io_table:
+                raise exceptions.UserError(_('There are no factory defaults for this type of controller.'))
+            if ctrl._keeps_alarm_state_in_io_table() and len(ctrl.io_table or '') == len(io_table):
+                # Which alarm lines are on is not a setting to go back to.
+                for line in polimex.ALARM_STATE_IO_LINES:
+                    start = row_len * (line - 1)
+                    io_table = io_table[:start] + ctrl.io_table[start:start + 8] + io_table[start + 8:]
         else:
             io_table = ctrl._io_table_with_delays_asked()
         rows = rows_env
 
-        for i in range(0, len(ctrl.io_table), row_len):
+        for i in range(0, len(ctrl.io_table or io_table), row_len):
             creation_dict = {'event_number': str(int(i / row_len) + 1)}
             for j in range(8, 0, -1):
                 index = i + ((8 - j) * 2)
@@ -114,10 +120,31 @@ class HrRfidCtrlIoTableWiz(models.TransientModel):
              '"Off Delay" only the delays are then saved.',
     )
 
+    switches_alarm_lines = fields.Boolean(
+        compute='_compute_keeps_alarm_state',
+        help='Set when the alarm lines of the controller are switched on and off only in this table, with Out8 of the '
+             'row "On Delay".',
+    )
+
+    alarm_lines_shown = fields.Integer(
+        string='Alarm Lines When Opened',
+        default=lambda self: self._default_alarm_lines_shown(),
+        help='Out8 of the row "On Delay" when the table was opened. The alarm lines are switched only if it is '
+             'changed; otherwise they stay as they are on the controller.',
+    )
+
+    def _default_alarm_lines_shown(self):
+        ctrl = self._default_ctrl()
+        if len(ctrl) != 1 or not ctrl._switches_alarm_lines_in_io_table():
+            return 0
+        start = 16 * (polimex.ALARM_LINES_IO_LINE - 1)
+        return int((ctrl.io_table and ctrl._io_table_with_delays_asked()[start:start + 2]) or '0', 16)
+
     @api.depends('controller_id')
     def _compute_keeps_alarm_state(self):
         for wiz in self:
             wiz.keeps_alarm_state = wiz.controller_id._keeps_alarm_state_in_io_table()
+            wiz.switches_alarm_lines = wiz.controller_id._switches_alarm_lines_in_io_table()
 
     def load_system_defaults(self):
         self.io_row_ids = self._generate_io_table(default=True)
@@ -128,7 +155,7 @@ class HrRfidCtrlIoTableWiz(models.TransientModel):
     def save_table(self):
         self.ensure_one()
 
-        new_io_table = ''
+        new_io_table = alarm_lines = ''
 
         for row in self.io_row_ids:
             outs = [row.out8, row.out7, row.out6, row.out5, row.out4, row.out3, row.out2, row.out1]
@@ -139,4 +166,12 @@ class HrRfidCtrlIoTableWiz(models.TransientModel):
                     )
                 new_io_table += '%02X' % out
 
-        self.controller_id.change_io_table(new_io_table)
+            if self.switches_alarm_lines and row.event_number == str(polimex.ALARM_LINES_IO_LINE) \
+                    and row.out8 != self.alarm_lines_shown:
+                if row.out8 > 15:
+                    raise exceptions.ValidationError(_(
+                        'Out8 of the row "On Delay" can be from 0 to 15: 1 for line 1, 2 for line 2, 4 for line 3 '
+                        'and 8 for line 4, added together.'))
+                alarm_lines = '%02X' % row.out8
+
+        self.controller_id.change_io_table(new_io_table, alarm_lines=alarm_lines)
