@@ -222,6 +222,7 @@ class HrRfidCommands(models.Model):
         string='Alarm Delays to Write',
         help='Set on a command that reads the row "On Delay" or "Off Delay" of the IO table: the new delays, '
              'written once the controller has told which alarm lines are on. Empty when the row is only read.',
+        # On a hotel RF189 with OUT8 before the delays, when its lines are switched.
         readonly=True,
     )
 
@@ -930,6 +931,21 @@ class HrRfidCommands(models.Model):
         return self.cmd == 'D9' and self.controller_id._keeps_alarm_state_in_io_table() \
             and int(self.cmd_data[:2], 16) in (0, *polimex.ALARM_STATE_IO_LINES)
 
+    def _alarm_delays_it_writes(self):
+        """What was asked of the row this command writes: the reading before it
+        tells whether the alarm lines were to be switched or only kept."""
+        if self.cmd_data[:2] == '00':
+            return ''
+        asked = self.sudo().search([
+            ('id', '<', self.id),
+            ('controller_id', '=', self.controller_id.id),
+            ('cmd', '=', 'F9'),
+            ('cmd_data', '=', self.cmd_data[:2]),
+            ('alarm_delays_asked', '!=', False),
+        ], order='id desc', limit=1).alarm_delays_asked or ''
+        wrote = self.controller_id._row_with_delays(self.cmd_data[2:], asked) if asked else ''
+        return asked if wrote.upper() == self.cmd_data[2:].upper() else self.cmd_data[10:]
+
     def _newer_alarm_delays(self, line=None):
         """The last delays asked after this command for the same row of the I/O
         table, or for row ``line``."""
@@ -974,7 +990,7 @@ class HrRfidCommands(models.Model):
             return True
         if self._writes_over_alarm_state() and self.cmd_data[:2] != '00' and not (
                 self._newer_about_the_same() or self._newer_alarm_delays()):
-            self.controller_id._ask_alarm_delays(int(self.cmd_data[:2], 16), self.cmd_data[10:])
+            self.controller_id._ask_alarm_delays(int(self.cmd_data[:2], 16), self._alarm_delays_it_writes())
             return True
         if self.cmd == 'D9' and self._what_it_sets(self._as_asked()) == '00' and not any(
             newer.cmd_data[:2] == '00' for newer in self._newer_about_the_same()
@@ -988,7 +1004,7 @@ class HrRfidCommands(models.Model):
             for line in polimex.ALARM_STATE_IO_LINES:
                 delays = self._newer_alarm_delays(line).alarm_delays_asked
                 if delays:
-                    table = table[:16 * line - 8] + delays + table[16 * line:]
+                    table = table[:16 * line - 8] + delays[-8:] + table[16 * line:]
             self.controller_id.write_io_table_cmd('00' + table)
             return True
         # Mask -1 (relay controller, mode 3) names one door by number, not bits.
@@ -1118,10 +1134,17 @@ class HrRfidCommands(models.Model):
             vals['error'] = '-1'
 
         unanswered = self.filtered(
-            lambda c: c.alarm_delays_asked and c.status != 'Failure') if vals.get('status') == 'Failure' else self.browse()
+            lambda c: c.status != 'Failure' and (c.alarm_delays_asked or c._writes_over_alarm_state())
+        ) if vals.get('status') == 'Failure' else self.browse()
         res = super().write(vals)
         for command in unanswered:
-            if not command._newer_alarm_delays():
+            if command._newer_alarm_delays():
+                continue
+            if len(command.alarm_delays_asked or command._alarm_delays_it_writes()) > 8:
+                command._note_in_the_controllers_log(_(
+                    'The alarm lines were not switched: the controller did not carry it out. Check the connection, '
+                    'open the IO table, set Out8 of the row "On Delay" again and save.'))
+            elif command.alarm_delays_asked:
                 command._note_in_the_controllers_log(_(
                     'The delays to leave and to enter the alarm lines were not saved: the controller did not '
                     'tell which alarm lines are on. Check the connection and save the IO table again.'))

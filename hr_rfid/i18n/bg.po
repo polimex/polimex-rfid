@@ -8805,8 +8805,8 @@ msgid ""
 " of the controller."
 msgstr ""
 "В редовете \"Забавяне при включване\" и \"Забавяне при изключване\" се "
-"запазват само Out1 - Out4. Out5 - Out8 показват дали алармените линии са "
-"включени; превключвайте ги от алармените линии на контролера."
+"запазват само Изход 1 - Изход 4. Изход 5 - Изход 8 показват дали алармените "
+"линии са включени; превключвайте ги от алармените линии на контролера."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__alarm_delays_asked
@@ -8846,3 +8846,73 @@ msgstr ""
 "Закъсненията за излизане и влизане на алармените линии не са запазени: "
 "контролерът не съобщи кои алармени линии са включени. Проверете връзката и "
 "запазете отново Таблицата за Вход/Изход."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__alarm_lines_shown
+msgid "Alarm Lines When Opened"
+msgstr "Алармени линии при отваряне"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0
+msgid ""
+"Out8 of the row \"On Delay\" can be from 0 to 15: 1 for line 1, 2 for line "
+"2, 4 for line 3 and 8 for line 4, added together."
+msgstr ""
+"Изход 8 на реда \"Забавяне при включване\" може да бъде от 0 до 15: 1 за "
+"линия 1, 2 за линия 2, 4 за линия 3 и 8 за линия 4, събрани заедно."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_io_table_wiz
+msgid ""
+"Out8 of the row \"On Delay\" switches the alarm lines on: add 1 for line 1, "
+"2 for line 2, 4 for line 3 and 8 for line 4; 0 switches them all off. Left "
+"as it is, the lines stay as they are."
+msgstr ""
+"Изход 8 на реда \"Забавяне при включване\" включва алармените линии: "
+"добавете 1 за линия 1, 2 за линия 2, 4 за линия 3 и 8 за линия 4; 0 "
+"изключва всички. Ако стойността остане непроменена, линиите остават в "
+"текущото си състояние."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__alarm_lines_shown
+msgid ""
+"Out8 of the row \"On Delay\" when the table was opened. The alarm lines are "
+"switched only if it is changed; otherwise they stay as they are on the "
+"controller."
+msgstr ""
+"Стойността на Изход 8 на реда \"Забавяне при включване\" при отварянето на "
+"таблицата. Алармените линии се превключват само ако тя бъде променена; в "
+"противен случай остават в състоянието, в което са на контролера."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__switches_alarm_lines
+msgid ""
+"Set when the alarm lines of the controller are switched on and off only in "
+"this table, with Out8 of the row \"On Delay\"."
+msgstr ""
+"Отбелязано, когато алармените линии на контролера се включват и изключват "
+"само в тази таблица, чрез Изход 8 на реда \"Забавяне при включване\"."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__switches_alarm_lines
+msgid "Switches Alarm Lines"
+msgstr "Превключва алармените линии"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The alarm lines were not switched: the controller did not carry it out. "
+"Check the connection, open the IO table, set Out8 of the row \"On Delay\" "
+"again and save."
+msgstr ""
+"Алармените линии не бяха превключени: контролерът не изпълни командата. "
+"Проверете връзката, отворете таблицата за Вход/Изход, задайте отново Изход "
+"8 на реда \"Забавяне при включване\" и запазете."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0
+msgid "There are no factory defaults for this type of controller."
+msgstr "Няма фабрични настройки по подразбиране за този тип контролер."
