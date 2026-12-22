@@ -261,18 +261,24 @@ class RFIDTests(RFIDController, HttpCase):
             ]
         })
 
-        response = self._hearbeat(self.test_webstack_10_3_id)
-        while response['cmd']['c'] == 'DE':
-            # One for each controller, with the last word on its doors.
-            response = self._send_cmd_response(response)
-
+        # The anti-passback flags (D1) go out before the door modes (DE): they
+        # are queued with a higher priority (hr.rfid.command PRIORITY_APB).
         self._check_cmd_add_card_and_remove(self.c_110, count=1, rights=0, mask=64)
         self._check_cmd_add_card_and_remove(self.c_115, count=1, rights=0, mask=64)
         self._check_cmd_add_card_and_remove(self.c_130, count=1, rights=0, mask=96)
         self._check_cmd_add_card_and_remove(self.c_turnstile, count=1, rights=0, mask=64)
 
-        # Make event with card on entrance on first door
-        response = self._make_event(self.c_turnstile, reader=1, event_code=63)
+        response = self._hearbeat(self.test_webstack_10_3_id)
+        while response and response['cmd']['c'] == 'DE':
+            # One for each controller, with the last word on its doors.
+            response = self._send_cmd_response(response)
+        self.assertEqual(response, {})
+
+        # The contact, who has rights to these doors, is accepted at the entry
+        # reader and the arms turned (bit 6). A time of its own: the same card
+        # at the same reader within seconds is one passage sent twice.
+        response = self._make_event(self.c_turnstile, card=self.test_card_partner.number,
+                                    reader=1 | 64, event_code=3, time=self._time_10_3(300))
         # Check if new command generated for APB flag change and clear it
         self._check_cmd_add_card_and_remove(self.c_110, count=1, rights=64, mask=64)
         self._check_cmd_add_card_and_remove(self.c_115, count=1, rights=64, mask=64)
@@ -283,5 +289,6 @@ class RFIDTests(RFIDController, HttpCase):
         self._check_no_cmd(self.c_130)
         self._check_no_cmd(self.c_turnstile)
 
-        self.assertTrue(test_apb_zone.employee_ids.ids == self.test_employee_id.ids)
+        self.assertEqual(test_apb_zone.contact_ids, self.test_partner)
+        self.assertFalse(test_apb_zone.employee_ids)
         pass

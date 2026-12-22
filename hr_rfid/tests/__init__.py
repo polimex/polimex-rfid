@@ -12,3 +12,5 @@ from . import test_passages_are_changed_by_their_company
 from . import test_hr_officer_keeps_employees
 from . import test_hotel_readers
 from . import test_visits_left
+from . import test_a_relay_icon115_opens_by_the_reader
+from . import test_every_button_of_a_door_opens_its_list

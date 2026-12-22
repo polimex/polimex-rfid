@@ -45,6 +45,16 @@ class RFIDController(RFIDAppCase):
             31: '000001000335000000000000000000000000050204000000',  # Relay controller 31
             32: '000001000335000000000000000000000000050204000000',  # Relay controller 32
         }
+
+    def _answer_fb_then_b3(self, response, ctrl, input_masks, status):
+        """After the IO table Odoo reads the input masks (FB) and then the
+        status (B3): the order it queues them in (hr.rfid.command
+        read_input_masks_cmd, read_status) and sends them in (priority, id)."""
+        self.assertEqual(response.get('cmd', {}).get('c'), 'FB', '(%s) %s' % (ctrl.name, response))
+        response = self._send_cmd_response(response, input_masks)
+        self.assertEqual(response.get('cmd', {}).get('c'), 'B3', '(%s) %s' % (ctrl.name, response))
+        return self._send_cmd_response(response, status)
+
     # Create controllers
 
     def _add_Vending(self, module=234567, key='0000', id=None):
@@ -74,10 +84,7 @@ class RFIDController(RFIDAppCase):
         response = self._send_cmd_response(response, '010100010100010100010100')
         self.assertTrue(response['cmd']['c'] == 'F9' and response['cmd']['d'] == '01', '(%s)' % self.c_vending.name)
         response = self._process_io_table(response, self.c_vending)
-        self.assertTrue(response['cmd']['c'] == 'B3', '(%s)' % self.c_vending.name)
-        response = self._send_cmd_response(response, self.default_B3[16])
-        self.assertTrue(response['cmd']['c'] == 'FB')
-        response = self._send_cmd_response(response, '0f000000')
+        response = self._answer_fb_then_b3(response, self.c_vending, '0f000000', self.default_B3[16])
         self.assertTrue(response == {}, '(%s)' % self.c_vending.name)
 
     def _add_Turnstile(self, module=234567, key='0000', id=None):
@@ -102,10 +109,7 @@ class RFIDController(RFIDAppCase):
         self.assertTrue(response['cmd']['c'] == 'F6', '(%s)' % self.c_turnstile.name)
         response = self._send_cmd_response(response, '010100010100010100010100')
         response = self._process_io_table(response, self.c_turnstile, module, key)
-        self.assertTrue(response['cmd']['c'] == 'B3', '(%s)' % self.c_turnstile.name)
-        response = self._send_cmd_response(response, self.default_B3[9])
-        self.assertTrue(response['cmd']['c'] == 'FB')
-        response = self._send_cmd_response(response, '0f000000')
+        response = self._answer_fb_then_b3(response, self.c_turnstile, '0f000000', self.default_B3[9])
         self.assertTrue(response['cmd']['c'] == 'FC')
         response = self._send_cmd_response(response, '00')
         self.assertTrue(response == {}, '(%s)' % self.c_turnstile.name)
@@ -131,10 +135,8 @@ class RFIDController(RFIDAppCase):
         self.assertTrue(response['cmd']['c'] == 'F6')
         response = self._send_cmd_response(response, '010100010100010100010100')
         response = self._process_io_table(response, self.c_180, module, key)
-        self.assertTrue(response['cmd']['c'] == 'B3')
-        response = self._send_cmd_response(response, '00006E010752079200000000000000000000000000000000')
-        self.assertTrue(response['cmd']['c'] == 'FB')
-        response = self._send_cmd_response(response, '7f7f0000')
+        response = self._answer_fb_then_b3(response, self.c_180, '7f7f0000',
+                                           '00006E010752079200000000000000000000000000000000')
         self.assertTrue(response == {})
 
     def _add_iCon130(self, module=234567, key='0000', id=None):
@@ -159,13 +161,10 @@ class RFIDController(RFIDAppCase):
         self.assertTrue(response['cmd']['c'] == 'F6', '(%s)' % self.c_130.name)
         response = self._send_cmd_response(response, '010100010100010100010100')
         response = self._process_io_table(response, self.c_130, module, key)
-        self.assertTrue(response['cmd']['c'] == 'B3', '(%s)' % self.c_130.name)
-        response = self._send_cmd_response(response, self.default_B3[17])
-        self.assertTrue(response['cmd']['c'] == 'FB')
-        response = self._send_cmd_response(response, '0f000000')
+        response = self._answer_fb_then_b3(response, self.c_130, '0f000000', self.default_B3[17])
         self.assertTrue(response == {}, '(%s)' % self.c_130.name)
 
-    def _add_RelayController(self, module=234567, key='0000', id=None):
+    def _add_RelayController(self, module=234567, key='0000', id=None, hw=30, f0=None):
         id = id or self._get_id_num()
         self.c_Relay = self.env['hr.rfid.ctrl'].create({
             'name': 'Controller Relay',
@@ -177,7 +176,7 @@ class RFIDController(RFIDAppCase):
         response = self._hearbeat(self.c_Relay.webstack_id)
         self.assertEqual(response, {'cmd': {'id': id, 'c': 'F0', 'd': ''}}, '(%s)' % self.c_Relay.name)
 
-        response = self._send_cmd_response(response, self.default_F0[30])
+        response = self._send_cmd_response(response, f0 or self.default_F0[hw])
         self.assertTrue(response['cmd']['c'] == 'D7', '(%s)' % self.c_Relay.name)
         response = self._send_cmd_response(response)
         self.assertTrue(response['cmd']['c'] == 'DC', '(%s)' % self.c_Relay.name)
@@ -187,10 +186,7 @@ class RFIDController(RFIDAppCase):
         self.assertTrue(response['cmd']['c'] == 'F6', '(%s)' % self.c_Relay.name)
         response = self._send_cmd_response(response, '010402010100000000000000')
         response = self._process_io_table(response, self.c_Relay, module, key)
-        self.assertTrue(response['cmd']['c'] == 'B3', '(%s)' % self.c_Relay.name)
-        response = self._send_cmd_response(response, self.default_B3[30])
-        self.assertTrue(response['cmd']['c'] == 'FB')
-        response = self._send_cmd_response(response, '07000000')
+        response = self._answer_fb_then_b3(response, self.c_Relay, '07000000', self.default_B3[hw])
         self.assertTrue(response == {}, '(%s)' % self.c_Relay.name)
 
     def _add_iCon115(self, module=234567, key='0000', id=None):
@@ -215,10 +211,7 @@ class RFIDController(RFIDAppCase):
         self.assertTrue(response['cmd']['c'] == 'F6', '(%s)' % self.c_115.name)
         response = self._send_cmd_response(response, '010402010100000000000000')
         response = self._process_io_table(response, self.c_115, module, key)
-        self.assertTrue(response['cmd']['c'] == 'B3', '(%s)' % self.c_115.name)
-        response = self._send_cmd_response(response, self.default_B3[11])
-        self.assertTrue(response['cmd']['c'] == 'FB')
-        response = self._send_cmd_response(response, '07000000')
+        response = self._answer_fb_then_b3(response, self.c_115, '07000000', self.default_B3[11])
         self.assertTrue(response == {}, '(%s)' % self.c_115.name)
 
     def _add_iCon110(self, module=234567, key='0000', id=None):
@@ -243,10 +236,7 @@ class RFIDController(RFIDAppCase):
         self.assertTrue(response['cmd']['c'] == 'F6', '(%s)' % self.c_110.name)
         response = self._send_cmd_response(response, '010402010100000000000000')
         response = self._process_io_table(response, self.c_110, module, key)
-        self.assertTrue(response['cmd']['c'] == 'B3', '(%s)' % self.c_110.name)
-        response = self._send_cmd_response(response, self.default_B3[6])
-        self.assertTrue(response['cmd']['c'] == 'FB')
-        response = self._send_cmd_response(response, '07000000')
+        response = self._answer_fb_then_b3(response, self.c_110, '07000000', self.default_B3[6])
         self.assertTrue(response == {}, '(%s)' % self.c_110.name)
 
     def _add_iCon50(self, module=234567, key='0000', id=None):
@@ -271,10 +261,7 @@ class RFIDController(RFIDAppCase):
         self.assertTrue(response['cmd']['c'] == 'F6', '(%s)' % self.c_50.name)
         response = self._send_cmd_response(response, '010000000000000000000000')
         response = self._process_io_table(response, self.c_50, module, key)
-        self.assertTrue(response['cmd']['c'] == 'B3')
-        response = self._send_cmd_response(response, self.default_B3[12])
-        self.assertTrue(response['cmd']['c'] == 'FB')
-        response = self._send_cmd_response(response, '01000000')
+        response = self._answer_fb_then_b3(response, self.c_50, '01000000', self.default_B3[12])
         self.assertTrue(response == {}, '(%s)' % self.c_50.name)
 
     def _add_Temperature(self, module=234567, key='0000', id=None):
@@ -297,10 +284,7 @@ class RFIDController(RFIDAppCase):
         self.assertTrue(response['cmd']['c'] == 'DC', '(%s)' % self.c_temperature.name)
         response = self._send_cmd_response(response)
         response = self._process_io_table(response, self.c_temperature, module, key)
-        self.assertTrue(response['cmd']['c'] == 'B3', '(%s)' % self.c_temperature.name)
-        response = self._send_cmd_response(response, self.default_B3[22])
-        self.assertTrue(response['cmd']['c'] == 'FB')
-        response = self._send_cmd_response(response, '0f000000')
+        response = self._answer_fb_then_b3(response, self.c_temperature, '0f000000', self.default_B3[22])
         self.assertEqual(response['cmd']['c'],'F2', '(%s)' % self.c_temperature.name)
         response = self._send_cmd_response(response, '0000000004')
         self.assertEqual(self.c_temperature.cards_count, 4, '(%s)' % self.c_temperature.name)
