@@ -91,7 +91,9 @@ class WebRfidController(http.Controller):
         # Find PIN code or additional data for event
         dt = post_data['event']['dt'] or None
         temp_data = None
-        if controller_id.is_temperature_ctrl:
+        # Only a temperature controller writes a temperature there: for a
+        # door controller these bytes are a PIN, hexadecimal data or nothing.
+        if controller_id.is_temperature_ctrl():
             temp_data = polimex.get_temperature(
                 int(post_data['event']['dt'][0:2]),
                 int(post_data['event']['dt'][2:4])

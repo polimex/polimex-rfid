@@ -7890,8 +7890,8 @@ msgstr "Валиден диапазон на ниска температура �
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 #, python-format
-msgid "Valid Low Temperature range is 0.5 .. 9 ℃"
-msgstr "Валиден диапазон на ниска температура е 0,5 ... 9 ℃"
+msgid "Valid Hysteresis range is 0.5 .. 9 ℃"
+msgstr "Валидният диапазон на хистерезиса е 0,5 .. 9 ℃"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
