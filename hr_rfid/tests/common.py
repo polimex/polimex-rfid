@@ -426,7 +426,7 @@ class RFIDAppCase(common.TransactionCase):
                           "err": 0,
                           "event_n": event_code or 4,  # Int(action_selection[X]
                           "id": ctrl.ctrl_id,
-                          "reader": reader or 1},
+                          "reader": 1 if reader is None else reader},
                 "key": ctrl.webstack_id.key
             }, system_event=system_event)
         else:
@@ -443,7 +443,7 @@ class RFIDAppCase(common.TransactionCase):
                           "err": 0,
                           "event_n": event_code or 4,  # Int(action_selection[X]
                           "id": ctrl.ctrl_id,
-                          "reader": reader or 1},
+                          "reader": 1 if reader is None else reader},
                 "key": ctrl.webstack_id.key
             }, system_event=system_event)
         return cmd

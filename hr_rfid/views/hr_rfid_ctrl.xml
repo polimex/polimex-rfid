@@ -161,6 +161,8 @@
                                     </group>
                                     <group>
                                         <field name="read_b3_cmd"/>
+                                        <field name="turnstile_reports_passage"
+                                               attrs="{'invisible': [('hw_version', '!=', '9')]}"/>
                                         <field name="relay_time_factor" readonly="1"/>
                                         <field name="dual_person_mode" readonly="1"/>
                                         <field name="emergency_group_id"/>
