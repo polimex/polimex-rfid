@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Manage employee access control
-last_updated: '2026-12-17'
-source_digest: sha256:54d7b48ebab92626639667e95cf2a39f7d44defa8d225c280f88fbaa2a2560ca
+last_updated: '2026-12-22'
+source_digest: sha256:afb8888a31ec6a8ea6b7840eff0050b233d0c351f7ea824cd573473e59da3c6c
 companion_doc: llms-full.md
 ---
 

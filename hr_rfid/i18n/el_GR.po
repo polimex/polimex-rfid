@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-14 16:52\n"
+"PO-Revision-Date: 2026-12-22 13:08\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -3148,21 +3148,6 @@ msgid ""
 msgstr ""
 "Διαμορφώστε τις ώρες πρόσβασης για κάθε ημέρα της εβδομάδας.\n"
 "                    Μπορείτε να ορίσετε έως 4 χρονικές περιόδους ανά ημέρα κατά τις οποίες επιτρέπεται η πρόσβαση."
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__notification_ids
-msgid ""
-"Configure automatic notifications for zone events. You can set up alerts for:\n"
-"• When specific people enter/exit\n"
-"• When capacity thresholds are reached\n"
-"• Security breaches or unauthorized access attempts\n"
-"Notifications can be sent via email, SMS, or system messages."
-msgstr ""
-"Διαμορφώστε αυτόματες ειδοποιήσεις για συμβάντα ζώνης. Μπορείτε να ρυθμίσετε ειδοποιήσεις για:\n"
-"• Όταν συγκεκριμένα άτομα εισέρχονται/εξέρχονται\n"
-"• Όταν επιτυγχάνονται όρια χωρητικότητας\n"
-"• Παραβιάσεις ασφαλείας ή μη εξουσιοδοτημένες απόπειρες πρόσβασης\n"
-"Οι ειδοποιήσεις μπορούν να αποστέλλονται μέσω email, SMS ή μηνυμάτων συστήματος."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.action_hr_rfid_configuration
@@ -6340,13 +6325,11 @@ msgstr "Πώς να Διπλώσετε (4)"
 msgid ""
 "How to send the notification:\n"
 "• System Chat: Send instant message through Odoo's internal chat\n"
-"• Email: Send notification via email\n"
-"• SMS: Send text message (if available)"
+"• Email: Send notification via email"
 msgstr ""
-"Πώς να αποστείλετε την ειδοποίηση:\n"
+"Τρόπος αποστολής της ειδοποίησης:\n"
 "• Συνομιλία Συστήματος: Αποστολή άμεσου μηνύματος μέσω της εσωτερικής συνομιλίας του Odoo\n"
-"• Email: Αποστολή ειδοποίησης μέσω email\n"
-"• SMS: Αποστολή μηνύματος κειμένου (εάν είναι διαθέσιμο)"
+"• Email: Αποστολή ειδοποίησης μέσω email"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__http_link
@@ -7722,6 +7705,21 @@ msgstr "Σφάλμα παράδοσης μηνύματος"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__message_ids
 msgid "Messages"
 msgstr "Μηνύματα"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__notification_ids
+msgid ""
+"Messages sent automatically when a chosen event happens at a door of this "
+"zone: an access event of a person (for example access granted or denied) or "
+"a system event (for example a door forced open or a controller offline). "
+"Each message goes by system chat or email to the followers of the zone and "
+"to the people you add."
+msgstr ""
+"Μηνύματα που αποστέλλονται αυτόματα όταν συμβαίνει ένα επιλεγμένο συμβάν σε "
+"πόρτα αυτής της ζώνης: συμβάν πρόσβασης ενός ατόμου (για παράδειγμα έγκριση "
+"ή άρνηση πρόσβασης) ή συμβάν συστήματος (για παράδειγμα βίαιο άνοιγμα πόρτας"
+" ή ελεγκτής εκτός σύνδεσης). Κάθε μήνυμα αποστέλλεται μέσω συνομιλίας "
+"συστήματος ή email στους ακολούθους της ζώνης και στα άτομα που προσθέτετε."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__presence_misses
@@ -11101,14 +11099,12 @@ msgid ""
 "Specific people to notify when this event occurs. You can add multiple recipients.\n"
 "Important:\n"
 "• For System Chat: Recipients must have an Odoo user account\n"
-"• For Email: Recipients must have an email address\n"
-"• For SMS: Recipients must have a mobile phone number"
+"• For Email: Recipients must have an email address"
 msgstr ""
-"Συγκεκριμένα άτομα για ειδοποίηση όταν συμβεί αυτό το συμβάν. Μπορείτε να προσθέσετε πολλούς παραλήπτες.\n"
+"Συγκεκριμένα άτομα που θα ειδοποιούνται όταν συμβαίνει αυτό το συμβάν. Μπορείτε να προσθέσετε πολλούς παραλήπτες.\n"
 "Σημαντικό:\n"
-"• Για Συνομιλία Συστήματος: Οι παραλήπτες πρέπει να έχουν λογαριασμό χρήστη Odoo\n"
-"• Για Email: Οι παραλήπτες πρέπει να έχουν διεύθυνση email\n"
-"• Για SMS: Οι παραλήπτες πρέπει να έχουν αριθμό κινητού τηλεφώνου"
+"• Για Συνομιλία Συστήματος: Οι παραλήπτες πρέπει να διαθέτουν λογαριασμό χρήστη Odoo\n"
+"• Για Email: Οι παραλήπτες πρέπει να διαθέτουν διεύθυνση email"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
@@ -13399,14 +13395,14 @@ msgstr "Το έγκυρο εύρος υψηλής θερμοκρασίας εί�
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "Valid Low Temperature range is -55 .. 125 ℃"
-msgstr "Το έγκυρο εύρος χαμηλής θερμοκρασίας είναι -55 .. 125 ℃"
+msgid "Valid Hysteresis range is 0.5 .. 9 ℃"
+msgstr "Το έγκυρο εύρος υστέρησης είναι 0,5 .. 9 ℃"
 
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "Valid Low Temperature range is 0.5 .. 9 ℃"
-msgstr "Το έγκυρο εύρος χαμηλής θερμοκρασίας είναι 0.5 .. 9 ℃"
+msgid "Valid Low Temperature range is -55 .. 125 ℃"
+msgstr "Το έγκυρο εύρος χαμηλής θερμοκρασίας είναι -55 .. 125 ℃"
 
 #. module: hr_rfid
 #. odoo-python

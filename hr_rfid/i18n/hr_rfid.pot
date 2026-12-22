@@ -11592,13 +11592,13 @@ msgstr ""
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "Valid Low Temperature range is -55 .. 125 ℃"
+msgid "Valid Hysteresis range is 0.5 .. 9 ℃"
 msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "Valid Low Temperature range is 0.5 .. 9 ℃"
+msgid "Valid Low Temperature range is -55 .. 125 ℃"
 msgstr ""
 
 #. module: hr_rfid

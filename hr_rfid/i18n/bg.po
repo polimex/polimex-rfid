@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-17 14:35\n"
+"PO-Revision-Date: 2026-12-22 13:01\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -13282,14 +13282,14 @@ msgstr "Валидният диапазон за висока температу
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "Valid Low Temperature range is -55 .. 125 ℃"
-msgstr "Валидният диапазон за ниска температура е -55 .. 125 ℃"
+msgid "Valid Hysteresis range is 0.5 .. 9 ℃"
+msgstr "Валидният диапазон на хистерезиса е 0,5 .. 9 ℃"
 
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "Valid Low Temperature range is 0.5 .. 9 ℃"
-msgstr "Валидният диапазон за ниска температура е 0,5 .. 9 ℃"
+msgid "Valid Low Temperature range is -55 .. 125 ℃"
+msgstr "Валидният диапазон за ниска температура е -55 .. 125 ℃"
 
 #. module: hr_rfid
 #. odoo-python

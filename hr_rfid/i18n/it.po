@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-14 16:58\n"
+"PO-Revision-Date: 2026-12-22 13:14\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -3141,21 +3141,6 @@ msgid ""
 msgstr ""
 "Configura gli orari di accesso per ogni giorno della settimana.\n"
 "                    È possibile definire fino a 4 fasce orarie al giorno in cui l'accesso è consentito."
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__notification_ids
-msgid ""
-"Configure automatic notifications for zone events. You can set up alerts for:\n"
-"• When specific people enter/exit\n"
-"• When capacity thresholds are reached\n"
-"• Security breaches or unauthorized access attempts\n"
-"Notifications can be sent via email, SMS, or system messages."
-msgstr ""
-"Configura le notifiche automatiche per gli eventi di zona. È possibile impostare avvisi per:\n"
-"• Quando persone specifiche entrano/escono\n"
-"• Quando vengono raggiunte le soglie di capacità\n"
-"• Violazioni della sicurezza o tentativi di accesso non autorizzato\n"
-"Le notifiche possono essere inviate tramite e-mail, SMS o messaggi di sistema."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.action_hr_rfid_configuration
@@ -6343,13 +6328,11 @@ msgstr "Come Piegare (4)"
 msgid ""
 "How to send the notification:\n"
 "• System Chat: Send instant message through Odoo's internal chat\n"
-"• Email: Send notification via email\n"
-"• SMS: Send text message (if available)"
+"• Email: Send notification via email"
 msgstr ""
-"Come inviare la notifica:\n"
-"• Chat di sistema: Invia un messaggio istantaneo tramite la chat interna di Odoo\n"
-"• E-mail: Invia notifica tramite e-mail\n"
-"• SMS: Invia messaggio di testo (se disponibile)"
+"Modalità di invio della notifica:\n"
+"• Chat di Sistema: Invia un messaggio istantaneo tramite la chat interna di Odoo\n"
+"• E-mail: Invia la notifica via e-mail"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__http_link
@@ -7717,6 +7700,21 @@ msgstr "Errore di consegna messaggio"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__message_ids
 msgid "Messages"
 msgstr "Messaggi"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__notification_ids
+msgid ""
+"Messages sent automatically when a chosen event happens at a door of this "
+"zone: an access event of a person (for example access granted or denied) or "
+"a system event (for example a door forced open or a controller offline). "
+"Each message goes by system chat or email to the followers of the zone and "
+"to the people you add."
+msgstr ""
+"Messaggi inviati automaticamente quando si verifica un evento scelto presso "
+"una porta di questa zona: un evento di accesso di una persona (ad esempio "
+"accesso consentito o negato) o un evento di sistema (ad esempio porta "
+"forzata aperta o controller offline). Ogni messaggio viene inviato tramite "
+"Chat di sistema o e-mail ai follower della zona e alle persone aggiunte."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__presence_misses
@@ -11094,14 +11092,12 @@ msgid ""
 "Specific people to notify when this event occurs. You can add multiple recipients.\n"
 "Important:\n"
 "• For System Chat: Recipients must have an Odoo user account\n"
-"• For Email: Recipients must have an email address\n"
-"• For SMS: Recipients must have a mobile phone number"
+"• For Email: Recipients must have an email address"
 msgstr ""
-"Persone specifiche da notificare quando si verifica questo evento. È possibile aggiungere più destinatari.\n"
+"Persone specifiche da avvisare quando si verifica questo evento. È possibile aggiungere più destinatari.\n"
 "Importante:\n"
-"• Per Chat di Sistema: I destinatari devono avere un account utente Odoo\n"
-"• Per Email: I destinatari devono avere un indirizzo email\n"
-"• Per SMS: I destinatari devono avere un numero di telefono cellulare"
+"• Per la Chat di Sistema: i destinatari devono avere un account utente Odoo\n"
+"• Per l'e-mail: i destinatari devono avere un indirizzo e-mail"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
@@ -13382,14 +13378,14 @@ msgstr "L'intervallo valido di temperatura alta è -55 .. 125 ℃"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "Valid Low Temperature range is -55 .. 125 ℃"
-msgstr "L'intervallo valido di temperatura bassa è -55 .. 125 ℃"
+msgid "Valid Hysteresis range is 0.5 .. 9 ℃"
+msgstr "L'intervallo di isteresi valido è 0,5 .. 9 ℃"
 
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "Valid Low Temperature range is 0.5 .. 9 ℃"
-msgstr "L'intervallo valido di temperatura bassa è 0.5 .. 9 ℃"
+msgid "Valid Low Temperature range is -55 .. 125 ℃"
+msgstr "L'intervallo valido di temperatura bassa è -55 .. 125 ℃"
 
 #. module: hr_rfid
 #. odoo-python

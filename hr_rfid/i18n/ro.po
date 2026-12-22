@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-14 17:01\n"
+"PO-Revision-Date: 2026-12-22 13:17\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -3132,21 +3132,6 @@ msgid ""
 msgstr ""
 "Configurați orele de acces pentru fiecare zi a săptămânii.\n"
 "                    Puteți defini până la 4 perioade de timp pe zi în care accesul este permis."
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__notification_ids
-msgid ""
-"Configure automatic notifications for zone events. You can set up alerts for:\n"
-"• When specific people enter/exit\n"
-"• When capacity thresholds are reached\n"
-"• Security breaches or unauthorized access attempts\n"
-"Notifications can be sent via email, SMS, or system messages."
-msgstr ""
-"Configurați notificări automate pentru evenimentele din zonă. Puteți configura alerte pentru:\n"
-"• Când anumite persoane intră/ies\n"
-"• Când sunt atinse pragurile de capacitate\n"
-"• Breșe de securitate sau tentative de acces neautorizat\n"
-"Notificările pot fi trimise prin email, SMS sau mesaje de sistem."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.action_hr_rfid_configuration
@@ -6307,13 +6292,11 @@ msgstr "Cum se pliază (4)"
 msgid ""
 "How to send the notification:\n"
 "• System Chat: Send instant message through Odoo's internal chat\n"
-"• Email: Send notification via email\n"
-"• SMS: Send text message (if available)"
+"• Email: Send notification via email"
 msgstr ""
-"Cum se trimite notificarea:\n"
-"• Chat sistem: Trimite mesaj instant prin chat-ul intern Odoo\n"
-"• Email: Trimite notificare prin e-mail\n"
-"• SMS: Trimite mesaj text (dacă este disponibil)"
+"Modul de trimitere a notificării:\n"
+"• Chat sistem: Trimite un mesaj instantaneu prin chatul intern Odoo\n"
+"• Email: Trimite notificarea prin email"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__http_link
@@ -7668,6 +7651,22 @@ msgstr "Eroare livrare mesaj"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__message_ids
 msgid "Messages"
 msgstr "Mesaje"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__notification_ids
+msgid ""
+"Messages sent automatically when a chosen event happens at a door of this "
+"zone: an access event of a person (for example access granted or denied) or "
+"a system event (for example a door forced open or a controller offline). "
+"Each message goes by system chat or email to the followers of the zone and "
+"to the people you add."
+msgstr ""
+"Mesaje trimise automat atunci când are loc un eveniment ales la o ușă din "
+"această zonă: un eveniment de acces al unei persoane (de exemplu acces "
+"permis sau refuzat) sau un eveniment sistem (de exemplu o ușă forțat "
+"deschisă sau un controler offline). Fiecare mesaj este trimis prin Chat "
+"sistem sau prin email urmăritorilor zonei și persoanelor pe care le "
+"adăugați."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__presence_misses
@@ -11045,14 +11044,12 @@ msgid ""
 "Specific people to notify when this event occurs. You can add multiple recipients.\n"
 "Important:\n"
 "• For System Chat: Recipients must have an Odoo user account\n"
-"• For Email: Recipients must have an email address\n"
-"• For SMS: Recipients must have a mobile phone number"
+"• For Email: Recipients must have an email address"
 msgstr ""
-"Persoane specifice de notificat când are loc acest eveniment. Puteți adăuga mai mulți destinatari.\n"
+"Persoanele specifice care vor fi notificate când are loc acest eveniment. Puteți adăuga mai mulți destinatari.\n"
 "Important:\n"
 "• Pentru Chat sistem: Destinatarii trebuie să aibă un cont de utilizator Odoo\n"
-"• Pentru E-mail: Destinatarii trebuie să aibă o adresă de e-mail\n"
-"• Pentru SMS: Destinatarii trebuie să aibă un număr de telefon mobil"
+"• Pentru Email: Destinatarii trebuie să aibă o adresă de email"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
@@ -13313,14 +13310,14 @@ msgstr "Intervalul valid pentru temperatura maximă este -55 .. 125 ℃"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "Valid Low Temperature range is -55 .. 125 ℃"
-msgstr "Intervalul valid pentru temperatura minimă este -55 .. 125 ℃"
+msgid "Valid Hysteresis range is 0.5 .. 9 ℃"
+msgstr "Intervalul valid pentru histerezis este 0,5 .. 9 ℃"
 
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "Valid Low Temperature range is 0.5 .. 9 ℃"
-msgstr "Intervalul valid pentru temperatura minimă este 0,5 .. 9 ℃"
+msgid "Valid Low Temperature range is -55 .. 125 ℃"
+msgstr "Intervalul valid pentru temperatura minimă este -55 .. 125 ℃"
 
 #. module: hr_rfid
 #. odoo-python

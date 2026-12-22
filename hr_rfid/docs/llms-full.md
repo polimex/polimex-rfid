@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.20
+module_version: 19.0.2.36.22
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee access control
-last_updated: '2026-12-17'
-source_digest: sha256:54d7b48ebab92626639667e95cf2a39f7d44defa8d225c280f88fbaa2a2560ca
+last_updated: '2026-12-22'
+source_digest: sha256:afb8888a31ec6a8ea6b7840eff0050b233d0c351f7ea824cd573473e59da3c6c
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.20
+# RFID Access Control - `hr_rfid` v19.0.2.36.22
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.20`
+- **Version**: `19.0.2.36.22`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -1112,13 +1112,13 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:123`.  Model.  Inheri
 - **`_check_ctrl_id_fits_the_line(self)`** - decorators: `@api.constrains`
   - A controller's number on the module's line is one byte (0-255).
   - effects: `raise:ValidationError`
-- **`_check_value(self)`** - decorators: `@api.constrains`
+- **`_check_event_interval(self)`** - decorators: `@api.constrains`
   - effects: `raise:ValidationError`
-- **`_check_value(self)`** - decorators: `@api.constrains`
+- **`_check_high_temperature(self)`** - decorators: `@api.constrains`
   - effects: `raise:ValidationError`
-- **`_check_value(self)`** - decorators: `@api.constrains`
+- **`_check_low_temperature(self)`** - decorators: `@api.constrains`
   - effects: `raise:ValidationError`
-- **`_check_value(self)`** - decorators: `@api.constrains`
+- **`_check_hysteresis(self)`** - decorators: `@api.constrains`
   - effects: `raise:ValidationError`
 - **`_check_mode(self)`** - decorators: `@api.constrains`
   - effects: `raise:ValidationError`
@@ -2882,7 +2882,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:1462`
+**TODO** in `models/hr_rfid_ctrl.py:1477`
 
 > Check if result is usless and delete command as previos function
 
@@ -3058,6 +3058,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:54d7b48ebab92626639667e95cf2a39f7d44defa8d225c280f88fbaa2a2560ca`
-- Generated at: `2026-12-17T12:38:21+00:00`
+- Source digest: `sha256:afb8888a31ec6a8ea6b7840eff0050b233d0c351f7ea824cd573473e59da3c6c`
+- Generated at: `2026-12-22T11:21:27+00:00`
 - Generator: `polimex_module_knowledge`
