@@ -665,6 +665,23 @@ class TestTheLastDecisionAboutACardWins(TransactionCase):
             self._waiting(ctrl, "DB").mapped("cmd_data"), ["010001", "010100"]
         )
 
+    def test_opened_without_an_end_stops_a_running_opening_on_icon110(self):
+        """There 0 leaves the opening of a card counting; 99 stops it."""
+        for hw_version in (ICON110_HW, ICON50_HW):
+            ctrl = self._ctrl(40 + int(hw_version), hw_version)
+            ctrl.with_context(rfid_output_once=True).change_output_state(1, 1, 0)
+            self.assertEqual(self._waiting(ctrl, "DB").mapped("cmd_data"), ["010163"])
+
+    def test_only_output_3_of_a_turnstile_is_switched_off_first(self):
+        ctrl = self._ctrl(39, "9")
+        for output in (1, 2, 3):
+            ctrl.change_output_state(output, 1, 99)
+
+        self.assertEqual(
+            self._waiting(ctrl, "DB").mapped("cmd_data"),
+            ["010100", "020100", "030001", "030100"],
+        )
+
     def test_the_siren_and_the_alarm_lines_are_not_switched_off_first(self):
         ctrl, _doors = self._four_readers()
         ctrl.alarm_lines = 4
@@ -759,10 +776,22 @@ class TestTheLastDecisionAboutACardWins(TransactionCase):
                     self.assertEqual(self._opened_for(hw_version, seconds), seconds)
 
     def test_a_long_opening_does_not_leave_the_door_open(self):
-        """iCON110 and iCON50 keep the output on at 99 and turn it over at 98."""
+        """iCON110 and iCON50 keep the output on at 99 and turn it over at 98;
+        every other number they count."""
         for hw_version in (ICON110_HW, ICON50_HW):
-            with self.subTest(hw_version=hw_version):
-                self.assertEqual(self._opened_for(hw_version, 99), 97)
+            ctrl = self._ctrl(40 + int(hw_version), hw_version)
+            once = ctrl.with_context(rfid_output_once=True)
+            for asked, counted in (
+                (97, 97),
+                (98, 97),
+                (99, 97),
+                (100, 100),
+                (255, 255),
+            ):
+                with self.subTest(hw_version=hw_version, seconds=asked):
+                    once.change_output_state(1, 1, asked)
+                    said = self._waiting(ctrl, "DB")[-1].cmd_data
+                    self.assertEqual(int(said[4:], 16), counted)
 
     def test_longer_than_the_controller_can_count_is_refused(self):
         for seconds in (-1, 256):
