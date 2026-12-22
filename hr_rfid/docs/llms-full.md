@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.27
+module_version: 19.0.2.36.28
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-22'
-source_digest: sha256:1afe68e80085f414b31136af1ecc84051b5547658dbee84e3be95b6e83895ee6
+source_digest: sha256:2edf52137a586b2409b6710a7f4ac92ca4b373c879f1745f19f2a5cb9e2f6f6c
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.27
+# RFID Access Control - `hr_rfid` v19.0.2.36.28
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.27`
+- **Version**: `19.0.2.36.28`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -389,7 +389,7 @@ access_group.emergency_open()
 - **""..." was not sent: the module did not take it within 60 seconds"** in a controller's system events - a door opened or closed from the screen waits for a module that only calls in (behind NAT, or with its real-time connection down). A module in touch calls in every few seconds; when the command has not gone out within a minute it is closed and the door is left as it is, so it cannot open whenever the module comes back. The command is in Events > Commands as "Command Execution Unsuccessful" with the error "Not Sent to the Module in Time". Check that the module is in touch and press the button again; if many other commands are waiting for the same module (a large change of access), press it again once they have gone out.
 - **"No answer came to "..."" for the clock or the status reading** in a controller's system events - the controller stopped answering its routine upkeep. The line is written once, when the silence starts, not at every clock setting after it.
 - **A command has been waiting for weeks** - a change made while a module is out of touch is not lost: a card taken away or a new schedule waits, however long, and goes to the controller when the module reports again. Until then the controller works with what it had. When the module is replaced with the wizard, the new one gets them. All other commands are removed after 14 days.
-- **Saving the IO table of an iCON180 leaves its alarm lines as they are.** In the rows "On Delay" and "Off Delay" only Out1 - Out4, the delays to leave and to enter, are saved: the controller keeps the state of its alarm lines in Out5 - Out8. Odoo reads the two rows first; if the controller does not answer, they are not changed, its system events say so and the table shows the old delays - save it again.
+- **Saving the IO table of an iCON180 leaves its alarm lines as they are.** In the rows "On Delay" and "Off Delay" only Out1 - Out4, the delays to leave and to enter, are saved: the controller keeps the state of its alarm lines in Out5 - Out8. Odoo reads the two rows first; if the controller does not answer, they are not changed, its system events say so and the table shows the old delays - save it again. On a hotel RF189 the alarm lines are switched only here, with Out8 of the row "On Delay": add 1 for line 1, 2 for line 2, 4 for line 3 and 8 for line 4 (5 = lines 1 and 3, 0 = none). Left as it was when the table was opened, the lines stay as they are. The table shows them as switched once the controller has taken it; if it does not, its system events say "The alarm lines were not switched" - set Out8 again and save.
 - **A door can be opened for up to 255 seconds.** Open / close doors refuses a longer time: the controllers cannot count more. On iCON50, iCON110 and iCON111 98 and 99 seconds are given as 97: these two numbers mean something else to them.
 - **"Not sent again" when a command is sent again** - something newer was asked about the same card or setting (the card was taken away after it was given). Sending the old command would bring the old state back. If the newer command has failed, send that one again.
 
@@ -1158,12 +1158,13 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:128`.  Model.  Inheri
   - touches: `hr.rfid.ctrl`
 - **`button_reload_cards(self)`** - decorators: -
   - touches: `hr.rfid.card.door.rel`, `hr.rfid.command`
-- **`change_io_table(self, new_io_table, line=0, no_command=False)`** - decorators: -
+- **`change_io_table(self, new_io_table, line=0, no_command=False, alarm_lines='')`** - decorators: -
+  - :param alarm_lines: OUT8 of row 27, given only when the person changed it on a controller whose alarm lines are switched there
   - effects: `raise:ValidationError`
 - **`is_alarm_ctrl(self, hw_version=None)`** - decorators: -
 - **`is_relay_ctrl(self, hw_version=None)`** - decorators: -
 - **`is_vending_ctrl(self, hw_version=None)`** - decorators: -
-- *41 more not listed*
+- *42 more not listed*
 
 ### `hr.rfid.ctrl.alarm` <a id='model-hr-rfid-ctrl-alarm'></a>
 Python class `HrRfidCtrlAlarm` in `models/hr_rfid_ctrl_alarm.py:6`.  Model.  Inherits: `mail.thread`, `balloon.mixin`.  Description: *Controller Alarm Lines*.  Default order: `controller_id, line_number`.
@@ -1269,6 +1270,8 @@ Python class `HrRfidCtrlIoTableWiz` in `models/hr_rfid_ctrl_iotable.py:83`.  Tra
 | `io_row_ids` | Many2many → \`hr.rfid.ctrl.io.table.row\` | IO Table |  | ✓ | One row per event code (Duress, Card OK, etc.) with the values written to each of the 8 outputs when that event fires. |
 | `outs` | Integer | Outs |  | ✓ | Number of output columns shown in the table (4 for relay controllers, otherwise inherited from the controller's hardware capabilities). |
 | `keeps_alarm_state` | Boolean | Shows Alarm Lines |  | - | Set when the controller keeps in this table which of its alarm lines are on: of the rows "On Delay" and "Off Delay" only the delays are then saved. |
+| `switches_alarm_lines` | Boolean | Switches Alarm Lines |  | - | Set when the alarm lines of the controller are switched on and off only in this table, with Out8 of the row "On Delay". |
+| `alarm_lines_shown` | Integer | Alarm Lines When Opened |  | ✓ | Out8 of the row "On Delay" when the table was opened. The alarm lines are switched only if it is changed; otherwise they stay as they are on the controller. |
 
 #### Notable methods
 
@@ -2182,20 +2185,22 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`TURNSTILE_COUNTING_OUTPUT`** *(scalar)* = `3`  - line 77
 - **`ALARM_STATE_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('10', '14')`  - line 81
 - **`ALARM_STATE_IO_LINES`** *(collection)* = `(27, 28)`  - line 82
-- **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 85
-- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 88
-- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 105
-- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 112
-- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 121
-- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 128
-- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 139
-- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 140
-- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 149
-- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 150
-- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 151
-- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 155
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 156
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 649
+- **`ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('14',)`  - line 85
+- **`ALARM_LINES_IO_LINE`** *(scalar)* = `27`  - line 86
+- **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 89
+- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 92
+- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 109
+- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 116
+- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 125
+- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 132
+- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 143
+- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 144
+- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 153
+- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 154
+- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 155
+- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 159
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 160
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 653
 
 ### `models/event_attachments.py`
 
@@ -2264,12 +2269,12 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
 - **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:531`
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:652`
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:661`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:671`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:673`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:676`
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:684`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:656`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:665`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:675`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:677`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:680`
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:688`
 - **`unlink_attachments_of(env, model_name, record_ids)`** - `models/event_attachments.py:29`
   - Remove the files attached to records that were deleted in the database.
   - effects: `log_exception`, `sudo`
@@ -2899,10 +2904,18 @@ controllers - for whoever maintains or supports this module.
     differ (`_write_alarm_delays`). No answer to the reading: nothing is
     written and a system event says so. A failed table or row of these is resent
     the same way.
+  - The RF189 (`ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS`) takes no B0: OUT8
+    of row 27 is the only way to switch its lines, one bit for each. The screen
+    sends it only when the person changed it since the opening
+    (`alarm_lines_shown`); `alarm_delays_asked` is then OUT8 and the delays (10
+    characters), otherwise the delays alone (8). A later save that leaves OUT8
+    keeps a switching still waiting; a lost row is asked again with it
+    (`_alarm_delays_it_writes`). Not carried out, a system event says so.
   - What reads or changes that state goes in the order asked, also on a module
     Odoo reaches directly (`_waits_behind_alarm_rows`): the rows, a reading
     after them (F9), the switching of alarm lines (B0) and the status after it
-    (B3). `io_table` keeps the old delays until the new ones are written; the
+    (B3). `io_table` keeps rows 27 and 28 as the controller told them until it answers
+    the D9 that changes them; the
     screen opens with those still waiting (`_io_table_with_delays_asked`).
   - From the firmware source (protocol team, 22.12.2026), not tried on a device.
 - **`_waits_behind_another(self)`**
@@ -2981,13 +2994,13 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Why this is here?!
 
-**TODO** in `models/hr_rfid_command.py:701`
+**TODO** in `models/hr_rfid_command.py:702`
 
 > Why this is here?!
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:1671`
+**TODO** in `models/hr_rfid_ctrl.py:1705`
 
 > Check if result is usless and delete command as previos function
 
@@ -3057,7 +3070,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > remove buttons and move actions
 
-### From `git_log` (40)
+### From `git_log` (39)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -3163,6 +3176,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:1afe68e80085f414b31136af1ecc84051b5547658dbee84e3be95b6e83895ee6`
-- Generated at: `2026-12-22T16:01:21+00:00`
+- Source digest: `sha256:2edf52137a586b2409b6710a7f4ac92ca4b373c879f1745f19f2a5cb9e2f6f6c`
+- Generated at: `2026-12-22T16:53:04+00:00`
 - Generator: `polimex_module_knowledge`

@@ -101,10 +101,18 @@ controllers - for whoever maintains or supports this module.
     differ (`_write_alarm_delays`). No answer to the reading: nothing is
     written and a system event says so. A failed table or row of these is resent
     the same way.
+  - The RF189 (`ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS`) takes no B0: OUT8
+    of row 27 is the only way to switch its lines, one bit for each. The screen
+    sends it only when the person changed it since the opening
+    (`alarm_lines_shown`); `alarm_delays_asked` is then OUT8 and the delays (10
+    characters), otherwise the delays alone (8). A later save that leaves OUT8
+    keeps a switching still waiting; a lost row is asked again with it
+    (`_alarm_delays_it_writes`). Not carried out, a system event says so.
   - What reads or changes that state goes in the order asked, also on a module
     Odoo reaches directly (`_waits_behind_alarm_rows`): the rows, a reading
     after them (F9), the switching of alarm lines (B0) and the status after it
-    (B3). `io_table` keeps the old delays until the new ones are written; the
+    (B3). `io_table` keeps rows 27 and 28 as the controller told them until it answers
+    the D9 that changes them; the
     screen opens with those still waiting (`_io_table_with_delays_asked`).
   - From the firmware source (protocol team, 22.12.2026), not tried on a device.
 - **`_waits_behind_another(self)`**

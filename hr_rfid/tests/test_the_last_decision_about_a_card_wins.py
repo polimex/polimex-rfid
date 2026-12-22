@@ -18,7 +18,7 @@ from runpy import run_path
 from unittest.mock import patch
 
 from odoo import fields
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase, tagged
 
 CARD = "0012340001"
@@ -27,6 +27,7 @@ ICON110_HW = "6"
 ICON115_HW = "11"
 ICON130_HW = "17"
 ICON180_HW = "10"
+RF189_HW = "14"
 RELAY_HW = "30"
 READER_1 = 1
 READER_2 = 2
@@ -1222,3 +1223,235 @@ class TestTheLastDecisionAboutACardWins(TransactionCase):
         doors[0].hb_clean = True
 
         self.assertEqual(self._waiting(ctrl, "DB").mapped("cmd_data"), ["150100"])
+
+    def _hotel(self, state="05020000"):
+        """A hotel RF189: its alarm lines are switched only in the I/O table."""
+        ctrl, _doors = self._four_readers(takes_a_whole_table=True)
+        ctrl.write(
+            {
+                "hw_version": RF189_HW,
+                "io_table": self._line(3) * 26
+                + (state + "00000003")
+                + ("01000100" + "00000003"),
+            }
+        )
+        return ctrl
+
+    def _table_opened(self, ctrl):
+        """The screen as the browser holds it from its opening to the save."""
+        wizard = self.env["hr.rfid.ctrl.io.table.wiz"].with_context(
+            active_ids=[ctrl.id], active_id=ctrl.id
+        )
+        view = self.env.ref("hr_rfid.hr_rfid_controller_io_table_wiz").arch_db
+        names = [name for name in wizard._fields if 'name="%s"' % name in view]
+        self.assertIn("alarm_lines_shown", names)
+        return wizard, wizard.default_get(names)
+
+    def _row(self, vals, line):
+        ids = [
+            record_id
+            for command in vals["io_row_ids"]
+            for record_id in (command[2] if command[0] == 6 else [command[1]])
+        ]
+        rows = self.env["hr.rfid.ctrl.io.table.row"].browse(ids)
+        return rows.filtered(lambda row: row.event_number == str(line))
+
+    def _rows_written(self, ctrl):
+        return (
+            self._waiting(ctrl, "D9")
+            .filtered(lambda c: c.cmd_data[:2] in ("1B", "1C"))
+            .mapped("cmd_data")
+        )
+
+    def test_the_table_of_a_hotel_controller_switches_its_alarm_lines(self):
+        ctrl = self._hotel()
+        wizard, vals = self._table_opened(ctrl)
+        self.assertEqual(vals["alarm_lines_shown"], 5)
+        self._row(vals, 27).out8 = 15
+        wizard.create(vals).save_table()
+
+        self._row_read(ctrl, 27, "05030000" + "00000003")
+        self._row_read(ctrl, 28, "01010100" + "00000003")
+
+        self.assertEqual(self._rows_written(ctrl), ["1B" + "0F030000" + "00000003"])
+
+    def test_the_alarm_lines_of_a_hotel_controller_are_all_switched_off(self):
+        ctrl = self._hotel()
+        wizard, vals = self._table_opened(ctrl)
+        self._row(vals, 27).out8 = 0
+        wizard.create(vals).save_table()
+
+        self._row_read(ctrl, 27, "05020000" + "00000003")
+
+        self.assertEqual(self._rows_written(ctrl), ["1B" + "00020000" + "00000003"])
+
+    def test_another_row_saved_keeps_the_alarm_lines_of_a_hotel_controller(self):
+        """Even when they were switched while the table was open."""
+        ctrl = self._hotel()
+        wizard, vals = self._table_opened(ctrl)
+        ctrl.change_io_table("0F020000" + "00000003", line=27, no_command=True)
+        self._row(vals, 5).out1 = 7
+        self._row(vals, 27).out1 = 9
+        wizard.create(vals).save_table()
+
+        self._row_read(ctrl, 27, "0F020000" + "00000003")
+
+        self.assertEqual(self._rows_written(ctrl), ["1B" + "0F020000" + "00000009"])
+
+    def test_alarm_lines_not_switched_yet_stay_wanted_after_another_save(self):
+        ctrl = self._hotel()
+        wizard, vals = self._table_opened(ctrl)
+        self._row(vals, 27).out8 = 15
+        wizard.create(vals).save_table()
+        wizard, vals = self._table_opened(ctrl)
+        self.assertEqual(self._row(vals, 27).out8, 15)
+        self._row(vals, 27).out1 = 9
+        wizard.create(vals).save_table()
+
+        asked = self._waiting(ctrl, "F9").filtered(lambda c: c.cmd_data == "1B")
+
+        self.assertEqual(
+            asked.mapped("alarm_delays_asked"), ["0F00000003", "0F00000009"]
+        )
+
+    def test_alarm_lines_of_a_hotel_controller_are_switched_again(self):
+        """The row was lost on the way: sent again, it still switches them."""
+        ctrl = self._hotel()
+        wizard, vals = self._table_opened(ctrl)
+        self._row(vals, 27).out8 = 15
+        wizard.create(vals).save_table()
+        self._row_read(ctrl, 27, "05020000" + "00000003")
+        failed = self._waiting(ctrl, "D9").filtered(lambda c: c.cmd_data[:2] == "1B")
+        failed.status = "Failure"
+
+        failed.resend_action()
+        self._row_read(ctrl, 27, "05020000" + "00000003")
+
+        self.assertEqual(self._rows_written(ctrl), ["1B" + "0F020000" + "00000003"])
+
+    def test_the_table_of_an_icon180_never_switches_its_alarm_lines(self):
+        """There they are switched from the alarm lines of the controller."""
+        ctrl = self._hotel()
+        ctrl.hw_version = ICON180_HW
+        wizard, vals = self._table_opened(ctrl)
+        self._row(vals, 27).write({"out8": 15, "out1": 9})
+        wizard.create(vals).save_table()
+
+        self._row_read(ctrl, 27, "05020000" + "00000003")
+
+        self.assertEqual(self._rows_written(ctrl), ["1B" + "05020000" + "00000009"])
+
+    def _answer_the_row(self, command, error=0):
+        command.status = "Process"
+        self.module.parse_response(
+            {
+                "response": {
+                    "id": command.controller_id.ctrl_id,
+                    "c": "D9",
+                    "d": "",
+                    "e": error,
+                }
+            },
+            direct_cmd=True,
+        )
+
+    def _log(self, ctrl):
+        return "\n".join(
+            self.env["hr.rfid.event.system"]
+            .search([("controller_id", "=", ctrl.id)])
+            .mapped(lambda event: event.error_description or "")
+        )
+
+    def _switched_to(self, ctrl, out8):
+        wizard, vals = self._table_opened(ctrl)
+        self._row(vals, 27).out8 = out8
+        wizard.create(vals).save_table()
+        self._row_read(ctrl, 27, "05020000" + "00000003")
+        return self._waiting(ctrl, "D9").filtered(lambda c: c.cmd_data[:2] == "1B")
+
+    def test_alarm_lines_are_shown_as_switched_once_the_controller_took_it(self):
+        ctrl = self._hotel()
+        row = self._switched_to(ctrl, 15)
+        self.assertEqual(ctrl.io_table[16 * 26 :][:2], "05")
+        _wizard, vals = self._table_opened(ctrl)
+        self.assertEqual(vals["alarm_lines_shown"], 15, "Asked and still waiting")
+
+        self._answer_the_row(row)
+
+        self.assertEqual(row.status, "Success")
+        self.assertEqual(ctrl.io_table[16 * 26 :][:2], "0F")
+        self.assertNotIn("not switched", self._log(ctrl))
+
+    def test_alarm_lines_not_switched_are_said_and_can_be_switched_again(self):
+        ctrl = self._hotel()
+        row = self._switched_to(ctrl, 15)
+        row.status = "Failure"
+
+        self.assertIn("The alarm lines were not switched", self._log(ctrl))
+        _wizard, vals = self._table_opened(ctrl)
+        self.assertEqual(vals["alarm_lines_shown"], 5)
+        again = self._switched_to(ctrl, 15)
+        self.assertEqual(again.cmd_data, "1B" + "0F020000" + "00000003")
+
+    def test_a_table_read_meanwhile_shows_the_alarm_lines_as_they_are(self):
+        ctrl = self._hotel()
+        self._switched_to(ctrl, 15)
+        reading = ctrl._base_command("F9", "1B")
+        reading.status = "Process"
+        self.module.parse_response(
+            {
+                "response": {
+                    "id": ctrl.ctrl_id,
+                    "c": "F9",
+                    "d": "05020000" + "00000003",
+                    "e": 0,
+                }
+            },
+            direct_cmd=True,
+        )
+        self.assertEqual(ctrl.io_table[16 * 26 :][:2], "05")
+
+    def test_alarm_lines_not_read_are_said_not_switched(self):
+        ctrl = self._hotel()
+        wizard, vals = self._table_opened(ctrl)
+        self._row(vals, 27).out8 = 15
+        wizard.create(vals).save_table()
+
+        self._waiting(ctrl, "F9").write({"status": "Failure"})
+
+        self.assertIn("The alarm lines were not switched", self._log(ctrl))
+
+    def test_alarm_lines_switched_back_before_the_row_left(self):
+        """The first switching still waits and is already read: the second one
+        is asked, though the table kept in Odoo looks the same."""
+        ctrl = self._hotel()
+        self._switched_to(ctrl, 15)
+        wizard, vals = self._table_opened(ctrl)
+        self._row(vals, 27).out8 = 5
+        wizard.create(vals).save_table()
+
+        asked = self._waiting(ctrl, "F9").filtered(lambda c: c.cmd_data == "1B")
+
+        self.assertEqual(asked.mapped("alarm_delays_asked"), ["0500000003"])
+
+    def test_a_number_that_is_no_alarm_line_is_refused(self):
+        ctrl = self._hotel()
+        wizard, vals = self._table_opened(ctrl)
+        self._row(vals, 27).out8 = 99
+        with self.assertRaises(ValidationError):
+            wizard.create(vals).save_table()
+
+    def test_no_factory_defaults_is_said(self):
+        ctrl = self._hotel()
+        wizard, vals = self._table_opened(ctrl)
+        with self.assertRaises(UserError):
+            wizard.create(vals).load_system_defaults()
+
+    def test_factory_defaults_show_the_alarm_lines_as_they_are(self):
+        ctrl = self._hotel()
+        ctrl.hw_version = ICON180_HW
+        wizard, vals = self._table_opened(ctrl)
+        table = wizard.create(vals)
+        table.load_system_defaults()
+        row = table.io_row_ids.filtered(lambda r: r.event_number == "27")
+        self.assertEqual((row.out8, row.out7, row.out1), (5, 2, 10))

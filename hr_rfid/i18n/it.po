@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-22 18:03\n"
+"PO-Revision-Date: 2026-12-22 18:46\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -1694,6 +1694,11 @@ msgstr "Numero Linee di Allarme"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__alarm_lines_setup
 msgid "Alarm Lines Setup"
 msgstr "Configurazione Linee di Allarme"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__alarm_lines_shown
+msgid "Alarm Lines When Opened"
+msgstr "Linee di Allarme all'apertura"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_door_rel__alarm_rights
@@ -6632,10 +6637,10 @@ msgid ""
 "- Out8 show whether the alarm lines are on; switch them from the alarm lines"
 " of the controller."
 msgstr ""
-"Nelle righe \"Ritardo Accensione\" e \"Ritardo Spegnimento\" vengono salvate"
-" solo Out1 - Out4. Out5 - Out8 mostrano se le linee di allarme sono "
-"inserite; per inserirle o disinserirle, usare le linee di allarme del "
-"controller."
+"Nelle righe \"Ritardo Accensione\" e \"Ritardo Spegnimento\" vengono "
+"salvate solo Uscita1 - Uscita4. Uscita5 - Uscita8 mostrano se le linee di "
+"allarme sono inserite; per inserirle o disinserirle, usare le linee di "
+"allarme del controller."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__enableDC
@@ -8933,6 +8938,40 @@ msgid "Out8"
 msgstr "Uscita8"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0
+msgid ""
+"Out8 of the row \"On Delay\" can be from 0 to 15: 1 for line 1, 2 for line "
+"2, 4 for line 3 and 8 for line 4, added together."
+msgstr ""
+"Uscita8 della riga \"Ritardo Accensione\" può essere compreso tra 0 e 15: 1 "
+"per la linea 1, 2 per la linea 2, 4 per la linea 3 e 8 per la linea 4, "
+"sommati tra loro."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_io_table_wiz
+msgid ""
+"Out8 of the row \"On Delay\" switches the alarm lines on: add 1 for line 1, "
+"2 for line 2, 4 for line 3 and 8 for line 4; 0 switches them all off. Left "
+"as it is, the lines stay as they are."
+msgstr ""
+"Uscita8 della riga \"Ritardo Accensione\" attiva le linee di allarme: "
+"sommare 1 per la linea 1, 2 per la linea 2, 4 per la linea 3 e 8 per la "
+"linea 4; 0 le disattiva tutte. Se il valore resta invariato, le linee "
+"rimangono come sono."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__alarm_lines_shown
+msgid ""
+"Out8 of the row \"On Delay\" when the table was opened. The alarm lines are "
+"switched only if it is changed; otherwise they stay as they are on the "
+"controller."
+msgstr ""
+"Valore di Uscita8 della riga \"Ritardo Accensione\" al momento "
+"dell'apertura della tabella. Le linee di allarme vengono commutate solo se "
+"il valore viene modificato; altrimenti rimangono come sono sul controller."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_row__out1
 msgid "Output #1 setting for this event (0-99)."
 msgstr "Impostazione uscita n. 1 per questo evento (0-99)."
@@ -10939,6 +10978,16 @@ msgstr ""
 "degli accessi ai nuovi dipendenti"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__switches_alarm_lines
+msgid ""
+"Set when the alarm lines of the controller are switched on and off only in "
+"this table, with Out8 of the row \"On Delay\"."
+msgstr ""
+"Impostato quando le linee di allarme del controller vengono attivate e "
+"disattivate solo in questa tabella, tramite Uscita8 della riga \"Ritardo "
+"Accensione\"."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__sent_on_channel
 msgid ""
 "Set when the command was last handed to the module over its real-time "
@@ -11262,6 +11311,11 @@ msgstr "Apertura riuscita"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_ts_line__day__6
 msgid "Sunday"
 msgstr "Domenica"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__switches_alarm_lines
+msgid "Switches Alarm Lines"
+msgstr "Commuta le Linee di Allarme"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_command_action
@@ -11769,6 +11823,18 @@ msgstr ""
 "La linea di ingresso/uscita allarme che ha attivato questo evento. "
 "Utilizzata per sensori di sicurezza, allarmi antincendio e sistemi di "
 "emergenza."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The alarm lines were not switched: the controller did not carry it out. "
+"Check the connection, open the IO table, set Out8 of the row \"On Delay\" "
+"again and save."
+msgstr ""
+"Le linee di allarme non sono state commutate: il controller non ha eseguito "
+"l'operazione. Controllare il collegamento, aprire la Tabella I/O, impostare "
+"di nuovo Uscita8 della riga \"Ritardo Accensione\" e salvare."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12690,6 +12756,14 @@ msgid ""
 msgstr ""
 "La zona che si sta modificando. Questo campo è di sola lettura poiché si sta"
 " lavorando con la zona attualmente selezionata."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0
+msgid "There are no factory defaults for this type of controller."
+msgstr ""
+"Non esistono impostazioni di fabbrica predefinite per questo tipo di "
+"controller."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_department_add_def_acc_grs__acc_gr

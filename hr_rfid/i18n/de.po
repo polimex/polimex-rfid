@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-22 17:48\n"
+"PO-Revision-Date: 2026-12-22 18:37\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -1689,6 +1689,11 @@ msgstr "Anzahl der Alarmsensoren"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__alarm_lines_setup
 msgid "Alarm Lines Setup"
 msgstr "Alarmlinien-Einrichtung"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__alarm_lines_shown
+msgid "Alarm Lines When Opened"
+msgstr "Alarmsensoren beim Öffnen"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_door_rel__alarm_rights
@@ -6624,9 +6629,9 @@ msgid ""
 " of the controller."
 msgstr ""
 "In den Zeilen „Einschaltverzögerung“ und „Ausschaltverzögerung“ werden nur "
-"Out1 - Out4 gespeichert. Out5 - Out8 zeigen an, ob die Alarmsensoren "
-"eingeschaltet sind; schalten Sie diese über die Alarmsensoren des "
-"Controllers um."
+"Ausgang1 - Ausgang4 gespeichert. Ausgang5 - Ausgang8 zeigen an, ob die "
+"Alarmsensoren eingeschaltet sind; schalten Sie diese über die Alarmsensoren "
+"des Controllers um."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__enableDC
@@ -8925,6 +8930,40 @@ msgid "Out8"
 msgstr "Ausgang8"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0
+msgid ""
+"Out8 of the row \"On Delay\" can be from 0 to 15: 1 for line 1, 2 for line "
+"2, 4 for line 3 and 8 for line 4, added together."
+msgstr ""
+"Ausgang8 der Zeile „Einschaltverzögerung“ kann zwischen 0 und 15 liegen: 1 "
+"für Sensor 1, 2 für Sensor 2, 4 für Sensor 3 und 8 für Sensor 4, jeweils "
+"addiert."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_io_table_wiz
+msgid ""
+"Out8 of the row \"On Delay\" switches the alarm lines on: add 1 for line 1, "
+"2 for line 2, 4 for line 3 and 8 for line 4; 0 switches them all off. Left "
+"as it is, the lines stay as they are."
+msgstr ""
+"Ausgang8 der Zeile „Einschaltverzögerung“ schaltet die Alarmsensoren ein: "
+"Addieren Sie 1 für Sensor 1, 2 für Sensor 2, 4 für Sensor 3 und 8 für "
+"Sensor 4; 0 schaltet alle aus. Bleibt der Wert unverändert, bleiben auch "
+"die Sensoren, wie sie sind."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__alarm_lines_shown
+msgid ""
+"Out8 of the row \"On Delay\" when the table was opened. The alarm lines are "
+"switched only if it is changed; otherwise they stay as they are on the "
+"controller."
+msgstr ""
+"Ausgang8 der Zeile „Einschaltverzögerung“ beim Öffnen der Tabelle. Die "
+"Alarmsensoren werden nur geschaltet, wenn der Wert geändert wird; "
+"andernfalls bleiben sie so, wie sie auf dem Controller sind."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_row__out1
 msgid "Output #1 setting for this event (0-99)."
 msgstr "Einstellung für Ausgang Nr. 1 für dieses Ereignis (0-99)."
@@ -10943,6 +10982,16 @@ msgstr ""
 "Mitarbeiter einrichten"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__switches_alarm_lines
+msgid ""
+"Set when the alarm lines of the controller are switched on and off only in "
+"this table, with Out8 of the row \"On Delay\"."
+msgstr ""
+"Aktiviert, wenn die Alarmsensoren des Controllers nur in dieser Tabelle "
+"ein- und ausgeschaltet werden, und zwar mit Ausgang8 der Zeile "
+"„Einschaltverzögerung“."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__sent_on_channel
 msgid ""
 "Set when the command was last handed to the module over its real-time "
@@ -11269,6 +11318,11 @@ msgstr "Öffnen erfolgreich"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_ts_line__day__6
 msgid "Sunday"
 msgstr "Sonntag"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__switches_alarm_lines
+msgid "Switches Alarm Lines"
+msgstr "Schaltet Alarmsensoren"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_command_action
@@ -11774,6 +11828,19 @@ msgid ""
 msgstr ""
 "Die Alarm-Ein-/Ausgangslinie, die dieses Ereignis ausgelöst hat. Wird für "
 "Sicherheitssensoren, Feueralarme und Notfallsysteme verwendet."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The alarm lines were not switched: the controller did not carry it out. "
+"Check the connection, open the IO table, set Out8 of the row \"On Delay\" "
+"again and save."
+msgstr ""
+"Die Alarmsensoren wurden nicht geschaltet: Der Controller hat den Befehl "
+"nicht ausgeführt. Prüfen Sie die Verbindung, öffnen Sie die IO-Tabelle, "
+"stellen Sie Ausgang8 der Zeile „Einschaltverzögerung“ erneut ein und "
+"speichern Sie."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12703,6 +12770,12 @@ msgid ""
 msgstr ""
 "Die Zone, die Sie bearbeiten. Dieses Feld ist schreibgeschützt, da Sie mit "
 "der aktuell ausgewählten Zone arbeiten."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0
+msgid "There are no factory defaults for this type of controller."
+msgstr "Für diesen Controller-Typ gibt es keine Werkseinstellungen."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_department_add_def_acc_grs__acc_gr
