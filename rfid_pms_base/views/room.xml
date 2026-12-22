@@ -75,6 +75,7 @@
                             <div class="oe_kanban_global_click">
                                 <div class="oe_inline text-center row o_kanban_record_title">
                                     <field name="last_occupancy" invisible="1"/>
+                                    <field name="has_hotel_buttons" invisible="1"/>
                                     <field name="hb_dnd" invisible="1"/>
                                     <field name="hb_clean" invisible="1"/>
                                     <field name="hb_card_present" invisible="1"/>
@@ -128,6 +129,7 @@
                                     <div class="col-4 text-center">
 
                                         <a name="toggle_hotel" type="object"
+                                           attrs="{'invisible': [('has_hotel_buttons', '=', False)]}"
                                            t-attf-data-context="{'btn':'dnd'}">
                                             <img alt="DND" src="/rfid_pms_base/static/icons/dnd.png"
                                                  style="padding: 0px; margin: 1px; height: 24px;"
@@ -140,6 +142,7 @@
                                         </a>
 
                                         <a name="toggle_hotel" type="object"
+                                           attrs="{'invisible': [('has_hotel_buttons', '=', False)]}"
                                            t-attf-data-context="{'btn':'clean'}">
                                             <img alt="Clean" src="/rfid_pms_base/static/icons/clean.png"
                                                  style="padding: 0px; margin: 1px; height: 24px;"
