@@ -77,10 +77,11 @@ controllers - for whoever maintains or supports this module.
     to the new module; a door opened for a moment does not.
 - **The time of an output (DB)** (`hr.rfid.ctrl._output_time`)
   - A byte in hex, 1-255. With `rfid_output_once` in the context (Open, Close,
-    "Open / close doors") it counts whatever it is given; without it 0 and 99
-    mean "until changed". What a controller does with it is its own: iCON50,
-    iCON110 and iCON111 stay on at 99 (so a moment is at most 97), every other
-    one stays on at 0 and counts the rest (`controllers/polimex.py`,
+    "Open / close doors") 99 counts as seconds; without it 99 means "until
+    changed", and 0 always does. What a controller does with it is its own:
+    iCON50, iCON110 and iCON111 stay on at 99 and turn the output over at 98 (an
+    opening for either is sent as 97), every other one stays on at 0 and counts
+    the rest (`controllers/polimex.py`,
     `OUTPUT_*`).
   - A door output that is to stay on is switched off first on iCON115, iCON130,
     iCON180 and the hotel reader (`change_output_state` queues both, sending a

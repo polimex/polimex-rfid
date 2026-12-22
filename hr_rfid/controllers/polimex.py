@@ -60,16 +60,21 @@ ERROR_CONTROLLER_SILENT = '20'
 
 # The time in "open output" (DB), as the firmware of each model reads it
 # (protocol team, 22.12.2026). iCON110, iCON111 and iCON50 keep the output on
-# at 99 and turn it over at 98, so 97 is their longest opening. Every other
-# model counts all of 1-255 and keeps the output on at 0.
+# at 99 and turn it over at 98; they count every other number up to 255. At 0
+# they switch it on too, but an opening already running goes on counting. Every
+# other model counts all of 1-255 and keeps the output on at 0.
 OUTPUT_STAYS_ON_AT_99_HW_VERSIONS = ('6', '8', '12')
 OUTPUT_STAYS_ON = 99
-OUTPUT_LONGEST_BELOW_99 = 97
+OUTPUT_TURNS_OVER = 98
 OUTPUT_LONGEST = 255
 # iCON180 (and its hotel version), iCON115 and iCON130: told to stay on, the
 # output still goes off when an opening already running ends. Only switching
 # it off stops that opening.
 OUTPUT_KEEPS_COUNTING_HW_VERSIONS = ('10', '11', '14', '17')
+# A turnstile does so on output 3 only; 1 and 2 let one person through and do
+# not read the time.
+TURNSTILE_HW_VERSION = '9'
+TURNSTILE_COUNTING_OUTPUT = 3
 # State and time of that "off"; the time is not read, 01 tells it from a door
 # locked for good.
 OUTPUT_OFF_BEFORE_ON = '0001'

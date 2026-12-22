@@ -1264,23 +1264,28 @@ class HrRfidController(models.Model):
     def _output_time(self, time):
         """The time of an output command as this controller reads it.
 
-        A state that is to last is asked with 0 or 99 (the same on every
-        model); an opening, with ``rfid_output_once`` in the context, counts
-        whatever number it is given.
+        Until changed is asked with 0, and with 99 too unless it is an opening
+        (``rfid_output_once`` in the context), which counts 99 as seconds.
         """
         stays_on_at_99 = self.hw_version in polimex.OUTPUT_STAYS_ON_AT_99_HW_VERSIONS
-        if time == polimex.OUTPUT_STAYS_ON and not self.env.context.get('rfid_output_once'):
-            return time if stays_on_at_99 else 0
+        if time == 0 or (time == polimex.OUTPUT_STAYS_ON and not self.env.context.get('rfid_output_once')):
+            return polimex.OUTPUT_STAYS_ON if stays_on_at_99 else 0
         if not 0 <= time <= polimex.OUTPUT_LONGEST:
             raise ValidationError(self.env._('A door can be opened for up to 255 seconds.'))
-        return min(time, polimex.OUTPUT_LONGEST_BELOW_99) if stays_on_at_99 else time
+        if stays_on_at_99 and time in (polimex.OUTPUT_TURNS_OVER, polimex.OUTPUT_STAYS_ON):
+            return polimex.OUTPUT_TURNS_OVER - 1
+        return time
 
     def _still_counts_when_told_to_stay_on(self, out_number, cmd_data):
         """A door output of a controller that goes on counting an opening after
         it is told to stay on: it is switched off first. Not the siren and the
         alarm lines, which count nothing and would be disarmed by it."""
+        if cmd_data[2:] != '0100':
+            return False
+        if self.hw_version == polimex.TURNSTILE_HW_VERSION:
+            return out_number == polimex.TURNSTILE_COUNTING_OUTPUT
         first_alarm_output = 4 if self.alarm_lines == 1 else 9
-        return (cmd_data[2:] == '0100' and 0 < out_number < first_alarm_output
+        return (0 < out_number < first_alarm_output
                 and self.hw_version in polimex.OUTPUT_KEEPS_COUNTING_HW_VERSIONS)
 
     def change_output_state(self, out_number: int, out_state: int, time: int = 0):
