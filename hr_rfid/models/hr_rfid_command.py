@@ -443,7 +443,8 @@ class HrRfidCommands(models.Model):
     def resend_action(self):
         over = self.filtered(lambda cmd: cmd.status in ['Failure', 'Process'])
         # An old "give" sent after the card was taken away would open the door.
-        replaced = over.filtered(lambda cmd: cmd._newer_about_the_same())
+        replaced = over.filtered(lambda cmd: (
+            cmd._newer_about_the_same() or cmd._goes_after_an_off() or cmd._is_the_off_before_an_on()))
         outdated = replaced.filtered(lambda cmd: not cmd._ask_again_what_still_holds())
         for c in over - replaced:
             c.write({
@@ -1055,15 +1056,56 @@ class HrRfidCommands(models.Model):
         return data[:length]
 
     @api.model
+    def _about_domain(self, cmd, about):
+        same = [('cmd_data', '=like', about + '%')]
+        if cmd != 'D9':
+            return same
+        return [] if about == '00' else ['|', *same, ('cmd_data', '=like', '00%')]
+
+    def _waiting_about_the_same_output(self, more):
+        """What waits about the output or the I/O table line of this command,
+        a door opened for a moment included."""
+        self.ensure_one()
+        if self.cmd not in ('DB', 'D9') or not self.cmd_data or self.controller_id.is_relay_ctrl():
+            return self.browse()
+        return self.sudo().search([
+            ('webstack_id', '=', self.webstack_id.id),
+            ('controller_id', '=', self.controller_id.id),
+            ('cmd', '=', self.cmd),
+            ('status', '=', 'Wait'),
+            *self._about_domain(self.cmd, self.cmd_data[:2]),
+            *more,
+        ], order='id')
+
+    def _waits_behind_another(self):
+        """An older command about the same still waits: handed over after this
+        one, it would undo it."""
+        return bool(self._waiting_about_the_same_output([('id', '<', self.id)]))
+
+    def _after_what_waits_before(self):
+        """These commands, each after the older ones about the same."""
+        ordered = self.browse()
+        for command in self:
+            ordered |= command._waiting_about_the_same_output([('id', '<', command.id)]) | command
+        return ordered
+
+    def _is_the_last_word(self):
+        """Nothing about the same waits after it, so asking again adds nothing."""
+        return not self._waiting_about_the_same_output([('id', '>', self.id)])
+
+    @api.model
     def _setting_the_same(self, vals, more):
-        """The commands of the controller that set what ``vals`` sets, oldest first."""
+        """The commands of the controller that set what ``vals`` sets, oldest first.
+
+        Line 00 of the I/O table is the whole table: it is about every line.
+        """
         about = self._what_it_sets(vals)
         if about is None:
             return self.browse()
         return self.sudo().search([
             ('controller_id', '=', vals['controller_id']),
             ('cmd', '=', vals['cmd']),
-            ('cmd_data', '=like', about + '%'),
+            *self._about_domain(vals['cmd'], about),
             *more,
         ], order='id asc').filtered(lambda c: c._what_it_sets(c._as_asked()) is not None)
 
@@ -1111,12 +1153,44 @@ class HrRfidCommands(models.Model):
             ('rights_mask', '!=', False),
         ], order='id desc', limit=1).pin_code
 
+    def _is_the_off_before_an_on(self):
+        """Half of "stay on" (_goes_after_an_off): sent again by itself it
+        would close the door the other half has opened."""
+        return self.cmd == 'DB' and (self.cmd_data or '')[2:] == polimex.OUTPUT_OFF_BEFORE_ON and bool(
+            self.sudo().search_count([
+                ('id', '>', self.id),
+                ('cmd', '=', 'DB'),
+                ('controller_id', '=', self.controller_id.id),
+                ('cmd_data', '=like', self.cmd_data[:2] + '%'),
+            ]))
+
+    def _goes_after_an_off(self):
+        """An output to stay on is asked again whole, with the "off" before it."""
+        return self.cmd == 'DB' and bool(self.cmd_data) and not self.controller_id.is_relay_ctrl() \
+            and self.controller_id._still_counts_when_told_to_stay_on(int(self.cmd_data[:2], 16), self.cmd_data)
+
     def _ask_again_what_still_holds(self):
-        """Queue the rights of this command that nothing newer has settled.
+        """Queue what of this command nothing newer has settled: the rights of
+        a card, or the I/O table with the lines changed since.
 
         :return: whether there were any
         """
         self.ensure_one()
+        if self._goes_after_an_off() and not self._newer_about_the_same():
+            self.controller_id.with_context(rfid_output_once=self.single_attempt).change_output_state(
+                int(self.cmd_data[:2], 16), 1, 0)
+            return True
+        if self.cmd == 'D9' and self._what_it_sets(self._as_asked()) == '00' and not any(
+            newer.cmd_data[:2] == '00' for newer in self._newer_about_the_same()
+        ):
+            # Laid over what was asked, not over controller_id.io_table: a table
+            # read from the controller meanwhile holds what this one was to change.
+            table = self.cmd_data[2:]
+            for newer in self._newer_about_the_same():
+                start = 16 * (int(newer.cmd_data[:2], 16) - 1)
+                table = table[:start] + newer.cmd_data[2:] + table[start + 16:]
+            self.controller_id.write_io_table_cmd('00' + table)
+            return True
         # Mask -1 (relay controller, mode 3) names one door by number, not bits.
         if self.cmd != 'D1' or int(self.rights_mask) < 0:
             return False
@@ -1138,6 +1212,12 @@ class HrRfidCommands(models.Model):
             ('webstack_id', '=', vals.get('webstack_id')),
             ('status', '=', 'Wait'),
         ])
+        if vals['cmd'] == 'D9' and self._what_it_sets(vals) != '00':
+            # One line settles that line, not the table waiting before it.
+            settled = settled.filtered(lambda c: c.cmd_data[:2] != '00')
+        if vals['cmd'] == 'DB' and (vals.get('cmd_data') or '')[2:4] == '01':
+            # The "off" queued just before this "on" goes with it.
+            settled = settled.filtered(lambda c: c.cmd_data[2:] != polimex.OUTPUT_OFF_BEFORE_ON)
         record = super().create([vals])
         settled.unlink()
         return record
@@ -1185,7 +1265,8 @@ class HrRfidCommands(models.Model):
                 ('webstack_id', '=', vals['webstack_id']),
                 ('status', '=', 'Wait'),
             ])[-1:]
-            return self.browse(newest.filtered(lambda c: c.cmd_data == vals['cmd_data']).ids)
+            return self.browse(newest.filtered(
+                lambda c: c.cmd_data == vals['cmd_data'] and c._is_the_last_word()).ids)
         if 'cmd_data' in vals.keys():
             domain.append(('cmd_data', '=', vals['cmd_data']))
         if 'single_attempt' in vals:
@@ -1195,9 +1276,8 @@ class HrRfidCommands(models.Model):
             # one would take the other's retries or lose its own.
             domain.append(('single_attempt', '=', bool(vals['single_attempt'])))
         ret = self.search(Domain(domain) & self._still_in_time_domain())
-        if len(ret) > 0:
-            return ret[-1]
-        return ret
+        # Open, close, open: the first "open" waits before the "close".
+        return ret[-1:].filtered(lambda c: c._is_the_last_word())
 
     @api.model
     def in_command_execution(self):
@@ -1633,6 +1713,13 @@ class HrRfidCommands(models.Model):
             'sent_at': fields.Datetime.now(),
             'sent_on_channel': on_channel,
         })
+        if command.single_attempt and command._is_the_off_before_an_on():
+            # Its moment goes on with the "on": past it, only the off is left.
+            command._waiting_about_the_same_output([
+                ('id', '>', command.id),
+                ('cmd_data', '=', command.cmd_data[:2] + '0100'),
+                ('single_attempt', '=', True),
+            ]).asked_at = fields.Datetime.now()
         cmd = {
             'cmd': {
                 'id': command.controller_id.ctrl_id,

@@ -264,7 +264,7 @@ class HrRfidDoor(models.Model):
 
     def _set_hb_clean(self):
         for d in self:
-            d.controller_id.change_output_state(21, int(d.hb_dnd), 99)
+            d.controller_id.change_output_state(21, int(d.hb_clean), 99)
             if d.hb_clean:
                 d.controller_id.hotel_readers_buttons_pressed = d.controller_id.hotel_readers_buttons_pressed | 2
             else:
@@ -322,8 +322,8 @@ class HrRfidDoor(models.Model):
                 d.lock_state = False
 
     def _set_lock_state(self):
-        for d in self:
-            d.controller_id and d.controller_id.change_output_state(self.lock_output, int(d.lock_state), 99)
+        for d in self.filtered('controller_id'):
+            d.controller_id.change_output_state(d.lock_output, int(d.lock_state), 99)
 
     def _get_io_line(self, event: int, reader_number: int):
         '''

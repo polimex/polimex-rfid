@@ -863,6 +863,12 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "A door can be opened for up to 255 seconds."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__card_reference
 msgid ""
 "A friendly name or ID for this card, such as a badge number printed on the "

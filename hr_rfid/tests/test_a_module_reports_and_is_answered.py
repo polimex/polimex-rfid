@@ -1763,12 +1763,12 @@ class TestADoorOpenedFromTheScreen(ConversationCase):
 
     def test_an_open_does_not_take_over_a_state_still_waiting(self):
         """NEGATIVE: "stay unlocked" waits for the module; the operator then opens
-        the door for 99 seconds - the same data. The state keeps its retries
+        the door without an end - the same data. The state keeps its retries
         and the open is a command of its own."""
         self.new_door.lock_state = True
         state = self._the_door_command(self.new)
         self.env["hr.rfid.door.open.close.wiz"].create(
-            {"doors": [(6, 0, self.new_door.ids)], "time": 99}
+            {"doors": [(6, 0, self.new_door.ids)], "time": 0}
         ).open_doors()
 
         opened = self._the_door_command(self.new)
@@ -1781,7 +1781,7 @@ class TestADoorOpenedFromTheScreen(ConversationCase):
         """NEGATIVE: the reverse order - the open waits, then "stay unlocked" is
         set: the state is a command of its own, sent until it is taken."""
         self.env["hr.rfid.door.open.close.wiz"].create(
-            {"doors": [(6, 0, self.new_door.ids)], "time": 99}
+            {"doors": [(6, 0, self.new_door.ids)], "time": 0}
         ).open_doors()
         opened = self._the_door_command(self.new)
 

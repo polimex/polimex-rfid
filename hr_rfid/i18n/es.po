@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-22 16:15\n"
+"PO-Revision-Date: 2026-12-22 16:55\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -1060,6 +1060,12 @@ msgstr ""
 "Un nombre descriptivo para esta zona (por ejemplo, 'Edificio Principal', "
 "'Área de Producción', 'Almacén'). Esto ayuda a organizar sus instalaciones "
 "en áreas lógicas para el control de acceso y el seguimiento."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "A door can be opened for up to 255 seconds."
+msgstr "Una puerta puede abrirse durante un máximo de 255 segundos."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__card_reference

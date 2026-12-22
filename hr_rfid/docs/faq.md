@@ -62,15 +62,41 @@ controllers - for whoever maintains or supports this module.
 - **`_queue_new(vals)`**
   - Every command is written down here. One that sets a state
     (`_SETS_A_STATE`: a schedule, the I/O table, a lasting output, the mode,
-    the input masks) drops the waiting ones that set the same thing.
+    the input masks) drops the waiting ones that set the same thing. Line 00
+    of the I/O table (D9) is the whole table and is about every line: it drops
+    the waiting lines, a line does not drop the table waiting before it. The
+    line number is a byte in hex (`change_io_table`): line 11 is `0B`.
 - **`resend_action(self)`**
   - Refuses a command that a newer one about the same card or setting has
     replaced (`_newer_about_the_same`); of a card's command, the rights nothing
-    newer has settled are queued as a new one. An old erasing of all cards is
+    newer has settled are queued as a new one, and an I/O table goes with the
+    lines changed since. An old erasing of all cards is
     refused once cards were written after it.
 - **`_follow_moved_controllers(controllers)`**
   - Called when a module is replaced: the undelivered rights and settings go
     to the new module; a door opened for a moment does not.
+- **The time of an output (DB)** (`hr.rfid.ctrl._output_time`)
+  - A byte in hex, 1-255. With `rfid_output_once` in the context (Open, Close,
+    "Open / close doors") it counts whatever it is given; without it 0 and 99
+    mean "until changed". What a controller does with it is its own: iCON50,
+    iCON110 and iCON111 stay on at 99 (so a moment is at most 97), every other
+    one stays on at 0 and counts the rest (`controllers/polimex.py`,
+    `OUTPUT_*`).
+  - A door output that is to stay on is switched off first on iCON115, iCON130,
+    iCON180 and the hotel reader (`change_output_state` queues both, sending a
+    failed one again does too): "stays on" does not stop an opening that already
+    counts, and it would lock the door when it ends. A card or an exit button
+    used later starts a new count and the door locks after it.
+  - The "off" of such a pair is never sent again alone: it would close the door
+    the "on" has opened. Send the "on" again, it brings its own "off".
+  - On upgrade to 19.0.2.36.25 the commands already written get the numbers the
+    module reads. An output switched on for "99" that is not delivered yet stays
+    153 seconds: the row does not say whether the door was to stay unlocked.
+- **`_waits_behind_another(self)`**
+  - A module Odoo reaches directly is handed a new command at once, after the
+    older ones about the same output or I/O table line that still wait
+    (`_after_what_waits_before`). If one of them gets no answer the new one waits
+    too: the older one, handed over later, would undo it.
 - **`_controller_was_answering(self)`**
   - True unless the controller's previous finished command was closed for no
     answer ('30' or '20'); True when there is none before.
