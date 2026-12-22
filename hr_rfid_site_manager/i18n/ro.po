@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-05 16:24+0000\n"
-"PO-Revision-Date: 2026-03-08 12:11\n"
+"PO-Revision-Date: 2026-12-19 14:26\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -80,6 +80,15 @@ msgid "Access groups"
 msgstr "Grupuri de acces"
 
 #. module: hr_rfid_site_manager
+#: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
+msgid ""
+"Access groups assigned to this site. Only groups not yet attached to another"
+" site are listed below."
+msgstr ""
+"Grupuri de acces atribuite acestui amplasament. Mai jos sunt listate doar "
+"grupurile care nu sunt încă atașate la un alt amplasament."
+
+#. module: hr_rfid_site_manager
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__message_needaction
 msgid "Action Needed"
 msgstr "Acțiune necesară"
@@ -115,9 +124,19 @@ msgid "Alarm Line Groups"
 msgstr "Grupuri de linie de alarmă"
 
 #. module: hr_rfid_site_manager
+#: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
+msgid ""
+"Alarm line groups (zones) wired to controllers on this site. Useful for "
+"filtering security events by location."
+msgstr ""
+"Grupuri de linie de alarmă (zone) conectate la controlerele de la acest "
+"amplasament. Utile pentru filtrarea evenimentelor de securitate după "
+"locație."
+
+#. module: hr_rfid_site_manager
 #: model:ir.model,name:hr_rfid_site_manager.model_hr_rfid_ctrl_alarm_group
 msgid "Alarm system groups"
-msgstr "Grupuri de sistem de alarmă"
+msgstr "Grupuri sistem de alarmă"
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__child_door_ids
@@ -243,6 +262,11 @@ msgid ""
 msgstr ""
 "Compania care deține acest amplasament. Utilizată pentru controlul accesului"
 " multi-companie și separarea datelor."
+
+#. module: hr_rfid_site_manager
+#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__complete_name
+msgid "Complete Name"
+msgstr "Numele complet"
 
 #. module: hr_rfid_site_manager
 #: model:ir.model,name:hr_rfid_site_manager.model_res_partner
@@ -574,6 +598,15 @@ msgstr ""
 " controlul accesului."
 
 #. module: hr_rfid_site_manager
+#: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
+msgid ""
+"Physical doors that belong to this site. A door can be on at most one site "
+"at a time."
+msgstr ""
+"Ușile fizice care aparțin acestui amplasament. O ușă poate aparține cel mult"
+" unui amplasament la un moment dat."
+
+#. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_webstack__site_id
 msgid ""
 "Physical site where this communication module (webstack) is installed. Used "
@@ -622,6 +655,16 @@ msgstr ""
 "Module de comunicare RFID (webstack-uri) instalate la acest amplasament. "
 "Fiecare modul poate gestiona mai multe controlere și asigură conectivitate "
 "de rețea."
+
+#. module: hr_rfid_site_manager
+#: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
+msgid ""
+"RFID controllers (iCON boards) classified under this site. The controller's "
+"webstack typically stays in the same site as its controllers."
+msgstr ""
+"Controlere RFID (plăci iCON) clasificate la acest amplasament. De regulă, "
+"Webstack-ul controlerului rămâne în același amplasament cu controlerele "
+"sale."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__controller_ids
@@ -775,6 +818,16 @@ msgstr ""
 " moștenesc permisiunile de acces atunci când se utilizează grupuri de acces."
 
 #. module: hr_rfid_site_manager
+#: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_view_partner_form_inherit_rfid_site
+msgid ""
+"Sites this contact is permitted to enter. The guard role uses this tag list "
+"to filter the contacts they can see in their own sites."
+msgstr ""
+"Amplasamentele în care acest contact are permisiunea de a intra. Rolul de "
+"agent de pază folosește această listă de etichete pentru a filtra contactele"
+" pe care le poate vedea în amplasamentele proprii."
+
+#. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_res_partner__site_ids
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_res_users__site_ids
 msgid ""
@@ -813,6 +866,16 @@ msgstr "Amplasamente cu module"
 #: model:ir.model.constraint,message:hr_rfid_site_manager.constraint_hr_rfid_site_unique_name
 msgid "The site name must be unique."
 msgstr "Numele amplasamentului trebuie să fie unic."
+
+#. module: hr_rfid_site_manager
+#: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__complete_name
+msgid ""
+"The site with every site above it, for example North Building / Floor 2 / "
+"Room 5. A search for a site finds it by any part of this path."
+msgstr ""
+"Amplasamentul împreună cu toate amplasamentele de deasupra lui, de exemplu "
+"Clădirea Nord / Etaj 2 / Camera 5. O căutare după amplasament îl găsește "
+"după orice parte a acestui traseu."
 
 #. module: hr_rfid_site_manager
 #: model:res.groups,comment:hr_rfid_site_manager.group_
@@ -873,6 +936,15 @@ msgid "Website communication history"
 msgstr "Istoric comunicări website"
 
 #. module: hr_rfid_site_manager
+#: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
+msgid ""
+"Webstack network modules (the hubs that talk to the controllers) located at "
+"this site."
+msgstr ""
+"Module de rețea Webstack (hub-urile care comunică cu controlerele) situate "
+"la acest amplasament."
+
+#. module: hr_rfid_site_manager
 #: model:ir.model.constraint,message:hr_rfid_site_manager.constraint_hr_rfid_site_no_loop
 msgid "You cannot create a loop in the site hierarchy."
 msgstr "Nu puteți crea o buclă în ierarhia amplasamentelor."
@@ -898,3 +970,13 @@ msgstr "după amplasament"
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_tree
 msgid "hr_rfid_site_tree"
 msgstr "hr_rfid_site_tree"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_site_manager
+msgid "RFID Site Manager"
+msgstr "Manager de amplasamente RFID"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_site_manager
+msgid "Add classification of the access control equipment"
+msgstr "Adaugă clasificarea echipamentelor de control acces"

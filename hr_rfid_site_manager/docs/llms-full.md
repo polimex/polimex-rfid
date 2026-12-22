@@ -2,7 +2,7 @@
 id: hr_rfid_site_manager
 title: RFID Site Manager
 module: hr_rfid_site_manager
-module_version: 19.0.1.5.7
+module_version: 19.0.1.5.8
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: "\n        Add classification of the access control equipment\n    "
 last_updated: '2026-12-22'
-source_digest: sha256:aad31a76443702f180c53012536c9ddaca898aa8d0bd12035393bf007a80c3dd
+source_digest: sha256:b2e4038e72fa3e96035c29c4798e19a5cb623a411afd30e376786e5b83f4b477
 depends:
 - hr_rfid
 - web_hierarchy
@@ -70,7 +70,7 @@ chunking:
 ---
 
 
-# RFID Site Manager - `hr_rfid_site_manager` v19.0.1.5.7
+# RFID Site Manager - `hr_rfid_site_manager` v19.0.1.5.8
 
 
         Add classification of the access control equipment
@@ -84,7 +84,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_site_manager`
-- **Version**: `19.0.1.5.7`
+- **Version**: `19.0.1.5.8`
 - **Category**: Administration
 - **License**: AGPL-3
 - **Author**: Polimex Team <software@polimex.co>
@@ -127,6 +127,11 @@ own state.
 
 Sites nest: a child site's doors are counted on its parent as well, so the
 top of the tree answers "how much equipment does this building hold".
+
+A site is found by any part of its full name, the path from the top of the
+tree: typing "North Building" in a site field offers the building and every
+site in it, and "North Building / Floor 2" offers that floor and its rooms,
+not floor 2 of another building. The AI assistant finds sites the same way.
 
 Contributors
 ------------
@@ -228,6 +233,7 @@ Python class `HrRFIDSite` in `models/hr_rfid_site.py:6`.  Model.  Inherits: `mai
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `name` | Char | Name | ✓ | ✓ | Name of the site (building, floor, room, etc.). Must be unique within the parent site. |
+| `complete_name` | Char | Complete Name |  | ✓ | The site with every site above it, for example North Building / Floor 2 / Room 5. A search for a site finds it by any part of this path. |
 | `active` | Boolean | Active |  | ✓ | Uncheck to archive this site. Archived sites are hidden from most views but preserve historical data. |
 | `color` | Integer | Color Index |  | ✓ | Color coding for visual identification in hierarchy view. Choose different colors to distinguish site types or importance levels. |
 | `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns this site. Used for multi-company access control and data separation. |
@@ -252,6 +258,7 @@ Python class `HrRFIDSite` in `models/hr_rfid_site.py:6`.  Model.  Inherits: `mai
 #### Notable methods
 
 - **`_compute_count(self)`** - decorators: `@api.depends`
+- **`_compute_complete_name(self)`** - decorators: `@api.depends`
 - **`_compute_display_name(self)`** - decorators: `@api.depends`
 - **`_compute_child_door_ids(self)`** - decorators: `@api.depends`
   - touches: `hr.rfid.door`
@@ -469,6 +476,6 @@ Commit `50d27edfbb` (2025-11-03): [FIX] hr_rfid_site_manager: Fix XPath inherita
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_site_manager`
-- Source digest: `sha256:aad31a76443702f180c53012536c9ddaca898aa8d0bd12035393bf007a80c3dd`
-- Generated at: `2026-12-22T18:07:09+00:00`
+- Source digest: `sha256:b2e4038e72fa3e96035c29c4798e19a5cb623a411afd30e376786e5b83f4b477`
+- Generated at: `2026-12-22T19:31:26+00:00`
 - Generator: `polimex_module_knowledge`

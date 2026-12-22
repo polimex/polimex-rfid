@@ -31,6 +31,11 @@ own state.
 Sites nest: a child site's doors are counted on its parent as well, so the
 top of the tree answers "how much equipment does this building hold".
 
+A site is found by any part of its full name, the path from the top of the
+tree: typing "North Building" in a site field offers the building and every
+site in it, and "North Building / Floor 2" offers that floor and its rooms,
+not floor 2 of another building. The AI assistant finds sites the same way.
+
 Contributors
 ------------
 

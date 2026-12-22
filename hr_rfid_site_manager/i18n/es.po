@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-06 13:24+0000\n"
-"PO-Revision-Date: 2026-03-06 15:37\n"
+"PO-Revision-Date: 2026-12-19 14:25\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -79,6 +79,15 @@ msgid "Access groups"
 msgstr "Grupos de acceso"
 
 #. module: hr_rfid_site_manager
+#: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
+msgid ""
+"Access groups assigned to this site. Only groups not yet attached to another"
+" site are listed below."
+msgstr ""
+"Grupos de acceso asignados a este sitio. A continuación solo se listan los "
+"grupos que aún no están vinculados a otro sitio."
+
+#. module: hr_rfid_site_manager
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__message_needaction
 msgid "Action Needed"
 msgstr "Acción Requerida"
@@ -112,6 +121,15 @@ msgstr "Registros de Grupos de Línea de Alarma"
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
 msgid "Alarm Line Groups"
 msgstr "Grupos de Línea de Alarma"
+
+#. module: hr_rfid_site_manager
+#: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
+msgid ""
+"Alarm line groups (zones) wired to controllers on this site. Useful for "
+"filtering security events by location."
+msgstr ""
+"Grupos de Línea de Alarma (zonas) conectados a controladores de este sitio. "
+"Útil para filtrar eventos de seguridad por ubicación."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model,name:hr_rfid_site_manager.model_hr_rfid_ctrl_alarm_group
@@ -242,6 +260,11 @@ msgid ""
 msgstr ""
 "Empresa propietaria de este sitio. Se utiliza para el control de acceso "
 "multiempresa y la separación de datos."
+
+#. module: hr_rfid_site_manager
+#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__complete_name
+msgid "Complete Name"
+msgstr "Nombre completo"
 
 #. module: hr_rfid_site_manager
 #: model:ir.model,name:hr_rfid_site_manager.model_res_partner
@@ -567,6 +590,15 @@ msgstr ""
 "y el control de acceso."
 
 #. module: hr_rfid_site_manager
+#: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
+msgid ""
+"Physical doors that belong to this site. A door can be on at most one site "
+"at a time."
+msgstr ""
+"Puertas físicas que pertenecen a este sitio. Una puerta solo puede estar en "
+"un sitio a la vez."
+
+#. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_webstack__site_id
 msgid ""
 "Physical site where this communication module (webstack) is installed. Used "
@@ -615,6 +647,15 @@ msgstr ""
 "Módulos de comunicación RFID (webstacks) instalados en este sitio. Cada "
 "módulo puede gestionar múltiples controladores y proporciona conectividad de"
 " red."
+
+#. module: hr_rfid_site_manager
+#: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
+msgid ""
+"RFID controllers (iCON boards) classified under this site. The controller's "
+"webstack typically stays in the same site as its controllers."
+msgstr ""
+"Controladores RFID (placas iCON) clasificados en este sitio. El webstack del"
+" controlador normalmente permanece en el mismo sitio que sus controladores."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__controller_ids
@@ -769,6 +810,16 @@ msgstr ""
 " de acceso."
 
 #. module: hr_rfid_site_manager
+#: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_view_partner_form_inherit_rfid_site
+msgid ""
+"Sites this contact is permitted to enter. The guard role uses this tag list "
+"to filter the contacts they can see in their own sites."
+msgstr ""
+"Sitios a los que se permite el acceso a este contacto. El rol de guardia usa"
+" esta lista de etiquetas para filtrar los contactos que puede ver en sus "
+"sitios propios."
+
+#. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_res_partner__site_ids
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_res_users__site_ids
 msgid ""
@@ -807,6 +858,16 @@ msgstr "Sitios con módulos"
 #: model:ir.model.constraint,message:hr_rfid_site_manager.constraint_hr_rfid_site_unique_name
 msgid "The site name must be unique."
 msgstr "El nombre del sitio debe ser único."
+
+#. module: hr_rfid_site_manager
+#: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__complete_name
+msgid ""
+"The site with every site above it, for example North Building / Floor 2 / "
+"Room 5. A search for a site finds it by any part of this path."
+msgstr ""
+"El sitio con todos los sitios superiores, por ejemplo Edificio Norte / "
+"Planta 2 / Sala 5. Una búsqueda de sitio lo encuentra por cualquier parte de"
+" esta ruta."
 
 #. module: hr_rfid_site_manager
 #: model:res.groups,comment:hr_rfid_site_manager.group_
@@ -867,6 +928,15 @@ msgid "Website communication history"
 msgstr "Historial de comunicaciones del sitio web"
 
 #. module: hr_rfid_site_manager
+#: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
+msgid ""
+"Webstack network modules (the hubs that talk to the controllers) located at "
+"this site."
+msgstr ""
+"Módulos de red Webstack (los concentradores que se comunican con los "
+"controladores) ubicados en este sitio."
+
+#. module: hr_rfid_site_manager
 #: model:ir.model.constraint,message:hr_rfid_site_manager.constraint_hr_rfid_site_no_loop
 msgid "You cannot create a loop in the site hierarchy."
 msgstr "No es posible crear un bucle en la jerarquía de sitios."
@@ -891,4 +961,14 @@ msgstr "por Sitio"
 #. module: hr_rfid_site_manager
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_tree
 msgid "hr_rfid_site_tree"
-msgstr ""
+msgstr "hr_rfid_site_tree"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_site_manager
+msgid "RFID Site Manager"
+msgstr "Gestor de sitios RFID"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_site_manager
+msgid "Add classification of the access control equipment"
+msgstr "Añade la clasificación de los equipos de control de acceso."

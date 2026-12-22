@@ -7,7 +7,7 @@ audience:
 - user
 summary: "\n        Add classification of the access control equipment\n    "
 last_updated: '2026-12-22'
-source_digest: sha256:aad31a76443702f180c53012536c9ddaca898aa8d0bd12035393bf007a80c3dd
+source_digest: sha256:b2e4038e72fa3e96035c29c4798e19a5cb623a411afd30e376786e5b83f4b477
 companion_doc: llms-full.md
 ---
 
@@ -57,6 +57,11 @@ own state.
 
 Sites nest: a child site's doors are counted on its parent as well, so the
 top of the tree answers "how much equipment does this building hold".
+
+A site is found by any part of its full name, the path from the top of the
+tree: typing "North Building" in a site field offers the building and every
+site in it, and "North Building / Floor 2" offers that floor and its rooms,
+not floor 2 of another building. The AI assistant finds sites the same way.
 
 #### Maintainer
 

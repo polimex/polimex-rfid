@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-05 16:23+0000\n"
-"PO-Revision-Date: 2026-03-06 20:05\n"
+"PO-Revision-Date: 2026-12-19 14:26\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -45,7 +45,7 @@ msgstr "<span class=\"text-muted\">Sito:</span>"
 #. module: hr_rfid_site_manager
 #: model:ir.model,name:hr_rfid_site_manager.model_hr_rfid_access_group
 msgid "Access Group"
-msgstr "Gruppo di accesso"
+msgstr "Gruppo di Accesso"
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__access_group_count
@@ -77,6 +77,15 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__access_group_ids
 msgid "Access groups"
 msgstr "Gruppi di accesso"
+
+#. module: hr_rfid_site_manager
+#: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
+msgid ""
+"Access groups assigned to this site. Only groups not yet attached to another"
+" site are listed below."
+msgstr ""
+"Gruppi di accesso assegnati a questo sito. Di seguito sono elencati solo i "
+"gruppi non ancora associati a un altro sito."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__message_needaction
@@ -114,9 +123,18 @@ msgid "Alarm Line Groups"
 msgstr "Gruppi linea di allarme"
 
 #. module: hr_rfid_site_manager
+#: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
+msgid ""
+"Alarm line groups (zones) wired to controllers on this site. Useful for "
+"filtering security events by location."
+msgstr ""
+"Gruppi linea di allarme (zone) collegati ai controller di questo sito. Utile"
+" per filtrare gli eventi di sicurezza per ubicazione."
+
+#. module: hr_rfid_site_manager
 #: model:ir.model,name:hr_rfid_site_manager.model_hr_rfid_ctrl_alarm_group
 msgid "Alarm system groups"
-msgstr "Gruppi sistema di allarme"
+msgstr "Gruppi del sistema di allarme"
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__child_door_ids
@@ -242,6 +260,11 @@ msgid ""
 msgstr ""
 "Azienda proprietaria di questo sito. Utilizzata per il controllo accessi "
 "multi-azienda e la separazione dei dati."
+
+#. module: hr_rfid_site_manager
+#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__complete_name
+msgid "Complete Name"
+msgstr "Nome completo"
 
 #. module: hr_rfid_site_manager
 #: model:ir.model,name:hr_rfid_site_manager.model_res_partner
@@ -567,6 +590,15 @@ msgstr ""
 "e il controllo accessi."
 
 #. module: hr_rfid_site_manager
+#: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
+msgid ""
+"Physical doors that belong to this site. A door can be on at most one site "
+"at a time."
+msgstr ""
+"Porte fisiche che appartengono a questo sito. Una porta può appartenere al "
+"massimo a un sito alla volta."
+
+#. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_webstack__site_id
 msgid ""
 "Physical site where this communication module (webstack) is installed. Used "
@@ -604,7 +636,7 @@ msgstr "Sito RFID"
 #. module: hr_rfid_site_manager
 #: model:ir.model,name:hr_rfid_site_manager.model_hr_rfid_event_user
 msgid "RFID User Event"
-msgstr "Evento utente RFID"
+msgstr "Evento Utente RFID"
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__webstack_ids
@@ -614,6 +646,15 @@ msgid ""
 msgstr ""
 "Moduli di comunicazione RFID (webstack) installati in questo sito. Ogni "
 "modulo può gestire più controller e fornisce connettività di rete."
+
+#. module: hr_rfid_site_manager
+#: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
+msgid ""
+"RFID controllers (iCON boards) classified under this site. The controller's "
+"webstack typically stays in the same site as its controllers."
+msgstr ""
+"Controller RFID (schede iCON) classificati in questo sito. Il webstack del "
+"controller di norma rimane nello stesso sito dei suoi controller."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__controller_ids
@@ -768,6 +809,15 @@ msgstr ""
 "accesso."
 
 #. module: hr_rfid_site_manager
+#: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_view_partner_form_inherit_rfid_site
+msgid ""
+"Sites this contact is permitted to enter. The guard role uses this tag list "
+"to filter the contacts they can see in their own sites."
+msgstr ""
+"Siti in cui questo contatto è autorizzato ad entrare. Il ruolo guardia usa "
+"questo elenco di tag per filtrare i contatti che può vedere nei siti propri."
+
+#. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_res_partner__site_ids
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_res_users__site_ids
 msgid ""
@@ -806,6 +856,16 @@ msgstr "Siti con moduli"
 #: model:ir.model.constraint,message:hr_rfid_site_manager.constraint_hr_rfid_site_unique_name
 msgid "The site name must be unique."
 msgstr "Il nome del sito deve essere univoco."
+
+#. module: hr_rfid_site_manager
+#: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__complete_name
+msgid ""
+"The site with every site above it, for example North Building / Floor 2 / "
+"Room 5. A search for a site finds it by any part of this path."
+msgstr ""
+"Il sito con tutti i siti sovrastanti, ad esempio Edificio Nord / Piano 2 / "
+"Stanza 5. Una ricerca di un sito lo trova tramite qualsiasi parte di questo "
+"percorso."
 
 #. module: hr_rfid_site_manager
 #: model:res.groups,comment:hr_rfid_site_manager.group_
@@ -866,6 +926,15 @@ msgid "Website communication history"
 msgstr "Cronologia comunicazioni sito web"
 
 #. module: hr_rfid_site_manager
+#: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
+msgid ""
+"Webstack network modules (the hubs that talk to the controllers) located at "
+"this site."
+msgstr ""
+"Moduli di rete Webstack (gli hub che comunicano con i controller) situati in"
+" questo sito."
+
+#. module: hr_rfid_site_manager
 #: model:ir.model.constraint,message:hr_rfid_site_manager.constraint_hr_rfid_site_no_loop
 msgid "You cannot create a loop in the site hierarchy."
 msgstr "Non è possibile creare un ciclo nella gerarchia dei siti."
@@ -890,4 +959,15 @@ msgstr "per sito"
 #. module: hr_rfid_site_manager
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_tree
 msgid "hr_rfid_site_tree"
+msgstr "hr_rfid_site_tree"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_site_manager
+msgid "RFID Site Manager"
+msgstr "Gestione siti RFID"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_site_manager
+msgid "Add classification of the access control equipment"
 msgstr ""
+"Aggiunge la classificazione delle apparecchiature di controllo accessi"

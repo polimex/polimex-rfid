@@ -9,17 +9,24 @@ class HrRFIDSite(models.Model):
     # The AI connector may find sites by their name.
     _mcp_search_by_name = True
     _inherit = ['mail.thread', 'avatar.mixin']
-    # A site is found by its name and by the name of the site it belongs to.
-    # The parent's name, not the parent: the parent is a site too, and a search
-    # through it would search its parent the same way, without end.
-    _rec_names_search = ['name', 'parent_id.name']
+    # A site is found by its name, by the name of any site above it and by its
+    # whole path ("North Building / Floor 2"): the stored full path is searched,
+    # as core does for product categories and stock locations. The name stays
+    # too, so an exact lookup by the site's own name (an import) still finds it.
+    _rec_names_search = ['complete_name', 'name']
     _parent_store = True
-
-
 
     name = fields.Char(
         required=True,
         help="Name of the site (building, floor, room, etc.). Must be unique within the parent site."
+    )
+    complete_name = fields.Char(
+        compute='_compute_complete_name',
+        recursive=True,
+        store=True,
+        index='trigram',
+        help="The site with every site above it, for example North Building / Floor 2 / Room 5. "
+             "A search for a site finds it by any part of this path.",
     )
     active = fields.Boolean(
         "Active", 
@@ -163,13 +170,18 @@ Useful for: Building access, department access, or hierarchical permissions."""
             site.access_group_count = len(site.access_group_ids)
             site.alarm_line_group_count = len(site.alarm_line_group_ids)
 
-    @api.depends('parent_id', 'name')
+    @api.depends('name', 'parent_id.complete_name')
+    def _compute_complete_name(self):
+        for site in self:
+            if site.parent_id:
+                site.complete_name = f"{site.parent_id.complete_name} / {site.name}"
+            else:
+                site.complete_name = site.name
+
+    @api.depends('complete_name')
     def _compute_display_name(self):
         for record in self:
-            if record.parent_id:
-                record.display_name = f"{record.parent_id.display_name} / {record.name}"
-            else:
-                record.display_name = record.name
+            record.display_name = record.complete_name
 
     @api.depends('child_ids', 'door_ids', 'make_access_group')
     def _compute_child_door_ids(self):
