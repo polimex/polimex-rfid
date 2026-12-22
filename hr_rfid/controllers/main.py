@@ -149,19 +149,23 @@ class WebRfidController(http.Controller):
             return webstack.check_for_unsent_cmd(200)
         # Card Events
         elif event_action in range(3, 19):
-            ue_event_action = ((event_action - 3) % 4) + 1
-            # Turnstile controller. If the 7th bit is not up, then there was no actual entry
-            if controller_id.is_turnstile_ctrl() and (
-                    post_data['event']['reader'] & 64) == 0 and ue_event_action == '1':
-                ue_event_action = '6'
+            ue_event_action = str(((event_action - 3) % 4) + 1)
             if is_card_event and card_id:  # Card event with valid card
+                if ue_event_action == '1' and controller_id.is_turnstile_ctrl():
+                    # A turnstile tells whether the arms turned (bit 6 of the
+                    # reader byte): an accepted card nobody passed with is no
+                    # passage. An old module sends no reader byte (0), and
+                    # with it nothing about the arms.
+                    arms_turned = reader_b6 if post_data['event']['reader'] else None
+                    ue_event_action = controller_id._turnstile_granted_action(
+                        arms_turned, post_data, door)
                 event_dict = {
                     'ctrl_addr': controller_id.ctrl_id,
                     'door_id': door and door.id or False,
                     'reader_id': reader_id.id,
                     'card_id': card_id and card_id.id or None,
                     'event_time': webstack.get_ws_time_str(post_data=post_data['event']),
-                    'event_action': str(ue_event_action),
+                    'event_action': ue_event_action,
                     'more_json': json.dumps(post_data),
                 }
 
