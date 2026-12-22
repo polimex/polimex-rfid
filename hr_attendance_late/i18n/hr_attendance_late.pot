@@ -53,25 +53,12 @@ msgid "Actual Work Time"
 msgstr ""
 
 #. module: hr_attendance_late
-#: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__overtime
-msgid ""
-"Additional hours worked beyond the scheduled work time.\n"
-"        \n"
-"        • Calculation: Actual work time minus theoretical work time (when positive)\n"
-"        • Format: Hours in decimal format (e.g., 2.0 = 2 hours overtime)\n"
-"        • Compensation: Usually paid at premium rate (1.5x or 2x base rate)\n"
-"        • Forgotten badge: hours the system estimated after the end of the schedule are not overtime until the real check-out is entered\n"
-"        \n"
-"        Note: Overtime calculation may vary based on daily vs. weekly limits and labor agreements."
-msgstr ""
-
-#. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__extra_time
 msgid ""
-"Additional work time that doesn't qualify as standard overtime.\n"
-"        \n"
-"        • Difference: Extra time vs. Overtime depends on company policy\n"
-"        • Examples: Weekend work, holiday work, or special project hours\n"
+"All hours worked on a day the work schedule has no working time (for example a weekend or a holiday).\n"
+"\n"
+"        • On such a day: Actual Work Time, Early Arrival Time and Overtime Hours stay 0 - the whole presence is here\n"
+"        • Night part: Extra Night Time is included in this value\n"
 "        • Compensation: May have different pay rate than regular overtime\n"
 "        \n"
 "        Note: Classification depends on labor agreements and local regulations."
@@ -309,6 +296,12 @@ msgid ""
 "        Note: Future dates will be ignored even if selected."
 msgstr ""
 
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_attendance_late
+msgid ""
+"Enhances employee attendance tracking with additional work time calculations"
+msgstr ""
+
 #. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__theoretical_work_time
 msgid ""
@@ -361,9 +354,9 @@ msgstr ""
 #. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__extra_night
 msgid ""
-"Extra work time performed during night shift hours.\n"
-"        \n"
-"        • Period: Night hours (typically 22:00-06:00) for special assignments\n"
+"Extra work time performed during night shift hours - the night part of Extra Time, not added to it.\n"
+"\n"
+"        • Period: Night hours (typically 22:00-06:00) on a non-working day\n"
 "        • Premium: May include both extra time and night shift bonuses\n"
 "        • Format: Hours in decimal format\n"
 "        \n"
@@ -412,10 +405,24 @@ msgid ""
 msgstr ""
 
 #. module: hr_attendance_late
+#: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__overtime
+msgid ""
+"Hours worked after the end of the scheduled work time on a working day.\n"
+"\n"
+"        • Calculation: Time present after the scheduled end; it is not part of Actual Work Time\n"
+"        • Night part: Night Overtime Hours is included in this value\n"
+"        • Format: Hours in decimal format (e.g., 2.0 = 2 hours overtime)\n"
+"        • Compensation: Usually paid at premium rate (1.5x or 2x base rate)\n"
+"        • Forgotten badge: hours the system estimated after the end of the schedule are not overtime until the real check-out is entered\n"
+"        \n"
+"        Note: Overtime calculation may vary based on daily vs. weekly limits and labor agreements."
+msgstr ""
+
+#. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__actual_work_time_night
 msgid ""
-"Hours worked during night shift period.\n"
-"        \n"
+"Hours worked during night shift period - the night part of Actual Work Time, not added to it.\n"
+"\n"
 "        • Format: Hours in decimal format (e.g., 1.0 = 1 hour)\n"
 "        • Period: Typically 22:00-06:00 (configurable per company)\n"
 "        • Premium: Usually paid at higher rate than day hours\n"
@@ -433,6 +440,19 @@ msgid ""
 "        • Purpose: Separate day hours from night hours for different pay rates\n"
 "        \n"
 "        Note: Used for calculating regular pay rates vs. night shift premiums."
+msgstr ""
+
+#. module: hr_attendance_late
+#: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__actual_work_time
+msgid ""
+"Hours worked inside the scheduled working time on this date (day and night together).\n"
+"\n"
+"        • Format: Hours in decimal format (e.g., 8.5 = 8 hours 30 minutes)\n"
+"        • Includes: Time present within the schedule, plus late arrival or early departure that the department tolerates\n"
+"        • Does not include: Early arrival, overtime after the schedule and work on non-working days - each has its own column\n"
+"        • Day and night: Actual Day Time + Actual Night Time = this value\n"
+"\n"
+"        Note: When summing hours, add Early Arrival Time and Overtime Hours to this value, but never the night columns - they are parts of the values they belong to."
 msgstr ""
 
 #. module: hr_attendance_late
@@ -589,6 +609,11 @@ msgstr ""
 msgid "Late Arrival Time"
 msgstr ""
 
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_attendance_late
+msgid "Late Attendance"
+msgstr ""
+
 #. module: hr_attendance_late
 #: model_terms:ir.ui.view,arch_db:hr_attendance_late.hr_attendance_extra_view_search
 msgid "Late Employees Records"
@@ -741,9 +766,9 @@ msgstr ""
 #. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__overtime_night
 msgid ""
-"Overtime hours worked during night shift period.\n"
-"        \n"
-"        • Period: Night hours (typically 22:00-06:00) that exceed scheduled time\n"
+"Overtime hours worked during night shift period - the night part of Overtime Hours, not added to it.\n"
+"\n"
+"        • Period: Night hours (typically 22:00-06:00) after the scheduled end\n"
 "        • Premium: Often paid at highest rate (night premium + overtime premium)\n"
 "        • Format: Hours in decimal format (e.g., 1.5 = 1 hour 30 minutes)\n"
 "        \n"
@@ -919,18 +944,6 @@ msgstr ""
 #. module: hr_attendance_late
 #: model_terms:ir.ui.view,arch_db:hr_attendance_late.hr_attendance_extra_view_search
 msgid "Today"
-msgstr ""
-
-#. module: hr_attendance_late
-#: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__actual_work_time
-msgid ""
-"Total hours actually worked on this date (including day and night time).\n"
-"        \n"
-"        • Format: Hours in decimal format (e.g., 8.5 = 8 hours 30 minutes)\n"
-"        • Calculation: Sum of all work periods between check-in and check-out\n"
-"        • Includes: Both regular hours and overtime periods\n"
-"        \n"
-"        Note: This is the total productive time, excluding breaks and non-work periods."
 msgstr ""
 
 #. module: hr_attendance_late

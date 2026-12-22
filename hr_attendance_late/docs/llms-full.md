@@ -2,7 +2,7 @@
 id: hr_attendance_late
 title: Late Attendance
 module: hr_attendance_late
-module_version: 19.0.2.4.2
+module_version: 19.0.2.4.3
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Enhances employee attendance tracking with additional work time calculations
 last_updated: '2026-12-22'
-source_digest: sha256:804340277d9c1e2300438390f1a8c82338914ed4ed47bc147bca346aae8d42b5
+source_digest: sha256:7dd1f9fecb9c5cd7dbb58fd2af6d31b53458a9aeecba9160625583fbfb965412
 depends:
 - hr_attendance
 - digest
@@ -73,7 +73,7 @@ chunking:
 ---
 
 
-# Late Attendance - `hr_attendance_late` v19.0.2.4.2
+# Late Attendance - `hr_attendance_late` v19.0.2.4.3
 
 Enhances employee attendance tracking with additional work time calculations
 
@@ -85,7 +85,7 @@ Enhances employee attendance tracking with additional work time calculations
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendance_late`
-- **Version**: `19.0.2.4.2`
+- **Version**: `19.0.2.4.3`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -504,19 +504,19 @@ Python class `HrAttendanceExtra` in `models/hr_attendance_extra.py:6`.  Model.  
 | `for_date` | Date | Date | ✓ | ✓ | The specific date for which attendance calculations are performed. • Format: YYYY-MM-DD • Purpose: Groups all attendance records for a single working day • Effect: All time calculations are based on this date's attendance records Note: This is the primary date used for reporting and time calculations. |
 | `employee_id` | Many2one → \`hr.employee\` | Employee | ✓ | ✓ | The employee for whom attendance calculations are performed. • Required: Must select an employee • Effect: All time calculations are specific to this employee • Cascade: Record is deleted if employee is deleted Note: Used to link attendance data with employee work schedules and department settings. |
 | `department_id` | Many2one | Department |  | ✓ | The department of the employee (automatically filled). • Source: Copied from employee's department • Purpose: Used for department-specific attendance reports and calculations • Read-only: Updates automatically when employee's department changes Note: Stored for faster reporting and filtering by department. |
-| `actual_work_time` | Float | Actual Work Time |  | ✓ | Total hours actually worked on this date (including day and night time). • Format: Hours in decimal format (e.g., 8.5 = 8 hours 30 minutes) • Calculation: Sum of all work periods between check-in and check-out • Includes: Both regular hours and overtime periods Note: This is the total productive time, excluding breaks and non-work periods. |
+| `actual_work_time` | Float | Actual Work Time |  | ✓ | Hours worked inside the scheduled working time on this date (day and night together). • Format: Hours in decimal format (e.g., 8.5 = 8 hours 30 minutes) • Includes: Time present within the schedule, plus late arrival or early departure that the department tolerates • Does not include: Early arrival, overtime after the schedule and work on non-working days - each has its own column • Day and night: Actual Day Time + Actual Night Time = this value Note: When summing hours, add Early Arrival Time and Overtime Hours to this value, but never the night columns - they are parts of the values they belong to. |
 | `actual_work_time_day` | Float | Actual Day Time |  | ✓ | Hours worked during standard daytime period. • Format: Hours in decimal format (e.g., 7.5 = 7 hours 30 minutes) • Period: Typically 06:00-22:00 (configurable per company) • Purpose: Separate day hours from night hours for different pay rates Note: Used for calculating regular pay rates vs. night shift premiums. |
-| `actual_work_time_night` | Float | Actual Night Time |  | ✓ | Hours worked during night shift period. • Format: Hours in decimal format (e.g., 1.0 = 1 hour) • Period: Typically 22:00-06:00 (configurable per company) • Premium: Usually paid at higher rate than day hours Note: Night hours often qualify for additional compensation per labor agreements. |
+| `actual_work_time_night` | Float | Actual Night Time |  | ✓ | Hours worked during night shift period - the night part of Actual Work Time, not added to it. • Format: Hours in decimal format (e.g., 1.0 = 1 hour) • Period: Typically 22:00-06:00 (configurable per company) • Premium: Usually paid at higher rate than day hours Note: Night hours often qualify for additional compensation per labor agreements. |
 | `theoretical_work_time` | Float | Theoretical Work Time |  | ✓ | Expected work hours according to employee's work schedule. • Source: Based on employee's resource calendar for this date • Format: Hours in decimal format (e.g., 8.0 = 8 hours) • Purpose: Baseline for calculating overtime, late arrivals, and early departures Note: This is the scheduled work time, not necessarily what was actually worked. |
 | `late_time` | Float | Late Arrival Time |  | ✓ | Hours the employee arrived late to work. • Calculation: Time between scheduled start and actual first check-in • Format: Hours in decimal format (e.g., 0.25 = 15 minutes late) • Threshold: Based on department's late arrival tolerance settings Note: May affect attendance bonuses or result in deductions depending on company policy. |
 | `early_leave_time` | Float | Early Departure Time |  | ✓ | Hours the employee left work early. • Calculation: Time between actual last check-out and scheduled end time • Format: Hours in decimal format (e.g., 0.5 = 30 minutes early) • Impact: May result in reduced pay or attendance penalties Note: Early departures without approval may affect performance evaluations. |
 | `early_come_time` | Float | Early Arrival Time |  | ✓ | Hours the employee arrived before scheduled start time. • Calculation: Time between actual first check-in and scheduled start • Format: Hours in decimal format (e.g., 0.25 = 15 minutes early) • Recognition: Shows employee punctuality and dedication Note: Early arrivals may qualify for recognition but typically don't count as overtime. |
 | `first_in` | Float | First In |  | ✓ | Time of the first badge-in for the day, in the employee's local time. • Format: Hour as a decimal (e.g., 8.25 = 08:15) • Source: The earliest check-in of the day's attendance records • Usage: The classic "came at / left at" column on daily and monthly working-time reports, and averages on the Working Time dashboard. |
 | `last_out` | Float | Last Out |  | ✓ | Time of the last badge-out for the day, in the employee's local time. • Format: Hour as a decimal (e.g., 17.5 = 17:30) • Source: The latest check-out of the day's attendance records • Usage: The classic "came at / left at" column on daily and monthly working-time reports, and averages on the Working Time dashboard. |
-| `overtime` | Float | Overtime Hours |  | ✓ | Additional hours worked beyond the scheduled work time. • Calculation: Actual work time minus theoretical work time (when positive) • Format: Hours in decimal format (e.g., 2.0 = 2 hours overtime) • Compensation: Usually paid at premium rate (1.5x or 2x base rate) • Forgotten badge: hours the system estimated after the end of the schedule are not overtime until the real check-out is entered Note: Overtime calculation may vary based on daily vs. weekly limits and labor agreements. |
-| `overtime_night` | Float | Night Overtime Hours |  | ✓ | Overtime hours worked during night shift period. • Period: Night hours (typically 22:00-06:00) that exceed scheduled time • Premium: Often paid at highest rate (night premium + overtime premium) • Format: Hours in decimal format (e.g., 1.5 = 1 hour 30 minutes) Note: Double premium may apply - both overtime and night shift bonuses. |
-| `extra_time` | Float | Extra Time |  | ✓ | Additional work time that doesn't qualify as standard overtime. • Difference: Extra time vs. Overtime depends on company policy • Examples: Weekend work, holiday work, or special project hours • Compensation: May have different pay rate than regular overtime Note: Classification depends on labor agreements and local regulations. |
-| `extra_night` | Float | Extra Night Time |  | ✓ | Extra work time performed during night shift hours. • Period: Night hours (typically 22:00-06:00) for special assignments • Premium: May include both extra time and night shift bonuses • Format: Hours in decimal format Note: Used for weekend night work, holiday night shifts, or emergency calls. |
+| `overtime` | Float | Overtime Hours |  | ✓ | Hours worked after the end of the scheduled work time on a working day. • Calculation: Time present after the scheduled end; it is not part of Actual Work Time • Night part: Night Overtime Hours is included in this value • Format: Hours in decimal format (e.g., 2.0 = 2 hours overtime) • Compensation: Usually paid at premium rate (1.5x or 2x base rate) • Forgotten badge: hours the system estimated after the end of the schedule are not overtime until the real check-out is entered Note: Overtime calculation may vary based on daily vs. weekly limits and labor agreements. |
+| `overtime_night` | Float | Night Overtime Hours |  | ✓ | Overtime hours worked during night shift period - the night part of Overtime Hours, not added to it. • Period: Night hours (typically 22:00-06:00) after the scheduled end • Premium: Often paid at highest rate (night premium + overtime premium) • Format: Hours in decimal format (e.g., 1.5 = 1 hour 30 minutes) Note: Double premium may apply - both overtime and night shift bonuses. |
+| `extra_time` | Float | Extra Time |  | ✓ | All hours worked on a day the work schedule has no working time (for example a weekend or a holiday). • On such a day: Actual Work Time, Early Arrival Time and Overtime Hours stay 0 - the whole presence is here • Night part: Extra Night Time is included in this value • Compensation: May have different pay rate than regular overtime Note: Classification depends on labor agreements and local regulations. |
+| `extra_night` | Float | Extra Night Time |  | ✓ | Extra work time performed during night shift hours - the night part of Extra Time, not added to it. • Period: Night hours (typically 22:00-06:00) on a non-working day • Premium: May include both extra time and night shift bonuses • Format: Hours in decimal format Note: Used for weekend night work, holiday night shifts, or emergency calls. |
 | `shift_number` | Integer | Shift Number |  | ✓ | Identifier for the work shift on this date. • Purpose: Distinguishes between multiple shifts in a day • Aggregation: Counts distinct shifts for reporting • Usage: Useful for companies with multiple daily shifts Note: Helps track shift patterns and identify shift-specific attendance issues. |
 | `attendance_count` | Char | Attendance Records |  | - | Number of check-in/check-out records for this date. • Computation: Automatically calculated from hr.attendance records • Format: Text showing count (e.g., "4 records") • Purpose: Quick overview of attendance activity Note: Multiple records indicate breaks, lunch periods, or multiple shifts. |
 
@@ -871,6 +871,6 @@ Commit `8a074b5388` (2022-05-12): fix from 14.0
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendance_late`
-- Source digest: `sha256:804340277d9c1e2300438390f1a8c82338914ed4ed47bc147bca346aae8d42b5`
-- Generated at: `2026-12-22T17:43:15+00:00`
+- Source digest: `sha256:7dd1f9fecb9c5cd7dbb58fd2af6d31b53458a9aeecba9160625583fbfb965412`
+- Generated at: `2026-12-22T19:31:27+00:00`
 - Generator: `polimex_module_knowledge`
