@@ -1160,7 +1160,10 @@ class HrRfidController(models.Model):
         return asked[:-8] + row[len(asked) - 8:8] + asked[-8:]
 
     def _switches_alarm_lines_in_io_table(self):
-        return self.hw_version in polimex.ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS
+        # A hotel controller of older firmware says it is an iCON180; only the
+        # hotel readers in its status tell it apart.
+        return self.hw_version in polimex.ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS \
+            or (self.hw_version == '10' and self.hotel_readers > 0)
 
     def _alarm_delays_waiting(self):
         return self.env['hr.rfid.command'].sudo().search([
