@@ -935,7 +935,6 @@ msgstr "Alarmsystemgruppen"
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__20
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__21
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__23
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__26
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__27
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__28
@@ -7047,7 +7046,6 @@ msgstr "TempRH"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_th__temperature
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_th_log__temperature
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__temperature
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__22
 msgid "Temperature"
 msgstr "Temperaturen"
 
@@ -8689,3 +8687,64 @@ msgid ""
 msgstr ""
 "°C\n"
 "<i class=\"fa fa-fw fa-tint text-info\" role=\"img\" title=\"Feuchtigkeit\"/>"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__turnstile_no_turn_reported_at
+msgid "Last told it does not report the arms"
+msgstr "Zuletzt gemeldet: Drehung der Arme wird nicht gemeldet"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__turnstile_reports_passage
+msgid "Reports the arms turned"
+msgstr "Meldet Drehung der Arme"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid ""
+"This turnstile does not report whether its arms turned, so every accepted "
+"card is counted as a passage. Check the wiring of the limit switch of the "
+"arms."
+msgstr ""
+"Dieses Drehkreuz meldet nicht, ob sich seine Arme gedreht haben, daher wird "
+"jede akzeptierte Karte als Durchgang gezählt. Prüfen Sie die Verdrahtung des"
+" Endschalters der Arme."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__turnstile_reports_passage
+msgid ""
+"Ticked by itself the first time this turnstile reports that its arms really "
+"turned after an accepted card. While ticked, a card that is accepted but "
+"nobody passes is recorded as \"Card Granted (no entry)\" and is not counted "
+"as a passage. While unticked, every accepted card counts as a passage. "
+"Untick it when you replace the turnstile or its limit switch broke: it is "
+"ticked again by the next real turn of the arms."
+msgstr ""
+"Wird beim ersten Mal automatisch aktiviert, wenn dieses Drehkreuz nach einer"
+" akzeptierten Karte meldet, dass sich seine Arme tatsächlich gedreht haben. "
+"Solange das Feld aktiviert ist, wird eine akzeptierte Karte, bei der niemand"
+" durchgeht, als \"Karte gewährt (kein Eintritt)\" erfasst und nicht als "
+"Durchgang gezählt. Solange es deaktiviert ist, zählt jede akzeptierte Karte "
+"als Durchgang. Deaktivieren Sie es, wenn Sie das Drehkreuz austauschen oder "
+"sein Endschalter defekt ist. Bei der nächsten echten Drehung der Arme wird "
+"es wieder aktiviert."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__turnstile_no_turn_reported_at
+msgid ""
+"When the system events last said that this turnstile does not report whether"
+" its arms turned. It is said at most once a day."
+msgstr ""
+"Zeitpunkt, zu dem die Systemereignisse zuletzt gemeldet haben, dass dieses "
+"Drehkreuz nicht meldet, ob sich seine Arme gedreht haben. Die Meldung "
+"erfolgt höchstens einmal pro Tag."
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__22
+msgid "iCON-TEMP 1-W"
+msgstr "iCON-TEMP 1-W"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__23
+msgid "iTemp 4R"
+msgstr "iTemp 4R"

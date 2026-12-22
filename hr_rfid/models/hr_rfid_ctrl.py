@@ -2,10 +2,15 @@ from odoo import fields, models, api, exceptions, _, SUPERUSER_ID
 from odoo.addons.hr_rfid.controllers import polimex
 
 import logging
+from datetime import timedelta
 
 from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
+
+# A turnstile that never says whether its arms turned is reported at most
+# once in this many hours, not on every card.
+TURNSTILE_NO_TURN_REPORT_HOURS = 24
 
 
 class HrRfidControllerOutputTS(models.Model):
@@ -272,6 +277,28 @@ class HrRfidController(models.Model):
         help='If the controller uses the "ExternalDB" feature.',
         default=False,
         tracking=True
+    )
+
+    turnstile_reports_passage = fields.Boolean(
+        string='Reports the arms turned',
+        copy=False,
+        default=False,
+        tracking=True,
+        help='Ticked by itself the first time this turnstile reports that its '
+             'arms really turned after an accepted card. While ticked, a card '
+             'that is accepted but nobody passes is recorded as "Card Granted '
+             '(no entry)" and is not counted as a passage. While unticked, '
+             'every accepted card counts as a passage. Untick it when you '
+             'replace the turnstile or its limit switch broke: it is ticked '
+             'again by the next real turn of the arms.',
+    )
+
+    turnstile_no_turn_reported_at = fields.Datetime(
+        string='Last told it does not report the arms',
+        readonly=True,
+        copy=False,
+        help='When the system events last said that this turnstile does not '
+             'report whether its arms turned. It is said at most once a day.',
     )
 
     relay_time_factor = fields.Selection(
@@ -696,6 +723,51 @@ class HrRfidController(models.Model):
         elif self:
             self.ensure_one()
             return self.hw_version in ['9']
+
+    def _turnstile_granted_action(self, arms_turned, post_data, door=None):
+        """The user event action of a card this turnstile accepted.
+
+        The turnstile sets bit 6 of the reader byte only when its arms really
+        turned. One that has sent it once can be believed when it does not:
+        the card was accepted and nobody passed ('6'). One that has never sent
+        it may have no limit switch wired, so every accepted card stays a
+        passage ('1') and the operator is told, once a day at most. A module
+        that sends no reader byte (0) says nothing about the arms: the card
+        stays a passage and nothing else changes.
+
+        :param arms_turned: bit 6 of the reader byte of the event, or None
+            when the module sent no reader byte
+        :param post_data: the event as the controller sent it
+        :param door: the door of the reader, if known
+        :return: '1' (Card Granted) or '6' (Card Granted (no entry))
+        """
+        self.ensure_one()
+        if arms_turned is None:
+            return '1'
+        from_controller = self.with_context(from_controller=True)
+        if arms_turned:
+            if not self.turnstile_reports_passage:
+                from_controller.turnstile_reports_passage = True
+            return '1'
+        if self.turnstile_reports_passage:
+            return '6'
+        now = fields.Datetime.now()
+        last = self.turnstile_no_turn_reported_at
+        if not last or now - last >= timedelta(hours=TURNSTILE_NO_TURN_REPORT_HOURS):
+            # Written on the controller's row before the report: a second
+            # request for the same controller waits for this one.
+            from_controller.turnstile_no_turn_reported_at = now
+            self.report_sys_ev(
+                _('This turnstile does not report whether its arms '
+                  'turned, so every accepted card is counted as a '
+                  'passage. Check the wiring of the limit switch of '
+                  'the arms.'),
+                post_data=post_data,
+                sys_ev_dict={
+                    'door_id': door and door.id or False,
+                    'event_action': '99',
+                })
+        return '1'
 
     def is_temperature_ctrl(self, hw_version=None):
         if hw_version:
