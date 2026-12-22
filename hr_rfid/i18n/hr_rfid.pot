@@ -10992,3 +10992,9 @@ msgid ""
 "setting. If the newer command has failed, send that one again. To write all "
 "cards to the controller again, use \"Reload cards\"."
 msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "A door can be opened for up to 255 seconds."
+msgstr ""
