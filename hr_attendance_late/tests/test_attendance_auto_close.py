@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from datetime import datetime, timedelta
-from unittest.mock import patch
+from freezegun import freeze_time
 from odoo import fields
 from odoo.tests.common import TransactionCase
 from odoo.tests import tagged
@@ -36,7 +36,8 @@ class TestAttendanceAutoClose(TransactionCase):
         self.calendar = self.env['resource.calendar'].create({
             'name': 'Test Calendar',
             'company_id': self.company.id,
-            'tz': 'Europe/Sofia',
+            # The times below are the ones in the database, in UTC.
+            'tz': 'UTC',
             'hours_per_day': 8.0,
             'attendance_ids': [
                 (0, 0, {'name': 'Monday Morning', 'dayofweek': '0', 'hour_from': 8, 'hour_to': 12}),
@@ -59,14 +60,14 @@ class TestAttendanceAutoClose(TransactionCase):
                 'company_id': self.company.id,
                 'attendance': True,
                 'max_time_in_zone': 12.0,  # 12 hours max
-                'auto_close_time_for_zone': 7.0,  # Not used anymore
+                'auto_close_time_for_zone': 7.0,  # hours counted when the stay is closed
             })
         else:
             self.zone = False
             self.skipTest("hr.rfid.zone model not available")
 
-    def test_auto_close_uses_max_time_not_fixed_duration(self):
-        """Test that auto-close uses max_time_in_zone instead of auto_close_time_for_zone"""
+    def test_auto_close_credits_the_hours_set_in_the_zone(self):
+        """Past max_time_in_zone the stay counts auto_close_time_for_zone hours"""
         test_date = fields.Date.from_string('2023-11-20')  # Monday
 
         # Create attendance without check_out, check-in at 08:00
@@ -80,12 +81,8 @@ class TestAttendanceAutoClose(TransactionCase):
         # Mock current time as 22:00 (14 hours after check-in, exceeds max_time_in_zone of 12h)
         mock_now = datetime.combine(test_date, datetime.min.time()) + timedelta(hours=22)
 
-        with patch('odoo.addons.hr_attendance_late.models.hr_employee.datetime') as mock_datetime:
-            mock_datetime.now.return_value = mock_now
-            mock_datetime.combine = datetime.combine
-            mock_datetime.min = datetime.min
-
-            # Calculate attendance - should auto-close at 12 hours (max_time_in_zone)
+        with freeze_time(mock_now):
+            # Calculate attendance - past the 12 hours it is closed at 7
             self.employee.update_extra_attendance_data(test_date, overwrite_existing=True)
 
         # Check results
@@ -95,9 +92,9 @@ class TestAttendanceAutoClose(TransactionCase):
         ])
 
         self.assertTrue(attendance_extra, "Attendance extra should be created")
-        # Should be capped at max_time_in_zone (12h), not auto_close_time_for_zone (7h)
-        self.assertAlmostEqual(attendance_extra.actual_work_time, 8.0, 1,
-                               "Actual work time should be capped at 8h (work schedule)")
+        # 08:00 - 15:00, without the break of the schedule (12:00 - 13:00)
+        self.assertAlmostEqual(attendance_extra.actual_work_time, 6.0, 1)
+        self.assertAlmostEqual(attendance_extra.early_leave_time, 2.0, 1)
 
     def test_auto_close_within_max_time_uses_current_time(self):
         """Test that attendance within max_time_in_zone uses current time (not closed)"""
@@ -114,11 +111,7 @@ class TestAttendanceAutoClose(TransactionCase):
         # Mock current time as 12:00 (4 hours after check-in, within max_time_in_zone)
         mock_now = datetime.combine(test_date, datetime.min.time()) + timedelta(hours=12)
 
-        with patch('odoo.addons.hr_attendance_late.models.hr_employee.datetime') as mock_datetime:
-            mock_datetime.now.return_value = mock_now
-            mock_datetime.combine = datetime.combine
-            mock_datetime.min = datetime.min
-
+        with freeze_time(mock_now):
             # Calculate attendance - should use current time
             self.employee.update_extra_attendance_data(test_date, overwrite_existing=True)
 
