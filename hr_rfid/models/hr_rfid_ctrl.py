@@ -421,6 +421,9 @@ class HrRfidController(models.Model):
     )
 
     def _inverse_event_interval(self):
+        # Before the table goes to the controller: the constraint itself runs
+        # after this method, when the command may already have been carried out.
+        self._check_event_interval()
         for c in self.filtered(lambda ctrl: ctrl.hw_version == '22'):
             io_line = c._get_io_line(1)
             io_line[4] = c.event_interval
@@ -433,17 +436,22 @@ class HrRfidController(models.Model):
             c.event_interval = len(io_line) > 0 and io_line[4] or 0
 
     @api.constrains('event_interval')
-    def _check_value(self):
-        if self.event_interval > 99 or self.event_interval < 0:
+    def _check_event_interval(self):
+        if any(not 0 <= ctrl.event_interval <= 99 for ctrl in self):
             raise ValidationError(_('Valid interval range is 0-99 min.'))
 
+    # The two limits and the hysteresis are checked when a person sets them. What
+    # the controller itself reports (`readed`) is a fact and is recorded as it
+    # is - refusing it would lose the controller's answer.
     high_temperature = fields.Float(
         help="Upper temperature threshold in Celsius. When exceeded, the controller triggers a high temperature alarm event. Valid range: -55 to 125°C. Use for overheating protection."
     )
 
     @api.constrains('high_temperature')
-    def _check_value(self):
-        if self.high_temperature > 125 or self.high_temperature < -55:
+    def _check_high_temperature(self):
+        if self.env.context.get('readed'):
+            return
+        if any(not -55 <= ctrl.high_temperature <= 125 for ctrl in self):
             raise ValidationError(_('Valid High Temperature range is -55 .. 125 ℃'))
 
     low_temperature = fields.Float(
@@ -451,8 +459,10 @@ class HrRfidController(models.Model):
     )
 
     @api.constrains('low_temperature')
-    def _check_value(self):
-        if self.low_temperature > 125 or self.low_temperature < -55:
+    def _check_low_temperature(self):
+        if self.env.context.get('readed'):
+            return
+        if any(not -55 <= ctrl.low_temperature <= 125 for ctrl in self):
             raise ValidationError(_('Valid Low Temperature range is -55 .. 125 ℃'))
 
     hysteresis = fields.Float(
@@ -460,9 +470,14 @@ class HrRfidController(models.Model):
     )
 
     @api.constrains('hysteresis')
-    def _check_value(self):
-        if self.low_temperature > 9 or self.low_temperature < 0.5:
-            raise ValidationError(_('Valid Low Temperature range is 0.5 .. 9 ℃'))
+    def _check_hysteresis(self):
+        if self.env.context.get('readed'):
+            return
+        for ctrl in self:
+            # Only a temperature controller has one; on any other it is 0.
+            if 0.5 <= ctrl.hysteresis <= 9 or (not ctrl.hysteresis and not ctrl.is_temperature_ctrl()):
+                continue
+            raise ValidationError(self.env._('Valid Hysteresis range is 0.5 .. 9 ℃'))
 
     system_voltage = fields.Float(
         string='System Voltage',
@@ -796,7 +811,7 @@ class HrRfidController(models.Model):
             # if old_ext_db != new_ext_db or 'dual_person_mode' in vals.keys() or 'relay_time_factor' in vals.keys():
             if not from_controller and ('external_db' in vals.keys() or 'dual_person_mode' in vals.keys() or 'relay_time_factor' in vals.keys() or 'interlocking_mode' in vals.keys()):
                 ctrl.write_controller_mode()
-            if (
+            if ctrl.is_temperature_ctrl() and (
                     'high_temperature' in vals or 'low_temperature' in vals or 'hysteresis' in vals) and not self.env.context.get(
                 'readed', False):
                 ctrl.temp_range_cmd(

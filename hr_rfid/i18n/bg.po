@@ -11565,8 +11565,8 @@ msgstr "Валидният диапазон за ниска температур
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "Valid Low Temperature range is 0.5 .. 9 ℃"
-msgstr "Валидният диапазон за ниска температура е 0.5 .. 9 ℃"
+msgid "Valid Hysteresis range is 0.5 .. 9 ℃"
+msgstr "Валидният диапазон на хистерезиса е 0,5 .. 9 ℃"
 
 #. module: hr_rfid
 #. odoo-python
