@@ -511,15 +511,19 @@ class WebRfidController(http.Controller):
             'status': 'Process',
             'ex_timestamp': fields.Datetime.now(),
         }
+        # The reader the card was shown at and the verdict, in one byte.
+        verdict = open_door + 4 * (reader.number - 1)
         if controller.is_relay_ctrl():
             data = 0
             if open_door == 3:
                 user_doors = card.get_owner().get_doors()
                 for door in reader.door_ids.filtered(lambda d: d in user_doors):
                     data |= 1 << (door.number - 1)
-            cmd['cmd_data'] = '4000' + controller.convert_int_to_cmd_data_for_output_control(data)
+            if controller.hw_version not in polimex.RELAY_HW_VERSIONS_NAMING_THE_READER:
+                verdict = 0
+            cmd['cmd_data'] = '40%02X' % verdict + controller.convert_int_to_cmd_data_for_output_control(data)
         else:
-            cmd['cmd_data'] = '40%02X00' % (open_door + 4 * (reader.number - 1))
+            cmd['cmd_data'] = '40%02X00' % verdict
         event = {
             'ctrl_addr': controller.ctrl_id,
             'door_id': reader.door_id.id,
