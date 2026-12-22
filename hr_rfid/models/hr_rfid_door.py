@@ -5,11 +5,8 @@ import requests
 
 from odoo import fields, models, api, _, exceptions, SUPERUSER_ID
 import http.client
-import json
 
 from odoo.addons.hr_rfid.models.hr_rfid_card import HrRfidCard
-from odoo.addons.hr_rfid.models.hr_rfid_event_system import HrRfidSystemEvent
-from odoo.addons.hr_rfid.models.hr_rfid_event_user import HrRfidUserEvent
 
 
 class HrRfidDoor(models.Model):
@@ -201,7 +198,7 @@ class HrRfidDoor(models.Model):
             if d.hb_dnd:
                 d.controller_id.hotel_readers_buttons_pressed = d.controller_id.hotel_readers_buttons_pressed | 1
             else:
-                d.controller_id.hotel_readers_buttons_pressed = d.controller_id.hotel_readers_buttons_pressed - 1
+                d.controller_id.hotel_readers_buttons_pressed = d.controller_id.hotel_readers_buttons_pressed & ~1
 
     def _set_hb_clean(self):
         for d in self:
@@ -209,7 +206,7 @@ class HrRfidDoor(models.Model):
             if d.hb_clean:
                 d.controller_id.hotel_readers_buttons_pressed = d.controller_id.hotel_readers_buttons_pressed | 2
             else:
-                d.controller_id.hotel_readers_buttons_pressed = d.controller_id.hotel_readers_buttons_pressed - 2
+                d.controller_id.hotel_readers_buttons_pressed = d.controller_id.hotel_readers_buttons_pressed & ~2
 
     @api.depends('alarm_line_ids.armed', 'alarm_line_ids.enableAC', 'alarm_line_ids.enabled')
     def _compute_alarm_state(self):
@@ -288,24 +285,6 @@ class HrRfidDoor(models.Model):
         for o in outs:
             line[o[0] - 1] = o[1]
         self.controller_id._set_io_line(line_number, line)
-
-    def process_event(self, event):
-        self.ensure_one()
-        if isinstance(event, HrRfidUserEvent):
-            if event.more_json:
-                j = json.loads(event.more_json)
-                if 'state' in j.keys():
-                    if j["state"]:
-                        self.controller_id.hotel_readers_buttons_pressed = self.controller_id.hotel_readers_buttons_pressed | event.reader_id.number
-                    else:
-                        self.controller_id.hotel_readers_buttons_pressed = self.controller_id.hotel_readers_buttons_pressed ^ event.reader_id.number
-            elif event.event_action == '7':
-                self.controller_id.hotel_readers_card_presence = self.controller_id.hotel_readers_card_presence | event.reader_id.number
-            elif event.event_action == '9':
-                self.controller_id.hotel_readers_card_presence = self.controller_id.hotel_readers_card_presence ^ event.reader_id.number
-
-        elif isinstance(event, HrRfidSystemEvent):
-            pass
 
     def get_cards(self, access_groups=None, all=True):
         """
