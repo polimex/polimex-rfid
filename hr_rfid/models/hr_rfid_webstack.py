@@ -1047,7 +1047,8 @@ class HrRfidWebstack(models.Model):
                 # broken line. A hotel controller stays one until F0 reports
                 # another device in its place.
                 'hotel_readers': hotel[0] or controller.hotel_readers,
-                'hotel_readers_card_presence': hotel[1],
+                # A reader that stopped answering keeps the mark of its card.
+                'hotel_readers_card_presence': hotel[1] & hotel[0],
                 'hotel_readers_buttons_pressed': hotel[2],
                 'read_b3_cmd': controller.read_b3_cmd or temperature != 0 or humidity != 0 or controller.enabled_alarm_lines()
             })

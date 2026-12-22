@@ -256,6 +256,7 @@ class TestHotelReaders(RFIDController, HttpCase):
 
     def test_a_button_that_is_off_is_switched_off_again(self):
         """It went below zero, and both buttons were shown as pressed."""
+        self.ctrl.hw_version = ICON115_HOTEL_HW
         door = self.ctrl.door_ids[0]
         self.ctrl.hotel_readers_buttons_pressed = 0
 
@@ -263,3 +264,21 @@ class TestHotelReaders(RFIDController, HttpCase):
         door._set_hb_clean()
 
         self.assertEqual(self.ctrl.hotel_readers_buttons_pressed, 0)
+
+    def test_the_hotel_icon180_has_no_buttons_to_switch(self):
+        """It refuses their outputs, and the room was shown as not to disturb."""
+        door = self.ctrl.door_ids[0]
+        self._status(readers=0x0F)
+        commands = self.env["hr.rfid.command"].search_count([])
+
+        door.hb_dnd = True
+        door.hb_clean = True
+
+        self.assertEqual(self.ctrl.hotel_readers_buttons_pressed, 0)
+        self.assertEqual(self.env["hr.rfid.command"].search_count([]), commands)
+
+    def test_a_reader_that_does_not_answer_has_no_card(self):
+        self._status(readers=0b1110, cards=0b0001)
+        self.assertEqual(self.ctrl.hotel_readers_card_presence, 0)
+        self._status(readers=0b0001, cards=0b0001)
+        self.assertEqual(self.ctrl.hotel_readers_card_presence, 0b0001)
