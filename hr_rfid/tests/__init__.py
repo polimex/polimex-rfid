@@ -20,3 +20,4 @@ from . import test_passages_are_changed_by_their_company
 from . import test_hr_officer_keeps_employees
 from . import test_hotel_readers
 from . import test_visits_left
+from . import test_exit_buttons_of_two_doors

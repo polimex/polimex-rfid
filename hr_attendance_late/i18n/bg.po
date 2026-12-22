@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: odoo@polimex.co\n"
 "POT-Creation-Date: 2025-06-04 16:20+0000\n"
-"PO-Revision-Date: 2025-06-07 15:22+0300\n"
+"PO-Revision-Date: 2026-12-22 22:52\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: Polimex Dev Team <odoo@polimex.co>\n"
 "Language: bg\n"
@@ -31,6 +31,141 @@ msgstr "Нощен труд"
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_attendance_extra__actual_work_time
 msgid "Actual Work Time"
 msgstr "Действително работно време"
+
+#. module: hr_attendance_late
+#: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__extra_time
+msgid ""
+"All hours worked on a day the work schedule has no working time (for example a weekend). A public holiday on a scheduled day is counted by the schedule.\n"
+"\n"
+"        • On such a day: Actual Work Time, Early Arrival Time and Overtime Hours stay 0 - the whole presence is here\n"
+"        • Night part: Extra Night Time is included in this value\n"
+"        • Compensation: May have different pay rate than regular overtime\n"
+"        \n"
+"        Note: Classification depends on labor agreements and local regulations."
+msgstr ""
+"Всички часове, отработени в ден, за който работният график не предвижда работно време (например почивен ден). Официален празник в ден по график се отчита според графика.\n"
+"\n"
+"        • В такъв ден: Действително работно време, Ранно идване и Извънреден остават 0 - цялото присъствие е тук\n"
+"        • Нощна част: Нощна в почивен е включена в тази стойност\n"
+"        • Компенсация: Ставката на заплащане може да е различна от тази за обикновения извънреден труд\n"
+"        \n"
+"        Забележка: Класификацията зависи от трудовите договорености и местната нормативна уредба."
+
+#. module: hr_attendance_late
+#: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__extra_night
+msgid ""
+"Extra work time performed during night shift hours - the night part of Extra Time, not added to it.\n"
+"\n"
+"        • Period: Night hours (typically 22:00-06:00) on a non-working day\n"
+"        • Premium: May include both extra time and night shift bonuses\n"
+"        • Format: Hours in decimal format\n"
+"        \n"
+"        Note: Used for weekend night work, holiday night shifts, or emergency calls."
+msgstr ""
+"Допълнителен труд, положен в часовете на нощна смяна - нощната част на „Почивен ден“, която не се добавя към него.\n"
+"\n"
+"        • Период: Нощни часове (обикновено 22:00-06:00) в неработен ден\n"
+"        • Надбавки: Може да включва добавки както за почивен ден, така и за нощна смяна\n"
+"        • Формат: Часове в десетичен формат\n"
+"        \n"
+"        Забележка: Използва се за нощен труд в почивни дни, нощни смени на празници или спешни повиквания."
+
+#. module: hr_attendance_late
+#: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__overtime
+msgid ""
+"Hours worked after the end of the scheduled work time on a working day.\n"
+"\n"
+"        • Calculation: Time present after the scheduled end; it is not part of Actual Work Time\n"
+"        • Night part: Night Overtime Hours is included in this value\n"
+"        • Format: Hours in decimal format (e.g., 2.0 = 2 hours overtime)\n"
+"        • Compensation: Usually paid at premium rate (1.5x or 2x base rate)\n"
+"        \n"
+"        Note: Overtime calculation may vary based on daily vs. weekly limits and labor agreements."
+msgstr ""
+"Часове, отработени след края на планираното работно време в работен ден.\n"
+"\n"
+"        • Изчисляване: Времето на присъствие след планирания край; не е част от „Действително работно време“\n"
+"        • Нощна част: „Нощен Извънреден труд“ е включен в тази стойност\n"
+"        • Формат: Часове в десетичен формат (напр. 2.0 = 2 часа извънреден труд)\n"
+"        • Заплащане: Обикновено се заплаща с увеличена ставка (1.5x или 2x основната ставка)\n"
+"        \n"
+"        Забележка: Изчисляването на извънредния труд може да се различава според дневните и седмичните ограничения и трудовите договори."
+
+#. module: hr_attendance_late
+#: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__actual_work_time_night
+msgid ""
+"Hours worked during night shift period - the night part of Actual Work Time, not added to it.\n"
+"\n"
+"        • Format: Hours in decimal format (e.g., 1.0 = 1 hour)\n"
+"        • Period: 22:00-06:00 local time\n"
+"        • Premium: Usually paid at higher rate than day hours\n"
+"        \n"
+"        Note: Night hours often qualify for additional compensation per labor agreements."
+msgstr ""
+"Часове, отработени по време на нощната смяна - нощната част от Действително работно време, която не се добавя към него.\n"
+"\n"
+"        • Формат: Часове в десетичен формат (напр. 1.0 = 1 час)\n"
+"        • Период: 22:00-06:00 местно време\n"
+"        • Надбавка: Обикновено се заплаща по по-висока ставка от дневните часове\n"
+"        \n"
+"        Забележка: Нощните часове често дават право на допълнително възнаграждение съгласно трудовите договорености."
+
+#. module: hr_attendance_late
+#: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__actual_work_time_day
+msgid ""
+"Hours worked during standard daytime period.\n"
+"        \n"
+"        • Format: Hours in decimal format (e.g., 7.5 = 7 hours 30 minutes)\n"
+"        • Period: 06:00-22:00 local time\n"
+"        • Purpose: Separate day hours from night hours for different pay rates\n"
+"        \n"
+"        Note: Used for calculating regular pay rates vs. night shift premiums."
+msgstr ""
+"Часове, отработени по време на стандартния дневен период.\n"
+"        \n"
+"        • Формат: Часове в десетичен формат (напр. 7.5 = 7 часа и 30 минути)\n"
+"        • Период: 06:00-22:00 местно време\n"
+"        • Предназначение: Отделяне на дневните от нощните часове за различни ставки на заплащане\n"
+"        \n"
+"        Забележка: Използва се за изчисляване на обичайните ставки на заплащане спрямо надбавките за нощна смяна."
+
+#. module: hr_attendance_late
+#: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__overtime_night
+msgid ""
+"Overtime hours worked during night shift period - the night part of Overtime Hours, not added to it.\n"
+"\n"
+"        • Period: Night hours (typically 22:00-06:00) after the scheduled end\n"
+"        • Premium: Often paid at highest rate (night premium + overtime premium)\n"
+"        • Format: Hours in decimal format (e.g., 1.5 = 1 hour 30 minutes)\n"
+"        \n"
+"        Note: Double premium may apply - both overtime and night shift bonuses."
+msgstr ""
+"Часове извънреден труд, положени в нощния период - нощната част на „Извънреден“, която не се добавя към него.\n"
+"\n"
+"        • Период: Нощни часове (обикновено 22:00-06:00) след планирания край\n"
+"        • Надбавка: Често се заплаща с най-високата ставка (надбавка за нощен труд + надбавка за извънреден труд)\n"
+"        • Формат: Часове в десетичен формат (напр. 1.5 = 1 час и 30 минути)\n"
+"        \n"
+"        Забележка: Може да се приложи двойна надбавка - както за извънреден труд, така и за нощна смяна."
+
+#. module: hr_attendance_late
+#: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__for_date
+msgid ""
+"The specific date for which attendance calculations are performed.\n"
+"\n"
+"        • Format: YYYY-MM-DD\n"
+"        • Purpose: Groups all attendance records for a single working day\n"
+"        • Effect: All time calculations are based on this date's attendance records\n"
+"\n"
+"        Note: This is the primary date used for reporting and time calculations."
+msgstr ""
+"Конкретната дата, за която се извършват изчисления на присъствието.\n"
+"        \n"
+"        • Формат: ГГГГ-ММ-ДД\n"
+"        • Цел: Групира всички записи за присъствие за един работен ден\n"
+"        • Ефект: Всички изчисления на времето се базират на записите за присъствие за тази дата\n"
+"        \n"
+"        Забележка: Това е основната дата, използвана за отчитане и изчисления на времето."
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_attendance_extra__worked_hours
@@ -78,47 +213,6 @@ msgstr ""
 "\n"
 "        Забележка: Това се различава от 'Отработени часове', което брои общото физическо присъствие.\n"
 "        Използвайте това за изчисления на заплати, базирани на планираното време."
-
-#. module: hr_attendance_late
-#: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__overtime
-msgid ""
-"Additional hours worked beyond the scheduled work time.\n"
-"        \n"
-"        • Calculation: Actual work time minus theoretical work time (when positive)\n"
-"        • Format: Hours in decimal format (e.g., 2.0 = 2 hours overtime)\n"
-"        • Compensation: Usually paid at premium rate (1.5x or 2x base rate)\n"
-"        \n"
-"        Note: Overtime calculation may vary based on daily vs. weekly limits and labor agreements."
-msgstr ""
-"Допълнително отработени часове извън планираното работно време.\n"
-"        \n"
-"        - Изчисляване: Действителното работно време минус теоретичното работно време (когато е "
-"положително)\n"
-"        - Формат: Часове в десетичен формат (напр. 2,0 = 2 часа извънреден труд)\n"
-"        - Компенсация: Обикновено се заплаща с надбавка (1,5 пъти или 2 пъти по-висока от "
-"основната ставка)\n"
-"        \n"
-"        Забележка: Изчисляването на извънредния труд може да варира в зависимост от дневните и "
-"седмичните лимити и трудовите договори."
-
-#. module: hr_attendance_late
-#: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__extra_time
-msgid ""
-"Additional work time that doesn't qualify as standard overtime.\n"
-"        \n"
-"        • Difference: Extra time vs. Overtime depends on company policy\n"
-"        • Examples: Weekend work, holiday work, or special project hours\n"
-"        • Compensation: May have different pay rate than regular overtime\n"
-"        \n"
-"        Note: Classification depends on labor agreements and local regulations."
-msgstr ""
-"Допълнително работно време, което не се счита за стандартен извънреден труд.\n"
-"        \n"
-"        - Разлика: Допълнително време срещу извънреден труд зависи от политиката на компанията\n"
-"        - Примери: Работа през уикенда, работа по празници или часове по специални проекти\n"
-"        - Компенсация: Може да има различна ставка на заплащане от редовния извънреден труд\n"
-"        \n"
-"        Забележка: Класификацията зависи от трудовите договори и местните разпоредби."
 
 #. module: hr_attendance_late
 #: model:ir.model,name:hr_attendance_late.model_hr_attendance
@@ -207,7 +301,7 @@ msgstr "Отдел"
 #. module: hr_attendance_late
 #: model:ir.model,name:hr_attendance_late.model_digest_digest
 msgid "Digest"
-msgstr "Обзорен бюлетин"
+msgstr "Публикация"
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_attendance_extra__display_name
@@ -346,26 +440,6 @@ msgid "Extra work time calculations"
 msgstr "Изчисляване на допълнителното работно време"
 
 #. module: hr_attendance_late
-#: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__extra_night
-msgid ""
-"Extra work time performed during night shift hours.\n"
-"        \n"
-"        • Period: Night hours (typically 22:00-06:00) for special assignments\n"
-"        • Premium: May include both extra time and night shift bonuses\n"
-"        • Format: Hours in decimal format\n"
-"        \n"
-"        Note: Used for weekend night work, holiday night shifts, or emergency calls."
-msgstr ""
-"Допълнително работно време по време на нощна смяна.\n"
-"        \n"
-"        - Период: Нощни часове (обикновено 22:00-06:00 ч.) за специални задачи\n"
-"        - Премия: Може да включва както допълнително работно време, така и бонуси за нощна смяна\n"
-"        - Формат: Часове в десетичен формат\n"
-"        \n"
-"        Забележка: Използва се за нощна работа през уикенда, нощни смени по време на празници или "
-"спешни повиквания."
-
-#. module: hr_attendance_late
 #: model_terms:ir.ui.view,arch_db:hr_attendance_late.hr_attendance_extra_view_search
 msgid "Group By"
 msgstr "Групирай по"
@@ -387,8 +461,7 @@ msgstr ""
 "        - Формат: Часове в десетичен формат (например 0,25 = 15 минути по-рано)\n"
 "        - Разпознаване: Показва точността и отдадеността на служителя\n"
 "        \n"
-"        Бележка: Ранното пристигане може да отговаря на изискванията за признание, но обикновено "
-"не се отчита като извънреден труд."
+"        Бележка: Ранното пристигане може да отговаря на изискванията за признание, но обикновено не се отчита като извънреден труд."
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__late_time
@@ -407,8 +480,7 @@ msgstr ""
 "        - Формат: 0,25 = 15 минути закъснение)\n"
 "        - Праг: Въз основа на настройките за толерантност на закъснението на отдела\n"
 "        \n"
-"        Забележка: Може да повлияе на бонусите за присъствие или да доведе до удръжки в "
-"зависимост от политиката на компанията."
+"        Забележка: Може да повлияе на бонусите за присъствие или да доведе до удръжки в зависимост от политиката на компанията."
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__early_leave_time
@@ -423,52 +495,11 @@ msgid ""
 msgstr ""
 "Часове, в които служителят е напуснал работа по-рано.\n"
 "        \n"
-"        - Изчисляване: Времето между действителното последно напускане и планираното време за "
-"приключване на работа\n"
+"        - Изчисляване: Времето между действителното последно напускане и планираното време за приключване на работа\n"
 "        - Формат: 0,5 = 30 минути по-рано)\n"
 "        - Въздействие: Може да доведе до намаляване на заплатата или санкции за присъствие\n"
 "        \n"
 "        Забележка: Ранното напускане без одобрение може да повлияе на оценката на изпълнението."
-
-#. module: hr_attendance_late
-#: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__actual_work_time_night
-msgid ""
-"Hours worked during night shift period.\n"
-"        \n"
-"        • Format: Hours in decimal format (e.g., 1.0 = 1 hour)\n"
-"        • Period: Typically 22:00-06:00 (configurable per company)\n"
-"        • Premium: Usually paid at higher rate than day hours\n"
-"        \n"
-"        Note: Night hours often qualify for additional compensation per labor agreements."
-msgstr ""
-"Отработени часове по време на нощна смяна.\n"
-"        \n"
-"        - Формат: 1.0 = 1 час)\n"
-"        - Период: Обикновено от 22:00 до 06:00 ч. (може да се конфигурира за всяка компания)\n"
-"        - Премия: Обикновено се заплаща с по-висока ставка от дневните часове\n"
-"        \n"
-"        Забележка: Нощните часове често отговарят на условията за допълнително възнаграждение "
-"съгласно трудовите споразумения."
-
-#. module: hr_attendance_late
-#: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__actual_work_time_day
-msgid ""
-"Hours worked during standard daytime period.\n"
-"        \n"
-"        • Format: Hours in decimal format (e.g., 7.5 = 7 hours 30 minutes)\n"
-"        • Period: Typically 06:00-22:00 (configurable per company)\n"
-"        • Purpose: Separate day hours from night hours for different pay rates\n"
-"        \n"
-"        Note: Used for calculating regular pay rates vs. night shift premiums."
-msgstr ""
-"Отработени часове през стандартния дневен период.\n"
-"        \n"
-"        - Формат: 7,5 = 7 часа и 30 минути)\n"
-"        - Период: Обикновено 06:00-22:00 ч. (може да се конфигурира за всяка компания)\n"
-"        - Цел: Разделяне на дневните от нощните часове за различни ставки на заплащане\n"
-"        \n"
-"        Забележка: Използва се за изчисляване на редовните ставки на заплащане спрямо премиите за "
-"нощни смени."
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_attendance_extra__id
@@ -493,8 +524,7 @@ msgstr ""
 "        - Обобщаване: Преброяване на отделните смени за отчитане\n"
 "        - Употреба: Полезна за компании с множество дневни смени\n"
 "        \n"
-"        Бележка: Помага за проследяване на моделите на смените и идентифициране на проблеми с "
-"присъствието, свързани с конкретната смяна."
+"        Бележка: Помага за проследяване на моделите на смените и идентифициране на проблеми с присъствието, свързани с конкретната смяна."
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_department__ignore_early_come_time
@@ -630,25 +660,6 @@ msgid "Overtime Hours"
 msgstr "Извънреден"
 
 #. module: hr_attendance_late
-#: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__overtime_night
-msgid ""
-"Overtime hours worked during night shift period.\n"
-"        \n"
-"        • Period: Night hours (typically 22:00-06:00) that exceed scheduled time\n"
-"        • Premium: Often paid at highest rate (night premium + overtime premium)\n"
-"        • Format: Hours in decimal format (e.g., 1.5 = 1 hour 30 minutes)\n"
-"        \n"
-"        Note: Double premium may apply - both overtime and night shift bonuses."
-msgstr ""
-"Извънредни часове работа по време на нощна смяна.\n"
-"        \n"
-"        • Период: Нощни часове (обикновено 22:00-06:00 ч.), които надвишават планираното време\n"
-"        • Премия: Често се заплаща с най-висока ставка (нощна премия + премия за извънреден труд)\n"
-"        • Формат: Часове в десетичен формат (напр. 1,5 = 1 час и 30 минути)\n"
-"        \n"
-"        Забележка: Може да се прилага двойна премия - както за извънреден труд, така и за нощни смени."
-
-#. module: hr_attendance_late
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_attendance_extra_wizard__overwrite_existing
 msgid "Overwrite Existing"
 msgstr "Презаписване на съществуващ"
@@ -699,8 +710,7 @@ msgstr ""
 "Изберете служители за преизчисляване на присъствието.\n"
 "        \n"
 "        - Избор: Изберете един или няколко служители\n"
-"        - Ефект: Преизчислява извънредния труд, закъсненията и допълнителното време за избраните "
-"служители\n"
+"        - Ефект: Преизчислява извънредния труд, закъсненията и допълнителното време за избраните служители\n"
 "        - По подразбиране: Предварително избрано въз основа на текущия контекст\n"
 "        \n"
 "        Забележка: Обработката на големи селекции от служители може да отнеме повече време."
@@ -773,25 +783,6 @@ msgstr ""
 "        Забележка: Използва се за свързване на данните за присъствие с работните графици на служителите и настройките на отдела."
 
 #. module: hr_attendance_late
-#: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__for_date
-msgid ""
-"The specific date for which attendance calculations are performed.\n"
-"        \n"
-"        • Format: YYYY-MM-DD\n"
-"        • Purpose: Groups all attendance records for a single working day\n"
-"        • Effect: All time calculations are based on this date's attendance records\n"
-"        \n"
-"        Note: This is the primary date used for reporting and time calculations."
-msgstr ""
-"Конкретната дата, за която се извършват изчисления на присъствието.\n"
-"        \n"
-"        • Формат: ГГГГ-ММ-ДД\n"
-"        • Цел: Групира всички записи за присъствие за един работен ден\n"
-"        • Ефект: Всички изчисления на времето се базират на записите за присъствие за тази дата\n"
-"        \n"
-"        Забележка: Това е основната дата, използвана за отчитане и изчисления на времето."
-
-#. module: hr_attendance_late
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_attendance_extra__theoretical_work_time
 msgid "Theoretical Work Time"
 msgstr "Теоретично работно време"
@@ -802,32 +793,17 @@ msgstr "Теоретично работно време"
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_department__ignore_extra_time
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_department__ignore_late_time
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_department__ignore_overtime
-msgid "Times smaller than this will be ignored in the calculations on a daily basis."
-msgstr "Времената, по-малки от това, ще бъдат пренебрегвани при ежедневните изчисления."
+msgid ""
+"Times smaller than this will be ignored in the calculations on a daily "
+"basis."
+msgstr ""
+"Времената, по-малки от това, ще бъдат пренебрегвани при ежедневните "
+"изчисления."
 
 #. module: hr_attendance_late
 #: model_terms:ir.ui.view,arch_db:hr_attendance_late.hr_attendance_extra_view_search
 msgid "Today"
 msgstr "Днес"
-
-#. module: hr_attendance_late
-#: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__actual_work_time
-msgid ""
-"Total hours actually worked on this date (including day and night time).\n"
-"        \n"
-"        • Format: Hours in decimal format (e.g., 8.5 = 8 hours 30 minutes)\n"
-"        • Calculation: Sum of all work periods between check-in and check-out\n"
-"        • Includes: Both regular hours and overtime periods\n"
-"        \n"
-"        Note: This is the total productive time, excluding breaks and non-work periods."
-msgstr ""
-"Общо отработени часове в тази дата (включително дневно и нощно време).\n"
-"        \n"
-"        • Формат: Часове в десетичен формат (напр. 8,5 = 8 часа и 30 минути)\n"
-"        • Изчисляване: Сума от всички работни периоди между влизане и излизане\n"
-"        • Включва: Както редовни часове, така и периоди на извънреден труд\n"
-"        \n"
-"        Забележка: Това е общото продуктивно време, изключвайки почивките и неработните периоди."
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_resource_calendar__daily_ranges_are_shifts
@@ -872,3 +848,16 @@ msgstr "Списък присъствия"
 #: model_terms:ir.ui.view,arch_db:hr_attendance_late.hr_attendance_extra_view_search
 msgid "string"
 msgstr "Търсене"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_attendance_late
+msgid "Late Attendance"
+msgstr "Закъснения в присъствието"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_attendance_late
+msgid ""
+"Enhances employee attendance tracking with additional work time calculations"
+msgstr ""
+"Разширява отчитането на присъствието на служителите с допълнителни "
+"изчисления на работното време"

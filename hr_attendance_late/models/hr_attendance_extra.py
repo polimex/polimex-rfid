@@ -71,17 +71,17 @@ class HrAttendanceExtra(models.Model):
         help="""Hours worked during standard daytime period.
         
         • Format: Hours in decimal format (e.g., 7.5 = 7 hours 30 minutes)
-        • Period: Typically 06:00-22:00 (configurable per company)
+        • Period: 06:00-22:00 local time
         • Purpose: Separate day hours from night hours for different pay rates
         
         Note: Used for calculating regular pay rates vs. night shift premiums.""")
     actual_work_time_night = fields.Float(
         digits=(2, 2),
         string="Actual Night Time",
-        help="""Hours worked during night shift period.
-        
+        help="""Hours worked during night shift period - the night part of Actual Work Time, not added to it.
+
         • Format: Hours in decimal format (e.g., 1.0 = 1 hour)
-        • Period: Typically 22:00-06:00 (configurable per company)
+        • Period: 22:00-06:00 local time
         • Premium: Usually paid at higher rate than day hours
         
         Note: Night hours often qualify for additional compensation per labor agreements.""")
@@ -128,9 +128,10 @@ class HrAttendanceExtra(models.Model):
     overtime = fields.Float(
         digits=(2, 2),
         string="Overtime Hours",
-        help="""Additional hours worked beyond the scheduled work time.
-        
-        • Calculation: Actual work time minus theoretical work time (when positive)
+        help="""Hours worked after the end of the scheduled work time on a working day.
+
+        • Calculation: Time present after the scheduled end; it is not part of Actual Work Time
+        • Night part: Night Overtime Hours is included in this value
         • Format: Hours in decimal format (e.g., 2.0 = 2 hours overtime)
         • Compensation: Usually paid at premium rate (1.5x or 2x base rate)
         
@@ -138,9 +139,9 @@ class HrAttendanceExtra(models.Model):
     overtime_night = fields.Float(
         digits=(2, 2),
         string="Night Overtime Hours",
-        help="""Overtime hours worked during night shift period.
-        
-        • Period: Night hours (typically 22:00-06:00) that exceed scheduled time
+        help="""Overtime hours worked during night shift period - the night part of Overtime Hours, not added to it.
+
+        • Period: Night hours (typically 22:00-06:00) after the scheduled end
         • Premium: Often paid at highest rate (night premium + overtime premium)
         • Format: Hours in decimal format (e.g., 1.5 = 1 hour 30 minutes)
         
@@ -148,19 +149,19 @@ class HrAttendanceExtra(models.Model):
     extra_time = fields.Float(
         digits=(2, 2),
         string="Extra Time",
-        help="""Additional work time that doesn't qualify as standard overtime.
-        
-        • Difference: Extra time vs. Overtime depends on company policy
-        • Examples: Weekend work, holiday work, or special project hours
+        help="""All hours worked on a day the work schedule has no working time (for example a weekend). A public holiday on a scheduled day is counted by the schedule.
+
+        • On such a day: Actual Work Time, Early Arrival Time and Overtime Hours stay 0 - the whole presence is here
+        • Night part: Extra Night Time is included in this value
         • Compensation: May have different pay rate than regular overtime
         
         Note: Classification depends on labor agreements and local regulations.""")
     extra_night = fields.Float(
         digits=(2, 2),
         string="Extra Night Time",
-        help="""Extra work time performed during night shift hours.
-        
-        • Period: Night hours (typically 22:00-06:00) for special assignments
+        help="""Extra work time performed during night shift hours - the night part of Extra Time, not added to it.
+
+        • Period: Night hours (typically 22:00-06:00) on a non-working day
         • Premium: May include both extra time and night shift bonuses
         • Format: Hours in decimal format
         
