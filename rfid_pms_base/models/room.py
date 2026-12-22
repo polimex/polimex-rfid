@@ -105,7 +105,7 @@ class SchEncoderRoom(models.Model):
         last_event_per_door = {}
         if door_ids:
             grouped = self.env['hr.rfid.event.user']._read_group(
-                domain=[('door_id', 'in', door_ids), ('event_action', '=', '7')],
+                domain=[('door_id', 'in', door_ids), ('event_action', 'in', ('7', '8', '9'))],
                 groupby=['door_id'],
                 aggregates=['id:max'],
             )
@@ -117,6 +117,8 @@ class SchEncoderRoom(models.Model):
             }
         for r in self:
             event = last_event_per_door.get(r.door_id.id)
+            if event and event.event_action == '9':
+                event = None  # taken out, so the card inside is not known here
             r.last_insert_name = (
                 event and (event.employee_id.name or event.contact_id.name) or 'Unknown'
             )

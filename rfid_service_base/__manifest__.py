@@ -13,7 +13,7 @@
     # Check https://github.com/odoo/odoo/blob/14.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': "Generic Modules/Property Management System",
-    'version': '19.0.0.12.5',
+    'version': '19.0.0.12.6',
 
     'depends': ['hr_rfid', 'onboarding'],
     'data': [

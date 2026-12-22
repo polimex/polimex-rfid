@@ -1760,6 +1760,14 @@ class HrRfidCommands(models.Model):
             'max_events_count': max_events_count,
             'last_f0_read': fields.Datetime.now(),
         }
+        if (self.controller_id.hw_version, self.controller_id.serial_number) != (hw_ver, serial_num):
+            # Another device in its place: what the old one said about its
+            # hotel readers does not hold for it.
+            ctrl_dict.update({
+                'hotel_readers': 0,
+                'hotel_readers_card_presence': 0,
+                'hotel_readers_buttons_pressed': 0,
+            })
         # Bit 3 is dual person mode only where the controller carries it out
         # (iCON50 reports its anti-passback there); elsewhere the saved choice
         # stays as it is.

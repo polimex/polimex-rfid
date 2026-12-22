@@ -2,7 +2,7 @@
 id: hr_rfid_vertical_elections
 title: RFID Elections
 module: hr_rfid_vertical_elections
-module_version: 19.0.1.8.4
+module_version: 19.0.1.8.5
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: HR RFID Vertical Elections
-last_updated: '2026-12-15'
-source_digest: sha256:58646190604e6c9cb4a1cee49fa4da36e2f8dffa9d1a73d3d1e67f9a02c602c9
+last_updated: '2026-12-22'
+source_digest: sha256:6d3303267c2ebdf3b9048b9bd4c344b4e753b7bbb9095d9e61fc1bb9001574c3
 depends:
 - hr_rfid
 - bus
@@ -71,7 +71,7 @@ chunking:
 ---
 
 
-# RFID Elections - `hr_rfid_vertical_elections` v19.0.1.8.4
+# RFID Elections - `hr_rfid_vertical_elections` v19.0.1.8.5
 
 HR RFID Vertical Elections
 
@@ -83,7 +83,7 @@ HR RFID Vertical Elections
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_vertical_elections`
-- **Version**: `19.0.1.8.4`
+- **Version**: `19.0.1.8.5`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -835,6 +835,6 @@ Commit `6e49a3ef0c` (2024-09-09): fix license
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_vertical_elections`
-- Source digest: `sha256:58646190604e6c9cb4a1cee49fa4da36e2f8dffa9d1a73d3d1e67f9a02c602c9`
-- Generated at: `2026-12-15T13:40:06+00:00`
+- Source digest: `sha256:6d3303267c2ebdf3b9048b9bd4c344b4e753b7bbb9095d9e61fc1bb9001574c3`
+- Generated at: `2026-12-22T18:08:12+00:00`
 - Generator: `polimex_module_knowledge`

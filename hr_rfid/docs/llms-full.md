@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.29
+module_version: 19.0.2.36.30
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-22'
-source_digest: sha256:ad2f84c659be43d75d681c0ebc0d5f94c73018041b1ee8cc9773bdb3a525ac70
+source_digest: sha256:95868f05ae7ce765fb6ecaa627fa448bae15f4e93a0d23516f7a17b9ad55db64
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.29
+# RFID Access Control - `hr_rfid` v19.0.2.36.30
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.29`
+- **Version**: `19.0.2.36.30`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -1436,7 +1436,7 @@ Python class `HrRfidTimeScheduleWizWeek` in `models/hr_rfid_ctrl_time_schedule.p
   - effects: `sudo`
 
 ### `hr.rfid.door` <a id='model-hr-rfid-door'></a>
-Python class `HrRfidDoor` in `models/hr_rfid_door.py:16`.  Model.  Inherits: `mail.thread`, `balloon.mixin`.  Description: *Door*.  Default order: `controller_id,number`.
+Python class `HrRfidDoor` in `models/hr_rfid_door.py:13`.  Model.  Inherits: `mail.thread`, `balloon.mixin`.  Description: *Door*.  Default order: `controller_id,number`.
 
 #### Fields
 
@@ -1485,7 +1485,6 @@ Python class `HrRfidDoor` in `models/hr_rfid_door.py:16`.  Model.  Inherits: `ma
 - **`_compute_lock_time(self)`** - decorators: `@api.depends`
 - **`_compute_lock_output(self)`** - decorators: `@api.depends`
 - **`_compute_lock_status(self)`** - decorators: `@api.depends`
-- **`process_event(self, event)`** - decorators: -
 - **`get_cards(self, access_groups=None, all=True)`** - decorators: -
   - Returns a list of tuples (card, time_schedule) for which the card potentially has access to this door
   - touches: `hr.rfid.access.group.door.rel`
@@ -1512,7 +1511,7 @@ Python class `HrRfidDoor` in `models/hr_rfid_door.py:16`.  Model.  Inherits: `ma
   - touches: `hr.rfid.card.door.rel`, `hr.rfid.command`
 
 ### `hr.rfid.door.open.close.wiz` <a id='model-hr-rfid-door-open-close-wiz'></a>
-Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:657`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Open or close door*.
+Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:636`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Open or close door*.
 
 #### Fields
 
@@ -1529,7 +1528,7 @@ Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:657`.  Transien
   - effects: `with_context`
 
 ### `hr.rfid.card.door.rel` <a id='model-hr-rfid-card-door-rel'></a>
-Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:698`.  Model.  Description: *Card and door relation model*.
+Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:677`.  Model.  Description: *Card and door relation model*.
 
 #### Fields
 
@@ -3020,7 +3019,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:1708`
+**TODO** in `models/hr_rfid_ctrl.py:1721`
 
 > Check if result is usless and delete command as previos function
 
@@ -3090,7 +3089,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > remove buttons and move actions
 
-### From `git_log` (39)
+### From `git_log` (38)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -3196,6 +3195,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:ad2f84c659be43d75d681c0ebc0d5f94c73018041b1ee8cc9773bdb3a525ac70`
-- Generated at: `2026-12-22T17:43:14+00:00`
+- Source digest: `sha256:95868f05ae7ce765fb6ecaa627fa448bae15f4e93a0d23516f7a17b9ad55db64`
+- Generated at: `2026-12-22T18:07:09+00:00`
 - Generator: `polimex_module_knowledge`

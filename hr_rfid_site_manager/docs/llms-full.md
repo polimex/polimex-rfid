@@ -2,7 +2,7 @@
 id: hr_rfid_site_manager
 title: RFID Site Manager
 module: hr_rfid_site_manager
-module_version: 19.0.1.5.6
+module_version: 19.0.1.5.7
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: "\n        Add classification of the access control equipment\n    "
-last_updated: '2026-12-15'
-source_digest: sha256:7e55b228c360cb5f3016223aa5189c8012330aac1a24cbb180c421d4db68e92f
+last_updated: '2026-12-22'
+source_digest: sha256:aad31a76443702f180c53012536c9ddaca898aa8d0bd12035393bf007a80c3dd
 depends:
 - hr_rfid
 - web_hierarchy
@@ -70,7 +70,7 @@ chunking:
 ---
 
 
-# RFID Site Manager - `hr_rfid_site_manager` v19.0.1.5.6
+# RFID Site Manager - `hr_rfid_site_manager` v19.0.1.5.7
 
 
         Add classification of the access control equipment
@@ -84,7 +84,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_site_manager`
-- **Version**: `19.0.1.5.6`
+- **Version**: `19.0.1.5.7`
 - **Category**: Administration
 - **License**: AGPL-3
 - **Author**: Polimex Team <software@polimex.co>
@@ -302,6 +302,10 @@ Python class `ResPartner` in `models/res_partner.py:4`.  Model.  Inherits: `res.
 
 #### Notable methods
 
+- **`default_get(self, fields)`** - decorators: `@api.model`
+  - Contacts are made by people who do not work with sites as well: they have none to pass on, and even an empty list would be refused to them.
+  - calls `super() `default_get``
+  - touches: `hr.rfid.site`
 - **`onchange_site_ids(self)`** - decorators: `@api.onchange`
 
 
@@ -465,6 +469,6 @@ Commit `50d27edfbb` (2025-11-03): [FIX] hr_rfid_site_manager: Fix XPath inherita
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_site_manager`
-- Source digest: `sha256:7e55b228c360cb5f3016223aa5189c8012330aac1a24cbb180c421d4db68e92f`
-- Generated at: `2026-12-15T13:39:41+00:00`
+- Source digest: `sha256:aad31a76443702f180c53012536c9ddaca898aa8d0bd12035393bf007a80c3dd`
+- Generated at: `2026-12-22T18:07:09+00:00`
 - Generator: `polimex_module_knowledge`

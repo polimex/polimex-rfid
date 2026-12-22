@@ -124,6 +124,37 @@ class TestRfidPmsRoom(TransactionCase):
         room = self._make_room("Quiet", 900)
         self.assertEqual(room.last_insert_name, "Unknown")
 
+    def test_last_insert_name_is_of_the_card_inside(self):
+        room = self._make_room("Two cards", 950)
+        reader = self.env["hr.rfid.reader"].create({
+            "name": "Room reader",
+            "number": 1,
+            "reader_type": "0",
+            "controller_id": self.controller.id,
+            "door_ids": [(6, 0, room.door_id.ids)],
+        })
+        first, second = self.env["res.partner"].create(
+            [{"name": "First Guest"}, {"name": "Second Guest"}])
+
+        def happens(minute, action, guest):
+            self.env["hr.rfid.event.user"].create({
+                "ctrl_addr": self.controller.ctrl_id,
+                "door_id": room.door_id.id,
+                "reader_id": reader.id,
+                "contact_id": guest.id,
+                "event_time": "2026-12-01 10:%02d:00" % minute,
+                "event_action": action,
+            })
+            room.invalidate_recordset(["last_insert_name"])
+
+        happens(1, "7", first)
+        self.assertEqual(room.last_insert_name, "First Guest")
+        happens(2, "9", first)
+        # A card nobody knows leaves no passage of a person.
+        self.assertEqual(room.last_insert_name, "Unknown")
+        happens(3, "8", second)
+        self.assertEqual(room.last_insert_name, "Second Guest")
+
     def test_toggle_hotel_dnd_flips_door_flag(self):
         room = self._make_room("DND test", 1000)
         self.assertFalse(room.hb_dnd)

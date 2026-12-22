@@ -1407,6 +1407,19 @@ class HrRfidController(models.Model):
         """Row 27 or 28 with what was asked of it (alarm_delays_asked)."""
         return asked[:-8] + row[len(asked) - 8:8] + asked[-8:]
 
+    def _keep_hotel_state(self, event_number, reader_number, state):
+        """A card in a hotel reader (36), out of it (37), or a button (38).
+
+        Taken from the report itself: the event it leaves behind may be of an
+        unknown card, or may be dropped as a repetition of another one.
+        """
+        self.ensure_one()
+        if event_number == 38:  # the number is the button: 1 do not disturb, 2 clean
+            name, bit, is_on = 'hotel_readers_buttons_pressed', reader_number, state
+        else:  # a card without the right is in the reader too
+            name, bit, is_on = 'hotel_readers_card_presence', 1 << (reader_number - 1), event_number == 36
+        self[name] = self[name] | bit if is_on else self[name] & ~bit
+
     def _switches_alarm_lines_in_io_table(self):
         # A hotel controller of older firmware says it is an iCON180; only the
         # hotel readers in its status tell it apart.
