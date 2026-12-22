@@ -261,19 +261,10 @@ class RFIDTests(RFIDController, HttpCase):
             ]
         })
 
-        # self.c_110.door_ids.apb_mode = True
         response = self._hearbeat(self.test_webstack_10_3_id)
-        response = self._send_cmd_response(response)
-        # self.c_115.door_ids.apb_mode = True
-        # response = self._hearbeat(self.test_webstack_10_3_id)
-        response = self._send_cmd_response(response)
-        # self.c_130.door_ids.apb_mode = True
-        # response = self._hearbeat(self.test_webstack_10_3_id)
-        response = self._send_cmd_response(response)
-        response = self._send_cmd_response(response)
-        # self.c_turnstile.door_ids.apb_mode = True
-        # response = self._hearbeat(self.test_webstack_10_3_id)
-        response = self._send_cmd_response(response)
+        while response['cmd']['c'] == 'DE':
+            # One for each controller, with the last word on its doors.
+            response = self._send_cmd_response(response)
 
         self._check_cmd_add_card_and_remove(self.c_110, count=1, rights=0, mask=64)
         self._check_cmd_add_card_and_remove(self.c_115, count=1, rights=0, mask=64)

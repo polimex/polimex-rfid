@@ -210,10 +210,31 @@ class HrRfidCommands(models.Model):
         for record in self:
             record.name = str(record.cmd) + ' ' + find_desc(record.cmd)
 
+    # Who may pass and when: the rights of a card and a time schedule. Written
+    # once, when they change, so nothing repeats them if they get lost. With
+    # them stays the erasing of all cards (DC 0303) they were written after.
+    _KEPT_UNTIL_DELIVERED = ('D1', 'D3')
+
     @api.autovacuum
     def _gc_clean_old_commands(self):
+        """Remove commands older than two weeks.
+
+        Only commands that are over are removed. A change that has not reached
+        its controller yet (a card taken away while the module was out of
+        touch) is kept however long it waits: deleted, the controller would
+        go on letting that card in once the module is back, with nothing left
+        here to say so (_KEPT_UNTIL_DELIVERED). Everything else goes: a door
+        must not open weeks later.
+        """
         res = self.env['hr.rfid.command'].search([
-            ('create_date', '<', fields.Datetime.now() - timedelta(days=14))
+            ('create_date', '<', fields.Datetime.now() - timedelta(days=14)),
+            '|',
+            ('status', 'not in', ('Wait', 'Process')),
+            '&',
+            ('cmd', 'not in', self._KEPT_UNTIL_DELIVERED),
+            '|',
+            ('cmd', '!=', 'DC'),
+            ('cmd_data', '!=', '0303'),
         ], limit=5000)
         res.unlink()
         # self._cr.execute("""
@@ -223,13 +244,26 @@ class HrRfidCommands(models.Model):
         _logger.info("GC'd %d old rfid cmd entries", self._cr.rowcount)
 
     def resend_action(self):
-        for c in self.filtered(lambda cmd: cmd.status in ['Failure', 'Process']):
+        over = self.filtered(lambda cmd: cmd.status in ['Failure', 'Process'])
+        # An old "give" sent after the card was taken away would open the door.
+        replaced = over.filtered(lambda cmd: cmd._newer_about_the_same())
+        outdated = replaced.filtered(lambda cmd: not cmd._ask_again_what_still_holds())
+        for c in over - replaced:
             c.write({
                 'status': 'Wait',
-                'retries': c.retries + 1,
+                'retries': 0,
                 'response': None,
                 'error': 0,
+                'pin_code': c._pin_code_now(),
             })
+        if outdated:
+            return self.balloon_warning(
+                title=_("Command resend"),
+                message=_("Not sent again: %s. Something newer was asked about the same cards or setting. "
+                          "If the newer command has failed, send that one again. "
+                          "To write all cards to the controller again, use \"Reload cards\".",
+                          ', '.join(outdated.mapped('display_name'))),
+            )
         return self.balloon_success(
             title=_("Command resend"),
             message=_("The command is marked for execution again.")
@@ -333,81 +367,88 @@ class HrRfidCommands(models.Model):
     @api.model
     def add_remove_card(self, card_number, ctrl_id, pin_code, ts_code, rights_data, rights_mask, alarm_right):
         ctrl = self.env['hr.rfid.ctrl'].browse(ctrl_id)
-        commands_env = self.env['hr.rfid.command'].with_user(SUPERUSER_ID)
-
-        old_cmd = commands_env.search([
-            ('cmd', '=', 'D1'),
-            ('status', '=', 'Wait'),
-            ('card_number', '=', card_number),
-            ('controller_id', '=', ctrl.id),
-            ('alarm_right', '=', alarm_right),
-        ])
-
-        if not old_cmd:
-            if rights_mask != 0:
-                self.create_d1_cmd(ctrl.webstack_id.id, ctrl_id, card_number,
-                                   pin_code, ts_code, rights_data, rights_mask, alarm_right)
-        else:
-            new_ts_code = ''
-            if str(ts_code) != '':
-                for i in range(4):
-                    num_old = int(old_cmd.ts_code[i * 2:i * 2 + 2], 16)
-                    num_new = int(ts_code[i * 2:i * 2 + 2], 16)
-                    if num_new == 0:
-                        num_new = num_old
-                    new_ts_code += '%02X' % num_new
-            else:
-                new_ts_code = old_cmd.ts_code
-            write_dict = {
-                'pin_code': pin_code,
-                'ts_code': new_ts_code,
-            }
-
-            new_rights_data = (rights_data | int(old_cmd.rights_data))
-            new_rights_data ^= (rights_mask & int(old_cmd.rights_data))
-            new_rights_data ^= (rights_data & int(old_cmd.rights_mask))
-            new_rights_mask = rights_mask | int(old_cmd.rights_mask)
-            new_rights_mask ^= (rights_mask & int(old_cmd.rights_data))
-            new_rights_mask ^= (rights_data & int(old_cmd.rights_mask))
-
-            write_dict['rights_mask'] = new_rights_mask
-            write_dict['rights_data'] = new_rights_data
-
-            if new_rights_mask == 0:
-                old_cmd.unlink()
-            else:
-                old_cmd.write(write_dict)
+        if not ctrl:
+            return
+        self._queue_card_change(
+            ctrl, card_number, rights_data, rights_mask,
+            alarm_right=alarm_right, pin_code=pin_code, ts_code=ts_code,
+        )
 
     @api.model
     def _add_remove_card_relay(self, card_number, ctrl_id, rights_data, rights_mask):
         ctrl = self.env['hr.rfid.ctrl'].browse(ctrl_id)
-        commands_env = self.env['hr.rfid.command']
+        self._queue_card_change(ctrl, card_number, rights_data, rights_mask)
 
-        old_cmd = commands_env.search([
+    @api.model
+    def _queue_card_change(self, ctrl, card_number, rights_data, rights_mask,
+                           alarm_right=False, pin_code=None, ts_code=None):
+        """Queue a change of what a card may do at a controller.
+
+        A command says which rights it is about (the mask) and what they
+        become (the data); the controller carries the commands out in their
+        order, so of each right the last word counts. What waits must end in
+        the same state:
+
+        * the change joins the last waiting command of the card, never an
+          earlier one - what was decided in between would win over it;
+        * taking a right away is always said. It does not cancel out with a
+          waiting "give": the controller may have held the right before both;
+        * a waiting command about nothing but rights settled again here is
+          dropped, so a card changed many times while its module is out of
+          touch does not pile up.
+
+        A command with the alarm right also sets the rights over the alarm
+        lines; one without it leaves them alone. The two are not joined.
+        """
+        # Who may not write commands gives nobody rights, also through a waiting one.
+        self.check_access_rights('create')
+        if rights_mask == 0:
+            return
+        alarm_right = bool(alarm_right)
+        commands = self.with_user(SUPERUSER_ID)
+        # What waits ahead of an erasing of all cards is erased with them.
+        erasing = commands.search([
+            ('cmd', '=', 'DC'),
+            ('cmd_data', '=', '0303'),
+            ('status', 'in', ('Wait', 'Process')),
+            ('controller_id', '=', ctrl.id),
+            ('webstack_id', '=', ctrl.webstack_id.id),
+        ], order='id desc', limit=1)
+        waiting = commands.search([
+            ('id', '>', erasing.id or 0),
             ('cmd', '=', 'D1'),
             ('status', '=', 'Wait'),
             ('card_number', '=', card_number),
             ('controller_id', '=', ctrl.id),
-        ])
-
-        if not old_cmd:
-            self._create_d1_cmd_relay(ctrl.webstack_id.id, ctrl_id, card_number, rights_data, rights_mask)
+            ('webstack_id', '=', ctrl.webstack_id.id),
+            # A temperature sensor is written with a D1 of its own, without rights.
+            ('rights_mask', '!=', False),
+        ], order='id asc')
+        last = waiting[-1:]
+        if last and last.alarm_right == alarm_right:
+            old_mask = int(last.rights_mask)
+            rights_data |= int(last.rights_data) & ~rights_mask
+            values = {'rights_data': rights_data, 'rights_mask': old_mask | rights_mask}
+            if ts_code:
+                # One schedule per reader; a reader this change is not about keeps its own.
+                old_ts = last.ts_code or '00000000'
+                values['pin_code'] = pin_code
+                values['ts_code'] = ''.join(
+                    (ts_code if rights_mask >> i & 1 else old_ts)[i * 2:i * 2 + 2]
+                    for i in range(4)
+                )
+            rights_mask |= old_mask
+            last.write(values)
+            waiting -= last
+        elif ctrl.is_relay_ctrl():
+            commands._create_d1_cmd_relay(ctrl.webstack_id.id, ctrl.id, card_number, rights_data, rights_mask)
         else:
-            if ctrl.mode == 3:
-                new_rights_data = rights_data
-                new_rights_mask = rights_mask
-            else:
-                new_rights_data = (rights_data | int(old_cmd.rights_data))
-                new_rights_data ^= (rights_mask & int(old_cmd.rights_data))
-                new_rights_data ^= (rights_data & int(old_cmd.rights_mask))
-                new_rights_mask = rights_mask | int(old_cmd.rights_mask)
-                new_rights_mask ^= (rights_mask & int(old_cmd.rights_data))
-                new_rights_mask ^= (rights_data & int(old_cmd.rights_mask))
-
-            old_cmd.write({
-                'rights_mask': new_rights_mask,
-                'rights_data': new_rights_data,
-            })
+            commands.create_d1_cmd(ctrl.webstack_id.id, ctrl.id, card_number,
+                                   pin_code, ts_code, rights_data, rights_mask, alarm_right)
+        settled = waiting.filtered(
+            lambda c: not int(c.rights_mask) & ~rights_mask and (alarm_right or not c.alarm_right)
+        )
+        settled.unlink()
 
     @api.model
     def add_card(self, door_id, ts_id, pin_code, card_id, alarm_right):
@@ -488,8 +529,8 @@ class HrRfidCommands(models.Model):
             rmask = 1 << (door.number - 1)
         elif ctrl.mode == 2:
             rmask = 1 << (door.number - 1)
-            if door.reader_ids.number == 2:
-                rmask *= 0x10000
+            # The doors of reader 2 are numbered from 17: the bit is already in
+            # its half, as _add_card_to_relay gives it.
         elif ctrl.mode == 3:
             rmask = -1
         else:
@@ -561,6 +602,138 @@ class HrRfidCommands(models.Model):
             if 'response' in vals:
                 vals.pop('response')
 
+    # Commands that set a state, and how many characters of their data say what
+    # it is the state of: a schedule, a line of the I/O table, an output, or
+    # whether the settings are written or read. 0: the controller has one.
+    _SETS_A_STATE = {
+        'D3': 2, 'D9': 2, 'DB': 2, 'B0': 2, 'B1': 2,
+        'D5': 0, 'D6': 0, 'DD': 0, 'DE': 0, 'DF': 0,
+    }
+
+    @api.model
+    def _what_it_sets(self, vals):
+        """What a command sets, as the start of its data; None when nothing.
+
+        An output opened for some seconds is not set, and the outputs of a
+        relay controller never are: only a state that is to last counts.
+        """
+        length = self._SETS_A_STATE.get(vals['cmd'])
+        data = vals.get('cmd_data')
+        if length is None or not data:
+            return None
+        if vals['cmd'] == 'DB' and (
+            data[-2:] not in ('00', '99')
+            or self.env['hr.rfid.ctrl'].sudo().browse(vals['controller_id']).is_relay_ctrl()
+        ):
+            return None
+        return data[:length]
+
+    @api.model
+    def _setting_the_same(self, vals, more):
+        """The commands of the controller that set what ``vals`` sets, oldest first."""
+        about = self._what_it_sets(vals)
+        if about is None:
+            return self.browse()
+        return self.sudo().search([
+            ('controller_id', '=', vals['controller_id']),
+            ('cmd', '=', vals['cmd']),
+            ('cmd_data', '=like', about + '%'),
+            *more,
+        ], order='id asc').filtered(lambda c: c._what_it_sets(c._as_asked()) is not None)
+
+    def _as_asked(self):
+        self.ensure_one()
+        return {
+            'cmd': self.cmd,
+            'cmd_data': self.cmd_data,
+            'controller_id': self.controller_id.id,
+        }
+
+    def _newer_about_the_same(self):
+        """What was asked after this command about the same rights or setting."""
+        self.ensure_one()
+        if self.cmd == 'D1' and self.rights_mask:
+            return self.sudo().search([
+                ('id', '>', self.id),
+                ('cmd', '=', 'D1'),
+                ('controller_id', '=', self.controller_id.id),
+                ('card_number', '=', self.card_number),
+                ('rights_mask', '!=', False),
+            ]).filtered(lambda c: int(c.rights_mask) & int(self.rights_mask))
+        if self.cmd == 'DC' and self.cmd_data == '0303':
+            # Erasing now would take the cards written since with it.
+            return self.sudo().search([
+                ('id', '>', self.id),
+                ('cmd', '=', 'D1'),
+                ('controller_id', '=', self.controller_id.id),
+                ('rights_mask', '!=', False),
+            ])
+        return self._setting_the_same(self._as_asked(), [('id', '>', self.id)])
+
+    def _pin_code_now(self):
+        """The PIN the card was last given at this controller. A command writes
+        the PIN whichever rights it is about, so an old one brings the old PIN."""
+        self.ensure_one()
+        if self.cmd != 'D1' or not self.rights_mask:
+            return self.pin_code
+        return self.sudo().search([
+            ('id', '>=', self.id),
+            ('cmd', '=', 'D1'),
+            ('controller_id', '=', self.controller_id.id),
+            ('card_number', '=', self.card_number),
+            ('rights_mask', '!=', False),
+        ], order='id desc', limit=1).pin_code
+
+    def _ask_again_what_still_holds(self):
+        """Queue the rights of this command that nothing newer has settled.
+
+        :return: whether there were any
+        """
+        self.ensure_one()
+        # Mask -1 (relay controller, mode 3) names one door by number, not bits.
+        if self.cmd != 'D1' or int(self.rights_mask) < 0:
+            return False
+        rest = int(self.rights_mask)
+        for newer in self._newer_about_the_same():
+            rest &= ~int(newer.rights_mask)
+        if not rest:
+            return False
+        self._queue_card_change(
+            self.controller_id, self.card_number, int(self.rights_data) & rest, rest,
+            alarm_right=self.alarm_right, pin_code=self._pin_code_now(), ts_code=self.ts_code,
+        )
+        return True
+
+    def _queue_new(self, vals):
+        """Write a command down; a setting still waiting that it changes again
+        is dropped. Left there it could go out after this one and win."""
+        settled = self._setting_the_same(vals, [
+            ('webstack_id', '=', vals.get('webstack_id')),
+            ('status', '=', 'Wait'),
+        ])
+        record = super().create([vals])
+        settled.unlink()
+        return record
+
+    @api.model
+    def _follow_moved_controllers(self, controllers):
+        """Controllers now talk through another module: the rights and the
+        settings still to be delivered go there with them."""
+        undelivered = self.sudo().search([
+            ('controller_id', 'in', controllers.ids),
+            ('status', 'in', ('Wait', 'Process')),
+        ]).filtered(
+            lambda c: c.cmd in self._KEPT_UNTIL_DELIVERED
+            or (c.cmd == 'DC' and c.cmd_data == '0303')
+            or c._what_it_sets(c._as_asked()) is not None
+        )
+        for controller in undelivered.controller_id:
+            undelivered.filtered(lambda c, moved=controller: c.controller_id == moved).write({
+                'webstack_id': controller.webstack_id.id,
+                'status': 'Wait',
+                'retries': 0,
+            })
+
     @api.model
     def find_last_wait(self, vals):
         '''
@@ -573,6 +746,13 @@ class HrRfidCommands(models.Model):
             ('cmd', '=', vals['cmd']),
             ('status', '=', 'Wait'),
         ]
+        if self._what_it_sets(vals) is not None:
+            # Set, changed and set back must end as it was set last.
+            newest = self._setting_the_same(vals, [
+                ('webstack_id', '=', vals['webstack_id']),
+                ('status', '=', 'Wait'),
+            ])[-1:]
+            return self.browse(newest.filtered(lambda c: c.cmd_data == vals['cmd_data']).ids)
         if 'cmd_data' in vals.keys():
             domain.append(('cmd_data', '=', vals['cmd_data']))
         ret = self.search(domain)
@@ -593,13 +773,13 @@ class HrRfidCommands(models.Model):
             cmd = vals['cmd']
 
             if cmd not in ['DB', 'D9', 'D5', 'DE', 'D7', 'F0', 'FC', 'D6', 'B3']:
-                records += super(HrRfidCommands, self).create([vals])
+                records += self._queue_new(vals)
                 continue
 
             res = self.find_last_wait(vals)
 
             if len(res) == 0:
-                records += super(HrRfidCommands, self).create([vals])
+                records += self._queue_new(vals)
                 continue
 
             cmd_data = vals.get('cmd_data', False)
@@ -614,7 +794,7 @@ class HrRfidCommands(models.Model):
             elif cmd in ['D7', 'F0', 'FC', 'B3']:
                 continue
 
-            records += super(HrRfidCommands, self).create([vals])
+            records += self._queue_new(vals)
 
             if records and len(records) == 1 and not records.webstack_id.is_limit_executed_cmd_reached() and records.webstack_id.active:
                 records.webstack_id.direct_execute(command_id=records)
