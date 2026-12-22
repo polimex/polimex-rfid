@@ -184,6 +184,8 @@
                                         <field name="relay_output_mask" invisible="hw_version not in ['30','31', '32']"
                                                widget="boolean_toggle"/>
                                         <field name="read_b3_cmd" widget="boolean_toggle"/>
+                                        <field name="turnstile_reports_passage"
+                                               invisible="hw_version != '9'"/>
                                         <field name="emergency_group_id"/>
                                         <field name="webstack_id" readonly="1"/>
                                     </group>

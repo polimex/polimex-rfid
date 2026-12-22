@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-22 13:08\n"
+"PO-Revision-Date: 2026-12-21 10:12\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -6470,16 +6470,6 @@ msgid "IO table:"
 msgstr "Πίνακας I/O:"
 
 #. module: hr_rfid
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__24
-msgid "IO23 TempRH"
-msgstr "IO23 TempRH"
-
-#. module: hr_rfid
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__23
-msgid "IO44 TempRH"
-msgstr "IO44 TempRH"
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery_row__last_ip
 msgid "IP address from which the module's discovery beacon was received."
 msgstr "Διεύθυνση IP από την οποία λήφθηκε το σήμα ανίχνευσης της μονάδας."
@@ -7253,6 +7243,11 @@ msgstr ""
 "Τελευταία φορά που αυτή η μονάδα επικοινώνησε με το Odoo. Εάν αυτό ήταν πριν"
 " από περισσότερο από 10 λεπτά, η μονάδα μπορεί να είναι εκτός σύνδεσης ή να "
 "αντιμετωπίζει προβλήματα σύνδεσης."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__turnstile_no_turn_reported_at
+msgid "Last told it does not report the arms"
+msgstr "Τελευταία ειδοποίηση ότι δεν αναφέρει τους βραχίονες"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__line_number
@@ -10296,6 +10291,11 @@ msgid "Replacement Wizard"
 msgstr "Οδηγός Αντικατάστασης"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__turnstile_reports_passage
+msgid "Reports the arms turned"
+msgstr "Αναφέρει τους βραχίονες που περιστράφηκαν"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__request
 msgid "Request"
 msgstr "Αίτημα"
@@ -11101,10 +11101,10 @@ msgid ""
 "• For System Chat: Recipients must have an Odoo user account\n"
 "• For Email: Recipients must have an email address"
 msgstr ""
-"Συγκεκριμένα άτομα που θα ειδοποιούνται όταν συμβαίνει αυτό το συμβάν. Μπορείτε να προσθέσετε πολλούς παραλήπτες.\n"
+"Συγκεκριμένα άτομα που θα ειδοποιηθούν όταν συμβεί αυτό το συμβάν. Μπορείτε να προσθέσετε πολλούς παραλήπτες.\n"
 "Σημαντικό:\n"
-"• Για Συνομιλία Συστήματος: Οι παραλήπτες πρέπει να διαθέτουν λογαριασμό χρήστη Odoo\n"
-"• Για Email: Οι παραλήπτες πρέπει να διαθέτουν διεύθυνση email"
+"• Για τη Συνομιλία Συστήματος: Οι παραλήπτες πρέπει να διαθέτουν λογαριασμό χρήστη Odoo\n"
+"• Για το Email: Οι παραλήπτες πρέπει να διαθέτουν διεύθυνση email"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
@@ -11396,7 +11396,6 @@ msgstr "TempRH"
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__temperature
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__temperature
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__22
 msgid "Temperature"
 msgstr "Θερμοκρασία"
 
@@ -12711,6 +12710,18 @@ msgid "This serial number already exist in the system!"
 msgstr "Αυτός ο σειριακός αριθμός υπάρχει ήδη στο σύστημα!"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid ""
+"This turnstile does not report whether its arms turned, so every accepted "
+"card is counted as a passage. Check the wiring of the limit switch of the "
+"arms."
+msgstr ""
+"Αυτός ο περιστρεφόμενος turnstile δεν αναφέρει αν οι βραχίονές του "
+"περιστράφηκαν, επομένως κάθε αποδεκτή κάρτα μετράται ως διέλευση. Ελέγξτε "
+"την καλωδίωση του οριακού διακόπτη των βραχιόνων."
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_th_action
 msgid ""
 "This view displays temperature and humidity sensors connected to RFID controllers.\n"
@@ -12794,6 +12805,25 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_ts_line__day__3
 msgid "Thursday"
 msgstr "Πέμπτη"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__turnstile_reports_passage
+msgid ""
+"Ticked by itself the first time this turnstile reports that its arms really "
+"turned after an accepted card. While ticked, a card that is accepted but "
+"nobody passes is recorded as \"Card Granted (no entry)\" and is not counted "
+"as a passage. While unticked, every accepted card counts as a passage. "
+"Untick it when you replace the turnstile or its limit switch broke: it is "
+"ticked again by the next real turn of the arms."
+msgstr ""
+"Επιλέγεται αυτόματα την πρώτη φορά που αυτό το turnstile αναφέρει ότι οι "
+"βραχίονές του περιστράφηκαν πραγματικά μετά από αποδεκτή κάρτα. Όσο είναι "
+"επιλεγμένο, μια κάρτα που γίνεται αποδεκτή αλλά κανείς δεν περνά "
+"καταγράφεται ως «Χορήγηση Κάρτας (χωρίς είσοδο)» και δεν μετράται ως "
+"διέλευση. Όσο δεν είναι επιλεγμένο, κάθε αποδεκτή κάρτα μετράται ως "
+"διέλευση. Καταργήστε την επιλογή όταν αντικαθιστάτε το turnstile ή όταν έχει"
+" χαλάσει ο οριακός διακόπτης του: επιλέγεται ξανά με την επόμενη πραγματική "
+"περιστροφή των βραχιόνων."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door_open_close_wiz__time
@@ -13395,14 +13425,14 @@ msgstr "Το έγκυρο εύρος υψηλής θερμοκρασίας εί�
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "Valid Hysteresis range is 0.5 .. 9 ℃"
-msgstr "Το έγκυρο εύρος υστέρησης είναι 0,5 .. 9 ℃"
+msgid "Valid Low Temperature range is -55 .. 125 ℃"
+msgstr "Το έγκυρο εύρος χαμηλής θερμοκρασίας είναι -55 .. 125 ℃"
 
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "Valid Low Temperature range is -55 .. 125 ℃"
-msgstr "Το έγκυρο εύρος χαμηλής θερμοκρασίας είναι -55 .. 125 ℃"
+msgid "Valid Hysteresis range is 0.5 .. 9 ℃"
+msgstr "Το έγκυρο εύρος υστέρησης είναι 0,5 .. 9 ℃"
 
 #. module: hr_rfid
 #. odoo-python
@@ -13788,6 +13818,16 @@ msgstr ""
 msgid "When the first message with a wrong key of the current count came."
 msgstr ""
 "Πότε ελήφθη το πρώτο μήνυμα με λανθασμένο κλειδί της τρέχουσας καταμέτρησης."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__turnstile_no_turn_reported_at
+msgid ""
+"When the system events last said that this turnstile does not report whether"
+" its arms turned. It is said at most once a day."
+msgstr ""
+"Η τελευταία φορά που τα συμβάντα συστήματος ανέφεραν ότι αυτό το turnstile "
+"δεν αναφέρει αν οι βραχίονές του περιστράφηκαν. Αναφέρεται το πολύ μία φορά "
+"την ημέρα."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__active
@@ -14190,6 +14230,11 @@ msgid "controller(s)"
 msgstr "ελεγκτής/ές"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__22
+msgid "iCON-TEMP 1-W"
+msgstr "iCON-TEMP 1-W"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__6
 msgid "iCON110"
 msgstr "iCON110"
@@ -14264,6 +14309,16 @@ msgstr "iGas"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__50
 msgid "iMotor"
 msgstr "iMotor"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__24
+msgid "iTemp"
+msgstr "iTemp"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__23
+msgid "iTemp 4R"
+msgstr "iTemp 4R"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_form

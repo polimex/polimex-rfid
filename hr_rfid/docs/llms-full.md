@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.22
+module_version: 19.0.2.36.23
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-22'
-source_digest: sha256:afb8888a31ec6a8ea6b7840eff0050b233d0c351f7ea824cd573473e59da3c6c
+source_digest: sha256:644090b682feeb313321ba4902554190b05879677200bed08c5c61a2acd54636
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.22
+# RFID Access Control - `hr_rfid` v19.0.2.36.23
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.22`
+- **Version**: `19.0.2.36.23`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -309,6 +309,20 @@ Event Endpoint: /hr/rfid/event
      place on the disk at the next nightly clean-up
    - Files left on the disk by events removed in the past are found and
      removed by the same nightly clean-up, a thousand at a time
+
+6. **Turnstiles count only real passages**
+   - A turnstile tells whether its arms really turned after it accepted a
+     card. A card that was accepted while nobody went through is shown as
+     "Card Granted (no entry)": it is not a passage, so it gives no
+     attendance, moves nobody into or out of a zone and uses up no visit
+   - **Reports the arms turned** on the controller's **Setup** tab is ticked
+     by itself the first time the turnstile reports a turn. Until then every
+     accepted card counts as a passage, and once a day the system events say
+     that this turnstile does not report its arms - check the wiring of the
+     limit switch of the arms
+   - When you replace the turnstile or its limit switch broke, untick
+     **Reports the arms turned**: every accepted card counts as a passage
+     again until the next real turn ticks it
 
 ###### Reports
 
@@ -998,7 +1012,7 @@ Python class `HrRfidCommandWs` in `models/hr_rfid_command_ws.py:33`.  Model.  In
   - effects: `log_warn`, `sudo`
 
 ### `hr.rfid.ctrl.output.ts` <a id='model-hr-rfid-ctrl-output-ts'></a>
-Python class `HrRfidControllerOutputTS` in `models/hr_rfid_ctrl.py:12`.  Model.  Description: *Output TS for Controllers*.
+Python class `HrRfidControllerOutputTS` in `models/hr_rfid_ctrl.py:17`.  Model.  Description: *Output TS for Controllers*.
 
 #### Fields
 
@@ -1018,7 +1032,7 @@ Python class `HrRfidControllerOutputTS` in `models/hr_rfid_ctrl.py:12`.  Model. 
 - **`_compute_display_name(self)`** - decorators: `@api.depends`
 
 ### `hr.rfid.ctrl.input.mask` <a id='model-hr-rfid-ctrl-input-mask'></a>
-Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:70`.  Model.  Description: *Input Mask for Controllers*.  Default order: `i_number`.
+Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:75`.  Model.  Description: *Input Mask for Controllers*.  Default order: `i_number`.
 
 #### Fields
 
@@ -1037,7 +1051,7 @@ Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:70`.  Model.  Desc
   - calls `super() `write``
 
 ### `hr.rfid.ctrl` <a id='model-hr-rfid-ctrl'></a>
-Python class `HrRfidController` in `models/hr_rfid_ctrl.py:123`.  Model.  Inherits: `mail.thread`, `balloon.mixin`.  Description: *Controller*.  Default order: `webstack_id, ctrl_id`.
+Python class `HrRfidController` in `models/hr_rfid_ctrl.py:128`.  Model.  Inherits: `mail.thread`, `balloon.mixin`.  Description: *Controller*.  Default order: `webstack_id, ctrl_id`.
 
 #### Fields
 
@@ -1071,6 +1085,8 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:123`.  Model.  Inheri
 | `mode_selection_4` | Selection | Doors mode | ✓ | - | Door control mode for advanced access controllers that support up to 4 doors. Each door can have independent access rules and schedules. |
 | `mode_selection_31` | Selection | Relays mode | ✓ | - | Relay configuration mode: - 1 x 32: Single bank of 32 relays - 2 x 16: Two independent banks of 16 relays each - Expansion boards: relay expansion boards connected to the controller, up to 1000 relays in total |
 | `external_db` | Boolean | External DB |  | ✓ | External database mode. When on, the controller does not keep the card list in its own memory - on every card it asks the server in real time whether to allow or deny access. Use it for large installations where access is managed centrally. |
+| `turnstile_reports_passage` | Boolean | Reports the arms turned |  | ✓ | Ticked by itself the first time this turnstile reports that its arms really turned after an accepted card. While ticked, a card that is accepted but nobody passes is recorded as "Card Granted (no entry)" and is not counted as a passage. While unticked, every accepted card counts as a passage. Untick it when you replace the turnstile or its limit switch broke: it is ticked again by the next real turn of the arms. |
+| `turnstile_no_turn_reported_at` | Datetime | Last told it does not report the arms |  | ✓ | When the system events last said that this turnstile does not report whether its arms turned. It is said at most once a day. |
 | `relay_time_factor` | Selection | Relay Time Factor |  | ✓ | Time unit for relay activation duration. When set to "1 second", relay timers count in seconds. When set to "0.1 seconds", timers count in deciseconds for more precise control. |
 | `dual_person_mode` | Boolean | Dual Person Mode |  | ✓ | Two authorized persons must badge within a short time for the door to open, for high-security areas like server rooms or vaults. Available on iCON130 (firmware 7.36 or newer). |
 | `interlocking_mode` | Boolean | Interlocking Mode |  | ✓ | Interlocking (mantrap): only one of the controller's doors may be open at a time - a second door stays locked until the first one is closed. Available on iCON115 and iCON130 (firmware V7.44 or newer). On legacy iCON50 firmware the same setting controlled the now-removed Master Card mode. |
@@ -2174,6 +2190,10 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`WS_CMD_REPUBLISH_TIMEOUT_S`** *(expression)* = `CMD_ANSWER_TIMEOUT_S`  - line 29
 - **`WS_CMD_MAX_RETRIES`** *(expression)* = `CMD_MAX_RETRIES`  - line 30
 
+### `models/hr_rfid_ctrl.py`
+
+- **`TURNSTILE_NO_TURN_REPORT_HOURS`** *(scalar)* = `24`  - line 14
+
 ### `models/hr_rfid_ctrl_time_schedule.py`
 
 - **`DEFAULT_TS_LINE`** *(expression)* = `'01\n                   00 00  00 00  00 00  00 00  00 00  00 00  00 00  00 00\n                   00 00  00 00  00 00  00 00  00 00  00 00  00 00  00 00 \n                   00 00  00 00  00 00  00 00  00 00  00 00  00 00  00 00\n         `  - line 4
@@ -2882,7 +2902,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:1477`
+**TODO** in `models/hr_rfid_ctrl.py:1549`
 
 > Check if result is usless and delete command as previos function
 
@@ -2912,7 +2932,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Reader number in relay controller hold the door 1 or 2!!!!!
 
-**TODO** in `models/hr_rfid_webstack_hw_events.py:336`
+**TODO** in `models/hr_rfid_webstack_hw_events.py:340`
 
 > Reader number in relay controller hold the door 1 or 2!!!!!
 
@@ -3058,6 +3078,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:afb8888a31ec6a8ea6b7840eff0050b233d0c351f7ea824cd573473e59da3c6c`
-- Generated at: `2026-12-22T11:21:27+00:00`
+- Source digest: `sha256:644090b682feeb313321ba4902554190b05879677200bed08c5c61a2acd54636`
+- Generated at: `2026-12-22T11:29:41+00:00`
 - Generator: `polimex_module_knowledge`

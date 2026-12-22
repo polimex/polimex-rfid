@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-22 13:04\n"
+"PO-Revision-Date: 2026-12-21 10:09\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -6326,7 +6326,7 @@ msgid ""
 "• System Chat: Send instant message through Odoo's internal chat\n"
 "• Email: Send notification via email"
 msgstr ""
-"So wird die Benachrichtigung gesendet:\n"
+"Wie die Benachrichtigung gesendet wird:\n"
 "• System-Chat: Sofortnachricht über den internen Chat von Odoo senden\n"
 "• E-Mail: Benachrichtigung per E-Mail senden"
 
@@ -6465,16 +6465,6 @@ msgstr "IO-Tabellenlängen sind unterschiedlich, das sollte nie passieren????"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_io_table_wiz
 msgid "IO table:"
 msgstr "IO-Tabelle:"
-
-#. module: hr_rfid
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__24
-msgid "IO23 TempRH"
-msgstr "IO23 TempRH"
-
-#. module: hr_rfid
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__23
-msgid "IO44 TempRH"
-msgstr "IO44 TempRH"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery_row__last_ip
@@ -7246,6 +7236,11 @@ msgstr ""
 "möglicherweise offline oder hat Verbindungsprobleme."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__turnstile_no_turn_reported_at
+msgid "Last told it does not report the arms"
+msgstr "Zuletzt gemeldet: Drehung der Arme wird nicht gemeldet"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__line_number
 msgid "Line Number"
 msgstr "Zeilennummer"
@@ -7699,12 +7694,12 @@ msgid ""
 "Each message goes by system chat or email to the followers of the zone and "
 "to the people you add."
 msgstr ""
-"Gesendete Nachrichten, die automatisch verschickt werden, wenn ein "
-"ausgewähltes Ereignis an einer Tür dieser Zone eintritt: ein "
-"Zutrittsereignis einer Person (zum Beispiel Zutritt gewährt oder verweigert)"
-" oder ein Systemereignis (zum Beispiel Tür zwanghaft geöffnet oder "
-"Controller offline). Jede Nachricht wird per System-Chat oder E-Mail an die "
-"Follower der Zone und an die von Ihnen hinzugefügten Personen gesendet."
+"Gesendete Nachrichten: Sie werden automatisch verschickt, wenn an einer Tür "
+"dieser Zone ein ausgewähltes Ereignis eintritt. Das kann ein "
+"Zutrittsereignis einer Person sein (zum Beispiel Zutritt gewährt oder "
+"verweigert) oder ein Systemereignis (zum Beispiel Tür zwanghaft geöffnet "
+"oder Controller offline). Jede Nachricht geht per System-Chat oder E-Mail an"
+" die Follower der Zone und an die Personen, die Sie hinzufügen."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__presence_misses
@@ -10278,6 +10273,11 @@ msgid "Replacement Wizard"
 msgstr "Ersetzungsassistent"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__turnstile_reports_passage
+msgid "Reports the arms turned"
+msgstr "Meldet Drehung der Arme"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__request
 msgid "Request"
 msgstr "Anfrage"
@@ -11102,10 +11102,10 @@ msgid ""
 "• For System Chat: Recipients must have an Odoo user account\n"
 "• For Email: Recipients must have an email address"
 msgstr ""
-"Bestimmte Personen, die beim Eintreten dieses Ereignisses benachrichtigt werden sollen. Sie können mehrere Empfänger hinzufügen.\n"
+"Bestimmte Personen, die benachrichtigt werden, wenn dieses Ereignis eintritt. Sie können mehrere Empfänger hinzufügen.\n"
 "Wichtig:\n"
-"• Für System-Chat: Die Empfänger müssen über ein Odoo-Benutzerkonto verfügen\n"
-"• Für E-Mail: Die Empfänger müssen eine E-Mail-Adresse haben"
+"• Für System-Chat: Empfänger müssen ein Odoo-Benutzerkonto haben\n"
+"• Für E-Mail: Empfänger müssen eine E-Mail-Adresse haben"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
@@ -11396,7 +11396,6 @@ msgstr "TempRH"
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__temperature
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__temperature
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__22
 msgid "Temperature"
 msgstr "Temperaturen"
 
@@ -12709,6 +12708,18 @@ msgid "This serial number already exist in the system!"
 msgstr "Diese Seriennummer existiert bereits im System!"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid ""
+"This turnstile does not report whether its arms turned, so every accepted "
+"card is counted as a passage. Check the wiring of the limit switch of the "
+"arms."
+msgstr ""
+"Dieses Drehkreuz meldet nicht, ob sich seine Arme gedreht haben, daher wird "
+"jede akzeptierte Karte als Durchgang gezählt. Prüfen Sie die Verdrahtung des"
+" Endschalters der Arme."
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_th_action
 msgid ""
 "This view displays temperature and humidity sensors connected to RFID controllers.\n"
@@ -12793,6 +12804,25 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_ts_line__day__3
 msgid "Thursday"
 msgstr "Donnerstag"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__turnstile_reports_passage
+msgid ""
+"Ticked by itself the first time this turnstile reports that its arms really "
+"turned after an accepted card. While ticked, a card that is accepted but "
+"nobody passes is recorded as \"Card Granted (no entry)\" and is not counted "
+"as a passage. While unticked, every accepted card counts as a passage. "
+"Untick it when you replace the turnstile or its limit switch broke: it is "
+"ticked again by the next real turn of the arms."
+msgstr ""
+"Wird beim ersten Mal automatisch aktiviert, wenn dieses Drehkreuz nach einer"
+" akzeptierten Karte meldet, dass sich seine Arme tatsächlich gedreht haben. "
+"Solange das Feld aktiviert ist, wird eine akzeptierte Karte, bei der niemand"
+" durchgeht, als \"Karte gewährt (kein Eintritt)\" erfasst und nicht als "
+"Durchgang gezählt. Solange es deaktiviert ist, zählt jede akzeptierte Karte "
+"als Durchgang. Deaktivieren Sie es, wenn Sie das Drehkreuz austauschen oder "
+"sein Endschalter defekt ist. Bei der nächsten echten Drehung der Arme wird "
+"es wieder aktiviert."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door_open_close_wiz__time
@@ -13389,14 +13419,14 @@ msgstr "Gültiger Bereich für hohe Temperatur ist -55 .. 125 ℃"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "Valid Hysteresis range is 0.5 .. 9 ℃"
-msgstr "Der gültige Hysteresebereich ist 0,5 .. 9 ℃"
+msgid "Valid Low Temperature range is -55 .. 125 ℃"
+msgstr "Gültiger Bereich für niedrige Temperatur ist -55 .. 125 ℃"
 
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "Valid Low Temperature range is -55 .. 125 ℃"
-msgstr "Gültiger Bereich für niedrige Temperatur ist -55 .. 125 ℃"
+msgid "Valid Hysteresis range is 0.5 .. 9 ℃"
+msgstr "Der gültige Hysteresebereich ist 0,5 .. 9 ℃"
 
 #. module: hr_rfid
 #. odoo-python
@@ -13788,6 +13818,16 @@ msgid "When the first message with a wrong key of the current count came."
 msgstr ""
 "Zeitpunkt, zu dem die erste Nachricht mit falschem Schlüssel der aktuellen "
 "Zählung eingegangen ist."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__turnstile_no_turn_reported_at
+msgid ""
+"When the system events last said that this turnstile does not report whether"
+" its arms turned. It is said at most once a day."
+msgstr ""
+"Zeitpunkt, zu dem die Systemereignisse zuletzt gemeldet haben, dass dieses "
+"Drehkreuz nicht meldet, ob sich seine Arme gedreht haben. Die Meldung "
+"erfolgt höchstens einmal pro Tag."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__active
@@ -14187,6 +14227,11 @@ msgid "controller(s)"
 msgstr "Controller"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__22
+msgid "iCON-TEMP 1-W"
+msgstr "iCON-TEMP 1-W"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__6
 msgid "iCON110"
 msgstr "iCON110"
@@ -14261,6 +14306,16 @@ msgstr "iGas"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__50
 msgid "iMotor"
 msgstr "iMotor"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__24
+msgid "iTemp"
+msgstr "iTemp"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__23
+msgid "iTemp 4R"
+msgstr "iTemp 4R"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_form

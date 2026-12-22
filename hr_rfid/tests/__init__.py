@@ -57,3 +57,4 @@ from . import test_the_assistant_finds_cards_and_doors_by_name
 from . import test_every_button_of_a_door_opens_its_list
 from . import test_a_new_company_can_be_created
 from . import test_temperature_limits_are_checked_each_by_its_own_range
+from . import test_a_turnstile_counts_only_real_passages
