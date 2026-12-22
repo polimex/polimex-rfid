@@ -69,9 +69,12 @@ class HrRfidWebstackReplaceWiz(models.TransientModel):
         # A replacement device keeps serving the same companies as the old one.
         # sudo on the M2M reads: they are filtered by the operator's company
         # visibility, so an incomplete list would be carried over silently.
+        # sudo on the write too: whoever may set up both modules does not have
+        # to see the other companies to keep serving them.
+        (self.source_webstack_id | self.destination_webstack_id).check_access('write')
         shared_companies = self.source_webstack_id.sudo().shared_company_ids
         if shared_companies and not self.destination_webstack_id.sudo().shared_company_ids:
-            self.destination_webstack_id.shared_company_ids = [(6, 0, shared_companies.ids)]
+            self.destination_webstack_id.sudo().shared_company_ids = [(6, 0, shared_companies.ids)]
         self.source_webstack_id.active = False
         self.destination_webstack_id.active = self.destination_active_state
         self.destination_webstack_id._ws_publish_next_command()

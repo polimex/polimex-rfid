@@ -15,6 +15,7 @@ implementation detail for its own sake.
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import HttpCase
 from odoo.tests.common import tagged, new_test_user
+from odoo.tools import mute_logger
 
 from odoo.addons.hr_rfid.tests.controller import RFIDController
 
@@ -423,6 +424,37 @@ class TestSharedModuleGuards(SharedModuleCase):
         wiz.confirm_transfer()
         self.assertEqual(new_ws.shared_company_ids, self.company_b,
                          'The replacement module must keep the sharing list')
+
+    def test_the_owner_replaces_a_module_shared_with_a_company_they_do_not_see(self):
+        """The broken module could not be replaced: the owner's manager may
+        not read the other company, and the list was written as that manager."""
+        self._make_light_hardware()
+        self._share_with_b()
+        old = self.test_webstack_10_3_id
+        new = self.env['hr.rfid.webstack'].create({
+            'name': 'Replacement Stack', 'serial': '345678',
+            'company_id': self.company_a.id, 'available': 'a',
+            'tz': 'Europe/Sofia', 'active': True,
+        })
+
+        def replace(user):
+            self.env['hr.rfid.webstack.replace.wiz'].with_user(user).create({
+                'source_webstack_id': old.id,
+                'destination_webstack_id': new.id,
+                'source_controller_ids': [(6, 0, old.controllers.ids)],
+            }).confirm_transfer()
+            self.env.invalidate_all()
+
+        # NEGATIVE: the company it is only shared with does not replace it.
+        with mute_logger('odoo.addons.base.models.ir_rule', 'odoo.addons.base.models.ir_model'), \
+                self.assertRaises(AccessError):
+            replace(self.manager_b)
+        self.env.invalidate_all()
+        self.assertFalse(new.sudo().shared_company_ids)
+
+        replace(self.manager_a)
+        self.assertEqual(new.shared_company_ids, self.company_b)
+        self.assertEqual(self.door.webstack_id, new)
 
 
 @tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_sharing')

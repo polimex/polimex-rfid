@@ -106,8 +106,7 @@ class SchEncoderRoom(models.Model):
     @api.depends('door_id.controller_id.hw_version')
     def _compute_has_hotel_buttons(self):
         for room in self:
-            controller = room.door_id.controller_id
-            room.has_hotel_buttons = not controller or controller._has_hotel_buttons()
+            room.has_hotel_buttons = room.door_id.controller_id._has_hotel_buttons()
 
     @api.depends('hb_card_present')
     def _compute_last_insert_name(self):

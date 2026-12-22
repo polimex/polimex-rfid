@@ -277,6 +277,18 @@ class TestHotelReaders(RFIDController, HttpCase):
         self.assertEqual(self.ctrl.hotel_readers_buttons_pressed, 0)
         self.assertEqual(self.env["hr.rfid.command"].search_count([]), commands)
 
+    def test_a_door_without_a_controller_has_no_buttons_either(self):
+        """NEGATIVE: a camera opens it. Pressing a button was an error."""
+        door = self.env["hr.rfid.door"].create({"name": "Camera door", "number": 1})
+        commands = self.env["hr.rfid.command"].search_count([])
+
+        door.hb_dnd = True
+        door.hb_clean = True
+
+        self.env.invalidate_all()
+        self.assertFalse(door.hb_dnd or door.hb_clean)
+        self.assertEqual(self.env["hr.rfid.command"].search_count([]), commands)
+
     def test_a_reader_that_does_not_answer_has_no_card(self):
         self._status(readers=0b1110, cards=0b0001)
         self.assertEqual(self.ctrl.hotel_readers_card_presence, 0)

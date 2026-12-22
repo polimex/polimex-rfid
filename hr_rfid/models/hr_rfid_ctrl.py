@@ -1409,9 +1409,9 @@ class HrRfidController(models.Model):
 
     def _has_hotel_buttons(self):
         """The hotel iCON180 has card readers only: no buttons beside the door,
-        and it refuses to switch their outputs."""
-        self.ensure_one()
-        return self.hw_version not in ('10', '14')
+        and it refuses to switch their outputs. A door that a camera or a
+        barcode reader opens has no controller to switch anything."""
+        return bool(self) and self.hw_version not in ('10', '14')
 
     def _keep_hotel_state(self, event_number, reader_number, state):
         """A card in a hotel reader (36), out of it (37), or a button (38).

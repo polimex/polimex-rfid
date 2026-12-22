@@ -164,6 +164,17 @@ class TestRfidPmsRoom(TransactionCase):
         self.env.invalidate_all()
         self.assertFalse(room.hb_dnd)
 
+    def test_a_door_without_a_controller_has_no_buttons(self):
+        """A camera or a barcode reader opens it: pressing them was an error."""
+        room = self._make_room("Camera room", 961)
+        room.door_id.controller_id = False
+        self.assertFalse(room.has_hotel_buttons)
+        for button in ("dnd", "clean"):
+            room.with_context(btn=button).toggle_hotel()
+        self.env.invalidate_all()
+        self.assertFalse(room.hb_dnd)
+        self.assertFalse(room.hb_clean)
+
     def test_toggle_hotel_dnd_flips_door_flag(self):
         room = self._make_room("DND test", 1000)
         self.assertFalse(room.hb_dnd)

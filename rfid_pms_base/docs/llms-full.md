@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: RFID PMS system Base structures
 last_updated: '2026-12-22'
-source_digest: sha256:06d43ebbf9a6d2e1c5e5b1bf6f48460328f35c75ff0b975cb9b5594c108307b6
+source_digest: sha256:2bf839c99695a715217a3de03399e8c6bdec02f20e4f0a032279c5ca158c7fd9
 depends:
 - hr_rfid
 - onboarding
@@ -737,6 +737,6 @@ Commit `f387026209` (2021-09-03): [FIX] Reservation Time, User rights, User even
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_pms_base`
-- Source digest: `sha256:06d43ebbf9a6d2e1c5e5b1bf6f48460328f35c75ff0b975cb9b5594c108307b6`
-- Generated at: `2026-12-22T18:39:52+00:00`
+- Source digest: `sha256:2bf839c99695a715217a3de03399e8c6bdec02f20e4f0a032279c5ca158c7fd9`
+- Generated at: `2026-12-22T19:05:44+00:00`
 - Generator: `polimex_module_knowledge`
