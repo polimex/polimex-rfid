@@ -259,43 +259,58 @@ class HrEmployee(models.Model):
             })]
         })
 
+    def _give_department_access(self):
+        """The default access group of the department, whoever saves: HR needs no
+        rights in the access control. A group of a company the user does not work
+        in is not theirs to give."""
+        for employee in self:
+            user = employee.sudo()
+            group = user.department_id.hr_rfid_default_access_group
+            if employee.env.su or not group.company_id or group.company_id in employee.env.companies:
+                user.add_acc_gr(group)
+
     @api.model_create_multi
     def create(self, vals_list):
         records = super(HrEmployee, self).create(vals_list)
 
         for rec in records:
-            rec.add_acc_gr(rec.department_id.hr_rfid_default_access_group)
+            rec._give_department_access()
 
         return records
 
     def write(self, vals):
-        for user in self:
+        # The access follows the employee whoever saves them: HR needs no
+        # rights in the access control. Only the save itself is theirs.
+        for employee in self:
+            user = employee.sudo()
             old_pin_code = user.hr_rfid_pin_code[:]
             old_dep = user.department_id
             old_active = user.active
 
-            super(HrEmployee, user).write(vals)
+            super(HrEmployee, employee).write(vals)
 
             new_pin_code = user.hr_rfid_pin_code
             new_dep = user.department_id
             new_active = user.active
 
             if old_active != new_active:
-                user.hr_rfid_card_ids.write({'active': new_active})
+                user.hr_rfid_card_ids._follow_the_owner(new_active)
 
             if old_dep != new_dep:
                 new_dep_acc_grs = new_dep.hr_rfid_allowed_access_groups
                 for acc_gr_rel in user.hr_rfid_access_group_ids:
                     if acc_gr_rel.access_group_id not in new_dep_acc_grs:
                         acc_gr_rel.unlink()
-                if new_dep.hr_rfid_default_access_group:
-                    user.add_acc_gr(new_dep.hr_rfid_default_access_group)
+                employee._give_department_access()
 
             if old_pin_code != new_pin_code:
                 user.hr_rfid_card_ids.mapped('door_rel_ids').pin_code_changed()
+        return True
 
     def unlink(self):
-        for emp in self:
+        # Before the cards: their commands may leave for the controllers at once
+        self.check_access('unlink')
+        for emp in self.sudo():
             emp.hr_rfid_card_ids.unlink()
             emp.hr_rfid_access_group_ids.unlink()
         return super(HrEmployee, self).unlink()

@@ -685,7 +685,7 @@ class HrRfidCommands(models.Model):
         self.add_remove_card(
             card_number=card.internal_number,
             ctrl_id=door.controller_id.id,
-            pin_code=card.get_owner().hr_rfid_pin_code,
+            pin_code=card.sudo().get_owner().hr_rfid_pin_code,
             ts_code='00000000',
             rights_data=rights if can_exit else 0,
             rights_mask=rights,

@@ -1263,6 +1263,20 @@ class TestTheLastDecisionAboutACardWins(TransactionCase):
 
         self.assertEqual(self._rows_written(ctrl), ["1B" + "0F030000" + "00000003"])
 
+    def test_a_hotel_controller_of_older_firmware_is_known_by_its_readers(self):
+        """It says it is an iCON180."""
+        ctrl = self._hotel()
+        ctrl.hw_version = "10"
+        self.assertFalse(ctrl._switches_alarm_lines_in_io_table())
+        ctrl.hotel_readers = 1
+        wizard, vals = self._table_opened(ctrl)
+        self._row(vals, 27).out8 = 15
+        wizard.create(vals).save_table()
+
+        self._row_read(ctrl, 27, "05020000" + "00000003")
+
+        self.assertEqual(self._rows_written(ctrl), ["1B" + "0F020000" + "00000003"])
+
     def test_the_alarm_lines_of_a_hotel_controller_are_all_switched_off(self):
         ctrl = self._hotel()
         wizard, vals = self._table_opened(ctrl)

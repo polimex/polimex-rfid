@@ -1,5 +1,4 @@
 <odoo>
-    <data>
         <!-- Наследяване на формовия изглед на hr.rfid.event.user -->
         <record id="view_hr_rfid_user_ev_form_anpr_ext" model="ir.ui.view">
             <field name="name">hr.rfid.user.ev.form.anpr.ext</field>
@@ -27,7 +26,7 @@
         <record id="view_hr_rfid_user_ev_list_anpr_ext" model="ir.ui.view">
             <field name="name">hr.rfid.user.ev.list.anpr.ext</field>
             <field name="model">hr.rfid.event.user</field>
-            <field name="inherit_id" ref="hr_rfid.hr_rfid_user_ev_view_tree"/>
+            <field name="inherit_id" ref="hr_rfid.hr_rfid_user_ev_view_list"/>
             <field name="arch" type="xml">
                 <xpath expr="//list" position="inside">
                     <field name="camera_id" optional="hide"/>
@@ -37,5 +36,4 @@
             </field>
         </record>
 
-    </data>
 </odoo>

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    <data>
 
         <record id="ir_rule_hr_rfid_card_multi_company" model="ir.rule">
             <field name="name">HR RFID Card: Multi Company</field>
@@ -152,6 +151,30 @@
             <field name="perm_unlink" eval="False"/>
         </record>
 
+        <!-- Changed by the company of the person. For a contact of no company,
+             or an unknown card, by the company that owns the module. -->
+        <record id="ir_rule_hr_rfid_event_user_multi_company_write" model="ir.rule">
+            <field name="name">HR RFID User Events: Multi Company (change)</field>
+            <field name="model_id" ref="model_hr_rfid_event_user"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[
+                '|', '|',
+                ('employee_id.company_id', 'in', company_ids),
+                ('contact_id.company_id', 'in', company_ids),
+                '&amp;', ('employee_id', '=', False),
+                '&amp;', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False),
+                '|', '|', '|',
+                ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
+                ('reader_id', '=', False),
+                ('reader_id.controller_id', '=', False),
+                ('reader_id.controller_id.webstack_id.company_id', '=', False)
+            ]</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
         <record id="ir_rule_hr_rfid_event_system_multi_company" model="ir.rule">
             <field name="name">HR RFID System Events: Multi Company</field>
             <field name="model_id" ref="model_hr_rfid_event_system"/>
@@ -208,5 +231,4 @@
         </record>
 
 
-    </data>
 </odoo>

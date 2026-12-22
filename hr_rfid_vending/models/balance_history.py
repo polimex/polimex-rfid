@@ -101,6 +101,8 @@ This is the employee's balance immediately after this transaction.""",
             else:
                 it.name = it.person_responsible.name
 
+    @api.depends('vending_event_id.item_sold_id')
     def _compute_item_sold(self):
         for it in self:
-            it.item_id = it.vending_event_id.item_sold_id
+            # A sale deleted later leaves the product it was about.
+            it.item_id = it.vending_event_id.item_sold_id or it.item_id
