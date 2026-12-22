@@ -25,6 +25,10 @@ TURNSTILE_COUNTING_OUTPUT = 3
 # enter. Written from a stored table they would switch the alarm lines off.
 ALARM_STATE_IN_IO_TABLE_HW_VERSIONS = ('10', '14')
 ALARM_STATE_IO_LINES = (27, 28)
+# The hotel RF189 takes no B0: its alarm lines are switched only in this table,
+# with OUT8 of row 27 (one bit for each line).
+ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS = ('14',)
+ALARM_LINES_IO_LINE = 27
 # State and time of that "off"; the time is not read, 01 tells it from a door
 # locked for good.
 OUTPUT_OFF_BEFORE_ON = '0001'
