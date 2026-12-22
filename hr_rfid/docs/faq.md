@@ -93,6 +93,20 @@ controllers - for whoever maintains or supports this module.
   - On upgrade to 19.0.2.36.25 the commands already written get the numbers the
     module reads. An output switched on for "99" that is not delivered yet stays
     153 seconds: the row does not say whether the door was to stay unlocked.
+- **`write_io_table_cmd` on iCON180 and the hotel RF189** (`ALARM_STATE_IN_IO_TABLE_HW_VERSIONS`)
+  - Out5 - Out8 of rows 27 and 28 hold which alarm lines are on. A whole table
+    (D9 with line 00) from Odoo's copy would switch them off, so these
+    controllers never get one: rows 1-26 go one by one, rows 27 and 28 are read
+    (F9 1B, 1C) and written with the state just read, only if their delays
+    differ (`_write_alarm_delays`). No answer to the reading: nothing is
+    written and a system event says so. A failed table or row of these is resent
+    the same way.
+  - What reads or changes that state goes in the order asked, also on a module
+    Odoo reaches directly (`_waits_behind_alarm_rows`): the rows, a reading
+    after them (F9), the switching of alarm lines (B0) and the status after it
+    (B3). `io_table` keeps the old delays until the new ones are written; the
+    screen opens with those still waiting (`_io_table_with_delays_asked`).
+  - From the firmware source (protocol team, 22.12.2026), not tried on a device.
 - **`_waits_behind_another(self)`**
   - A module Odoo reaches directly is handed a new command at once, after the
     older ones about the same output or I/O table line that still wait

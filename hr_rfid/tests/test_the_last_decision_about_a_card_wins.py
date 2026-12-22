@@ -15,6 +15,7 @@ import random
 from datetime import timedelta
 from pathlib import Path
 from runpy import run_path
+from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import AccessError, ValidationError
@@ -435,15 +436,20 @@ class TestTheLastDecisionAboutACardWins(TransactionCase):
 
         self.assertEqual(self._waiting(cmd="D3").mapped("cmd_data"), [other, first])
 
+    def _upgraded_to(self, version):
+        path = Path(__file__).parents[1] / "migrations" / version / "post-migrate.py"
+        run_path(str(path))["migrate"](self.env.cr, "before")
+
     def _four_readers(self, takes_a_whole_table=False):
         """A controller with four doors. The older module (10.3) is handed the
-        I/O table line by line, the newer one (100.1) at once."""
+        I/O table line by line, the newer one (100.1) at once - an iCON130; an
+        iCON180 keeps alarm state in it and gets it by rows."""
         self.module.write(
             {"hw_version": "100.1", "version": "1.50"}
             if takes_a_whole_table
             else {"hw_version": "10.3", "version": "1.34"}
         )
-        ctrl = self._ctrl(35, ICON180_HW)
+        ctrl = self._ctrl(35, ICON130_HW if takes_a_whole_table else ICON180_HW)
         ctrl.write(
             {"mode": 4, "io_table_lines": 28, "io_table": "0000000000000003" * 28}
         )
@@ -471,6 +477,375 @@ class TestTheLastDecisionAboutACardWins(TransactionCase):
 
     def _line(self, seconds):
         return "%016X" % seconds
+
+    def _saved_on_an_icon180(self):
+        """A new table is saved while the controller's alarm lines are on."""
+        ctrl, _doors = self._four_readers()
+        self.module.write({"hw_version": "100.1", "version": "1.50"})
+        table = [self._line(4)] * 26 + ["00000000" + "0000001E"] * 2
+        ctrl.change_io_table("".join(table))
+        return ctrl
+
+    def _row_read(self, ctrl, line, row):
+        """The controller answers the reading of one row."""
+        command = self._waiting(ctrl, "F9").filtered(
+            lambda c: c.cmd_data == "%02X" % line
+        )
+        self.assertEqual(len(command), 1)
+        command.status = "Process"
+        self.module.parse_response(
+            {"response": {"id": ctrl.ctrl_id, "c": "F9", "d": row, "e": 0}},
+            direct_cmd=True,
+        )
+        self.assertEqual(command.status, "Success")
+
+    def test_a_saved_table_does_not_switch_the_alarm_lines_off(self):
+        """Rows 27 and 28 of an iCON180 hold the state of its alarm lines: they
+        are read first and written with the state they have then."""
+        ctrl = self._saved_on_an_icon180()
+
+        self.assertEqual(
+            self._waiting(ctrl, "D9").mapped("cmd_data"),
+            ["%02X" % line + self._line(4) for line in range(1, 27)],
+        )
+        self.assertEqual(self._waiting(ctrl, "F9").mapped("cmd_data"), ["1B", "1C"])
+
+        self._row_read(ctrl, 27, "0F010000" + "00000005")
+        self._row_read(ctrl, 28, "01010101" + "0000001E")
+
+        self.assertEqual(
+            self._waiting(ctrl, "D9")[26:].mapped("cmd_data"),
+            ["1B" + "0F010000" + "0000001E"],
+            "Row 28 has the delay already",
+        )
+
+    def test_the_rows_of_the_alarm_lines_not_read_are_not_written(self):
+        ctrl = self._saved_on_an_icon180()
+        self._waiting(ctrl, "F9").write({"status": "Failure"})
+        # Read later for another reason: the old wish is not written then.
+        ctrl._base_command("F9", "1B")
+        self._row_read(ctrl, 27, "0F010000" + "00000005")
+
+        self.assertFalse(
+            self._waiting(ctrl, "D9").filtered(
+                lambda c: c.cmd_data[:2] in ("00", "1B", "1C")
+            )
+        )
+
+    def test_an_alarm_line_switched_meanwhile_is_read_after_that(self):
+        ctrl = self._saved_on_an_icon180()
+        switched = ctrl._base_command("B0", "00010100")
+
+        self._row_read(ctrl, 27, "00000000" + "00000005")
+        self.assertEqual(len(self._waiting(ctrl, "D9")), 26)
+        switched.status = "Success"
+        self._row_read(ctrl, 27, "0F010000" + "00000005")
+
+        self.assertEqual(
+            self._waiting(ctrl, "D9")[26:].mapped("cmd_data"),
+            ["1B" + "0F010000" + "0000001E"],
+        )
+
+    def test_the_delays_saved_last_are_the_ones_written(self):
+        """Saved twice before the controller answers, the second time as it is
+        in the controller already."""
+        ctrl = self._saved_on_an_icon180()
+        ctrl.change_io_table(
+            self._line(4) * 26 + "00000000" + "00000005" + "00000000" + "0000001E"
+        )
+        first, second = self._waiting(ctrl, "F9").filtered(lambda c: c.cmd_data == "1B")
+
+        for command in (first, second):
+            command.status = "Process"
+            self.module.parse_response(
+                {
+                    "response": {
+                        "id": ctrl.ctrl_id,
+                        "c": "F9",
+                        "d": "0F010000" + "00000005",
+                        "e": 0,
+                    }
+                },
+                direct_cmd=True,
+            )
+
+        self.assertFalse(
+            self._waiting(ctrl, "D9").filtered(lambda c: c.cmd_data[:2] == "1B")
+        )
+
+    def test_a_failed_row_of_the_alarm_lines_is_read_again_first(self):
+        ctrl = self._saved_on_an_icon180()
+        self._row_read(ctrl, 27, "00000000" + "00000005")
+        failed = self._waiting(ctrl, "D9")[26:]
+        failed.status = "Failure"
+
+        failed.resend_action()
+
+        self.assertEqual(failed.status, "Failure")
+        self.assertEqual(
+            sorted(self._waiting(ctrl, "F9").mapped("cmd_data")), ["1B", "1C"]
+        )
+
+    def test_a_failed_whole_table_from_before_is_sent_again_by_rows(self):
+        ctrl, _doors = self._four_readers()
+        failed = self.Command.create(
+            {
+                "webstack_id": self.module.id,
+                "controller_id": ctrl.id,
+                "cmd": "D9",
+                "cmd_data": "00" + self._line(4) * 28,
+                "status": "Failure",
+            }
+        )
+
+        failed.resend_action()
+
+        self.assertEqual(failed.status, "Failure")
+        self.assertEqual(
+            self._waiting(ctrl, "D9").mapped("cmd_data"),
+            ["%02X" % line + self._line(4) for line in range(1, 27)],
+        )
+
+    def test_alarm_lines_are_switched_after_the_row_with_their_state(self):
+        """The module is reached directly: the switching would overtake a row
+        read before it, and the row would then switch the line back."""
+        ctrl = self._saved_on_an_icon180()
+        self._row_read(ctrl, 27, "00000000" + "00000005")
+        row = self._waiting(ctrl, "D9")[26:]
+
+        switched = ctrl._base_command("B0", "00010100")
+        self.assertTrue(switched._waits_behind_another())
+        row.status = "Success"
+        self._waiting(ctrl, "F9").write({"status": "Success"})
+        self.assertFalse(switched._waits_behind_another())
+
+    def test_the_rows_with_alarm_state_are_never_handed_over_at_once(self):
+        """A module Odoo reaches by itself gets them in the order asked."""
+        self.module.write({"behind_nat": False, "active": True})
+        handed_over = []
+        with (
+            patch.object(
+                type(self.module),
+                "direct_execute",
+                lambda module, data, command=None: handed_over.append(command.cmd),
+            ),
+            patch.object(
+                type(self.module), "is_limit_executed_cmd_reached", lambda module: False
+            ),
+        ):
+            ctrl = self._saved_on_an_icon180()
+            ctrl.write_io_table_cmd("1B" + "00000000" + "00000005")
+            self.assertEqual(handed_over, [])
+            self.Command.search([("controller_id", "=", ctrl.id)]).write(
+                {"status": "Success"}
+            )
+            ctrl._base_command("F9", "00")
+            self.assertEqual(handed_over, ["F9"], "A plain reading still goes at once")
+
+    def test_delays_saved_back_and_forth_end_as_saved_last(self):
+        ctrl = self._saved_on_an_icon180()
+        rest = self._line(4) * 26
+        ctrl.change_io_table(rest + ("00000000" + "00000005") * 2)
+        ctrl.change_io_table(rest + ("00000000" + "0000001E") * 2)
+
+        self.assertEqual(
+            self._waiting(ctrl, "F9")
+            .filtered(lambda c: c.cmd_data == "1B")
+            .mapped("alarm_delays_asked"),
+            ["0000001E", "00000005", "0000001E"],
+        )
+
+    def test_delays_not_written_are_not_shown_and_can_be_saved_again(self):
+        ctrl = self._saved_on_an_icon180()
+        self.assertEqual(ctrl.io_table[16 * 26 :], self._line(3) * 2)
+        self._waiting(ctrl, "F9").write({"status": "Failure"})
+
+        ctrl.change_io_table(self._line(4) * 26 + ("00000000" + "0000001E") * 2)
+
+        self.assertEqual(self._waiting(ctrl, "F9").mapped("cmd_data"), ["1B", "1C"])
+
+    def test_delays_saved_back_while_others_wait_are_asked_too(self):
+        ctrl = self._saved_on_an_icon180()
+
+        ctrl.change_io_table(ctrl.io_table)
+
+        self.assertEqual(
+            self._waiting(ctrl, "F9")[-2:].mapped("alarm_delays_asked"),
+            ["00000003"] * 2,
+        )
+
+    def test_delays_asked_follow_the_controller_to_a_new_module(self):
+        ctrl = self._saved_on_an_icon180()
+        new = self.module.copy({"serial": "919191", "name": "New module"})
+        ctrl.webstack_id = new
+
+        self.Command._follow_moved_controllers(ctrl)
+
+        self.assertEqual(self._waiting(ctrl, "F9").webstack_id, new)
+
+    def test_an_old_table_sent_again_keeps_the_delays_asked_since(self):
+        ctrl, _doors = self._four_readers()
+        old = self.Command.create(
+            {
+                "webstack_id": self.module.id,
+                "controller_id": ctrl.id,
+                "cmd": "D9",
+                "cmd_data": "00" + self._line(5) * 28,
+                "status": "Failure",
+            }
+        )
+        ctrl._ask_alarm_delays(27, "0000001E")
+
+        old.resend_action()
+
+        asked = self._waiting(ctrl, "F9")
+        self.assertEqual(
+            asked.filtered(lambda c: c.cmd_data == "1B")[-1:].alarm_delays_asked,
+            "0000001E",
+        )
+        self.assertEqual(
+            asked.filtered(lambda c: c.cmd_data == "1C").alarm_delays_asked, "00000005"
+        )
+
+    def test_alarm_lines_switched_again_go_after_the_row_read_since(self):
+        ctrl = self._saved_on_an_icon180()
+        failed = ctrl._base_command("B0", "00010100")
+        failed.status = "Failure"
+        self._row_read(ctrl, 27, "00000000" + "00000005")
+        row = self._waiting(ctrl, "D9")[26:]
+
+        failed.resend_action()
+
+        self.assertEqual(failed.status, "Failure")
+        self.assertGreater(self._waiting(ctrl, "B0").id, row.id)
+
+    def test_the_table_opened_again_shows_the_delays_still_waiting(self):
+        """Saved again for another row, it must not take them back."""
+        ctrl = self._saved_on_an_icon180()
+        wizard = self.env["hr.rfid.ctrl.io.table.wiz"].with_context(
+            active_ids=[ctrl.id], active_id=ctrl.id
+        )
+        rows = wizard._generate_io_table()
+        self.assertEqual(rows[26].out1, 30)
+
+        self._waiting(ctrl, "F9").write({"status": "Failure"})
+
+        self.assertEqual(wizard._generate_io_table()[26].out1, 3)
+
+    def test_the_state_is_read_after_alarm_lines_switched_twice(self):
+        ctrl = self._saved_on_an_icon180()
+        ctrl._base_command("B0", "00010100")
+        ctrl.read_status()
+        ctrl._base_command("B0", "00010300")
+
+        ctrl.read_status()
+
+        last = self._waiting(ctrl, "B3")[-1:]
+        self.assertGreater(last.id, self._waiting(ctrl, "B0")[-1:].id)
+
+    def test_a_row_changed_after_the_reading_was_asked_stays(self):
+        for whole in (True, False):
+            with self.subTest(whole=whole):
+                ctrl, _doors = self._four_readers(takes_a_whole_table=whole)
+                command = ctrl._base_command("F9", "00" if whole else "05")
+                ctrl.change_io_table(self._line(9), line=5)
+                command.status = "Process"
+                answer = self._line(3) * (28 if whole else 1)
+                self.module.parse_response(
+                    {"response": {"id": ctrl.ctrl_id, "c": "F9", "d": answer, "e": 0}},
+                    direct_cmd=True,
+                )
+
+                self.assertEqual(ctrl.io_table[16 * 4 : 16 * 5], self._line(9))
+                self.assertEqual(ctrl.io_table[: 16 * 4], self._line(3) * 4)
+                ctrl.unlink()
+
+    def test_delays_not_saved_close_the_reading_even_without_the_line(self):
+        ctrl = self._saved_on_an_icon180()
+        with (
+            patch.object(
+                type(ctrl), "report_sys_ev", side_effect=ValueError("no line")
+            ),
+            self.assertLogs("odoo.addons.hr_rfid.models.hr_rfid_command", "WARNING"),
+        ):
+            self._waiting(ctrl, "F9")[:1].write({"status": "Failure"})
+
+        self.assertEqual(self._waiting(ctrl, "F9").mapped("cmd_data"), ["1C"])
+
+    def test_delays_not_saved_are_told(self):
+        ctrl = self._saved_on_an_icon180()
+        events = self.env["hr.rfid.event.system"]
+        about = [("controller_id", "=", ctrl.id)]
+        before = events.search_count(about)
+
+        self._waiting(ctrl, "F9")[:1].write({"status": "Failure"})
+
+        self.assertEqual(events.search_count(about), before + 1)
+
+    def test_a_table_read_goes_after_the_table_still_waiting(self):
+        """The module is reached directly: read ahead of the rows, the old
+        table would be shown and saved back with the next change."""
+        ctrl = self._saved_on_an_icon180()
+        self.assertTrue(ctrl._base_command("F9", "00")._waits_behind_another())
+        self._waiting(ctrl, "D9").write({"status": "Success"})
+        self._waiting(ctrl, "F9")[:-1].write({"status": "Success"})
+        self.assertFalse(self._waiting(ctrl, "F9")._waits_behind_another())
+
+    def test_a_reading_replaced_by_newer_delays_is_not_sent_again(self):
+        ctrl = self._saved_on_an_icon180()
+        failed = self._waiting(ctrl, "F9")
+        failed.write({"status": "Failure"})
+        ctrl._ask_alarm_delays(27, "00000005")
+
+        failed.resend_action()
+
+        self.assertEqual(failed.mapped("status"), ["Failure", "Wait"])
+
+    def test_a_table_waiting_at_the_upgrade_goes_out_by_rows(self):
+        icon180, _doors = self._four_readers()
+        icon115 = self._ctrl(36, ICON115_HW)
+        waiting = [
+            self.Command.create(
+                {
+                    "webstack_id": self.module.id,
+                    "controller_id": ctrl.id,
+                    "cmd": "D9",
+                    "cmd_data": "00" + self._line(4) * 28,
+                }
+            )
+            for ctrl in (icon180, icon115)
+        ]
+
+        waiting[0].status = "Process"
+
+        self._upgraded_to("19.0.2.36.27")
+
+        self.assertEqual([c.status for c in waiting], ["Failure", "Wait"])
+        self.assertEqual(
+            self._waiting(icon180, "D9").mapped("cmd_data"),
+            ["%02X" % line + self._line(4) for line in range(1, 27)],
+        )
+        self.assertEqual(self._waiting(icon180, "F9").mapped("cmd_data"), ["1B", "1C"])
+
+    def test_reading_the_table_writes_nothing_by_itself(self):
+        ctrl, _doors = self._four_readers()
+        ctrl.read_io_table_cmd()
+        self._row_read(ctrl, 27, "0F010000" + "00000005")
+
+        self.assertEqual(ctrl.io_table[16 * 26 : 16 * 27], "0F010000" + "00000005")
+
+        self.assertFalse(self._waiting(ctrl, "D9"))
+
+    def test_an_icon115_gets_its_table_at_once(self):
+        ctrl = self._ctrl(36, ICON115_HW)
+        self.module.write({"hw_version": "100.1", "version": "1.50"})
+        ctrl.write({"io_table_lines": 28, "io_table": self._line(3) * 28})
+
+        ctrl.change_io_table(self._line(4) * 28)
+
+        self.assertEqual(
+            self._waiting(ctrl, "D9").mapped("cmd_data"), ["00" + self._line(4) * 28]
+        )
 
     def test_the_opening_time_of_each_door_goes_to_its_own_line(self):
         """Written as decimal, the time of door 3 landed on the line "reader 4,
@@ -750,13 +1125,7 @@ class TestTheLastDecisionAboutACardWins(TransactionCase):
         done.write({"status": "Success"})
         self.env.flush_all()
 
-        path = (
-            Path(__file__).parents[1]
-            / "migrations"
-            / "19.0.2.36.25"
-            / "post-migrate.py"
-        )
-        run_path(str(path))["migrate"](self.env.cr, "before")
+        self._upgraded_to("19.0.2.36.25")
         (lines + table + true_17 + stays + closed + done).invalidate_recordset()
 
         self.assertEqual(

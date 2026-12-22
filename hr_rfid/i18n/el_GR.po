@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-22 16:51\n"
+"PO-Revision-Date: 2026-12-22 17:54\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -1643,6 +1643,11 @@ msgstr "Συναγερμός"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__alarm_right
 msgid "Alarm Data (debug info)"
 msgstr "Δεδομένα Συναγερμού (πληροφορίες αποσφαλμάτωσης)"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__alarm_delays_asked
+msgid "Alarm Delays to Write"
+msgstr "Καθυστερήσεις συναγερμού προς εγγραφή"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__alarm_group_id
@@ -6616,6 +6621,17 @@ msgstr ""
 " από αυτές."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_io_table_wiz
+msgid ""
+"In the rows \"On Delay\" and \"Off Delay\" only Out1 - Out4 are saved. Out5 "
+"- Out8 show whether the alarm lines are on; switch them from the alarm lines"
+" of the controller."
+msgstr ""
+"Στις γραμμές «On Delay» και «Off Delay» αποθηκεύονται μόνο τα Out1 - Out4. "
+"Τα Out5 - Out8 δείχνουν αν οι γραμμές συναγερμού είναι ενεργοποιημένες. Η "
+"εναλλαγή τους γίνεται από τις γραμμές συναγερμού του ελεγκτή."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__enableDC
 msgid "Include Door contact"
 msgstr "Συμπερίληψη επαφής πόρτας"
@@ -10879,6 +10895,18 @@ msgstr ""
 "αποσταλεί ξανά αργότερα."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__alarm_delays_asked
+msgid ""
+"Set on a command that reads the row \"On Delay\" or \"Off Delay\" of the IO "
+"table: the new delays, written once the controller has told which alarm "
+"lines are on. Empty when the row is only read."
+msgstr ""
+"Ορίζεται σε εντολή που διαβάζει τη γραμμή «On Delay» ή «Off Delay» του "
+"Πίνακα I/O: οι νέες καθυστερήσεις, οι οποίες εγγράφονται αφού ο ελεγκτής "
+"αναφέρει ποιες γραμμές συναγερμού είναι ενεργοποιημένες. Είναι κενό όταν η "
+"γραμμή απλώς διαβάζεται."
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_department_change_default_access_group_action
 msgid ""
 "Set the default RFID access group for new employees in this department.\n"
@@ -10934,6 +10962,16 @@ msgstr ""
 msgid "Set when the contact is linked to at least one employee."
 msgstr ""
 "Ορίζεται όταν η επαφή είναι συνδεδεμένη με τουλάχιστον έναν εργαζόμενο."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__keeps_alarm_state
+msgid ""
+"Set when the controller keeps in this table which of its alarm lines are on:"
+" of the rows \"On Delay\" and \"Off Delay\" only the delays are then saved."
+msgstr ""
+"Ορίζεται όταν ο ελεγκτής διατηρεί σε αυτόν τον πίνακα την πληροφορία για το "
+"ποιες από τις γραμμές συναγερμού του είναι ενεργοποιημένες: τότε, από τις "
+"γραμμές «On Delay» και «Off Delay», αποθηκεύονται μόνο οι καθυστερήσεις."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__in_inheritance
@@ -11021,6 +11059,11 @@ msgstr "Εμφάνιση όλων"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_th_form_view
 msgid "Showroom"
 msgstr "Αίθουσα επίδειξης"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__keeps_alarm_state
+msgid "Shows Alarm Lines"
+msgstr "Εμφανίζει Γραμμές Συναγερμού"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__access_group_door_ids
@@ -11905,6 +11948,18 @@ msgstr ""
 "σταματήσει να λειτουργεί. Χρήσιμο για προσωρινούς επισκέπτες, εργολάβους με "
 "ημερομηνία λήξης ή δοκιμαστικές περιόδους. Αφήστε κενό για κάρτες που δεν "
 "πρέπει να λήγουν."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The delays to leave and to enter the alarm lines were not saved: the "
+"controller did not tell which alarm lines are on. Check the connection and "
+"save the IO table again."
+msgstr ""
+"Οι καθυστερήσεις εξόδου και εισόδου για τις γραμμές συναγερμού δεν "
+"αποθηκεύτηκαν: ο ελεγκτής δεν ανέφερε ποιες γραμμές συναγερμού είναι "
+"ενεργοποιημένες. Ελέγξτε τη σύνδεση και αποθηκεύστε ξανά τον Πίνακα I/O."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_needs_provisioning

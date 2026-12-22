@@ -75,6 +75,11 @@ OUTPUT_KEEPS_COUNTING_HW_VERSIONS = ('10', '11', '14', '17')
 # not read the time.
 TURNSTILE_HW_VERSION = '9'
 TURNSTILE_COUNTING_OUTPUT = 3
+# iCON180 and the hotel RF189 keep the state of their alarm lines in Out5 - Out8 of
+# these two rows of the I/O table; Out1 - Out4 are the delays to leave and to
+# enter. Written from a stored table they would switch the alarm lines off.
+ALARM_STATE_IN_IO_TABLE_HW_VERSIONS = ('10', '14')
+ALARM_STATE_IO_LINES = (27, 28)
 # State and time of that "off"; the time is not read, 01 tells it from a door
 # locked for good.
 OUTPUT_OFF_BEFORE_ON = '0001'

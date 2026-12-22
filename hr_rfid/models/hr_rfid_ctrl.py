@@ -808,7 +808,7 @@ class HrRfidController(models.Model):
         # as "11" it would be line 17 - another event, opening the door of this one.
         cmd_data = f"{line:02X}" + new_io_table
         for ctrl in self:
-            if ctrl.io_table == new_io_table:
+            if ctrl.io_table == new_io_table and not ctrl._alarm_delays_waiting():
                 continue
 
             if ((ctrl.io_table_lines * 8 * 2) != len(new_io_table) and line == 0) or (
@@ -818,7 +818,13 @@ class HrRfidController(models.Model):
                     _('IO table lengths are different, this should never happen????')
                 )
             if line == 0:
-                ctrl.io_table = new_io_table
+                if no_command or not ctrl._keeps_alarm_state_in_io_table():
+                    ctrl.io_table = new_io_table
+                else:
+                    # The rows with alarm state are shown as they are until written.
+                    start, end = 16 * (polimex.ALARM_STATE_IO_LINES[0] - 1), 16 * polimex.ALARM_STATE_IO_LINES[-1]
+                    known = ctrl.io_table or new_io_table
+                    ctrl.io_table = new_io_table[:start] + known[start:end] + new_io_table[end:]
                 if not no_command:
                     ctrl.write_io_table_cmd(cmd_data)
             else:  # line != 0 !!!
@@ -1244,7 +1250,8 @@ class HrRfidController(models.Model):
             # (WebSDK) path is for modules WITHOUT a live socket only.
             if (not c.webstack_id.is_limit_executed_cmd_reached() and not c.webstack_id.behind_nat
                     and c.webstack_id.active and not c.webstack_id.ws_online
-                    and not c._waits_behind_another()):
+                    and not c._waits_behind_another()
+                    and not self.env.context.get('rfid_only_queue')):
                 try:
                     c.webstack_id.direct_execute({}, c)
                 except Exception as e:
@@ -1355,7 +1362,88 @@ class HrRfidController(models.Model):
         else:
             return self._base_command('F9', '00')
 
+    def _keeps_alarm_state_in_io_table(self):
+        return self.hw_version in polimex.ALARM_STATE_IN_IO_TABLE_HW_VERSIONS
+
+    def _with_rows_still_waiting(self, table, first=1):
+        """What the controller answered, from row ``first`` on, with the rows
+        changed since the reading was asked: they are about to be written."""
+        rows = {}
+        for command in self.env['hr.rfid.command'].sudo().search([
+            ('controller_id', '=', self.id),
+            ('cmd', '=', 'D9'),
+            ('status', 'in', ('Wait', 'Process')),
+        ], order='id'):
+            line, data = max(int(command.cmd_data[:2], 16), 1), command.cmd_data[2:]
+            for i in range(0, len(data), 16):
+                rows[line + i // 16] = data[i:i + 16]
+        return ''.join(rows.get(first + i // 16, table[i:i + 16]) for i in range(0, len(table), 16))
+
+    def _io_table_with_delays_asked(self):
+        """The I/O table with the delays that still wait to be written: saved
+        again with another row changed, they must not be taken back."""
+        table = self.io_table
+        for command in self._alarm_delays_waiting():
+            line = int(command.cmd_data, 16)
+            table = table[:16 * line - 8] + command.alarm_delays_asked + table[16 * line:]
+        return table
+
+    def _alarm_delays_waiting(self):
+        return self.env['hr.rfid.command'].sudo().search([
+            ('controller_id', '=', self.id),
+            ('alarm_delays_asked', '!=', False),
+            ('status', 'in', ('Wait', 'Process')),
+        ], order='id')
+
+    def _ask_alarm_delays(self, line, delays):
+        """Rows 27 and 28 hold the state of the alarm lines beside the delays:
+        the row is read first and written with the state it has then
+        (_write_alarm_delays). Not read, it is not written."""
+        self.ensure_one()
+        return self.with_context(rfid_only_queue=True)._base_command('F9', cmd_dict={
+            'webstack_id': self.webstack_id.id,
+            'controller_id': self.id,
+            'cmd': 'F9',
+            'cmd_data': '%02X' % line,
+            'alarm_delays_asked': delays,
+        })
+
+    def _write_alarm_delays(self, command):
+        """The row was read: write the delays asked with it, if they differ."""
+        self.ensure_one()
+        if command._newer_alarm_delays():
+            return
+        line, delays = int(command.cmd_data, 16), command.alarm_delays_asked
+        waits = self.env['hr.rfid.command'].sudo().search_count([
+            ('controller_id', '=', self.id),
+            ('cmd', '=', 'B0'),
+            ('cmd_data', '!=', '01'),
+            ('status', 'in', ('Wait', 'Process')),
+        ])
+        if waits:
+            # An alarm line is about to be switched: read the row after it.
+            self._ask_alarm_delays(line, delays)
+            return
+        row = self.io_table[16 * (line - 1):16 * line]
+        if row[8:].upper() != delays.upper():
+            self.change_io_table(row[:8] + delays, line)
+
     def write_io_table_cmd(self, cmd_data):
+        if self._keeps_alarm_state_in_io_table() and int(cmd_data[:2], 16) in (0, *polimex.ALARM_STATE_IO_LINES):
+            # In the order asked, never handed over at once: a row read or
+            # written ahead of the others would carry an old alarm state.
+            queue = self.with_context(rfid_only_queue=True)
+            if cmd_data[:2] != '00':
+                return queue._base_command('D9', cmd_data)
+            rows = [cmd_data[i:i + 16] for i in range(2, len(cmd_data), 16)]
+            commands = [
+                queue._base_command('D9', '%02X' % line + row)
+                for line, row in enumerate(rows, start=1) if line not in polimex.ALARM_STATE_IO_LINES
+            ]
+            for line in polimex.ALARM_STATE_IO_LINES:
+                if line <= len(rows):
+                    commands.append(self._ask_alarm_delays(line, rows[line - 1][8:]))
+            return commands
         if self.webstack_id.is_10_3() and len(cmd_data) > (2 + 16):
             return [self._base_command('D9', '%02X' % (i + 1) + cmd_data[2 + i * 16:2 + i * 16 + 16]) for i in
                     range(self.io_table_lines)]

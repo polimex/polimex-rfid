@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-22 17:02\n"
+"PO-Revision-Date: 2026-12-22 18:07\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -1637,6 +1637,11 @@ msgstr "Alarmă"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__alarm_right
 msgid "Alarm Data (debug info)"
 msgstr "Date alarmă (informații depanare)"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__alarm_delays_asked
+msgid "Alarm Delays to Write"
+msgstr "Întârzieri de alarmă de scris"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__alarm_group_id
@@ -6583,6 +6588,17 @@ msgstr ""
 "moștenește mai multe grupuri și este afișat sub fiecare dintre ele."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_io_table_wiz
+msgid ""
+"In the rows \"On Delay\" and \"Off Delay\" only Out1 - Out4 are saved. Out5 "
+"- Out8 show whether the alarm lines are on; switch them from the alarm lines"
+" of the controller."
+msgstr ""
+"În rândurile „On Delay” și „Off Delay” se salvează numai Out1 - Out4. Out5 -"
+" Out8 arată dacă liniile de alarmă sunt activate; comutați-le din liniile de"
+" alarmă ale controlerului."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__enableDC
 msgid "Include Door contact"
 msgstr "Includere contact ușă"
@@ -10823,6 +10839,18 @@ msgstr ""
 "retrimisă mai târziu."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__alarm_delays_asked
+msgid ""
+"Set on a command that reads the row \"On Delay\" or \"Off Delay\" of the IO "
+"table: the new delays, written once the controller has told which alarm "
+"lines are on. Empty when the row is only read."
+msgstr ""
+"Setat pe o comandă care citește rândul \"On Delay\" sau \"Întârziere "
+"oprire\" din Tabelul I/O: noile întârzieri, scrise după ce controlerul a "
+"comunicat care linii de alarmă sunt activate. Gol când rândul este doar "
+"citit."
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_department_change_default_access_group_action
 msgid ""
 "Set the default RFID access group for new employees in this department.\n"
@@ -10878,6 +10906,16 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid.field_res_users__is_employee
 msgid "Set when the contact is linked to at least one employee."
 msgstr "Setat când contactul este asociat cu cel puțin un angajat."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__keeps_alarm_state
+msgid ""
+"Set when the controller keeps in this table which of its alarm lines are on:"
+" of the rows \"On Delay\" and \"Off Delay\" only the delays are then saved."
+msgstr ""
+"Setat când controlerul păstrează în acest tabel care dintre liniile sale de "
+"alarmă sunt activate: din rândurile \"On Delay\" și \"Întârziere oprire\" se"
+" salvează atunci doar întârzierile."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__in_inheritance
@@ -10965,6 +11003,11 @@ msgstr "Afișați toate"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_th_form_view
 msgid "Showroom"
 msgstr "Showroom"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__keeps_alarm_state
+msgid "Shows Alarm Lines"
+msgstr "Afișează liniile de alarmă"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__access_group_door_ids
@@ -11837,6 +11880,18 @@ msgstr ""
 "Data și ora când acest card va expira automat și va înceta să funcționeze. "
 "Util pentru vizitatori temporari, contractori cu date de finalizare sau "
 "perioade de probă. Lăsați gol pentru carduri care nu ar trebui să expire."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The delays to leave and to enter the alarm lines were not saved: the "
+"controller did not tell which alarm lines are on. Check the connection and "
+"save the IO table again."
+msgstr ""
+"Întârzierile de ieșire și de intrare pentru liniile de alarmă nu au fost "
+"salvate: controlerul nu a comunicat care linii de alarmă sunt activate. "
+"Verificați conexiunea și salvați din nou Tabelul I/O."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_needs_provisioning

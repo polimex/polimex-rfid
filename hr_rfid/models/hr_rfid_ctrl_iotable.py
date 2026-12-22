@@ -97,7 +97,7 @@ class HrRfidCtrlIoTableWiz(models.TransientModel):
             io_table = polimex.get_default_io_table(ctrl.hw_version, ctrl.mode)
             # raise exceptions.ValidationError('Controller does now have an input/output table loaded!')
         else:
-            io_table = ctrl.io_table
+            io_table = ctrl._io_table_with_delays_asked()
         rows = rows_env
 
         for i in range(0, len(ctrl.io_table), row_len):
@@ -133,6 +133,18 @@ class HrRfidCtrlIoTableWiz(models.TransientModel):
         default=_default_outs,
         help="Number of output columns shown in the table (4 for relay controllers, otherwise inherited from the controller's hardware capabilities).",
     )
+
+    keeps_alarm_state = fields.Boolean(
+        string='Shows Alarm Lines',
+        compute='_compute_keeps_alarm_state',
+        help='Set when the controller keeps in this table which of its alarm lines are on: of the rows "On Delay" and '
+             '"Off Delay" only the delays are then saved.',
+    )
+
+    @api.depends('controller_id')
+    def _compute_keeps_alarm_state(self):
+        for wiz in self:
+            wiz.keeps_alarm_state = wiz.controller_id._keeps_alarm_state_in_io_table()
 
     def load_system_defaults(self):
         self.io_row_ids = self._generate_io_table(default=True)

@@ -10,6 +10,8 @@
                     <div>
                         <field name="controller_id" invisible="1"/>
                         <field name="outs" invisible="1"/>
+                        <field name="keeps_alarm_state" invisible="1"/>
+                        <p invisible="not keeps_alarm_state">In the rows "On Delay" and "Off Delay" only Out1 - Out4 are saved. Out5 - Out8 show whether the alarm lines are on; switch them from the alarm lines of the controller.</p>
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <h1>IO table:</h1>
                             <button name="load_system_defaults" type="object" string="Load factory defaults"
