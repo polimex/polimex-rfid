@@ -64,8 +64,10 @@ class SchEncoderRoom(models.Model):
         for r in self:
             last_event_id = self.env['hr.rfid.event.user'].search([
                 ('door_id', '=', r.door_id.id),
-                ('event_action', '=', '7')
+                ('event_action', 'in', ('7', '8', '9'))
             ], limit=1)
+            if last_event_id.event_action == '9':
+                last_event_id = last_event_id.browse()  # taken out, so the card inside is not known here
             r.last_insert_name = last_event_id.employee_id and last_event_id.employee_id.name or \
                                  last_event_id.contact_id and last_event_id.contact_id.name or 'Unknown'
             # if not r.last_insert_name:
