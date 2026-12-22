@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from datetime import datetime, timedelta
-from unittest.mock import patch
+from freezegun import freeze_time
 from odoo import fields
 from odoo.tests.common import TransactionCase
 from odoo.tests import tagged
@@ -36,7 +36,8 @@ class TestAttendanceAutoClose(TransactionCase):
         self.calendar = self.env['resource.calendar'].create({
             'name': 'Test Calendar',
             'company_id': self.company.id,
-            'tz': 'Europe/Sofia',
+            # The times below are the ones in the database, in UTC.
+            'tz': 'UTC',
             'hours_per_day': 8.0,
             'attendance_ids': [
                 (0, 0, {'name': 'Monday Morning', 'dayofweek': '0', 'hour_from': 8, 'hour_to': 12}),
@@ -80,11 +81,7 @@ class TestAttendanceAutoClose(TransactionCase):
         # Mock current time as 22:00 (14 hours after check-in, exceeds max_time_in_zone of 12h)
         mock_now = datetime.combine(test_date, datetime.min.time()) + timedelta(hours=22)
 
-        with patch('odoo.addons.hr_attendance_late.models.hr_employee.datetime') as mock_datetime:
-            mock_datetime.now.return_value = mock_now
-            mock_datetime.combine = datetime.combine
-            mock_datetime.min = datetime.min
-
+        with freeze_time(mock_now):
             # Calculate attendance - should auto-close at 12 hours (max_time_in_zone)
             self.employee.update_extra_attendance_data(test_date, overwrite_existing=True)
 
@@ -114,11 +111,7 @@ class TestAttendanceAutoClose(TransactionCase):
         # Mock current time as 12:00 (4 hours after check-in, within max_time_in_zone)
         mock_now = datetime.combine(test_date, datetime.min.time()) + timedelta(hours=12)
 
-        with patch('odoo.addons.hr_attendance_late.models.hr_employee.datetime') as mock_datetime:
-            mock_datetime.now.return_value = mock_now
-            mock_datetime.combine = datetime.combine
-            mock_datetime.min = datetime.min
-
+        with freeze_time(mock_now):
             # Calculate attendance - should use current time
             self.employee.update_extra_attendance_data(test_date, overwrite_existing=True)
 

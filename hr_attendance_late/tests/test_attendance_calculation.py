@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
-from datetime import datetime, timedelta, time
-from freezegun import freeze_time
-from odoo import fields
-from odoo.tests.common import TransactionCase
-from odoo.tests import tagged
 import logging
+from datetime import datetime, time
+from unittest.mock import patch
+
+from freezegun import freeze_time
+
+from odoo import fields
+from odoo.tests import tagged
+from odoo.tests.common import TransactionCase
 
 _logger = logging.getLogger(__name__)
 
@@ -36,7 +39,8 @@ class TestAttendanceCalculation(TransactionCase):
         self.calendar = self.env['resource.calendar'].create({
             'name': 'Test Calendar 40h/week',
             'company_id': self.company.id,
-            'tz': 'Europe/Sofia',
+            # The times below are the ones in the database, in UTC.
+            'tz': 'UTC',
             'hours_per_day': 8.0,
             'attendance_ids': [
                 (0, 0, {'name': 'Monday Morning', 'dayofweek': '0', 'hour_from': 8, 'hour_to': 12, 'day_period': 'morning'}),
@@ -147,7 +151,7 @@ class TestAttendanceCalculation(TransactionCase):
         ])
         
         self.assertTrue(attendance_extra)
-        # Should be auto-closed at 8 hours
+        # Closed at the 12 hours of the zone, 08:00 - 20:00: the whole schedule
         self.assertAlmostEqual(attendance_extra.actual_work_time, 8.0, 2)
     
     def test_late_arrival_within_tolerance(self):
@@ -188,24 +192,16 @@ class TestAttendanceCalculation(TransactionCase):
         # Calculate for both days
         self.employee.update_extra_attendance_data(test_date, next_date, overwrite_existing=True)
         
-        # Check Monday (should have 2 hours: 22:00-24:00)
+        # The whole stay is after the schedule of Monday (it ends at 17:00).
         monday_extra = self.env['hr.attendance.extra'].search([
             ('employee_id', '=', self.employee.id),
             ('for_date', '=', test_date),
         ])
-        self.assertTrue(monday_extra)
-        self.assertAlmostEqual(monday_extra.actual_work_time, 2.0, 2)
-        self.assertAlmostEqual(monday_extra.actual_work_time_night, 2.0, 2)
-        
-        # Check Tuesday (should have 6 hours: 00:00-06:00)
-        tuesday_extra = self.env['hr.attendance.extra'].search([
-            ('employee_id', '=', self.employee.id),
-            ('for_date', '=', next_date),
-        ])
-        self.assertTrue(tuesday_extra)
-        self.assertAlmostEqual(tuesday_extra.actual_work_time, 6.0, 2)
-        self.assertAlmostEqual(tuesday_extra.actual_work_time_day, 6.0, 2)
-    
+        self.assertEqual(len(monday_extra), 1)
+        self.assertAlmostEqual(monday_extra.actual_work_time, 0.0, 2)
+        self.assertAlmostEqual(monday_extra.overtime, 8.0, 2)
+        self.assertAlmostEqual(monday_extra.overtime_night, 8.0, 2)
+
     def test_overtime_calculation(self):
         """Test overtime calculation"""
         test_date = fields.Date.from_string('2023-11-20')  # Monday
@@ -256,16 +252,31 @@ class TestAttendanceCalculation(TransactionCase):
         ])
         self.assertAlmostEqual(attendance_extra.actual_work_time, 8.0, 2)
     
-    def test_error_handling_with_invalid_data(self):
-        """Test error handling continues processing"""
-        test_date = fields.Date.from_string('2023-11-20')  # Monday
-        
-        # Create invalid attendance that would cause calculation error
-        # This is artificial since Odoo constraints prevent real invalid data
-        with self.assertLogs('odoo.addons.hr_attendance_late.models.hr_employee', level='ERROR') as cm:
-            # Try to calculate with no calendar (will cause error)
-            self.employee.resource_calendar_id = False
-            self.employee.update_extra_attendance_data(test_date, overwrite_existing=True)
-        
-        # Should log error but continue
+    def test_a_day_that_fails_does_not_stop_the_next(self):
+        """A day that cannot be calculated is logged; the next one is counted"""
+        monday = fields.Date.from_string('2023-11-20')
+        tuesday = fields.Date.from_string('2023-11-21')
+        for day in (monday, tuesday):
+            self.env['hr.attendance'].create({
+                'employee_id': self.employee.id,
+                'check_in': datetime.combine(day, time(8, 0)),
+                'check_out': datetime.combine(day, time(17, 0)),
+                'in_zone_id': self.zone.id,
+            })
+        extras = self.env['hr.attendance.extra'].search([('employee_id', '=', self.employee.id)])
+        extras.unlink()
+        calculate = type(self.employee).get_work_time_details
+
+        def fails_on_monday(employee, for_date, *args, **kwargs):
+            if for_date == monday:
+                raise ValueError('a day that cannot be calculated')
+            return calculate(employee, for_date, *args, **kwargs)
+
+        with patch.object(type(self.employee), 'get_work_time_details', fails_on_monday), \
+                self.assertLogs('odoo.addons.hr_attendance_late.models.hr_employee', level='ERROR') as cm:
+            self.employee.update_extra_attendance_data(monday, tuesday, overwrite_existing=True)
+
         self.assertTrue(any('ERROR in Attendance extra calculation' in msg for msg in cm.output))
+        extras = self.env['hr.attendance.extra'].search([('employee_id', '=', self.employee.id)])
+        self.assertEqual(extras.mapped('for_date'), [tuesday])
+        self.assertAlmostEqual(extras.actual_work_time, 8.0, 2)

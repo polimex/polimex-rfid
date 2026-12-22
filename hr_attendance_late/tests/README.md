@@ -29,7 +29,7 @@ python odoo-bin -c /path/to/odoo.conf -d test_db --test-enable --test-tags=/hr_a
 
 ### 3. test_missing_checkout_exceeds_max_time
 - Липсващ check-out след изтичане на max_time_in_zone
-- Автоматично затваря с auto_close_time_for_zone часове
+- Автоматично затваря на max_time_in_zone часа след идването
 
 ### 4. test_late_arrival_within_tolerance
 - Закъснение в рамките на толеранса на отдела
@@ -37,7 +37,7 @@ python odoo-bin -c /path/to/odoo.conf -d test_db --test-enable --test-tags=/hr_a
 
 ### 5. test_multi_day_attendance
 - Нощна смяна през два дни
-- Правилно разделя часовете между дните
+- Часовете след графика са извънредни за деня на идването, нощната част - също
 
 ### 6. test_overtime_calculation
 - Извънреден труд след редовното работно време
@@ -47,9 +47,9 @@ python odoo-bin -c /path/to/odoo.conf -d test_db --test-enable --test-tags=/hr_a
 - Автоматично преизчисление при промяна на attendance
 - Симулира out-of-order RFID събития
 
-### 8. test_error_handling_with_invalid_data
+### 8. test_a_day_that_fails_does_not_stop_the_next
 - Обработка на грешки без спиране на процеса
-- Логва грешки и продължава с другите служители
+- Логва грешката и смята следващия ден
 
 ## Важни бележки
 
