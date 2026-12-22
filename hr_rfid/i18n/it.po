@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-22 18:46\n"
+"PO-Revision-Date: 2026-12-22 19:33\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -2333,6 +2333,11 @@ msgstr ""
 "se le assegnazioni esistenti devono essere prima cancellate."
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__hand
+msgid "By hand"
+msgstr "A mano"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__5
 msgid "CRC Error"
 msgstr "Errore CRC"
@@ -2695,6 +2700,11 @@ msgstr "Modifica e Applica"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_def_acc_gr_wiz
 msgid "Change and Apply for Everyone"
 msgstr "Modifica e Applica per Tutti"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_check_code
+msgid "Check Code"
+msgstr "Codice di controllo"
 
 #. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_access_group_check_doors_action
@@ -4414,6 +4424,11 @@ msgid ""
 msgstr ""
 "Spiegazione dettagliata dell'errore o della condizione dell'evento. Fornisce"
 " contesto per la risoluzione dei problemi di sistema."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_key_conflict
+msgid "Different Keys Received"
+msgstr "Chiavi diverse ricevute"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_digest_digest
@@ -6637,10 +6652,10 @@ msgid ""
 "- Out8 show whether the alarm lines are on; switch them from the alarm lines"
 " of the controller."
 msgstr ""
-"Nelle righe \"Ritardo Accensione\" e \"Ritardo Spegnimento\" vengono "
-"salvate solo Uscita1 - Uscita4. Uscita5 - Uscita8 mostrano se le linee di "
-"allarme sono inserite; per inserirle o disinserirle, usare le linee di "
-"allarme del controller."
+"Nelle righe \"Ritardo Accensione\" e \"Ritardo Spegnimento\" vengono salvate"
+" solo Uscita1 - Uscita4. Uscita5 - Uscita8 mostrano se le linee di allarme "
+"sono inserite; per inserirle o disinserirle, usare le linee di allarme del "
+"controller."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__enableDC
@@ -7881,6 +7896,17 @@ msgid "More information"
 msgstr "Ulteriori informazioni"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_key_conflict
+msgid ""
+"More than one key came for this serial number while the first was waiting "
+"for approval. Check the device before you approve it. Computed from the key "
+"record of the device, not stored."
+msgstr ""
+"Per questo numero di serie è arrivata più di una chiave mentre la prima era "
+"in attesa di approvazione. Controllare il dispositivo prima di approvarlo. "
+"Calcolato dal record della chiave del dispositivo, non memorizzato."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_replace_wiz_view_form
 msgid "Move"
 msgstr "Sposta"
@@ -8951,14 +8977,15 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_io_table_wiz
 msgid ""
-"Out8 of the row \"On Delay\" switches the alarm lines on: add 1 for line 1, "
-"2 for line 2, 4 for line 3 and 8 for line 4; 0 switches them all off. Left "
-"as it is, the lines stay as they are."
+"Out8 of the row \"On Delay\" says which alarm lines the controller watches: "
+"add 1 for line 1, 2 for line 2, 4 for line 3 and 8 for line 4; 0 is for "
+"none. A change starts to work after the power of the controller is switched "
+"off and on again."
 msgstr ""
-"Uscita8 della riga \"Ritardo Accensione\" attiva le linee di allarme: "
-"sommare 1 per la linea 1, 2 per la linea 2, 4 per la linea 3 e 8 per la "
-"linea 4; 0 le disattiva tutte. Se il valore resta invariato, le linee "
-"rimangono come sono."
+"Uscita8 della riga \"Ritardo Accensione\" indica quali linee di allarme "
+"sono monitorate dal controller: sommare 1 per la linea 1, 2 per la linea 2, "
+"4 per la linea 3 e 8 per la linea 4; 0 indica nessuna. La modifica diventa "
+"effettiva dopo aver spento e riacceso l'alimentazione del controller."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__alarm_lines_shown
@@ -8967,9 +8994,9 @@ msgid ""
 "switched only if it is changed; otherwise they stay as they are on the "
 "controller."
 msgstr ""
-"Valore di Uscita8 della riga \"Ritardo Accensione\" al momento "
-"dell'apertura della tabella. Le linee di allarme vengono commutate solo se "
-"il valore viene modificato; altrimenti rimangono come sono sul controller."
+"Valore di Uscita8 della riga \"Ritardo Accensione\" al momento dell'apertura"
+" della tabella. Le linee di allarme vengono commutate solo se il valore "
+"viene modificato; altrimenti rimangono come sono sul controller."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_row__out1
@@ -10501,6 +10528,11 @@ msgid "Scan for RFID controllers connected to your module."
 msgstr "Cercare i controller RFID connessi al modulo."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_key_state
+msgid "Secure Key"
+msgstr "Chiave di sicurezza"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Security"
 msgstr "Sicurezza"
@@ -11095,6 +11127,17 @@ msgid "Short"
 msgstr "Breve"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_check_code
+msgid ""
+"Short code of the key that waits for approval. A device that shows a check "
+"code on its own page must show this one. Computed from the waiting key, not "
+"stored."
+msgstr ""
+"Codice breve della chiave in attesa di approvazione. Un dispositivo che "
+"mostra un codice di controllo sulla propria pagina deve mostrare questo. "
+"Calcolato dalla chiave in attesa, non memorizzato."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
 #: model_terms:ir.ui.view,arch_db:hr_rfid.webstack_view_search
 msgid "Show all"
@@ -11277,6 +11320,11 @@ msgstr "Stato: Negato"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_search
 msgid "Status: Granted"
 msgstr "Stato: Concesso"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__stopped_by
+msgid "Stopped By"
+msgstr "Bloccata da"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_alarm_group__child_ids
@@ -13996,6 +14044,18 @@ msgid "Where: %s"
 msgstr "Dove: %s"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_key_state
+msgid ""
+"Whether a person approved the device's own key. A device with newer firmware"
+" works only after that; one with older firmware has no key of its own. "
+"Computed from the key record of the device, not stored."
+msgstr ""
+"Indica se una persona ha approvato la chiave propria del dispositivo. Un "
+"dispositivo con firmware più recente funziona solo dopo tale approvazione; "
+"uno con firmware meno recente non ha una chiave propria. Calcolato dal "
+"record della chiave del dispositivo, non memorizzato."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__last_update
 msgid ""
 "Whether the module is currently reachable. Set when it checks in and cleared"
@@ -14071,6 +14131,20 @@ msgid "Who: %s"
 msgstr "Chi: %s"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__stopped_by
+msgid ""
+"Why a card that was working no longer works. By hand: somebody stopped it, "
+"for example a lost card, and it works again only when switched on or given "
+"new dates. With its owner: the person was archived, and it works again when "
+"the person is restored. Empty when the card works or waits for its dates."
+msgstr ""
+"Motivo per cui una tessera che funzionava non funziona più. A mano: qualcuno"
+" l'ha bloccata, per esempio perché smarrita, e torna a funzionare solo "
+"quando viene riattivata o riceve nuove date. Con il titolare: la persona è "
+"stata archiviata e la tessera torna a funzionare quando la persona viene "
+"ripristinata. Vuoto quando la tessera funziona o è in attesa delle sue date."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__card_input_type__w34s
 #: model:ir.model.fields.selection,name:hr_rfid.selection__res_company__card_input_type__w34s
 msgid "Wiegand 34 bit (10d)"
@@ -14081,6 +14155,11 @@ msgstr "Wiegand 34 bit (10d)"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__res_company__card_input_type__w34
 msgid "Wiegand 34 bit (5d+5d)"
 msgstr "Wiegand 34 bit (5d+5d)"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__owner
+msgid "With its owner"
+msgstr "Con il titolare"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_webstack_replace_wiz

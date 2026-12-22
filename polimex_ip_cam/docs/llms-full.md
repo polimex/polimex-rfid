@@ -2,7 +2,7 @@
 id: polimex_ip_cam
 title: IP Camera Management
 module: polimex_ip_cam
-module_version: 19.0.1.20.7
+module_version: 19.0.1.20.8
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Module for managing IP cameras via manufacturers integration integration
-last_updated: '2026-12-15'
-source_digest: sha256:6344f8676b8fc8c4474e2ff8cfc8c6390a10ad8a7e59bb15dd724b93f57bbd23
+last_updated: '2026-12-22'
+source_digest: sha256:3c8d5acd2e16be135207af92bf1535e3f1c3db2f997a4516d1787514de29716b
 depends:
 - hr_rfid
 entities:
@@ -54,7 +54,7 @@ counts:
   models: 13
   views: 18
   access_rules: 9
-  record_rules: 6
+  record_rules: 7
   crons: 0
   images: 2
 images:
@@ -76,7 +76,7 @@ chunking:
 ---
 
 
-# IP Camera Management - `polimex_ip_cam` v19.0.1.20.7
+# IP Camera Management - `polimex_ip_cam` v19.0.1.20.8
 
 Module for managing IP cameras via manufacturers integration integration
 
@@ -88,7 +88,7 @@ Module for managing IP cameras via manufacturers integration integration
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `polimex_ip_cam`
-- **Version**: `19.0.1.20.7`
+- **Version**: `19.0.1.20.8`
 - **Category**: Hidden/Tools
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -667,6 +667,11 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 Top-level functions that sit outside any Odoo model class. Use this section to answer 'how do I call this programmatically' and 'what happens at install/uninstall'.
 
 
+### Install / uninstall hooks
+
+- **(uninstall)** **`uninstall_hook(env)`** - `__init__.py:9`
+  - Give the company rules of hr_rfid back as hr_rfid defines them: the ones of this module ask for the camera, a field that goes with the module.
+
 ### Public helpers
 
 - **`IpcamController.parse_xml_to_dict(self, element)`** - `controllers/anpr_controller.py:36`
@@ -914,11 +919,30 @@ Who can do what. Answer access-related questions from this section.
                 ('contact_id.company_id', '=', False),
                 '&', ('employee_id', '=', False),
                 '&', ('contact_id', '=', False),
-                '|', '|', '|', '|', '|', '|',
+                '|', '|', '|', '|', '|', '|', '|', '|',
                 ('camera_id.company_id', 'in', company_ids),
+                ('camera_id.company_id', '=', False),
                 ('reader_id.camera_id.company_id', 'in', company_ids),
+                ('reader_id.camera_id.company_id', '=', False),
                 ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
                 ('reader_id.controller_id.webstack_id.shared_company_ids', 'in', company_ids),
+                '&', ('reader_id', '=', False), ('camera_id', '=', False),
+                '&', ('reader_id.controller_id', '=', False),
+                ('reader_id.camera_id', '=', False),
+                ('reader_id.controller_id.webstack_id.company_id', '=', False)
+            ]`
+- **`hr_rfid.ir_rule_hr_rfid_event_user_multi_company_write`** on `model_hr_rfid_event_user` - perms=`WCD`, groups=`global`, domain=`[
+                '|', '|',
+                ('employee_id.company_id', 'in', company_ids),
+                ('contact_id.company_id', 'in', company_ids),
+                '&', ('employee_id', '=', False),
+                '&', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False),
+                '|', '|', '|', '|', '|', '|', '|',
+                ('camera_id.company_id', 'in', company_ids),
+                ('camera_id.company_id', '=', False),
+                ('reader_id.camera_id.company_id', 'in', company_ids),
+                ('reader_id.camera_id.company_id', '=', False),
+                ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
                 '&', ('reader_id', '=', False), ('camera_id', '=', False),
                 '&', ('reader_id.controller_id', '=', False),
                 ('reader_id.camera_id', '=', False),
@@ -1134,6 +1158,6 @@ Commit `5613cc9c06` (2025-03-28): Fix typo in method name for danger balloon not
 ## Source provenance <a id='provenance'></a>
 
 - Module: `polimex_ip_cam`
-- Source digest: `sha256:6344f8676b8fc8c4474e2ff8cfc8c6390a10ad8a7e59bb15dd724b93f57bbd23`
-- Generated at: `2026-12-15T13:43:22+00:00`
+- Source digest: `sha256:3c8d5acd2e16be135207af92bf1535e3f1c3db2f997a4516d1787514de29716b`
+- Generated at: `2026-12-22T17:43:15+00:00`
 - Generator: `polimex_module_knowledge`

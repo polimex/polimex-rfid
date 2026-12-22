@@ -93,6 +93,21 @@ class TestRfidLeaveBlock(TransactionCase):
         self.assertEqual(leave.rfid_block_ids.state, "active")
         self.assertEqual(leave.rfid_block_ids.blocked_card_ids, card)
 
+    def test_a_person_archived_during_the_leave_gets_no_cards_at_its_end(self):
+        card = self._card("0000000073")
+        with freeze_time(NOW):
+            leave = self._leave()
+            self._approve(leave)
+        self.assertFalse(card.active)
+        self.employee.active = False
+        with freeze_time(leave.date_to + timedelta(minutes=10)):
+            self.Block._cron_follow_the_leaves()
+
+        self.assertEqual(leave.rfid_block_ids.state, "restored")
+        self.assertFalse(card.active)
+        self.employee.active = True
+        self.assertTrue(card.active)
+
     @freeze_time(NOW)
     def test_a_leave_already_begun_stops_the_cards_at_once(self):
         """Headline: 2 working cards and 1 switched off - only the 2 stop."""

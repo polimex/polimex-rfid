@@ -2004,6 +2004,11 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__hand
+msgid "By hand"
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__5
 msgid "CRC Error"
 msgstr ""
@@ -2351,6 +2356,11 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_def_acc_gr_wiz
 msgid "Change and Apply for Everyone"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_check_code
+msgid "Check Code"
 msgstr ""
 
 #. module: hr_rfid
@@ -3820,6 +3830,11 @@ msgstr ""
 msgid ""
 "Detailed explanation of the error or event condition. Provides context for "
 "troubleshooting system issues."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_key_conflict
+msgid "Different Keys Received"
 msgstr ""
 
 #. module: hr_rfid
@@ -6899,6 +6914,14 @@ msgid "More information"
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_key_conflict
+msgid ""
+"More than one key came for this serial number while the first was waiting "
+"for approval. Check the device before you approve it. Computed from the key "
+"record of the device, not stored."
+msgstr ""
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_replace_wiz_view_form
 msgid "Move"
 msgstr ""
@@ -7826,9 +7849,10 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_io_table_wiz
 msgid ""
-"Out8 of the row \"On Delay\" switches the alarm lines on: add 1 for line 1, "
-"2 for line 2, 4 for line 3 and 8 for line 4; 0 switches them all off. Left "
-"as it is, the lines stay as they are."
+"Out8 of the row \"On Delay\" says which alarm lines the controller watches: "
+"add 1 for line 1, 2 for line 2, 4 for line 3 and 8 for line 4; 0 is for "
+"none. A change starts to work after the power of the controller is switched "
+"off and on again."
 msgstr ""
 
 #. module: hr_rfid
@@ -9220,6 +9244,11 @@ msgid "Scan for RFID controllers connected to your module."
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_key_state
+msgid "Secure Key"
+msgstr ""
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Security"
 msgstr ""
@@ -9698,6 +9727,14 @@ msgid "Short"
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_check_code
+msgid ""
+"Short code of the key that waits for approval. A device that shows a check "
+"code on its own page must show this one. Computed from the waiting key, not "
+"stored."
+msgstr ""
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
 #: model_terms:ir.ui.view,arch_db:hr_rfid.webstack_view_search
 msgid "Show all"
@@ -9858,6 +9895,11 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_search
 msgid "Status: Granted"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__stopped_by
+msgid "Stopped By"
 msgstr ""
 
 #. module: hr_rfid
@@ -12106,6 +12148,14 @@ msgid "Where: %s"
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_key_state
+msgid ""
+"Whether a person approved the device's own key. A device with newer firmware"
+" works only after that; one with older firmware has no key of its own. "
+"Computed from the key record of the device, not stored."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__last_update
 msgid ""
 "Whether the module is currently reachable. Set when it checks in and cleared"
@@ -12165,6 +12215,15 @@ msgid "Who: %s"
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__stopped_by
+msgid ""
+"Why a card that was working no longer works. By hand: somebody stopped it, "
+"for example a lost card, and it works again only when switched on or given "
+"new dates. With its owner: the person was archived, and it works again when "
+"the person is restored. Empty when the card works or waits for its dates."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__card_input_type__w34s
 #: model:ir.model.fields.selection,name:hr_rfid.selection__res_company__card_input_type__w34s
 msgid "Wiegand 34 bit (10d)"
@@ -12174,6 +12233,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__card_input_type__w34
 #: model:ir.model.fields.selection,name:hr_rfid.selection__res_company__card_input_type__w34
 msgid "Wiegand 34 bit (5d+5d)"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__owner
+msgid "With its owner"
 msgstr ""
 
 #. module: hr_rfid

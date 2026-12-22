@@ -1,5 +1,4 @@
 <odoo>
-    <data>
         <record id="view_hr_rfid_user_ev_form_anpr_ext" model="ir.ui.view">
             <field name="name">hr.rfid.user.ev.form.anpr.ext</field>
             <field name="model">hr.rfid.event.user</field>
@@ -34,5 +33,4 @@
             </field>
         </record>
 
-    </data>
 </odoo>

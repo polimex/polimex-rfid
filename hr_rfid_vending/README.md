@@ -24,7 +24,7 @@ RFID Vending integrates EXECUTIVE-based vending machines with Odoo's RFID system
 - **Spending Limits**: Daily/monthly limits
 
 ### Financial Control
-- **Balance Management**: Add/deduct employee balances
+- **Balance Management**: Add/deduct employee balances. With several companies, a balance is changed only from the company of the employee, a sale only from the company of the machine
 - **Payroll Integration**: Deduct from salary
 - **Subsidy System**: Company-subsidized products
 - **Cash Collection**: Track physical cash removal

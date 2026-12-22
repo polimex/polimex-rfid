@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-22 18:33\n"
+"PO-Revision-Date: 2026-12-22 19:18\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -2322,6 +2322,11 @@ msgstr ""
 "съществуващите присвоявания да бъдат изтрити предварително."
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__hand
+msgid "By hand"
+msgstr "Ръчно"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__5
 msgid "CRC Error"
 msgstr "Грешка CRC"
@@ -2683,6 +2688,11 @@ msgstr "Промяна и прилагане"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_def_acc_gr_wiz
 msgid "Change and Apply for Everyone"
 msgstr "Промяна и прилагане за всички"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_check_code
+msgid "Check Code"
+msgstr "Код за сверка"
 
 #. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_access_group_check_doors_action
@@ -4383,6 +4393,11 @@ msgid ""
 msgstr ""
 "Подробно обяснение на грешката или състоянието на събитието. Предоставя "
 "контекст за отстраняване на проблеми в системата."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_key_conflict
+msgid "Different Keys Received"
+msgstr "Получени са различни ключове"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_digest_digest
@@ -6589,8 +6604,8 @@ msgid ""
 " of the controller."
 msgstr ""
 "В редовете \"Забавяне при включване\" и \"Забавяне при изключване\" се "
-"запазват само Изх1 - Изход4. Изх5 - Изход8 показват дали алармените линии "
-"са включени; превключвайте ги от алармените линии на контролера."
+"запазват само Изх1 - Изход4. Изх5 - Изход8 показват дали алармените линии са"
+" включени; превключвайте ги от алармените линии на контролера."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__enableDC
@@ -7819,6 +7834,17 @@ msgid "More information"
 msgstr "Повече информация"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_key_conflict
+msgid ""
+"More than one key came for this serial number while the first was waiting "
+"for approval. Check the device before you approve it. Computed from the key "
+"record of the device, not stored."
+msgstr ""
+"За този сериен номер е получен повече от един ключ, докато първият чака "
+"разрешение. Проверете устройството, преди да го разрешите. Изчислява се от "
+"записа за ключа на устройството и не се съхранява."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_replace_wiz_view_form
 msgid "Move"
 msgstr "Премести"
@@ -8880,14 +8906,15 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_io_table_wiz
 msgid ""
-"Out8 of the row \"On Delay\" switches the alarm lines on: add 1 for line 1, "
-"2 for line 2, 4 for line 3 and 8 for line 4; 0 switches them all off. Left "
-"as it is, the lines stay as they are."
+"Out8 of the row \"On Delay\" says which alarm lines the controller watches: "
+"add 1 for line 1, 2 for line 2, 4 for line 3 and 8 for line 4; 0 is for "
+"none. A change starts to work after the power of the controller is switched "
+"off and on again."
 msgstr ""
-"Изход8 на реда \"Забавяне при включване\" включва алармените линии: "
-"добавете 1 за линия 1, 2 за линия 2, 4 за линия 3 и 8 за линия 4; 0 "
-"изключва всички. Ако стойността остане непроменена, линиите остават в "
-"текущото си състояние."
+"Изход8 на реда \"Забавяне при включване\" определя кои алармени линии следи "
+"контролерът: добавете 1 за линия 1, 2 за линия 2, 4 за линия 3 и 8 за линия "
+"4; 0 означава нито една. Промяната влиза в сила, след като захранването на "
+"контролера бъде изключено и отново включено."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__alarm_lines_shown
@@ -10430,6 +10457,11 @@ msgid "Scan for RFID controllers connected to your module."
 msgstr "Сканирайте за RFID контролери, свързани с вашия модул."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_key_state
+msgid "Secure Key"
+msgstr "Защитен ключ"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Security"
 msgstr "Сигурност"
@@ -11022,6 +11054,17 @@ msgid "Short"
 msgstr "Кратък"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_check_code
+msgid ""
+"Short code of the key that waits for approval. A device that shows a check "
+"code on its own page must show this one. Computed from the waiting key, not "
+"stored."
+msgstr ""
+"Кратък код на ключа, който чака разрешение. Устройство, което показва код за"
+" сверка на собствената си страница, трябва да показва този код. Изчислява се"
+" от чакащия ключ и не се съхранява."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
 #: model_terms:ir.ui.view,arch_db:hr_rfid.webstack_view_search
 msgid "Show all"
@@ -11203,6 +11246,11 @@ msgstr "Статус: Отказан"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_search
 msgid "Status: Granted"
 msgstr "Статус: Разрешен"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__stopped_by
+msgid "Stopped By"
+msgstr "Причина за спиране"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_alarm_group__child_ids
@@ -13889,6 +13937,17 @@ msgid "Where: %s"
 msgstr "Къде: %s"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_key_state
+msgid ""
+"Whether a person approved the device's own key. A device with newer firmware"
+" works only after that; one with older firmware has no key of its own. "
+"Computed from the key record of the device, not stored."
+msgstr ""
+"Дали човек е разрешил собствения ключ на устройството. Устройство с по-нов "
+"фърмуер работи едва след това; устройство с по-стар фърмуер няма собствен "
+"ключ. Изчислява се от записа за ключа на устройството и не се съхранява."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__last_update
 msgid ""
 "Whether the module is currently reachable. Set when it checks in and cleared"
@@ -13963,6 +14022,20 @@ msgid "Who: %s"
 msgstr "Кой: %s"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__stopped_by
+msgid ""
+"Why a card that was working no longer works. By hand: somebody stopped it, "
+"for example a lost card, and it works again only when switched on or given "
+"new dates. With its owner: the person was archived, and it works again when "
+"the person is restored. Empty when the card works or waits for its dates."
+msgstr ""
+"Защо карта, която е работила, вече не работи. Ръчно: някой я е спрял, "
+"например при изгубена карта, и тя заработва отново само когато бъде включена"
+" или получи нови дати. Заедно с притежателя: лицето е архивирано и картата "
+"заработва отново, когато то бъде възстановено. Празно, когато картата работи"
+" или изчаква датите си."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__card_input_type__w34s
 #: model:ir.model.fields.selection,name:hr_rfid.selection__res_company__card_input_type__w34s
 msgid "Wiegand 34 bit (10d)"
@@ -13973,6 +14046,11 @@ msgstr "Wiegand 34 бита (10d)"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__res_company__card_input_type__w34
 msgid "Wiegand 34 bit (5d+5d)"
 msgstr "Wiegand 34 бита (5d+5d)"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__owner
+msgid "With its owner"
+msgstr "Заедно с притежателя"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_webstack_replace_wiz

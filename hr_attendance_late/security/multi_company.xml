@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    <data>
         <record id="ir_rule_hr_attendance_late_multi_company" model="ir.rule">
             <field name="name">Attendance extra calcs: Multi Company</field>
             <field name="model_id" ref="model_hr_attendance_extra"/>
@@ -11,9 +10,9 @@
                 ]
             </field>
             <field name="perm_read" eval="True"/>
-            <field name="perm_write" eval="False"/>
-            <field name="perm_create" eval="False"/>
-            <field name="perm_unlink" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
         </record>
 
         <record id="ir_rule_hr_legal_rate_multi_company" model="ir.rule">
@@ -26,5 +25,4 @@
                 ]
             </field>
         </record>
-    </data>
 </odoo>

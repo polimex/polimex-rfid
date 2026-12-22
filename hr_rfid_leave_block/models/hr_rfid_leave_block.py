@@ -62,8 +62,12 @@ class HrRfidLeaveBlock(models.Model):
             # (skip ones already re-enabled manually) to avoid command churn.
             cards = block.with_context(active_test=False).blocked_card_ids
             cards = cards.filtered(lambda c: not c.active)
-            if cards:
-                cards.write({'active': True})
+            # Of a person archived meanwhile they come back with the person.
+            archived = cards.filtered(lambda c: c.employee_id and not c.employee_id.active)
+            if archived:
+                archived.write({'stopped_by': 'owner'})
+            if cards - archived:
+                (cards - archived).write({'active': True})
             block.write({'state': 'restored', 'restored_at': fields.Datetime.now()})
 
     @api.model

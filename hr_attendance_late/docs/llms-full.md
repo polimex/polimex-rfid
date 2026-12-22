@@ -2,7 +2,7 @@
 id: hr_attendance_late
 title: Late Attendance
 module: hr_attendance_late
-module_version: 19.0.2.4.0
+module_version: 19.0.2.4.2
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Enhances employee attendance tracking with additional work time calculations
-last_updated: '2026-11-20'
-source_digest: sha256:5e16fa2bf7ee975beaca74a19001d4bc4fbb1e91ee3f56e016b1cdea19ca46c6
+last_updated: '2026-12-22'
+source_digest: sha256:804340277d9c1e2300438390f1a8c82338914ed4ed47bc147bca346aae8d42b5
 depends:
 - hr_attendance
 - digest
@@ -73,7 +73,7 @@ chunking:
 ---
 
 
-# Late Attendance - `hr_attendance_late` v19.0.2.4.0
+# Late Attendance - `hr_attendance_late` v19.0.2.4.2
 
 Enhances employee attendance tracking with additional work time calculations
 
@@ -85,7 +85,7 @@ Enhances employee attendance tracking with additional work time calculations
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendance_late`
-- **Version**: `19.0.2.4.0`
+- **Version**: `19.0.2.4.2`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -472,15 +472,15 @@ Python class `Digest` in `models/digest.py:8`.  Model.  Inherits: `digest.digest
 | `kpi_hr_rfid_att_early_come` | Boolean | Early come |  | ✓ | Include a 'Count of employees who arrived early today' KPI in the digest email. |
 | `kpi_hr_rfid_att_late` | Boolean | Late |  | ✓ | Include a 'Count of late arrivals' KPI in the digest email. |
 | `kpi_hr_rfid_att_leave` | Boolean | Early leave |  | ✓ | Include a 'Count of employees who left early' KPI in the digest email. |
-| `kpi_hr_rfid_att_overtime` | Boolean | Overtime |  | ✓ | Include a 'Count of employees who stayed past contract hours' KPI in the digest  |
-| `kpi_hr_rfid_att_extra` | Boolean | Extra time |  | ✓ | Include a 'Count of employees with extra unrecorded time' KPI in the digest emai |
-| `kpi_hr_rfid_att_no_show` | Boolean | No-show |  | ✓ | Include a 'Count of employees who were scheduled but did not show up' KPI in the |
-| `kpi_hr_rfid_att_early_come_value` | Integer | Kpi Hr Rfid Att Early Come Value |  | - | Live count of employees who checked in before their schedule start during the di |
-| `kpi_hr_rfid_att_late_value` | Integer | Kpi Hr Rfid Att Late Value |  | - | Live count of employees who checked in after their schedule start during the dig |
-| `kpi_hr_rfid_att_leave_value` | Integer | Kpi Hr Rfid Att Leave Value |  | - | Live count of employees who checked out before their schedule end during the dig |
+| `kpi_hr_rfid_att_overtime` | Boolean | Overtime |  | ✓ | Include a 'Count of employees who stayed past contract hours' KPI in the digest email. |
+| `kpi_hr_rfid_att_extra` | Boolean | Extra time |  | ✓ | Include a 'Count of employees with extra unrecorded time' KPI in the digest email. |
+| `kpi_hr_rfid_att_no_show` | Boolean | No-show |  | ✓ | Include a 'Count of employees who were scheduled but did not show up' KPI in the digest email. |
+| `kpi_hr_rfid_att_early_come_value` | Integer | Kpi Hr Rfid Att Early Come Value |  | - | Live count of employees who checked in before their schedule start during the digest window. |
+| `kpi_hr_rfid_att_late_value` | Integer | Kpi Hr Rfid Att Late Value |  | - | Live count of employees who checked in after their schedule start during the digest window. |
+| `kpi_hr_rfid_att_leave_value` | Integer | Kpi Hr Rfid Att Leave Value |  | - | Live count of employees who checked out before their schedule end during the digest window. |
 | `kpi_hr_rfid_att_overtime_value` | Integer | Kpi Hr Rfid Att Overtime Value |  | - | Live count of employees with recorded overtime during the digest window. |
 | `kpi_hr_rfid_att_extra_value` | Integer | Kpi Hr Rfid Att Extra Value |  | - | Live count of employees with extra unrecorded time during the digest window. |
-| `kpi_hr_rfid_att_no_show_value` | Integer | Kpi Hr Rfid Att No Show Value |  | - | Live count of scheduled employees with no attendance (no-show) during the digest |
+| `kpi_hr_rfid_att_no_show_value` | Integer | Kpi Hr Rfid Att No Show Value |  | - | Live count of scheduled employees with no attendance (no-show) during the digest window. |
 
 ### `hr.attendance` <a id='model-hr-attendance'></a>
 Python class `HrAttendance` in `models/hr_attendance.py:6`.  Model.  Inherits: `hr.attendance`.
@@ -501,24 +501,24 @@ Python class `HrAttendanceExtra` in `models/hr_attendance_extra.py:6`.  Model.  
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `for_date` | Date | Date | ✓ | ✓ | The specific date for which attendance calculations are performed.          • Fo |
-| `employee_id` | Many2one → \`hr.employee\` | Employee | ✓ | ✓ | The employee for whom attendance calculations are performed.                  •  |
-| `department_id` | Many2one | Department |  | ✓ | The department of the employee (automatically filled).                  • Source |
-| `actual_work_time` | Float | Actual Work Time |  | ✓ | Total hours actually worked on this date (including day and night time).         |
-| `actual_work_time_day` | Float | Actual Day Time |  | ✓ | Hours worked during standard daytime period.                  • Format: Hours in |
-| `actual_work_time_night` | Float | Actual Night Time |  | ✓ | Hours worked during night shift period.                  • Format: Hours in deci |
-| `theoretical_work_time` | Float | Theoretical Work Time |  | ✓ | Expected work hours according to employee's work schedule.                  • So |
-| `late_time` | Float | Late Arrival Time |  | ✓ | Hours the employee arrived late to work.                  • Calculation: Time be |
-| `early_leave_time` | Float | Early Departure Time |  | ✓ | Hours the employee left work early.                  • Calculation: Time between |
-| `early_come_time` | Float | Early Arrival Time |  | ✓ | Hours the employee arrived before scheduled start time.                  • Calcu |
-| `first_in` | Float | First In |  | ✓ | Time of the first badge-in for the day, in the employee's local time.          • |
-| `last_out` | Float | Last Out |  | ✓ | Time of the last badge-out for the day, in the employee's local time.          • |
-| `overtime` | Float | Overtime Hours |  | ✓ | Additional hours worked beyond the scheduled work time.                  • Calcu |
-| `overtime_night` | Float | Night Overtime Hours |  | ✓ | Overtime hours worked during night shift period.                  • Period: Nigh |
-| `extra_time` | Float | Extra Time |  | ✓ | Additional work time that doesn't qualify as standard overtime.                  |
-| `extra_night` | Float | Extra Night Time |  | ✓ | Extra work time performed during night shift hours.                  • Period: N |
-| `shift_number` | Integer | Shift Number |  | ✓ | Identifier for the work shift on this date.                  • Purpose: Distingu |
-| `attendance_count` | Char | Attendance Records |  | - | Number of check-in/check-out records for this date.                  • Computati |
+| `for_date` | Date | Date | ✓ | ✓ | The specific date for which attendance calculations are performed. • Format: YYYY-MM-DD • Purpose: Groups all attendance records for a single working day • Effect: All time calculations are based on this date's attendance records Note: This is the primary date used for reporting and time calculations. |
+| `employee_id` | Many2one → \`hr.employee\` | Employee | ✓ | ✓ | The employee for whom attendance calculations are performed. • Required: Must select an employee • Effect: All time calculations are specific to this employee • Cascade: Record is deleted if employee is deleted Note: Used to link attendance data with employee work schedules and department settings. |
+| `department_id` | Many2one | Department |  | ✓ | The department of the employee (automatically filled). • Source: Copied from employee's department • Purpose: Used for department-specific attendance reports and calculations • Read-only: Updates automatically when employee's department changes Note: Stored for faster reporting and filtering by department. |
+| `actual_work_time` | Float | Actual Work Time |  | ✓ | Total hours actually worked on this date (including day and night time). • Format: Hours in decimal format (e.g., 8.5 = 8 hours 30 minutes) • Calculation: Sum of all work periods between check-in and check-out • Includes: Both regular hours and overtime periods Note: This is the total productive time, excluding breaks and non-work periods. |
+| `actual_work_time_day` | Float | Actual Day Time |  | ✓ | Hours worked during standard daytime period. • Format: Hours in decimal format (e.g., 7.5 = 7 hours 30 minutes) • Period: Typically 06:00-22:00 (configurable per company) • Purpose: Separate day hours from night hours for different pay rates Note: Used for calculating regular pay rates vs. night shift premiums. |
+| `actual_work_time_night` | Float | Actual Night Time |  | ✓ | Hours worked during night shift period. • Format: Hours in decimal format (e.g., 1.0 = 1 hour) • Period: Typically 22:00-06:00 (configurable per company) • Premium: Usually paid at higher rate than day hours Note: Night hours often qualify for additional compensation per labor agreements. |
+| `theoretical_work_time` | Float | Theoretical Work Time |  | ✓ | Expected work hours according to employee's work schedule. • Source: Based on employee's resource calendar for this date • Format: Hours in decimal format (e.g., 8.0 = 8 hours) • Purpose: Baseline for calculating overtime, late arrivals, and early departures Note: This is the scheduled work time, not necessarily what was actually worked. |
+| `late_time` | Float | Late Arrival Time |  | ✓ | Hours the employee arrived late to work. • Calculation: Time between scheduled start and actual first check-in • Format: Hours in decimal format (e.g., 0.25 = 15 minutes late) • Threshold: Based on department's late arrival tolerance settings Note: May affect attendance bonuses or result in deductions depending on company policy. |
+| `early_leave_time` | Float | Early Departure Time |  | ✓ | Hours the employee left work early. • Calculation: Time between actual last check-out and scheduled end time • Format: Hours in decimal format (e.g., 0.5 = 30 minutes early) • Impact: May result in reduced pay or attendance penalties Note: Early departures without approval may affect performance evaluations. |
+| `early_come_time` | Float | Early Arrival Time |  | ✓ | Hours the employee arrived before scheduled start time. • Calculation: Time between actual first check-in and scheduled start • Format: Hours in decimal format (e.g., 0.25 = 15 minutes early) • Recognition: Shows employee punctuality and dedication Note: Early arrivals may qualify for recognition but typically don't count as overtime. |
+| `first_in` | Float | First In |  | ✓ | Time of the first badge-in for the day, in the employee's local time. • Format: Hour as a decimal (e.g., 8.25 = 08:15) • Source: The earliest check-in of the day's attendance records • Usage: The classic "came at / left at" column on daily and monthly working-time reports, and averages on the Working Time dashboard. |
+| `last_out` | Float | Last Out |  | ✓ | Time of the last badge-out for the day, in the employee's local time. • Format: Hour as a decimal (e.g., 17.5 = 17:30) • Source: The latest check-out of the day's attendance records • Usage: The classic "came at / left at" column on daily and monthly working-time reports, and averages on the Working Time dashboard. |
+| `overtime` | Float | Overtime Hours |  | ✓ | Additional hours worked beyond the scheduled work time. • Calculation: Actual work time minus theoretical work time (when positive) • Format: Hours in decimal format (e.g., 2.0 = 2 hours overtime) • Compensation: Usually paid at premium rate (1.5x or 2x base rate) • Forgotten badge: hours the system estimated after the end of the schedule are not overtime until the real check-out is entered Note: Overtime calculation may vary based on daily vs. weekly limits and labor agreements. |
+| `overtime_night` | Float | Night Overtime Hours |  | ✓ | Overtime hours worked during night shift period. • Period: Night hours (typically 22:00-06:00) that exceed scheduled time • Premium: Often paid at highest rate (night premium + overtime premium) • Format: Hours in decimal format (e.g., 1.5 = 1 hour 30 minutes) Note: Double premium may apply - both overtime and night shift bonuses. |
+| `extra_time` | Float | Extra Time |  | ✓ | Additional work time that doesn't qualify as standard overtime. • Difference: Extra time vs. Overtime depends on company policy • Examples: Weekend work, holiday work, or special project hours • Compensation: May have different pay rate than regular overtime Note: Classification depends on labor agreements and local regulations. |
+| `extra_night` | Float | Extra Night Time |  | ✓ | Extra work time performed during night shift hours. • Period: Night hours (typically 22:00-06:00) for special assignments • Premium: May include both extra time and night shift bonuses • Format: Hours in decimal format Note: Used for weekend night work, holiday night shifts, or emergency calls. |
+| `shift_number` | Integer | Shift Number |  | ✓ | Identifier for the work shift on this date. • Purpose: Distinguishes between multiple shifts in a day • Aggregation: Counts distinct shifts for reporting • Usage: Useful for companies with multiple daily shifts Note: Helps track shift patterns and identify shift-specific attendance issues. |
+| `attendance_count` | Char | Attendance Records |  | - | Number of check-in/check-out records for this date. • Computation: Automatically calculated from hr.attendance records • Format: Text showing count (e.g., "4 records") • Purpose: Quick overview of attendance activity Note: Multiple records indicate breaks, lunch periods, or multiple shifts. |
 
 #### Notable methods
 
@@ -545,7 +545,7 @@ Python class `HrEmployee` in `models/hr_employee.py:10`.  Model.  Inherits: `hr.
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `attendance_extra_ids` | One2many → \`hr.attendance.extra\` | Attendance Extra |  | ✓ | Daily roll-up records computed for this employee by the Recompute Extra Attendan |
+| `attendance_extra_ids` | One2many → \`hr.attendance.extra\` | Attendance Extra |  | ✓ | Daily roll-up records computed for this employee by the Recompute Extra Attendance wizard or the nightly cron — late minutes, overtime, extra time per working day. |
 
 #### Notable methods
 
@@ -570,12 +570,12 @@ Python class `HrLegalRate` in `models/hr_legal_rate.py:6`.  Model.  Description:
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `code` | Char | Code | ✓ | ✓ | Stable identifier referenced by the cost calculation, e.g. 'overtime_workday', ' |
-| `name` | Char | Name |  | ✓ | Human label for this coefficient, shown in the settings list (e.g. 'Overtime — r |
-| `date_from` | Date | Valid From | ✓ | ✓ | Date this value takes legal effect. The cost calculation for a worked day uses t |
-| `value` | Float | Value | ✓ | ✓ | Numeric coefficient. For overtime classes this is a multiplier of the hourly rat |
-| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Leave empty for a national/global rate that applies to every company. Set a comp |
-| `currency_id` | Many2one → \`res.currency\` | Currency |  | ✓ | Relevant only for additive amount coefficients (e.g. the night-shift supplement  |
+| `code` | Char | Code | ✓ | ✓ | Stable identifier referenced by the cost calculation, e.g. 'overtime_workday', 'overtime_weekend', 'overtime_holiday', 'night_supplement', 'min_wage'. Free text so localisation modules can add their own coefficients. |
+| `name` | Char | Name |  | ✓ | Human label for this coefficient, shown in the settings list (e.g. 'Overtime — rest day'). Optional; the code is the key. |
+| `date_from` | Date | Valid From | ✓ | ✓ | Date this value takes legal effect. The cost calculation for a worked day uses the value with the latest Valid From on or before that day, so past periods are never recalculated with a newer coefficient. |
+| `value` | Float | Value | ✓ | ✓ | Numeric coefficient. For overtime classes this is a multiplier of the hourly rate (1.5 = 150%, i.e. +50%); for additive supplements (night work) it is an amount per hour in the currency below. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Leave empty for a national/global rate that applies to every company. Set a company only to override the statutory value for that company specifically. |
+| `currency_id` | Many2one → \`res.currency\` | Currency |  | ✓ | Relevant only for additive amount coefficients (e.g. the night-shift supplement per hour). Multipliers ignore it. |
 
 #### Notable methods
 
@@ -595,7 +595,7 @@ Python class `ResourceCalendar` in `models/resource_calendar.py:3`.  Model.  Inh
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `daily_ranges_are_shifts` | Boolean | Daily Ranges Are Shifts |  | ✓ | Treat each daily time range as a separate shift for attendance calculations.     |
+| `daily_ranges_are_shifts` | Boolean | Daily Ranges Are Shifts |  | ✓ | Treat each daily time range as a separate shift for attendance calculations. • When enabled: Each time range (e.g., 9-12, 13-17) is considered a separate shift • When disabled: All time ranges for a day are treated as one continuous work period • Effect: Affects overtime and break calculations Note: Enable this for companies with formal shift systems or split work schedules. |
 
 ### `hr.attendance.extra.wizard` <a id='model-hr-attendance-extra-wizard'></a>
 Python class `WizardHrEmployee` in `wizards/hr_attendance_extra_wizard.py:5`.  TransientModel (wizard).  Description: *Wizard for attendance extra calculations*.
@@ -604,10 +604,10 @@ Python class `WizardHrEmployee` in `wizards/hr_attendance_extra_wizard.py:5`.  T
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `employee_ids` | Many2many → \`hr.employee\` | Employees | ✓ | ✓ | Select employees for attendance calculation recalculation.                  • Se |
-| `start_date` | Date | Start Date |  | ✓ | Start date for the attendance calculation period.                  • Range: Begi |
-| `end_date` | Date | End Date |  | ✓ | End date for the attendance calculation period.                  • Range: Final  |
-| `overwrite_existing` | Boolean | Overwrite Existing |  | ✓ | Control how existing attendance calculations are handled.                  • Whe |
+| `employee_ids` | Many2many → \`hr.employee\` | Employees | ✓ | ✓ | Select employees for attendance calculation recalculation. • Selection: Choose one or multiple employees • Effect: Recalculates overtime, late arrivals, and extra time for selected employees • Default: Pre-selected based on current context Note: Large employee selections may take longer to process. |
+| `start_date` | Date | Start Date |  | ✓ | Start date for the attendance calculation period. • Range: Beginning of the date range to recalculate • Default: 30 days ago or specific date from context • Effect: All attendance records from this date forward will be processed Note: Earlier dates will include more historical data in the calculation. |
+| `end_date` | Date | End Date |  | ✓ | End date for the attendance calculation period. • Range: Final date of the calculation period • Default: Today or specific date from context • Effect: All attendance records up to this date will be processed Note: Future dates will be ignored even if selected. |
+| `overwrite_existing` | Boolean | Overwrite Existing |  | ✓ | Control how existing attendance calculations are handled. • When enabled: Recalculates and overwrites all existing attendance extra records • When disabled: Only creates calculations for dates that don't have records yet • Effect: Determines whether to update or skip existing data Note: Enable this to fix calculation errors or update after policy changes. |
 
 #### Notable methods
 
@@ -680,7 +680,7 @@ Who can do what. Answer access-related questions from this section.
 
 - **`hr_attendance_extra_rule_officer_of_all`** on `model_hr_attendance_extra` - perms=`RWCD`, groups=`hr_attendance.group_hr_attendance_user`, domain=`[(1, '=', 1)]`
 - **`hr_attendance_extra_rule_officer`** on `model_hr_attendance_extra` - perms=`RWCD`, groups=`hr_attendance.group_hr_attendance_officer`, domain=`[('employee_id.attendance_manager_id', '=', user.id)]`
-- **`ir_rule_hr_attendance_late_multi_company`** on `model_hr_attendance_extra` - perms=`R`, groups=`global`, domain=`[
+- **`ir_rule_hr_attendance_late_multi_company`** on `model_hr_attendance_extra` - perms=`RWCD`, groups=`global`, domain=`[
                 '|', ('employee_id.company_id', 'in', company_ids),
                 ('employee_id.company_id', '=', False),
                 ]
@@ -710,7 +710,7 @@ XML records seeded at install and scheduled actions.
 
 ## UI & Frontend <a id='assets'></a>
 
-JavaScript, SCSS, OWL components and QWeb templates shipped by this module.
+Frontend files shipped by this module, by kind.
 
 
 **Asset bundles extended in the manifest**: `web.assets_tests` (tests only)
@@ -791,7 +791,7 @@ corrects a wrong coefficient in the list, sees the corrected value on that rate
 afterwards, and the correction lands on the rate they opened - without leaving
 a second row for that code. It asserts both halves: `rate.value == 1.85` and
 `search_count([('code', '=', 'zz_tour_rate')]) == 1`.
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `git_log` (18)
 
@@ -871,6 +871,6 @@ Commit `8a074b5388` (2022-05-12): fix from 14.0
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendance_late`
-- Source digest: `sha256:5e16fa2bf7ee975beaca74a19001d4bc4fbb1e91ee3f56e016b1cdea19ca46c6`
-- Generated at: `2026-11-20T09:56:52+00:00`
+- Source digest: `sha256:804340277d9c1e2300438390f1a8c82338914ed4ed47bc147bca346aae8d42b5`
+- Generated at: `2026-12-22T17:43:15+00:00`
 - Generator: `polimex_module_knowledge`

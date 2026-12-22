@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <record id="ir_rule_cctv_camera_multi_company" model="ir.rule">
             <field name="name">CCTV Camera: Multi Company</field>
             <field name="model_id" ref="model_cctv_camera"/>
@@ -88,9 +87,11 @@
                 ('contact_id.company_id', '=', False),
                 '&amp;', ('employee_id', '=', False),
                 '&amp;', ('contact_id', '=', False),
-                '|', '|', '|', '|', '|', '|',
+                '|', '|', '|', '|', '|', '|', '|', '|',
                 ('camera_id.company_id', 'in', company_ids),
+                ('camera_id.company_id', '=', False),
                 ('reader_id.camera_id.company_id', 'in', company_ids),
+                ('reader_id.camera_id.company_id', '=', False),
                 ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
                 ('reader_id.controller_id.webstack_id.shared_company_ids', 'in', company_ids),
                 '&amp;', ('reader_id', '=', False), ('camera_id', '=', False),
@@ -103,5 +104,31 @@
             <field name="perm_create" eval="False"/>
             <field name="perm_unlink" eval="False"/>
         </record>
-    </data>
+
+        <record id="hr_rfid.ir_rule_hr_rfid_event_user_multi_company_write" model="ir.rule">
+            <field name="name">HR RFID User Events Camera: Multi Company (change)</field>
+            <field name="model_id" ref="model_hr_rfid_event_user"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[
+                '|', '|',
+                ('employee_id.company_id', 'in', company_ids),
+                ('contact_id.company_id', 'in', company_ids),
+                '&amp;', ('employee_id', '=', False),
+                '&amp;', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False),
+                '|', '|', '|', '|', '|', '|', '|',
+                ('camera_id.company_id', 'in', company_ids),
+                ('camera_id.company_id', '=', False),
+                ('reader_id.camera_id.company_id', 'in', company_ids),
+                ('reader_id.camera_id.company_id', '=', False),
+                ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
+                '&amp;', ('reader_id', '=', False), ('camera_id', '=', False),
+                '&amp;', ('reader_id.controller_id', '=', False),
+                ('reader_id.camera_id', '=', False),
+                ('reader_id.controller_id.webstack_id.company_id', '=', False)
+            ]</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
 </odoo>

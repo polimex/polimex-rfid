@@ -108,6 +108,9 @@ controllers - for whoever maintains or supports this module.
     characters), otherwise the delays alone (8). A later save that leaves OUT8
     keeps a switching still waiting; a lost row is asked again with it
     (`_alarm_delays_it_writes`). Not carried out, a system event says so.
+    The firmware reads the row only at start, so a change works after a power
+    cycle. An older hotel firmware says hw 10; its hotel readers tell it apart
+    (`_switches_alarm_lines_in_io_table`).
   - What reads or changes that state goes in the order asked, also on a module
     Odoo reaches directly (`_waits_behind_alarm_rows`): the rows, a reading
     after them (F9), the switching of alarm lines (B0) and the status after it

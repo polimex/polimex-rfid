@@ -646,7 +646,7 @@ class HrRfidDoor(models.Model):
             self.env['hr.rfid.command'].add_remove_card(
                 card_number=card.internal_number,
                 ctrl_id=door.controller_id.id,
-                pin_code=card.get_owner().hr_rfid_pin_code,
+                pin_code=card.sudo().get_owner().hr_rfid_pin_code,
                 ts_code='00000000',
                 rights_data=rights if can_exit else 0,
                 rights_mask=rights,
@@ -881,7 +881,7 @@ class HrRfidCardDoorRel(models.Model):
         for rel in self:
             door_id = rel.door_id.id
             ts_id = rel.time_schedule_id.id
-            pin_code = rel.card_id.pin_code
+            pin_code = rel.card_id.sudo().pin_code
             card_id = rel.card_id.id
             alarm_right = rel.alarm_right
             self.env['hr.rfid.command'].add_card(door_id, ts_id, pin_code, card_id, alarm_right)
@@ -892,7 +892,7 @@ class HrRfidCardDoorRel(models.Model):
         for rel in self:
             if door_id is None:
                 door_id = rel.door_id.id
-            pin_code = rel.card_id.pin_code
+            pin_code = rel.card_id.sudo().pin_code
             if number is None:
                 # number = rel.card_id.number[:]
                 self.env['hr.rfid.command'].remove_card(door_id, pin_code, card_id=rel.card_id.id)

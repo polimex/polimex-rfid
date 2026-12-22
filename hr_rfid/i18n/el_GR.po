@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-22 18:40\n"
+"PO-Revision-Date: 2026-12-22 19:26\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -2338,6 +2338,11 @@ msgstr ""
 "υπάρχουσες αναθέσεις θα διαγραφούν πρώτα."
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__hand
+msgid "By hand"
+msgstr "Χειροκίνητα"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__5
 msgid "CRC Error"
 msgstr "Σφάλμα CRC"
@@ -2700,6 +2705,11 @@ msgstr "Αλλαγή και Εφαρμογή"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_def_acc_gr_wiz
 msgid "Change and Apply for Everyone"
 msgstr "Αλλαγή και Εφαρμογή για Όλους"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_check_code
+msgid "Check Code"
+msgstr "Κωδικός ελέγχου"
 
 #. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_access_group_check_doors_action
@@ -4422,6 +4432,11 @@ msgid ""
 msgstr ""
 "Αναλυτική εξήγηση του σφάλματος ή της κατάστασης συμβάντος. Παρέχει πλαίσιο "
 "για αντιμετώπιση προβλημάτων συστήματος."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_key_conflict
+msgid "Different Keys Received"
+msgstr "Ελήφθησαν διαφορετικά κλειδιά"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_digest_digest
@@ -6633,9 +6648,9 @@ msgid ""
 " of the controller."
 msgstr ""
 "Στις γραμμές «Καθυστέρηση Ενεργοποίησης» και «Καθυστέρηση Απενεργοποίησης» "
-"αποθηκεύονται μόνο τα Έξοδος1 - Έξοδος4. Τα Έξοδος5 - Έξοδος8 δείχνουν αν "
-"οι γραμμές συναγερμού είναι ενεργοποιημένες. Η εναλλαγή τους γίνεται από "
-"τις γραμμές συναγερμού του ελεγκτή."
+"αποθηκεύονται μόνο τα Έξοδος1 - Έξοδος4. Τα Έξοδος5 - Έξοδος8 δείχνουν αν οι"
+" γραμμές συναγερμού είναι ενεργοποιημένες. Η εναλλαγή τους γίνεται από τις "
+"γραμμές συναγερμού του ελεγκτή."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__enableDC
@@ -7884,6 +7899,17 @@ msgid "More information"
 msgstr "Περισσότερες πληροφορίες"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_key_conflict
+msgid ""
+"More than one key came for this serial number while the first was waiting "
+"for approval. Check the device before you approve it. Computed from the key "
+"record of the device, not stored."
+msgstr ""
+"Ελήφθησαν περισσότερα από ένα κλειδιά για αυτόν τον σειριακό αριθμό, ενώ το "
+"πρώτο ανέμενε έγκριση. Ελέγξτε τη συσκευή πριν την εγκρίνετε. Υπολογίζεται "
+"από την εγγραφή κλειδιού της συσκευής και δεν αποθηκεύεται."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_replace_wiz_view_form
 msgid "Move"
 msgstr "Μετακίνηση"
@@ -8947,20 +8973,22 @@ msgid ""
 "2, 4 for line 3 and 8 for line 4, added together."
 msgstr ""
 "Το Έξοδος8 της γραμμής \"Καθυστέρηση ενεργοποίησης\" μπορεί να είναι από 0 "
-"έως 15: 1 για τη γραμμή 1, 2 για τη γραμμή 2, 4 για τη γραμμή 3 και 8 για "
-"τη γραμμή 4, αθροιζόμενα."
+"έως 15: 1 για τη γραμμή 1, 2 για τη γραμμή 2, 4 για τη γραμμή 3 και 8 για τη"
+" γραμμή 4, αθροιζόμενα."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_io_table_wiz
 msgid ""
-"Out8 of the row \"On Delay\" switches the alarm lines on: add 1 for line 1, "
-"2 for line 2, 4 for line 3 and 8 for line 4; 0 switches them all off. Left "
-"as it is, the lines stay as they are."
+"Out8 of the row \"On Delay\" says which alarm lines the controller watches: "
+"add 1 for line 1, 2 for line 2, 4 for line 3 and 8 for line 4; 0 is for "
+"none. A change starts to work after the power of the controller is switched "
+"off and on again."
 msgstr ""
-"Το Έξοδος8 της γραμμής \"Καθυστέρηση ενεργοποίησης\" ενεργοποιεί τις "
-"γραμμές συναγερμού: προσθέστε 1 για τη γραμμή 1, 2 για τη γραμμή 2, 4 για "
-"τη γραμμή 3 και 8 για τη γραμμή 4· το 0 τις απενεργοποιεί όλες. Αν "
-"παραμείνει ως έχει, οι γραμμές παραμένουν ως έχουν."
+"Το Έξοδος8 της γραμμής «Καθυστέρηση Ενεργοποίησης» καθορίζει ποιες γραμμές "
+"συναγερμού παρακολουθεί ο ελεγκτής: προσθέστε 1 για τη γραμμή 1, 2 για τη "
+"γραμμή 2, 4 για τη γραμμή 3 και 8 για τη γραμμή 4. Το 0 σημαίνει καμία. Μια "
+"αλλαγή αρχίζει να ισχύει αφού διακοπεί και αποκατασταθεί η τροφοδοσία του "
+"ελεγκτή."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__alarm_lines_shown
@@ -8970,8 +8998,8 @@ msgid ""
 "controller."
 msgstr ""
 "Το Έξοδος8 της γραμμής \"Καθυστέρηση ενεργοποίησης\" τη στιγμή που άνοιξε ο "
-"πίνακας. Οι γραμμές συναγερμού αλλάζουν κατάσταση μόνο αν αυτό "
-"τροποποιηθεί· διαφορετικά παραμένουν ως έχουν στον ελεγκτή."
+"πίνακας. Οι γραμμές συναγερμού αλλάζουν κατάσταση μόνο αν αυτό τροποποιηθεί·"
+" διαφορετικά παραμένουν ως έχουν στον ελεγκτή."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_row__out1
@@ -10511,6 +10539,11 @@ msgid "Scan for RFID controllers connected to your module."
 msgstr "Σάρωση για ελεγκτές RFID συνδεδεμένους στο module σας."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_key_state
+msgid "Secure Key"
+msgstr "Ασφαλές κλειδί"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Security"
 msgstr "Ασφάλεια"
@@ -11101,6 +11134,17 @@ msgid "Short"
 msgstr "Βραχυκύκλωμα"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_check_code
+msgid ""
+"Short code of the key that waits for approval. A device that shows a check "
+"code on its own page must show this one. Computed from the waiting key, not "
+"stored."
+msgstr ""
+"Σύντομος κωδικός του κλειδιού που αναμένει έγκριση. Μια συσκευή που "
+"εμφανίζει κωδικό ελέγχου στη δική της σελίδα πρέπει να εμφανίζει αυτόν. "
+"Υπολογίζεται από το κλειδί σε αναμονή και δεν αποθηκεύεται."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
 #: model_terms:ir.ui.view,arch_db:hr_rfid.webstack_view_search
 msgid "Show all"
@@ -11283,6 +11327,11 @@ msgstr "Κατάσταση: Απορρίφθηκε"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_search
 msgid "Status: Granted"
 msgstr "Κατάσταση: Εγκρίθηκε"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__stopped_by
+msgid "Stopped By"
+msgstr "Διακόπηκε από"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_alarm_group__child_ids
@@ -11842,8 +11891,8 @@ msgid ""
 "again and save."
 msgstr ""
 "Η κατάσταση των γραμμών συναγερμού δεν άλλαξε: ο ελεγκτής δεν εκτέλεσε την "
-"ενέργεια. Ελέγξτε τη σύνδεση, ανοίξτε τον Πίνακα I/O, ορίστε ξανά το "
-"Έξοδος8 της γραμμής \"Καθυστέρηση ενεργοποίησης\" και αποθηκεύστε."
+"ενέργεια. Ελέγξτε τη σύνδεση, ανοίξτε τον Πίνακα I/O, ορίστε ξανά το Έξοδος8"
+" της γραμμής \"Καθυστέρηση ενεργοποίησης\" και αποθηκεύστε."
 
 #. module: hr_rfid
 #. odoo-python
@@ -14009,6 +14058,18 @@ msgid "Where: %s"
 msgstr "Πού: %s"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_key_state
+msgid ""
+"Whether a person approved the device's own key. A device with newer firmware"
+" works only after that; one with older firmware has no key of its own. "
+"Computed from the key record of the device, not stored."
+msgstr ""
+"Αν κάποιο άτομο έχει εγκρίνει το κλειδί της ίδιας της συσκευής. Μια συσκευή "
+"με νεότερο υλικολογισμικό λειτουργεί μόνο μετά από αυτό. Μια συσκευή με "
+"παλαιότερο υλικολογισμικό δεν έχει δικό της κλειδί. Υπολογίζεται από την "
+"εγγραφή κλειδιού της συσκευής και δεν αποθηκεύεται."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__last_update
 msgid ""
 "Whether the module is currently reachable. Set when it checks in and cleared"
@@ -14084,6 +14145,20 @@ msgid "Who: %s"
 msgstr "Ποιος: %s"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__stopped_by
+msgid ""
+"Why a card that was working no longer works. By hand: somebody stopped it, "
+"for example a lost card, and it works again only when switched on or given "
+"new dates. With its owner: the person was archived, and it works again when "
+"the person is restored. Empty when the card works or waits for its dates."
+msgstr ""
+"Γιατί μια κάρτα που λειτουργούσε δεν λειτουργεί πλέον. Χειροκίνητα: κάποιος "
+"τη διέκοψε, για παράδειγμα λόγω απώλειας της κάρτας, και λειτουργεί ξανά "
+"μόνο όταν ενεργοποιηθεί ή της δοθούν νέες ημερομηνίες. Μαζί με τον κάτοχό "
+"της: το άτομο αρχειοθετήθηκε και η κάρτα λειτουργεί ξανά όταν το άτομο "
+"επαναφερθεί. Κενό όταν η κάρτα λειτουργεί ή αναμένει τις ημερομηνίες της."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__card_input_type__w34s
 #: model:ir.model.fields.selection,name:hr_rfid.selection__res_company__card_input_type__w34s
 msgid "Wiegand 34 bit (10d)"
@@ -14094,6 +14169,11 @@ msgstr "Wiegand 34 bit (10d)"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__res_company__card_input_type__w34
 msgid "Wiegand 34 bit (5d+5d)"
 msgstr "Wiegand 34 bit (5d+5d)"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__owner
+msgid "With its owner"
+msgstr "Μαζί με τον κάτοχό της"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_webstack_replace_wiz

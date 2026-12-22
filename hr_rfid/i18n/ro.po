@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-22 18:50\n"
+"PO-Revision-Date: 2026-12-22 19:37\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -2325,6 +2325,11 @@ msgstr ""
 "existente trebuie șterse mai întâi."
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__hand
+msgid "By hand"
+msgstr "Manual"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__5
 msgid "CRC Error"
 msgstr "Eroare CRC"
@@ -2687,6 +2692,11 @@ msgstr "Modificați și aplicați"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_def_acc_gr_wiz
 msgid "Change and Apply for Everyone"
 msgstr "Modificați și aplicați pentru toți"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_check_code
+msgid "Check Code"
+msgstr "Cod de verificare"
 
 #. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_access_group_check_doors_action
@@ -4396,6 +4406,11 @@ msgid ""
 msgstr ""
 "Explicație detaliată a erorii sau a condiției evenimentului. Oferă context "
 "pentru depanarea problemelor de sistem."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_key_conflict
+msgid "Different Keys Received"
+msgstr "Chei diferite primite"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_digest_digest
@@ -7829,6 +7844,17 @@ msgid "More information"
 msgstr "Mai multe informații"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_key_conflict
+msgid ""
+"More than one key came for this serial number while the first was waiting "
+"for approval. Check the device before you approve it. Computed from the key "
+"record of the device, not stored."
+msgstr ""
+"Pentru acest număr de serie a sosit mai mult de o cheie în timp ce prima "
+"aștepta aprobarea. Verificați dispozitivul înainte de a-l aproba. Se "
+"calculează din înregistrarea cheii dispozitivului, nu se stochează."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_replace_wiz_view_form
 msgid "Move"
 msgstr "Mutare"
@@ -8898,14 +8924,15 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_io_table_wiz
 msgid ""
-"Out8 of the row \"On Delay\" switches the alarm lines on: add 1 for line 1, "
-"2 for line 2, 4 for line 3 and 8 for line 4; 0 switches them all off. Left "
-"as it is, the lines stay as they are."
+"Out8 of the row \"On Delay\" says which alarm lines the controller watches: "
+"add 1 for line 1, 2 for line 2, 4 for line 3 and 8 for line 4; 0 is for "
+"none. A change starts to work after the power of the controller is switched "
+"off and on again."
 msgstr ""
-"Out8 din rândul \"Întârziere pornire\" activează liniile de alarmă: adunați "
-"1 pentru linia 1, 2 pentru linia 2, 4 pentru linia 3 și 8 pentru linia 4; 0 "
-"le dezactivează pe toate. Dacă valoarea rămâne neschimbată, liniile rămân "
-"așa cum sunt."
+"Out8 din rândul „Întârziere pornire” indică liniile de alarmă pe care le "
+"supraveghează controlerul: adunați 1 pentru linia 1, 2 pentru linia 2, 4 "
+"pentru linia 3 și 8 pentru linia 4; 0 înseamnă niciuna. O modificare începe "
+"să funcționeze după ce alimentarea controlerului este oprită și repornită."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__alarm_lines_shown
@@ -10447,6 +10474,11 @@ msgid "Scan for RFID controllers connected to your module."
 msgstr "Scanați controlerelele RFID conectate la modulul dumneavoastră."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_key_state
+msgid "Secure Key"
+msgstr "Cheie securizată"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Security"
 msgstr "Securitate"
@@ -11042,6 +11074,17 @@ msgid "Short"
 msgstr "Scurt"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_check_code
+msgid ""
+"Short code of the key that waits for approval. A device that shows a check "
+"code on its own page must show this one. Computed from the waiting key, not "
+"stored."
+msgstr ""
+"Codul scurt al cheii care așteaptă aprobarea. Un dispozitiv care afișează un"
+" cod de verificare pe propria pagină trebuie să îl afișeze pe acesta. Se "
+"calculează din cheia în așteptare, nu se stochează."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
 #: model_terms:ir.ui.view,arch_db:hr_rfid.webstack_view_search
 msgid "Show all"
@@ -11224,6 +11267,11 @@ msgstr "Stare: Refuzat"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_search
 msgid "Status: Granted"
 msgstr "Stare: Acordat"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__stopped_by
+msgid "Stopped By"
+msgstr "Mod de oprire"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_alarm_group__child_ids
@@ -13918,6 +13966,18 @@ msgid "Where: %s"
 msgstr "Unde: %s"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_key_state
+msgid ""
+"Whether a person approved the device's own key. A device with newer firmware"
+" works only after that; one with older firmware has no key of its own. "
+"Computed from the key record of the device, not stored."
+msgstr ""
+"Indică dacă o persoană a aprobat cheia proprie a dispozitivului. Un "
+"dispozitiv cu firmware mai nou funcționează numai după aceea; unul cu "
+"firmware mai vechi nu are o cheie proprie. Se calculează din înregistrarea "
+"cheii dispozitivului, nu se stochează."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__last_update
 msgid ""
 "Whether the module is currently reachable. Set when it checks in and cleared"
@@ -13992,6 +14052,20 @@ msgid "Who: %s"
 msgstr "Cine: %s"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__stopped_by
+msgid ""
+"Why a card that was working no longer works. By hand: somebody stopped it, "
+"for example a lost card, and it works again only when switched on or given "
+"new dates. With its owner: the person was archived, and it works again when "
+"the person is restored. Empty when the card works or waits for its dates."
+msgstr ""
+"De ce un card care funcționa nu mai funcționează. Manual: cineva l-a oprit, "
+"de exemplu în cazul unui card pierdut, și funcționează din nou numai când "
+"este activat sau când primește date noi. Odată cu titularul: persoana a fost"
+" arhivată, iar cardul funcționează din nou când persoana este restaurată. "
+"Este gol când cardul funcționează sau își așteaptă datele."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__card_input_type__w34s
 #: model:ir.model.fields.selection,name:hr_rfid.selection__res_company__card_input_type__w34s
 msgid "Wiegand 34 bit (10d)"
@@ -14002,6 +14076,11 @@ msgstr "Wiegand 34 biți (10d)"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__res_company__card_input_type__w34
 msgid "Wiegand 34 bit (5d+5d)"
 msgstr "Wiegand 34 biți (5d+5d)"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__owner
+msgid "With its owner"
+msgstr "Odată cu titularul"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_webstack_replace_wiz

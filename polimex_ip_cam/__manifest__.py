@@ -1,6 +1,6 @@
 {
     'name': "IP Camera Management",
-    'version': '19.0.1.20.7',
+    'version': '19.0.1.20.8',
     'summary': "Module for managing IP cameras via manufacturers integration integration",
     'author': "Polimex Dev Team",
     'website': "https://polimex.co",
@@ -37,5 +37,5 @@
     ],
     'application': False,
     'auto_install': False,
+    'uninstall_hook': 'uninstall_hook',
 }
-

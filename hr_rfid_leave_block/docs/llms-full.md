@@ -2,7 +2,7 @@
 id: hr_rfid_leave_block
 title: RFID Access Block on Leave
 module: hr_rfid_leave_block
-module_version: 19.0.1.0.2
+module_version: 19.0.1.0.4
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Suspend RFID cards while an employee is on approved leave
-last_updated: '2026-11-20'
-source_digest: sha256:ea878fc613ed9cc0bd2044fbb922740634fef802297faeac5702d50221d86edf
+last_updated: '2026-12-22'
+source_digest: sha256:6a37336ba002206527893280d71386da19e0258857154728c767ed42c9202746
 depends:
 - hr_rfid
 - hr_holidays
@@ -51,7 +51,7 @@ chunking:
 ---
 
 
-# RFID Access Block on Leave - `hr_rfid_leave_block` v19.0.1.0.2
+# RFID Access Block on Leave - `hr_rfid_leave_block` v19.0.1.0.4
 
 Suspend RFID cards while an employee is on approved leave
 
@@ -63,7 +63,7 @@ Suspend RFID cards while an employee is on approved leave
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_leave_block`
-- **Version**: `19.0.1.0.2`
+- **Version**: `19.0.1.0.4`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -163,8 +163,8 @@ Python class `HrRfidLeaveBlock` in `models/hr_rfid_leave_block.py:14`.  Model.  
 | `leave_id` | Many2one → \`hr.leave\` | Leave | ✓ | ✓ | The approved time-off that triggered suspending the cards. |
 | `employee_id` | Many2one → \`hr.employee\` | Employee |  | ✓ | Employee whose cards were suspended (from the leave). |
 | `company_id` | Many2one → \`res.company\` | *from leave_id.company_id* |  | ✓ | Company of the leave, for multi-company isolation. |
-| `blocked_card_ids` | Many2many → \`hr.rfid.card\` | Suspended Cards |  | ✓ | Exactly the cards that were active when the leave was approved and got deactivat |
-| `state` | Selection | State | ✓ | ✓ | Blocking: cards currently suspended. Restored: access was given back (leave ende |
+| `blocked_card_ids` | Many2many → \`hr.rfid.card\` | Suspended Cards |  | ✓ | Exactly the cards that were active when the leave was approved and got deactivated. Only these are re-activated on restore. |
+| `state` | Selection | State | ✓ | ✓ | Blocking: cards currently suspended. Restored: access was given back (leave ended, cancelled or refused). |
 | `blocked_at` | Datetime | Blocked At |  | ✓ | When the cards were suspended. |
 | `restored_at` | Datetime | Restored At |  | ✓ | When access was restored. |
 
@@ -253,7 +253,7 @@ XML records seeded at install and scheduled actions.
 
 ## UI & Frontend <a id='assets'></a>
 
-JavaScript, SCSS, OWL components and QWeb templates shipped by this module.
+Frontend files shipped by this module, by kind.
 
 
 **Asset bundles extended in the manifest**: `web.assets_tests` (tests only)
@@ -276,6 +276,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_leave_block`
-- Source digest: `sha256:ea878fc613ed9cc0bd2044fbb922740634fef802297faeac5702d50221d86edf`
-- Generated at: `2026-11-20T10:19:39+00:00`
+- Source digest: `sha256:6a37336ba002206527893280d71386da19e0258857154728c767ed42c9202746`
+- Generated at: `2026-12-22T17:43:16+00:00`
 - Generator: `polimex_module_knowledge`

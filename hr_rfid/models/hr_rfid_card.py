@@ -110,6 +110,15 @@ class HrRfidCard(models.Model):
         default=True,
     )
 
+    stopped_by = fields.Selection(
+        [('hand', 'By hand'), ('owner', 'With its owner')],
+        help='Why a card that was working no longer works. By hand: somebody stopped it, for example a lost card, '
+             'and it works again only when switched on or given new dates. With its owner: the person was archived, '
+             'and it works again when the person is restored. Empty when the card works or waits for its dates.',
+        copy=False,
+        readonly=True,
+    )
+
     cloud_card = fields.Boolean(
         string='Cloud Card',
         help='Cloud cards are managed centrally by the system and work with online controllers. Non-cloud cards are for offline/standalone controllers with their own database. Most cards should be cloud cards unless you have specific offline requirements.',
@@ -134,7 +143,7 @@ class HrRfidCard(models.Model):
 
     door_count = fields.Char('Door Count', compute='_compute_door_ids', help='Total number of doors this card can open. Shown as a statistic on the card form.')
 
-    pin_code = fields.Char(compute='_compute_pin_code', help='The PIN code associated with this card\'s owner. Used for doors that require both card and PIN for extra security.')
+    pin_code = fields.Char(compute='_compute_pin_code', groups='hr_rfid.hr_rfid_group_officer', help='The PIN code associated with this card\'s owner. Used for doors that require both card and PIN for extra security.')
 
     barcode_number = fields.Char(compute='_compute_barcode_number', help='Hexadecimal representation of the card number, used for barcode printing and scanning.')
     is_barcode = fields.Boolean(compute='_compute_barcode_number', help='Indicates if this card is configured as a barcode card type.')
@@ -274,7 +283,7 @@ class HrRfidCard(models.Model):
     @api.depends('employee_id.hr_rfid_pin_code', 'contact_id.hr_rfid_pin_code')
     def _compute_pin_code(self):
         for card in self:
-            card.pin_code = card.get_owner().hr_rfid_pin_code
+            card.pin_code = card.sudo().get_owner().hr_rfid_pin_code
     @api.depends('internal_number', 'card_type')
     def _compute_barcode_number(self):
         # Encode from internal_number, not from number: internal_number is the
@@ -390,6 +399,44 @@ class HrRfidCard(models.Model):
 
         return records
 
+    def _follow_the_owner(self, active):
+        """The owner is archived or restored: the working cards stop with them,
+        and only those come back."""
+        if active:
+            self.filtered(lambda card: card.stopped_by == 'owner').write({'active': True})
+        else:
+            self.filtered('active').write({'active': False, 'stopped_by': 'owner'})
+
+    def _note_why_it_stops(self, vals):
+        """Before a card is written: who stops it, or that it is to be used again."""
+
+        def note(cards, why):
+            super().write({'stopped_by': why})
+
+        if vals.get('active'):
+            return dict(vals, stopped_by=False)
+        if 'stopped_by' in vals:
+            return vals
+        if 'active' in vals:
+            stopped = self.filtered('active')
+            if vals.keys() & {'activate_on', 'number'}:
+                # Saved to begin later it is not stopped, it waits for its date.
+                now = fields.Datetime.now()
+                start = fields.Datetime.to_datetime(vals.get('activate_on'))
+                stopped = stopped.filtered(
+                    lambda card: ((start if 'activate_on' in vals else card.activate_on) or now) <= now
+                )
+            note(stopped, 'hand')
+            return vals
+        if vals.keys() & {'activate_on', 'deactivate_on'}:
+            # New dates for a card stopped by hand: it is to be used again.
+            note(self.filtered(lambda card: card.stopped_by == 'hand'), False)
+        if vals.keys() & {'employee_id', 'contact_id'}:
+            # Given to another person, it does not follow the one before; it
+            # stays stopped until somebody switches it on.
+            note(self.filtered(lambda card: card.stopped_by == 'owner'), 'hand')
+        return vals
+
     def write(self, vals):
         rel_env = self.env['hr.rfid.card.door.rel']
         invalid_user_and_contact_msg = 'Card user and contact cannot both be set' \
@@ -400,6 +447,8 @@ class HrRfidCard(models.Model):
             kept = {self._number_as_kept(vals['number'], new_type or card.card_type) for card in self}
             if len(kept) == 1:
                 vals = dict(vals, number=kept.pop())
+
+        vals = self._note_why_it_stops(vals)
 
         for card in self:
             old_number = str(card.internal_number)[:]
@@ -493,7 +542,12 @@ class HrRfidCard(models.Model):
         cards_to_activate = self.env['hr.rfid.card'].search([
             ('active', '=', False),
             ('activate_on', '<=', str_after),
-            ('deactivate_on', '>=', str_after)])
+            ('deactivate_on', '>=', str_after),
+            # A card stopped by hand stays stopped.
+            '|', ('stopped_by', '=', False), ('stopped_by', '!=', 'hand'),
+            # The cards of an archived person wait for the person.
+            '|', ('employee_id', '=', False), ('employee_id.active', '=', True),
+            '|', ('contact_id', '=', False), ('contact_id.active', '=', True)])
 
         # Cards to deactivate
         cards_to_deactivate = self.env['hr.rfid.card'].search([
@@ -512,7 +566,7 @@ class HrRfidCard(models.Model):
             cards_to_deactivate = cards_to_deactivate + (neutral_cards - to_activate)
 
         cards_to_activate.write({'active': True})
-        cards_to_deactivate.write({'active': False})
+        cards_to_deactivate.write({'active': False, 'stopped_by': False})
 
     @api.model
     def do_cron_jobs(self):

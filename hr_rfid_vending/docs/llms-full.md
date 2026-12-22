@@ -2,7 +2,7 @@
 id: hr_rfid_vending
 title: RFID Vending Control
 module: hr_rfid_vending
-module_version: 19.0.1.8.3
+module_version: 19.0.1.8.5
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage EXECUTIVE based vending machines
-last_updated: '2026-11-23'
-source_digest: sha256:07b4c4f6bdaaa2d8897d5301ceaaf4c48bed59694a6d626893e874e01ad69c89
+last_updated: '2026-12-22'
+source_digest: sha256:8d3aa9fc43eebb7dcf6f5eda7c63cd8c191dc8788173c7f1a239ba67e2deace2
 depends:
 - hr_rfid
 - product
@@ -60,7 +60,7 @@ counts:
   models: 15
   views: 24
   access_rules: 12
-  record_rules: 6
+  record_rules: 7
   crons: 1
   images: 2
 images:
@@ -82,7 +82,7 @@ chunking:
 ---
 
 
-# RFID Vending Control - `hr_rfid_vending` v19.0.1.8.3
+# RFID Vending Control - `hr_rfid_vending` v19.0.1.8.5
 
 Manage EXECUTIVE based vending machines
 
@@ -94,7 +94,7 @@ Manage EXECUTIVE based vending machines
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_vending`
-- **Version**: `19.0.1.8.3`
+- **Version**: `19.0.1.8.5`
 - **Category**: Vending
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -131,7 +131,7 @@ RFID Vending integrates EXECUTIVE-based vending machines with Odoo's RFID system
 - **Spending Limits**: Daily/monthly limits
 
 ###### Financial Control
-- **Balance Management**: Add/deduct employee balances
+- **Balance Management**: Add/deduct employee balances. With several companies, a balance is changed only from the company of the employee, a sale only from the company of the machine
 - **Payroll Integration**: Deduct from salary
 - **Subsidy System**: Company-subsidized products
 - **Cash Collection**: Track physical cash removal
@@ -468,11 +468,11 @@ Python class `VendingAutoRefillEvents` in `models/auto_refill.py:16`.  Model.  D
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Name |  | ✓ | Auto-generated reference for each cron run (e.g. AR/2026/000123). Used as the hu |
-| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company in whose scope this refill run executed. Auto-refill is scheduled per co |
-| `create_date` | Datetime | Auto Refill Time |  | ✓ | Timestamp the cron run created the record. Use this to correlate refill totals w |
-| `auto_refill_total` | Float | Total Cash Refilled | ✓ | ✓ | Sum of all balance top-ups credited during this run. A useful sanity check again |
-| `balance_history_ids` | One2many → \`hr.rfid.vending.balance.history\` | Balance History Changes |  | ✓ | Individual employee balance-history entries created by this run. Use them to see |
+| `name` | Char | Name |  | ✓ | Auto-generated reference for each cron run (e.g. AR/2026/000123). Used as the human label in lists and history reports. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company in whose scope this refill run executed. Auto-refill is scheduled per company. |
+| `create_date` | Datetime | Auto Refill Time |  | ✓ | Timestamp the cron run created the record. Use this to correlate refill totals with the cron's nextcall schedule. |
+| `auto_refill_total` | Float | Total Cash Refilled | ✓ | ✓ | Sum of all balance top-ups credited during this run. A useful sanity check against the company's vending budget. |
+| `balance_history_ids` | One2many → \`hr.rfid.vending.balance.history\` | Balance History Changes |  | ✓ | Individual employee balance-history entries created by this run. Use them to see exactly which employees were topped up and by how much. |
 
 #### Notable methods
 
@@ -490,15 +490,19 @@ Python class `BalanceHistory` in `models/balance_history.py:4`.  Model.  Descrip
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Person Responsible/Item |  | - | Human-readable label — the operator who made the change for manual adjustments,  |
-| `person_responsible` | Many2one → \`res.users\` | Person responsible for the change |  | ✓ | User who triggered the balance change. For vending sales this is the system user |
+| `name` | Char | Person Responsible/Item |  | - | Human-readable label — the operator who made the change for manual adjustments, the product name for vending sales, or 'Reversal: …' for reversed sales. |
+| `person_responsible` | Many2one → \`res.users\` | Person responsible for the change |  | ✓ | User who triggered the balance change. For vending sales this is the system user; for manual top-ups it is the operator who used the wizard. |
 | `balance_change` | Float | Balance change | ✓ | ✓ | How much was deposited/withdrawn from the employee's balance |
 | `balance_result` | Float | Balance result | ✓ | ✓ | How much the balance was after the change |
-| `employee_id` | Many2one → \`hr.employee\` | Employee | ✓ | ✓ | Employee whose vending balance changed. Cascades on delete — when the employee r |
-| `department_id` | Many2one → \`hr.department\` | *from employee_id.department_id* |  | ✓ | Department of the employee at the time of the change. Stored so reports filter c |
-| `vending_event_id` | Many2one → \`hr.rfid.vending.event\` | Event |  | ✓ | Vending controller event that triggered the balance change (a sale or a sale rev |
-| `auto_refill_id` | Many2one → \`hr.rfid.vending.auto.refill\` | Auto Refill Event |  | ✓ | Auto-refill cron run that produced this credit. Empty for manual top-ups and for |
-| `item_id` | Many2one → \`product.template\` | Item Sold |  | ✓ | Product matching the item sold by the vending controller for this entry — copied |
+| `employee_id` | Many2one → \`hr.employee\` | Employee | ✓ | ✓ | Employee whose vending balance changed. Cascades on delete — when the employee record is removed, their balance history is removed with them. |
+| `department_id` | Many2one → \`hr.department\` | *from employee_id.department_id* |  | ✓ | Department of the employee at the time of the change. Stored so reports filter correctly even after the employee moves. |
+| `vending_event_id` | Many2one → \`hr.rfid.vending.event\` | Event |  | ✓ | Vending controller event that triggered the balance change (a sale or a sale reversal). Empty for manual operator adjustments. |
+| `auto_refill_id` | Many2one → \`hr.rfid.vending.auto.refill\` | Auto Refill Event |  | ✓ | Auto-refill cron run that produced this credit. Empty for manual top-ups and for sales/reversals. |
+| `item_id` | Many2one → \`product.template\` | Item Sold |  | ✓ | Product matching the item sold by the vending controller for this entry — copied from the linked vending event so it survives event archiving. |
+
+#### Notable methods
+
+- **`_compute_item_sold(self)`** - decorators: `@api.depends`
 
 ### `hr.rfid.ctrl.cash.log` <a id='model-hr-rfid-ctrl-cash-log'></a>
 Python class `CashCollectLog` in `models/ctrl_cash_collect_wizard.py:5`.  Model.  Description: *Cash Collect log from Vending Machines*.
@@ -507,9 +511,9 @@ Python class `CashCollectLog` in `models/ctrl_cash_collect_wizard.py:5`.  Model.
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Vending Machine | ✓ | ✓ | Vending machine from which cash was collected. Set automatically based on the co |
-| `currency_id` | Many2one → \`res.currency\` | Currency |  | ✓ | Currency used to record the collected amount — taken from the company default an |
-| `value` | Monetary | Amount Collected | ✓ | ✓ | Amount of physical cash collected from the vending machine.          • Physical  |
+| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Vending Machine | ✓ | ✓ | Vending machine from which cash was collected. Set automatically based on the collection event. |
+| `currency_id` | Many2one → \`res.currency\` | Currency |  | ✓ | Currency used to record the collected amount — taken from the company default and shown for context only. |
+| `value` | Monetary | Amount Collected | ✓ | ✓ | Amount of physical cash collected from the vending machine. • Physical cash: Real money removed from machine's cash storage • Tracking: Logged for audit trail and cash management • Machine update: Reduces the machine's cash_contained amount • Currency: Uses company's default currency Record the actual amount of cash physically removed from the machine. |
 
 ### `hr.rfid.ctrl.cash.wiz` <a id='model-hr-rfid-ctrl-cash-wiz'></a>
 Python class `CashCollectWiz` in `models/ctrl_cash_collect_wizard.py:37`.  TransientModel (wizard).  Description: *Wizard for Collect cash from Vending Machine*.
@@ -518,9 +522,9 @@ Python class `CashCollectWiz` in `models/ctrl_cash_collect_wizard.py:37`.  Trans
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `controller_ids` | Many2many → \`hr.rfid.ctrl\` | Vending Machines | ✓ | ✓ | Vending machines from which cash will be collected.          • Multiple machines |
-| `currency_id` | Many2one → \`res.currency\` | Currency |  | ✓ | Currency used to record the collected amount — taken from the company default an |
-| `value` | Monetary | Collection Amount | ✓ | ✓ | Amount of cash to collect from each selected vending machine.          • Per mac |
+| `controller_ids` | Many2many → \`hr.rfid.ctrl\` | Vending Machines | ✓ | ✓ | Vending machines from which cash will be collected. • Multiple machines: Can collect from several machines at once • Batch operation: Efficient for route-based cash collection • Pre-selected: Based on current context or selection • Validation: System ensures machines have sufficient cash Select all machines from which you are physically collecting cash. |
+| `currency_id` | Many2one → \`res.currency\` | Currency |  | ✓ | Currency used to record the collected amount — taken from the company default and shown for context only. |
+| `value` | Monetary | Collection Amount | ✓ | ✓ | Amount of cash to collect from each selected vending machine. • Per machine: This amount applies to each selected machine • Validation: Cannot exceed the cash currently in each machine • Default: Pre-filled with current cash amount if single machine selected • Tracking: Creates collection log entries for audit purposes Enter the amount you are physically removing from the machines. |
 
 #### Notable methods
 
@@ -536,10 +540,10 @@ Python class `Digest` in `models/digest.py:9`.  Model.  Inherits: `digest.digest
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `kpi_hr_rfid_vending_refill` | Boolean | Auto refill amount |  | ✓ | Include the total amount auto-refilled to employee balances in the digest email. |
-| `kpi_hr_rfid_vending_sale` | Boolean | Sales amount |  | ✓ | Include the total amount of vending purchases (positive sum of debits) in the di |
-| `kpi_hr_rfid_vending_sale_count` | Boolean | Sales count |  | ✓ | Include the count of individual purchases made through the vending controllers i |
-| `kpi_hr_rfid_vending_refill_value` | Monetary | Kpi Hr Rfid Vending Refill Value |  | - | Live total of auto-refill credits added to employee balances during the digest w |
-| `kpi_hr_rfid_vending_sale_value` | Monetary | Kpi Hr Rfid Vending Sale Value |  | - | Live total spent by employees through the vending controllers during the digest  |
+| `kpi_hr_rfid_vending_sale` | Boolean | Sales amount |  | ✓ | Include the total amount of vending purchases (positive sum of debits) in the digest email. |
+| `kpi_hr_rfid_vending_sale_count` | Boolean | Sales count |  | ✓ | Include the count of individual purchases made through the vending controllers in the digest email. |
+| `kpi_hr_rfid_vending_refill_value` | Monetary | Kpi Hr Rfid Vending Refill Value |  | - | Live total of auto-refill credits added to employee balances during the digest window. |
+| `kpi_hr_rfid_vending_sale_value` | Monetary | Kpi Hr Rfid Vending Sale Value |  | - | Live total spent by employees through the vending controllers during the digest window. |
 | `kpi_hr_rfid_vending_sale_count_value` | Integer | Kpi Hr Rfid Vending Sale Count Value |  | - | Live count of individual vending purchases during the digest window. |
 
 ### `hr.employee` <a id='model-hr-employee'></a>
@@ -549,21 +553,21 @@ Python class `HrEmployee` in `models/hr_employee.py:7`.  Model.  Inherits: `hr.e
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `hr_rfid_vending_balance` | Float | Vending Balance |  | ✓ | Company-provided balance for vending machine purchases.          • Purpose: Budg |
-| `hr_rfid_vending_recharge_balance` | Float | Self Recharge Balance |  | ✓ | Personal balance loaded by the employee using their own money.          • Source |
-| `hr_rfid_vending_negative_balance` | Boolean | Allow Negative Balance |  | ✓ | Allow employee to spend more than their current balance (credit system).         |
-| `hr_rfid_vending_limit` | Float | Credit Limit |  | ✓ | Maximum debt amount when negative balance is allowed.          • Purpose: Set ma |
-| `hr_rfid_vending_in_attendance` | Boolean | Require Active Attendance |  | ✓ | Restrict vending purchases to work hours only.          • When enabled: Employee |
-| `hr_rfid_vending_daily_limit` | Float | Daily Spending Limit |  | ✓ | Maximum amount employee can spend per day on vending purchases.          • Purpo |
-| `daily_limit_type` | Selection | Daily Limit Type |  | ✓ | How to calculate the daily spending period.          • Last 24 hours: Rolling 24 |
-| `hr_rfid_vending_spent_today` | Monetary | Spent Today |  | - | Amount already spent today based on the daily limit type setting. Used to calcul |
-| `hr_rfid_vending_current_balance` | Monetary | Available Balance |  | - | Total amount currently available for vending purchases. Combines company balance |
+| `hr_rfid_vending_balance` | Float | Vending Balance |  | ✓ | Company-provided balance for vending machine purchases. • Purpose: Budget allocated by employer for employee refreshments • Usage: Automatically deducted when purchasing items from vending machines • Refills: Can be topped up manually or automatically via monthly refill settings • Limits: Combined with personal balance and daily limits for spending control This balance represents company funds available to the employee for vending purchases. |
+| `hr_rfid_vending_recharge_balance` | Float | Self Recharge Balance |  | ✓ | Personal balance loaded by the employee using their own money. • Source: Employee's personal funds added to their vending account • Independence: Separate from company-provided vending balance • Usage: Combined with company balance for total available spending power • Control: Employee manages this balance independently This represents the employee's personal money available for vending purchases. |
+| `hr_rfid_vending_negative_balance` | Boolean | Allow Negative Balance |  | ✓ | Allow employee to spend more than their current balance (credit system). • When enabled: Employee can make purchases even with insufficient balance • Credit limit: Set maximum debt amount in the 'Limit' field below • Use cases: Trust-based system, salary deduction arrangements • When disabled: Purchases blocked when balance reaches zero Useful for employees with payment arrangements or trusted staff members. |
+| `hr_rfid_vending_limit` | Float | Credit Limit |  | ✓ | Maximum debt amount when negative balance is allowed. • Purpose: Set maximum amount employee can owe when using credit system • Example: If set to 50, employee can spend up to 50 units below zero balance • Control: Prevents unlimited debt accumulation • Only active: When 'Allow Negative Balance' is enabled above Set to 0 for unlimited credit (not recommended). |
+| `hr_rfid_vending_in_attendance` | Boolean | Require Active Attendance |  | ✓ | Restrict vending purchases to work hours only. • When enabled: Employee can only buy items while checked in for attendance • When disabled: Purchases allowed regardless of attendance status • Use cases: Ensure refreshments are work-related, control after-hours access • Integration: Works with RFID attendance tracking system Useful for companies that want to limit vending access to working hours. |
+| `hr_rfid_vending_daily_limit` | Float | Daily Spending Limit |  | ✓ | Maximum amount employee can spend per day on vending purchases. • Purpose: Control daily expenditure and prevent excessive spending • Calculation: Based on 'Daily Limit Type' setting (24h or calendar day) • Enforcement: Purchases blocked when daily limit is reached • Reset: Automatically resets according to the selected time period • No limit: Set to 0 to disable daily spending restrictions Helps manage employee spending habits and company vending costs. |
+| `daily_limit_type` | Selection | Daily Limit Type |  | ✓ | How to calculate the daily spending period. • Last 24 hours: Rolling 24-hour window from current time • Current Calendar day: From midnight to midnight (calendar day) Choose based on your organization's preferred spending control method. |
+| `hr_rfid_vending_spent_today` | Monetary | Spent Today |  | - | Amount already spent today based on the daily limit type setting. Used to calculate remaining daily allowance. |
+| `hr_rfid_vending_current_balance` | Monetary | Available Balance |  | - | Total amount currently available for vending purchases. Combines company balance, personal balance, credit limits, and daily spending restrictions. |
 | `currency_id` | Many2one | Company Currency |  | - |  |
-| `hr_rfid_vending_auto_refill` | Boolean | Enable Auto Refill |  | ✓ | Automatically add money to employee's vending balance on a monthly schedule.     |
-| `hr_rfid_vending_refill_amount` | Monetary | Refill Amount |  | ✓ | Amount to add during each auto-refill cycle.          • Fixed type: Exact amount |
-| `hr_rfid_vending_refill_type` | Selection | Refill Type |  | ✓ | How the auto-refill amount is applied to the employee's balance.          • Fixe |
-| `hr_rfid_vending_refill_max` | Monetary | Refill Maximum |  | ✓ | Maximum balance that auto-refill will maintain (only for 'Up To' refill type).   |
-| `hr_rfid_vending_balance_history` | One2many → \`hr.rfid.vending.balance.history\` | Balance History |  | ✓ | Complete history of all balance changes including purchases, refills, manual adj |
+| `hr_rfid_vending_auto_refill` | Boolean | Enable Auto Refill |  | ✓ | Automatically add money to employee's vending balance on a monthly schedule. • Frequency: Runs according to company's auto-refill schedule settings • Amount: Controlled by 'Refill Amount' and 'Refill Type' settings below • Automation: No manual intervention required once configured • Tracking: All auto-refills are logged in balance history Useful for providing regular employee refreshment allowances. |
+| `hr_rfid_vending_refill_amount` | Monetary | Refill Amount |  | ✓ | Amount to add during each auto-refill cycle. • Fixed type: Exact amount added each month regardless of current balance • Up To type: Amount added to reach the maximum, never exceeding refill max • Currency: Uses company's default currency • Frequency: Applied according to company auto-refill schedule Set the monthly allowance amount for this employee. |
+| `hr_rfid_vending_refill_type` | Selection | Refill Type |  | ✓ | How the auto-refill amount is applied to the employee's balance. • Fixed: Always adds the refill amount, regardless of current balance - Example: If refill amount is 50, always adds 50 each month • Up To: Adds money only to reach the maximum, never exceeding refill max - Example: If refill max is 100 and current balance is 30, adds 50 (not full refill amount) Choose based on whether you want fixed allowances or balance limits. |
+| `hr_rfid_vending_refill_max` | Monetary | Refill Maximum |  | ✓ | Maximum balance that auto-refill will maintain (only for 'Up To' refill type). • Purpose: Set ceiling for automatic balance refills • Function: Auto-refill stops when balance reaches this amount • Example: If max is 100 and balance is 90, only 10 will be added (not full refill amount) • Only used: When refill type is set to 'Up To' Prevents over-funding employee vending accounts. |
+| `hr_rfid_vending_balance_history` | One2many → \`hr.rfid.vending.balance.history\` | Balance History |  | ✓ | Complete history of all balance changes including purchases, refills, manual adjustments, and auto-refills for this employee. |
 
 #### Notable methods
 
@@ -589,8 +593,8 @@ Python class `VendingBalanceWiz` in `models/hr_employee_wizards.py:6`.  Transien
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `employee_ids` | Many2many → \`hr.employee\` | Employees | ✓ | ✓ | Select employees whose vending balances will be modified.          • Multiple se |
-| `value` | Float | Amount | ✓ | ✓ | Amount to add, subtract, or set for the selected employees' vending balances.    |
+| `employee_ids` | Many2many → \`hr.employee\` | Employees | ✓ | ✓ | Select employees whose vending balances will be modified. • Multiple selection: Can adjust balances for multiple employees at once • Bulk operations: Efficient for company-wide balance adjustments • Default selection: Pre-filled based on current context • Required: At least one employee must be selected Use for mass balance updates, corrections, or special allowances. |
+| `value` | Float | Amount | ✓ | ✓ | Amount to add, subtract, or set for the selected employees' vending balances. • Add: Positive amount increases balance (e.g., bonus allowance) • Subtract: Amount to deduct from balance (e.g., corrections) • Set: Target balance amount (e.g., standardize all balances) • Currency: Uses company's default currency Action depends on which button you click: Add, Subtract, or Set Value. |
 
 #### Notable methods
 
@@ -608,12 +612,12 @@ Python class `HrRfidControllerVending` in `models/hr_rfid_ctrl.py:10`.  Model.  
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `show_price_timeout` | Integer | Price Display Timeout |  | - | Duration (in seconds) that product prices remain visible on the vending machine  |
-| `scale_factor` | Integer | Price Scale Factor |  | - | Multiplier used to convert currency amounts to vending machine units.          • |
-| `cash_contained` | Float | Cash in Machine |  | ✓ | Current amount of physical cash stored in the vending machine.          • Purpos |
-| `pricelist_id` | Many2one → \`product.pricelist\` | Product Pricelist |  | ✓ | Pricelist used to determine product prices for this vending machine.          •  |
-| `is_vending` | Boolean | Is a Vending Machine |  | - | Set when the controller runs a vending firmware: it works with card balances and |
-| `has_vending_price_table` | Boolean | Prices Set in Odoo |  | - | Set when the machine sells at the prices entered in Odoo. Machines that keep the |
+| `show_price_timeout` | Integer | Price Display Timeout |  | - | Duration (in seconds) that product prices remain visible on the vending machine screen. • Purpose: Control how long prices are displayed after selection • Hardware: Automatically computed from controller's IO table configuration • User experience: Longer timeouts give users more time to see prices • Power saving: Shorter timeouts save screen power and reduce wear This value is read from the vending machine's hardware settings. |
+| `scale_factor` | Integer | Price Scale Factor |  | - | Multiplier used to convert currency amounts to vending machine units. • Purpose: Convert monetary values to hardware-compatible format • Hardware: Automatically computed from controller's IO table configuration • Calculation: Used internally for balance and price conversions • Example: Scale factor of 100 means 1.50 currency = 150 machine units This value is read from the vending machine's hardware settings. |
+| `cash_contained` | Float | Cash in Machine |  | ✓ | Current amount of physical cash stored in the vending machine. • Purpose: Track cash accumulation from sales for collection purposes • Updates: Automatically increased with each cash purchase • Collection: Reduced when cash is physically collected from machine • Management: Use cash collection wizard to record cash removal Helps manage cash flow and collection schedules for vending operations. |
+| `pricelist_id` | Many2one → \`product.pricelist\` | Product Pricelist |  | ✓ | Pricelist used to determine product prices for this vending machine. • Purpose: Set custom pricing for different vending machine locations • Flexibility: Different machines can have different pricing strategies • Integration: Works with Odoo's standard pricelist functionality • Examples: Discounted prices for staff areas, premium pricing for visitor areas Leave empty to use default product prices. |
+| `is_vending` | Boolean | Is a Vending Machine |  | - | Set when the controller runs a vending firmware: it works with card balances and vending counters instead of doors. |
+| `has_vending_price_table` | Boolean | Prices Set in Odoo |  | - | Set when the machine sells at the prices entered in Odoo. Machines that keep their own prices (MDB) do not show the Prices button. |
 
 #### Notable methods
 
@@ -632,10 +636,10 @@ Python class `HrRfidVendingSettingsWiz` in `models/hr_rfid_ctrl_settings.py:5`. 
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | Vending controller being configured. Set automatically from the active record wh |
-| `vending_row_ids` | Many2many → \`hr.rfid.ctrl.vending.row\` | Item/Price | ✓ | ✓ | The 4-slot rows of the vending machine grid. Editing the products here writes a  |
-| `show_price_timeout` | Integer | Show Price Timeout | ✓ | ✓ | Seconds the vending controller keeps the product price on its screen after the u |
-| `scale_factor` | Integer | Scale Factor | ✓ | ✓ | Divisor used to encode product prices in the controller (price in stotinki ÷ sca |
+| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | Vending controller being configured. Set automatically from the active record when the wizard is opened. |
+| `vending_row_ids` | Many2many → \`hr.rfid.ctrl.vending.row\` | Item/Price | ✓ | ✓ | The 4-slot rows of the vending machine grid. Editing the products here writes a new I/O table to the controller on Save. |
+| `show_price_timeout` | Integer | Show Price Timeout | ✓ | ✓ | Seconds the vending controller keeps the product price on its screen after the user picks the item. Range 0-255. |
+| `scale_factor` | Integer | Scale Factor | ✓ | ✓ | Divisor used to encode product prices in the controller (price in stotinki ÷ scale_factor must fit a single byte 0-255). Increase it if any item exceeds 2.55 currency units at the default factor. |
 
 #### Notable methods
 
@@ -649,31 +653,31 @@ Python class `HrRfidVendingRow` in `models/hr_rfid_ctrl_vending_row.py:5`.  Mode
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `row_num` | Integer | Row Num | ✓ | ✓ | Row index inside the vending machine grid (1-based). Each row holds 4 item slots |
-| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | Vending controller this row belongs to. Cascade on delete — rows do not survive  |
-| `item_number1` | Char | Slot 1 Number |  | - | Number the buyer presses on the machine keypad for the first slot of this row, c |
+| `row_num` | Integer | Row Num | ✓ | ✓ | Row index inside the vending machine grid (1-based). Each row holds 4 item slots; the global item number is (row_num - 1) * 4 + slot. |
+| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | Vending controller this row belongs to. Cascade on delete — rows do not survive their controller. |
+| `item_number1` | Char | Slot 1 Number |  | - | Number the buyer presses on the machine keypad for the first slot of this row, computed from row_num (e.g. 'Item #1:' on row 1, 'Item #5:' on row 2). |
 | `item_number2` | Char | Slot 2 Number |  | - | Number the buyer presses on the machine keypad for the second slot of this row. |
 | `item_number3` | Char | Slot 3 Number |  | - | Number the buyer presses on the machine keypad for the third slot of this row. |
 | `item_number4` | Char | Slot 4 Number |  | - | Number the buyer presses on the machine keypad for the fourth slot of this row. |
-| `item1` | Many2one → \`product.template\` | Item#1 |  | ✓ | Product mapped to the first slot of this row. Determines the name shown on the c |
+| `item1` | Many2one → \`product.template\` | Item#1 |  | ✓ | Product mapped to the first slot of this row. Determines the name shown on the controller's price screen. |
 | `item2` | Many2one → \`product.template\` | Item#2 |  | ✓ | Product mapped to the second slot of this row. |
 | `item3` | Many2one → \`product.template\` | Item#3 |  | ✓ | Product mapped to the third slot of this row. |
 | `item4` | Many2one → \`product.template\` | Item#4 |  | ✓ | Product mapped to the fourth slot of this row. |
 
 ### `hr.rfid.vending.event` <a id='model-hr-rfid-vending-event'></a>
-Python class `VendingEvents` in `models/hr_rfid_vending_event.py:9`.  Model.  Inherits: `hr.rfid.event.user`.  Description: *RFID Vending Event*.  Default order: `id desc`.
+Python class `VendingEvents` in `models/hr_rfid_vending_event.py:10`.  Model.  Inherits: `hr.rfid.event.user`.  Description: *RFID Vending Event*.  Default order: `id desc`.
 
 #### Fields
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `event_action` | Selection | Event Type |  | ✓ | Type of vending machine event that occurred.          • Purchase Complete (47):  |
-| `transaction_price` | Float | Transaction Amount |  | ✓ | Amount charged for this vending transaction.          • Currency: Uses machine's |
-| `item_sold` | Integer | Item Slot Number |  | ✓ | Physical slot/position number in the vending machine where the item was located. |
-| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Vending Machine |  | ✓ | RFID controller/vending machine where this event occurred.          • Location t |
-| `command_id` | Many2one → \`hr.rfid.command\` | System Response |  | ✓ | System command sent to the vending machine in response to this event.  • Communi |
-| `item_sold_id` | Many2one → \`product.template\` | Product Purchased |  | ✓ | Product that was purchased in this vending transaction.          • Product track |
-| `input_js` | Char | Raw Event Data |  | ✓ | Original JSON data received from the vending machine hardware.          • Debugg |
+| `event_action` | Selection | Event Type |  | ✓ | Type of vending machine event that occurred. • Purchase Complete (47): Successful product purchase transaction • Collect cash (50): Cash collection or management event • Error (48/49): Various machine error conditions • Bad Data Error (-1): Communication or data parsing error Most common events are successful purchases (47). |
+| `transaction_price` | Float | Transaction Amount |  | ✓ | Amount charged for this vending transaction. • Currency: Uses machine's configured currency/pricelist • Source: Price determined by product configuration and machine pricelist • Balance impact: This amount is deducted from employee's vending balance • Value -1: Indicates no transaction amount (for non-purchase events) Shows the actual cost of the purchased item. |
+| `item_sold` | Integer | Item Slot Number |  | ✓ | Physical slot/position number in the vending machine where the item was located. • Hardware reference: Corresponds to machine's physical product slots • Configuration: Used to map physical slots to products • Maintenance: Helps identify which machine sections are most used • Restocking: Useful for inventory management and restocking planning This is the machine's internal slot identifier, not the product ID. |
+| `controller_id` | Many2one → \`hr.rfid.ctrl\` | Vending Machine |  | ✓ | RFID controller/vending machine where this event occurred. • Location tracking: Identifies which machine was used • Machine management: Links events to specific hardware units • Reporting: Enables machine-specific sales and usage analysis • Maintenance: Helps track machine performance and issues Useful for multi-machine installations and location-based reporting. |
+| `command_id` | Many2one → \`hr.rfid.command\` | System Response |  | ✓ | System command sent to the vending machine in response to this event. • Communication: Links events to system responses and commands • Debugging: Useful for troubleshooting communication issues • Audit trail: Shows system's response to vending events • Technical: Primarily used for system administration and debugging Mostly relevant for technical users and system troubleshooting. |
+| `item_sold_id` | Many2one → \`product.template\` | Product Purchased |  | ✓ | Product that was purchased in this vending transaction. • Product tracking: Links sales events to specific products • Inventory: Helps track which products are selling well • Reporting: Enables product-specific sales analysis • Pricing: Connected to product price and pricelist settings Empty for non-purchase events (errors, cash collection, etc.). |
+| `input_js` | Char | Raw Event Data |  | ✓ | Original JSON data received from the vending machine hardware. • Debugging: Raw communication data for technical troubleshooting • Audit: Complete record of machine communication • Privacy: Only saved if 'Save Webstack Communications' is enabled • Technical: Primarily for system administrators and developers Contains technical details about the hardware communication. |
 
 #### Notable methods
 
@@ -708,7 +712,7 @@ Python class `ResCompany` in `models/res_company.py:4`.  Model.  Inherits: `res.
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `refill_interval_number` | Integer | Refill Interval Number |  | ✓ | Repeat every x. |
-| `refill_interval_type` | Selection | Interval Unit |  | ✓ | Time unit for the auto-refill repeat interval. Combined with Repeat every (above |
+| `refill_interval_type` | Selection | Interval Unit |  | ✓ | Time unit for the auto-refill repeat interval. Combined with Repeat every (above): 'every 1 months' tops up balances on the same day each month. |
 | `refill_nextcall` | Datetime | Next Execution Date |  | ✓ | Next planned execution date for this refill. |
 
 ### `hr.rfid.vending.event.reverse` <a id='model-hr-rfid-vending-event-reverse'></a>
@@ -718,8 +722,8 @@ Python class `VendingEventReverse` in `wizards/vending_event_reverse.py:7`.  Tra
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `event_id` | Many2one → \`hr.rfid.vending.event\` | Event | ✓ | ✓ | Vending event being reversed. Set automatically from the active record when the  |
-| `reason` | Text | Reason | ✓ | ✓ | Audit note explaining why the purchase is reversed (machine jam, double-charge,  |
+| `event_id` | Many2one → \`hr.rfid.vending.event\` | Event | ✓ | ✓ | Vending event being reversed. Set automatically from the active record when the wizard is opened. |
+| `reason` | Text | Reason | ✓ | ✓ | Audit note explaining why the purchase is reversed (machine jam, double-charge, customer dispute, etc.). Stored on the original event's chatter. |
 
 #### Notable methods
 
@@ -844,13 +848,17 @@ Who can do what. Answer access-related questions from this section.
 
 ### Record rules (ir.rule)
 
-- **`ir_rule_hr_rfid_vending_event_user_multi_company`** on `model_hr_rfid_vending_event` - perms=`R`, groups=`global`, domain=`['|', '|', ('controller_id', '=', False), ('controller_id.webstack_id.company_id', '=', False), ('controller_id.webstack_id.company_id', 'in', company_ids)]`
+- **`ir_rule_hr_rfid_vending_event_user_multi_company`** on `model_hr_rfid_vending_event` - perms=`RWCD`, groups=`global`, domain=`['|', '|', ('controller_id', '=', False), ('controller_id.webstack_id.company_id', '=', False), ('controller_id.webstack_id.company_id', 'in', company_ids)]`
 - **`ir_rule_hr_rfid_vending_balance_history_multi_company`** on `model_hr_rfid_vending_balance_history` - perms=`R`, groups=`global`, domain=`[
-                '|',
-                '|', ('employee_id.company_id', 'in', company_ids), ('employee_id.company_id', '=', False),
-                '|', ('item_id.company_id', 'in', company_ids), ('item_id.company_id', '=', False)
+                '|', '|',
+                ('employee_id.company_id', 'in', company_ids),
+                ('employee_id.company_id', '=', False),
+                ('item_id.company_id', 'in', company_ids)
             ]`
-- **`ir_rule_hr_rfid_vending_auto_refill_multi_company`** on `model_hr_rfid_vending_auto_refill` - perms=`R`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
+- **`ir_rule_hr_rfid_vending_balance_history_multi_company_write`** on `model_hr_rfid_vending_balance_history` - perms=`WCD`, groups=`global`, domain=`[
+                '|', ('employee_id.company_id', 'in', company_ids), ('employee_id.company_id', '=', False)
+            ]`
+- **`ir_rule_hr_rfid_vending_auto_refill_multi_company`** on `model_hr_rfid_vending_auto_refill` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
 - **`hr_rfid_vending_operator_department_vending_events_rule`** on `hr_rfid_vending.model_hr_rfid_vending_event` - perms=`RD`, groups=`hr_rfid.hr_rfid_view_own_department`, domain=`
         [('employee_id.department_id.id','=',user.employee_ids.department_id.id)]
       `
@@ -889,7 +897,7 @@ XML records seeded at install and scheduled actions.
 
 ## UI & Frontend <a id='assets'></a>
 
-JavaScript, SCSS, OWL components and QWeb templates shipped by this module.
+Frontend files shipped by this module, by kind.
 
 
 **Asset bundles extended in the manifest**: `web.assets_tests` (tests only)
@@ -964,15 +972,9 @@ Visual assets shipped with the module.
   - `_hw_vending_credit_request` (event 64: `DB2` with the balance,
     `single_attempt`), `_hw_vending_sale` (47), `_hw_vending_cash_on_card`
     (50); events 48 and 49 become system events
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `code_comments` (6)
-
-#### TODO: What type of error?
-
-**TODO** in `models/hr_rfid_vending_event.py:18`
-
-> What type of error?
 
 #### TODO: What type of error?
 
@@ -986,15 +988,21 @@ Entries derived from the module's own code comments and bug-fix commit history.
 
 > What type of error?
 
+#### TODO: What type of error?
+
+**TODO** in `models/hr_rfid_vending_event.py:21`
+
+> What type of error?
+
 #### TODO: Replace this search() override with a proper ir.rule for ...
 
-**TODO** in `models/hr_rfid_vending_event.py:299`
+**TODO** in `models/hr_rfid_vending_event.py:307`
 
 > Replace this search() override with a proper ir.rule for group_customer.
 
 #### TODO: Reduce item quantity
 
-**TODO** in `models/hr_rfid_webstack.py:373`
+**TODO** in `models/hr_rfid_webstack.py:433`
 
 > Reduce item quantity
 
@@ -1004,7 +1012,7 @@ Entries derived from the module's own code comments and bug-fix commit history.
 
 > Add this event if happend
 
-### From `git_log` (69)
+### From `git_log` (67)
 
 #### Fix: [FIX] hr_rfid_vending: diagnostic logging + sudo() guard for ...
 
@@ -1110,6 +1118,6 @@ Commit `f96d2b4fc1` (2022-11-15): Fixes for Toni
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_vending`
-- Source digest: `sha256:07b4c4f6bdaaa2d8897d5301ceaaf4c48bed59694a6d626893e874e01ad69c89`
-- Generated at: `2026-11-23T10:13:20+00:00`
+- Source digest: `sha256:8d3aa9fc43eebb7dcf6f5eda7c63cd8c191dc8788173c7f1a239ba67e2deace2`
+- Generated at: `2026-12-22T17:43:15+00:00`
 - Generator: `polimex_module_knowledge`

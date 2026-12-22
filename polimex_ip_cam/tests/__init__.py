@@ -17,3 +17,5 @@ from . import test_camera_self_test
 from . import test_lp_write_ladder
 from . import test_a_refused_clock_is_not_asked_every_report
 from . import test_the_assistant_finds_cameras_by_name
+from . import test_plates_are_changed_by_their_company
+from . import test_rules_are_given_back_at_uninstall
