@@ -218,6 +218,13 @@ class HrRfidCommands(models.Model):
     ts_code = fields.Char(string='TS Code (debug info)', size=8)
 
     rights_data = fields.Char(string='Rights Data (debug info)')
+    alarm_delays_asked = fields.Char(
+        string='Alarm Delays to Write',
+        help='Set on a command that reads the row "On Delay" or "Off Delay" of the IO table: the new delays, '
+             'written once the controller has told which alarm lines are on. Empty when the row is only read.',
+        readonly=True,
+    )
+
     rights_mask = fields.Char(string='Rights Mask (debug info)')
 
     alarm_right = fields.Boolean(string='Alarm Data (debug info)', default=False)
@@ -377,7 +384,9 @@ class HrRfidCommands(models.Model):
         over = self.filtered(lambda cmd: cmd.status in ['Failure', 'Process'])
         # An old "give" sent after the card was taken away would open the door.
         replaced = over.filtered(lambda cmd: (
-            cmd._newer_about_the_same() or cmd._goes_after_an_off() or cmd._is_the_off_before_an_on()))
+            cmd._newer_about_the_same() or cmd._goes_after_an_off() or cmd._is_the_off_before_an_on()
+            or cmd._writes_over_alarm_state() or (cmd.alarm_delays_asked and cmd._newer_alarm_delays())
+            or (cmd._switches_alarm_lines() and cmd.controller_id._keeps_alarm_state_in_io_table())))
         outdated = replaced.filtered(lambda cmd: not cmd._ask_again_what_still_holds())
         for c in over - replaced:
             c.write({
@@ -796,7 +805,45 @@ class HrRfidCommands(models.Model):
     def _waits_behind_another(self):
         """An older command about the same still waits: handed over after this
         one, it would undo it."""
-        return bool(self._waiting_about_the_same_output([('id', '<', self.id)]))
+        return bool(self._waiting_about_the_same_output([('id', '<', self.id)])) or self._waits_behind_alarm_rows()
+
+    def _waits_behind_alarm_rows(self):
+        """On a controller with alarm state in its I/O table what reads or
+        changes the state goes in the order asked, not at once: the rows would
+        be written with the state from before, or read before they are written."""
+        if not self.controller_id._keeps_alarm_state_in_io_table():
+            return False
+        if self.alarm_delays_asked or self._writes_over_alarm_state():
+            return True
+        behind = {'F9': ('D9', 'F9'), 'B0': ('D9', 'F9'), 'B3': ('B0',)}.get(self.cmd)
+        if not behind or (self.cmd == 'B0' and not self._switches_alarm_lines()):
+            return False
+        return any(
+            c.alarm_delays_asked or c._switches_alarm_lines() or c._writes_over_alarm_state()
+            or (self.cmd == 'F9' and c.cmd == 'D9')
+            for c in self.sudo().search([
+                ('id', '<', self.id),
+                ('controller_id', '=', self.controller_id.id),
+                ('cmd', 'in', behind),
+                ('status', 'in', ('Wait', 'Process')),
+            ])
+        )
+
+    def _note_in_the_controllers_log(self, description):
+        """Write why this command was closed where an operator looks. The
+        command stays closed even if the line cannot be written."""
+        self.ensure_one()
+        self.flush()
+        try:
+            with self.env.cr.savepoint():
+                self.controller_id.report_sys_ev(description)
+        except Exception:
+            _logger.warning(
+                'Command %s (%s) was closed, but the line for the log of controller %s could not be written.',
+                self.id, self.cmd, self.controller_id.id, exc_info=True)
+
+    def _switches_alarm_lines(self):
+        return self.cmd == 'B0' and self.cmd_data != '01'
 
     def _after_what_waits_before(self):
         """These commands, each after the older ones about the same."""
@@ -807,7 +854,16 @@ class HrRfidCommands(models.Model):
 
     def _is_the_last_word(self):
         """Nothing about the same waits after it, so asking again adds nothing."""
-        return not self._waiting_about_the_same_output([('id', '>', self.id)])
+        return not self._waiting_about_the_same_output([('id', '>', self.id)]) and not (
+            self.alarm_delays_asked and self._newer_alarm_delays()) and not (
+            # The state is read after the alarm lines are switched.
+            self.cmd == 'B3' and self.sudo().search_count([
+                ('id', '>', self.id),
+                ('controller_id', '=', self.controller_id.id),
+                ('cmd', '=', 'B0'),
+                ('cmd_data', '!=', '01'),
+                ('status', '=', 'Wait'),
+            ]))
 
     @api.model
     def _setting_the_same(self, vals, more):
@@ -868,6 +924,23 @@ class HrRfidCommands(models.Model):
             ('rights_mask', '!=', False),
         ], order='id desc', limit=1).pin_code
 
+    def _writes_over_alarm_state(self):
+        """An I/O table, or a row of it, with the state the alarm lines had when
+        it was asked: sent again it goes with the state they have now."""
+        return self.cmd == 'D9' and self.controller_id._keeps_alarm_state_in_io_table() \
+            and int(self.cmd_data[:2], 16) in (0, *polimex.ALARM_STATE_IO_LINES)
+
+    def _newer_alarm_delays(self, line=None):
+        """The last delays asked after this command for the same row of the I/O
+        table, or for row ``line``."""
+        return self.sudo().search([
+            ('id', '>', self.id),
+            ('controller_id', '=', self.controller_id.id),
+            ('cmd', '=', 'F9'),
+            ('cmd_data', '=', '%02X' % line if line else self.cmd_data[:2]),
+            ('alarm_delays_asked', '!=', False),
+        ], order='id desc', limit=1)
+
     def _is_the_off_before_an_on(self):
         """Half of "stay on" (_goes_after_an_off): sent again by itself it
         would close the door the other half has opened."""
@@ -894,6 +967,15 @@ class HrRfidCommands(models.Model):
         if self._goes_after_an_off() and not self._newer_about_the_same():
             self.controller_id.change_output_state(int(self.cmd_data[:2], 16), 1, 0)
             return True
+        if self._switches_alarm_lines() and not self._newer_about_the_same():
+            # A command of its own: with its old number it would go before a
+            # row of the I/O table already read, and that row switch it back.
+            self.controller_id._base_command('B0', self.cmd_data)
+            return True
+        if self._writes_over_alarm_state() and self.cmd_data[:2] != '00' and not (
+                self._newer_about_the_same() or self._newer_alarm_delays()):
+            self.controller_id._ask_alarm_delays(int(self.cmd_data[:2], 16), self.cmd_data[10:])
+            return True
         if self.cmd == 'D9' and self._what_it_sets(self._as_asked()) == '00' and not any(
             newer.cmd_data[:2] == '00' for newer in self._newer_about_the_same()
         ):
@@ -903,6 +985,10 @@ class HrRfidCommands(models.Model):
             for newer in self._newer_about_the_same():
                 start = 16 * (int(newer.cmd_data[:2], 16) - 1)
                 table = table[:start] + newer.cmd_data[2:] + table[start + 16:]
+            for line in polimex.ALARM_STATE_IO_LINES:
+                delays = self._newer_alarm_delays(line).alarm_delays_asked
+                if delays:
+                    table = table[:16 * line - 8] + delays + table[16 * line:]
             self.controller_id.write_io_table_cmd('00' + table)
             return True
         # Mask -1 (relay controller, mode 3) names one door by number, not bits.
@@ -947,6 +1033,7 @@ class HrRfidCommands(models.Model):
             lambda c: c.cmd in self._KEPT_UNTIL_DELIVERED
             or (c.cmd == 'DC' and c.cmd_data == '0303')
             or c._what_it_sets(c._as_asked()) is not None
+            or c.alarm_delays_asked
         )
         for controller in undelivered.controller_id:
             undelivered.filtered(lambda c, moved=controller: c.controller_id == moved).write({
@@ -977,6 +1064,8 @@ class HrRfidCommands(models.Model):
                 lambda c: c.cmd_data == vals['cmd_data'] and c._is_the_last_word()).ids)
         if 'cmd_data' in vals.keys():
             domain.append(('cmd_data', '=', vals['cmd_data']))
+        if vals.get('alarm_delays_asked'):
+            domain.append(('alarm_delays_asked', '=', vals['alarm_delays_asked']))
         ret = self.search(domain)
         # Open, close, open: the first "open" waits before the "close".
         return ret[-1:].filtered(lambda c: c._is_the_last_word())
@@ -1028,7 +1117,15 @@ class HrRfidCommands(models.Model):
         if 'error' in vals and vals['error'] not in self.error_codes:
             vals['error'] = '-1'
 
-        return super(HrRfidCommands, self).write(vals)
+        unanswered = self.filtered(
+            lambda c: c.alarm_delays_asked and c.status != 'Failure') if vals.get('status') == 'Failure' else self.browse()
+        res = super().write(vals)
+        for command in unanswered:
+            if not command._newer_alarm_delays():
+                command._note_in_the_controllers_log(_(
+                    'The delays to leave and to enter the alarm lines were not saved: the controller did not '
+                    'tell which alarm lines are on. Check the connection and save the IO table again.'))
+        return res
 
     # Command Response Parsers
     def log_cmd_error_and_return_next(self, description, error, status_code, post_data='{}'):

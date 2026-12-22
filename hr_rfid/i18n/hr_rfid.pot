@@ -8436,3 +8436,45 @@ msgstr ""
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "A door can be opened for up to 255 seconds."
 msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__alarm_delays_asked
+msgid "Alarm Delays to Write"
+msgstr ""
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_io_table_wiz
+msgid ""
+"In the rows \"On Delay\" and \"Off Delay\" only Out1 - Out4 are saved. Out5 "
+"- Out8 show whether the alarm lines are on; switch them from the alarm lines"
+" of the controller."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__alarm_delays_asked
+msgid ""
+"Set on a command that reads the row \"On Delay\" or \"Off Delay\" of the IO "
+"table: the new delays, written once the controller has told which alarm "
+"lines are on. Empty when the row is only read."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__keeps_alarm_state
+msgid ""
+"Set when the controller keeps in this table which of its alarm lines are on:"
+" of the rows \"On Delay\" and \"Off Delay\" only the delays are then saved."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__keeps_alarm_state
+msgid "Shows Alarm Lines"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The delays to leave and to enter the alarm lines were not saved: the "
+"controller did not tell which alarm lines are on. Check the connection and "
+"save the IO table again."
+msgstr ""
