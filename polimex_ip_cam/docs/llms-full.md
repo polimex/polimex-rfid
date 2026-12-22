@@ -2,7 +2,7 @@
 id: polimex_ip_cam
 title: IP Camera Management
 module: polimex_ip_cam
-module_version: 19.0.1.20.8
+module_version: 19.0.1.20.9
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Module for managing IP cameras via manufacturers integration integration
 last_updated: '2026-12-22'
-source_digest: sha256:3c8d5acd2e16be135207af92bf1535e3f1c3db2f997a4516d1787514de29716b
+source_digest: sha256:44ce846adc08bd2c411e1f8deb9e22aeeb8ec410acdc52e8919173e157296872
 depends:
 - hr_rfid
 entities:
@@ -76,7 +76,7 @@ chunking:
 ---
 
 
-# IP Camera Management - `polimex_ip_cam` v19.0.1.20.8
+# IP Camera Management - `polimex_ip_cam` v19.0.1.20.9
 
 Module for managing IP cameras via manufacturers integration integration
 
@@ -88,7 +88,7 @@ Module for managing IP cameras via manufacturers integration integration
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `polimex_ip_cam`
-- **Version**: `19.0.1.20.8`
+- **Version**: `19.0.1.20.9`
 - **Category**: Hidden/Tools
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -187,6 +187,7 @@ Usage
 - **Camera Management:** Manage cameras and view their statuses and snapshots from the standard Odoo views.
 - **Plate List Synchronization:** When you link an RFID card to a camera, the module automatically updates the camera’s plate list.
 - **Command Monitoring:** Use the provided form and tree views for camera commands to monitor, review, and re-execute commands.
+- **More than one company:** What a camera reports about itself in the system events is seen only by the company of the camera. The reports of a camera with no company set are seen by every company, like the camera itself.
 
 While data is being brought over from another system
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -578,9 +579,10 @@ Python class `HrRfidDoor` in `models/hr_rfid_door.py:4`.  Model.  Inherits: `hr.
 #### Notable methods
 
 - **`compute_company_id(self)`** - decorators: `@api.depends`
+  - calls `super() `compute_company_id``
 
 ### `hr.rfid.card.door.rel` <a id='model-hr-rfid-card-door-rel'></a>
-Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:26`.  Model.  Inherits: `hr.rfid.card.door.rel`.
+Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:28`.  Model.  Inherits: `hr.rfid.card.door.rel`.
 
 #### Notable methods
 
@@ -669,7 +671,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 ### Install / uninstall hooks
 
-- **(uninstall)** **`uninstall_hook(env)`** - `__init__.py:9`
+- **(uninstall)** **`uninstall_hook(env)`** - `__init__.py:7`
   - Give the company rules of hr_rfid back as hr_rfid defines them: the ones of this module ask for the camera, a field that goes with the module.
 
 ### Public helpers
@@ -907,19 +909,67 @@ Who can do what. Answer access-related questions from this section.
 ### Record rules (ir.rule)
 
 - **`ir_rule_cctv_camera_multi_company`** on `model_cctv_camera` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids + [False])]`
-- **`hr_rfid.ir_rule_hr_rfid_reader_multi_company`** on `model_hr_rfid_reader` - perms=`R`, groups=`global`, domain=`['|', '|', '|', '|', ('camera_id.company_id', 'in', company_ids), ('controller_id', '=', False), ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids), ('webstack_id.shared_company_ids', 'in', company_ids)]`
-- **`hr_rfid.ir_rule_hr_rfid_reader_multi_company_write`** on `model_hr_rfid_reader` - perms=`WCD`, groups=`global`, domain=`['|', '|', '|', ('camera_id.company_id', 'in', company_ids), ('controller_id', '=', False), ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]`
-- **`hr_rfid.ir_rule_hr_rfid_event_system_multi_company`** on `model_hr_rfid_event_system` - perms=`R`, groups=`global`, domain=`['|', '|', '|', '|', ('camera_id.company_id', 'in', company_ids), ('controller_id', '=', False), ('controller_id.webstack_id.company_id', '=', False), ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]`
-- **`hr_rfid.ir_rule_hr_rfid_event_system_multi_company_write`** on `model_hr_rfid_event_system` - perms=`WCD`, groups=`global`, domain=`['|', '|', '|', ('camera_id.company_id', 'in', company_ids), ('controller_id', '=', False), ('controller_id.webstack_id.company_id', '=', False), ('controller_id.webstack_id.company_id', 'in', company_ids)]`
+- **`hr_rfid.ir_rule_hr_rfid_reader_multi_company`** on `model_hr_rfid_reader` - perms=`R`, groups=`global`, domain=`[
+                '|', '|', '|', '|', '|', '|', '|',
+                ('camera_id.company_id', 'in', company_ids),
+                '&', ('controller_id', '=', False), ('barcode_webstack_id', '=', False),
+                ('webstack_id.company_id', '=', False),
+                ('webstack_id.company_id', 'in', company_ids),
+                ('webstack_id.shared_company_ids', 'in', company_ids),
+                ('barcode_webstack_id.company_id', '=', False),
+                ('barcode_webstack_id.company_id', 'in', company_ids),
+                ('barcode_webstack_id.shared_company_ids', 'in', company_ids)
+            ]`
+- **`hr_rfid.ir_rule_hr_rfid_reader_multi_company_write`** on `model_hr_rfid_reader` - perms=`WCD`, groups=`global`, domain=`[
+                '|', '|', '|', '|', '|',
+                ('camera_id.company_id', 'in', company_ids),
+                '&', ('controller_id', '=', False), ('barcode_webstack_id', '=', False),
+                ('webstack_id.company_id', '=', False),
+                ('webstack_id.company_id', 'in', company_ids),
+                ('barcode_webstack_id.company_id', '=', False),
+                ('barcode_webstack_id.company_id', 'in', company_ids)
+            ]`
+- **`hr_rfid.ir_rule_hr_rfid_event_system_multi_company`** on `model_hr_rfid_event_system` - perms=`R`, groups=`global`, domain=`[
+                '|', '|', '|', '|', '|', '|', '|',
+                ('camera_id.company_id', 'in', company_ids),
+                '&', ('camera_id', '!=', False), ('camera_id.company_id', '=', False),
+                '&', '&', ('controller_id', '=', False), ('webstack_id', '=', False),
+                '&', ('camera_id', '=', False),
+                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
+                '&', ('controller_id', '=', False),
+                '|', ('webstack_id.company_id', 'in', company_ids + [False]),
+                '&', ('webstack_id.shared_company_ids', 'in', company_ids),
+                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
+                ('controller_id.webstack_id.company_id', '=', False),
+                ('controller_id.webstack_id.company_id', 'in', company_ids),
+                ('controller_id.webstack_id.shared_company_ids', 'in', company_ids),
+                ('door_id.reader_ids.barcode_webstack_id.company_id', 'in', company_ids)
+            ]`
+- **`hr_rfid.ir_rule_hr_rfid_event_system_multi_company_write`** on `model_hr_rfid_event_system` - perms=`WCD`, groups=`global`, domain=`[
+                '|', '|', '|', '|', '|', '|',
+                ('camera_id.company_id', 'in', company_ids),
+                '&', ('camera_id', '!=', False), ('camera_id.company_id', '=', False),
+                '&', '&', ('controller_id', '=', False), ('webstack_id', '=', False),
+                '&', ('camera_id', '=', False),
+                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
+                '&', ('controller_id', '=', False),
+                ('webstack_id.company_id', 'in', company_ids + [False]),
+                ('controller_id.webstack_id.company_id', '=', False),
+                ('controller_id.webstack_id.company_id', 'in', company_ids),
+                ('door_id.reader_ids.barcode_webstack_id.company_id', 'in', company_ids)
+            ]`
 - **`hr_rfid.ir_rule_hr_rfid_event_user_multi_company`** on `model_hr_rfid_event_user` - perms=`R`, groups=`global`, domain=`[
                 '|', '|',
                 '|', ('employee_id.company_id', 'in', company_ids),
                 ('employee_id.company_id', '=', False),
                 '|', ('contact_id.company_id', 'in', company_ids),
-                ('contact_id.company_id', '=', False),
+                '&', ('contact_id.company_id', '=', False),
+                '|', '|', ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
+                ('reader_id.barcode_webstack_id.company_id', '=', False),
+                '!', ('reader_id.barcode_webstack_id', '!=', False),
                 '&', ('employee_id', '=', False),
                 '&', ('contact_id', '=', False),
-                '|', '|', '|', '|', '|', '|', '|', '|',
+                '|', '|', '|', '|', '|', '|', '|', '|', '|', '|',
                 ('camera_id.company_id', 'in', company_ids),
                 ('camera_id.company_id', '=', False),
                 ('reader_id.camera_id.company_id', 'in', company_ids),
@@ -927,9 +977,12 @@ Who can do what. Answer access-related questions from this section.
                 ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
                 ('reader_id.controller_id.webstack_id.shared_company_ids', 'in', company_ids),
                 '&', ('reader_id', '=', False), ('camera_id', '=', False),
-                '&', ('reader_id.controller_id', '=', False),
+                '&', '&', ('reader_id.controller_id', '=', False),
                 ('reader_id.camera_id', '=', False),
-                ('reader_id.controller_id.webstack_id.company_id', '=', False)
+                ('reader_id.barcode_webstack_id', '=', False),
+                ('reader_id.controller_id.webstack_id.company_id', '=', False),
+                ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
+                ('reader_id.barcode_webstack_id.company_id', '=', False)
             ]`
 - **`hr_rfid.ir_rule_hr_rfid_event_user_multi_company_write`** on `model_hr_rfid_event_user` - perms=`WCD`, groups=`global`, domain=`[
                 '|', '|',
@@ -937,16 +990,19 @@ Who can do what. Answer access-related questions from this section.
                 ('contact_id.company_id', 'in', company_ids),
                 '&', ('employee_id', '=', False),
                 '&', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False),
-                '|', '|', '|', '|', '|', '|', '|',
+                '|', '|', '|', '|', '|', '|', '|', '|', '|',
                 ('camera_id.company_id', 'in', company_ids),
                 ('camera_id.company_id', '=', False),
                 ('reader_id.camera_id.company_id', 'in', company_ids),
                 ('reader_id.camera_id.company_id', '=', False),
                 ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
                 '&', ('reader_id', '=', False), ('camera_id', '=', False),
-                '&', ('reader_id.controller_id', '=', False),
+                '&', '&', ('reader_id.controller_id', '=', False),
                 ('reader_id.camera_id', '=', False),
-                ('reader_id.controller_id.webstack_id.company_id', '=', False)
+                ('reader_id.barcode_webstack_id', '=', False),
+                ('reader_id.controller_id.webstack_id.company_id', '=', False),
+                ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
+                ('reader_id.barcode_webstack_id.company_id', '=', False)
             ]`
 
 
@@ -1158,6 +1214,6 @@ Commit `5613cc9c06` (2025-03-28): Fix typo in method name for danger balloon not
 ## Source provenance <a id='provenance'></a>
 
 - Module: `polimex_ip_cam`
-- Source digest: `sha256:3c8d5acd2e16be135207af92bf1535e3f1c3db2f997a4516d1787514de29716b`
-- Generated at: `2026-12-22T17:43:15+00:00`
+- Source digest: `sha256:44ce846adc08bd2c411e1f8deb9e22aeeb8ec410acdc52e8919173e157296872`
+- Generated at: `2026-12-22T19:48:47+00:00`
 - Generator: `polimex_module_knowledge`

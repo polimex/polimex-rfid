@@ -10,7 +10,11 @@ class TestVotingOnboarding(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.company = cls.env.company
+        # A company with nothing in it: the demo already did these steps in its own.
+        cls.company = cls.env["res.company"].create({"name": "Onboarding company"})
+        cls.env = cls.env(
+            context=dict(cls.env.context, allowed_company_ids=cls.company.ids)
+        )
         cls.onboarding = cls.env.ref('hr_rfid_vertical_elections.onboarding_voting_setup')
         cls.step_display = cls.env.ref('hr_rfid_vertical_elections.onboarding_step_voting_display')
         cls.step_participants = cls.env.ref('hr_rfid_vertical_elections.onboarding_step_voting_participants')

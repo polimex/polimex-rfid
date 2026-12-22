@@ -1,14 +1,15 @@
 # -*- coding: utf-8 -*-
 import json
+import re
 import traceback
 import time
 import psycopg2
 
+from ..models.hr_rfid_barcode_exchange import compact_json
 from odoo.addons.hr_rfid.models.hr_rfid_webstack import BadTimeException
 from odoo.addons.hr_rfid.models.hr_rfid_event_system import HrRfidSystemEvent
 from odoo import http, fields, exceptions, _, SUPERUSER_ID
 from odoo.http import request, Response
-from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 from odoo.tools import consteq
 from odoo.addons.hr_rfid.controllers import polimex
 from odoo.addons.hr_rfid.models.hr_rfid_event_system import action_selection as system_action_selection
@@ -16,6 +17,13 @@ from odoo.addons.hr_rfid.models.hr_rfid_event_system import action_selection as 
 import logging
 
 _logger = logging.getLogger(__name__)
+
+# What a barcode module can send at most, with room to spare. The buffer of its
+# reader port holds 6144 bytes, a code is sent twice (``data`` and ``code``) and a
+# control character takes six bytes in JSON: about 73 KB. A request carries at
+# most 20 scans from its memory, or 20 answers.
+BARCODE_BODY_MAX_BYTES = 128 * 1024
+BARCODE_MAX_ITEMS = 100
 
 
 def _ws_db_update_dict():
@@ -34,6 +42,20 @@ def _get_remote_ip_address():
         return request.httprequest.environ['REMOTE_ADDR']
 
 
+def _number_or_its_text(digits):
+    """A number of a JSON document; one too long for Python stays the text it is,
+    so only the part of the request that has it cannot be read."""
+    try:
+        return int(digits)
+    except ValueError:
+        return digits
+
+
+def _key_bytes(key):
+    """A key as bytes: as text only plain letters can be compared."""
+    return str(key).encode('utf-8', 'surrogatepass')
+
+
 class WebRfidController(http.Controller):
 
     def _parse_event(self, post_data: dict, webstack):
@@ -49,48 +71,198 @@ class WebRfidController(http.Controller):
             open_door, controller, reader, card, post_data)
 
 
-    @http.route(['/hr/rfid/barcode'], type='json2', auth='none', methods=['POST'], cors='*', csrf=False,
-                save_session=False, sitemap=False, readonly=False)
+    @http.route(['/hr/rfid/barcode'], type='http', auth='none', methods=['POST'], cors='*', csrf=False,
+                save_session=False, sitemap=False, readonly=False,
+                max_content_length=BARCODE_BODY_MAX_BYTES)
     def post_barcode(self, **post):
+        """The barcode entry of a module with a barcode reader.
+
+        The module posts the scans of its barcode reader here (``events``) and
+        how it carried out our answers (``results``), as JSON, with its serial
+        and its key (``security``). The reply is always a bare JSON array of
+        commands for the module (a verdict for a scan somebody waits for at
+        the reader); an empty array when there is none.
+
+        ``type='http'`` and not ``json2``: the module sends bytes above 0x7F raw
+        (a receipt is coded in ISO 8859-5), and ``json2`` reads the body as
+        UTF-8 and puts the same sign in the place of every byte that is not
+        (``odoo/http.py``, ``get_json_data``), so the code would be lost. See
+        :meth:`_body_text`.
+
+        A module that is not accepted - unknown serial, wrong key, switched
+        off, or a serial that used up its wrong keys - is answered the same way
+        in every case: 403 and an empty body, which tells nobody whether the
+        serial exists. A body bigger than any a module can send is refused
+        before it is read (``max_content_length``, HTTP 413).
         """
-        :param post: Dictionary of parameters sent in the POST request.
-        :return: List of dictionaries with barcode data.
+        text, latin1 = self._body_text()
+        try:
+            data = json.loads(text, parse_int=_number_or_its_text)
+        except (ValueError, RecursionError):
+            return self._barcode_refuse('the body is not JSON')
+        return self._barcode_exchange(data, latin1=latin1)
 
-        This method is used to handle barcode data sent in a POST request. It receives a dictionary of parameters in the `post` parameter. The method processes the barcode data and returns a list of dictionaries with barcode information.
+    @staticmethod
+    def _body_text():
+        """The body of the request as text, and whether it had to be read as
+        Latin-1 because it is not UTF-8 (every byte is then kept as a sign of
+        its own, so nothing of a code is lost)."""
+        raw = request.httprequest.get_data()
+        try:
+            return raw.decode('utf-8'), False
+        except UnicodeDecodeError:
+            return raw.decode('latin-1'), True
 
-        The barcode data is expected to be sent in the following format:
-        {
-            "cmd": {
-                "reader": <reader_id>,
-                "type": <barcode_type>
-            }
-        }
+    @staticmethod
+    def _is_barcode_request(data):
+        """The shape of a barcode request: serial + security + scans, answers
+        or an error of the module, and none of the ``convertor`` of the reports
+        of the controllers' modules."""
+        return (isinstance(data, dict) and 'convertor' not in data
+                and 'serial' in data and 'security' in data
+                and ('events' in data or 'results' in data or 'err' in data))
 
-        The method logs the received barcode data and returns a response with barcode information for further processing.
+    @staticmethod
+    def _may_hold_codes(data):
+        """Whether this is a barcode request that lost its serial or its key: it
+        is not handled as one, and its scans are still no text for the log. No
+        report of a controllers' module has these parts without ``convertor``."""
+        return isinstance(data, dict) and 'convertor' not in data and ('events' in data or 'results' in data)
 
-        Example usage:
-        ```
-        import requests
+    @staticmethod
+    def _serial_for_the_log(data):
+        """The serial of a request nobody has checked, when it reads as one."""
+        serial = str(data.get('serial'))
+        return serial if re.fullmatch('[0-9]{1,6}', serial) else 'unknown'
 
-        url = 'http://example.com/hr/rfid/barcode'
-        barcode_data = {
-            "cmd": {
-                "reader": 1,
-                "type": 0
-            }
-        }
-        response = requests.post(url, json=barcode_data)
-        barcode_info = response.json()
-        ```
+    def _barcode_refuse(self, unreadable=None):
+        """The one answer of a refusal at the barcode entry.
+
+        :param unreadable: what could not be read in a request nobody can be
+            told about, because it does not say which module sent it; it goes
+            to the log, without what was sent
         """
-        # request.session.should_save = False
-        return
-        _logger.info(request.jsonrequest)
-        return [{
-            "id": 1,
-            "method": "POST",
-            "body": {"cmd": {"reader": 1, "type": 0}}
-        }]
+        if unreadable:
+            _logger.info('Barcode request refused: %s (address %s, %s bytes)',
+                         unreadable, _get_remote_ip_address(),
+                         request.httprequest.content_length)
+        return Response('', status=polimex.MODULE_NOT_ACCEPTED_HTTP_STATUS)
+
+    @staticmethod
+    def _barcode_reply(commands):
+        """The commands for the module as a bare JSON array, compact."""
+        return Response(compact_json(commands), status=200,
+                        content_type='application/json; charset=utf-8')
+
+    @staticmethod
+    def _is_more_than_a_module_sends(data):
+        """Whether this barcode request is bigger than any a module can send, so
+        that nothing of it is looked at or kept."""
+        return (len(request.httprequest.get_data()) > BARCODE_BODY_MAX_BYTES
+                or any(isinstance(data.get(name), list) and len(data[name]) > BARCODE_MAX_ITEMS
+                       for name in ('events', 'results')))
+
+    @staticmethod
+    def _log_barcode_request(serial, data):
+        """The line of a barcode request in the log. A code opens a door for
+        whoever shows it and the key speaks for the module, so neither is written:
+        only how much came and of which types."""
+        events, results = data.get('events'), data.get('results')
+        events = events if isinstance(events, list) else []
+        types = [event.get('type') for event in events if isinstance(event, dict)]
+        _logger.info(
+            'Barcode request of module %s: %s scans (types %s), %s answers%s',
+            serial, len(events),
+            sorted({kind for kind in types if type(kind) is int and 0 <= kind <= 7}),
+            len(results) if isinstance(results, list) else 0,
+            ', an error of the module' if 'err' in data else '')
+
+    @staticmethod
+    def _is_an_own_key(key):
+        """Whether this is a key the firmware can have as its own: four
+        hexadecimal digits, not the factory "0000"."""
+        return (isinstance(key, str) and bool(polimex.MODULE_KEY.fullmatch(key))
+                and key != polimex.UNPROVISIONED_MODULE_KEY)
+
+    @staticmethod
+    def _module_by_serial(serial):
+        """The module with this serial, switched off ones too."""
+        return request.env['hr.rfid.webstack'].with_user(SUPERUSER_ID).search([
+            '|', ('active', '=', True), ('active', '=', False),
+            ('serial', '=', str(serial)),
+        ])
+
+    def _barcode_exchange(self, data, latin1=False):
+        """Authenticate a barcode request, write it down, handle it, answer it.
+
+        The key is checked the way a report is checked (``_authenticate_module``)
+        but a refusal is always the same empty 403, and a serial with too many
+        wrong keys from this address is refused without looking at its key at
+        all. The request is
+        written down in a savepoint of its own BEFORE it is handled; a failure
+        of the handling is recorded on it and the module is answered with no
+        commands - it keeps nothing anyway, and the request stays here to be
+        handled again. A conflict of the database is raised for Odoo to run the
+        request again.
+        """
+        if not isinstance(data, dict):
+            return self._barcode_refuse('it is not a JSON object')
+        if self._is_more_than_a_module_sends(data):
+            return self._barcode_refuse('it is too big')
+        try:
+            number = int(data['serial'])
+            if not 0 < number <= 999999:
+                raise ValueError('a serial number has six digits')
+            serial = str(number)
+            kept = json.dumps({name: value for name, value in data.items() if name != 'security'},
+                              separators=(',', ':'))
+        except (KeyError, TypeError, ValueError, OverflowError, RecursionError):
+            return self._barcode_refuse('its serial or its contents cannot be read')
+        self._log_barcode_request(serial, data)
+        key = data.get('security')
+        if isinstance(key, int) and not isinstance(key, bool) and 0 <= key <= 0xFFFF:
+            # The results of our answers and an error carry the key as a
+            # decimal number (as firmware 1.66 does); the scans carry the same
+            # key as four uppercase hexadecimal digits.
+            key = '%04X' % key
+        Fail = request.env['hr.rfid.barcode.auth.fail']
+        ip = _get_remote_ip_address()
+        if Fail._bc_is_locked(serial, ip):
+            _logger.info('Barcode request of module %s from %s refused: locked after wrong keys', serial, ip)
+            return self._barcode_refuse()
+        # What is kept of a refused request: the serial, never the key or the scans.
+        safe_post_data = {'serial': serial, 'barcode': True}
+        if self._is_an_own_key(key):
+            webstack, refusal = self._authenticate_module(serial, key, safe_post_data)
+        else:
+            # Not a key a module can have (and never the factory 0000).
+            webstack, refusal = self._module_by_serial(serial), 'key'
+            if webstack:
+                webstack = webstack._bc_in_company_lang()
+                webstack._bc_tell(
+                    webstack.env._(
+                        'A barcode request of this module was refused: it shows no key of its '
+                        'own (0000 or none). Set a key in the settings of the module and enter '
+                        'the same key here.'),
+                    safe_post_data)
+            else:
+                _logger.info('Barcode request of module %s from %s refused: not registered here, no key of its own',
+                             serial, ip)
+        if refusal:
+            if refusal in ('unknown', 'key'):
+                Fail._bc_record_failure(serial, ip, webstack or None)
+            return self._barcode_refuse()
+
+        request.update_env(user=SUPERUSER_ID)
+        webstack = request.env['hr.rfid.webstack'].browse(webstack.id)
+        webstack._touch_from_device(_ws_db_update_dict())
+        with request.env.cr.savepoint():
+            exchange = request.env['hr.rfid.barcode.exchange'].create({
+                'webstack_id': webstack.id,
+                'body': kept,
+                'body_is_latin1': latin1,
+            })
+        return self._barcode_reply(exchange._run())
 
     def _decode_post(self, post):
         """What the module sent, unwrapped - and, settled here once, the
@@ -236,11 +408,40 @@ class WebRfidController(http.Controller):
         a constant-time compare before any event is processed - a forged event
         for a known serial must not be able to drive a controller without the
         key.
+
+        The check itself is :meth:`_authenticate_module`, shared with the
+        barcode entry; this wrapper only turns a refusal into the reply the
+        report's wire shape expects.
         """
-        webstack = request.env['hr.rfid.webstack'].with_user(SUPERUSER_ID).search([
-            '|', ('active', '=', True), ('active', '=', False),
-            ('serial', '=', str(post_data['convertor'])),
-        ])
+        webstack, refusal = self._authenticate_module(
+            post_data['convertor'], post_data.get('key'), post_data,
+            wrap=self._in_the_date_order_of_this_report)
+        if refusal:
+            return webstack, self._refuse_the_module()
+        return webstack, None
+
+    def _authenticate_module(self, serial, key, post_data, wrap=None):
+        """Find the module by its serial and prove its key.
+
+        The one place that decides whether a POST comes from a module we
+        accept, whatever the shape of the POST (a report with ``convertor`` /
+        ``key``, a barcode request with ``serial`` / ``security``): the lookup
+        (and, when the site allows it, the registration of an unknown module),
+        the adoption of a key for a keyless module, the re-keying of a module
+        still on the factory key, the constant-time compare and the check that
+        the module is switched on.
+
+        :param serial: the serial as the module sent it
+        :param key: the key as the module sent it (None when it sent none)
+        :param post_data: what is kept in the system events and the log
+        :param wrap: optional callable applied to the found module (the date
+            order of the report); it is part of what the caller needs back
+        :return: ``(webstack, refusal)``. ``refusal`` is None when accepted,
+            else ``'unknown'`` (nobody registered it), ``'key'`` (not the key
+            on record) or ``'inactive'`` (switched off); the webstack may then
+            be empty (unknown) or a record kept for the log.
+        """
+        webstack = self._module_by_serial(serial)
         if not webstack:
             if request.env['ir.config_parameter'].sudo().get_param(
                     'hr_rfid.save_new_webstacks') in ['true', 'True', '1']:
@@ -252,12 +453,12 @@ class WebRfidController(http.Controller):
                 # (en:1) and the device opens its socket. Opt-out: an admin can
                 # still disable it afterwards. Legacy 10.3 (serial not '4')
                 # stays HTTP-only.
-                ws_on = Webstack._serial_is_100_1(post_data['convertor'])
+                ws_on = Webstack._serial_is_100_1(serial)
                 webstack = Webstack.sudo().with_context(
                     tz=request.env['res.users'].sudo().browse(2).tz).create({
-                        'name': f"Module {post_data['convertor']}",
-                        'serial': str(post_data['convertor']),
-                        'key': post_data.get('key'),
+                        'name': f"Module {serial}",
+                        'serial': str(serial),
+                        'key': key,
                         'last_ip': _get_remote_ip_address(),
                         'updated_at': fields.Datetime.now(),
                         'available': 'a',
@@ -267,53 +468,53 @@ class WebRfidController(http.Controller):
                     })
             else:
                 _logger.info('Unknown Module. Received=' + str(post_data))
-                return webstack, self._refuse_the_module()
+                return webstack, 'unknown'
 
-        webstack = self._in_the_date_order_of_this_report(webstack)
-        key = str(post_data.get('key') or '')
+        if wrap is not None:
+            webstack = wrap(webstack)
+        key_text = str(key or '')
         # Only a key the firmware can have is ever taken as the module's own:
         # four hexadecimal digits, not the factory "0000". Anything longer
         # used to be cut to four characters by the field and kept.
-        key_secure = (bool(polimex.MODULE_KEY.fullmatch(key))
-                      and key != polimex.UNPROVISIONED_MODULE_KEY)
+        key_secure = self._is_an_own_key(key_text)
         if not webstack.key:
             # First contact for a keyless module. Adopt only a real (NON-zero)
             # key - NEVER persist the insecure '0000' placeholder (owner + FW-Q26,
             # 2026-07-19): the firmware mints a non-zero credential.
             if key_secure:
-                webstack.key = key
+                webstack.key = key_text
                 webstack.available = 'a'
                 webstack.message_post(body=_("The Module contacted us and activated."))
             elif webstack.available != 'a':
                 # Unprovisioned device (presents '0000'/blank): activate ONCE and
                 # keep it keyless + flagged; do NOT re-announce/warn on every
-                # heartbeat - _authenticate_webstack runs on every POST, so a
+                # heartbeat - the check runs on every POST, so a
                 # per-POST warning + chatter would flood the log and grow
                 # mail.message unbounded (idempotency).
                 webstack.available = 'a'
                 _logger.info(
                     'Module %s contacted us with the insecure key %r - kept '
                     'unprovisioned; it needs a real generated key.',
-                    webstack.serial, key)
+                    webstack.serial, key_text)
         elif str(webstack.key) == polimex.UNPROVISIONED_MODULE_KEY and key_secure:
             # G1 heal: a legacy '0000' module now presents a real generated key ->
             # adopt it (replace the insecure placeholder). '0000' is unprovisioned,
             # so this is a provisioning, not a credential override of a real key;
             # the classic channel is TLS in production.
-            webstack.key = key
+            webstack.key = key_text
             webstack.message_post(body=_("The Module was re-keyed from the insecure default."))
         # A report that shows no key at all is a report with the wrong key:
         # refused, never an error (anyone can post here without one).
-        elif not consteq(webstack.key, str(post_data.get('key', ''))):
+        elif not consteq(_key_bytes(webstack.key), _key_bytes(key_text)):
             webstack.report_sys_ev('Webstack key and key in json did not match', post_data=post_data)
             _logger.info(
                 f'Wrong Module key for {webstack.name}/{webstack.company_id.name}! Received=' + str(post_data))
-            return webstack, self._refuse_the_module()
+            return webstack, 'key'
 
         if not webstack.active:
             webstack._touch_from_device(_ws_db_update_dict())
             webstack.report_sys_ev('Webstack is not active', post_data=post_data)
-            return webstack, self._refuse_the_module()
+            return webstack, 'inactive'
 
         return webstack, None
 
@@ -332,9 +533,22 @@ class WebRfidController(http.Controller):
 
         """
         post_data = self._decode_post(post)
-        _logger.info('Received=' + str(post_data))
+        is_barcode = self._is_barcode_request(post_data)
+        if not is_barcode:
+            if self._may_hold_codes(post_data):
+                self._log_barcode_request(self._serial_for_the_log(post_data), post_data)
+            else:
+                _logger.info('Received=%s', post_data)
 
         if 'convertor' not in post_data:
+            if is_barcode:
+                # A barcode module that was set up with the address of the old
+                # cloud: the same handling as at its own address, and the body
+                # read again when the dispatcher lost signs of it.
+                text, latin1 = self._body_text()
+                if latin1:
+                    post_data = self._decode_post(json.loads(text, parse_int=_number_or_its_text))
+                return self._barcode_exchange(post_data, latin1=latin1)
             return self._parse_raw_data(post_data)
 
         webstack_id = request.env['hr.rfid.webstack']
@@ -414,7 +628,7 @@ class WebRfidController(http.Controller):
                 result = webstack_id._ws_provision_payload(result)
                 webstack_id._touch_from_device(_ws_db_update_dict())
             return self._make_response(result)
-        except (*PG_CONCURRENCY_EXCEPTIONS_TO_RETRY, exceptions.ConcurrencyError):
+        except polimex.RUN_AGAIN_ERRORS:
             # Odoo replays the whole request (odoo/service/model.py, retrying),
             # and only if this reaches it. Answered here, the passage would be
             # committed without what it was meant to change, and the device's
@@ -512,12 +726,8 @@ class WebRfidController(http.Controller):
         is worth seeing in the log, and it is answered 200 - the device has
         done nothing wrong and must not be left retrying.
 
-        Until now one shape - serial + security + events, sent by barcode
-        devices - was handed to a helper that built an 'hr.rfid.raw.data'
-        record. That model has never been loaded: its file was never imported,
-        in this version or in 15.0 or 18.0. So the call could only ever end in
-        KeyError, i.e. HTTP 500 on the product's public device endpoint, for
-        every request of that shape. The dead model and its helper are gone.
+        A barcode request (``_is_barcode_request``) has no 'convertor' either;
+        it is handled before it comes to this.
 
         :param post_data: what the device sent, already unwrapped
         :return: {'status': 200}

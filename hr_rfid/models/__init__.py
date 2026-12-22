@@ -10,6 +10,11 @@ from . import hr_rfid_webstack
 from . import hr_rfid_webstack_hw_events
 from . import hr_rfid_webstack_ws
 from . import hr_rfid_ws_dedup
+from . import hr_rfid_barcode_validator
+from . import hr_rfid_barcode_exchange
+from . import hr_rfid_barcode_scan
+from . import hr_rfid_barcode_auth_fail
+from . import hr_rfid_webstack_barcode
 from . import ir_websocket
 from . import hr_rfid_webstack_replace_wiz
 from . import hr_rfid_webstack_discovery

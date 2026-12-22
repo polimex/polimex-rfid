@@ -226,10 +226,21 @@ class HrRfidDoor(models.Model):
         help='Total number of system events (alarms, errors, configuration changes) for this door. Click to view system logs.'
     )
 
-    @api.depends('webstack_id', 'webstack_id.company_id')
+    def _modules_of_the_doors(self):
+        """The modules that open these doors: the one of the controller or, for
+        the door of a module's barcode readers, which has no controller, the
+        module the readers belong to. Empty for doors of neither."""
+        return self.webstack_id | self.reader_ids.barcode_webstack_id
+
+    def _module_of_the_door(self):
+        self.ensure_one()
+        return self._modules_of_the_doors()[:1]
+
+    @api.depends('webstack_id', 'webstack_id.company_id',
+                 'reader_ids.barcode_webstack_id.company_id')
     def compute_company_id(self):
         for door in self:
-            door.company_id = door.webstack_id.company_id if door.webstack_id else False
+            door.company_id = door._module_of_the_door().company_id
 
     @api.depends('access_group_ids', 'reader_ids', 'card_rel_ids', 'zone_ids', 'alarm_line_ids')
     def _compute_counts(self):
@@ -398,13 +409,36 @@ class HrRfidDoor(models.Model):
             'left as it is.',
             seconds=polimex.MOMENT_COMMAND_WAIT_S)
 
+    def _no_controller_to_command(self, title):
+        """What the operator is told by a button of a door no controller drives:
+        the door of a module's barcode readers, or of a camera."""
+        if self.reader_ids.barcode_webstack_id:
+            return self.balloon_warning(
+                title=title,
+                message=self.env._(
+                    'This door opens only when a barcode or QR code is shown at its '
+                    'reader, so it cannot be controlled from here. To let somebody in, '
+                    'give them a barcode card with access to this door.')
+            )
+        return self.balloon_danger(
+            title=title,
+            message=self.env._(
+                'This door is driven by a camera, so it cannot be controlled from here. '
+                'To let somebody in, give them a card with their plate number and access '
+                'to this door.')
+        )
+
+    def _bc_unlink_without_readers(self):
+        """Delete those of the doors, made for the barcode readers of a module,
+        that have no reader left."""
+        self.exists().filtered(
+            lambda door: not door.reader_ids and not door.controller_id
+        ).unlink()
+
     def open_door(self):
         self.ensure_one()
         if not self.controller_id:
-            return self.balloon_danger(
-                title=_('Door open'),
-                message=_('Door is controller from camera. THis function is not supported yet.')
-            )
+            return self._no_controller_to_command(self.env._('Door open'))
         cmd_id = self._command_of(self.controller_id.with_context(rfid_output_once=True).change_output_state(
             self.lock_output, 1, self.lock_time))
         self.log_door_change(1, self.lock_time, cmd_id)
@@ -437,10 +471,7 @@ class HrRfidDoor(models.Model):
     def close_door(self):
         self.ensure_one()
         if not self.controller_id:
-            return self.balloon_danger(
-                title=_('Door close'),
-                message=_('Door is controller from camera. THis function is not supported yet.')
-            )
+            return self._no_controller_to_command(self.env._('Door close'))
         cmd_id = self._command_of(self.controller_id.with_context(rfid_output_once=True).change_output_state(
             self.lock_output, 0, self.lock_time))
         self.log_door_change(0, self.lock_time, cmd_id)
@@ -470,18 +501,12 @@ class HrRfidDoor(models.Model):
 
     def arm_door(self):
         if not self.controller_id:
-            return self.balloon_danger(
-                title=_('Door Arm'),
-                message=_('Door is controller from camera. THis function is not supported yet.')
-            )
+            return self._no_controller_to_command(self.env._('Door Arm'))
         return self.with_user(SUPERUSER_ID).alarm_line_ids.arm()
 
     def disarm_door(self):
         if not self.controller_id:
-            return self.balloon_danger(
-                title=_('Door Disarm'),
-                message=_('Door is controller from camera. THis function is not supported yet.')
-            )
+            return self._no_controller_to_command(self.env._('Door Disarm'))
         return self.with_user(SUPERUSER_ID).alarm_line_ids.disarm()
 
     def siren_off(self):
@@ -534,7 +559,20 @@ class HrRfidDoor(models.Model):
                 else:
                     self.message_post(body=_('Created a command to close the door for %d seconds.') % time)
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        doors = super().create(vals_list)
+        # The same as in write: no door takes a barcode reader by hand.
+        self.env['hr.rfid.reader']._bc_refuse_added_by_hand(doors.sudo().reader_ids)
+        return doors
+
     def write(self, vals):
+        if 'reader_ids' not in vals:
+            return self._write_and_send(vals)
+        with self.env['hr.rfid.reader']._bc_links_kept(lambda: self.sudo().reader_ids):
+            return self._write_and_send(vals)
+
+    def _write_and_send(self, vals):
         cmd_env = self.env['hr.rfid.command']
         rel_env = self.env['hr.rfid.card.door.rel']
         for door in self:
@@ -546,7 +584,9 @@ class HrRfidDoor(models.Model):
             if old_card_type != door.card_type:
                 rel_env.update_door_rels(door)
 
-            if old_apb_mode != door.apb_mode and not self.env.context.get(
+            # A door without a controller (of barcode readers, of a camera) has
+            # nobody to be told.
+            if old_apb_mode != door.apb_mode and door.controller_id and not self.env.context.get(
                     'no_hardware_commands'):
                 # Guarded like every other command path here: bringing doors
                 # across from another system changes this field on the way in,
@@ -656,20 +696,34 @@ class HrRfidDoorOpenCloseWiz(models.TransientModel):
         required=True,
     )
 
+    def _left_as_they_are(self, title):
+        """The warning about the chosen doors no controller drives; nothing when
+        there are none."""
+        others = self.doors.filtered(lambda door: not door.controller_id)
+        if not others:
+            return None
+        return self.balloon_warning(
+            title=title,
+            message=self.env._(
+                'These doors cannot be controlled from here and are left as they are: '
+                '%s. A door with a barcode reader opens only when a code is shown at it.',
+                ', '.join(others.mapped('name')))
+        )
+
     def open_doors(self):
-        for door in self.doors:
+        for door in self.doors.filtered('controller_id'):
             door.controller_id.with_context(rfid_output_once=True).change_output_state(
                 door.lock_output, 1, time=self.time)
-        return self.balloon_success(
+        return self._left_as_they_are(self.env._('Some doors are not opened')) or self.balloon_success(
             title=_('Doors opened'),
             message=_('Doors successfully opened')
         )
 
     def close_doors(self):
-        for door in self.doors:
+        for door in self.doors.filtered('controller_id'):
             door.controller_id.with_context(rfid_output_once=True).change_output_state(
                 door.lock_output, 0, time=self.time)
-        return self.balloon_success(
+        return self._left_as_they_are(self.env._('Some doors are not closed')) or self.balloon_success(
             title=_('Doors closed'),
             message=_('Doors successfully closed')
         )
@@ -891,14 +945,14 @@ class HrRfidCardDoorRel(models.Model):
         duplicate at grant time - this runs for every creation path,
         including the superuser-driven ones."""
         for rel in self:
-            webstack = rel.door_id.webstack_id
+            webstack = rel.door_id._module_of_the_door()
             # sudo: the M2M read is filtered by the reader's company
             # visibility - the guard must see the REAL sharing list, or an
             # owner-side grant would silently skip the collision check.
             if not webstack or not webstack.sudo().shared_company_ids:
                 continue
             twin = self.sudo().search([
-                ('door_id.webstack_id', '=', webstack.id),
+                *webstack._rel_of_its_doors_domain(),
                 ('card_id', '!=', rel.card_id.id),
                 ('card_id.internal_number', '=', rel.card_id.internal_number),
                 ('card_id.company_id', '!=', rel.card_id.company_id.id),

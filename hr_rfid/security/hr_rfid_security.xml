@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 
 <odoo>
-    <data>
         <!--      Root Main Category for all RFID modules-->
         <record id="hr_rfid_root" model="ir.module.category">
             <field name="name">RFID System</field>
@@ -157,5 +156,18 @@
             <field name="perm_read" eval="1"/>
         </record>
 
-    </data>
+        <!-- A scan of nobody known (an unknown code, a receipt, a contact) is of
+             no department, so it is not shown. -->
+        <record id="hr_rfid_group_view_own_department_scans_rule" model="ir.rule">
+            <field name="active" eval="True"/>
+            <field name="name">Only show department's barcode scans</field>
+            <field name="model_id" ref="hr_rfid.model_hr_rfid_barcode_scan"/>
+            <field name="domain_force">[('employee_id', '!=', False), ('employee_id.department_id', 'in', user.employee_ids.department_id.ids)]</field>
+            <field name="groups" eval="[(6, 0, [ref('hr_rfid_view_own_department')])]"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
+            <field name="perm_read" eval="1"/>
+        </record>
+
 </odoo>

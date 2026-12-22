@@ -15,13 +15,15 @@ class HrRfidDoor(models.Model):
         help="ANPR camera bound to this door's reader (inherited via the reader). When set, card-to-door assignments are mirrored to the camera's whitelist automatically.",
     )
 
-    @api.depends('webstack_id', 'webstack_id.company_id', 'camera_id', 'camera_id.company_id')
+    @api.depends('camera_id', 'camera_id.company_id')
     def compute_company_id(self):
-        for door in self:
-            if door.camera_id:
-                door.company_id = door.camera_id.company_id.id
-            else:
-                door.company_id = door.webstack_id.company_id if door.webstack_id else False
+        # Only a camera's door is decided here; every other door (a controller's,
+        # a module's barcode readers) keeps the rule of hr_rfid. The dependencies
+        # of both methods are joined by the ORM (resolve_mro in Field.get_depends).
+        camera_doors = self.filtered('camera_id')
+        for door in camera_doors:
+            door.company_id = door.camera_id.company_id.id
+        super(HrRfidDoor, self - camera_doors).compute_company_id()
 
 class HrRfidCardDoorRel(models.Model):
     _name = 'hr.rfid.card.door.rel'

@@ -1,6 +1,6 @@
 {
     "name": "RFID Payroll Export",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Human Resources",
     "summary": "Hand the passes through the doors or the attendance of each day "
     "to a payroll system as a file - kept for download, written to a folder "

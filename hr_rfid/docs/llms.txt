@@ -7,7 +7,7 @@ audience:
 - user
 summary: Manage employee access control
 last_updated: '2026-12-22'
-source_digest: sha256:7f984e64ba1d959566be615eec74f42f12f7b9c1072b7470a7895eae7bd701c6
+source_digest: sha256:fea70b5d90e73cf871215877c9d2544d595ace1530d45a21e0d8740efa2b38f6
 companion_doc: llms-full.md
 ---
 
@@ -145,6 +145,20 @@ cp -r hr_rfid /path/to/odoo/addons/
    - Define time schedules if needed
    - Assign doors to groups
 
+5. **Doors opened with a barcode or QR code** (only for a module with a barcode reader)
+   - Add the module under **RFID System → Hardware Manager → Modules**, with its
+     serial number and key
+   - On the module's own settings page, set the port of the reader to barcode, turn
+     on checking the codes in the cloud and enter the address of your Odoo with the
+     path `hr/rfid/barcode`
+   - Scan any code once. The module's readers and one door for them appear on the
+     **Barcode** page of the module. Reader 1 is the way in, reader 2 the way out
+   - Rename the door, and add it to the access groups of the people who may pass.
+     Until then every code is refused. A company the module is shared with adds
+     the door to its own access groups the same way
+   - Give people a barcode card: **Generate**, next to **New Barcode card**, on the
+     employee or the contact, then print or send the badge
+
 ##### Hardware Setup
 
 ###### Network Configuration
@@ -231,6 +245,51 @@ Event Endpoint: /hr/rfid/event
      **Reports the arms turned**: every accepted card counts as a passage
      again until the next real turn ticks it
 
+7. **Barcode and QR codes at a door**
+   - A door can open with a code printed on a badge or a ticket, or shown on a
+     phone. The code is a card like any other: the same access groups, time
+     schedules, expiry and number of visits decide whether it opens
+   - **RFID System → Events → Barcode scans** lists every code scanned: when, at
+     which door, whose it was, whether it was let in and, if not, why. The
+     filters **Refused**, **Not opened** and **Not confirmed** find the ones to
+     look into
+   - A passage counts for attendance, zones and visits only after the module
+     says that the door opened. "Not opened" means the approval came too late or
+     the module could not carry it out - then a system event says so;
+     "Not confirmed" means the module did not say within a minute. Neither is a
+     passage: ask the person to scan again
+   - A module that was out of touch sends its old scans when it is back. They
+     are recorded with their own time and open nothing
+   - Keep the clock of the module right. When it is more than five minutes behind,
+     its scans count as old ones and open nothing; a system event says so
+   - When the module checks fiscal receipts itself, its **Barcode** page says so.
+     A receipt it let in is recorded as a passage without a person
+   - **RFID System → Configuration → Barcode validators** says which codes are
+     checked and in what order. The first validator that knows the code decides.
+     The number in **Order** sets the order, the smallest first; one that is
+     switched off stays in the list. A manager changes the validators of his own
+     company. The one for access cards works for every company, so only the
+     system administrator can change it; he can also drag the rows
+   - The **Code pattern** of a validator says exactly which characters may repeat,
+     for example `T[0-9]+` or `[^-]+-[^-]+-[0-9]+`. A pattern such as `.+-.+-[0-9]+`,
+     which could take too long to compare, is not saved; `.{1,9}-.{1,9}-[0-9]+`,
+     with a limit on how many, is
+   - The door opens only when a code is shown at it. The buttons that lock, unlock
+     and arm a door do nothing here and say so: to let somebody in, give them a
+     barcode card with access to the door
+   - The company a module is shared with sees the door and the scans of its own
+     people. The scans of the other company's people, and the codes nobody is
+     known for, are seen only by the company the module belongs to
+   - Which module a barcode reader belongs to and which door it opens is set by the
+     system, not by hand. A person who sees only his own department sees only the
+     scans of its employees
+   - When a module is replaced, choose **Get controllers from ...** in the Actions
+     menu of the new one. The barcode readers and their door move with their
+     access groups and history, so everybody passes as before. If the new module
+     already has a barcode door with access groups of its own, tick **Replace
+     Existing** to give its place to the old door
+   - Deleting a module, or its last barcode reader, deletes the door too
+
 ##### Reports
 
 - Access logs by person
@@ -287,6 +346,17 @@ access_group.emergency_open()
 
 ##### Messages you may see
 
+- **"Unknown code"** in a barcode scan ("Could not find the card" in the system events) - no card in the company of the module, or in the companies the module is shared with, has this code. The code as it was read is in the scan; if it has characters in front that the badge does not, the reader adds them - set the same prefix on the module. While the clock of the module is not set, older module software sends the code with its prefix, so it is not recognised: set the clock of the module or update its software.
+- **"The card does not open this door now"** in a barcode scan - the card is known, but its holder has no access to the door at this moment. Check that the door is in an access group of the person, the time schedule, the expiry and the visits left.
+- **"The barcode requests of this module from the address ... are refused for 10 minutes: 10 wrong keys in a row."** in a module's system events - ten requests with a wrong key came for this module from one address within ten minutes, so everything from that address is refused until ten minutes after the last one. Compare the address with the one of the module. If it is the module (it was replaced or reset), enter the same key in the module and in its record in Odoo. If it is not, somebody is trying keys; the module itself works on.
+- **"Nobody was let in for a scan more than 5 minutes old."** in a module's system events - the clock of the module is behind, or an old request came again. Compare the time on the module's own page with yours and set it; while it is behind, no code opens the door.
+- **"Comparing a code with the pattern ... could take too long"** when a barcode validator is saved - say exactly which characters may repeat: `[^-]+-[^-]+-[0-9]+` and not `.+-.+-[0-9]+`, or how many at most (`{1,9}` in place of `+` or `*`), and put no repeated part inside another one.
+- **"How long comparing a code with the pattern ... could take cannot be told in advance"** when a barcode validator is saved - the pattern uses something that cannot be checked: a condition on a group, settings of one group such as `(?i:...)`, or looking ahead or behind inside a part that repeats. To take capital and small letters alike, begin the whole pattern with `(?i)`.
+- **"The barcode module could not read the answer of Odoo"** in a module's system events - the door did not open for that scan. Check that the address set in the module leads straight to Odoo and not to another page.
+- **"A barcode request of this module was refused: it shows no key of its own (0000 or none)."** in a module's system events - the module still has the factory key or none. Set a key on the module's own settings page and enter the same key in the module's record in Odoo.
+- **"The barcode module could not carry out an answer of Odoo (result ...)"** in a module's system events - the module got the answer and could not act on it, so the door stayed shut. If it happens again, update the firmware of the module.
+- **"Some of what the barcode module sent could not be read and is not recorded."** in a module's system events - the other scans of the same request are recorded. Update the firmware of the module.
+- **"A barcode request of this module could not be handled, and nobody was let in for it."** in a module's system events - an error on our side while the scan was handled. It is tried again by itself up to three times; a second event says when that did not help either. With developer mode on, a manager finds the request, marked "Failed", in **RFID System → Events → Barcode exchange** and presses **Handle again** (the text of the request, with the codes in it, is shown only to the system administrator): the scan is recorded, the door is not opened, and a message says whether it went well.
 - **"The door ... takes time schedules numbered 0 to 3 for a card"** - iCON130 and iCON180 (hotel too) hold time schedules 0-3 for a card and refuse the whole card write above that, so the door would never open for the group's cards. Choose a schedule numbered 3 or lower for such a door; iCON110, iCON115 and the turnstile take 0-15.
 - **"The door ... is on a ... controller with firmware 7.44, which reads a card's time schedule right only for numbers 0 to 3"** (or firmware 7.46) - an iCON115 with one of these two firmware versions takes a schedule numbered above 3 and then lets the card in at hours the schedule does not allow. Choose a schedule numbered 3 or lower for the doors of such a controller, until its firmware is updated.
 - **"The doors ... and ... are on one ... controller with firmware ..., which checks a card at both doors against the time schedule of the first one"** - the same two firmware versions of the iCON115 check a card at the second door by the hours of the first. Give the two doors of the controller the same time schedule, in every access group one person has.
@@ -348,8 +418,10 @@ For more information, visit [polimex.co](https://polimex.co)
 ### Available actions
 
 - **Open the Access Group** - Open the access group that stands at this place.
+- **Handle again** - Handle a failed request again. The module was answered long ago, so its scans are recorded as history and no answer is given to them.
 - **Setup module for this odoo** - Set webstack settings for the module.
 - **Test module connection**
+- **Open barcode scans**
 - **Send Barcode Badge** - Open a window to compose an email, with the template - 'card_badge' message loaded by default
 
 

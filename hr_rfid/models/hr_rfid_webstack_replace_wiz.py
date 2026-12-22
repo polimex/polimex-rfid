@@ -34,7 +34,9 @@ class HrRfidWebstackReplaceWiz(models.TransientModel):
     )
     replace_existing = fields.Boolean(
         help="Replace existing controllers in destination module. \n"
-             "This will remove the existing controller in destination module"
+             "This will remove the existing controller in destination module. "
+             "If it already has a barcode door, the access given to that door "
+             "is removed too, and the door of the source module takes its place."
     )
     destination_active_state = fields.Boolean(
         help="The Active state of the destination module.",
@@ -66,6 +68,8 @@ class HrRfidWebstackReplaceWiz(models.TransientModel):
             self.destination_webstack_id.controllers.unlink()
         self.source_controller_ids.write({'webstack_id': self.destination_webstack_id.id})
         self.env['hr.rfid.command']._follow_moved_controllers(self.source_controller_ids)
+        barcode_door = self.destination_webstack_id._bc_take_over(
+            self.source_webstack_id, self.replace_existing)
         # A replacement device keeps serving the same companies as the old one.
         # sudo on the M2M reads: they are filtered by the operator's company
         # visibility, so an incomplete list would be carried over silently.
@@ -90,4 +94,10 @@ class HrRfidWebstackReplaceWiz(models.TransientModel):
         message = _("Controller moved from <a href='%s'>Module %s</a>", link, self.source_webstack_id.display_name)
         for controller in self.source_controller_ids:
             controller.message_post(body=message, message_type='comment')
-        pass
+        if barcode_door:
+            message = self.env._(
+                'The barcode readers and their door %(door)s moved from module %(old)s to module %(new)s.',
+                door=barcode_door.name, old=self.source_webstack_id.display_name,
+                new=self.destination_webstack_id.display_name)
+            for record in (self.source_webstack_id, self.destination_webstack_id, barcode_door):
+                record.message_post(body=message, message_type='comment')

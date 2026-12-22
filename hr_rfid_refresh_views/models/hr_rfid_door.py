@@ -13,7 +13,7 @@ class HrRfidDoor(models.Model):
     _refresh_on_write = True    # Refresh when door status/settings change
 
     def get_company_id(self):
-        return self.webstack_id.company_id
+        return self._modules_of_the_doors().company_id
 
     def get_company_ids(self):
-        return self.webstack_id.get_company_ids()
+        return self._modules_of_the_doors().get_company_ids()

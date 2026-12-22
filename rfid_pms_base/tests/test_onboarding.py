@@ -9,7 +9,11 @@ class TestRfidPmsOnboarding(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.company = cls.env.company
+        # A company with nothing in it: the demo already did these steps in its own.
+        cls.company = cls.env["res.company"].create({"name": "Onboarding company"})
+        cls.env = cls.env(
+            context=dict(cls.env.context, allowed_company_ids=cls.company.ids)
+        )
         cls.onboarding = cls.env.ref('rfid_pms_base.onboarding_pms_setup')
         cls.step_ag = cls.env.ref('rfid_pms_base.onboarding_step_pms_access_group')
         cls.step_room = cls.env.ref('rfid_pms_base.onboarding_step_pms_first_room')

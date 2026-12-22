@@ -2,7 +2,7 @@
 id: hr_rfid_payroll_export_hermes
 title: RFID Payroll Export - HeRMeS
 module: hr_rfid_payroll_export_hermes
-module_version: 19.0.1.0.0
+module_version: 19.0.1.0.1
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,8 +12,8 @@ audience:
 companion_doc: llms.txt
 summary: The passes through the doors as the HeRMeS import file IMP_PA_CHECKINS.TXT - entries and exits
   with the person's number, replaced on every run
-last_updated: '2026-12-08'
-source_digest: sha256:3318ce22b2ed06a8c613ca3ac30ee588da6cc993bff338bbc2355246729d3845
+last_updated: '2026-12-22'
+source_digest: sha256:9ca10ccadea7a720e8d1101c01bcaea4346d41e20c8de3bacdb762da99517d16
 depends:
 - hr_rfid_payroll_export
 entities:
@@ -57,7 +57,7 @@ chunking:
 ---
 
 
-# RFID Payroll Export - HeRMeS - `hr_rfid_payroll_export_hermes` v19.0.1.0.0
+# RFID Payroll Export - HeRMeS - `hr_rfid_payroll_export_hermes` v19.0.1.0.1
 
 The passes through the doors as the HeRMeS import file IMP_PA_CHECKINS.TXT - entries and exits with the person's number, replaced on every run
 
@@ -69,7 +69,7 @@ The passes through the doors as the HeRMeS import file IMP_PA_CHECKINS.TXT - ent
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_payroll_export_hermes`
-- **Version**: `19.0.1.0.0`
+- **Version**: `19.0.1.0.1`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -278,6 +278,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_payroll_export_hermes`
-- Source digest: `sha256:3318ce22b2ed06a8c613ca3ac30ee588da6cc993bff338bbc2355246729d3845`
-- Generated at: `2026-12-08T09:09:33+00:00`
+- Source digest: `sha256:9ca10ccadea7a720e8d1101c01bcaea4346d41e20c8de3bacdb762da99517d16`
+- Generated at: `2026-12-22T20:09:50+00:00`
 - Generator: `polimex_module_knowledge`

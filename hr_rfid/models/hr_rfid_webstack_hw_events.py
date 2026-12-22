@@ -87,11 +87,55 @@ class HrRfidWebstackHwEvents(models.Model):
         else:
             event_dict['workcode'] = dt
 
+    def _companies_served(self):
+        """The company of the module and the companies it is shared with.
+
+        sudo on the M2M: its read is filtered by the company visibility of the
+        environment.
+        """
+        return self.company_id | self.sudo().shared_company_ids
+
+    def _find_card_by_number(self, number, is_granted_here):
+        """The card with this number among the companies the module serves
+        (archived ones too), or an empty record.
+
+        Cards are unique per (internal_number, company), so several are found
+        only when sharing companies hold the same number. Granted duplicates
+        are blocked at grant time, so at most one of these can open doors
+        here - pick deterministically: the granted one wins, then the owner
+        company's, then the first one.
+
+        :param is_granted_here: tells of a card whether it is granted where it
+            was shown
+        """
+        self.ensure_one()
+        cards = self.env['hr.rfid.card'].sudo().with_context(active_test=False).search([
+            ('internal_number', '=', number),
+            ('company_id', 'in', self._companies_served().ids),
+        ])
+        if len(cards) > 1:
+            granted = cards.filtered(is_granted_here)
+            if len(granted) > 1:
+                # The collision guard makes this impossible for data
+                # created after it shipped - legacy rows can still carry
+                # two granted twins, and the [:1] pick below would then
+                # attribute events by record id. Loud, but cannot flood:
+                # healthy data never reaches this branch.
+                _logger.warning(
+                    'Two granted cards share number %s on shared module %s; '
+                    'attributing to the first one. Review the grants of the '
+                    'sharing companies.', number, self.name)
+            owned = cards.filtered(lambda c: c.company_id == self.company_id)
+            cards = (granted or owned or cards)[:1]
+            _logger.debug(
+                'Card %s exists in several companies of the shared module %s; '
+                'attributed the event to card %s', number, self.name, cards.id)
+        return cards
+
     def _hw_parse_event(self, post_data: dict):
         self.ensure_one()
         # Helpers
         ctrl_env = self.env['hr.rfid.ctrl'].sudo().with_user(SUPERUSER_ID)
-        card_env = self.env['hr.rfid.card'].sudo().with_user(SUPERUSER_ID)
         ev_env = self.env['hr.rfid.event.user'].sudo().with_user(SUPERUSER_ID)
 
         # Find Controller - (ctrl_id, webstack_id) is logically unique,
@@ -116,36 +160,9 @@ class HrRfidWebstackHwEvents(models.Model):
         card_num = post_data['event']['card']
         is_card_event = card_num != '0000000000'
         if is_card_event:
-            # sudo on the M2M: its read is filtered by the env's company
-            # visibility (this path normally runs as superuser anyway).
-            allowed_company_ids = (self.company_id | self.sudo().shared_company_ids).ids
-            card_id = card_env.with_context(active_test=False).search([
-                ('internal_number', '=', post_data['event']['card']),
-                ('company_id', 'in', allowed_company_ids),
-            ])
-            if len(card_id) > 1:
-                # Cards are unique per (internal_number, company), so this only
-                # happens when sharing companies hold the same number. Granted
-                # duplicates are blocked at grant time, so at most one of these
-                # can open doors here - pick deterministically: granted on this
-                # controller wins, then the owner company, then the first one.
-                granted = card_id.filtered(
-                    lambda c: controller_id in c.door_rel_ids.door_id.controller_id)
-                if len(granted) > 1:
-                    # The collision guard makes this impossible for data
-                    # created after it shipped - legacy rows can still carry
-                    # two granted twins, and the [:1] pick below would then
-                    # attribute events by record id. Loud, but cannot flood:
-                    # healthy data never reaches this branch.
-                    _logger.warning(
-                        'Two granted cards share number %s on shared module %s; '
-                        'attributing to the first one. Review the grants of the '
-                        'sharing companies.', card_num, self.name)
-                owned = card_id.filtered(lambda c: c.company_id == self.company_id)
-                card_id = (granted or owned or card_id)[:1]
-                _logger.debug(
-                    'Card %s exists in several companies of the shared module %s; '
-                    'attributed the event to card %s', card_num, self.name, card_id.id)
+            card_id = self.with_user(SUPERUSER_ID)._find_card_by_number(
+                card_num,
+                lambda c: controller_id in c.door_rel_ids.door_id.controller_id)
         else:
             card_id = None
 
@@ -263,17 +280,7 @@ class HrRfidWebstackHwEvents(models.Model):
 
                 card_id.get_owner(event_dict)
                 event = ev_env.create(event_dict)
-                if event.event_action == '1' and event.contact_id:
-                    ag_rel = event.contact_id.hr_rfid_access_group_ids.filter_by_door(event.door_id, True)
-                    # lambda agr: event.door_id in agr.access_group_id.door_ids.mapped('door_id') and state)
-                    # if ag_rel and ag_rel.visits_counting:
-                    if ag_rel and reader_id and reader_id.reader_type == '0':
-                        # Handle multiple access group relations for the same door
-                        if len(ag_rel) > 1:
-                            _logger.warning('Multiple active access group relations (%s) found for contact %s and door %s. Incrementing visits for all relations.',
-                                          ag_rel.ids, event.contact_id.name, event.door_id.name)
-                        for rel in ag_rel:
-                            rel.visits_counter += 1
+                event._count_the_visit(reader_id)
             elif is_card_event and not card_id:  # Card event with unknown card
                 sys_event_dict = {
                     'door_id': door and door.id or False,

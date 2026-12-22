@@ -166,6 +166,30 @@ class HrRfidUserEvent(models.Model):
         """Remove the files left behind by events that are no longer here."""
         return unlink_orphan_attachments(self)
 
+    def _count_the_visit(self, reader):
+        """Count one visit of a granted pass on the holder's access groups.
+
+        Shared by every path that records a granted pass (the controllers'
+        reports and the barcode scans), so that all of them count visits the
+        same way. Only an entry (an "In" reader) counts, and only for a
+        holder whose membership of an access group for this door is active.
+
+        A pass repeated within seconds is not recorded a second time
+        (``create`` returns no event for it): there is no visit to count.
+        """
+        if not self:
+            return
+        self.ensure_one()
+        if self.event_action != '1' or not self.contact_id:
+            return
+        ag_rel = self.contact_id.hr_rfid_access_group_ids.filter_by_door(self.door_id, True)
+        if ag_rel and reader and reader.reader_type == '0':
+            # Handle multiple access group relations for the same door
+            if len(ag_rel) > 1:
+                _logger.warning('Multiple active access group relations (%s) found for contact %s and door %s. Incrementing visits for all relations.',
+                                ag_rel.ids, self.contact_id.name, self.door_id.name)
+            ag_rel.inc_visits()
+
     @api.autovacuum
     def _gc_user_events_life(self):
         """
@@ -218,14 +242,15 @@ class HrRfidUserEvent(models.Model):
 
                     try:
                         # Company comes from: event.reader_id -> reader.controller_id -> controller.webstack_id -> webstack.company_id
+                        # (a barcode reader has no controller: its module is on the reader itself)
                         self.env.cr.execute("""
                             DELETE FROM hr_rfid_event_user
                             WHERE id IN (
                                 SELECT e.id
                                 FROM hr_rfid_event_user e
                                 INNER JOIN hr_rfid_reader r ON e.reader_id = r.id
-                                INNER JOIN hr_rfid_ctrl c ON r.controller_id = c.id
-                                INNER JOIN hr_rfid_webstack w ON c.webstack_id = w.id
+                                LEFT JOIN hr_rfid_ctrl c ON r.controller_id = c.id
+                                INNER JOIN hr_rfid_webstack w ON w.id = COALESCE(c.webstack_id, r.barcode_webstack_id)
                                 WHERE e.event_time < %s
                                   AND w.company_id = %s
                                 ORDER BY e.id
@@ -434,7 +459,11 @@ class HrRfidUserEvent(models.Model):
         
         for vals in vals_list:
             # Only check for duplicates if we have the minimum required fields
-            if all(key in vals for key in ['card_id', 'reader_id', 'event_time', 'event_action']):
+            # A pass of nobody in particular (a fiscal receipt) has no card to
+            # tell two people by: one behind the other within the window are
+            # two passes, and the barcode entry already drops a repeated scan.
+            if (all(key in vals for key in ['card_id', 'reader_id', 'event_time', 'event_action'])
+                    and not self.env.context.get('anonymous_pass')):
                 # Parse event time if it's a string
                 event_time = vals.get('event_time')
                 if isinstance(event_time, str):
@@ -494,7 +523,8 @@ class HrRfidUserEvent(models.Model):
             # at all, and rejects unreadable card data the same way. Both are
             # ordinary operation, so neither is worth a line in the log.
             if (not rec.employee_id and not rec.contact_id
-                    and rec.event_action not in ANONYMOUS_EVENT_ACTIONS):
+                    and rec.event_action not in ANONYMOUS_EVENT_ACTIONS
+                    and not self.env.context.get('anonymous_pass')):
                 _logger.warning(
                     'Event %s carries neither an employee nor a contact, and '
                     'its card matched nobody. Action %s from controller %s.',

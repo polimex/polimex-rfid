@@ -38,7 +38,7 @@ class HRRFIDEvent(models.AbstractModel):
         if 'webstack_id' in self._fields:
             webstack = self.webstack_id
         if not webstack and 'door_id' in self._fields:
-            webstack = self.door_id.webstack_id
+            webstack = self.door_id._modules_of_the_doors()
         # sudo: the M2M read is filtered by the reader's company visibility.
         if webstack.sudo().shared_company_ids:
             companies |= webstack.get_company_ids()

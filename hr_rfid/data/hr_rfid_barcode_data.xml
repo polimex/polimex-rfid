@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- The built-in validator: the 8 characters printed on a barcode or QR
+         card, checked against the access rights of the card's holder. -->
+    <record id="hr_rfid_barcode_validator_card" model="hr.rfid.barcode.validator">
+        <field name="name">Access cards</field>
+        <field name="sequence">10</field>
+        <field name="validator_type">card</field>
+        <field name="pattern">[0-9A-Fa-f]{8}</field>
+        <!-- of every company; a new validator is of its maker's company -->
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<odoo>
+<odoo noupdate="1">
     <!-- Cron jobs for HR RFID module
          These scheduled actions handle card activation/deactivation,
          controller clock synchronization, and status monitoring.
@@ -9,7 +9,6 @@
          - priority field controls execution order (lower = higher priority)
          - state defaults to 'code' (omitted for cleaner XML)
     -->
-    <data noupdate="1">
 
         <!-- High priority: Card activation/deactivation check
              Runs every minute to ensure cards are activated/deactivated on time -->
@@ -74,5 +73,28 @@
             <field name="priority">10</field>
         </record>
 
-    </data>
+        <!-- Barcode endpoint: an answer of ours that the module never confirmed
+             within a minute is marked "not confirmed" - the person has long
+             walked on, and no pass is written for it. -->
+        <record id="hr_rfid_barcode_expire_cron" model="ir.cron">
+            <field name="name">HR RFID: Barcode answers not confirmed</field>
+            <field name="model_id" ref="model_hr_rfid_barcode_scan"/>
+            <field name="code">model._cron_expire_unconfirmed()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">minutes</field>
+            <field name="priority">10</field>
+        </record>
+
+        <!-- Barcode endpoint: handle again the requests that failed. -->
+        <record id="hr_rfid_barcode_reprocess_cron" model="ir.cron">
+            <field name="name">HR RFID: Barcode requests handled again</field>
+            <field name="model_id" ref="model_hr_rfid_barcode_exchange"/>
+            <field name="code">model._cron_reprocess_failed()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">10</field>
+            <field name="interval_type">minutes</field>
+            <field name="priority">10</field>
+        </record>
+
 </odoo>

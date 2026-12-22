@@ -1,6 +1,13 @@
 import math
 import re
 
+from odoo.exceptions import ConcurrencyError
+from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
+
+# Another transaction took the same records: Odoo runs the request again by
+# itself, so whoever catches errors lets these pass.
+RUN_AGAIN_ERRORS = (*PG_CONCURRENCY_EXCEPTIONS_TO_RETRY, ConcurrencyError)
+
 MAX_DIRECT_EXECUTE = 10  # command count for direct execute
 MAX_DIRECT_EXECUTE_TIME = 5  # last X seconds for counting executed cmds
 

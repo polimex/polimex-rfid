@@ -10,7 +10,7 @@ controller's memory with the same moment; two different passages in one second
 are both kept.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from unittest.mock import patch
 
 from odoo.tests import tagged
@@ -81,6 +81,18 @@ class TestAnEventSentAgainIsRecordedOnce(ConversationCase):
             before + 2,
             "the way in and the way out in one second are two passages",
         )
+
+    def test_a_badge_held_at_the_reader_is_one_passage_and_is_accepted(self):
+        """The same badge at the same reader a second later is not recorded
+        again, and the module is told "accepted": refused, it would send the
+        event again and stop reporting everything after it."""
+        before = self._passages()
+        for seconds in (0, 1, 2):
+            said = self.passage(
+                self.new_ctrl, 1, when=MOMENT + timedelta(seconds=seconds)
+            )
+            self.assertEqual(said.told.get("status"), 200)
+        self.assertEqual(self._passages(), before + 1, "one passage")
 
     def test_an_event_not_accepted_is_handled_when_sent_again(self):
         """Told anything but "accepted", the module keeps the event and sends

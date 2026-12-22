@@ -86,6 +86,7 @@ Usage
 - **Camera Management:** Manage cameras and view their statuses and snapshots from the standard Odoo views.
 - **Plate List Synchronization:** When you link an RFID card to a camera, the module automatically updates the camera’s plate list.
 - **Command Monitoring:** Use the provided form and tree views for camera commands to monitor, review, and re-execute commands.
+- **More than one company:** What a camera reports about itself in the system events is seen only by the company of the camera. The reports of a camera with no company set are seen by every company, like the camera itself.
 
 While data is being brought over from another system
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

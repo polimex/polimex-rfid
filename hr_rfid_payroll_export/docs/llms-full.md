@@ -2,7 +2,7 @@
 id: hr_rfid_payroll_export
 title: RFID Payroll Export
 module: hr_rfid_payroll_export
-module_version: 19.0.1.0.0
+module_version: 19.0.1.0.1
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,8 +12,8 @@ audience:
 companion_doc: llms.txt
 summary: Hand the passes through the doors or the attendance of each day to a payroll system as a file
   - kept for download, written to a folder or sent over SFTP, by hand or every day at a set hour
-last_updated: '2026-12-08'
-source_digest: sha256:847fa56e8416ace3b26bfb5b8dfb4fb1eba5b3412adedb3f50c8e0499195886e
+last_updated: '2026-12-22'
+source_digest: sha256:20bbed6be706ed11ea956f96c8aee691371708ded927918b61ab10dff16d9a10
 depends:
 - hr_rfid
 - hr_attendance_multi_rfid
@@ -64,7 +64,7 @@ chunking:
 ---
 
 
-# RFID Payroll Export - `hr_rfid_payroll_export` v19.0.1.0.0
+# RFID Payroll Export - `hr_rfid_payroll_export` v19.0.1.0.1
 
 Hand the passes through the doors or the attendance of each day to a payroll system as a file - kept for download, written to a folder or sent over SFTP, by hand or every day at a set hour
 
@@ -76,7 +76,7 @@ Hand the passes through the doors or the attendance of each day to a payroll sys
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_payroll_export`
-- **Version**: `19.0.1.0.0`
+- **Version**: `19.0.1.0.1`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -235,8 +235,8 @@ overrides:
 The rows come from ``_rows_passes`` and ``_rows_attendance`` (one row per
 person and local day, of the people of the export's company, including those
 who left). A pass belongs to the company of its door (the company of the
-reader's controller, as the RFID set scopes its events), whichever company
-employs the person; its way, in or out, is ``_direction()`` of the event - the
+reader's controller, or of the module a barcode reader is on, as the RFID set
+scopes its events), whichever company employs the person; its way, in or out, is ``_direction()`` of the event - the
 reader's direction, or the work code of a reader that takes work codes. A pass
 without a way is left out. Times are in each person's local time - the time
 zone of the employee, as the attendance of the RFID set reads it. A person
@@ -503,6 +503,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_payroll_export`
-- Source digest: `sha256:847fa56e8416ace3b26bfb5b8dfb4fb1eba5b3412adedb3f50c8e0499195886e`
-- Generated at: `2026-12-08T09:09:33+00:00`
+- Source digest: `sha256:20bbed6be706ed11ea956f96c8aee691371708ded927918b61ab10dff16d9a10`
+- Generated at: `2026-12-22T20:09:52+00:00`
 - Generator: `polimex_module_knowledge`

@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.33
+module_version: 19.0.2.37.0
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-22'
-source_digest: sha256:7f984e64ba1d959566be615eec74f42f12f7b9c1072b7470a7895eae7bd701c6
+source_digest: sha256:fea70b5d90e73cf871215877c9d2544d595ace1530d45a21e0d8740efa2b38f6
 depends:
 - hr
 - contacts
@@ -57,11 +57,11 @@ installable: true
 application: true
 auto_install: false
 counts:
-  models: 59
-  views: 99
-  access_rules: 73
-  record_rules: 34
-  crons: 5
+  models: 64
+  views: 109
+  access_rules: 81
+  record_rules: 40
+  crons: 7
   images: 8
 images:
 - path: static/description/icon.png
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.33
+# RFID Access Control - `hr_rfid` v19.0.2.37.0
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.33`
+- **Version**: `19.0.2.37.0`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -239,6 +239,20 @@ cp -r hr_rfid /path/to/odoo/addons/
    - Define time schedules if needed
    - Assign doors to groups
 
+5. **Doors opened with a barcode or QR code** (only for a module with a barcode reader)
+   - Add the module under **RFID System → Hardware Manager → Modules**, with its
+     serial number and key
+   - On the module's own settings page, set the port of the reader to barcode, turn
+     on checking the codes in the cloud and enter the address of your Odoo with the
+     path `hr/rfid/barcode`
+   - Scan any code once. The module's readers and one door for them appear on the
+     **Barcode** page of the module. Reader 1 is the way in, reader 2 the way out
+   - Rename the door, and add it to the access groups of the people who may pass.
+     Until then every code is refused. A company the module is shared with adds
+     the door to its own access groups the same way
+   - Give people a barcode card: **Generate**, next to **New Barcode card**, on the
+     employee or the contact, then print or send the badge
+
 ###### Hardware Setup
 
 ###### Network Configuration
@@ -325,6 +339,51 @@ Event Endpoint: /hr/rfid/event
      **Reports the arms turned**: every accepted card counts as a passage
      again until the next real turn ticks it
 
+7. **Barcode and QR codes at a door**
+   - A door can open with a code printed on a badge or a ticket, or shown on a
+     phone. The code is a card like any other: the same access groups, time
+     schedules, expiry and number of visits decide whether it opens
+   - **RFID System → Events → Barcode scans** lists every code scanned: when, at
+     which door, whose it was, whether it was let in and, if not, why. The
+     filters **Refused**, **Not opened** and **Not confirmed** find the ones to
+     look into
+   - A passage counts for attendance, zones and visits only after the module
+     says that the door opened. "Not opened" means the approval came too late or
+     the module could not carry it out - then a system event says so;
+     "Not confirmed" means the module did not say within a minute. Neither is a
+     passage: ask the person to scan again
+   - A module that was out of touch sends its old scans when it is back. They
+     are recorded with their own time and open nothing
+   - Keep the clock of the module right. When it is more than five minutes behind,
+     its scans count as old ones and open nothing; a system event says so
+   - When the module checks fiscal receipts itself, its **Barcode** page says so.
+     A receipt it let in is recorded as a passage without a person
+   - **RFID System → Configuration → Barcode validators** says which codes are
+     checked and in what order. The first validator that knows the code decides.
+     The number in **Order** sets the order, the smallest first; one that is
+     switched off stays in the list. A manager changes the validators of his own
+     company. The one for access cards works for every company, so only the
+     system administrator can change it; he can also drag the rows
+   - The **Code pattern** of a validator says exactly which characters may repeat,
+     for example `T[0-9]+` or `[^-]+-[^-]+-[0-9]+`. A pattern such as `.+-.+-[0-9]+`,
+     which could take too long to compare, is not saved; `.{1,9}-.{1,9}-[0-9]+`,
+     with a limit on how many, is
+   - The door opens only when a code is shown at it. The buttons that lock, unlock
+     and arm a door do nothing here and say so: to let somebody in, give them a
+     barcode card with access to the door
+   - The company a module is shared with sees the door and the scans of its own
+     people. The scans of the other company's people, and the codes nobody is
+     known for, are seen only by the company the module belongs to
+   - Which module a barcode reader belongs to and which door it opens is set by the
+     system, not by hand. A person who sees only his own department sees only the
+     scans of its employees
+   - When a module is replaced, choose **Get controllers from ...** in the Actions
+     menu of the new one. The barcode readers and their door move with their
+     access groups and history, so everybody passes as before. If the new module
+     already has a barcode door with access groups of its own, tick **Replace
+     Existing** to give its place to the old door
+   - Deleting a module, or its last barcode reader, deletes the door too
+
 ###### Reports
 
 - Access logs by person
@@ -381,6 +440,17 @@ access_group.emergency_open()
 
 ###### Messages you may see
 
+- **"Unknown code"** in a barcode scan ("Could not find the card" in the system events) - no card in the company of the module, or in the companies the module is shared with, has this code. The code as it was read is in the scan; if it has characters in front that the badge does not, the reader adds them - set the same prefix on the module. While the clock of the module is not set, older module software sends the code with its prefix, so it is not recognised: set the clock of the module or update its software.
+- **"The card does not open this door now"** in a barcode scan - the card is known, but its holder has no access to the door at this moment. Check that the door is in an access group of the person, the time schedule, the expiry and the visits left.
+- **"The barcode requests of this module from the address ... are refused for 10 minutes: 10 wrong keys in a row."** in a module's system events - ten requests with a wrong key came for this module from one address within ten minutes, so everything from that address is refused until ten minutes after the last one. Compare the address with the one of the module. If it is the module (it was replaced or reset), enter the same key in the module and in its record in Odoo. If it is not, somebody is trying keys; the module itself works on.
+- **"Nobody was let in for a scan more than 5 minutes old."** in a module's system events - the clock of the module is behind, or an old request came again. Compare the time on the module's own page with yours and set it; while it is behind, no code opens the door.
+- **"Comparing a code with the pattern ... could take too long"** when a barcode validator is saved - say exactly which characters may repeat: `[^-]+-[^-]+-[0-9]+` and not `.+-.+-[0-9]+`, or how many at most (`{1,9}` in place of `+` or `*`), and put no repeated part inside another one.
+- **"How long comparing a code with the pattern ... could take cannot be told in advance"** when a barcode validator is saved - the pattern uses something that cannot be checked: a condition on a group, settings of one group such as `(?i:...)`, or looking ahead or behind inside a part that repeats. To take capital and small letters alike, begin the whole pattern with `(?i)`.
+- **"The barcode module could not read the answer of Odoo"** in a module's system events - the door did not open for that scan. Check that the address set in the module leads straight to Odoo and not to another page.
+- **"A barcode request of this module was refused: it shows no key of its own (0000 or none)."** in a module's system events - the module still has the factory key or none. Set a key on the module's own settings page and enter the same key in the module's record in Odoo.
+- **"The barcode module could not carry out an answer of Odoo (result ...)"** in a module's system events - the module got the answer and could not act on it, so the door stayed shut. If it happens again, update the firmware of the module.
+- **"Some of what the barcode module sent could not be read and is not recorded."** in a module's system events - the other scans of the same request are recorded. Update the firmware of the module.
+- **"A barcode request of this module could not be handled, and nobody was let in for it."** in a module's system events - an error on our side while the scan was handled. It is tried again by itself up to three times; a second event says when that did not help either. With developer mode on, a manager finds the request, marked "Failed", in **RFID System → Events → Barcode exchange** and presses **Handle again** (the text of the request, with the codes in it, is shown only to the system administrator): the scan is recorded, the door is not opened, and a message says whether it went well.
 - **"The door ... takes time schedules numbered 0 to 3 for a card"** - iCON130 and iCON180 (hotel too) hold time schedules 0-3 for a card and refuse the whole card write above that, so the door would never open for the group's cards. Choose a schedule numbered 3 or lower for such a door; iCON110, iCON115 and the turnstile take 0-15.
 - **"The door ... is on a ... controller with firmware 7.44, which reads a card's time schedule right only for numbers 0 to 3"** (or firmware 7.46) - an iCON115 with one of these two firmware versions takes a schedule numbered above 3 and then lets the card in at hours the schedule does not allow. Choose a schedule numbered 3 or lower for the doors of such a controller, until its firmware is updated.
 - **"The doors ... and ... are on one ... controller with firmware ..., which checks a card at both doors against the time schedule of the first one"** - the same two firmware versions of the iCON115 check a card at the second door by the hours of the first. Give the two doors of the controller the same time schedule, in every access group one person has.
@@ -851,6 +921,126 @@ Python class `HrRfidAccessGroupTree` in `models/hr_rfid_access_group_tree.py:4`.
 - **`action_open_group(self)`** - decorators: -
   - Open the access group that stands at this place.
 
+### `hr.rfid.barcode.auth.fail` <a id='model-hr-rfid-barcode-auth-fail'></a>
+Python class `HrRfidBarcodeAuthFail` in `models/hr_rfid_barcode_auth_fail.py:56`.  TransientModel (wizard).  Description: *Barcode Authentication Failure*.
+
+#### Fields
+
+| Name | Type | Label | Required | Store | Help |
+|---|---|---|---|---|---|
+| `serial` | Char | Serial | ✓ | ✓ | The serial the request gave. |
+| `ip` | Char | Address | ✓ | ✓ | The address the request came from; of an IPv6 address, its network. |
+
+#### Notable methods
+
+- **`_bc_is_locked(self, serial, ip)`** - decorators: `@api.model`
+  - Whether this serial has used up its wrong keys from this address: the last ten came within the window, and the window since the last one is not over.
+  - effects: `sudo`
+- **`_bc_record_failure(self, serial, ip, webstack=None)`** - decorators: `@api.model`
+  - Count one wrong key of ``serial``; tell the module's owner once, when the serial becomes locked for this address (``webstack`` is the module when it exists).
+  - effects: `log_warn`, `sudo`
+
+### `hr.rfid.barcode.exchange` <a id='model-hr-rfid-barcode-exchange'></a>
+Python class `HrRfidBarcodeExchange` in `models/hr_rfid_barcode_exchange.py:75`.  Model.  Inherits: `balloon.mixin`.  Description: *Barcode Exchange*.  Default order: `id desc`.
+
+#### Fields
+
+| Name | Type | Label | Required | Store | Help |
+|---|---|---|---|---|---|
+| `webstack_id` | Many2one → \`hr.rfid.webstack\` | Module | ✓ | ✓ | The module that sent the request. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company the module belongs to. |
+| `received_at` | Datetime | Received at | ✓ | ✓ | When the request reached us. |
+| `kind` | Selection | Kind | ✓ | ✓ | What the request carried: a scan somebody is waiting for, old scans from the memory of the module, or the module reporting how it carried out our answers. Other: an error the module reported, or a request that is not handled yet. |
+| `body` | Text | Request |  | ✓ | The request exactly as the module sent it, with its key left out. It holds the codes of everybody who scanned, also of the companies the module is shared with, so only the system administrator sees it. |
+| `body_is_latin1` | Boolean | Not UTF-8 |  | ✓ | The module sent characters that are not UTF-8 text; they were read as Latin-1. |
+| `reply` | Text | Reply |  | ✓ | What the module was answered. |
+| `state` | Selection | State | ✓ | ✓ | Handled: the scans in it are recorded; the ones that could not be read, if any, are counted under Error. Failed: handling stopped with an error; the request is kept and can be handled again. |
+| `error` | Text | Error |  | ✓ | What went wrong when the request was handled. The technical details are in the server log. |
+| `attempts` | Integer | Attempts |  | ✓ | How many times handling this request was tried again after it failed. |
+| `scan_ids` | One2many → \`hr.rfid.barcode.scan\` | Scans |  | ✓ | The scans this request carried. |
+
+#### Notable methods
+
+- **`action_reprocess(self)`** - decorators: -
+  - Handle a failed request again. The module was answered long ago, so its scans are recorded as history and no answer is given to them.
+  - effects: `raise:AccessError`, `sudo`
+- **`_cron_reprocess_failed(self)`** - decorators: `@api.model`
+  - Handle the failed requests again, each one kept as soon as it is done: a conflict or the end of the time takes back none of the others.
+  - effects: `log_warn`
+  - touches: `ir.cron`
+
+### `hr.rfid.barcode.scan` <a id='model-hr-rfid-barcode-scan'></a>
+Python class `HrRfidBarcodeScan` in `models/hr_rfid_barcode_scan.py:62`.  Model.  Description: *Barcode Scan*.  Default order: `scanned_at desc, id desc`.
+
+#### Fields
+
+| Name | Type | Label | Required | Store | Help |
+|---|---|---|---|---|---|
+| `exchange_id` | Many2one → \`hr.rfid.barcode.exchange\` | Exchange | ✓ | ✓ | The request of the module this scan came in. |
+| `webstack_id` | Many2one → \`hr.rfid.webstack\` | Module | ✓ | ✓ | The module whose barcode reader scanned the code. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company the module belongs to. |
+| `reader_id` | Many2one → \`hr.rfid.reader\` | Reader | ✓ | ✓ | The barcode reader that scanned the code. |
+| `door_id` | Many2one → \`hr.rfid.door\` | Door |  | ✓ | The door the barcode reader belongs to. |
+| `scanned_at` | Datetime | Scanned at | ✓ | ✓ | When the code was scanned, by the clock of the module. When the module clock is not set it is the time the request reached us. |
+| `code` | Char | Code |  | ✓ | What the reader read, without the prefix and suffix the module cuts off. |
+| `raw_code` | Char | Code as read |  | ✓ | What the reader read, with the prefix and suffix, when the module cut something off. |
+| `fw_type` | Selection | Module said |  | ✓ | What the module itself made of the code when it read it. A code it could not check on its own is asked of Odoo. |
+| `code_kind` | Selection | Kind of code |  | ✓ | How the module recognised the code: as a barcode or as a card number. |
+| `is_quick` | Boolean | Asked at the reader |  | ✓ | Yes when the person was waiting at the reader for the answer. No when the module reports an old scan from its memory: it is only recorded and never opens a door. |
+| `validator_id` | Many2one → \`hr.rfid.barcode.validator\` | Checked by |  | ✓ | The validator that recognised the code and decided. |
+| `verdict` | Selection | Decision |  | ✓ | What Odoo told the module to do. Empty for a scan that only reports history. |
+| `reason` | Selection | Reason |  | ✓ | Why the code was refused. Unknown code: no validator recognised it. No holder: the card is given to nobody. Does not open this door now: check the access groups of the person, the time schedule, the expiry and the visits left. Empty for a code that was let in and for an old scan. |
+| `state` | Selection | State | ✓ | ✓ | Waiting for the module: Odoo has answered and waits to hear that the module carried it out. Confirmed: the module carried the answer out. Not opened: the answer was to open, but the door stayed shut: the answer reached the reader too late, or the module could not carry it out (see the module result). Not confirmed: the module never reported back; the door may or may not have opened. History: an old scan from the memory of the module, recorded only. |
+| `decided_at` | Datetime | Decided at |  | ✓ | When Odoo gave its answer. |
+| `result_code` | Integer | Module result |  | ✓ | The result the module reported for the answer: 0 carried out, 11 too late. Any other number: the module could not carry out the answer. |
+| `card_id` | Many2one → \`hr.rfid.card\` | Card |  | ✓ | The access card the code stands for. |
+| `employee_id` | Many2one → \`hr.employee\` | Employee |  | ✓ | The employee the code belongs to. |
+| `contact_id` | Many2one → \`res.partner\` | Contact |  | ✓ | The contact the code belongs to. |
+| `event_id` | Many2one → \`hr.rfid.event.user\` | Event |  | ✓ | The access event written for this scan: the request for instructions when the code was let in, the refusal when it was refused, the recorded pass of an old scan. |
+| `pass_event_id` | Many2one → \`hr.rfid.event.user\` | Pass event |  | ✓ | The pass written when the module confirmed that the door opened. This is the one attendance and visits count. |
+| `system_event_id` | Many2one → \`hr.rfid.event.system\` | System event |  | ✓ | The system event written when the code was not known, the clock of the module was not set, or the module could not carry out the answer. |
+
+#### Notable methods
+
+- **`_bc_module_time(self, timestamp, received_at)`** - decorators: `@api.model`
+  - The moment of a scan from the module's Unix seconds; the time its request reached us when its clock is not set.
+- **`_bc_apply_result(self, webstack, result)`** - decorators: `@api.model`
+  - The module reports how it carried out an answer of ours.
+  - effects: `log_error`, `log_warn`
+- **`_bc_expire(self, webstack=None)`** - decorators: `@api.model`
+  - A verdict nobody confirmed within the wait becomes unconfirmed: the door may or may not have opened, so no pass is written for it.
+- **`_cron_expire_unconfirmed(self)`** - decorators: `@api.model`
+
+### `hr.rfid.barcode.validator` <a id='model-hr-rfid-barcode-validator'></a>
+Python class `HrRfidBarcodeValidator` in `models/hr_rfid_barcode_validator.py:56`.  Model.  Description: *Barcode Validator*.  Default order: `sequence, id`.
+
+#### Fields
+
+| Name | Type | Label | Required | Store | Help |
+|---|---|---|---|---|---|
+| `name` | Char | Name | ✓ | ✓ | What this validator checks, for example "Access cards". |
+| `sequence` | Integer | Sequence |  | ✓ | The validators are tried in this order; the first one that recognises the scanned code decides. The smaller number is tried first. |
+| `active` | Boolean | Active |  | ✓ | Switch off to stop checking this kind of code without deleting the validator. |
+| `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The validator checks codes scanned on the modules of this company (and the companies they are shared with). A validator with no company checks the codes of every company; only the system administrator can add or change one. |
+| `can_be_changed` | Boolean | Can Be Changed |  | - | Whether you may change this validator. One with no company decides for every company, so only the system administrator may. Computed from the company and from who is asking. |
+| `door_ids` | Many2many → \`hr.rfid.door\` | Doors |  | ✓ | The barcode doors this validator checks. Leave empty to check the codes scanned at every barcode door. |
+| `pattern` | Char | Code pattern |  | ✓ | A regular expression the whole scanned code must match for this validator to look at it, for example [0-9A-F]{8}. Leave empty to let the validator look at every code. With a pattern, codes longer than 1024 characters are not looked at. |
+| `validator_type` | Selection | Kind of code | ✓ | ✓ | What the code stands for. Access card: the 8 characters printed on a barcode or QR card, checked against the access rights of its holder. |
+
+#### Notable methods
+
+- **`_compute_can_be_changed(self)`** - decorators: `@api.depends`, `@api.depends_context`
+- **`_check_pattern(self)`** - decorators: `@api.constrains`
+  - effects: `raise:ValidationError`
+- **`write(self, vals)`** - decorators: -
+  - calls `super() `write``
+- **`_bc_decide(self, scan)`** - decorators: `@api.model`
+  - Ask the validators, in order, about the scan.
+  - effects: `log_warn`
+- **`_bc_find_card(self, webstack, code, door=None)`** - decorators: `@api.model`
+  - The access card a scanned code stands for, or an empty record.
+  - touches: `hr.rfid.card`
+
 ### `hr.rfid.card` <a id='model-hr-rfid-card'></a>
 Python class `HrRfidCard` in `models/hr_rfid_card.py:17`.  Model.  Inherits: `mail.thread`.  Description: *Card*.
 
@@ -941,7 +1131,7 @@ Python class `HrRfidCardType` in `models/hr_rfid_card.py:599`.  Model.  Inherits
 - **`list_cards_from_this_type(self)`** - decorators: -
 
 ### `hr.rfid.command` <a id='model-hr-rfid-command'></a>
-Python class `HrRfidCommands` in `models/hr_rfid_command.py:31`.  Model.  Inherits: `balloon.mixin`.  Description: *Command to controller*.  Default order: `create_date desc, id desc`.
+Python class `HrRfidCommands` in `models/hr_rfid_command.py:30`.  Model.  Inherits: `balloon.mixin`.  Description: *Command to controller*.  Default order: `create_date desc, id desc`.
 
 #### Fields
 
@@ -1290,7 +1480,7 @@ Python class `HrRfidCtrlIoTableWiz` in `models/hr_rfid_ctrl_iotable.py:83`.  Tra
   - effects: `raise:ValidationError`
 
 ### `hr.rfid.reader` <a id='model-hr-rfid-reader'></a>
-Python class `HrRfidReader` in `models/hr_rfid_ctrl_reader.py:4`.  Model.  Inherits: `mail.thread`.  Description: *Reader*.
+Python class `HrRfidReader` in `models/hr_rfid_ctrl_reader.py:6`.  Model.  Inherits: `mail.thread`.  Description: *Reader*.
 
 #### Fields
 
@@ -1304,6 +1494,7 @@ Python class `HrRfidReader` in `models/hr_rfid_ctrl_reader.py:4`.  Model.  Inher
 | `mode_waits_to_be_sent` | Boolean | Mode waits to be sent |  | ✓ | The reader mode was changed here before the controller reported its reader schedule setting. The mode is sent as soon as the controller reports it, so that the schedule set on the controller is kept. |
 | `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller |  | ✓ | The access control device that manages this reader. Controllers handle communication between readers and the system. |
 | `webstack_id` | Many2one → \`hr.rfid.webstack\` | Module |  | - | The network module (webstack) that connects this reader's controller to the system. This is automatically determined by the controller. |
+| `barcode_webstack_id` | Many2one → \`hr.rfid.webstack\` | Barcode module |  | ✓ | The module whose barcode reader this is. Such a reader is not wired to a controller: it is the reader port of the module itself, and it is created when the module first tells about it: with a scan, when it connects, or when its settings are read. Number 1 is the entry reader, number 2 the exit reader. Set by the system only: it says whose scans the reader brings. |
 | `user_event_ids` | One2many → \`hr.rfid.event.user\` | Events |  | ✓ | History of all access events (card scans, entries, exits) that occurred at this reader. Useful for auditing and troubleshooting. |
 | `door_ids` | Many2many → \`hr.rfid.door\` | Doors |  | ✓ | Select which doors this reader can control. When access is granted, these doors will be unlocked. A reader can control multiple doors (e.g., main door + emergency exit). |
 | `door_id` | Many2one → \`hr.rfid.door\` | Door |  | - | The primary door controlled by this reader. This field is shown when the reader controls exactly one door. |
@@ -1315,9 +1506,15 @@ Python class `HrRfidReader` in `models/hr_rfid_ctrl_reader.py:4`.  Model.  Inher
 - **`_compute_counts(self)`** - decorators: `@api.depends`
 - **`_compute_reader_name(self)`** - decorators: `@api.depends`
 - **`_compute_reader_door(self)`** - decorators: `@api.depends`
+- **`_bc_refuse_added_by_hand(self, readers)`** - decorators: `@api.model`
+  - No barcode reader among those of a record somebody has just added.
+  - effects: `raise:AccessError`
+- **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
+  - calls `super() `create``
 - **`write(self, vals)`** - decorators: -
-  - super-split (super `write`): pre=`raise:ValidationError` · post=-
-  - effects: `raise:ValidationError`
+- **`unlink(self)`** - decorators: -
+  - super-split (super `unlink`): pre=`sudo` · post=-
+  - effects: `sudo`
 - **`button_door_list(self)`** - decorators: -
   - effects: `i18n`
 - **`button_event_list(self)`** - decorators: -
@@ -1505,9 +1702,11 @@ Python class `HrRfidDoor` in `models/hr_rfid_door.py:13`.  Model.  Inherits: `ma
 - **`log_door_change(self, action, time, cmd=False)`** - decorators: -
   - :param action: 1 for door open, 0 for door close :param time: Range: [0, 99] :param cmd: If the command was created instead of
   - effects: `message_post`
+- **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
+  - calls `super() `create``
+  - touches: `hr.rfid.reader`
 - **`write(self, vals)`** - decorators: -
-  - calls `super() `write``
-  - touches: `hr.rfid.card.door.rel`, `hr.rfid.command`
+  - touches: `hr.rfid.reader`
 - **`button_act_window(self)`** - decorators: -
   - effects: `i18n`
 - **`change_apb_flag(self, card, can_exit=True)`** - decorators: -
@@ -1515,7 +1714,7 @@ Python class `HrRfidDoor` in `models/hr_rfid_door.py:13`.  Model.  Inherits: `ma
   - touches: `hr.rfid.card.door.rel`, `hr.rfid.command`
 
 ### `hr.rfid.door.open.close.wiz` <a id='model-hr-rfid-door-open-close-wiz'></a>
-Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:636`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Open or close door*.
+Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:676`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Open or close door*.
 
 #### Fields
 
@@ -1532,7 +1731,7 @@ Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:636`.  Transien
   - effects: `with_context`
 
 ### `hr.rfid.card.door.rel` <a id='model-hr-rfid-card-door-rel'></a>
-Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:677`.  Model.  Description: *Card and door relation model*.
+Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:731`.  Model.  Description: *Card and door relation model*.
 
 #### Fields
 
@@ -1760,7 +1959,7 @@ Python class `ResConfigSettings` in `models/hr_rfid_settings.py:4`.  TransientMo
   - calls `super() `set_values``
 
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
-Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:84`.  Model.  Inherits: `mail.activity.mixin`, `mail.thread`, `balloon.mixin`.  Description: *Module*.
+Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:82`.  Model.  Inherits: `mail.activity.mixin`, `mail.thread`, `balloon.mixin`.  Description: *Module*.
 
 #### Fields
 
@@ -1840,6 +2039,26 @@ Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:84`.  Model.  Inher
   - effects: `log_error`
 - *13 more not listed*
 
+### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
+Python class `HrRfidWebstackBarcode` in `models/hr_rfid_webstack_barcode.py:28`.  Model.  Inherits: `hr.rfid.webstack`.
+
+#### Fields
+
+| Name | Type | Label | Required | Store | Help |
+|---|---|---|---|---|---|
+| `barcode_reader_ids` | One2many → \`hr.rfid.reader\` | Barcode readers |  | ✓ | The barcode readers of this module: number 1 is the entry reader, number 2 the exit reader. They are created when the module first tells about them: with a scan, when it connects, or when its settings are read. |
+| `barcode_door_id` | Many2one → \`hr.rfid.door\` | Barcode door |  | - | The door the barcode readers of this module belong to. Put it in an access group to say who may pass with a barcode or QR code. Computed from the barcode readers of the module. |
+| `barcode_cloud_use` | Boolean | Barcode checked by Odoo |  | ✓ | The module asks Odoo about the codes it does not know itself, as the module reports it. |
+| `barcode_cloud_validation` | Boolean | Barcode decided by Odoo |  | ✓ | The module waits for the answer of Odoo before it opens the door, as the module reports it. |
+| `barcode_local_fiscal` | Boolean | Fiscal receipt mode on the module |  | ✓ | The module checks fiscal receipts itself, as the module reports it. Codes of receipts are then handled by the module and not by Odoo. |
+| `barcode_scan_count` | Integer | Barcode scans |  | - | How many barcode scans of this module are recorded. Computed from the barcode scans. |
+
+#### Notable methods
+
+- **`_compute_barcode_door_id(self)`** - decorators: `@api.depends`
+- **`action_open_barcode_scans(self)`** - decorators: -
+  - touches: `ir.actions.act_window`
+
 ### `hr.rfid.webstack.discovery.row` <a id='model-hr-rfid-webstack-discovery-row'></a>
 Python class `HrRfidWebstackDiscoveryRow` in `models/hr_rfid_webstack_discovery.py:9`.  TransientModel (wizard).  Description: *Webstack discovery rows*.
 
@@ -1903,7 +2122,7 @@ Python class `HrRfidWebstackReplaceWiz` in `models/hr_rfid_webstack_replace_wiz.
 | `destination_webstack_id` | Many2one → \`hr.rfid.webstack\` | Destination Webstack |  | ✓ | New webstack that will take over the controllers. Inactive modules are included so a newly registered device can be activated as part of the swap. |
 | `source_controller_ids` | Many2many → \`hr.rfid.ctrl\` | Source Controller |  | ✓ | Controllers attached to the source webstack - these will be moved to the destination webstack on confirmation. |
 | `destination_controller_ids` | One2many → \`hr.rfid.ctrl\` | *from destination_webstack_id.controllers* |  | - | Controllers currently attached to the destination webstack - shown for reference so you can spot collisions before clicking Replace. |
-| `replace_existing` | Boolean | Replace Existing |  | ✓ | Replace existing controllers in destination module. This will remove the existing controller in destination module |
+| `replace_existing` | Boolean | Replace Existing |  | ✓ | Replace existing controllers in destination module. This will remove the existing controller in destination module. If it already has a barcode door, the access given to that door is removed too, and the door of the source module takes its place. |
 | `destination_active_state` | Boolean | Destination Active State |  | ✓ | The Active state of the destination module. |
 
 #### Notable methods
@@ -2167,53 +2386,111 @@ Python class `HrPartnerMassAccGrsWiz` in `models/res_partner.py:502`.  Transient
 UPPER_CASE module-level assignments - rates, mappings, priority tables, status maps. Answer 'what values does the module hard-code?' here.
 
 
+### `controllers/main.py`
+
+- **`BARCODE_BODY_MAX_BYTES`** *(expression)* = `128 * 1024`  - line 25
+- **`BARCODE_MAX_ITEMS`** *(scalar)* = `100`  - line 26
+
 ### `controllers/polimex.py`
 
-- **`MAX_DIRECT_EXECUTE`** *(scalar)* = `10`  - line 4
-- **`MAX_DIRECT_EXECUTE_TIME`** *(scalar)* = `5`  - line 5
-- **`CMD_ANSWER_TIMEOUT_S`** *(scalar)* = `15`  - line 12
-- **`CMD_MAX_RETRIES`** *(scalar)* = `5`  - line 14
-- **`MOMENT_COMMAND_WAIT_S`** *(scalar)* = `60`  - line 19
-- **`FAILED_EVENT_REFUSALS_MAX`** *(scalar)* = `5`  - line 31
-- **`OLD_CLOUD_EVENT_PATH`** *(scalar)* = `'/v11'`  - line 33
-- **`MODULE_NOT_ACCEPTED_HTTP_STATUS`** *(scalar)* = `403`  - line 38
-- **`MODULE_KEY`** *(expression)* = `re.compile('[0-9A-Fa-f]{4}')`  - line 43
-- **`UNPROVISIONED_MODULE_KEY`** *(scalar)* = `'0000'`  - line 44
-- **`EVENT_ASKS_THE_SERVER`** *(scalar)* = `64`  - line 48
-- **`ROUTINE_COMMANDS`** *(collection)* = `('D7', 'B3')`  - line 52
-- **`ERROR_NO_ANSWER`** *(scalar)* = `'30'`  - line 55
-- **`ERROR_NOT_SENT`** *(scalar)* = `'32'`  - line 58
-- **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 59
-- **`OUTPUT_STAYS_ON_AT_99_HW_VERSIONS`** *(collection)* = `('6', '8', '12')`  - line 66
-- **`OUTPUT_STAYS_ON`** *(scalar)* = `99`  - line 67
-- **`OUTPUT_TURNS_OVER`** *(scalar)* = `98`  - line 68
-- **`OUTPUT_LONGEST`** *(scalar)* = `255`  - line 69
-- **`OUTPUT_KEEPS_COUNTING_HW_VERSIONS`** *(collection)* = `('10', '11', '14', '17')`  - line 73
-- **`TURNSTILE_HW_VERSION`** *(scalar)* = `'9'`  - line 76
-- **`TURNSTILE_COUNTING_OUTPUT`** *(scalar)* = `3`  - line 77
-- **`ALARM_STATE_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('10', '14')`  - line 81
-- **`ALARM_STATE_IO_LINES`** *(collection)* = `(27, 28)`  - line 82
-- **`ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('14',)`  - line 85
-- **`ALARM_LINES_IO_LINE`** *(scalar)* = `27`  - line 86
-- **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 89
-- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 92
-- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 109
-- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 116
-- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 125
-- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 132
-- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 143
-- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 144
-- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 153
-- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 154
-- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 155
-- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 159
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 160
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 653
+- **`RUN_AGAIN_ERRORS`** *(collection)* = `(*PG_CONCURRENCY_EXCEPTIONS_TO_RETRY, ConcurrencyError)`  - line 9
+- **`MAX_DIRECT_EXECUTE`** *(scalar)* = `10`  - line 11
+- **`MAX_DIRECT_EXECUTE_TIME`** *(scalar)* = `5`  - line 12
+- **`CMD_ANSWER_TIMEOUT_S`** *(scalar)* = `15`  - line 19
+- **`CMD_MAX_RETRIES`** *(scalar)* = `5`  - line 21
+- **`MOMENT_COMMAND_WAIT_S`** *(scalar)* = `60`  - line 26
+- **`FAILED_EVENT_REFUSALS_MAX`** *(scalar)* = `5`  - line 38
+- **`OLD_CLOUD_EVENT_PATH`** *(scalar)* = `'/v11'`  - line 40
+- **`MODULE_NOT_ACCEPTED_HTTP_STATUS`** *(scalar)* = `403`  - line 45
+- **`MODULE_KEY`** *(expression)* = `re.compile('[0-9A-Fa-f]{4}')`  - line 50
+- **`UNPROVISIONED_MODULE_KEY`** *(scalar)* = `'0000'`  - line 51
+- **`EVENT_ASKS_THE_SERVER`** *(scalar)* = `64`  - line 55
+- **`ROUTINE_COMMANDS`** *(collection)* = `('D7', 'B3')`  - line 59
+- **`ERROR_NO_ANSWER`** *(scalar)* = `'30'`  - line 62
+- **`ERROR_NOT_SENT`** *(scalar)* = `'32'`  - line 65
+- **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 66
+- **`OUTPUT_STAYS_ON_AT_99_HW_VERSIONS`** *(collection)* = `('6', '8', '12')`  - line 73
+- **`OUTPUT_STAYS_ON`** *(scalar)* = `99`  - line 74
+- **`OUTPUT_TURNS_OVER`** *(scalar)* = `98`  - line 75
+- **`OUTPUT_LONGEST`** *(scalar)* = `255`  - line 76
+- **`OUTPUT_KEEPS_COUNTING_HW_VERSIONS`** *(collection)* = `('10', '11', '14', '17')`  - line 80
+- **`TURNSTILE_HW_VERSION`** *(scalar)* = `'9'`  - line 83
+- **`TURNSTILE_COUNTING_OUTPUT`** *(scalar)* = `3`  - line 84
+- **`ALARM_STATE_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('10', '14')`  - line 88
+- **`ALARM_STATE_IO_LINES`** *(collection)* = `(27, 28)`  - line 89
+- **`ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('14',)`  - line 92
+- **`ALARM_LINES_IO_LINE`** *(scalar)* = `27`  - line 93
+- **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 96
+- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 99
+- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 116
+- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 123
+- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 132
+- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 139
+- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 150
+- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 151
+- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 160
+- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 161
+- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 162
+- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 166
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 167
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 660
+
+### `models/barcode_pattern.py`
+
+- **`PATTERN_CODE_MAX_CHARS`** *(scalar)* = `1024`  - line 35
+- **`PATTERN_MAX_CHARS`** *(scalar)* = `500`  - line 36
+- **`MAX_WAYS`** *(scalar)* = `5000`  - line 39
+- **`_FIRST_PLANE`** *(expression)* = `''.join(map(chr, range(65536)))`  - line 43
+- **`_LAST_SIGN`** *(scalar)* = `1114111`  - line 44
+- **`_REPEATS`** *(collection)* = `('MAX_REPEAT', 'MIN_REPEAT', 'POSSESSIVE_REPEAT')`  - line 45
+- **`_LOOK_AROUND`** *(collection)* = `('ASSERT', 'ASSERT_NOT')`  - line 46
+- **`_ONE_CHARACTER`** *(collection)* = `('LITERAL', 'NOT_LITERAL', 'IN', 'ANY', 'CATEGORY', 'RANGE')`  - line 47
 
 ### `models/event_attachments.py`
 
 - **`ORPHANS_PER_BATCH`** *(scalar)* = `1000`  - line 25
 - **`ORPHAN_BATCHES_PER_SWEEP`** *(scalar)* = `20`  - line 26
+
+### `models/hr_rfid_barcode_auth_fail.py`
+
+- **`BARCODE_AUTH_FAIL_LIMIT`** *(scalar)* = `10`  - line 28
+- **`BARCODE_AUTH_FAIL_WINDOW_S`** *(scalar)* = `600`  - line 29
+- **`BARCODE_AUTH_FAIL_MAX_ROWS`** *(scalar)* = `20000`  - line 34
+- **`IPV6_NETWORK_BITS`** *(scalar)* = `64`  - line 36
+
+### `models/hr_rfid_barcode_exchange.py`
+
+- **`QUICK_SCAN_WINDOW_S`** *(scalar)* = `10`  - line 24
+- **`QUICK_SCAN_MAX_AGE_S`** *(scalar)* = `300`  - line 28
+- **`BARCODE_CTRL_ID_NUM`** *(expression)* = `-1`  - line 30
+- **`MODULE_ERROR_BAD_ANSWER`** *(scalar)* = `67`  - line 32
+- **`REPROCESS_BATCH`** *(scalar)* = `50`  - line 34
+- **`REPROCESS_MAX_ATTEMPTS`** *(scalar)* = `3`  - line 35
+- **`GC_UNLINK_LIMIT`** *(scalar)* = `1000`  - line 36
+- **`REPLY_MAX_BYTES`** *(scalar)* = `1900`  - line 38
+- **`CLAIMED_CODE_MAX_CHARS`** *(scalar)* = `100`  - line 41
+- **`CLAIMED_TIME_MAX_CHARS`** *(scalar)* = `20`  - line 43
+- **`CODE_MAX_CHARS`** *(scalar)* = `8192`  - line 45
+- **`MAX_UNIX_TIME`** *(expression)* = `10 ** 12`  - line 47
+- **`ERROR_DETAIL_MAX_CHARS`** *(scalar)* = `200`  - line 49
+
+### `models/hr_rfid_barcode_scan.py`
+
+- **`CONFIRMATION_WAIT_S`** *(scalar)* = `60`  - line 19
+- **`RECEIPT_CODE`** *(expression)* = `re.compile('([0-9A-Za-z]{8})\\*(\\d+)')`  - line 25
+- **`RESULT_DONE`** *(scalar)* = `0`  - line 29
+- **`RESULT_TOO_LATE`** *(scalar)* = `11`  - line 30
+- **`KNOWN_RESULT_FIELDS`** *(collection)* = `{'id', 'action', 'result'}`  - line 32
+- **`MAX_INTEGER`** *(expression)* = `2 ** 31 - 1`  - line 34
+- **`MIN_PLAUSIBLE_TIMESTAMP`** *(scalar)* = `1500000000`  - line 36
+- **`MAX_CLOCK_AHEAD_S`** *(expression)* = `24 * 3600`  - line 39
+
+### `models/hr_rfid_barcode_validator.py`
+
+- **`CARD_CODE`** *(expression)* = `re.compile('[0-9A-Fa-f]{8}')`  - line 35
+- **`GRANTED`** *(scalar)* = `'granted'`  - line 37
+- **`DENIED`** *(scalar)* = `'denied'`  - line 38
+- **`NOT_MINE`** *(scalar)* = `'not_mine'`  - line 39
 
 ### `models/hr_rfid_command_ws.py`
 
@@ -2240,10 +2517,15 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_webstack.py`
 
-- **`MAX_DETECTED_CONTROLLERS`** *(scalar)* = `64`  - line 25
-- **`NOT_THE_MODULE`** *(collection)* = `(*PG_CONCURRENCY_EXCEPTIONS_TO_RETRY, exceptions.ConcurrencyError, psycopg2.IntegrityError, exceptions.AccessError)`  - line 30
-- **`PRESENCE_WINDOW_MINUTES`** *(scalar)* = `10`  - line 40
-- **`PRESENCE_MISSES_BEFORE_DARK`** *(scalar)* = `3`  - line 48
+- **`MAX_DETECTED_CONTROLLERS`** *(scalar)* = `64`  - line 24
+- **`NOT_THE_MODULE`** *(collection)* = `(*polimex.RUN_AGAIN_ERRORS, psycopg2.IntegrityError, exceptions.AccessError)`  - line 29
+- **`PRESENCE_WINDOW_MINUTES`** *(scalar)* = `10`  - line 38
+- **`PRESENCE_MISSES_BEFORE_DARK`** *(scalar)* = `3`  - line 46
+
+### `models/hr_rfid_webstack_barcode.py`
+
+- **`BARCODE_READER_OF_UART`** *(collection)* = `{0: 1, 2: 2}`  - line 23
+- **`UART_USAGE_BARCODE`** *(scalar)* = `2`  - line 25
 
 ### `models/hr_rfid_webstack_ws.py`
 
@@ -2270,64 +2552,130 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 ### Public helpers
 
-- **`WebRfidController.post_barcode(self, **post)`** (`@http.route`) - `controllers/main.py:54`
-  - :param post: Dictionary of parameters sent in the POST request. :return: List of dictionaries with barcode data.
-  - effects: `log_info`
-- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:326`
+- **`WebRfidController.post_barcode(self, **post)`** (`@http.route`) - `controllers/main.py:77`
+  - The barcode entry of a module with a barcode reader.
+- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:527`
   - This method handles the POST request to the '/hr/rfid/event' route. It processes the received data from the request and performs necessary actions based on the data.
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
-- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:531`
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:656`
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:665`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:675`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:677`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:680`
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:688`
+- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:741`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:663`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:672`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:682`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:684`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:687`
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:695`
+- **`check_pattern(pattern)`** - `models/barcode_pattern.py:58`
+  - Raise :class:`PatternTooSlow` for a pattern that may not finish.
+- **`_PatternWays.of_sequence(self, items, follow)`** - `models/barcode_pattern.py:195`
+  - The ways of ``items`` one after another, with ``follow`` the characters that can come after them.
 - **`unlink_attachments_of(env, model_name, record_ids)`** - `models/event_attachments.py:29`
   - Remove the files attached to records that were deleted in the database.
   - effects: `log_exception`, `sudo`
 - **`unlink_orphan_attachments(records)`** - `models/event_attachments.py:74`
   - Remove files attached to records of this model that no longer exist.
   - effects: `log_info`, `sql`, `sudo`
-- **`get_local_ip()`** - `models/hr_rfid_webstack.py:54`
+- **`compact_json(commands)`** - `models/hr_rfid_barcode_exchange.py:52`
+  - The commands as the module reads them: a bare JSON array, no spaces.
+- **`unix_time(moment)`** - `models/hr_rfid_barcode_scan.py:42`
+  - The Unix seconds of a moment as the database holds it (UTC).
+- **`whole_number(value)`** - `models/hr_rfid_barcode_scan.py:47`
+  - A number of a module's report. Yes, no and a part of a number are refused: Python would read them as 1 and 0, and 0 says that the door was opened.
+- **`is_clock_set(timestamp, received_at)`** - `models/hr_rfid_barcode_scan.py:55`
+  - Whether these Unix seconds are of a module whose clock was set when its request reached us (it may be handled again days later).
+- **`get_local_ip()`** - `models/hr_rfid_webstack.py:52`
   - Return the IP address of the machine running the code.
 - **`widened_period(old_start, old_end, start=None, end=None)`** - `models/res_partner.py:9`
   - The period that holds both ``old_start``-``old_end`` and a new one.
 
 ### Private helpers
 
-- **`_ws_db_update_dict()`** - `controllers/main.py:21`
-- **`_get_remote_ip_address()`** - `controllers/main.py:28`
-- **`WebRfidController._parse_event(self, post_data, webstack)`** - `controllers/main.py:39`
+- **`_ws_db_update_dict()`** - `controllers/main.py:29`
+- **`_get_remote_ip_address()`** - `controllers/main.py:36`
+- **`_number_or_its_text(digits)`** - `controllers/main.py:45`
+  - A number of a JSON document; one too long for Python stays the text it is, so only the part of the request that has it cannot be read.
+- **`_key_bytes(key)`** - `controllers/main.py:54`
+  - A key as bytes: as text only plain letters can be compared.
+- **`WebRfidController._parse_event(self, post_data, webstack)`** - `controllers/main.py:61`
   - Thin delegate - the parsing core lives on ``hr.rfid.webstack`` (``models/hr_rfid_webstack_hw_events.py``) so the websocket ingress can reuse it. Kept as a method so route overrides that call it keep working unchanged.
-- **`WebRfidController._respond_to_ev_64(self, open_door, controller, reader, card, post_data)`** - `controllers/main.py:46`
+- **`WebRfidController._respond_to_ev_64(self, open_door, controller, reader, card, post_data)`** - `controllers/main.py:68`
   - Thin delegate - core on hr.rfid.webstack (see _hw_respond_to_ev_64).
-- **`WebRfidController._decode_post(self, post)`** - `controllers/main.py:95`
+- **`WebRfidController._body_text()`** (`@staticmethod`) - `controllers/main.py:106`
+  - The body of the request as text, and whether it had to be read as Latin-1 because it is not UTF-8 (every byte is then kept as a sign of its own, so nothing of a code is lost).
+- **`WebRfidController._is_barcode_request(data)`** (`@staticmethod`) - `controllers/main.py:117`
+  - The shape of a barcode request: serial + security + scans, answers or an error of the module, and none of the ``convertor`` of the reports of the controllers' modules.
+- **`WebRfidController._may_hold_codes(data)`** (`@staticmethod`) - `controllers/main.py:126`
+  - Whether this is a barcode request that lost its serial or its key: it is not handled as one, and its scans are still no text for the log. No report of a controllers' module has these parts without ``convertor``.
+- **`WebRfidController._serial_for_the_log(data)`** (`@staticmethod`) - `controllers/main.py:133`
+  - The serial of a request nobody has checked, when it reads as one.
+- **`WebRfidController._barcode_refuse(self, unreadable=None)`** - `controllers/main.py:138`
+  - The one answer of a refusal at the barcode entry.
+  - effects: `log_info`
+- **`WebRfidController._barcode_reply(commands)`** (`@staticmethod`) - `controllers/main.py:152`
+  - The commands for the module as a bare JSON array, compact.
+- **`WebRfidController._is_more_than_a_module_sends(data)`** (`@staticmethod`) - `controllers/main.py:158`
+  - Whether this barcode request is bigger than any a module can send, so that nothing of it is looked at or kept.
+- **`WebRfidController._log_barcode_request(serial, data)`** (`@staticmethod`) - `controllers/main.py:166`
+  - The line of a barcode request in the log. A code opens a door for whoever shows it and the key speaks for the module, so neither is written: only how much came and of which types.
+  - effects: `log_info`
+- **`WebRfidController._is_an_own_key(key)`** (`@staticmethod`) - `controllers/main.py:181`
+  - Whether this is a key the firmware can have as its own: four hexadecimal digits, not the factory "0000".
+- **`WebRfidController._module_by_serial(serial)`** (`@staticmethod`) - `controllers/main.py:188`
+  - The module with this serial, switched off ones too.
+  - touches: `hr.rfid.webstack`
+- **`WebRfidController._barcode_exchange(self, data, latin1=False)`** - `controllers/main.py:195`
+  - Authenticate a barcode request, write it down, handle it, answer it.
+  - effects: `log_info`
+  - touches: `hr.rfid.barcode.auth.fail`, `hr.rfid.barcode.exchange`, `hr.rfid.webstack`
+- **`WebRfidController._decode_post(self, post)`** - `controllers/main.py:267`
   - What the module sent, unwrapped - and, settled here once, the shape its reply must have (:meth:`_make_response`).
   - touches: `hr.rfid.webstack`
-- **`WebRfidController._date_order_of_a_bare_report(self, serial)`** - `controllers/main.py:131`
+- **`WebRfidController._date_order_of_a_bare_report(self, serial)`** - `controllers/main.py:303`
   - The order of day and month in a report that came without the JSON-RPC envelope, when the request itself says it - else nothing.
   - touches: `hr.rfid.webstack`
-- **`WebRfidController._in_the_date_order_of_this_report(self, webstack)`** - `controllers/main.py:155`
+- **`WebRfidController._in_the_date_order_of_this_report(self, webstack)`** - `controllers/main.py:327`
   - The module, reading dates the way THIS report writes them.
   - effects: `with_context`
-- **`WebRfidController._make_response(self, result)`** - `controllers/main.py:160`
+- **`WebRfidController._make_response(self, result)`** - `controllers/main.py:332`
   - Wrap the result for the wire the module speaks. THREE shapes:
-- **`WebRfidController._refuse_the_module(self)`** - `controllers/main.py:206`
+- **`WebRfidController._refuse_the_module(self)`** - `controllers/main.py:378`
   - What a module is told when it is not accepted here: nobody registered it, it is switched off, or its key is not the one on record.
-- **`WebRfidController._authenticate_webstack(self, post_data)`** - `controllers/main.py:226`
+- **`WebRfidController._authenticate_webstack(self, post_data)`** - `controllers/main.py:398`
   - Find and authenticate the webstack behind a hardware POST.
+- **`WebRfidController._authenticate_module(self, serial, key, post_data, wrap=None)`** - `controllers/main.py:423`
+  - Find the module by its serial and prove its key.
   - effects: `log_info`, `message_post`, `sudo`, `with_context`
   - touches: `hr.rfid.webstack`, `ir.config_parameter`, `res.company`, `res.users`
-- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:472`
+- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:686`
   - What a module is told when the handling of its report failed here.
   - effects: `log_warn`
-- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:506`
+- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:720`
   - Answer a device that speaks a shape this endpoint does not handle.
   - effects: `log_info`
+- **`_looks_around(parsed)`** - `models/barcode_pattern.py:72`
+  - How many times a parsed pattern looks ahead or behind, at any depth.
+- **`_signs_named_in(parsed)`** - `models/barcode_pattern.py:81`
+  - The numbers of the signs written in a parsed pattern, the two ends of a range among them.
+- **`_signs_above_the_first_plane(parsed)`** - `models/barcode_pattern.py:100`
+  - One sign for each group of signs above the first plane that the pattern cannot tell apart: a group begins and ends where a sign of the pattern stands (or the same letter in the other case), and has at most a digit, a…
+- **`_PatternWays.__init__(self, parsed)`** - `models/barcode_pattern.py:129`
+- **`_PatternWays._characters(self, item)`** - `models/barcode_pattern.py:138`
+- **`_PatternWays._items_of_group(value)`** (`@staticmethod`) - `models/barcode_pattern.py:150`
+- **`_PatternWays._first_of_item(self, item)`** - `models/barcode_pattern.py:156`
+  - ``(characters it can begin with, whether it can be empty)``
+- **`_PatternWays._first(self, items)`** - `models/barcode_pattern.py:179`
+- **`_PatternWays._within_the_limit(ways)`** (`@staticmethod`) - `models/barcode_pattern.py:190`
+- **`_PatternWays._of_item(self, item, follow)`** - `models/barcode_pattern.py:205`
+- **`_PatternWays._of_branches(self, branches, follow)`** - `models/barcode_pattern.py:224`
+- **`_PatternWays._of_repeat(self, least, most, items, follow)`** - `models/barcode_pattern.py:239`
 - **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:726`
-- **`_tz_get(self)`** - `models/hr_rfid_webstack.py:76`
+- **`_one_sender(ip)`** - `models/hr_rfid_barcode_auth_fail.py:39`
+  - The address as the wrong keys are counted by it: an IPv6 one with its whole network.
+- **`_clean_text(value)`** - `models/hr_rfid_barcode_exchange.py:57`
+  - What the module sent as text the database can hold: no zero bytes and no halves of a character (JSON lets both through).
+- **`_dicts_of(value)`** - `models/hr_rfid_barcode_exchange.py:64`
+  - The objects of a list the module sent, and how many things in it cannot be read as one (something that is no list at all is one such thing).
+- **`_tz_get(self)`** - `models/hr_rfid_webstack.py:74`
 
 
 ## Views & Inheritance <a id='views'></a>
@@ -2357,6 +2705,16 @@ List of `ir.ui.view` records created or extended by this module.
 | `hr_rfid_acc_gr_employee_rel_view_list` | `hr.rfid.access.group.employee.rel` | - |  | `views/hr_rfid_access_group.xml` |
 | `hr_rfid_acc_gr_contact_rel_view_form` | `hr.rfid.access.group.contact.rel` | - |  | `views/hr_rfid_access_group.xml` |
 | `hr_rfid_acc_gr_contact_rel_view_list` | `hr.rfid.access.group.contact.rel` | - |  | `views/hr_rfid_access_group.xml` |
+| `hr_rfid_barcode_scan_view_list` | `hr.rfid.barcode.scan` | - |  | `views/hr_rfid_barcode.xml` |
+| `hr_rfid_barcode_scan_view_form` | `hr.rfid.barcode.scan` | - |  | `views/hr_rfid_barcode.xml` |
+| `hr_rfid_barcode_scan_view_kanban` | `hr.rfid.barcode.scan` | - |  | `views/hr_rfid_barcode.xml` |
+| `hr_rfid_barcode_scan_view_search` | `hr.rfid.barcode.scan` | - |  | `views/hr_rfid_barcode.xml` |
+| `hr_rfid_barcode_exchange_view_list` | `hr.rfid.barcode.exchange` | - |  | `views/hr_rfid_barcode.xml` |
+| `hr_rfid_barcode_exchange_view_form` | `hr.rfid.barcode.exchange` | - |  | `views/hr_rfid_barcode.xml` |
+| `hr_rfid_barcode_exchange_view_search` | `hr.rfid.barcode.exchange` | - |  | `views/hr_rfid_barcode.xml` |
+| `hr_rfid_barcode_validator_view_list` | `hr.rfid.barcode.validator` | - |  | `views/hr_rfid_barcode.xml` |
+| `hr_rfid_webstack_view_form_barcode` | `hr.rfid.webstack` | - | hr_rfid.hr_rfid_webstack_view_form | `views/hr_rfid_barcode.xml` |
+| `hr_rfid_reader_view_form_barcode` | `hr.rfid.reader` | - | hr_rfid.hr_rfid_reader_view_form | `views/hr_rfid_barcode.xml` |
 | `hr_rfid_card_view_form` | `hr.rfid.card` | - |  | `views/hr_rfid_card.xml` |
 | `hr_rfid_card_view_list` | `hr.rfid.card` | - |  | `views/hr_rfid_card.xml` |
 | `hr_rfid_card_view_search` | `hr.rfid.card` | - |  | `views/hr_rfid_card.xml` |
@@ -2447,11 +2805,12 @@ List of `ir.ui.view` records created or extended by this module.
 - In `hr_view_employee_form_inherit_hr_rfid`:
   - `//div[@name='button_box'] [inside]`
 
+- In `hr_rfid_webstack_view_form_barcode`:
+  - `//div[@name='button_box'] [inside]`
+  - `//sheet/group [after]`
+
 - In `rfid_form_inherit_res_company`:
   - `//notebook [inside]`
-
-- In `res_config_settings_view_form`:
-  - `//form [inside]`
 
 
 
@@ -2614,6 +2973,22 @@ Who can do what. Answer access-related questions from this section.
 
 | `access_hr_rfid_manager_access_group_tree` | `model_hr_rfid_access_group_tree` | `hr_rfid.hr_rfid_group_manager` | ✓ |  |  |  |
 
+| `access_hr_rfid_viewer_barcode_scan` | `model_hr_rfid_barcode_scan` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+
+| `access_hr_rfid_erp_manager_barcode_scan` | `model_hr_rfid_barcode_scan` | `base.group_erp_manager` | ✓ |  |  | ✓ |
+
+| `access_hr_rfid_manager_barcode_exchange` | `model_hr_rfid_barcode_exchange` | `hr_rfid.hr_rfid_group_manager` | ✓ |  |  |  |
+
+| `access_hr_rfid_erp_manager_barcode_exchange` | `model_hr_rfid_barcode_exchange` | `base.group_erp_manager` | ✓ |  |  | ✓ |
+
+| `access_hr_rfid_viewer_barcode_validator` | `model_hr_rfid_barcode_validator` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+
+| `access_hr_rfid_manager_barcode_validator` | `model_hr_rfid_barcode_validator` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+
+| `access_hr_rfid_erp_manager_barcode_validator` | `model_hr_rfid_barcode_validator` | `base.group_erp_manager` | ✓ | ✓ | ✓ | ✓ |
+
+| `access_hr_rfid_erp_manager_barcode_auth_fail` | `model_hr_rfid_barcode_auth_fail` | `base.group_erp_manager` | ✓ |  |  |  |
+
 
 ### Record rules (ir.rule)
 
@@ -2626,10 +3001,26 @@ Who can do what. Answer access-related questions from this section.
 - **`ir_rule_hr_rfid_controllers_multi_company`** on `model_hr_rfid_ctrl` - perms=`R`, groups=`global`, domain=`['|', ('webstack_id.company_id', 'in', company_ids), ('webstack_id.shared_company_ids', 'in', company_ids)]`
 - **`ir_rule_hr_rfid_controllers_multi_company_write`** on `model_hr_rfid_ctrl` - perms=`WCD`, groups=`global`, domain=`[('webstack_id.company_id', 'in', company_ids)]`
 - **`ir_rule_hr_rfid_time_schedule_multi_company`** on `model_hr_rfid_time_schedule` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_door_multi_company`** on `model_hr_rfid_door` - perms=`R`, groups=`global`, domain=`['|', ('company_id', 'in', company_ids + [False]), ('webstack_id.shared_company_ids', 'in', company_ids)]`
+- **`ir_rule_hr_rfid_door_multi_company`** on `model_hr_rfid_door` - perms=`R`, groups=`global`, domain=`['|', '|', ('company_id', 'in', company_ids + [False]), ('webstack_id.shared_company_ids', 'in', company_ids), ('reader_ids.barcode_webstack_id.shared_company_ids', 'in', company_ids)]`
 - **`ir_rule_hr_rfid_door_multi_company_write`** on `model_hr_rfid_door` - perms=`WCD`, groups=`global`, domain=`[('company_id', 'in', company_ids + [False])]`
-- **`ir_rule_hr_rfid_reader_multi_company`** on `model_hr_rfid_reader` - perms=`R`, groups=`global`, domain=`['|', '|', '|', ('controller_id', '=', False), ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids), ('webstack_id.shared_company_ids', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_reader_multi_company_write`** on `model_hr_rfid_reader` - perms=`WCD`, groups=`global`, domain=`['|', '|', ('controller_id', '=', False), ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]`
+- **`ir_rule_hr_rfid_reader_multi_company`** on `model_hr_rfid_reader` - perms=`R`, groups=`global`, domain=`[
+                '|', '|', '|', '|', '|', '|',
+                '&', ('controller_id', '=', False), ('barcode_webstack_id', '=', False),
+                ('webstack_id.company_id', '=', False),
+                ('webstack_id.company_id', 'in', company_ids),
+                ('webstack_id.shared_company_ids', 'in', company_ids),
+                ('barcode_webstack_id.company_id', '=', False),
+                ('barcode_webstack_id.company_id', 'in', company_ids),
+                ('barcode_webstack_id.shared_company_ids', 'in', company_ids)
+            ]`
+- **`ir_rule_hr_rfid_reader_multi_company_write`** on `model_hr_rfid_reader` - perms=`WCD`, groups=`global`, domain=`[
+                '|', '|', '|', '|',
+                '&', ('controller_id', '=', False), ('barcode_webstack_id', '=', False),
+                ('webstack_id.company_id', '=', False),
+                ('webstack_id.company_id', 'in', company_ids),
+                ('barcode_webstack_id.company_id', '=', False),
+                ('barcode_webstack_id.company_id', 'in', company_ids)
+            ]`
 - **`ir_rule_hr_rfid_alarm_line_multi_company`** on `model_hr_rfid_ctrl_alarm` - perms=`R`, groups=`global`, domain=`['|', ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]`
 - **`ir_rule_hr_rfid_alarm_line_multi_company_write`** on `model_hr_rfid_ctrl_alarm` - perms=`WCD`, groups=`global`, domain=`[('controller_id.webstack_id.company_id', 'in', company_ids)]`
 - **`ir_rule_hr_rfid_th_multi_company`** on `model_hr_rfid_ctrl_th` - perms=`R`, groups=`global`, domain=`['|', ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]`
@@ -2641,15 +3032,20 @@ Who can do what. Answer access-related questions from this section.
                 '|', ('employee_id.company_id', 'in', company_ids),
                 ('employee_id.company_id', '=', False),
                 '|', ('contact_id.company_id', 'in', company_ids),
-                ('contact_id.company_id', '=', False),
+                '&', ('contact_id.company_id', '=', False),
+                '|', '|', ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
+                ('reader_id.barcode_webstack_id.company_id', '=', False),
+                '!', ('reader_id.barcode_webstack_id', '!=', False),
                 '&', ('employee_id', '=', False),
                 '&', ('contact_id', '=', False),
-                '|', '|', '|', '|',
+                '|', '|', '|', '|', '|', '|',
                 ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
                 ('reader_id.controller_id.webstack_id.shared_company_ids', 'in', company_ids),
                 ('reader_id', '=', False),
-                ('reader_id.controller_id', '=', False),
-                ('reader_id.controller_id.webstack_id.company_id', '=', False)
+                '&', ('reader_id.controller_id', '=', False), ('reader_id.barcode_webstack_id', '=', False),
+                ('reader_id.controller_id.webstack_id.company_id', '=', False),
+                ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
+                ('reader_id.barcode_webstack_id.company_id', '=', False)
             ]`
 - **`ir_rule_hr_rfid_event_user_multi_company_write`** on `model_hr_rfid_event_user` - perms=`WCD`, groups=`global`, domain=`[
                 '|', '|',
@@ -2657,25 +3053,64 @@ Who can do what. Answer access-related questions from this section.
                 ('contact_id.company_id', 'in', company_ids),
                 '&', ('employee_id', '=', False),
                 '&', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False),
-                '|', '|', '|',
+                '|', '|', '|', '|', '|',
                 ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
                 ('reader_id', '=', False),
-                ('reader_id.controller_id', '=', False),
-                ('reader_id.controller_id.webstack_id.company_id', '=', False)
+                '&', ('reader_id.controller_id', '=', False), ('reader_id.barcode_webstack_id', '=', False),
+                ('reader_id.controller_id.webstack_id.company_id', '=', False),
+                ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
+                ('reader_id.barcode_webstack_id.company_id', '=', False)
             ]`
-- **`ir_rule_hr_rfid_event_system_multi_company`** on `model_hr_rfid_event_system` - perms=`R`, groups=`global`, domain=`['|', '|', '|', ('controller_id', '=', False), ('controller_id.webstack_id.company_id', '=', False), ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_event_system_multi_company_write`** on `model_hr_rfid_event_system` - perms=`WCD`, groups=`global`, domain=`['|', '|', ('controller_id', '=', False), ('controller_id.webstack_id.company_id', '=', False), ('controller_id.webstack_id.company_id', 'in', company_ids)]`
+- **`ir_rule_hr_rfid_event_system_multi_company`** on `model_hr_rfid_event_system` - perms=`R`, groups=`global`, domain=`[
+                '|', '|', '|', '|', '|',
+                '&', '&', ('controller_id', '=', False), ('webstack_id', '=', False),
+                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
+                '&', ('controller_id', '=', False),
+                '|', ('webstack_id.company_id', 'in', company_ids + [False]),
+                '&', ('webstack_id.shared_company_ids', 'in', company_ids),
+                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
+                ('controller_id.webstack_id.company_id', '=', False),
+                ('controller_id.webstack_id.company_id', 'in', company_ids),
+                ('controller_id.webstack_id.shared_company_ids', 'in', company_ids),
+                ('door_id.reader_ids.barcode_webstack_id.company_id', 'in', company_ids)
+            ]`
+- **`ir_rule_hr_rfid_event_system_multi_company_write`** on `model_hr_rfid_event_system` - perms=`WCD`, groups=`global`, domain=`[
+                '|', '|', '|', '|',
+                '&', '&', ('controller_id', '=', False), ('webstack_id', '=', False),
+                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
+                '&', ('controller_id', '=', False),
+                ('webstack_id.company_id', 'in', company_ids + [False]),
+                ('controller_id.webstack_id.company_id', '=', False),
+                ('controller_id.webstack_id.company_id', 'in', company_ids),
+                ('door_id.reader_ids.barcode_webstack_id.company_id', 'in', company_ids)
+            ]`
 - **`ir_rule_hr_rfid_command_multi_company`** on `model_hr_rfid_command` - perms=`RWCD`, groups=`global`, domain=`[('webstack_id.company_id', 'in', company_ids)]`
 - **`ir_rule_hr_rfid_alarm_groups_multi_company`** on `model_hr_rfid_ctrl_alarm_group` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
 - **`ir_rule_hr_rfid_emergency_groups_multi_company`** on `model_hr_rfid_ctrl_emergency_group` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_card_door_rel_multi_company`** on `model_hr_rfid_card_door_rel` - perms=`R`, groups=`global`, domain=`['|', ('card_id.company_id', 'in', company_ids), '|', ('door_id.company_id', 'in', company_ids + [False]), ('door_id.webstack_id.shared_company_ids', 'in', company_ids)]`
+- **`ir_rule_hr_rfid_card_door_rel_multi_company`** on `model_hr_rfid_card_door_rel` - perms=`R`, groups=`global`, domain=`['|', ('card_id.company_id', 'in', company_ids), '|', '|', ('door_id.company_id', 'in', company_ids + [False]), ('door_id.webstack_id.shared_company_ids', 'in', company_ids), ('door_id.reader_ids.barcode_webstack_id.shared_company_ids', 'in', company_ids)]`
 - **`ir_rule_hr_rfid_card_door_rel_multi_company_write`** on `model_hr_rfid_card_door_rel` - perms=`WCD`, groups=`global`, domain=`['|', ('card_id.company_id', 'in', company_ids), ('door_id.company_id', 'in', company_ids + [False])]`
-- **`ir_rule_hr_rfid_access_group_door_rel_multi_company`** on `model_hr_rfid_access_group_door_rel` - perms=`R`, groups=`global`, domain=`['|', ('access_group_id.company_id', 'in', company_ids), '|', ('door_id.company_id', 'in', company_ids + [False]), ('door_id.webstack_id.shared_company_ids', 'in', company_ids)]`
+- **`ir_rule_hr_rfid_access_group_door_rel_multi_company`** on `model_hr_rfid_access_group_door_rel` - perms=`R`, groups=`global`, domain=`['|', ('access_group_id.company_id', 'in', company_ids), '|', '|', ('door_id.company_id', 'in', company_ids + [False]), ('door_id.webstack_id.shared_company_ids', 'in', company_ids), ('door_id.reader_ids.barcode_webstack_id.shared_company_ids', 'in', company_ids)]`
 - **`ir_rule_hr_rfid_access_group_door_rel_multi_company_write`** on `model_hr_rfid_access_group_door_rel` - perms=`WCD`, groups=`global`, domain=`['|', ('access_group_id.company_id', 'in', company_ids), ('door_id.company_id', 'in', company_ids + [False])]`
+- **`ir_rule_hr_rfid_barcode_exchange_multi_company`** on `model_hr_rfid_barcode_exchange` - perms=`RWCD`, groups=`global`, domain=`['|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]`
+- **`ir_rule_hr_rfid_barcode_scan_multi_company`** on `model_hr_rfid_barcode_scan` - perms=`R`, groups=`global`, domain=`[
+                '|', '|', '|',
+                ('card_id.company_id', 'in', company_ids),
+                ('employee_id.company_id', 'in', company_ids),
+                ('contact_id.company_id', 'in', company_ids),
+                '&', '&', '&',
+                '|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids),
+                ('card_id', '=', False),
+                ('employee_id', '=', False),
+                '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False)
+            ]`
+- **`ir_rule_hr_rfid_barcode_scan_multi_company_write`** on `model_hr_rfid_barcode_scan` - perms=`WCD`, groups=`global`, domain=`['|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]`
+- **`ir_rule_hr_rfid_barcode_validator_multi_company`** on `model_hr_rfid_barcode_validator` - perms=`R`, groups=`global`, domain=`[('company_id', 'in', company_ids + [False])]`
+- **`ir_rule_hr_rfid_barcode_validator_multi_company_write`** on `model_hr_rfid_barcode_validator` - perms=`WCD`, groups=`global`, domain=`[('company_id', 'in', company_ids + ([False] if user.has_group('base.group_system') else []))]`
 - **`hr_rfid_group_officer_department_cards_rule`** on `hr_rfid.model_hr_rfid_card` - perms=`RWCD`, groups=`hr_rfid_view_own_department`, domain=`[('employee_id.department_id.id','=',user.employee_ids.department_id.id)]`
 - **`hr_rfid_view_own_department_employees_rule`** on `hr.model_hr_employee` - perms=`RWCD`, groups=`hr_view_own_department`, domain=`[('department_id.id','=',user.employee_ids.department_id.id)]`
 - **`hr_rfid_view_own_department_department_rule`** on `hr.model_hr_department` - perms=`RWCD`, groups=`hr_view_own_department`, domain=`[('id','=',user.employee_ids.department_id.id)]`
 - **`hr_rfid_group_view_own_department_events_rule`** on `hr_rfid.model_hr_rfid_event_user` - perms=`RWCD`, groups=`hr_rfid_view_own_department`, domain=`[('employee_id.department_id.id','=',user.employee_ids.department_id.id)]`
+- **`hr_rfid_group_view_own_department_scans_rule`** on `hr_rfid.model_hr_rfid_barcode_scan` - perms=`RWCD`, groups=`hr_rfid_view_own_department`, domain=`[('employee_id', '!=', False), ('employee_id.department_id', 'in', user.employee_ids.department_id.ids)]`
 
 
 ## Data & Automation <a id='data'></a>
@@ -2690,15 +3125,17 @@ XML records seeded at install and scheduled actions.
 - **`hr_rfid_read_ctrl_status_cron`** (HR RFID: Read controller statuses) on `model_hr_rfid_command`, runs every 5 minutes, active=True
 - **`hr_rfid_check_module_presence_cron`** (HR RFID: Check module presence) on `model_hr_rfid_webstack`, runs every 5 minutes, active=True
 - **`hr_rfid_ws_republish_cron`** (HR RFID: Real-time command re-publish) on `model_hr_rfid_command`, runs every 1 minutes, active=True
+- **`hr_rfid_barcode_expire_cron`** (HR RFID: Barcode answers not confirmed) on `model_hr_rfid_barcode_scan`, runs every 1 minutes, active=True
+- **`hr_rfid_barcode_reprocess_cron`** (HR RFID: Barcode requests handled again) on `model_hr_rfid_barcode_exchange`, runs every 10 minutes, active=True
 
 ### Data records summary
 
-- `ir.actions.act_window`: 44 record(s)
+- `ir.actions.act_window`: 47 record(s)
 - `hr.rfid.event.user`: 11 record(s)
 - `hr.rfid.card.type`: 10 record(s)
 - `ir.actions.server`: 10 record(s)
+- `ir.cron`: 7 record(s)
 - `hr.rfid.card`: 7 record(s)
-- `ir.cron`: 5 record(s)
 - `onboarding.onboarding.step`: 5 record(s)
 - `hr.rfid.access.group.employee.rel`: 5 record(s)
 - `hr.rfid.door`: 4 record(s)
@@ -2709,10 +3146,10 @@ XML records seeded at install and scheduled actions.
 - `ir.actions.report`: 3 record(s)
 - `hr.rfid.ctrl`: 2 record(s)
 - `hr.rfid.access.group`: 2 record(s)
+- `hr.rfid.barcode.validator`: 1 record(s)
 - `mail.template`: 1 record(s)
 - `onboarding.onboarding`: 1 record(s)
 - `res.lang`: 1 record(s)
-- `res.users`: 1 record(s)
 
 
 ## UI & Frontend <a id='assets'></a>
@@ -2738,7 +3175,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.report_assets_common`, `web.report_assets_pdf`, `web.assets_unit_tests` (tests only), `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (10): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/realtime_channel_tour.js`
+**Other static JS/SCSS loaded by these bundles** (11): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/realtime_channel_tour.js`
 
 
 
@@ -3000,6 +3437,124 @@ controllers - for whoever maintains or supports this module.
   name is "product - buyer". Without it every text search in that box raised "Cannot convert
   hr.rfid.event.user.name to SQL because it is not stored" (client case,
   10.11.2026).
+
+###### The barcode entry (`controllers/main.py`, `models/hr_rfid_barcode_*.py`)
+
+- **Addresses:** `POST /hr/rfid/barcode`; the same documents are also recognised
+  at `/v11` and `/hr/rfid/event` (`_is_barcode_request`). The answer is a bare
+  JSON array of commands with status 200; every refusal is the same 403 with an
+  empty body (unknown serial, wrong key, module switched off, locked serial, a
+  body that cannot be read). A body that is not UTF-8 is read as Latin-1 at all
+  three addresses, so the bytes of a code are kept. The answer is never longer
+  than 1900 bytes, because a module reads 2048: commands that do not fit are not
+  sent and their scans end as `unconfirmed`.
+- **Limits, from what the firmware can send** (a batch of 20 scans, a buffer of
+  6144 bytes at the reader port, a code sent twice): a body of 128 KiB
+  (`BARCODE_BODY_MAX_BYTES`), 100 scans or answers in a request
+  (`BARCODE_MAX_ITEMS`), a code of 8192 characters (`CODE_MAX_CHARS`). A bigger
+  request is refused before anything of it is looked up or kept (413 at its own
+  address, 403 at the shared ones); a longer code counts as a scan that cannot be
+  read. The reports of ordinary modules have no such limits.
+- **The log** has one line for a barcode request: the serial, how many scans and
+  of which types, how many answers. The key and the codes are never written there,
+  also when the request lacks its serial or its key and so is not handled as one.
+- **The language:** what is written because of a module (its system events, the
+  names of its readers and door, the error of a request) is in the language of the
+  module's company (`_bc_in_company_lang`), whoever handles the request again. Why a
+  code was refused is a value (`hr.rfid.barcode.scan.reason`), read by everybody in
+  his own language.
+- **Three documents:** scans (`events`, key as four hexadecimal characters),
+  results of our commands (`results`, key as a decimal number) and an error
+  (`err`; 67 = the module could not read our answer), which becomes a system
+  event of the module.
+- **`hr.rfid.barcode.exchange`** keeps each request, without its key, before it
+  is handled; the handling runs in a savepoint and a failure leaves the request
+  `failed`, with a system event of the module. `action_reprocess` and the cron
+  (up to 3 attempts, then a second event) handle it again as history: no answer,
+  no door. Nobody writes a request (its `webstack_id` and `body` are handled as sent
+  by the module): `action_reprocess` asks for the manager group and works with all
+  rights. `body` holds the codes of everybody, so only `base.group_system` reads
+  it. A scan or a result that cannot be read is counted in `error` and told
+  by a system event; the others in the request are recorded. A conflict of the
+  database is raised, for Odoo to run the request again; in the cron it stops
+  only its own request, which keeps its attempts and waits for the next run. The
+  cron commits after each request (`_commit_progress`). `error` never holds the
+  text of the exception: it gives the number of the request to look for in the log.
+- **`webstack._bc_tell`** writes the system events about the module itself; the
+  same one within a few minutes is counted in `occurrences`.
+- **A shared module:** `_module_of_the_door()` is the module of a door with or
+  without a controller - use it, and not `door.webstack_id`, wherever sharing is
+  asked about. The company the module is shared with sees the door, its readers and
+  what its own people did; scans and passes with no person, the system events that
+  name the door and the exchanges are the owner's only. The owner in turn does not
+  see the scans of the other company's people. The system event of an answer the
+  module could not carry out names the scan, not the code, when the person is known.
+  A guard with "own department" sees only the scans of the employees of his
+  department.
+- **Which module a barcode reader is of, and which door it opens**, is written by
+  the system only (`hr.rfid.reader._bc_links_kept`), also through the door, the
+  module or the controller. Call such code with `sudo()`. The readers of controllers
+  are free as before.
+- **System events with no controller** belong to the company of their module, or
+  of their camera; only an event with neither is seen by every company.
+- **Record rules of another module:** `polimex_ip_cam` replaces the rules of the
+  readers and events by the same external id, so a branch added here is added
+  there too (`test_barcode_readers_beside_cameras.py`).
+- **Replacing a module:** the wizard calls `webstack._bc_take_over(source,
+  replace_existing)`: the readers and the door change module, and what a door made
+  by the first scan of the new module recorded goes to the door that came.
+- **No reader, no door:** deleting the module or its last barcode reader deletes
+  the door (`_bc_unlink_without_readers`). A door of a controller is not touched.
+- **A scan somebody waits for** has `q`, or is alone, with a reader number that
+  is not 0 and a time within 10 seconds (`_bc_is_quick`). Everything else is
+  history. The same code at the same second and module is one scan, however late it
+  comes again (`_bc_seen_before` looks in the scans, then takes a claim); the time 0
+  and the type 3 of a module without a clock are not compared. A time that cannot
+  be true is compared (the repeat brings the same one), by the claim only, so for
+  the days claims are kept.
+- **Requests of a module of no company** are kept as long as a new company keeps its
+  events (the default of `event_lifetime`); the others by the setting of the company.
+- **An old scan opens nothing**, also with `q`: more than 5 minutes by the clock of
+  the module (`QUICK_SCAN_MAX_AGE_S`) and it is history, with a system event that
+  asks to check the clock. A time more than a day ahead of the reception of the
+  request (`is_clock_set`) is treated as a clock that is not set: the scan gets the
+  time of the reception, also when the request is handled again days later.
+- **A module whose clock is not set yet** sends every read at once as type 3, with
+  the time 0, whatever its settings for checking in the cloud, and Odoo answers it
+  by its own time. Newer module software adds `code` (without the prefix and
+  suffix) and the kind of the code (`bc_t` 1 barcode, 2 card), and the scan is
+  decided like any other. Older software sends only `data`, as read: with a prefix
+  or suffix set on the module it is in the code, so the code is not recognised
+  and the door stays shut until the clock is set. Odoo does not know the prefix;
+  set the clock of the module (or update its software).
+- **Such a scan without `q`** opens only when the request has no `bc_t` (firmware 1.66
+  and 1.69 send a scan at once without it) or names the kind of the code (1 or 2). With
+  `bc_t` 0 it may come from the memory of the module, also when it names a reader, so
+  it is recorded as history.
+- **Events:** granted -> user event "64", and only a result 0 of the module adds
+  the passage "1"; any other result of an approval -> `not_opened` (11 = too
+  late; the rest are faults and leave a system event); nothing within 60 seconds
+  -> `unconfirmed` (cron), and a result that comes later still counts.
+- **A new kind of code:** `selection_add` a value to
+  `hr.rfid.barcode.validator.validator_type` and add the method
+  `_bc_decide_<value>(scan)` returning a `BarcodeVerdict`; add its reasons for a
+  refusal to `hr.rfid.barcode.scan.reason` the same way. A verdict may name a
+  person without a card (a ticket): both events carry the person. A validator with
+  no company decides for every company, so only `base.group_system` changes it.
+- **A pattern that would not finish is not saved:** `barcode_pattern.check_pattern`
+  counts the ways the pattern can take one code apart and refuses more than 5000 -
+  a repeated part inside a repeated part, or several that can take the same
+  characters (`.+-.+-[0-9]+`; `[^-]+-[^-]+-[0-9]+` and `.{1,9}-.{1,9}-[0-9]+` are
+  fine). Looking ahead or behind from inside a repeated part, settings of one group
+  (`(?i:...)`) and conditions on a group cannot be counted and are refused with a
+  message of their own. A code longer than 1024
+  characters is not compared and matches no pattern.
+- **Guessing keys:** `hr.rfid.barcode.auth.fail` counts the wrong keys per
+  serial and address (an IPv6 address with its /64 network); ten within ten minutes
+  refuse the serial from that address for ten minutes from the last one, also with
+  the right key. The module, at another address, works on. Behind a proxy Odoo needs
+  `proxy_mode`, else every request has the address of the proxy. Only barcode requests are counted and refused, at
+  every address: an ordinary module is never locked out, whatever key it shows.
 Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `code_comments` (15)
@@ -3018,7 +3573,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Why this is here?!
 
-**TODO** in `models/hr_rfid_command.py:702`
+**TODO** in `models/hr_rfid_command.py:701`
 
 > Why this is here?!
 
@@ -3030,13 +3585,13 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Rename to just 'type'
 
-**TODO** in `models/hr_rfid_ctrl_reader.py:39`
+**TODO** in `models/hr_rfid_ctrl_reader.py:41`
 
 > Rename to just 'type'
 
 #### TODO: Store command in model as in execution
 
-**TODO** in `models/hr_rfid_webstack.py:986`
+**TODO** in `models/hr_rfid_webstack.py:1011`
 
 > Store command in model as in execution
 
@@ -3048,13 +3603,13 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Debug and test relay controller with this event
 
-**TODO** in `models/hr_rfid_webstack_hw_events.py:214`
+**TODO** in `models/hr_rfid_webstack_hw_events.py:231`
 
 > Debug and test relay controller with this event
 
 #### TODO: Reader number in relay controller hold the door 1 or 2!!!!!
 
-**TODO** in `models/hr_rfid_webstack_hw_events.py:340`
+**TODO** in `models/hr_rfid_webstack_hw_events.py:347`
 
 > Reader number in relay controller hold the door 1 or 2!!!!!
 
@@ -3200,6 +3755,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:7f984e64ba1d959566be615eec74f42f12f7b9c1072b7470a7895eae7bd701c6`
-- Generated at: `2026-12-22T19:28:23+00:00`
+- Source digest: `sha256:fea70b5d90e73cf871215877c9d2544d595ace1530d45a21e0d8740efa2b38f6`
+- Generated at: `2026-12-22T20:23:24+00:00`
 - Generator: `polimex_module_knowledge`

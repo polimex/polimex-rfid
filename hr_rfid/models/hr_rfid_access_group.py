@@ -545,7 +545,7 @@ class HrRfidAccessGroupDoorRel(models.Model):
             if not ag_company or not door_company or ag_company == door_company:
                 continue
             # sudo: the M2M read is filtered by the reader's company visibility.
-            if ag_company not in rel.door_id.webstack_id.sudo().shared_company_ids:
+            if ag_company not in rel.door_id._module_of_the_door().sudo().shared_company_ids:
                 raise exceptions.ValidationError(self.env._(
                     'The door "%(door)s" belongs to another company and its module '
                     'is not shared with yours.', door=rel.door_id.name))

@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Manage employee attendance
-last_updated: '2026-12-01'
-source_digest: sha256:17885e719bb2ba4796252facaa0af578f0514e7c48869802727ac1f9fc93d190
+last_updated: '2026-12-22'
+source_digest: sha256:c362b552203593e8a096dafb9346c5a9da05b59da73ab1a5301c5871843b8351
 companion_doc: llms-full.md
 ---
 

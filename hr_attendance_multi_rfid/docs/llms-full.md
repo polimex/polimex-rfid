@@ -2,7 +2,7 @@
 id: hr_attendance_multi_rfid
 title: RFID Attendance
 module: hr_attendance_multi_rfid
-module_version: 19.0.1.6.5
+module_version: 19.0.1.6.6
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee attendance
-last_updated: '2026-12-01'
-source_digest: sha256:17885e719bb2ba4796252facaa0af578f0514e7c48869802727ac1f9fc93d190
+last_updated: '2026-12-22'
+source_digest: sha256:c362b552203593e8a096dafb9346c5a9da05b59da73ab1a5301c5871843b8351
 depends:
 - hr_rfid
 - hr_attendance
@@ -71,7 +71,7 @@ chunking:
 ---
 
 
-# RFID Attendance - `hr_attendance_multi_rfid` v19.0.1.6.5
+# RFID Attendance - `hr_attendance_multi_rfid` v19.0.1.6.6
 
 Manage employee attendance
 
@@ -83,7 +83,7 @@ Manage employee attendance
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendance_multi_rfid`
-- **Version**: `19.0.1.6.5`
+- **Version**: `19.0.1.6.6`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -717,14 +717,14 @@ Python class `HrAttendanceRecalcRun` in `models/attendance_recalc_run.py:55`.  M
 |---|---|---|---|---|---|
 | `name` | Char | Name |  | ✓ | Short label of this rebuild, built from the period it covers. |
 | `state` | Selection | State | ✓ | ✓ | Where this rebuild has got to. It continues on its own; you can close the page. |
-| `user_id` | Many2one → \`res.users\` | Started by | ✓ | ✓ | Who asked for the rebuild. The work runs in the background, so this is who gets  |
+| `user_id` | Many2one → \`res.users\` | Started by | ✓ | ✓ | Who asked for the rebuild. The work runs in the background, so this is who gets told when it finishes. |
 | `company_id` | Many2one → \`res.company\` | Company | ✓ | ✓ | The company this rebuild was started for. |
 | `date_from` | Date | From | ✓ | ✓ | Attendance is rebuilt from this day onwards. |
 | `date_to` | Date | To | ✓ | ✓ | Last day the rebuild covers. |
-| `employee_ids` | Many2many → \`hr.employee\` | Employees | ✓ | ✓ | The people whose attendance is being rebuilt, as chosen when the rebuild was ask |
-| `processed_employee_id` | Integer | Processed Employee |  | ✓ | Where to carry on from. The work is done one person at a time, and this is the l |
+| `employee_ids` | Many2many → \`hr.employee\` | Employees | ✓ | ✓ | The people whose attendance is being rebuilt, as chosen when the rebuild was asked for. Somebody taken on afterwards is not added to it. If this list is changed while the rebuild is under way, the change applies from the next person onwards - anybody already finished is not done a second time. |
+| `processed_employee_id` | Integer | Processed Employee |  | ✓ | Where to carry on from. The work is done one person at a time, and this is the last one finished - so a rebuild that was interrupted picks up instead of starting again. |
 | `current_employee_id` | Many2one → \`hr.employee\` | Working on |  | ✓ | The person being rebuilt right now. |
-| `done_count` | Integer | People dealt with |  | ✓ | How many of the people on the list the rebuild has got through so far - whether  |
+| `done_count` | Integer | People dealt with |  | ✓ | How many of the people on the list the rebuild has got through so far - whether or not there was anything to rebuild for them, and whether or not it worked. What came of each one is on the list below. |
 | `total_count` | Integer | People in total |  | ✓ | How many people this rebuild covers. |
 | `progress` | Integer | Progress |  | - | How far along the rebuild is. |
 | `log_ids` | One2many → \`hr.attendance.recalc.log\` | What happened |  | ✓ | One line per person, with what was rebuilt and what was not. |
@@ -757,7 +757,7 @@ Python class `HrAttendanceRecalcLog` in `models/attendance_recalc_run.py:718`.  
 | `run_id` | Many2one → \`hr.attendance.recalc.run\` | Run | ✓ | ✓ | The rebuild this line belongs to. |
 | `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company the rebuild was started for. |
 | `employee_id` | Many2one → \`hr.employee\` | Employee | ✓ | ✓ | The person this line is about. |
-| `status` | Selection | Status | ✓ | ✓ | Rebuilt: their attendance was replayed from the door events. No door events: the |
+| `status` | Selection | Status | ✓ | ✓ | Rebuilt: their attendance was replayed from the door events. No door events: there was nothing in the period to replay, so their attendance was left alone. Cleared, nothing put back: there were door events, but they made no attendance at all - the period is now empty for this person. Refused: their attendance is not for this system to rebuild, and the reason says what to do instead. Not rebuilt: something went wrong and their attendance is as it was. |
 | `event_count` | Integer | Door events |  | ✓ | How many door events were replayed for this person. |
 | `attendance_count` | Integer | Attendance records |  | ✓ | How many attendance records came out of them. |
 | `error_message` | Text | Reason |  | ✓ | Why this person's attendance was not rebuilt, and what to do about it. |
@@ -769,11 +769,11 @@ Python class `HrAttendance` in `models/hr_attendance.py:99`.  Model.  Inherits: 
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `department_id` | Many2one | Department |  | ✓ | Employee's department at the time of this attendance record. This field is store |
-| `check_in` | Datetime | Check In |  | ✓ | Date and time when the employee checked in to work. This is automatically record |
-| `check_out` | Datetime | Check Out |  | ✓ | Date and time when the employee checked out from work. This is automatically rec |
-| `in_zone_id` | Many2one → \`hr.rfid.zone\` | In Zone |  | ✓ | The RFID zone where this attendance session is taking place. Set when checking i |
-| `forgotten_badge` | Boolean | Forgotten Badge |  | ✓ | Set by the system when this stay outlasted what the working schedule and the tol |
+| `department_id` | Many2one | Department |  | ✓ | Employee's department at the time of this attendance record. This field is stored to maintain historical accuracy even if the employee later changes departments. |
+| `check_in` | Datetime | Check In |  | ✓ | Date and time when the employee checked in to work. This is automatically recorded when entering an RFID attendance zone or can be manually set by HR managers. |
+| `check_out` | Datetime | Check Out |  | ✓ | Date and time when the employee checked out from work. This is automatically recorded when leaving an RFID attendance zone or can be manually set by HR managers. |
+| `in_zone_id` | Many2one → \`hr.rfid.zone\` | In Zone |  | ✓ | The RFID zone where this attendance session is taking place. Set when checking in and cleared when checking out. Used to track which area the employee is working in. |
+| `forgotten_badge` | Boolean | Forgotten Badge |  | ✓ | Set by the system when this stay outlasted what the working schedule and the tolerance allow, so somebody clearly forgot to badge. What was then recorded depends on the company's Forgotten Badge setting: the hours may have been settled (the record also reads Automatically Checked-Out), or nothing was counted for that day and the real hours have to be entered by hand. |
 | `in_mode` | Selection | In Mode |  | ✓ |  |
 | `out_mode` | Selection | Out Mode |  | ✓ |  |
 
@@ -821,8 +821,8 @@ Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:5`.  Model.  Inh
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `in_or_out` | Selection | Attendance |  | ✓ | Indicates whether this RFID event was processed as attendance check-in or check- |
-| `no_attendance_reason` | Selection | Why Not Counted |  | ✓ | Filled in when a granted passage did not change the attendance, so the reason is |
+| `in_or_out` | Selection | Attendance |  | ✓ | Indicates whether this RFID event was processed as attendance check-in or check-out. • Check In: Employee entered an attendance zone • Check Out: Employee left an attendance zone • No Info: Event not processed for attendance (may be non-attendance zone or error) This field is automatically set when recalculating attendance from RFID events. |
+| `no_attendance_reason` | Selection | Why Not Counted |  | ✓ | Filled in when a granted passage did not change the attendance, so the reason is visible instead of a blank Attendance column: • Already inside: the person was already checked in and this zone keeps the first entry. • Not tracked in this zone: the zone follows only certain departments or tags, and this person is not one of them. • Nothing open to close: an exit arrived with no attendance open, and this zone does not reopen the previous one. • Covered by a manual record: the moment already falls inside attendance entered by hand, which is never overwritten. • Replaced by a later entry: a second entry came before any exit, and the zone keeps the later one. • Direction unknown: the passage carries no reader, or one that is set to neither In nor Out, so it cannot be read as an arrival or a departure. |
 
 #### Notable methods
 
@@ -836,9 +836,9 @@ Python class `HrRfidZone` in `models/hr_rfid_zone.py:14`.  Model.  Inherits: `hr
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `attendance` | Boolean | Attendance |  | ✓ | Enable automatic attendance tracking for this zone. When employees enter this zo |
-| `overwrite_check_in` | Boolean | Overwrite check-in |  | ✓ | When enabled, if an employee who is already checked in enters this zone, their c |
-| `overwrite_check_out` | Boolean | Overwrite check-out |  | ✓ | When enabled, if an employee who has already checked out leaves this zone, their |
+| `attendance` | Boolean | Attendance |  | ✓ | Enable automatic attendance tracking for this zone. When employees enter this zone, they will be automatically checked in for attendance. When they leave, they will be checked out. Perfect for main entrances or work areas. |
+| `overwrite_check_in` | Boolean | Overwrite check-in |  | ✓ | When enabled, if an employee who is already checked in enters this zone, their check-in time will be updated to the current time. Useful when you want the most recent zone entry to be considered as the actual work start time. |
+| `overwrite_check_out` | Boolean | Overwrite check-out |  | ✓ | When enabled, if an employee who has already checked out leaves this zone, their check-out time will be updated to the current time. Useful for ensuring the last zone exit is recorded as the actual work end time. |
 
 #### Notable methods
 
@@ -861,8 +861,8 @@ Python class `ResCompany` in `models/res_company.py:5`.  Model.  Inherits: `res.
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `forgotten_badge_policy` | Selection | Forgotten Badge | ✓ | ✓ | What to record when somebody forgets to badge out and the system has to settle t |
-| `forgotten_badge_penalty_hours` | Float | Penalty |  | ✓ | Hours taken off the scheduled day when a badge is forgotten. Used only with the  |
+| `forgotten_badge_policy` | Selection | Forgotten Badge | ✓ | ✓ | What to record when somebody forgets to badge out and the system has to settle the stay for them: • Credit the scheduled day: they are credited the hours their working schedule says for that day, or the Hours for a Forgotten Badge set on that schedule - never past the end of the schedule: somebody who came in late is credited to its end, not a full day counted from the hour they came. • Credit the scheduled day, minus a penalty: the same, less the hours set below - for companies that treat a forgotten badge as time off site. • Count nothing for that day: no working time at all. The stay is marked as a forgotten badge, and somebody has to enter the real hours by hand - which is the point: the person has to say why they forgot. |
+| `forgotten_badge_penalty_hours` | Float | Penalty |  | ✓ | Hours taken off the scheduled day when a badge is forgotten. Used only with the penalty option above. A day shorter than the penalty is credited nothing rather than a negative number. |
 
 ### `res.config.settings` <a id='model-res-config-settings'></a>
 Python class `ResConfigSettings` in `models/res_config_settings.py:5`.  TransientModel (wizard).  Inherits: `res.config.settings`.
@@ -881,7 +881,7 @@ Python class `ResourceCalendar` in `models/resource_calendar.py:4`.  Model.  Inh
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `forgotten_badge_hours` | Float | Hours for a Forgotten Badge |  | ✓ | How many hours a day is worth when somebody on this schedule forgets to badge ou |
+| `forgotten_badge_hours` | Float | Hours for a Forgotten Badge |  | ✓ | How many hours a day is worth when somebody on this schedule forgets to badge out and the system closes the day for them - at most the working day of the schedule. Leave at 0 to credit the working day. The Forgotten Badge setting of the company still applies: a penalty is taken off these hours, and with "Count nothing for that day" nothing is credited. |
 
 ### `hr.attendance.recalc.wizard` <a id='model-hr-attendance-recalc-wizard'></a>
 Python class `WizardHrRecalcAttendanceEmployee` in `wizards/hr_recalc_attendance_wizard.py:6`.  TransientModel (wizard).  Description: *Wizard for re-create attendance records based on RFID events*.
@@ -890,9 +890,9 @@ Python class `WizardHrRecalcAttendanceEmployee` in `wizards/hr_recalc_attendance
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `employee_ids` | Many2many → \`hr.employee\` | Employees | ✓ | ✓ | Select employees whose attendance records will be recalculated from RFID events. |
-| `start_date` | Date | Start Date |  | ✓ | Starting date for attendance recalculation. Only attendance records from this da |
-| `end_date` | Date | End Date |  | ✓ | Ending date for attendance recalculation. Attendance records will be processed u |
+| `employee_ids` | Many2many → \`hr.employee\` | Employees | ✓ | ✓ | Select employees whose attendance records will be recalculated from RFID events. • Process: Existing auto-generated attendance will be deleted and recreated • Manual attendance: Records created manually by HR will be preserved • RFID events: System will analyze all RFID door events to rebuild attendance Use this when attendance data seems incorrect or after changing zone settings. |
+| `start_date` | Date | Start Date |  | ✓ | Starting date for attendance recalculation. Only attendance records from this date forward will be processed. Default is 30 days ago to cover recent period. |
+| `end_date` | Date | End Date |  | ✓ | Ending date for attendance recalculation. Attendance records will be processed up to and including this date. Default is today. |
 
 #### Notable methods
 
@@ -1624,7 +1624,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > Need to added .with_context(no_validity_check=True) for attendance management!!!
 
-### From `git_log` (23)
+### From `git_log` (22)
 
 #### Fix: [IMP][FIX] Optimize batch attendance processing and fix boolean ...
 
@@ -1710,10 +1710,6 @@ Commit `36b57db7f1` (2019-06-06): Bug fix
 
 Commit `7dae7c9f00` (2019-06-06): hr_attendance_multi_rfid: Implement the theoretical time module into ours, some bug fixes
 
-#### Fix: hr_rfid and hr_attendance_multi_rfid: Bug fixes
-
-Commit `8003939a66` (2019-05-11): hr_rfid and hr_attendance_multi_rfid: Bug fixes
-
 #### Fix: Fix create methods to use the new "model_create_multi" decorator
 
 Commit `805151030b` (2019-03-22): Fix create methods to use the new "model_create_multi" decorator
@@ -1722,6 +1718,6 @@ Commit `805151030b` (2019-03-22): Fix create methods to use the new "model_creat
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendance_multi_rfid`
-- Source digest: `sha256:17885e719bb2ba4796252facaa0af578f0514e7c48869802727ac1f9fc93d190`
-- Generated at: `2026-12-01T12:44:04+00:00`
+- Source digest: `sha256:c362b552203593e8a096dafb9346c5a9da05b59da73ab1a5301c5871843b8351`
+- Generated at: `2026-12-22T19:48:49+00:00`
 - Generator: `polimex_module_knowledge`

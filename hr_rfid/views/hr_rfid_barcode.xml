@@ -1,0 +1,375 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================
+         Barcode scans (events menu)
+         ============================================================ -->
+    <record id="hr_rfid_barcode_scan_view_list" model="ir.ui.view">
+        <field name="name">hr.rfid.barcode.scan.list</field>
+        <field name="model">hr.rfid.barcode.scan</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" limit="80"
+                  decoration-danger="verdict in ('denied', 'unknown')"
+                  decoration-warning="state in ('not_opened', 'unconfirmed')"
+                  decoration-muted="state == 'history'">
+                <field name="scanned_at"/>
+                <field name="door_id"/>
+                <field name="reader_id" optional="hide"/>
+                <field name="webstack_id" optional="hide"/>
+                <!-- A scanned link can be hundreds of characters long. -->
+                <field name="code" width="200px"/>
+                <field name="verdict" widget="badge"
+                       decoration-success="verdict == 'granted'"
+                       decoration-danger="verdict in ('denied', 'unknown')"/>
+                <field name="reason"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'confirmed'"
+                       decoration-warning="state in ('not_opened', 'unconfirmed')"
+                       decoration-info="state == 'decided'"/>
+                <field name="employee_id" optional="show"/>
+                <field name="contact_id" optional="show"/>
+                <field name="validator_id" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_rfid_barcode_scan_view_form" model="ir.ui.view">
+        <field name="name">hr.rfid.barcode.scan.form</field>
+        <field name="model">hr.rfid.barcode.scan</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <field name="state" widget="badge" class="float-end"
+                           decoration-success="state == 'confirmed'"
+                           decoration-warning="state in ('not_opened', 'unconfirmed')"
+                           decoration-info="state == 'decided'"/>
+                    <div class="oe_title">
+                        <label for="code" class="oe_edit_only"/>
+                        <h1><field name="code"/></h1>
+                    </div>
+                    <group>
+                        <group string="Scan">
+                            <field name="scanned_at"/>
+                            <field name="webstack_id"/>
+                            <field name="reader_id"/>
+                            <field name="door_id"/>
+                            <field name="raw_code"/>
+                            <field name="code_kind"/>
+                            <field name="fw_type"/>
+                            <field name="is_quick"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Decision">
+                            <field name="verdict"/>
+                            <field name="reason"/>
+                            <field name="validator_id"/>
+                            <field name="decided_at"/>
+                            <field name="result_code" invisible="state not in ('confirmed', 'not_opened')"/>
+                            <field name="employee_id"/>
+                            <field name="contact_id"/>
+                            <field name="card_id"/>
+                        </group>
+                        <group string="Records">
+                            <field name="event_id"/>
+                            <field name="pass_event_id"/>
+                            <field name="system_event_id"/>
+                            <field name="exchange_id" groups="base.group_no_one"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="hr_rfid_barcode_scan_view_kanban" model="ir.ui.view">
+        <field name="name">hr.rfid.barcode.scan.kanban</field>
+        <field name="model">hr.rfid.barcode.scan</field>
+        <field name="arch" type="xml">
+            <kanban create="0" edit="0" delete="0" group_create="0" class="o_kanban_mobile">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <strong><field name="code"/></strong>
+                            <field name="scanned_at" widget="datetime"/>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <field name="door_id"/>
+                            <field name="verdict" widget="badge"
+                                   decoration-success="verdict == 'granted'"
+                                   decoration-danger="verdict in ('denied', 'unknown')"/>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>
+                                <field name="employee_id"/>
+                                <field name="contact_id"/>
+                            </span>
+                            <field name="state" widget="badge"
+                                   decoration-success="state == 'confirmed'"
+                                   decoration-warning="state in ('not_opened', 'unconfirmed')"
+                                   decoration-info="state == 'decided'"/>
+                        </div>
+                        <div class="text-muted">
+                            <field name="reason"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="hr_rfid_barcode_scan_view_search" model="ir.ui.view">
+        <field name="name">hr.rfid.barcode.scan.search</field>
+        <field name="model">hr.rfid.barcode.scan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="door_id"/>
+                <field name="webstack_id"/>
+                <field name="employee_id"/>
+                <field name="contact_id"/>
+                <filter name="filter_last_7_days" string="Last 7 days"
+                        domain="[('scanned_at', '&gt;=', (datetime.datetime.combine(context_today() + relativedelta(days=-7), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S'))]"/>
+                <separator/>
+                <filter name="filter_refused" string="Refused"
+                        domain="[('verdict', 'in', ('denied', 'unknown'))]"/>
+                <filter name="filter_unconfirmed" string="Not confirmed"
+                        domain="[('state', '=', 'unconfirmed'), ('verdict', '=', 'granted')]"/>
+                <filter name="filter_not_opened" string="Not opened"
+                        domain="[('state', '=', 'not_opened')]"/>
+                <group>
+                    <filter name="group_door" string="Door" context="{'group_by': 'door_id'}"/>
+                    <filter name="group_state" string="State" context="{'group_by': 'state'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'scanned_at:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="hr_rfid_barcode_scan_action" model="ir.actions.act_window">
+        <field name="name">Barcode scans</field>
+        <field name="res_model">hr.rfid.barcode.scan</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_filter_last_7_days': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Every barcode or QR code scanned at a module with a barcode reader appears here
+            </p>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Barcode exchanges (technical: the inbox of the endpoint)
+         ============================================================ -->
+    <record id="hr_rfid_barcode_exchange_view_list" model="ir.ui.view">
+        <field name="name">hr.rfid.barcode.exchange.list</field>
+        <field name="model">hr.rfid.barcode.exchange</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" decoration-danger="state == 'failed'" limit="80">
+                <field name="received_at"/>
+                <field name="webstack_id"/>
+                <field name="kind"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-danger="state == 'failed'"/>
+                <field name="attempts" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_rfid_barcode_exchange_view_form" model="ir.ui.view">
+        <field name="name">hr.rfid.barcode.exchange.form</field>
+        <field name="model">hr.rfid.barcode.exchange</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0">
+                <header>
+                    <button name="action_reprocess" type="object" string="Handle again"
+                            class="btn-primary" invisible="state != 'failed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="done,failed"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="webstack_id"/>
+                            <field name="received_at"/>
+                            <field name="kind"/>
+                            <field name="body_is_latin1"/>
+                            <field name="attempts"/>
+                        </group>
+                    </group>
+                    <group string="Request" groups="base.group_system">
+                        <field name="body" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Reply">
+                        <field name="reply" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Error" invisible="not error">
+                        <field name="error" nolabel="1" colspan="2"/>
+                    </group>
+                    <field name="scan_ids">
+                        <list>
+                            <field name="scanned_at"/>
+                            <field name="code"/>
+                            <field name="verdict"/>
+                            <field name="state"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="hr_rfid_barcode_exchange_view_search" model="ir.ui.view">
+        <field name="name">hr.rfid.barcode.exchange.search</field>
+        <field name="model">hr.rfid.barcode.exchange</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="webstack_id"/>
+                <filter name="filter_failed" string="Failed" domain="[('state', '=', 'failed')]"/>
+                <group>
+                    <filter name="group_webstack" string="Module" context="{'group_by': 'webstack_id'}"/>
+                    <filter name="group_state" string="State" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="hr_rfid_barcode_exchange_action" model="ir.actions.act_window">
+        <field name="name">Barcode exchange</field>
+        <field name="res_model">hr.rfid.barcode.exchange</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_filter_failed': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No barcode request failed
+            </p>
+            <p>
+                Every request of a module with a barcode reader is kept here. A request that
+                could not be handled stays and can be handled again.
+            </p>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Barcode validators (Configuration)
+         ============================================================ -->
+    <record id="hr_rfid_barcode_validator_view_list" model="ir.ui.view">
+        <field name="name">hr.rfid.barcode.validator.list</field>
+        <field name="model">hr.rfid.barcode.validator</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="can_be_changed" column_invisible="True"/>
+                <!-- Dragging writes the number of every line it passes, and the
+                     manager may not write the ones of every company. -->
+                <field name="sequence" widget="handle" groups="base.group_system"/>
+                <field name="sequence" string="Order" readonly="not can_be_changed" groups="!base.group_system"/>
+                <field name="name" readonly="not can_be_changed"/>
+                <field name="validator_type" readonly="not can_be_changed"/>
+                <field name="pattern" placeholder="e.g. [0-9A-F]{8}" readonly="not can_be_changed"/>
+                <field name="door_ids" widget="many2many_tags" readonly="not can_be_changed" optional="show"/>
+                <field name="company_id" readonly="not can_be_changed" groups="base.group_multi_company" optional="show"/>
+                <field name="active" widget="boolean_toggle" readonly="not can_be_changed"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_rfid_barcode_validator_action" model="ir.actions.act_window">
+        <field name="name">Barcode validators</field>
+        <field name="res_model">hr.rfid.barcode.validator</field>
+        <field name="view_mode">list</field>
+        <!-- A validator that is switched off stays listed: this is where it
+             is switched on again. -->
+        <field name="context">{'active_test': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No barcode validator
+            </p>
+            <p>
+                A validator says what a scanned code stands for and whether it opens the door.
+                Without one, every scanned code is refused.
+            </p>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Module form: the barcode readers of the module
+         ============================================================ -->
+    <record id="hr_rfid_webstack_view_form_barcode" model="ir.ui.view">
+        <field name="name">hr.rfid.webstack.form.barcode</field>
+        <field name="model">hr.rfid.webstack</field>
+        <field name="inherit_id" ref="hr_rfid.hr_rfid_webstack_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_barcode_scans" type="object"
+                        class="oe_stat_button" icon="fa-barcode"
+                        invisible="not barcode_scan_count">
+                    <field name="barcode_scan_count" widget="statinfo" string="Barcode scans"/>
+                </button>
+            </xpath>
+            <xpath expr="//sheet/group" position="after">
+                <notebook invisible="not barcode_reader_ids">
+                    <page string="Barcode" name="barcode">
+                        <div class="alert alert-warning" role="alert"
+                             invisible="not barcode_local_fiscal">
+                            The module checks fiscal receipts itself. Receipt codes are
+                            handled on the module and Odoo only records them.
+                        </div>
+                        <group>
+                            <group string="Door">
+                                <field name="barcode_door_id" readonly="1"/>
+                                <field name="barcode_cloud_use"/>
+                                <field name="barcode_cloud_validation"/>
+                            </group>
+                        </group>
+                        <field name="barcode_reader_ids" readonly="1">
+                            <list>
+                                <field name="number"/>
+                                <field name="name"/>
+                                <field name="reader_type"/>
+                                <field name="door_id"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Reader form: a barcode reader belongs to a module, not to a controller. -->
+    <record id="hr_rfid_reader_view_form_barcode" model="ir.ui.view">
+        <field name="name">hr.rfid.reader.form.barcode</field>
+        <field name="model">hr.rfid.reader</field>
+        <field name="inherit_id" ref="hr_rfid.hr_rfid_reader_view_form"/>
+        <field name="arch" type="xml">
+            <field name="controller_id" position="attributes">
+                <attribute name="invisible">not controller_id</attribute>
+            </field>
+            <field name="controller_id" position="after">
+                <field name="barcode_webstack_id" readonly="1"
+                       invisible="not barcode_webstack_id"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Menus
+         ============================================================ -->
+    <menuitem id="hr_rfid_menu_barcode_scans"
+              name="Barcode scans"
+              parent="hr_rfid.hr_rfid_events_menu"
+              action="hr_rfid_barcode_scan_action"
+              groups="hr_rfid.hr_rfid_group_viewer"
+              sequence="11"/>
+    <menuitem id="hr_rfid_menu_barcode_exchanges"
+              name="Barcode exchange"
+              parent="hr_rfid.hr_rfid_events_menu"
+              action="hr_rfid_barcode_exchange_action"
+              groups="base.group_no_one"
+              sequence="12"/>
+    <menuitem id="hr_rfid_menu_barcode_validators"
+              name="Barcode validators"
+              parent="hr_rfid.hr_rfid_settings_menu"
+              action="hr_rfid_barcode_validator_action"
+              groups="hr_rfid.hr_rfid_group_officer"
+              sequence="30"/>
+</odoo>

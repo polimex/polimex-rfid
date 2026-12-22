@@ -29,4 +29,4 @@ class HrRfidWebstack(models.Model):
 
     def get_company_ids(self):
         # A shared module concerns every company that uses it.
-        return self.company_id | self.sudo().shared_company_ids
+        return self._companies_served()

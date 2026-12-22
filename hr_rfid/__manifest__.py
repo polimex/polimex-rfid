@@ -3,7 +3,7 @@
 
 {
     'name': 'RFID Access Control',
-    'version': '19.0.2.36.33',
+    'version': '19.0.2.37.0',
     'category': 'Human Resources',
     'summary': 'Manage employee access control',
     'company': 'Polimex Holding Ltd',
@@ -50,6 +50,8 @@
         'views/hr_rfid_menus.xml',
         'views/digest_views.xml',
         'views/res_company.xml',
+        'views/hr_rfid_barcode.xml',
+        'data/hr_rfid_barcode_data.xml',
         'data/onboarding_data.xml',
         'security/hr_rfid_multi_company.xml',
         'report/hr_rfid_card_templates.xml',

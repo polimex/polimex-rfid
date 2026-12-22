@@ -637,7 +637,8 @@ class HrRfidPayrollExport(models.Model):
         """Granted passes of people through the company's doors, in local time.
 
         The company of a pass is the company of the door it happened at - its
-        reader's module (the path hr_rfid itself deletes old events by), not
+        reader's module (the path hr_rfid itself deletes old events by: the one
+        of the controller, or the module whose own barcode reader it is), not
         the person's employer of today. The direction is the set's own rule
         (hr.rfid.event.user._direction: the reader's type, or the work code at
         a reader that asks for one); a pass whose direction cannot be told is
@@ -658,8 +659,14 @@ class HrRfidPayrollExport(models.Model):
                 [
                     ("event_action", "=", GRANTED),
                     ("employee_id", "!=", False),
+                    "|",
                     (
                         "reader_id.controller_id.webstack_id.company_id",
+                        "=",
+                        self.company_id.id,
+                    ),
+                    (
+                        "reader_id.barcode_webstack_id.company_id",
                         "=",
                         self.company_id.id,
                     ),

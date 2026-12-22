@@ -51,9 +51,9 @@ class TestRfidPmsRoom(TransactionCase):
         })
 
     def test_create_room(self):
-        room = self._make_room("Suite 101", 101)
-        self.assertEqual(room.name, "Suite 101")
-        self.assertEqual(room.number, 101)
+        room = self._make_room("Suite 1101", 1101)
+        self.assertEqual(room.name, "Suite 1101")
+        self.assertEqual(room.number, 1101)
         self.assertEqual(room.access_group_id, self.access_group)
 
     def test_room_default_group_value(self):

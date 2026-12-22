@@ -109,7 +109,7 @@
             <field name="name">HR RFID Doors: Multi Company</field>
             <field name="model_id" ref="model_hr_rfid_door"/>
             <field name="global" eval="True"/>
-            <field name="domain_force">['|', ('company_id', 'in', company_ids + [False]), ('webstack_id.shared_company_ids', 'in', company_ids)]</field>
+            <field name="domain_force">['|', '|', ('company_id', 'in', company_ids + [False]), ('webstack_id.shared_company_ids', 'in', company_ids), ('reader_ids.barcode_webstack_id.shared_company_ids', 'in', company_ids)]</field>
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="False"/>
             <field name="perm_create" eval="False"/>
@@ -131,7 +131,20 @@
             <field name="name">HR RFID Readers: Multi Company</field>
             <field name="model_id" ref="model_hr_rfid_reader"/>
             <field name="global" eval="True"/>
-            <field name="domain_force">['|', '|', '|', ('controller_id', '=', False), ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids), ('webstack_id.shared_company_ids', 'in', company_ids)]</field>
+            <!-- A reader with no controller and no barcode module (a camera's
+                 reader) stays visible to everyone, as before. A barcode
+                 reader has no controller either, so it needs its own branches
+                 through its module: without them it would be everybody's. -->
+            <field name="domain_force">[
+                '|', '|', '|', '|', '|', '|',
+                '&amp;', ('controller_id', '=', False), ('barcode_webstack_id', '=', False),
+                ('webstack_id.company_id', '=', False),
+                ('webstack_id.company_id', 'in', company_ids),
+                ('webstack_id.shared_company_ids', 'in', company_ids),
+                ('barcode_webstack_id.company_id', '=', False),
+                ('barcode_webstack_id.company_id', 'in', company_ids),
+                ('barcode_webstack_id.shared_company_ids', 'in', company_ids)
+            ]</field>
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="False"/>
             <field name="perm_create" eval="False"/>
@@ -142,7 +155,14 @@
             <field name="name">HR RFID Readers: Multi Company (change)</field>
             <field name="model_id" ref="model_hr_rfid_reader"/>
             <field name="global" eval="True"/>
-            <field name="domain_force">['|', '|', ('controller_id', '=', False), ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]</field>
+            <field name="domain_force">[
+                '|', '|', '|', '|',
+                '&amp;', ('controller_id', '=', False), ('barcode_webstack_id', '=', False),
+                ('webstack_id.company_id', '=', False),
+                ('webstack_id.company_id', 'in', company_ids),
+                ('barcode_webstack_id.company_id', '=', False),
+                ('barcode_webstack_id.company_id', 'in', company_ids)
+            ]</field>
             <field name="perm_read" eval="False"/>
             <field name="perm_write" eval="True"/>
             <field name="perm_create" eval="True"/>
@@ -243,21 +263,32 @@
                  defect. Every optional link needs its own explicit branch:
                  reader_id and reader.controller_id can be NULL and a dotted
                  "= False" never matches a NULL intermediate; ctrl.webstack_id
-                 is required, so it needs none. -->
+                 is required, so it needs none.
+                 A pass of nobody at a BARCODE reader (a fiscal receipt) is for
+                 the module's company alone: it carries the code itself, like
+                 the scan it comes from (see the rule of the scans below). So is
+                 the pass of a person of no company there.
+                 polimex_ip_cam replaces this rule and the ones of the readers
+                 and of the system events: change them there too. -->
             <field name="domain_force">[
                 '|', '|',
                 '|', ('employee_id.company_id', 'in', company_ids),
                 ('employee_id.company_id', '=', False),
                 '|', ('contact_id.company_id', 'in', company_ids),
-                ('contact_id.company_id', '=', False),
+                '&amp;', ('contact_id.company_id', '=', False),
+                '|', '|', ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
+                ('reader_id.barcode_webstack_id.company_id', '=', False),
+                '!', ('reader_id.barcode_webstack_id', '!=', False),
                 '&amp;', ('employee_id', '=', False),
                 '&amp;', ('contact_id', '=', False),
-                '|', '|', '|', '|',
+                '|', '|', '|', '|', '|', '|',
                 ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
                 ('reader_id.controller_id.webstack_id.shared_company_ids', 'in', company_ids),
                 ('reader_id', '=', False),
-                ('reader_id.controller_id', '=', False),
-                ('reader_id.controller_id.webstack_id.company_id', '=', False)
+                '&amp;', ('reader_id.controller_id', '=', False), ('reader_id.barcode_webstack_id', '=', False),
+                ('reader_id.controller_id.webstack_id.company_id', '=', False),
+                ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
+                ('reader_id.barcode_webstack_id.company_id', '=', False)
             ]</field>
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="False"/>
@@ -278,11 +309,13 @@
                 ('contact_id.company_id', 'in', company_ids),
                 '&amp;', ('employee_id', '=', False),
                 '&amp;', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False),
-                '|', '|', '|',
+                '|', '|', '|', '|', '|',
                 ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
                 ('reader_id', '=', False),
-                ('reader_id.controller_id', '=', False),
-                ('reader_id.controller_id.webstack_id.company_id', '=', False)
+                '&amp;', ('reader_id.controller_id', '=', False), ('reader_id.barcode_webstack_id', '=', False),
+                ('reader_id.controller_id.webstack_id.company_id', '=', False),
+                ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
+                ('reader_id.barcode_webstack_id.company_id', '=', False)
             ]</field>
             <field name="perm_read" eval="False"/>
             <field name="perm_write" eval="True"/>
@@ -294,7 +327,26 @@
             <field name="name">HR RFID System Events: Multi Company</field>
             <field name="model_id" ref="model_hr_rfid_event_system"/>
             <field name="global" eval="True"/>
-            <field name="domain_force">['|', '|', '|', ('controller_id', '=', False), ('controller_id.webstack_id.company_id', '=', False), ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]</field>
+            <!-- An event of no equipment at all is visible to everyone, as
+                 before. One with a module and no controller (a module whose
+                 controllers are not read yet, a wrong key, a barcode module)
+                 belongs to the module's company. A company the module is shared
+                 with reads it too, but not what names the barcode door: that is
+                 about one scan and carries its code (see the rule of the scans
+                 below). -->
+            <field name="domain_force">[
+                '|', '|', '|', '|', '|',
+                '&amp;', '&amp;', ('controller_id', '=', False), ('webstack_id', '=', False),
+                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
+                '&amp;', ('controller_id', '=', False),
+                '|', ('webstack_id.company_id', 'in', company_ids + [False]),
+                '&amp;', ('webstack_id.shared_company_ids', 'in', company_ids),
+                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
+                ('controller_id.webstack_id.company_id', '=', False),
+                ('controller_id.webstack_id.company_id', 'in', company_ids),
+                ('controller_id.webstack_id.shared_company_ids', 'in', company_ids),
+                ('door_id.reader_ids.barcode_webstack_id.company_id', 'in', company_ids)
+            ]</field>
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="False"/>
             <field name="perm_create" eval="False"/>
@@ -305,7 +357,16 @@
             <field name="name">HR RFID System Events: Multi Company (change)</field>
             <field name="model_id" ref="model_hr_rfid_event_system"/>
             <field name="global" eval="True"/>
-            <field name="domain_force">['|', '|', ('controller_id', '=', False), ('controller_id.webstack_id.company_id', '=', False), ('controller_id.webstack_id.company_id', 'in', company_ids)]</field>
+            <field name="domain_force">[
+                '|', '|', '|', '|',
+                '&amp;', '&amp;', ('controller_id', '=', False), ('webstack_id', '=', False),
+                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
+                '&amp;', ('controller_id', '=', False),
+                ('webstack_id.company_id', 'in', company_ids + [False]),
+                ('controller_id.webstack_id.company_id', '=', False),
+                ('controller_id.webstack_id.company_id', 'in', company_ids),
+                ('door_id.reader_ids.barcode_webstack_id.company_id', 'in', company_ids)
+            ]</field>
             <field name="perm_read" eval="False"/>
             <field name="perm_write" eval="True"/>
             <field name="perm_create" eval="True"/>
@@ -357,7 +418,7 @@
             <field name="name">HR RFID Card-Door Relations: Multi Company</field>
             <field name="model_id" ref="model_hr_rfid_card_door_rel"/>
             <field name="global" eval="True"/>
-            <field name="domain_force">['|', ('card_id.company_id', 'in', company_ids), '|', ('door_id.company_id', 'in', company_ids + [False]), ('door_id.webstack_id.shared_company_ids', 'in', company_ids)]</field>
+            <field name="domain_force">['|', ('card_id.company_id', 'in', company_ids), '|', '|', ('door_id.company_id', 'in', company_ids + [False]), ('door_id.webstack_id.shared_company_ids', 'in', company_ids), ('door_id.reader_ids.barcode_webstack_id.shared_company_ids', 'in', company_ids)]</field>
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="False"/>
             <field name="perm_create" eval="False"/>
@@ -380,7 +441,7 @@
             <field name="name">HR RFID Access Group-Door Relations: Multi Company</field>
             <field name="model_id" ref="model_hr_rfid_access_group_door_rel"/>
             <field name="global" eval="True"/>
-            <field name="domain_force">['|', ('access_group_id.company_id', 'in', company_ids), '|', ('door_id.company_id', 'in', company_ids + [False]), ('door_id.webstack_id.shared_company_ids', 'in', company_ids)]</field>
+            <field name="domain_force">['|', ('access_group_id.company_id', 'in', company_ids), '|', '|', ('door_id.company_id', 'in', company_ids + [False]), ('door_id.webstack_id.shared_company_ids', 'in', company_ids), ('door_id.reader_ids.barcode_webstack_id.shared_company_ids', 'in', company_ids)]</field>
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="False"/>
             <field name="perm_create" eval="False"/>
@@ -393,6 +454,81 @@
             <field name="global" eval="True"/>
             <!-- A sharing company manages the grants of its OWN access groups; only the door owner may remove the grants of others. -->
             <field name="domain_force">['|', ('access_group_id.company_id', 'in', company_ids), ('door_id.company_id', 'in', company_ids + [False])]</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- Barcode endpoint: a request holds the codes of everybody who scanned
+             at the module, so only the module's own company opens it, also when
+             the module is shared. -->
+        <record id="ir_rule_hr_rfid_barcode_exchange_multi_company" model="ir.rule">
+            <field name="name">HR RFID Barcode Exchanges: Multi Company</field>
+            <field name="model_id" ref="model_hr_rfid_barcode_exchange"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- A scan is read by the company of the person or of the card, as the
+             access events are; a scan of nobody (an unknown code, a receipt)
+             by the company of the module. A contact of no company is nobody's
+             person: its scans stay with the module. So the companies that share
+             a module read each other's people from no scan. -->
+        <record id="ir_rule_hr_rfid_barcode_scan_multi_company" model="ir.rule">
+            <field name="name">HR RFID Barcode Scans: Multi Company</field>
+            <field name="model_id" ref="model_hr_rfid_barcode_scan"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[
+                '|', '|', '|',
+                ('card_id.company_id', 'in', company_ids),
+                ('employee_id.company_id', 'in', company_ids),
+                ('contact_id.company_id', 'in', company_ids),
+                '&amp;', '&amp;', '&amp;',
+                '|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids),
+                ('card_id', '=', False),
+                ('employee_id', '=', False),
+                '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False)
+            ]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="ir_rule_hr_rfid_barcode_scan_multi_company_write" model="ir.rule">
+            <field name="name">HR RFID Barcode Scans: Multi Company (change)</field>
+            <field name="model_id" ref="model_hr_rfid_barcode_scan"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="ir_rule_hr_rfid_barcode_validator_multi_company" model="ir.rule">
+            <field name="name">HR RFID Barcode Validators: Multi Company</field>
+            <field name="model_id" ref="model_hr_rfid_barcode_validator"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- A validator of no company decides for every company: the manager of
+             one of them must not switch it off for the others. -->
+        <record id="ir_rule_hr_rfid_barcode_validator_multi_company_write" model="ir.rule">
+            <field name="name">HR RFID Barcode Validators: Multi Company (change)</field>
+            <field name="model_id" ref="model_hr_rfid_barcode_validator"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + ([False] if user.has_group('base.group_system') else []))]</field>
             <field name="perm_read" eval="False"/>
             <field name="perm_write" eval="True"/>
             <field name="perm_create" eval="True"/>

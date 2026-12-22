@@ -16,7 +16,7 @@ import logging
 
 from psycopg2 import sql
 
-from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
+from ..controllers.polimex import RUN_AGAIN_ERRORS
 
 _logger = logging.getLogger(__name__)
 
@@ -58,7 +58,7 @@ def unlink_attachments_of(env, model_name, record_ids):
     try:
         with env.cr.savepoint():
             attachments.unlink()
-    except PG_CONCURRENCY_EXCEPTIONS_TO_RETRY:
+    except RUN_AGAIN_ERRORS:
         raise
     except Exception:  # pylint: disable=broad-except
         _logger.exception(

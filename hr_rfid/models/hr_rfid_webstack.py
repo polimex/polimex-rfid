@@ -4,7 +4,6 @@ from requests import ConnectTimeout
 
 from odoo.addons.hr_rfid.controllers import polimex
 from odoo import api, fields, models, exceptions, _, SUPERUSER_ID, tools, Command
-from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 from datetime import datetime, timedelta
 import socket
 import http.client
@@ -28,8 +27,7 @@ MAX_DETECTED_CONTROLLERS = 64
 # at once, which Odoo repeats by itself; the serial number is already taken,
 # which Odoo says in its own words; or the person has no right to save it.
 NOT_THE_MODULE = (
-    *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY,
-    exceptions.ConcurrencyError,
+    *polimex.RUN_AGAIN_ERRORS,
     psycopg2.IntegrityError,
     exceptions.AccessError,
 )
@@ -682,6 +680,7 @@ class HrRfidWebstack(models.Model):
                                                        ' while requesting device list')
                                                      .format(response.reason, response.status_code))
                 js = response.json()
+                ws._bc_on_config(js)
                 controllers = js['sdk']['devFound']
                 if ws.name == f"Module {ws.serial}":
                     ws.name = f"Module {ws.serial} ({js['netConfig']['Host_Name']})"
@@ -721,6 +720,15 @@ class HrRfidWebstack(models.Model):
                 raise exceptions.ValidationError(_('Unexpected communication error:\n') + str(e))
         if controllers:
             return self.with_context(xml_id='hr_rfid_ctrl_action').return_action_to_open()
+        elif not self.controllers and self.filtered(lambda ws: ws.active and not ws.behind_nat).barcode_reader_ids:
+            action = self.balloon_success(
+                title=self.env._('Reading controllers from the Module'),
+                message=self.env._('The module has barcode readers and no controllers. '
+                          'You will find the readers and their door on its Barcode page.')
+            )
+            # Shows the form again, with the page.
+            action['params']['next'] = {'type': 'ir.actions.act_window_close'}
+            return action
         else:
             return self.balloon_warning(
                 title=_('Reading controllers from the Module'),
@@ -800,13 +808,23 @@ class HrRfidWebstack(models.Model):
                     'Only the company that owns the module "%s" can change its '
                     'owner or sharing, or delete it.', ws.name))
 
+    def _rel_of_its_doors_domain(self):
+        """The relations (``door_id``) of the doors of this module: those of its
+        controllers and the one of its barcode readers."""
+        self.ensure_one()
+        return [
+            '|',
+            ('door_id.webstack_id', '=', self.id),
+            ('door_id.reader_ids.barcode_webstack_id', '=', self.id),
+        ]
+
     def _revoke_shared_company_access(self, companies):
         """A company removed from the sharing list loses every grant its
         access groups hold on this module's doors. The unlink cascade drops
         the card-door relations and queues the remove-card commands."""
         self.ensure_one()
         self.env['hr.rfid.access.group.door.rel'].sudo().search([
-            ('door_id.webstack_id', '=', self.id),
+            *self._rel_of_its_doors_domain(),
             ('access_group_id.company_id', 'in', companies.ids),
         ]).unlink()
         # Post-condition sweep: the cascade above skips cards that are not
@@ -814,7 +832,7 @@ class HrRfidWebstack(models.Model):
         # and stale grant rows without a covering access-group link. Their
         # unlink() queues the remove-card commands itself.
         self.env['hr.rfid.card.door.rel'].sudo().search([
-            ('door_id.webstack_id', '=', self.id),
+            *self._rel_of_its_doors_domain(),
             ('card_id.company_id', 'in', companies.ids),
         ]).unlink()
         # sudo: the acting user may be an owner-company manager who cannot
@@ -832,7 +850,8 @@ class HrRfidWebstack(models.Model):
         # so every internal read of shared_company_ids goes through sudo.
         for ws in self:
             if ws.sudo().shared_company_ids:
-                ws.controllers.door_ids.card_rel_ids._check_shared_module_card_collision()
+                doors = ws.controllers.door_ids | ws.barcode_reader_ids.door_ids
+                doors.card_rel_ids._check_shared_module_card_collision()
 
     def write(self, vals):
         if 'company_id' in vals or 'shared_company_ids' in vals:
@@ -865,7 +884,13 @@ class HrRfidWebstack(models.Model):
 
     def unlink(self):
         self._check_owner_only_change()
-        return super(HrRfidWebstack, self).unlink()
+        # The door of the barcode readers hangs on no controller, so nothing
+        # deletes it with the module. After the module: PostgreSQL checks the
+        # scans again when their door goes, and then they are gone already.
+        doors = self.sudo().barcode_reader_ids.door_ids
+        res = super().unlink()
+        doors._bc_unlink_without_readers()
+        return res
 
     # Commands to all controllers in webstack
     def _sync_clocks(self):

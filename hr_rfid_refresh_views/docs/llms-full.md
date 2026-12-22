@@ -2,7 +2,7 @@
 id: hr_rfid_refresh_views
 title: RFID Refresh Views
 module: hr_rfid_refresh_views
-module_version: 19.0.1.3.1
+module_version: 19.0.1.3.2
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: "\n        Refresh RFID views\n    "
-last_updated: '2026-11-23'
-source_digest: sha256:d8e74438744f587014fefb20769e61188ed745144698fe2cbed3c01ef5608249
+last_updated: '2026-12-22'
+source_digest: sha256:d65c9f18c7d13eb6ef40bbc80200aa2d6562e1b8c58ff80a6236b487fb64dabc
 depends:
 - hr_rfid
 - refresh_mixin
@@ -66,7 +66,7 @@ chunking:
 ---
 
 
-# RFID Refresh Views - `hr_rfid_refresh_views` v19.0.1.3.1
+# RFID Refresh Views - `hr_rfid_refresh_views` v19.0.1.3.2
 
 
         Refresh RFID views
@@ -80,7 +80,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_refresh_views`
-- **Version**: `19.0.1.3.1`
+- **Version**: `19.0.1.3.2`
 - **Category**: Administration
 - **License**: AGPL-3
 - **Author**: Polimex Team <software@polimex.co>
@@ -526,7 +526,7 @@ Visual assets shipped with the module.
 
 
 ## FAQ & Troubleshooting <a id='faq'></a>
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `git_log` (2)
 
@@ -542,6 +542,6 @@ Commit `d392540045` (2026-06-01): [FIX] drop test-framework import from module _
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_refresh_views`
-- Source digest: `sha256:d8e74438744f587014fefb20769e61188ed745144698fe2cbed3c01ef5608249`
-- Generated at: `2026-11-23T10:04:54+00:00`
+- Source digest: `sha256:d65c9f18c7d13eb6ef40bbc80200aa2d6562e1b8c58ff80a6236b487fb64dabc`
+- Generated at: `2026-12-22T19:48:48+00:00`
 - Generator: `polimex_module_knowledge`

@@ -7,8 +7,8 @@ audience:
 - user
 summary: The passes through the doors as the HeRMeS import file IMP_PA_CHECKINS.TXT - entries and exits
   with the person's number, replaced on every run
-last_updated: '2026-12-08'
-source_digest: sha256:3318ce22b2ed06a8c613ca3ac30ee588da6cc993bff338bbc2355246729d3845
+last_updated: '2026-12-22'
+source_digest: sha256:9ca10ccadea7a720e8d1101c01bcaea4346d41e20c8de3bacdb762da99517d16
 companion_doc: llms-full.md
 ---
 

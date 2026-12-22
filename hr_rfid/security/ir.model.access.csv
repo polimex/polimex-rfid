@@ -72,3 +72,11 @@ access_hr_rfid_ws_dedup_manager,access.hr.rfid.ws.dedup.manager,model_hr_rfid_ws
 access_hr_rfid_rfid_data_access_group_tree,access.hr.rfid.rfid.data.access.group.tree,model_hr_rfid_access_group_tree,hr_rfid.hr_rfid_view_rfid_data,1,0,0,0
 access_hr_rfid_officer_access_group_tree,access.hr.rfid.officer.access.group.tree,model_hr_rfid_access_group_tree,hr_rfid.hr_rfid_group_officer,1,0,0,0
 access_hr_rfid_manager_access_group_tree,access.hr.rfid.manager.access.group.tree,model_hr_rfid_access_group_tree,hr_rfid.hr_rfid_group_manager,1,0,0,0
+access_hr_rfid_viewer_barcode_scan,access.hr.rfid.viewer.barcode.scan,model_hr_rfid_barcode_scan,hr_rfid.hr_rfid_group_viewer,1,0,0,0
+access_hr_rfid_erp_manager_barcode_scan,access.hr.rfid.erp.manager.barcode.scan,model_hr_rfid_barcode_scan,base.group_erp_manager,1,0,0,1
+access_hr_rfid_manager_barcode_exchange,access.hr.rfid.manager.barcode.exchange,model_hr_rfid_barcode_exchange,hr_rfid.hr_rfid_group_manager,1,0,0,0
+access_hr_rfid_erp_manager_barcode_exchange,access.hr.rfid.erp.manager.barcode.exchange,model_hr_rfid_barcode_exchange,base.group_erp_manager,1,0,0,1
+access_hr_rfid_viewer_barcode_validator,access.hr.rfid.viewer.barcode.validator,model_hr_rfid_barcode_validator,hr_rfid.hr_rfid_group_viewer,1,0,0,0
+access_hr_rfid_manager_barcode_validator,access.hr.rfid.manager.barcode.validator,model_hr_rfid_barcode_validator,hr_rfid.hr_rfid_group_manager,1,1,1,1
+access_hr_rfid_erp_manager_barcode_validator,access.hr.rfid.erp.manager.barcode.validator,model_hr_rfid_barcode_validator,base.group_erp_manager,1,1,1,1
+access_hr_rfid_erp_manager_barcode_auth_fail,access.hr.rfid.erp.manager.barcode.auth.fail,model_hr_rfid_barcode_auth_fail,base.group_erp_manager,1,0,0,0

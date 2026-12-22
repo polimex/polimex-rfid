@@ -1,4 +1,6 @@
-from odoo import fields, models, api, _, SUPERUSER_ID, exceptions
+from contextlib import contextmanager
+
+from odoo import _, api, exceptions, fields, models
 
 
 class HrRfidReader(models.Model):
@@ -102,6 +104,19 @@ class HrRfidReader(models.Model):
         help='The network module (webstack) that connects this reader\'s controller to the system. '
              'This is automatically determined by the controller.',
     )
+    barcode_webstack_id = fields.Many2one(
+        comodel_name='hr.rfid.webstack',
+        string='Barcode module',
+        help='The module whose barcode reader this is. Such a reader is not '
+             'wired to a controller: it is the reader port of the module '
+             'itself, and it is created when the module first tells about it: '
+             'with a scan, when it connects, or when its settings are read. '
+             'Number 1 is the entry reader, number 2 the exit reader. '
+             'Set by the system only: it says whose scans the reader brings.',
+        ondelete='cascade',
+        index='btree_not_null',
+        copy=False,
+    )
     user_event_ids = fields.One2many(
         'hr.rfid.event.user',
         'reader_id',
@@ -142,6 +157,11 @@ class HrRfidReader(models.Model):
         help='Total number of access events recorded by this reader.',
     )
 
+    _barcode_reader_number_uniq = models.Constraint(
+        'UNIQUE(barcode_webstack_id, number)',
+        'A module has only one barcode reader with this number.',
+    )
+
     @api.depends('door_ids', 'user_event_ids')
     def _compute_counts(self):
         for r in self:
@@ -165,7 +185,64 @@ class HrRfidReader(models.Model):
         for reader in self:
             reader.door_ids = reader.door_id
 
+    def _bc_links(self):
+        """The module and the doors of those of the readers that belong to a
+        barcode module."""
+        return {
+            reader.id: (reader.barcode_webstack_id.id, frozenset(reader.door_ids.ids))
+            for reader in self.sudo().filtered('barcode_webstack_id')
+        }
+
+    @contextmanager
+    def _bc_links_kept(self, readers=None):
+        """Nobody but the system says which module a barcode reader is of and
+        which door it opens: whoever could, would let his people in at the door
+        of another company, or take the reader its module is about to make. What
+        is compared is the outcome, so every way to change it is covered.
+
+        :param readers: a function that gives the readers to look at, asked
+            before and after the change; these ones when it is not given
+        """
+        if self.env.su:
+            yield
+            return
+        readers = readers or (lambda: self)
+        before = readers()._bc_links()
+        yield
+        if readers()._bc_links() != before:
+            raise exceptions.AccessError(
+                self.env._(
+                    'The barcode reader of a module and its door are set by the '
+                    'system: they are made when the module first tells about '
+                    'its reader. To move them to a new module, replace the old '
+                    'module with it.'
+                )
+            )
+
+    @api.model
+    def _bc_refuse_added_by_hand(self, readers):
+        """No barcode reader among those of a record somebody has just added."""
+        if not self.env.su and readers._bc_links():
+            raise exceptions.AccessError(
+                self.env._(
+                    'A barcode reader cannot be added by hand. It is made when '
+                    'the module first tells about its reader.'
+                )
+            )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        readers = super().create(vals_list)
+        self._bc_refuse_added_by_hand(readers)
+        return readers
+
     def write(self, vals):
+        if not {'barcode_webstack_id', 'door_ids', 'door_id'} & vals.keys():
+            return self._write_and_send(vals)
+        with self._bc_links_kept():
+            return self._write_and_send(vals)
+
+    def _write_and_send(self, vals):
         for r in self:
             if ('mode' in vals and r.mode != '00' and vals.get('mode') == '00'):
                 raise exceptions.ValidationError(
@@ -184,8 +261,16 @@ class HrRfidReader(models.Model):
             super(HrRfidReader, reader).write(vals)
             new_mode = reader.mode
 
-            if old_mode != new_mode:
+            if old_mode != new_mode and reader.controller_id:
                 reader.controller_id._send_readers_mode()
+
+    def unlink(self):
+        # The door of a module's barcode readers is made with them and is
+        # nothing without them.
+        doors = self.sudo().filtered('barcode_webstack_id').door_ids
+        res = super().unlink()
+        doors._bc_unlink_without_readers()
+        return res
 
     def button_door_list(self):
         self.ensure_one()

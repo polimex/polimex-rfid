@@ -26,10 +26,8 @@ polimex_iot both depend on ``polimex_ws`` but never on each other.
 """
 import logging
 
-from odoo import exceptions, fields, models, tools
-from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
+from odoo import fields, models, tools
 from odoo.addons.bus.websocket import CloseCode, _websocket_instances
-
 from odoo.addons.hr_rfid.models.hr_rfid_webstack import BadTimeException
 # The shared secure-WS transport constants live in the neutral polimex_ws base;
 # imported here (and thus re-exported from this module's namespace) so the
@@ -40,6 +38,8 @@ from odoo.addons.polimex_ws.models.ws_mixin import (  # noqa: F401  (re-export)
     WS_AUTH_FAIL_THRESHOLD,
     WS_PROTO_VERSION,
 )
+
+from ..controllers import polimex
 
 _logger = logging.getLogger(__name__)
 
@@ -93,6 +93,7 @@ class HrRfidWebstackWs(models.Model):
     def _ws_on_hello_extra(self, data):
         """AC captures the controllers the device pre-provisions on hello."""
         self._provision_detected_controllers(data.get('ctrl'))
+        self._bc_on_capabilities(data.get('cap'), hello=True)
 
     def _ws_after_hello(self):
         """(Re)start command delivery on (re)connect - ONE command in flight
@@ -107,6 +108,7 @@ class HrRfidWebstackWs(models.Model):
         """Mirror the HTTP heartbeat's controller pre-provisioning (commands do
         NOT piggyback here - over WS they travel as their own publishes)."""
         self._provision_detected_controllers(data.get('ctrl'))
+        self._bc_on_capabilities(data.get('cap'))
 
     def _ws_sys_ev_record(self, description, post_data):
         """AC's diagnostic sink is its ``event.system`` log (not the chatter)."""
@@ -265,7 +267,7 @@ class HrRfidWebstackWs(models.Model):
         try:
             with self.env.cr.savepoint():
                 rec._ws_publish_command(command)
-        except (*PG_CONCURRENCY_EXCEPTIONS_TO_RETRY, exceptions.ConcurrencyError):
+        except polimex.RUN_AGAIN_ERRORS:
             # Another transaction wrote the same row; Odoo replays the whole
             # message when this reaches it (polimex.ws.mixin._ws_dispatch).
             raise
@@ -326,7 +328,7 @@ class HrRfidWebstackWs(models.Model):
             try:
                 with self.env.cr.savepoint():
                     self._ws_publish_command(command)
-            except (*PG_CONCURRENCY_EXCEPTIONS_TO_RETRY, exceptions.ConcurrencyError):
+            except polimex.RUN_AGAIN_ERRORS:
                 # Another transaction wrote the same row; Odoo replays the whole
                 # message when this reaches it (polimex.ws.mixin._ws_dispatch).
                 raise
@@ -439,7 +441,7 @@ class HrRfidWebstackWs(models.Model):
                     'Controller sent an invalid date or time',
                     {'bid': bid, 'event': event})
                 entry['ok'] = True   # consume like HTTP status 200
-            except (*PG_CONCURRENCY_EXCEPTIONS_TO_RETRY, exceptions.ConcurrencyError):
+            except polimex.RUN_AGAIN_ERRORS:
                 # Another transaction wrote the same row; Odoo replays the whole
                 # message when this reaches it (polimex.ws.mixin._ws_dispatch).
                 raise

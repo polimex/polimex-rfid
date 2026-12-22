@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-22 20:52\n"
+"PO-Revision-Date: 2026-12-22 21:23\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -71,6 +71,16 @@ msgstr ""
 #: code:addons/hr_rfid/models/hr_rfid_card.py:0
 msgid "%s list"
 msgstr "%s списък"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
+msgid ""
+"%s of the scans or answers in this request could not be read and are not "
+"recorded."
+msgstr ""
+"Брой сканирания или отговори в тази заявка, които не можаха да бъдат "
+"прочетени и не са записани: %s."
 
 #. module: hr_rfid
 #: model:ir.actions.report,print_report_name:hr_rfid.action_report_hr_rfid_card_foldable_badge
@@ -985,6 +995,51 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_reader.py:0
+msgid ""
+"A barcode reader cannot be added by hand. It is made when the module first "
+"tells about its reader."
+msgstr ""
+"Баркод четец не може да бъде добавен ръчно. Той се създава, когато модулът "
+"за първи път съобщи за своя четец."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
+msgid ""
+"A barcode request of this module could not be handled, and nobody was let in"
+" for it. It is kept and handled again by itself, up to %s times."
+msgstr ""
+"Баркод заявка от този модул не можа да бъде обработена и по нея никой не "
+"беше пуснат. Тя се пази и се обработва отново автоматично (максимален брой "
+"опити: %s)."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
+msgid ""
+"A barcode request of this module could still not be handled after %s "
+"attempts, so its scans are not recorded. Ask your administrator to look into"
+" the cause and handle the request again from Barcode exchange."
+msgstr ""
+"Баркод заявка от този модул все още не може да бъде обработена (брой опити: "
+"%s), затова сканиранията в нея не са записани. Помолете администратора да "
+"провери причината и да обработи заявката отново от „Баркод обмен“."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/controllers/main.py:0
+msgid ""
+"A barcode request of this module was refused: it shows no key of its own "
+"(0000 or none). Set a key in the settings of the module and enter the same "
+"key here."
+msgstr ""
+"Баркод заявка от този модул беше отхвърлена: в нея няма собствен ключ (0000 "
+"или никакъв). Задайте ключ в настройките на модула и въведете същия ключ "
+"тук."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_hw_events.py:0
 msgid ""
 "A card was used at a controller that has not described itself yet. The "
@@ -1082,6 +1137,11 @@ msgstr ""
 "номер."
 
 #. module: hr_rfid
+#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_reader_barcode_reader_number_uniq
+msgid "A module has only one barcode reader with this number."
+msgstr "Един модул може да има само един баркод четец с този номер."
+
+#. module: hr_rfid
 #: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_webstack_serial_uniq
 msgid "A module with this serial number already exists!"
 msgstr "Модул с този сериен номер вече съществува!"
@@ -1097,6 +1157,28 @@ msgstr ""
 "Вече е регистриран модул с този сериен номер. Отворете го от списъка с "
 "модули; ако не е там, той принадлежи на друга фирма - обърнете се към Вашия "
 "администратор."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__pattern
+msgid ""
+"A regular expression the whole scanned code must match for this validator to"
+" look at it, for example [0-9A-F]{8}. Leave empty to let the validator look "
+"at every code. With a pattern, codes longer than 1024 characters are not "
+"looked at."
+msgstr ""
+"Регулярен израз, на който трябва да съответства целият сканиран код, за да "
+"го разгледа този валидатор, например [0-9A-F]{8}. Оставете празно, за да "
+"разглежда валидаторът всеки код. Когато има шаблон, кодове с дължина над "
+"1024 знака не се разглеждат."
+
+#. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_barcode_validator_action
+msgid ""
+"A validator says what a scanned code stands for and whether it opens the door.\n"
+"                Without one, every scanned code is refused."
+msgstr ""
+"Валидаторът определя какво означава сканираният код и дали той отваря вратата.\n"
+"                Без валидатор всеки сканиран код се отказва."
 
 #. module: hr_rfid
 #. odoo-python
@@ -1254,6 +1336,16 @@ msgstr "Групи за достъп за добавяне"
 #: model:ir.model.fields,field_description:hr_rfid.field_res_users__hr_rfid_event_ids
 msgid "Access History"
 msgstr "История на достъпа"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_validator__validator_type__card
+msgid "Access card"
+msgstr "Карта за достъп"
+
+#. module: hr_rfid
+#: model:hr.rfid.barcode.validator,name:hr_rfid.hr_rfid_barcode_validator_card
+msgid "Access cards"
+msgstr "Карти за достъп"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_employee__hr_rfid_event_ids
@@ -1418,6 +1510,7 @@ msgstr "Дата на активиране"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_contact_rel__state
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_employee_rel__state
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_rel__state
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_validator__active
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__active
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_th__active
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_sys_wiz__active
@@ -1623,6 +1716,11 @@ msgid ""
 msgstr ""
 "Допълнителни технически детайли за събитието във формат JSON. Използва се за"
 " отстраняване на грешки и задълбочен анализ."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_auth_fail__ip
+msgid "Address"
+msgstr "Адрес"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_def_acc_gr_wiz
@@ -1936,6 +2034,11 @@ msgid "Andromeda Import"
 msgstr "Импортиране от Андромеда"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_exchange__kind__results
+msgid "Answers of the module"
+msgstr "Отговори на модула"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__anti_pass_back
 msgid "Anti-Pass Back"
 msgstr "Анти-пас бек"
@@ -2075,6 +2178,11 @@ msgid "Asked At"
 msgstr "Заявена на"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__is_quick
+msgid "Asked at the reader"
+msgstr "Запитване на четеца"
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_access_group_action
 msgid ""
 "Assign the group to departments (for automatic assignment) or individual "
@@ -2130,6 +2238,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__message_attachment_count
 msgid "Attachment Count"
 msgstr "Брой прикачени файлове"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__attempts
+msgid "Attempts"
+msgstr "Опити"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__name
@@ -2212,9 +2325,98 @@ msgid "Balloon Messages Mixin"
 msgstr "Mixin за балонни съобщения"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__code_kind__1
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form_barcode
+msgid "Barcode"
+msgstr "Баркод"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_barcode.py:0
+msgid "Barcode %s"
+msgstr "Баркод %s"
+
+#. module: hr_rfid
+#: model:ir.model,name:hr_rfid.model_hr_rfid_barcode_auth_fail
+msgid "Barcode Authentication Failure"
+msgstr "Неуспешно баркод удостоверяване"
+
+#. module: hr_rfid
+#: model:ir.model,name:hr_rfid.model_hr_rfid_barcode_exchange
+msgid "Barcode Exchange"
+msgstr "Баркод обмен"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__barcode_number
 msgid "Barcode Number"
 msgstr "Баркод номер"
+
+#. module: hr_rfid
+#: model:ir.model,name:hr_rfid.model_hr_rfid_barcode_scan
+msgid "Barcode Scan"
+msgstr "Сканиране на баркод"
+
+#. module: hr_rfid
+#: model:ir.model,name:hr_rfid.model_hr_rfid_barcode_validator
+msgid "Barcode Validator"
+msgstr "Баркод валидатор"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__barcode_cloud_use
+msgid "Barcode checked by Odoo"
+msgstr "Баркод, проверен от Odoo"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__barcode_cloud_validation
+msgid "Barcode decided by Odoo"
+msgstr "Баркод с решение от Odoo"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__barcode_door_id
+msgid "Barcode door"
+msgstr "Баркод врата"
+
+#. module: hr_rfid
+#: model:ir.actions.act_window,name:hr_rfid.hr_rfid_barcode_exchange_action
+#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_barcode_exchanges
+msgid "Barcode exchange"
+msgstr "Баркод обмен"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__barcode_webstack_id
+msgid "Barcode module"
+msgstr "Баркод модул"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_barcode.py:0
+msgid "Barcode reader In"
+msgstr "Баркод четец на входа"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_barcode.py:0
+msgid "Barcode reader Out"
+msgstr "Баркод четец на изхода"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__barcode_reader_ids
+msgid "Barcode readers"
+msgstr "Баркод четци"
+
+#. module: hr_rfid
+#: model:ir.actions.act_window,name:hr_rfid.hr_rfid_barcode_scan_action
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__barcode_scan_count
+#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_barcode_scans
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form_barcode
+msgid "Barcode scans"
+msgstr "Сканирания на баркод"
+
+#. module: hr_rfid
+#: model:ir.actions.act_window,name:hr_rfid.hr_rfid_barcode_validator_action
+#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_barcode_validators
+msgid "Barcode validators"
+msgstr "Баркод валидатори"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_ts_line__begin
@@ -2349,6 +2551,11 @@ msgid "CRC Error"
 msgstr "Грешка CRC"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_validator__can_be_changed
+msgid "Can Be Changed"
+msgstr "Може да бъде променен"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_acc_grs_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_def_acc_gr_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_mass_acc_grs_wiz
@@ -2372,9 +2579,11 @@ msgstr "Не може да се изтриват времеви графици!"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_card
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__card_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_door_rel__card_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__card_number
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__card_id
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__code_kind__2
 msgid "Card"
 msgstr "Карта"
 
@@ -2757,6 +2966,11 @@ msgstr ""
 " права за достъп."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__validator_id
+msgid "Checked by"
+msgstr "Проверено от"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__child_ids
 msgid "Child"
 msgstr "Дете"
@@ -2888,6 +3102,21 @@ msgstr ""
 "контролери. Не-облачните карти са за офлайн/самостоятелни контролери със "
 "собствена база данни. Повечето карти трябва да бъдат облачни, освен ако "
 "нямате специфични изисквания за офлайн режим."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__code
+msgid "Code"
+msgstr "Код"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__raw_code
+msgid "Code as read"
+msgstr "Код, както е прочетен"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_validator__pattern
+msgid "Code pattern"
+msgstr "Шаблон на кода"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__color
@@ -3036,6 +3265,9 @@ msgstr "Фирми"
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__company_id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__company_id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__company_id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_validator__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_emergency_group__company_id
@@ -3079,6 +3311,22 @@ msgstr ""
 " Времето на живот на събитията контролира колко дълго се съхраняват записите"
 " за преминавания с карти, преди cron задачата за почистване да ги архивира; "
 "типът вход на картата задава формата, в който четците докладват."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_validator.py:0
+msgid ""
+"Comparing a code with the pattern %(pattern)s could take too long, because "
+"parts of it that repeat can take the same characters. Say exactly which "
+"characters may repeat, for example %(example)s and not %(wrong)s, or write "
+"how many at most, such as %(limit)s in place of + or *, and put no repeated "
+"part inside another one."
+msgstr ""
+"Сравняването на код с шаблона %(pattern)s може да отнеме твърде много време,"
+" защото повтарящи се негови части могат да поемат едни и същи знаци. "
+"Посочете точно кои знаци могат да се повтарят, например %(example)s, а не "
+"%(wrong)s, или запишете най-много колко пъти, например %(limit)s на мястото "
+"на + или *, и не поставяйте повтаряща се част в друга такава."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_res_partner__hr_rfid_event_ids
@@ -3199,6 +3447,11 @@ msgstr ""
 "изтичане, ограничения за посещения)"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__state__confirmed
+msgid "Confirmed"
+msgstr "Потвърдена"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Connect to the module and request for information."
 msgstr "Свържете се с модула и изискайте информация."
@@ -3219,6 +3472,7 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_res_partner
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_contact_rel__contact_id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__contact_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__contact_id
 msgid "Contact"
 msgstr "Контакт"
@@ -3527,6 +3781,7 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_scan.py:0
 #: code:addons/hr_rfid/models/hr_rfid_webstack_hw_events.py:0
 msgid "Could not find the card"
 msgstr "Картата не беше намерена"
@@ -3651,6 +3906,10 @@ msgstr "Създадена е команда за отваряне на врат
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_door_rel__create_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_employee_rel__create_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_wizard__create_uid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_auth_fail__create_uid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__create_uid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__create_uid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_validator__create_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__create_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_door_rel__create_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__create_uid
@@ -3697,6 +3956,10 @@ msgstr "Създадено от"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_door_rel__create_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_employee_rel__create_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_wizard__create_date
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_auth_fail__create_date
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__create_date
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__create_date
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_validator__create_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__create_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_door_rel__create_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__create_date
@@ -4033,6 +4296,7 @@ msgstr "Дата на изтичане на тази карта (оставет�
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_ts_line__day
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_search
 msgid "Day"
 msgstr "Ден"
 
@@ -4084,6 +4348,17 @@ msgstr "Системна информация"
 #: model:ir.model.fields,field_description:hr_rfid.field_res_config_settings__save_webstack_communications
 msgid "Debug JSON communication"
 msgstr "Системна JSON комуникация"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__decided_at
+msgid "Decided at"
+msgstr "Време на решението"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__verdict
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_form
+msgid "Decision"
+msgstr "Решение"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_department__hr_rfid_default_access_group
@@ -4447,6 +4722,7 @@ msgid "Disable real-time"
 msgstr "Деактивиране на реално време"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__fw_type__5
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_alarm__state__disabled
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_form_view
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
@@ -4548,6 +4824,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_rel__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_wizard__display_name
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_auth_fail__display_name
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__display_name
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__display_name
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_validator__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_door_rel__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__display_name
@@ -4641,11 +4921,14 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_door
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_door_rel__door_id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__door_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_door_rel__door_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__door_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__door_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__door_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__door_id
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_search
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form_barcode
 msgid "Door"
 msgstr "Врата"
 
@@ -4740,12 +5023,6 @@ msgstr ""
 "разпределя ресурсите между две врати."
 
 #. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_door.py:0
-msgid "Door is controller from camera. THis function is not supported yet."
-msgstr "Вратата се управлява от камера. Тази функция все още не се поддържа."
-
-#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__door_rel_ids
 msgid "Door list"
 msgstr "Списък с врати"
@@ -4766,6 +5043,7 @@ msgstr "Събития на вратата"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__door_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__door_count
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_wizard__door_ids
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_validator__door_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__door_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__door_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__door_ids
@@ -5117,6 +5395,7 @@ msgstr "Събития на служителя"
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_employee
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_employee_rel__employee_id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__employee_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__employee_id
 msgid "Employee"
 msgstr "Служител"
@@ -5385,7 +5664,9 @@ msgid "Enter friendly name of the reader"
 msgstr "Въведете удобно име на четеца"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__error
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__error
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_exchange_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_command_view_search
 msgid "Error"
 msgstr "Грешка"
@@ -5437,6 +5718,7 @@ msgid "Ev Ts"
 msgstr "Ts на събитие"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__event_id
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_system_ev_view_pivot
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_pivot
 msgid "Event"
@@ -5543,6 +5825,23 @@ msgid "Events on {}"
 msgstr "Събития на {}"
 
 #. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_barcode_scan_action
+msgid ""
+"Every barcode or QR code scanned at a module with a barcode reader appears "
+"here"
+msgstr ""
+"Тук се появява всеки баркод или QR код, сканиран на модул с баркод четец"
+
+#. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_barcode_exchange_action
+msgid ""
+"Every request of a module with a barcode reader is kept here. A request that\n"
+"                could not be handled stays and can be handled again."
+msgstr ""
+"Тук се пази всяка заявка от модул с баркод четец. Заявка, която\n"
+"                не е могла да бъде обработена, остава и може да бъде обработена отново."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "Everything looks just great!"
@@ -5575,6 +5874,11 @@ msgid ""
 msgstr ""
 "Точна дата и час, когато е регистрирано това системно събитие. От съществено"
 " значение за сигурностните одити и отстраняване на проблеми."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__exchange_id
+msgid "Exchange"
+msgstr "Обмен"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_department_mass_wiz__exclude_ids
@@ -5632,6 +5936,7 @@ msgid "Expiration Date"
 msgstr "Дата на изтичане"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__fw_type__1
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
 msgid "Expired"
 msgstr "Изтекло"
@@ -5699,6 +6004,12 @@ msgstr ""
 "използва за идентификация на хардуера и проследяване на гаранцията."
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_exchange__state__failed
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_exchange_view_search
+msgid "Failed"
+msgstr "Неуспешен"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid "Find the \"RFID information\" tab and add a group with expiration time"
 msgstr "Намерете раздела \"RFID информация\" и добавете група с дата на изтичане"
@@ -5739,6 +6050,11 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery_row__version
 msgid "Firmware/software version reported by the discovered module."
 msgstr "Версия на фърмуера/софтуера, докладвана от разпознатия модул."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__barcode_local_fiscal
+msgid "Fiscal receipt mode on the module"
+msgstr "Режим на фискален бон на модула"
 
 #. module: hr_rfid
 #: model:ir.actions.report,name:hr_rfid.action_report_hr_rfid_card_foldable_badge
@@ -6023,6 +6339,16 @@ msgid "Guard"
 msgstr "Охрана"
 
 #. module: hr_rfid
+#: model:ir.actions.server,name:hr_rfid.hr_rfid_barcode_expire_cron_ir_actions_server
+msgid "HR RFID: Barcode answers not confirmed"
+msgstr "HR RFID: Непотвърдени баркод отговори"
+
+#. module: hr_rfid
+#: model:ir.actions.server,name:hr_rfid.hr_rfid_barcode_reprocess_cron_ir_actions_server
+msgid "HR RFID: Barcode requests handled again"
+msgstr "HR RFID: Повторна обработка на баркод заявки"
+
+#. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_set_card_active_inactive_status_ir_actions_server
 msgid "HR RFID: Check card activation status"
 msgstr ""
@@ -6048,6 +6374,25 @@ msgstr "HR RFID: Повторно публикуване на команда в 
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_sync_ctrl_clock_cron_ir_actions_server
 msgid "HR RFID: Synchronize controller clocks"
 msgstr "HR RFID: Синхронизиране на часовниците на контролерите"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_exchange_view_form
+msgid "Handle again"
+msgstr "Повторна обработка"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_exchange__state__done
+msgid "Handled"
+msgstr "Обработена"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__state
+msgid ""
+"Handled: the scans in it are recorded; the ones that could not be read, if any, are counted under Error.\n"
+"Failed: handling stopped with an error; the request is kept and can be handled again."
+msgstr ""
+"Обработена: сканиранията в нея са записани; непрочетените, ако има такива, са преброени в „Грешка“.\n"
+"Неуспешна: обработката е спряла с грешка; заявката се пази и може да бъде обработена отново."
 
 #. module: hr_rfid
 #. odoo-python
@@ -6178,6 +6523,11 @@ msgstr ""
 "бутона \"Виж регистрите\", за да видите подробна история и тенденции."
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__state__history
+msgid "History"
+msgstr "История"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__user_event_ids
 msgid ""
 "History of all access events (card scans, entries, exits) that occurred at "
@@ -6232,6 +6582,22 @@ msgid "Hotel readers card presence"
 msgstr "Наличие на карта в хотелските четци"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_validator.py:0
+msgid ""
+"How long comparing a code with the pattern %(pattern)s could take cannot be "
+"told in advance. Write it without conditions on a group, without settings of"
+" one group such as %(setting)s and, in the parts that repeat, without "
+"looking ahead or behind %(look)s. To take capital and small letters alike, "
+"begin the whole pattern with (?i)."
+msgstr ""
+"Не може да се определи предварително колко време би отнело сравняването на "
+"код с шаблона %(pattern)s. Запишете го без условия върху група, без "
+"настройки на отделна група като %(setting)s и - в повтарящите се части - без"
+" поглеждане напред или назад %(look)s. За да приемате еднакво главни и малки"
+" букви, започнете целия шаблон с (?i)."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__lock_time
 msgid ""
 "How long the door stays unlocked after a valid card is presented (in "
@@ -6242,6 +6608,15 @@ msgstr ""
 "карта (в секунди). Обичайни стойности: 3-5 секунди за нормални врати, 10-15 "
 "секунди за врати с ограничен достъп. Задайте 0 за постоянно отключване (не "
 "се препоръчва)."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_scan_count
+msgid ""
+"How many barcode scans of this module are recorded. Computed from the "
+"barcode scans."
+msgstr ""
+"Колко сканирания на баркод от този модул са записани. Изчислява се от "
+"сканиранията на баркод."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__contact_count
@@ -6297,6 +6672,13 @@ msgstr ""
 "отначало. Администраторите се уведомяват веднъж, когато те са твърде много."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__attempts
+msgid "How many times handling this request was tried again after it failed."
+msgstr ""
+"Колко пъти е правен нов опит за обработка на тази заявка, след като тя е "
+"била неуспешна."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_count
 msgid ""
 "How many times in a row the module was told to keep that event. After the "
@@ -6306,6 +6688,11 @@ msgstr ""
 "Колко пъти поред на модула е било указано да запази това събитие. След "
 "достигане на лимита събитието се приема и се записва в системните събития "
 "като неуспешно, за да могат да постъпят останалите събития на контролера."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__code_kind
+msgid "How the module recognised the code: as a barcode or as a card number."
+msgstr "Как модулът е разпознал кода: като баркод или като номер на карта."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__schedule_setting
@@ -6403,6 +6790,10 @@ msgstr "I2C грешка"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_rel__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_wizard__id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_auth_fail__id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_validator__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_door_rel__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__id
@@ -7088,6 +7479,12 @@ msgid "Is Follower"
 msgstr "Следи"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
+msgid "Its scans are recorded. No door was opened for them."
+msgstr "Сканиранията в нея са записани. За тях не е отворена врата."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__key
 msgid "Key"
 msgstr "Ключ"
@@ -7096,6 +7493,17 @@ msgstr "Ключ"
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_zone_action
 msgid "Key features:"
 msgstr "Ключови функции:"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__kind
+msgid "Kind"
+msgstr "Вид"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__code_kind
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_validator__validator_type
+msgid "Kind of code"
+msgstr "Вид код"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_digest_digest__kpi_hr_rfid_card_value
@@ -7121,6 +7529,11 @@ msgstr "KPI ЧР RFID Разрешена Стойност"
 #: model:ir.model.fields,field_description:hr_rfid.field_digest_digest__kpi_hr_rfid_system_value
 msgid "Kpi Hr Rfid System Value"
 msgstr "KPI ЧР RFID Стойност на Системата"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_search
+msgid "Last 7 days"
+msgstr "Последните 7 дни"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__last_ip
@@ -7162,6 +7575,10 @@ msgstr "Последно обновяване"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_door_rel__write_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_employee_rel__write_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_wizard__write_uid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_auth_fail__write_uid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__write_uid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__write_uid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_validator__write_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__write_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_door_rel__write_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__write_uid
@@ -7208,6 +7625,10 @@ msgstr "Последно актуализирано от"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_door_rel__write_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_employee_rel__write_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_wizard__write_date
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_auth_fail__write_date
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__write_date
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__write_date
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_validator__write_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__write_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_door_rel__write_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__write_date
@@ -7740,11 +8161,14 @@ msgstr "Режимът чака изпращане"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_webstack
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__webstack_id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__webstack_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__webstack_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__webstack_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__webstack_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__webstack_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__webstack_id
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_exchange_view_search
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_command_view_search
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_sys_ev_view_search
 msgid "Module"
@@ -7777,6 +8201,11 @@ msgid "Module Web Management"
 msgstr "Управление на уеб модула"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__fw_type__3
+msgid "Module clock not set"
+msgstr "Часовникът на модула не е сверен"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "Module connection error:\n"
@@ -7791,6 +8220,16 @@ msgstr "Наименованието на модула, докладвано в 
 #: model:onboarding.onboarding.step,done_text:hr_rfid.onboarding_step_add_webstack
 msgid "Module registered!"
 msgstr "Модулът е регистриран!"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__result_code
+msgid "Module result"
+msgstr "Резултат от модула"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__fw_type
+msgid "Module said"
+msgstr "Съобщено от модула"
 
 #. module: hr_rfid
 #. odoo-python
@@ -7898,6 +8337,7 @@ msgstr "Краен срок на моята дейност"
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_tree__name
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_validator__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__name
@@ -8094,6 +8534,16 @@ msgstr ""
 " контролерът му отговаря."
 
 #. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_barcode_exchange_action
+msgid "No barcode request failed"
+msgstr "Няма неуспешни баркод заявки"
+
+#. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_barcode_validator_action
+msgid "No barcode validator"
+msgstr "Няма баркод валидатор"
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_card_door_rel_action
 msgid "No card/door relations found"
 msgstr "Не са намерени връзки карта/врата"
@@ -8175,6 +8625,16 @@ msgstr ""
 "предоставите достъп до врати."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
+msgid ""
+"Nobody was let in for a scan more than %s minutes old. Check the clock of "
+"the module: when it is behind, no code opens the door."
+msgstr ""
+"Никой не беше пуснат по сканиране отпреди повече от %s минути. Проверете "
+"часовника на модула: когато той изостава, никой код не отваря вратата."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
 msgid "Non Cloud Cards"
 msgstr "Локални карти"
@@ -8192,10 +8652,27 @@ msgid "Not Sent to the Module in Time"
 msgstr "Не е изпратена към модула навреме"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__body_is_latin1
+msgid "Not UTF-8"
+msgstr "Не е UTF-8"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__11
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__8
 msgid "Not Use"
 msgstr "Не се използва"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__state__unconfirmed
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_search
+msgid "Not confirmed"
+msgstr "Непотвърдено"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__state__not_opened
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_search
+msgid "Not opened"
+msgstr "Неотворена"
 
 #. module: hr_rfid
 #. odoo-python
@@ -8208,6 +8685,11 @@ msgstr ""
 "Не е изпратена отново: %s. За същите карти или настройка е заявено нещо по-"
 "ново. Ако по-новата команда е неуспешна, изпратете отново нея. За да "
 "запишете отново всички карти в контролера, използвайте \"Презареди карти\"."
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__code_kind__0
+msgid "Not stated"
+msgstr "Не е посочено"
 
 #. module: hr_rfid
 #. odoo-python
@@ -8630,6 +9112,11 @@ msgid "Officer"
 msgstr "Служител"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_exchange__kind__batch
+msgid "Old scans"
+msgstr "Стари сканирания"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_replace_wiz__source_webstack_id
 msgid ""
 "Old webstack being replaced. Inactive modules are included to allow swap-in "
@@ -8689,6 +9176,16 @@ msgstr ""
 "записвани в 8-те изхода при задействане на съответното събитие."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
+msgid ""
+"Only a manager of the access control can handle a request again. Ask one to "
+"do it."
+msgstr ""
+"Само мениджър на контрола на достъпа може да обработи заявка отново. "
+"Помолете такъв да го направи."
+
+#. module: hr_rfid
 #: model:res.groups,name:hr_rfid.hr_rfid_view_own_department
 msgid "Only show data from own department"
 msgstr "Показвай само данни от собствения отдел"
@@ -8709,6 +9206,7 @@ msgstr ""
 " споделянето му, или да го изтрие."
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__verdict__granted
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_alarm__state__open
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_list
 msgid "Open"
@@ -8788,6 +9286,11 @@ msgid "OpenDoor4 from In4"
 msgstr "Отвори врата 4 от вход 4"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__fw_type__0
+msgid "Opened by the module"
+msgstr "Отворена от модула"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
 msgid "Opened the door for %d seconds."
@@ -8849,6 +9352,16 @@ msgstr ""
 "По желание добавете Налични групи за достъп - тези групи могат да бъдат добавени ръчно\n"
 "                                            към Служители в този Отдел. Ако няма Налични групи в менюто за настройка\n"
 "                                            на Служители, ще виждате <strong>само</strong> Група за достъп по подразбиране!!!"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_validator_view_list
+msgid "Order"
+msgstr "Поръчка"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_exchange__kind__unknown
+msgid "Other"
+msgstr "Друг"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__inherited_ids
@@ -9136,6 +9649,16 @@ msgstr "Частично активирана"
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_partners
 msgid "Partners"
 msgstr "Партньори"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__pass_event_id
+msgid "Pass event"
+msgstr "Събитие за преминаване"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__fw_type__4
+msgid "Passage repeated"
+msgstr "Повторено преминаване"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__module_password
@@ -9838,6 +10361,7 @@ msgstr "Четене/Запис темп. диапазон"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_reader
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__reader_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__reader_id
 msgid "Reader"
 msgstr "Четец"
@@ -10061,6 +10585,11 @@ msgid "Realtime Dashboards"
 msgstr "Табла в реално време"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__reason
+msgid "Reason"
+msgstr "Причина"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
 msgid "Reboot"
@@ -10087,6 +10616,16 @@ msgstr ""
 "                    Модулът източник ще бъде деактивиран след прехвърлянето."
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_exchange__state__received
+msgid "Received"
+msgstr "Получено"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__received_at
+msgid "Received at"
+msgstr "Получена на"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_notification.py:0
 msgid "Recipient %s has no email address in %s!"
@@ -10097,6 +10636,11 @@ msgstr "Получателят %s няма имейл адрес в %s!"
 #: code:addons/hr_rfid/models/hr_rfid_notification.py:0
 msgid "Recipient %s has no user account in %s!"
 msgstr "Получателят %s няма потребителски акаунт в %s!"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_form
+msgid "Records"
+msgstr "Записи"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_ts_line__week_id
@@ -10118,6 +10662,12 @@ msgstr "Обнови настройките"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 msgid "Refresh status"
 msgstr "Обнови статуса"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__verdict__denied
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_search
+msgid "Refused"
+msgstr "Отказан"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_count
@@ -10333,10 +10883,10 @@ msgstr "Замени съществуващи"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_replace_wiz__replace_existing
 msgid ""
 "Replace existing controllers in destination module. \n"
-"This will remove the existing controller in destination module"
+"This will remove the existing controller in destination module. If it already has a barcode door, the access given to that door is removed too, and the door of the source module takes its place."
 msgstr ""
-"Замени съществуващите контролери в целевия модул. \n"
-"Това ще премахне съществуващия контролер в целевия модул"
+"Замени съществуващи контролери в модула получател. \n"
+"Това ще премахне съществуващия контролер в модула получател. Ако той вече има баркод врата, достъпът, даден до тази врата, също се премахва и вратата на модула източник заема нейното място."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_replace_wiz_view_form
@@ -10344,12 +10894,20 @@ msgid "Replacement Wizard"
 msgstr "Съветник за замяна"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__reply
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_exchange_view_form
+msgid "Reply"
+msgstr "Отговорете"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__turnstile_reports_passage
 msgid "Reports the arms turned"
 msgstr "Отчита завъртането на рамената"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__body
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__request
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_exchange_view_form
 msgid "Request"
 msgstr "Заявка"
 
@@ -10484,9 +11042,29 @@ msgid "Save new Webstacks"
 msgstr "Запази нови Webstacks"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_form
+msgid "Scan"
+msgstr "Сканиране"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_exchange__kind__quick
+msgid "Scan asked at the reader"
+msgstr "Сканиране със запитване на четеца"
+
+#. module: hr_rfid
 #: model:onboarding.onboarding.step,description:hr_rfid.onboarding_step_scan_controllers
 msgid "Scan for RFID controllers connected to your module."
 msgstr "Сканирайте за RFID контролери, свързани с вашия модул."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__scanned_at
+msgid "Scanned at"
+msgstr "Сканиран на"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__scan_ids
+msgid "Scans"
+msgstr "Сканирания"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_key_state
@@ -10842,6 +11420,12 @@ msgid "Sent in Real Time"
 msgstr "Изпратена в реално време"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_validator__sequence
+msgid "Sequence"
+msgstr "Последователност"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_auth_fail__serial
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__serial_number
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery_row__serial
 msgid "Serial"
@@ -11195,6 +11779,30 @@ msgid "Software Emergency"
 msgstr "Програмна авария"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "Some doors are not closed"
+msgstr "Някои врати не са затворени"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "Some doors are not opened"
+msgstr "Някои врати не са отворени"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
+msgid ""
+"Some of what the barcode module sent could not be read and is not recorded. "
+"Update the firmware of the module; if it happens again, tell your "
+"administrator."
+msgstr ""
+"Част от изпратеното от баркод модула не можа да бъде прочетена и не е "
+"записана. Актуализирайте фърмуера на модула; ако това се повтори, уведомете "
+"администратора."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_replace_wiz__source_controller_ids
 msgid "Source Controller"
 msgstr "Изходен контролер"
@@ -11233,9 +11841,13 @@ msgstr ""
 "не се използва."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__state
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__state
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__state
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__state
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_emergency_group__state
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_exchange_view_search
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_search
 msgid "State"
 msgstr "Състояние"
 
@@ -11319,6 +11931,15 @@ msgid "Sunday"
 msgstr "Неделя"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__active
+msgid ""
+"Switch off to stop checking this kind of code without deleting the "
+"validator."
+msgstr ""
+"Изключете, за да спрете проверката на този вид код, без да изтривате "
+"валидатора."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__switches_alarm_lines
 msgid "Switches Alarm Lines"
 msgstr "Превключва алармените линии"
@@ -11389,6 +12010,7 @@ msgstr ""
 "откажи достъп). Използва се за одитна следа."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__system_event_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_sys_wiz__sys_ev_id
 msgid "System event"
 msgstr "Системно събитие"
@@ -11752,6 +12374,11 @@ msgstr ""
 "събитие. Уебстековете управляват комуникацията между контролерите и сървъра."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__card_id
+msgid "The access card the code stands for."
+msgstr "Картата за достъп, която кодът представлява."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__controller_id
 msgid ""
 "The access control device that manages this reader. Controllers handle "
@@ -11768,6 +12395,17 @@ msgid ""
 msgstr ""
 "Вратата за достъп, където се е случило това събитие. Представлява "
 "физическата точка на вход/изход."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__event_id
+msgid ""
+"The access event written for this scan: the request for instructions when "
+"the code was let in, the refusal when it was refused, the recorded pass of "
+"an old scan."
+msgstr ""
+"Събитието за достъп, записано за това сканиране: заявката за инструкции, "
+"когато кодът е бил пуснат, отказът, когато е бил отказан, или записаното "
+"преминаване при старо сканиране."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__group_id
@@ -11809,6 +12447,11 @@ msgstr ""
 "автоматично въз основа на групата, която редактирате."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_auth_fail__ip
+msgid "The address the request came from; of an IPv6 address, its network."
+msgstr "Адресът, от който е дошла заявката; при IPv6 адрес - неговата мрежа."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__alarm_line_id
 msgid ""
 "The alarm input/output line involved in this event. Used for security zone "
@@ -11839,15 +12482,145 @@ msgstr ""
 "на реда \"Забавяне при включване\" и запазете."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__door_ids
+msgid ""
+"The barcode doors this validator checks. Leave empty to check the codes "
+"scanned at every barcode door."
+msgstr ""
+"Баркод вратите, които този валидатор проверява. Оставете празно, за да се "
+"проверяват кодовете, сканирани на всяка баркод врата."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_scan.py:0
+msgid ""
+"The barcode module could not carry out an answer of Odoo (result %s), so the"
+" door stayed shut. If it happens again, update the firmware of the module."
+msgstr ""
+"Баркод модулът не можа да изпълни отговор на Odoo (резултат %s), затова "
+"вратата остана затворена. Ако това се повтори, актуализирайте фърмуера на "
+"модула."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
+msgid "The barcode module could not read the answer of Odoo"
+msgstr "Баркод модулът не можа да прочете отговора на Odoo"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
+msgid "The barcode module reported error %s"
+msgstr "Баркод модулът съобщи за грешка %s"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_reader.py:0
+msgid ""
+"The barcode reader of a module and its door are set by the system: they are "
+"made when the module first tells about its reader. To move them to a new "
+"module, replace the old module with it."
+msgstr ""
+"Баркод четецът на модула и неговата врата се задават от системата: те се "
+"създават, когато модулът за първи път съобщи за своя четец. За да ги "
+"преместите на нов модул, заменете стария модул с него."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__reader_id
+msgid "The barcode reader that scanned the code."
+msgstr "Баркод четецът, който е сканирал кода."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_replace_wiz.py:0
+msgid ""
+"The barcode readers and their door %(door)s moved from module %(old)s to "
+"module %(new)s."
+msgstr ""
+"Баркод четците и тяхната врата %(door)s бяха преместени от модул %(old)s към"
+" модул %(new)s."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_reader_ids
+msgid ""
+"The barcode readers of this module: number 1 is the entry reader, number 2 "
+"the exit reader. They are created when the module first tells about them: "
+"with a scan, when it connects, or when its settings are read."
+msgstr ""
+"Баркод четците на този модул: номер 1 е входният четец, номер 2 - изходният."
+" Те се създават, когато модулът за първи път съобщи за тях: при сканиране, "
+"при свързването му или при прочитане на настройките му."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_auth_fail.py:0
+msgid ""
+"The barcode requests of this module from the address %(address)s are refused"
+" for %(minutes)s minutes: %(count)s wrong keys in a row. If this is the "
+"address of the module, enter the same key in the module and here; if not, "
+"somebody is trying to guess the key, and the module works on."
+msgstr ""
+"Баркод заявките на този модул от адрес %(address)s се отхвърлят за "
+"%(minutes)s минути заради поредни грешни ключове (брой: %(count)s). Ако това"
+" е адресът на модула, въведете един и същ ключ в модула и тук; ако не е, "
+"някой се опитва да отгатне ключа, а модулът продължава да работи."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "The begin time have to be before end time"
 msgstr "Началният час трябва да бъде преди крайния час"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__reason__no_access_now
+msgid "The card does not open this door now"
+msgstr "Картата не отваря тази врата в момента"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__reason__no_holder
+msgid "The card has no holder"
+msgstr "Картата няма притежател"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid "The card is ready for use. All is Done"
 msgstr "Картата е готова за употреба. Всичко е завършено"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_scan.py:0
+msgid "The clock of the module is not set"
+msgstr "Часовникът на модула не е сверен"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_scan.py:0
+msgid "The code has the wrong length"
+msgstr "Кодът е с грешна дължина"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_scan.py:0
+msgid "The code has the wrong prefix or suffix"
+msgstr "Кодът е с грешен префикс или суфикс"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_scan.py:0
+msgid "The code is not known to the module"
+msgstr "Кодът не е познат на модула"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_validator.py:0
+msgid ""
+"The code pattern %(pattern)s cannot be read. Correct it, for example "
+"%(example)s for 8 digits or letters from A to F, or leave it empty to check "
+"every code."
+msgstr ""
+"Шаблонът на кода %(pattern)s не може да бъде прочетен. Коригирайте го, "
+"например %(example)s за 8 цифри или букви от A до F, или го оставете празен,"
+" за да се проверява всеки код."
 
 #. module: hr_rfid
 #. odoo-python
@@ -11887,6 +12660,12 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__company_id
 msgid "The company the access group belongs to."
 msgstr "Фирмата, към която принадлежи групата за достъп."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__company_id
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__company_id
+msgid "The company the module belongs to."
+msgstr "Фирмата, към която принадлежи модулът."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__company_id
@@ -11935,6 +12714,11 @@ msgid ""
 msgstr ""
 "Фирмата, към която принадлежи тази зона. Зоните са специфични за фирмата при"
 " настройки с множество фирми."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__contact_id
+msgid "The contact the code belongs to."
+msgstr "Контактът, на когото принадлежи кодът."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_res_partner_mass_wiz__partner_ids
@@ -12115,6 +12899,22 @@ msgstr ""
 "четците на тази врата, достъпът ще бъде предоставен според времевия график."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__door_id
+msgid "The door the barcode reader belongs to."
+msgstr "Вратата, към която принадлежи баркод четецът."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_door_id
+msgid ""
+"The door the barcode readers of this module belong to. Put it in an access "
+"group to say who may pass with a barcode or QR code. Computed from the "
+"barcode readers of the module."
+msgstr ""
+"Вратата, към която принадлежат баркод четците на този модул. Добавете я в "
+"група за достъп, за да определите кой може да преминава с баркод или QR код."
+" Изчислява се от баркод четците на модула."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
 msgid ""
@@ -12150,6 +12950,11 @@ msgid ""
 msgstr ""
 "Вратите, които ще бъдат отворени или затворени. Можете да изберете множество"
 " врати, за да ги контролирате едновременно."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__employee_id
+msgid "The employee the code belongs to."
+msgstr "Служителят, на когото принадлежи кодът."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_employee_rel__employee_id
@@ -12301,9 +13106,46 @@ msgid "The intervals for day %d are overlapping"
 msgstr "Интервалите за ден %d се припокриват"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_cloud_use
+msgid ""
+"The module asks Odoo about the codes it does not know itself, as the module "
+"reports it."
+msgstr ""
+"Модулът пита Odoo за кодовете, които сам не познава, според съобщеното от "
+"модула."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_local_fiscal
+msgid ""
+"The module checks fiscal receipts itself, as the module reports it. Codes of"
+" receipts are then handled by the module and not by Odoo."
+msgstr ""
+"Модулът сам проверява фискалните бонове, според съобщеното от модула. В "
+"такъв случай кодовете от боновете се обработват от модула, а не от Odoo."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form_barcode
+msgid ""
+"The module checks fiscal receipts itself. Receipt codes are\n"
+"                            handled on the module and Odoo only records them."
+msgstr ""
+"Модулът сам проверява фискалните бонове. Кодовете от боновете се\n"
+"                            обработват в модула, а Odoo само ги записва."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "The module does not be behind NAT!"
 msgstr "Модулът не трябва да е зад NAT!"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid ""
+"The module has barcode readers and no controllers. You will find the readers"
+" and their door on its Barcode page."
+msgstr ""
+"Модулът има баркод четци и няма контролери. Четците и тяхната врата ще "
+"намерите на неговата страница „Баркод“."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12338,9 +13180,32 @@ msgstr ""
 "време не е налична."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__body_is_latin1
+msgid ""
+"The module sent characters that are not UTF-8 text; they were read as "
+"Latin-1."
+msgstr ""
+"Модулът е изпратил знаци, които не са текст в UTF-8; те са прочетени като "
+"Latin-1."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__webstack_id
 msgid "The module that sent the event."
 msgstr "Модулът, който е изпратил събитието."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__webstack_id
+msgid "The module that sent the request."
+msgstr "Модулът, изпратил заявката."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_cloud_validation
+msgid ""
+"The module waits for the answer of Odoo before it opens the door, as the "
+"module reports it."
+msgstr ""
+"Модулът изчаква отговора на Odoo, преди да отвори вратата, според съобщеното"
+" от модула."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12351,6 +13216,27 @@ msgid ""
 msgstr ""
 "Модулът е рестартиран. Необходими са до 10 секунди за възстановяване на "
 "работните условия."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__webstack_id
+msgid "The module whose barcode reader scanned the code."
+msgstr "Модулът, чийто баркод четец е сканирал кода."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__barcode_webstack_id
+msgid ""
+"The module whose barcode reader this is. Such a reader is not wired to a "
+"controller: it is the reader port of the module itself, and it is created "
+"when the module first tells about it: with a scan, when it connects, or when"
+" its settings are read. Number 1 is the entry reader, number 2 the exit "
+"reader. Set by the system only: it says whose scans the reader brings."
+msgstr ""
+"Модулът, на който е този баркод четец. Такъв четец не е свързан към "
+"контролер: това е портът за четец на самия модул и се създава, когато "
+"модулът за първи път съобщи за него: при сканиране, при свързването му или "
+"при прочитане на настройките му. Номер 1 е входният четец, номер 2 - "
+"изходният. Задава се само от системата: определя чии сканирания носи "
+"четецът."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__humidity
@@ -12391,6 +13277,18 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_barcode.py:0
+msgid ""
+"The new module already has a barcode door with access groups: %s. Tick "
+"Replace Existing to give its place to the door of the old module, or remove "
+"the door from its access groups first."
+msgstr ""
+"Новият модул вече има баркод врата с групи за достъп: %s. Отметнете „Замени "
+"съществуващи“, за да заеме вратата на стария модул нейното място, или първо "
+"премахнете вратата от нейните групи за достъп."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_card.py:0
 msgid ""
 "The number \"%(entered)s\" is longer than the %(limit)d characters a card "
@@ -12404,6 +13302,15 @@ msgstr ""
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "The number is not in range"
 msgstr "Числото е извън допустимия диапазон"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__pass_event_id
+msgid ""
+"The pass written when the module confirmed that the door opened. This is the"
+" one attendance and visits count."
+msgstr ""
+"Преминаването, записано, когато модулът е потвърдил, че вратата се е "
+"отворила. Именно то се отчита за присъствията и посещенията."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__controller_id
@@ -12535,6 +13442,44 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
+msgid "The request could not be handled this time either"
+msgstr "Заявката и този път не можа да бъде обработена"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
+msgid ""
+"The request could not be handled. Handle it again; if it fails again, give "
+"your administrator its number: %s."
+msgstr ""
+"Заявката не можа да бъде обработена. Обработете я отново; ако пак не успее, "
+"дайте на администратора нейния номер: %s."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__body
+msgid ""
+"The request exactly as the module sent it, with its key left out. It holds "
+"the codes of everybody who scanned, also of the companies the module is "
+"shared with, so only the system administrator sees it."
+msgstr ""
+"Заявката точно както я е изпратил модулът, без ключа му. Тя съдържа кодовете"
+" на всички, които са сканирали, включително от фирмите, с които модулът е "
+"споделен, затова я вижда само системният администратор."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
+msgid "The request is handled"
+msgstr "Заявката е обработена"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__exchange_id
+msgid "The request of the module this scan came in."
+msgstr "Заявката на модула, с която е получено това сканиране."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "The requested day is not in the range!"
 msgstr "Заявеният ден е извън допустимия диапазон!"
@@ -12547,6 +13492,25 @@ msgid ""
 msgstr ""
 "Крайният списък с врати - директно добавените врати и всички врати, "
 "наследени от групите по-горе."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__result_code
+msgid ""
+"The result the module reported for the answer: 0 carried out, 11 too late. "
+"Any other number: the module could not carry out the answer."
+msgstr ""
+"Резултатът, който модулът е съобщил за отговора: 0 - изпълнен, 11 - твърде "
+"късно. Всяко друго число: модулът не е могъл да изпълни отговора."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__scan_ids
+msgid "The scans this request carried."
+msgstr "Сканиранията, получени с тази заявка."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_auth_fail__serial
+msgid "The serial the request gave."
+msgstr "Серийният номер, посочен в заявката."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_system__door_id
@@ -12576,6 +13540,15 @@ msgid ""
 msgstr ""
 "Системното събитие, съдържащо информацията за непознатата карта, която "
 "трябва да бъде регистрирана."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__system_event_id
+msgid ""
+"The system event written when the code was not known, the clock of the "
+"module was not set, or the module could not carry out the answer."
+msgstr ""
+"Системното събитие, записано, когато кодът не е бил познат, часовникът на "
+"модула не е бил сверен или модулът не е могъл да изпълни отговора."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th_log__temperature
@@ -12728,6 +13701,32 @@ msgstr ""
 "Потребителят ще може да вижда PIN кодовете на потребителите за системата"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__company_id
+msgid ""
+"The validator checks codes scanned on the modules of this company (and the "
+"companies they are shared with). A validator with no company checks the "
+"codes of every company; only the system administrator can add or change one."
+msgstr ""
+"Валидаторът проверява кодовете, сканирани на модулите на тази фирма (и на "
+"фирмите, с които те са споделени). Валидатор без фирма проверява кодовете на"
+" всички фирми; само системният администратор може да добавя или променя "
+"такъв."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__validator_id
+msgid "The validator that recognised the code and decided."
+msgstr "Валидаторът, който е разпознал кода и е взел решението."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__sequence
+msgid ""
+"The validators are tried in this order; the first one that recognises the "
+"scanned code decides. The smaller number is tried first."
+msgstr ""
+"Валидаторите се изпробват в този ред; решава първият, който разпознае "
+"сканирания код. По-малкото число се изпробва първо."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__webstack_id
 msgid ""
 "The webstack module that connects this door's controller to the system. This"
@@ -12761,6 +13760,16 @@ msgid "There are no factory defaults for this type of controller."
 msgstr "Няма фабрични настройки по подразбиране за този тип контролер."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid ""
+"These doors cannot be controlled from here and are left as they are: %s. A "
+"door with a barcode reader opens only when a code is shown at it."
+msgstr ""
+"Тези врати не могат да се управляват оттук и остават непроменени: %s. Врата "
+"с баркод четец се отваря само когато на него бъде показан код."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_department_add_def_acc_grs__acc_gr
 msgid ""
 "This access group will be added to the department's available groups AND set"
@@ -12788,6 +13797,30 @@ msgid ""
 msgstr ""
 "Тази аларма в момента е ДЕАКТИВИРАНА и не следи. Щракнете, за да АКТИВИРАТЕ "
 "и да започнете наблюдение за нарушения."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid ""
+"This door is driven by a camera, so it cannot be controlled from here. To "
+"let somebody in, give them a card with their plate number and access to this"
+" door."
+msgstr ""
+"Тази врата се управлява от камера, затова не може да се управлява оттук. За "
+"да пуснете някого, дайте му карта с регистрационния номер на автомобила му и"
+" достъп до тази врата."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid ""
+"This door opens only when a barcode or QR code is shown at its reader, so it"
+" cannot be controlled from here. To let somebody in, give them a barcode "
+"card with access to this door."
+msgstr ""
+"Тази врата се отваря само когато на четеца ѝ бъде показан баркод или QR код,"
+" затова не може да се управлява оттук. За да пуснете някого, дайте му баркод"
+" карта с достъп до тази врата."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_wizard__acc_gr_doors
@@ -13405,10 +14438,21 @@ msgid "Unknown Plate"
 msgstr "Неизвестна табела"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__reason__unknown_code
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__verdict__unknown
+msgid "Unknown code"
+msgstr "Непознат код"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_hw_events.py:0
 msgid "Unknown event. Please contact with your support!"
 msgstr "Непознато събитие. Моля, свържете се с вашия екип за поддръжка!"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__fw_type__2
+msgid "Unknown to the module"
+msgstr "Непознат на модула"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.card_barcode_report_template_foldable_badge
@@ -13738,6 +14782,26 @@ msgid "Waiting for Approval"
 msgstr "Чака разрешение"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__state__decided
+msgid "Waiting for the module"
+msgstr "Изчакване на модула"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__state
+msgid ""
+"Waiting for the module: Odoo has answered and waits to hear that the module carried it out.\n"
+"Confirmed: the module carried the answer out.\n"
+"Not opened: the answer was to open, but the door stayed shut: the answer reached the reader too late, or the module could not carry it out (see the module result).\n"
+"Not confirmed: the module never reported back; the door may or may not have opened.\n"
+"History: an old scan from the memory of the module, recorded only."
+msgstr ""
+"Изчакване на модула: Odoo е отговорил и чака потвърждение, че модулът е изпълнил отговора.\n"
+"Потвърден: модулът е изпълнил отговора.\n"
+"Неотворена: отговорът е бил за отваряне, но вратата е останала затворена: отговорът е достигнал четеца твърде късно или модулът не е могъл да го изпълни (вижте резултата от модула).\n"
+"Непотвърдено: модулът не е докладвал обратно; вратата може да се е отворила, а може и да не е.\n"
+"История: старо сканиране от паметта на модула, само записано."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
 msgid "Web"
 msgstr "Уеб"
@@ -13839,6 +14903,14 @@ msgid "Week"
 msgstr "Седмица"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__verdict
+msgid ""
+"What Odoo told the module to do. Empty for a scan that only reports history."
+msgstr ""
+"Какво Odoo е наредил на модула да направи. Празно при сканиране, което само "
+"докладва история."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__what_to_do
 msgid "What To Do"
 msgstr "Какво да направи"
@@ -13857,6 +14929,15 @@ msgstr ""
 "прочети контролери."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__validator_type
+msgid ""
+"What the code stands for. Access card: the 8 characters printed on a barcode"
+" or QR card, checked against the access rights of its holder."
+msgstr ""
+"Какво представлява кодът. Карта за достъп: 8-те знака, отпечатани на карта с"
+" баркод или QR код, проверявани спрямо правата за достъп на притежателя ѝ."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ev_sig
 msgid ""
 "What the event is: its code, reader, card and extra data. Two passages in "
@@ -13870,9 +14951,64 @@ msgstr ""
 "второто; това поле ги различава. \"-\" за заявка, запазена без него."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__fw_type
+msgid ""
+"What the module itself made of the code when it read it. A code it could not"
+" check on its own is asked of Odoo."
+msgstr ""
+"Как самият модул е преценил кода, когато го е прочел. За код, който не може "
+"да провери сам, се пита Odoo."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__reply
+msgid "What the module was answered."
+msgstr "Какво е отговорено на модула."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_row__event_number
 msgid "What the outs are set to when this event occurs"
 msgstr "На какво се задават изходите, когато възникне това събитие"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__raw_code
+msgid ""
+"What the reader read, with the prefix and suffix, when the module cut "
+"something off."
+msgstr ""
+"Прочетеното от четеца, заедно с префикса и суфикса, когато модулът е отрязал"
+" нещо."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__code
+msgid ""
+"What the reader read, without the prefix and suffix the module cuts off."
+msgstr "Прочетеното от четеца, без префикса и суфикса, които модулът отрязва."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__kind
+msgid ""
+"What the request carried: a scan somebody is waiting for, old scans from the"
+" memory of the module, or the module reporting how it carried out our "
+"answers. Other: an error the module reported, or a request that is not "
+"handled yet."
+msgstr ""
+"Какво съдържа заявката: сканиране, за което някой чака, стари сканирания от "
+"паметта на модула или доклад на модула как е изпълнил отговорите ни. Друго: "
+"грешка, съобщена от модула, или заявка, която още не е обработена."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__name
+msgid "What this validator checks, for example \"Access cards\"."
+msgstr "Какво проверява този валидатор, например „Карти за достъп“."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__error
+msgid ""
+"What went wrong when the request was handled. The technical details are in "
+"the server log."
+msgstr ""
+"Какво се е объркало при обработката на заявката. Техническите подробности са"
+" в лога на сървъра."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_command_view_form
@@ -13880,6 +15016,11 @@ msgstr "На какво се задават изходите, когато въ�
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_form
 msgid "When"
 msgstr "Кога"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__decided_at
+msgid "When Odoo gave its answer."
+msgstr "Кога Odoo е дал своя отговор."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__alarm_sensor_events
@@ -13929,6 +15070,15 @@ msgstr ""
 "мениджъри, които трябва да управляват алармената система."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__scanned_at
+msgid ""
+"When the code was scanned, by the clock of the module. When the module clock"
+" is not set it is the time the request reached us."
+msgstr ""
+"Кога е сканиран кодът според часовника на модула. Когато часовникът на "
+"модула не е сверен, това е времето, в което заявката е достигнала до нас."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__asked_at
 msgid ""
 "When the command was last asked for: when it was created, when the same "
@@ -13957,6 +15107,11 @@ msgstr ""
 msgid "When the first message with a wrong key of the current count came."
 msgstr ""
 "Кога е пристигнало първото съобщение с грешен ключ от текущото броене."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__received_at
+msgid "When the request reached us."
+msgstr "Кога заявката е достигнала до нас."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__turnstile_no_turn_reported_at
@@ -14027,6 +15182,17 @@ msgstr ""
 "време не е налична."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__can_be_changed
+msgid ""
+"Whether you may change this validator. One with no company decides for every"
+" company, so only the system administrator may. Computed from the company "
+"and from who is asking."
+msgstr ""
+"Дали можете да променяте този валидатор. Валидатор без фирма решава за "
+"всички фирми, затова само системният администратор може да го променя. "
+"Изчислява се според фирмата и според това кой пита."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
@@ -14094,6 +15260,19 @@ msgstr ""
 " или получи нови дати. Заедно с притежателя: лицето е архивирано и картата "
 "заработва отново, когато то бъде възстановено. Празно, когато картата работи"
 " или изчаква датите си."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__reason
+msgid ""
+"Why the code was refused. Unknown code: no validator recognised it. No "
+"holder: the card is given to nobody. Does not open this door now: check the "
+"access groups of the person, the time schedule, the expiry and the visits "
+"left. Empty for a code that was let in and for an old scan."
+msgstr ""
+"Защо кодът е отказан. Непознат код: никой валидатор не го е разпознал. Без "
+"притежател: картата не е дадена на никого. Не отваря тази врата в момента: "
+"проверете групите за достъп на лицето, времевия график, срока на валидност и"
+" оставащите посещения. Празно за код, който е пуснат, и за старо сканиране."
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__card_input_type__w34s
@@ -14214,6 +15393,27 @@ msgstr "Запис на времеви графици"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__4
 msgid "Wrong Value/Parameter"
 msgstr "Грешна стойност/параметър"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__fw_type__6
+msgid "Wrong length"
+msgstr "Грешна дължина"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__fw_type__7
+msgid "Wrong prefix or suffix"
+msgstr "Грешен префикс или суфикс"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__is_quick
+msgid ""
+"Yes when the person was waiting at the reader for the answer. No when the "
+"module reports an old scan from its memory: it is only recorded and never "
+"opens a door."
+msgstr ""
+"Да, когато лицето е чакало на четеца за отговора. Не, когато модулът "
+"докладва старо сканиране от паметта си: то само се записва и никога не "
+"отваря врата."
 
 #. module: hr_rfid
 #. odoo-python
@@ -14395,6 +15595,11 @@ msgstr "по Сензор"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_view_kanban
 msgid "controller(s)"
 msgstr "контролер(и)"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_validator_view_list
+msgid "e.g. [0-9A-F]{8}"
+msgstr "напр. [0-9A-F]{8}"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__22

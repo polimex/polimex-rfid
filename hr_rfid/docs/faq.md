@@ -176,3 +176,121 @@ controllers - for whoever maintains or supports this module.
   name is "product - buyer". Without it every text search in that box raised "Cannot convert
   hr.rfid.event.user.name to SQL because it is not stored" (client case,
   10.11.2026).
+
+### The barcode entry (`controllers/main.py`, `models/hr_rfid_barcode_*.py`)
+
+- **Addresses:** `POST /hr/rfid/barcode`; the same documents are also recognised
+  at `/v11` and `/hr/rfid/event` (`_is_barcode_request`). The answer is a bare
+  JSON array of commands with status 200; every refusal is the same 403 with an
+  empty body (unknown serial, wrong key, module switched off, locked serial, a
+  body that cannot be read). A body that is not UTF-8 is read as Latin-1 at all
+  three addresses, so the bytes of a code are kept. The answer is never longer
+  than 1900 bytes, because a module reads 2048: commands that do not fit are not
+  sent and their scans end as `unconfirmed`.
+- **Limits, from what the firmware can send** (a batch of 20 scans, a buffer of
+  6144 bytes at the reader port, a code sent twice): a body of 128 KiB
+  (`BARCODE_BODY_MAX_BYTES`), 100 scans or answers in a request
+  (`BARCODE_MAX_ITEMS`), a code of 8192 characters (`CODE_MAX_CHARS`). A bigger
+  request is refused before anything of it is looked up or kept (413 at its own
+  address, 403 at the shared ones); a longer code counts as a scan that cannot be
+  read. The reports of ordinary modules have no such limits.
+- **The log** has one line for a barcode request: the serial, how many scans and
+  of which types, how many answers. The key and the codes are never written there,
+  also when the request lacks its serial or its key and so is not handled as one.
+- **The language:** what is written because of a module (its system events, the
+  names of its readers and door, the error of a request) is in the language of the
+  module's company (`_bc_in_company_lang`), whoever handles the request again. Why a
+  code was refused is a value (`hr.rfid.barcode.scan.reason`), read by everybody in
+  his own language.
+- **Three documents:** scans (`events`, key as four hexadecimal characters),
+  results of our commands (`results`, key as a decimal number) and an error
+  (`err`; 67 = the module could not read our answer), which becomes a system
+  event of the module.
+- **`hr.rfid.barcode.exchange`** keeps each request, without its key, before it
+  is handled; the handling runs in a savepoint and a failure leaves the request
+  `failed`, with a system event of the module. `action_reprocess` and the cron
+  (up to 3 attempts, then a second event) handle it again as history: no answer,
+  no door. Nobody writes a request (its `webstack_id` and `body` are handled as sent
+  by the module): `action_reprocess` asks for the manager group and works with all
+  rights. `body` holds the codes of everybody, so only `base.group_system` reads
+  it. A scan or a result that cannot be read is counted in `error` and told
+  by a system event; the others in the request are recorded. A conflict of the
+  database is raised, for Odoo to run the request again; in the cron it stops
+  only its own request, which keeps its attempts and waits for the next run. The
+  cron commits after each request (`_commit_progress`). `error` never holds the
+  text of the exception: it gives the number of the request to look for in the log.
+- **`webstack._bc_tell`** writes the system events about the module itself; the
+  same one within a few minutes is counted in `occurrences`.
+- **A shared module:** `_module_of_the_door()` is the module of a door with or
+  without a controller - use it, and not `door.webstack_id`, wherever sharing is
+  asked about. The company the module is shared with sees the door, its readers and
+  what its own people did; scans and passes with no person, the system events that
+  name the door and the exchanges are the owner's only. The owner in turn does not
+  see the scans of the other company's people. The system event of an answer the
+  module could not carry out names the scan, not the code, when the person is known.
+  A guard with "own department" sees only the scans of the employees of his
+  department.
+- **Which module a barcode reader is of, and which door it opens**, is written by
+  the system only (`hr.rfid.reader._bc_links_kept`), also through the door, the
+  module or the controller. Call such code with `sudo()`. The readers of controllers
+  are free as before.
+- **System events with no controller** belong to the company of their module, or
+  of their camera; only an event with neither is seen by every company.
+- **Record rules of another module:** `polimex_ip_cam` replaces the rules of the
+  readers and events by the same external id, so a branch added here is added
+  there too (`test_barcode_readers_beside_cameras.py`).
+- **Replacing a module:** the wizard calls `webstack._bc_take_over(source,
+  replace_existing)`: the readers and the door change module, and what a door made
+  by the first scan of the new module recorded goes to the door that came.
+- **No reader, no door:** deleting the module or its last barcode reader deletes
+  the door (`_bc_unlink_without_readers`). A door of a controller is not touched.
+- **A scan somebody waits for** has `q`, or is alone, with a reader number that
+  is not 0 and a time within 10 seconds (`_bc_is_quick`). Everything else is
+  history. The same code at the same second and module is one scan, however late it
+  comes again (`_bc_seen_before` looks in the scans, then takes a claim); the time 0
+  and the type 3 of a module without a clock are not compared. A time that cannot
+  be true is compared (the repeat brings the same one), by the claim only, so for
+  the days claims are kept.
+- **Requests of a module of no company** are kept as long as a new company keeps its
+  events (the default of `event_lifetime`); the others by the setting of the company.
+- **An old scan opens nothing**, also with `q`: more than 5 minutes by the clock of
+  the module (`QUICK_SCAN_MAX_AGE_S`) and it is history, with a system event that
+  asks to check the clock. A time more than a day ahead of the reception of the
+  request (`is_clock_set`) is treated as a clock that is not set: the scan gets the
+  time of the reception, also when the request is handled again days later.
+- **A module whose clock is not set yet** sends every read at once as type 3, with
+  the time 0, whatever its settings for checking in the cloud, and Odoo answers it
+  by its own time. Newer module software adds `code` (without the prefix and
+  suffix) and the kind of the code (`bc_t` 1 barcode, 2 card), and the scan is
+  decided like any other. Older software sends only `data`, as read: with a prefix
+  or suffix set on the module it is in the code, so the code is not recognised
+  and the door stays shut until the clock is set. Odoo does not know the prefix;
+  set the clock of the module (or update its software).
+- **Such a scan without `q`** opens only when the request has no `bc_t` (firmware 1.66
+  and 1.69 send a scan at once without it) or names the kind of the code (1 or 2). With
+  `bc_t` 0 it may come from the memory of the module, also when it names a reader, so
+  it is recorded as history.
+- **Events:** granted -> user event "64", and only a result 0 of the module adds
+  the passage "1"; any other result of an approval -> `not_opened` (11 = too
+  late; the rest are faults and leave a system event); nothing within 60 seconds
+  -> `unconfirmed` (cron), and a result that comes later still counts.
+- **A new kind of code:** `selection_add` a value to
+  `hr.rfid.barcode.validator.validator_type` and add the method
+  `_bc_decide_<value>(scan)` returning a `BarcodeVerdict`; add its reasons for a
+  refusal to `hr.rfid.barcode.scan.reason` the same way. A verdict may name a
+  person without a card (a ticket): both events carry the person. A validator with
+  no company decides for every company, so only `base.group_system` changes it.
+- **A pattern that would not finish is not saved:** `barcode_pattern.check_pattern`
+  counts the ways the pattern can take one code apart and refuses more than 5000 -
+  a repeated part inside a repeated part, or several that can take the same
+  characters (`.+-.+-[0-9]+`; `[^-]+-[^-]+-[0-9]+` and `.{1,9}-.{1,9}-[0-9]+` are
+  fine). Looking ahead or behind from inside a repeated part, settings of one group
+  (`(?i:...)`) and conditions on a group cannot be counted and are refused with a
+  message of their own. A code longer than 1024
+  characters is not compared and matches no pattern.
+- **Guessing keys:** `hr.rfid.barcode.auth.fail` counts the wrong keys per
+  serial and address (an IPv6 address with its /64 network); ten within ten minutes
+  refuse the serial from that address for ten minutes from the last one, also with
+  the right key. The module, at another address, works on. Behind a proxy Odoo needs
+  `proxy_mode`, else every request has the address of the proxy. Only barcode requests are counted and refused, at
+  every address: an ordinary module is never locked out, whatever key it shows.

@@ -21,12 +21,25 @@
              this module would silently revoke visibility hr_rfid grants.
              hr_rfid splits these rules per operation (a sharing company only
              READS the owner's hardware), so the overrides mirror the split:
-             the shared branch appears in the read rule only. -->
+             the shared branch appears in the read rule only.
+             The barcode branches come from there as well: a module's barcode
+             reader has no controller, like a camera's one, and without them it
+             (its door's events too) would be everybody's. -->
         <record id="hr_rfid.ir_rule_hr_rfid_reader_multi_company" model="ir.rule">
             <field name="name">HR RFID Readers Camera: Multi Company</field>
             <field name="model_id" ref="model_hr_rfid_reader"/>
             <field name="global" eval="True"/>
-            <field name="domain_force">['|', '|', '|', '|', ('camera_id.company_id', 'in', company_ids), ('controller_id', '=', False), ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids), ('webstack_id.shared_company_ids', 'in', company_ids)]</field>
+            <field name="domain_force">[
+                '|', '|', '|', '|', '|', '|', '|',
+                ('camera_id.company_id', 'in', company_ids),
+                '&amp;', ('controller_id', '=', False), ('barcode_webstack_id', '=', False),
+                ('webstack_id.company_id', '=', False),
+                ('webstack_id.company_id', 'in', company_ids),
+                ('webstack_id.shared_company_ids', 'in', company_ids),
+                ('barcode_webstack_id.company_id', '=', False),
+                ('barcode_webstack_id.company_id', 'in', company_ids),
+                ('barcode_webstack_id.shared_company_ids', 'in', company_ids)
+            ]</field>
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="False"/>
             <field name="perm_create" eval="False"/>
@@ -37,18 +50,45 @@
             <field name="name">HR RFID Readers Camera: Multi Company (change)</field>
             <field name="model_id" ref="model_hr_rfid_reader"/>
             <field name="global" eval="True"/>
-            <field name="domain_force">['|', '|', '|', ('camera_id.company_id', 'in', company_ids), ('controller_id', '=', False), ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]</field>
+            <field name="domain_force">[
+                '|', '|', '|', '|', '|',
+                ('camera_id.company_id', 'in', company_ids),
+                '&amp;', ('controller_id', '=', False), ('barcode_webstack_id', '=', False),
+                ('webstack_id.company_id', '=', False),
+                ('webstack_id.company_id', 'in', company_ids),
+                ('barcode_webstack_id.company_id', '=', False),
+                ('barcode_webstack_id.company_id', 'in', company_ids)
+            ]</field>
             <field name="perm_read" eval="False"/>
             <field name="perm_write" eval="True"/>
             <field name="perm_create" eval="True"/>
             <field name="perm_unlink" eval="True"/>
         </record>
 
+        <!-- A camera has neither a controller nor a module, so what it says
+             would be an event of no equipment, which is everybody's: it belongs
+             to the camera's company. A camera of no company is everybody's, as
+             the camera itself is. -->
         <record id="hr_rfid.ir_rule_hr_rfid_event_system_multi_company" model="ir.rule">
             <field name="name">HR RFID System Events Camera: Multi Company</field>
             <field name="model_id" ref="model_hr_rfid_event_system"/>
             <field name="global" eval="True"/>
-            <field name="domain_force">['|', '|', '|', '|', ('camera_id.company_id', 'in', company_ids), ('controller_id', '=', False), ('controller_id.webstack_id.company_id', '=', False), ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]</field>
+            <field name="domain_force">[
+                '|', '|', '|', '|', '|', '|', '|',
+                ('camera_id.company_id', 'in', company_ids),
+                '&amp;', ('camera_id', '!=', False), ('camera_id.company_id', '=', False),
+                '&amp;', '&amp;', ('controller_id', '=', False), ('webstack_id', '=', False),
+                '&amp;', ('camera_id', '=', False),
+                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
+                '&amp;', ('controller_id', '=', False),
+                '|', ('webstack_id.company_id', 'in', company_ids + [False]),
+                '&amp;', ('webstack_id.shared_company_ids', 'in', company_ids),
+                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
+                ('controller_id.webstack_id.company_id', '=', False),
+                ('controller_id.webstack_id.company_id', 'in', company_ids),
+                ('controller_id.webstack_id.shared_company_ids', 'in', company_ids),
+                ('door_id.reader_ids.barcode_webstack_id.company_id', 'in', company_ids)
+            ]</field>
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="False"/>
             <field name="perm_create" eval="False"/>
@@ -59,7 +99,19 @@
             <field name="name">HR RFID System Events Camera: Multi Company (change)</field>
             <field name="model_id" ref="model_hr_rfid_event_system"/>
             <field name="global" eval="True"/>
-            <field name="domain_force">['|', '|', '|', ('camera_id.company_id', 'in', company_ids), ('controller_id', '=', False), ('controller_id.webstack_id.company_id', '=', False), ('controller_id.webstack_id.company_id', 'in', company_ids)]</field>
+            <field name="domain_force">[
+                '|', '|', '|', '|', '|', '|',
+                ('camera_id.company_id', 'in', company_ids),
+                '&amp;', ('camera_id', '!=', False), ('camera_id.company_id', '=', False),
+                '&amp;', '&amp;', ('controller_id', '=', False), ('webstack_id', '=', False),
+                '&amp;', ('camera_id', '=', False),
+                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
+                '&amp;', ('controller_id', '=', False),
+                ('webstack_id.company_id', 'in', company_ids + [False]),
+                ('controller_id.webstack_id.company_id', '=', False),
+                ('controller_id.webstack_id.company_id', 'in', company_ids),
+                ('door_id.reader_ids.barcode_webstack_id.company_id', 'in', company_ids)
+            ]</field>
             <field name="perm_read" eval="False"/>
             <field name="perm_write" eval="True"/>
             <field name="perm_create" eval="True"/>
@@ -84,10 +136,13 @@
                 '|', ('employee_id.company_id', 'in', company_ids),
                 ('employee_id.company_id', '=', False),
                 '|', ('contact_id.company_id', 'in', company_ids),
-                ('contact_id.company_id', '=', False),
+                '&amp;', ('contact_id.company_id', '=', False),
+                '|', '|', ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
+                ('reader_id.barcode_webstack_id.company_id', '=', False),
+                '!', ('reader_id.barcode_webstack_id', '!=', False),
                 '&amp;', ('employee_id', '=', False),
                 '&amp;', ('contact_id', '=', False),
-                '|', '|', '|', '|', '|', '|', '|', '|',
+                '|', '|', '|', '|', '|', '|', '|', '|', '|', '|',
                 ('camera_id.company_id', 'in', company_ids),
                 ('camera_id.company_id', '=', False),
                 ('reader_id.camera_id.company_id', 'in', company_ids),
@@ -95,9 +150,12 @@
                 ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
                 ('reader_id.controller_id.webstack_id.shared_company_ids', 'in', company_ids),
                 '&amp;', ('reader_id', '=', False), ('camera_id', '=', False),
-                '&amp;', ('reader_id.controller_id', '=', False),
+                '&amp;', '&amp;', ('reader_id.controller_id', '=', False),
                 ('reader_id.camera_id', '=', False),
-                ('reader_id.controller_id.webstack_id.company_id', '=', False)
+                ('reader_id.barcode_webstack_id', '=', False),
+                ('reader_id.controller_id.webstack_id.company_id', '=', False),
+                ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
+                ('reader_id.barcode_webstack_id.company_id', '=', False)
             ]</field>
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="False"/>
@@ -115,16 +173,19 @@
                 ('contact_id.company_id', 'in', company_ids),
                 '&amp;', ('employee_id', '=', False),
                 '&amp;', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False),
-                '|', '|', '|', '|', '|', '|', '|',
+                '|', '|', '|', '|', '|', '|', '|', '|', '|',
                 ('camera_id.company_id', 'in', company_ids),
                 ('camera_id.company_id', '=', False),
                 ('reader_id.camera_id.company_id', 'in', company_ids),
                 ('reader_id.camera_id.company_id', '=', False),
                 ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
                 '&amp;', ('reader_id', '=', False), ('camera_id', '=', False),
-                '&amp;', ('reader_id.controller_id', '=', False),
+                '&amp;', '&amp;', ('reader_id.controller_id', '=', False),
                 ('reader_id.camera_id', '=', False),
-                ('reader_id.controller_id.webstack_id.company_id', '=', False)
+                ('reader_id.barcode_webstack_id', '=', False),
+                ('reader_id.controller_id.webstack_id.company_id', '=', False),
+                ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
+                ('reader_id.barcode_webstack_id.company_id', '=', False)
             ]</field>
             <field name="perm_read" eval="False"/>
             <field name="perm_write" eval="True"/>

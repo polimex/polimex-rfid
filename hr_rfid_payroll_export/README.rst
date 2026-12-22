@@ -146,8 +146,8 @@ overrides:
 The rows come from ``_rows_passes`` and ``_rows_attendance`` (one row per
 person and local day, of the people of the export's company, including those
 who left). A pass belongs to the company of its door (the company of the
-reader's controller, as the RFID set scopes its events), whichever company
-employs the person; its way, in or out, is ``_direction()`` of the event - the
+reader's controller, or of the module a barcode reader is on, as the RFID set
+scopes its events), whichever company employs the person; its way, in or out, is ``_direction()`` of the event - the
 reader's direction, or the work code of a reader that takes work codes. A pass
 without a way is left out. Times are in each person's local time - the time
 zone of the employee, as the attendance of the RFID set reads it. A person

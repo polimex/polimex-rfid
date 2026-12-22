@@ -23,6 +23,7 @@ from unittest.mock import patch
 from odoo.tests import TransactionCase, freeze_time
 
 from odoo.addons.hr_attendance_multi_rfid.tests.common import in_sofia, one_door
+from odoo.addons.hr_rfid_payroll_export.tests.common import set_passes_aside
 
 NOON_IN_SOFIA = "2026-11-11 10:00:00"
 FIRST_DAY = date(2026, 11, 9)
@@ -220,6 +221,7 @@ class PeopleAtADoor:
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        set_passes_aside(cls.env)
         cls.company = cls.env.company
         # The company's days, and so "today" of the export, are Sofia days.
         cls.company.resource_calendar_id.tz = "Europe/Sofia"

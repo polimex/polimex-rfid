@@ -5,7 +5,6 @@ from odoo.addons.hr_rfid.models.hr_rfid_door import HrRfidDoor
 from odoo.addons.hr_rfid.controllers.polimex import bytes_to_num
 from odoo import fields, models, api, exceptions, _, SUPERUSER_ID
 from odoo.fields import Domain
-from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 from enum import Enum
 
 import logging
@@ -851,7 +850,7 @@ class HrRfidCommands(models.Model):
         try:
             with self.env.cr.savepoint():
                 late._close_not_sent()
-        except (*PG_CONCURRENCY_EXCEPTIONS_TO_RETRY, exceptions.ConcurrencyError):
+        except polimex.RUN_AGAIN_ERRORS:
             _logger.info(
                 'Commands %s are past their moment and are being closed by '
                 'another transaction; left to it.', late.ids)

@@ -64,3 +64,9 @@ from . import test_passages_are_changed_by_their_company
 from . import test_hr_officer_keeps_employees
 from . import test_hotel_readers
 from . import test_a_module_is_approved_once
+from . import test_barcode_processes
+from . import test_barcode_security
+from . import test_barcode_validators
+from . import test_barcode_door_and_module
+from . import test_barcode_limits
+from . import test_barcode_tours
