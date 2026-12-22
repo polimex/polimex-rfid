@@ -565,6 +565,9 @@ class HrRfidDoor(models.Model):
     def change_apb_flag(self, card, can_exit=True):
         command_env = self.env['hr.rfid.command']
         for door in self:
+            if door.controller_id.is_relay_ctrl():
+                # There these bits are relays: the flag would open other doors.
+                continue
             if door.number == 1:
                 rights = 0x40  # Bit 7
             else:
@@ -784,10 +787,11 @@ class HrRfidCardDoorRel(models.Model):
         self.time_schedule_id = new_ts
 
     def pin_code_changed(self):
-        self._create_add_card_command()
+        # Who may change cards need not write commands: queued as in create().
+        self.with_user(SUPERUSER_ID)._create_add_card_command()
 
     def card_number_changed(self, old_number):
-        for rel in self:
+        for rel in self.with_user(SUPERUSER_ID):
             if old_number != rel.card_id.internal_number:
                 rel._create_remove_card_command(old_number)
                 rel._create_add_card_command()

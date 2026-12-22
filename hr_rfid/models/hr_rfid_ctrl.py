@@ -1051,7 +1051,7 @@ class HrRfidController(models.Model):
             m = masks or c.inputs_mask or 0
             cmd_masks = [int(m >> (i * 7)) & 0x7F for i in range(5)]
             cmd_data = ''.join(['%02X' % d for d in cmd_masks])
-            result += self._base_command('DD', cmd_data)
+            result += c._base_command('DD', cmd_data)
             c.inputs_mask = m
         return result
 

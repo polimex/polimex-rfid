@@ -8421,3 +8421,12 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__23
 msgid "iTemp 4R"
 msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"Not sent again: %s. Something newer was asked about the same cards or "
+"setting. If the newer command has failed, send that one again. To write all "
+"cards to the controller again, use \"Reload cards\"."
+msgstr ""
