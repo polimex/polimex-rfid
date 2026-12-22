@@ -199,6 +199,9 @@ access_group.emergency_open()
 
 ### Common Issues
 
+- **A command has been waiting for weeks** - a change made while a module is out of touch is not lost: a card taken away or a new schedule waits, however long, and goes to the controller when the module reports again. Until then the controller works with what it had. When the module is replaced with the wizard, the new one gets them. All other commands are removed after 14 days.
+- **"Not sent again" when a command is sent again** - something newer was asked about the same card or setting (the card was taken away after it was given). Sending the old command would bring the old state back. If the newer command has failed, send that one again.
+
 1. **Webstack not connecting**
    - Check network connectivity
    - Verify firewall rules

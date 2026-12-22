@@ -141,11 +141,9 @@ class TestAntiPassback(RFIDController, HttpCase):
 
         # Process APB mode commands
         response = self._hearbeat(self.test_webstack_10_3_id)
-        response = self._send_cmd_response(response)
-        response = self._send_cmd_response(response)
-        response = self._send_cmd_response(response)
-        response = self._send_cmd_response(response)
-        response = self._send_cmd_response(response)
+        while response['cmd']['c'] == 'DE':
+            # One for each controller, with the last word on its doors.
+            response = self._send_cmd_response(response)
 
         # APB flag update commands should be generated (3 cards: 2 employee + 1 partner)
         self._check_cmd_add_card_and_remove(self.c_110, count=3, rights=0, mask=64)
@@ -173,11 +171,9 @@ class TestAntiPassback(RFIDController, HttpCase):
 
         # Process APB mode commands
         response = self._hearbeat(self.test_webstack_10_3_id)
-        response = self._send_cmd_response(response)
-        response = self._send_cmd_response(response)
-        response = self._send_cmd_response(response)
-        response = self._send_cmd_response(response)
-        response = self._send_cmd_response(response)
+        while response['cmd']['c'] == 'DE':
+            # One for each controller, with the last word on its doors.
+            response = self._send_cmd_response(response)
 
         # Clear initial APB flag commands (3 cards: 2 employee + 1 partner)
         self._check_cmd_add_card_and_remove(self.c_110, count=3, rights=0, mask=64)
@@ -213,11 +209,9 @@ class TestAntiPassback(RFIDController, HttpCase):
 
         # Process APB mode commands
         response = self._hearbeat(self.test_webstack_10_3_id)
-        response = self._send_cmd_response(response)
-        response = self._send_cmd_response(response)
-        response = self._send_cmd_response(response)
-        response = self._send_cmd_response(response)
-        response = self._send_cmd_response(response)
+        while response['cmd']['c'] == 'DE':
+            # One for each controller, with the last word on its doors.
+            response = self._send_cmd_response(response)
 
         # Clear initial APB flag commands (3 cards: 2 employee + 1 partner)
         self._check_cmd_add_card_and_remove(self.c_110, count=3, rights=0, mask=64)

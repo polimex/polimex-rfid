@@ -61,6 +61,7 @@ class HrRfidWebstackReplaceWiz(models.TransientModel):
         if self.replace_existing:
             self.destination_webstack_id.controllers.unlink()
         self.source_controller_ids.write({'webstack_id': self.destination_webstack_id.id})
+        self.env['hr.rfid.command']._follow_moved_controllers(self.source_controller_ids)
         self.source_webstack_id.active = False
         self.destination_webstack_id.active = self.destination_active_state
         base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url')

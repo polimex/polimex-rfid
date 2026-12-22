@@ -744,7 +744,7 @@ class HrRfidWebstack(models.Model):
         return self.get_ws_time(post_data).strftime('%Y-%m-%d %H:%M:%S')
 
     def _retry_command(self, status_code, cmd, event=None):
-        if cmd.retries == 5:
+        if cmd.retries >= 5:
             cmd.status = 'Failure'
             return self.check_for_unsent_cmd(status_code, event)
 

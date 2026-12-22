@@ -25,7 +25,7 @@
                     <br/><b>Wait</b> → <b>Process</b> → <b>Success</b> or <b>Failure</b>
                 </p>
                 <p class="text-muted">
-                    <i class="fa fa-info-circle"/> Commands are automatically cleaned up after 14 days to maintain system performance.
+                    <i class="fa fa-info-circle"/> Commands are cleaned up automatically after 14 days. Card access and time schedules that still wait for their module are kept until they are delivered.
                 </p>
             </field>
         </record>

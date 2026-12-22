@@ -14,3 +14,5 @@ from . import test_a_relay_icon115_opens_by_the_reader
 from . import test_every_button_of_a_door_opens_its_list
 from . import test_temperature_limits_are_checked_each_by_its_own_range
 from . import test_a_turnstile_counts_only_real_passages
+from . import test_a_change_waits_for_its_module_however_long
+from . import test_the_last_decision_about_a_card_wins

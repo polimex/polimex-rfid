@@ -557,15 +557,6 @@ msgid "<i class=\"fa fa-id-card\" title=\"Cards\"/>"
 msgstr "<i class=\"fa fa-id-card\" title=\"Карти\"/>"
 
 #. module: hr_rfid
-#: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_command_action
-msgid ""
-"<i class=\"fa fa-info-circle\"></i> Commands are automatically cleaned up "
-"after 14 days to maintain system performance."
-msgstr ""
-"<i class=\"fa fa-info-circle\"></i> Командите се изчистват автоматично след "
-"14 дни за поддържане на производителността на системата."
-
-#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 msgid "<i class=\"fa fa-list\" title=\"Commands\"/>"
 msgstr "<i class=\"fa fa-list\" title=\"Команди\"/>"
@@ -12436,3 +12427,26 @@ msgstr "iCON-TEMP 1-W"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__23
 msgid "iTemp 4R"
 msgstr "iTemp 4R"
+
+#. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_command_action
+msgid ""
+"<i class=\"fa fa-info-circle\"></i> Commands are cleaned up automatically "
+"after 14 days. Card access and time schedules that still wait for their "
+"module are kept until they are delivered."
+msgstr ""
+"<i class=\"fa fa-info-circle\"></i> Командите се изчистват автоматично след "
+"14 дни. Достъпът на картите и времевите графици, които все още чакат своя "
+"комуникационен модул, се пазят, докато не бъдат доставени."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"Not sent again: %s. Something newer was asked about the same cards or "
+"setting. If the newer command has failed, send that one again. To write all "
+"cards to the controller again, use \"Reload cards\"."
+msgstr ""
+"Не е изпратена отново: %s. За същите карти или настройка е заявено нещо по-"
+"ново. Ако по-новата команда е неуспешна, изпратете отново нея. За да "
+"запишете отново всички карти в контролера, използвайте \"Презареди карти\"."
