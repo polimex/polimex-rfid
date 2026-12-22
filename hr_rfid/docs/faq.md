@@ -294,3 +294,14 @@ controllers - for whoever maintains or supports this module.
   the right key. The module, at another address, works on. Behind a proxy Odoo needs
   `proxy_mode`, else every request has the address of the proxy. Only barcode requests are counted and refused, at
   every address: an ordinary module is never locked out, whatever key it shows.
+
+## The second exit button of a two-door iCON110 does not open its door
+
+Row 22 of the I/O table ("exit button of door 2") was empty in the default table
+Odoo keeps for an iCON110 with two doors, while the factory table of the controller
+opens output 2 for 3 seconds. The default table is written when the mode of the
+controller changes and by **Load factory defaults** in the I/O table editor, so such
+a controller recorded the press and did not unlock. Since 19.0.2.37.1 the default is
+the factory one. A controller that already has the empty row keeps it: open its I/O
+table and set row 22, Out2 to 3 (or use **Load factory defaults**, which resets every
+other row as well), then save.

@@ -70,3 +70,4 @@ from . import test_barcode_validators
 from . import test_barcode_door_and_module
 from . import test_barcode_limits
 from . import test_barcode_tours
+from . import test_exit_buttons_of_two_doors

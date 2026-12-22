@@ -357,8 +357,10 @@ class HrEmployee(models.Model):
                         att_extra_vals['early_leave_time'] = 0
                     if e.department_id.ignore_overtime >= att_extra_vals['overtime']:
                         att_extra_vals['overtime'] = 0
+                        att_extra_vals['overtime_night'] = 0
                     if e.department_id.ignore_extra_time >= att_extra_vals['extra_time']:
                         att_extra_vals['extra_time'] = 0
+                        att_extra_vals['extra_night'] = 0
 
                     # First badge-in / last badge-out of the day as local-time
                     # hour fractions (e.g. 8.25 = 08:15) - the "came at / left

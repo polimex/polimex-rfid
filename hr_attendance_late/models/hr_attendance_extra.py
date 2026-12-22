@@ -60,7 +60,7 @@ class HrAttendanceExtra(models.Model):
         help="""Hours worked during standard daytime period.
         
         • Format: Hours in decimal format (e.g., 7.5 = 7 hours 30 minutes)
-        • Period: Typically 06:00-22:00 (configurable per company)
+        • Period: 06:00-22:00 local time
         • Purpose: Separate day hours from night hours for different pay rates
         
         Note: Used for calculating regular pay rates vs. night shift premiums.""")
@@ -70,7 +70,7 @@ class HrAttendanceExtra(models.Model):
         help="""Hours worked during night shift period - the night part of Actual Work Time, not added to it.
 
         • Format: Hours in decimal format (e.g., 1.0 = 1 hour)
-        • Period: Typically 22:00-06:00 (configurable per company)
+        • Period: 22:00-06:00 local time
         • Premium: Usually paid at higher rate than day hours
         
         Note: Night hours often qualify for additional compensation per labor agreements.""")

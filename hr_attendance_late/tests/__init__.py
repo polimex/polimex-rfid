@@ -14,3 +14,4 @@ from . import test_the_operators_hours_count
 from . import test_a_forgotten_badge_earns_no_overtime
 from . import test_who_sees_the_daily_figures
 from . import test_extra_is_deleted_by_its_company
+from . import test_night_overtime

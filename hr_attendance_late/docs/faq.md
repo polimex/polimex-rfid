@@ -43,3 +43,13 @@ corrects a wrong coefficient in the list, sees the corrected value on that rate
 afterwards, and the correction lands on the rate they opened - without leaving
 a second row for that code. It asserts both halves: `rate.value == 1.85` and
 `search_count([('code', '=', 'zz_tour_rate')]) == 1`.
+
+## Overtime or extra time below the department's tolerance
+
+When the overtime of a day is within `ignore_overtime` of the department, both
+`overtime` and its night part `overtime_night` are 0 for that day; the same
+holds for `extra_time` with `extra_night` and `ignore_extra_time`. The night
+columns are parts of the values they belong to, so a value that is not counted
+has no night part and earns no night premium (`hr_employee.py`,
+`update_extra_attendance_data`). Days calculated before 19.0.2.4.4 keep their
+old figures until they are recalculated.

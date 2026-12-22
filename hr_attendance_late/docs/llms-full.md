@@ -2,7 +2,7 @@
 id: hr_attendance_late
 title: Late Attendance
 module: hr_attendance_late
-module_version: 19.0.2.4.3
+module_version: 19.0.2.4.4
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Enhances employee attendance tracking with additional work time calculations
 last_updated: '2026-12-22'
-source_digest: sha256:7dd1f9fecb9c5cd7dbb58fd2af6d31b53458a9aeecba9160625583fbfb965412
+source_digest: sha256:7fb2bcec059c3918bb2e1044bcc9072ca496a339004eb83430f55d452476514d
 depends:
 - hr_attendance
 - digest
@@ -73,7 +73,7 @@ chunking:
 ---
 
 
-# Late Attendance - `hr_attendance_late` v19.0.2.4.3
+# Late Attendance - `hr_attendance_late` v19.0.2.4.4
 
 Enhances employee attendance tracking with additional work time calculations
 
@@ -85,7 +85,7 @@ Enhances employee attendance tracking with additional work time calculations
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendance_late`
-- **Version**: `19.0.2.4.3`
+- **Version**: `19.0.2.4.4`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -505,8 +505,8 @@ Python class `HrAttendanceExtra` in `models/hr_attendance_extra.py:6`.  Model.  
 | `employee_id` | Many2one → \`hr.employee\` | Employee | ✓ | ✓ | The employee for whom attendance calculations are performed. • Required: Must select an employee • Effect: All time calculations are specific to this employee • Cascade: Record is deleted if employee is deleted Note: Used to link attendance data with employee work schedules and department settings. |
 | `department_id` | Many2one | Department |  | ✓ | The department of the employee (automatically filled). • Source: Copied from employee's department • Purpose: Used for department-specific attendance reports and calculations • Read-only: Updates automatically when employee's department changes Note: Stored for faster reporting and filtering by department. |
 | `actual_work_time` | Float | Actual Work Time |  | ✓ | Hours worked inside the scheduled working time on this date (day and night together). • Format: Hours in decimal format (e.g., 8.5 = 8 hours 30 minutes) • Includes: Time present within the schedule, plus late arrival or early departure that the department tolerates • Does not include: Early arrival, overtime after the schedule and work on non-working days - each has its own column • Day and night: Actual Day Time + Actual Night Time = this value Note: When summing hours, add Early Arrival Time and Overtime Hours to this value, but never the night columns - they are parts of the values they belong to. |
-| `actual_work_time_day` | Float | Actual Day Time |  | ✓ | Hours worked during standard daytime period. • Format: Hours in decimal format (e.g., 7.5 = 7 hours 30 minutes) • Period: Typically 06:00-22:00 (configurable per company) • Purpose: Separate day hours from night hours for different pay rates Note: Used for calculating regular pay rates vs. night shift premiums. |
-| `actual_work_time_night` | Float | Actual Night Time |  | ✓ | Hours worked during night shift period - the night part of Actual Work Time, not added to it. • Format: Hours in decimal format (e.g., 1.0 = 1 hour) • Period: Typically 22:00-06:00 (configurable per company) • Premium: Usually paid at higher rate than day hours Note: Night hours often qualify for additional compensation per labor agreements. |
+| `actual_work_time_day` | Float | Actual Day Time |  | ✓ | Hours worked during standard daytime period. • Format: Hours in decimal format (e.g., 7.5 = 7 hours 30 minutes) • Period: 06:00-22:00 local time • Purpose: Separate day hours from night hours for different pay rates Note: Used for calculating regular pay rates vs. night shift premiums. |
+| `actual_work_time_night` | Float | Actual Night Time |  | ✓ | Hours worked during night shift period - the night part of Actual Work Time, not added to it. • Format: Hours in decimal format (e.g., 1.0 = 1 hour) • Period: 22:00-06:00 local time • Premium: Usually paid at higher rate than day hours Note: Night hours often qualify for additional compensation per labor agreements. |
 | `theoretical_work_time` | Float | Theoretical Work Time |  | ✓ | Expected work hours according to employee's work schedule. • Source: Based on employee's resource calendar for this date • Format: Hours in decimal format (e.g., 8.0 = 8 hours) • Purpose: Baseline for calculating overtime, late arrivals, and early departures Note: This is the scheduled work time, not necessarily what was actually worked. |
 | `late_time` | Float | Late Arrival Time |  | ✓ | Hours the employee arrived late to work. • Calculation: Time between scheduled start and actual first check-in • Format: Hours in decimal format (e.g., 0.25 = 15 minutes late) • Threshold: Based on department's late arrival tolerance settings Note: May affect attendance bonuses or result in deductions depending on company policy. |
 | `early_leave_time` | Float | Early Departure Time |  | ✓ | Hours the employee left work early. • Calculation: Time between actual last check-out and scheduled end time • Format: Hours in decimal format (e.g., 0.5 = 30 minutes early) • Impact: May result in reduced pay or attendance penalties Note: Early departures without approval may affect performance evaluations. |
@@ -791,6 +791,16 @@ corrects a wrong coefficient in the list, sees the corrected value on that rate
 afterwards, and the correction lands on the rate they opened - without leaving
 a second row for that code. It asserts both halves: `rate.value == 1.85` and
 `search_count([('code', '=', 'zz_tour_rate')]) == 1`.
+
+##### Overtime or extra time below the department's tolerance
+
+When the overtime of a day is within `ignore_overtime` of the department, both
+`overtime` and its night part `overtime_night` are 0 for that day; the same
+holds for `extra_time` with `extra_night` and `ignore_extra_time`. The night
+columns are parts of the values they belong to, so a value that is not counted
+has no night part and earns no night premium (`hr_employee.py`,
+`update_extra_attendance_data`). Days calculated before 19.0.2.4.4 keep their
+old figures until they are recalculated.
 Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `git_log` (18)
@@ -871,6 +881,6 @@ Commit `8a074b5388` (2022-05-12): fix from 14.0
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendance_late`
-- Source digest: `sha256:7dd1f9fecb9c5cd7dbb58fd2af6d31b53458a9aeecba9160625583fbfb965412`
-- Generated at: `2026-12-22T19:31:27+00:00`
+- Source digest: `sha256:7fb2bcec059c3918bb2e1044bcc9072ca496a339004eb83430f55d452476514d`
+- Generated at: `2026-12-22T20:54:18+00:00`
 - Generator: `polimex_module_knowledge`

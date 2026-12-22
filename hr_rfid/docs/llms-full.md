@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.37.0
+module_version: 19.0.2.37.1
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-22'
-source_digest: sha256:fea70b5d90e73cf871215877c9d2544d595ace1530d45a21e0d8740efa2b38f6
+source_digest: sha256:3fbc45c1b22397fedfb7d31c74ebf746dac821b7fadefcdaaeadcbd65027066f
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.37.0
+# RFID Access Control - `hr_rfid` v19.0.2.37.1
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.37.0`
+- **Version**: `19.0.2.37.1`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -3555,6 +3555,17 @@ controllers - for whoever maintains or supports this module.
   the right key. The module, at another address, works on. Behind a proxy Odoo needs
   `proxy_mode`, else every request has the address of the proxy. Only barcode requests are counted and refused, at
   every address: an ordinary module is never locked out, whatever key it shows.
+
+##### The second exit button of a two-door iCON110 does not open its door
+
+Row 22 of the I/O table ("exit button of door 2") was empty in the default table
+Odoo keeps for an iCON110 with two doors, while the factory table of the controller
+opens output 2 for 3 seconds. The default table is written when the mode of the
+controller changes and by **Load factory defaults** in the I/O table editor, so such
+a controller recorded the press and did not unlock. Since 19.0.2.37.1 the default is
+the factory one. A controller that already has the empty row keeps it: open its I/O
+table and set row 22, Out2 to 3 (or use **Load factory defaults**, which resets every
+other row as well), then save.
 Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `code_comments` (15)
@@ -3755,6 +3766,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:fea70b5d90e73cf871215877c9d2544d595ace1530d45a21e0d8740efa2b38f6`
-- Generated at: `2026-12-22T20:23:24+00:00`
+- Source digest: `sha256:3fbc45c1b22397fedfb7d31c74ebf746dac821b7fadefcdaaeadcbd65027066f`
+- Generated at: `2026-12-22T20:46:13+00:00`
 - Generator: `polimex_module_knowledge`
