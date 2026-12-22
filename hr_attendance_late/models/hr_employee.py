@@ -53,10 +53,10 @@ class HrEmployee(models.Model):
                                       minute=int((ht % 1) * 60)))).astimezone(UTC).replace(tzinfo=None)
         )
 
-    def _convert_day_period_to_utc(self, day_period, tz):
+    def _convert_day_period_to_utc(self, day_period, tz, for_date):
         """Convert day period tuple to UTC time tuple."""
-        start_time_local = datetime.combine(date.today(), day_period[0])
-        end_time_local = datetime.combine(date.today(), day_period[1])
+        start_time_local = datetime.combine(for_date, day_period[0])
+        end_time_local = datetime.combine(for_date, day_period[1])
 
         start_time_utc = tz.localize(start_time_local).astimezone(UTC)
         end_time_utc = tz.localize(end_time_local).astimezone(UTC)
@@ -196,7 +196,7 @@ class HrEmployee(models.Model):
                         for_date=current_date,
                         work_time_ranges=work_time_ranges,
                         attendance_ranges=attendance_ranges,
-                        day_period=self._convert_day_period_to_utc((time(6, 0), time(22, 0)), tz)
+                        day_period=self._convert_day_period_to_utc((time(6, 0), time(22, 0)), tz, current_date)
                     )
                 except Exception as ex:
                     _logger.error('ERROR in Attendance extra calculation for %s on date %s: %s' % (e.name, current_date, str(ex)))
@@ -223,8 +223,10 @@ class HrEmployee(models.Model):
                         att_extra_vals['early_leave_time'] = 0
                     if e.department_id.ignore_overtime >= att_extra_vals['overtime']:
                         att_extra_vals['overtime'] = 0
+                        att_extra_vals['overtime_night'] = 0
                     if e.department_id.ignore_extra_time >= att_extra_vals['extra_time']:
                         att_extra_vals['extra_time'] = 0
+                        att_extra_vals['extra_night'] = 0
 
                     # Collect for batch operations
                     if attendance_extra_id:
@@ -296,7 +298,8 @@ class HrEmployee(models.Model):
             attendance_ranges = [range for range in attendance_ranges if range[1]]
             if not work_time_ranges or not attendance_ranges:
                 return 0
-            overtime_intersec = [(attendance_ranges[-1][1], attendance_ranges[-1][1] + timedelta(days=1))]
+            # Overtime begins where the schedule ends, not where the person left.
+            overtime_intersec = [(work_time_ranges[-1][1], work_time_ranges[-1][1] + timedelta(days=1))]
             overtime_ranges = self._intersection_time(attendance_ranges, overtime_intersec)
             overtime_day_ranges = self._intersection_time(overtime_ranges, day_time_intersection())
             return self._total_time(overtime_ranges) - self._total_time(overtime_day_ranges)
