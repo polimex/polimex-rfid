@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.30
+module_version: 19.0.2.36.31
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-22'
-source_digest: sha256:95868f05ae7ce765fb6ecaa627fa448bae15f4e93a0d23516f7a17b9ad55db64
+source_digest: sha256:8628ad0e628f89d0ebcb44d34ebc5fbb259abaaee51b50965b48f6da8bef2fca
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.30
+# RFID Access Control - `hr_rfid` v19.0.2.36.31
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.30`
+- **Version**: `19.0.2.36.31`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -3019,7 +3019,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:1721`
+**TODO** in `models/hr_rfid_ctrl.py:1727`
 
 > Check if result is usless and delete command as previos function
 
@@ -3089,7 +3089,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > remove buttons and move actions
 
-### From `git_log` (38)
+### From `git_log` (37)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -3195,6 +3195,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:95868f05ae7ce765fb6ecaa627fa448bae15f4e93a0d23516f7a17b9ad55db64`
-- Generated at: `2026-12-22T18:07:09+00:00`
+- Source digest: `sha256:8628ad0e628f89d0ebcb44d34ebc5fbb259abaaee51b50965b48f6da8bef2fca`
+- Generated at: `2026-12-22T18:39:52+00:00`
 - Generator: `polimex_module_knowledge`

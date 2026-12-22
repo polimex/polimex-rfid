@@ -1220,6 +1220,7 @@ class TestTheLastDecisionAboutACardWins(TransactionCase):
     def test_the_clean_room_light_follows_its_own_button(self):
         """It was sent the state of "do not disturb"."""
         ctrl, doors = self._four_readers()
+        ctrl.hw_version = "13"  # the hotel iCON115 has the button
         doors[0].hb_clean = True
 
         self.assertEqual(self._waiting(ctrl, "DB").mapped("cmd_data"), ["150100"])

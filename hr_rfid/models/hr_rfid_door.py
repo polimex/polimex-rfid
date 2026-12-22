@@ -252,7 +252,7 @@ class HrRfidDoor(models.Model):
                 [(d.controller_id.hotel_readers_card_presence & bits) == bits for bits in readers_bits])
 
     def _set_hb_dnd(self):
-        for d in self:
+        for d in self.filtered(lambda door: door.controller_id._has_hotel_buttons()):
             d.controller_id.change_output_state(20, int(d.hb_dnd), 99)
             if d.hb_dnd:
                 d.controller_id.hotel_readers_buttons_pressed = d.controller_id.hotel_readers_buttons_pressed | 1
@@ -260,7 +260,7 @@ class HrRfidDoor(models.Model):
                 d.controller_id.hotel_readers_buttons_pressed = d.controller_id.hotel_readers_buttons_pressed & ~1
 
     def _set_hb_clean(self):
-        for d in self:
+        for d in self.filtered(lambda door: door.controller_id._has_hotel_buttons()):
             d.controller_id.change_output_state(21, int(d.hb_clean), 99)
             if d.hb_clean:
                 d.controller_id.hotel_readers_buttons_pressed = d.controller_id.hotel_readers_buttons_pressed | 2

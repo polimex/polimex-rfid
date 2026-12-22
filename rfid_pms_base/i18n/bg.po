@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-06 16:54+0000\n"
-"PO-Revision-Date: 2026-03-06 18:57\n"
+"PO-Revision-Date: 2026-12-22 20:31\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -15,6 +15,24 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: rfid_pms_base
+#: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
+msgid ""
+"<i class=\"fa fa-home me-2\" role=\"img\" aria-label=\"Enterprise\" "
+"title=\"Enterprise\"/>"
+msgstr ""
+"<i class=\"fa fa-home me-2\" role=\"img\" aria-label=\"Enterprise\" "
+"title=\"Enterprise\"/>"
+
+#. module: rfid_pms_base
+#: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_form
+msgid ""
+"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"                            Tip: rooms sharing the same Group value cluster together in the Hotel Rooms kanban. Use it to split the kanban by floor or wing (e.g. \"Floor 3\" / \"Suites\" / \"Annex\")."
+msgstr ""
+"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"                            Съвет: стаите с еднаква стойност в полето „Група“ се събират заедно в канбан изгледа „Хотелски стаи“. Използвайте го, за да разделите канбан изгледа по етажи или крила (напр. „Етаж 3“ / „Апартаменти“ / „Анекс“)."
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
@@ -35,6 +53,25 @@ msgstr "<span>Премести</span>"
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
 msgid "<span>New</span>"
 msgstr "<span>Нов</span>"
+
+#. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_room
+msgid ""
+"<strong>Prerequisite:</strong> create a guest access group with doors first "
+"(Configuration → Access Groups in the RFID app)."
+msgstr ""
+"<strong>Предварително условие:</strong> първо създайте група за достъп за "
+"гости с врати (Конфигурация → Групи за достъп в приложението RFID)."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__access_group_id
+msgid ""
+"Access group the issued guest cards are added to. Defines which doors a card"
+" can open (typically the room + common areas) and on what schedule."
+msgstr ""
+"Група за достъп, към която се добавят издадените карти за гости. Определя "
+"кои врати може да отваря картата (обикновено стаята и общите части) и по "
+"какъв график."
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
@@ -107,6 +144,18 @@ msgid "Cards"
 msgstr "Карти"
 
 #. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.pms_base_card_action
+msgid ""
+"Cards appear here automatically when receptionists open a reservation from "
+"the Hotel Rooms kanban. Manager-only view — use it to audit which cards are "
+"in circulation and which doors each card can open."
+msgstr ""
+"Картите се появяват тук автоматично, когато служителите на рецепцията "
+"отворят резервация от канбан изгледа „Хотелски стаи“. Изгледът е достъпен "
+"само за мениджъри - използвайте го, за да проверявате кои карти са в "
+"обращение и кои врати може да отваря всяка от тях."
+
+#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__checkin_date
 msgid "Check In"
 msgstr "Настаняване"
@@ -137,8 +186,16 @@ msgid "Company"
 msgstr "Компанич"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__company_id
+msgid ""
+"Company that owns the room. Hotel data is isolated per company; users only "
+"see rooms of their allowed companies."
+msgstr ""
+"Фирма, която притежава стаята. Хотелските данни са разделени по фирми; "
+"потребителите виждат само стаите на разрешените за тях фирми."
+
+#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__create_uid
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__create_uid
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__create_uid
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room_move_wiz__create_uid
 msgid "Created by"
@@ -146,7 +203,6 @@ msgstr "Създаден от"
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__create_date
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__create_date
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__create_date
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room_move_wiz__create_date
 msgid "Created on"
@@ -183,23 +239,24 @@ msgid "Data for card encoding"
 msgstr "Данни за програмиране на карта"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room_move_wiz__room_to_id
+msgid ""
+"Destination room. Only rooms with no active reservation are offered. After "
+"confirmation, the guest cards stay valid but now open the destination room's"
+" door."
+msgstr ""
+"Целева стая. Предлагат се само стаи без активна резервация. След "
+"потвърждение картите за гости остават валидни, но вече отварят вратата на "
+"целевата стая."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,field_description:rfid_pms_base.field_onboarding_onboarding__display_name
+#: model:ir.model.fields,field_description:rfid_pms_base.field_onboarding_onboarding_step__display_name
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__display_name
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__display_name
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__display_name
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room_move_wiz__display_name
 msgid "Display Name"
-msgstr "Име за показване"
-
-#. module: rfid_pms_base
-#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__hb_dnd
-msgid ""
-"Do Not Disturb status for hotel mode. When checked, indicates the room "
-"occupant does not want to be disturbed. Staff cards may override this "
-"setting."
-msgstr ""
-"Статус 'Не безпокойте' за хотелски режим. Когато е отметнато, указва, че "
-"обитателят на стаята не желае да бъде безпокоен. Картите на персонала могат "
-"да отменят тази настройка."
+msgstr "Показвано име"
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
@@ -208,7 +265,6 @@ msgstr "Не ме безпокой"
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.cards_encode_wiz_view_form
-#: model_terms:ir.ui.view,arch_db:rfid_pms_base.message_wiz_view_form
 msgid "Done"
 msgstr "Готово"
 
@@ -238,6 +294,17 @@ msgid "Friendly Room name"
 msgstr "Удобно име за тази стая"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__name
+msgid ""
+"Friendly label for the room shown to the receptionist (e.g. 'Suite 101' or "
+"'Twin Sea View'). The internal number below is the technical identifier used"
+" by the controller."
+msgstr ""
+"Разбираемо име на стаята, което се показва на служителя на рецепцията (напр."
+" „Апартамент 101“ или „Двойна с изглед към морето“). Вътрешният номер по-"
+"долу е техническият идентификатор, използван от контролера."
+
+#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__group
 msgid "Group"
 msgstr "Група"
@@ -246,6 +313,17 @@ msgstr "Група"
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__access_group_id
 msgid "Guest Group"
 msgstr "Група за Гости"
+
+#. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_partner
+msgid ""
+"Guest contacts created from the New / Add buttons on the Hotel Rooms kanban."
+" Each reservation becomes a parent partner (e.g. R002615) with one child "
+"contact per issued guest card."
+msgstr ""
+"Контакти на гости, създадени с бутоните „Нова“ / „Добави“ в канбан изгледа "
+"„Хотелски стаи“. Всяка резервация става родителски партньор (напр. R002615) "
+"с по един подчинен контакт за всяка издадена карта за гост."
 
 #. module: rfid_pms_base
 #: model:ir.ui.menu,name:rfid_pms_base.partner_list_menu
@@ -261,6 +339,11 @@ msgstr "Карта за гост"
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
 msgid "Guests present"
 msgstr "Има гости"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__has_hotel_buttons
+msgid "Has Do Not Disturb and Clean Buttons"
+msgstr "Има бутони „Не безпокойте“ и „Почистване“"
 
 #. module: rfid_pms_base
 #: model:ir.ui.menu,name:rfid_pms_base.menu_root
@@ -288,27 +371,18 @@ msgid "Hotel card encoder"
 msgstr "Програматор на карти за хотел"
 
 #. module: rfid_pms_base
-#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__hb_card_present
-msgid ""
-"Hotel mode indicator showing if a card is currently inserted in the room's "
-"energy-saving card reader. Often used to control room electricity."
-msgstr ""
-"Индикатор за хотелски режим, показващ дали в момента е поставена карта в "
-"четеца за спестяване на енергия в стаята. Често се използва за управление на"
-" електричеството в стаята."
-
-#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__last_humidity
 msgid "Humidity"
 msgstr "Влажност"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,field_description:rfid_pms_base.field_onboarding_onboarding__id
+#: model:ir.model.fields,field_description:rfid_pms_base.field_onboarding_onboarding_step__id
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__id
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__id
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__id
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room_move_wiz__id
 msgid "ID"
-msgstr "ID"
+msgstr "Номер (ID)"
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__number
@@ -322,7 +396,6 @@ msgstr "Последно поставена карта"
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__write_uid
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__write_uid
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__write_uid
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room_move_wiz__write_uid
 msgid "Last Updated by"
@@ -330,7 +403,6 @@ msgstr "Последно актуализиран от"
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__write_date
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__write_date
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__write_date
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room_move_wiz__write_date
 msgid "Last Updated on"
@@ -340,6 +412,27 @@ msgstr "Последно актуализиран на"
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__mode
 msgid "Mode"
 msgstr "Режим"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__checkin_date
+msgid ""
+"Moment the card starts working. In New mode defaults to now; in Current mode"
+" inherits from the room's first guest card."
+msgstr ""
+"Моментът, от който картата започва да действа. В режим „Нова“ по "
+"подразбиране е текущият момент; в режим „Текуща“ се наследява от първата "
+"карта за гост на стаята."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__checkout_date
+msgid ""
+"Moment the card stops working. In New mode defaults to tomorrow at 09:00; in"
+" Current mode inherits from the room's first guest card. Maximum 30 days "
+"from check-in."
+msgstr ""
+"Моментът, в който картата спира да действа. В режим „Нова“ по подразбиране е"
+" утре в 09:00; в режим „Текуща“ се наследява от първата карта за гост на "
+"стаята. Най-много 30 дни от настаняването."
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.room_move_wiz_view_form
@@ -372,6 +465,25 @@ msgid "Name"
 msgstr "Име"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__last_insert_name
+msgid ""
+"Name of the employee or guest whose card was last inserted at the room's "
+"energy-saver reader. Shown only while a card is currently in the reader."
+msgstr ""
+"Име на служителя или госта, чиято карта е поставена последно в "
+"енергоспестяващия четец на стаята. Показва се само докато в четеца има "
+"карта."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__mode
+msgid ""
+"New = open a fresh reservation and revoke any leftover cards; Current = add "
+"another card to the room's existing reservation."
+msgstr ""
+"Нова = отваряне на нова резервация и отнемане на останалите карти; Текуща = "
+"добавяне на още една карта към съществуващата резервация на стаята."
+
+#. module: rfid_pms_base
 #: model:ir.model.fields.selection,name:rfid_pms_base.selection__rfid_pms_base_card_encode_wiz__mode__new
 msgid "New Reservation"
 msgstr "Нова резервация"
@@ -382,9 +494,45 @@ msgid "No Guests present"
 msgstr "Няма гости"
 
 #. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.pms_base_card_action
+msgid "No cards have been issued yet"
+msgstr "Все още няма издадени карти"
+
+#. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
 msgid "No guests"
 msgstr "Без гости"
+
+#. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_partner
+msgid "No guests on file yet"
+msgstr "Все още няма регистрирани гости"
+
+#. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_hr
+msgid "No hotel employees yet"
+msgstr "Все още няма служители на хотела"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__card_number
+msgid ""
+"Number printed on the RFID card or barcode. The wizard zero-pads to 10 "
+"digits before checking the card pool. If the number is in use and the "
+"existing card is inactive or already linked to a contact, it gets recycled."
+msgstr ""
+"Номер, отпечатан върху RFID картата или баркода. Помощникът го допълва с "
+"водещи нули до 10 цифри, преди да провери наличните карти. Ако номерът се "
+"използва и съществуващата карта е неактивна или вече е свързана с контакт, "
+"тя се използва повторно."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__number
+msgid ""
+"Numeric identifier the controller uses to address this room's door. Must be "
+"unique across the whole hotel; valid range 1–65535."
+msgstr ""
+"Числов идентификатор, с който контролерът адресира вратата на тази стая. "
+"Трябва да е уникален за целия хотел; допустимият диапазон е 1-65535."
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__last_occupancy
@@ -392,9 +540,50 @@ msgid "Occupancy"
 msgstr "Заетост"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__last_occupancy
+msgid ""
+"Occupancy state reported by the BMS sensor. Currently a stub value until a "
+"BMS sensor module is connected."
+msgstr ""
+"Състояние на заетост, отчетено от BMS сензора. Засега стойността е фиктивна,"
+" докато не бъде свързан модул за BMS сензори."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__group
+msgid ""
+"Optional grouping label used to split the kanban into columns (e.g. floor or"
+" wing). Rooms with the same group appear side by side."
+msgstr ""
+"Незадължителен етикет за групиране, по който канбан изгледът се разделя на "
+"колони (напр. етаж или крило). Стаите от една и съща група се показват една "
+"до друга."
+
+#. module: rfid_pms_base
 #: model:res.groups.privilege,name:rfid_pms_base.res_groups_privilege_pms
 msgid "PMS Access"
 msgstr "PMS Достъп"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__reservation
+msgid ""
+"Parent partner that groups every guest card currently issued for this room. "
+"Empty when the room is free; populated automatically when the first card is "
+"encoded."
+msgstr ""
+"Родителски партньор, който обединява всички карти за гости, издадени в "
+"момента за тази стая. Празно е, когато стаята е свободна; попълва се "
+"автоматично при кодирането на първата карта."
+
+#. module: rfid_pms_base
+#: model_terms:ir.ui.view,arch_db:rfid_pms_base.room_move_wiz_view_form
+msgid ""
+"Pick the destination room. Only rooms without an active reservation are "
+"offered. Existing guest cards stay valid; they will simply unlock the new "
+"room instead."
+msgstr ""
+"Изберете целевата стая. Предлагат се само стаи без активна резервация. "
+"Съществуващите карти за гости остават валидни; просто вместо старата стая ще"
+" отключват новата."
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
@@ -420,14 +609,31 @@ msgstr "Налична карта в четец"
 
 #. module: rfid_pms_base
 #: model:ir.module.category,name:rfid_pms_base.rfid_pms_base_management
+#: model:ir.module.module,shortdesc:base.module_rfid_pms_base
 msgid "RFID PMS Base"
 msgstr "RFID PMS Base"
+
+#. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_room
+msgid "Register your first hotel room"
+msgstr "Регистрирайте първата си хотелска стая"
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__reservation
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__reservation
 msgid "Reservation"
 msgstr "Резервация"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__reservation
+msgid ""
+"Reservation reference used as the parent partner name (e.g. R002615). Only "
+"meaningful in New mode; in Current mode the wizard reuses the existing "
+"reservation."
+msgstr ""
+"Референция на резервацията, използвана като име на родителския партньор "
+"(напр. R002615). Има значение само в режим „Нова“; в режим „Текуща“ "
+"помощникът използва съществуващата резервация."
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__room_id
@@ -450,24 +656,33 @@ msgid "Room To"
 msgstr "Към стая"
 
 #. module: rfid_pms_base
-#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__hb_clean
-msgid ""
-"Room cleaning request for hotel mode. When checked, indicates the room "
-"occupant has requested cleaning service."
-msgstr ""
-"Заявка за почистване на стаята в хотелски режим. Когато е отметнато, указва,"
-" че обитателят на стаята е поискал услуга за почистване."
-
-#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__door_id
 msgid "Room door"
 msgstr "Врата към стаята"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__last_humidity
+msgid ""
+"Room humidity reported by the BMS sensor. Currently a stub value until a BMS"
+" sensor module is connected."
+msgstr ""
+"Влажност в стаята, отчетена от BMS сензора. Засега стойността е фиктивна, "
+"докато не бъде свързан модул за BMS сензори."
 
 #. module: rfid_pms_base
 #. odoo-python
 #: code:addons/rfid_pms_base/models/room.py:0
 msgid "Room number have to be between 1 and 65535"
 msgstr "Номерът на стаята трябва да бъде между 1 и 65535"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__last_temperature
+msgid ""
+"Room temperature reported by the BMS sensor. Currently a stub value until a "
+"BMS sensor module is connected."
+msgstr ""
+"Температура в стаята, отчетена от BMS сензора. Засега стойността е фиктивна,"
+" докато не бъде свързан модул за BMS сензори."
 
 #. module: rfid_pms_base
 #: model:ir.model,name:rfid_pms_base.model_rfid_pms_base_room
@@ -477,9 +692,53 @@ msgid "Rooms"
 msgstr "Стаи"
 
 #. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_room
+msgid ""
+"Rooms tie a guest access group to the controller door that locks the room. "
+"Once you have at least one room here, this kanban becomes the receptionist's"
+" daily working surface — issue new reservations, toggle DND / Clean, and "
+"move occupants between rooms."
+msgstr ""
+"Стаите свързват група за достъп за гости с вратата на контролера, която "
+"заключва стаята. След като добавите поне една стая, този канбан изглед става"
+" ежедневният работен екран на рецепцията - създавайте нови резервации, "
+"превключвайте „Не безпокойте“ / „Почистване“ и премествайте гости между "
+"стаите."
+
+#. module: rfid_pms_base
+#: model_terms:ir.ui.view,arch_db:rfid_pms_base.cards_encode_wiz_view_form
+msgid ""
+"Scan or type the card number and pick the validity window. On Encode Card "
+"the wizard creates the guest contact, activates the card, and binds it to "
+"the room's access group."
+msgstr ""
+"Сканирайте или въведете номера на картата и изберете периода на валидност. "
+"При натискане на „Кодирай карта“ помощникът създава контакта на госта, "
+"активира картата и я свързва с групата за достъп на стаята."
+
+#. module: rfid_pms_base
 #: model:ir.ui.menu,name:rfid_pms_base.menu_settings
 msgid "Settings"
 msgstr "Настройки"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room_move_wiz__room_from_id
+msgid ""
+"Source room the reservation is currently registered against. Read-only — set"
+" automatically from the room you clicked Move on."
+msgstr ""
+"Изходна стая, за която в момента е регистрирана резервацията. Само за четене"
+" - задава се автоматично според стаята, от която сте натиснали „Премести“."
+
+#. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_hr
+msgid ""
+"Standard HR employees who have cards in the hotel. Their cards typically "
+"belong to a staff access group with broader rights than guest cards."
+msgstr ""
+"Стандартни служители от „Човешки ресурси“, които имат карти в хотела. "
+"Картите им обикновено са в група за достъп за персонала с по-широки права от"
+" тези на картите за гости."
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__last_temperature
@@ -492,10 +751,72 @@ msgid "The card number"
 msgstr "Номер на картата"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__door_id
+msgid ""
+"The controller door wired to this room's lock. The DND, Clean and Card-"
+"present flags shown on the kanban card mirror this door's hotel-mode state."
+msgstr ""
+"Вратата на контролера, свързана с ключалката на тази стая. Индикаторите „Не "
+"безпокойте“, „Почистване“ и „Поставена карта“ върху канбан картата отразяват"
+" състоянието на тази врата в хотелски режим."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__room_id
+msgid ""
+"The hotel room this card opens. Set automatically from the kanban card you "
+"clicked New / Add on."
+msgstr ""
+"Хотелската стая, която тази карта отваря. Задава се автоматично според "
+"канбан картата, от която сте натиснали „Нова“ / „Добави“."
+
+#. module: rfid_pms_base
 #. odoo-python
 #: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
 msgid "The period for this card is more than 30 days"
 msgstr "Периодът за тази карта е повече от 30 дни"
+
+#. module: rfid_pms_base
+#. odoo-python
+#: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
+msgid ""
+"This wizard must be opened from a room's kanban card (use the New or Add "
+"button)."
+msgstr ""
+"Този помощник трябва да се отвори от канбан картата на стая (използвайте "
+"бутона „Нова“ или „Добави“)."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__hb_dnd
+msgid ""
+"True when the guest pressed Do Not Disturb on the in-room console. Staff "
+"cards still open the door; cleaning carts visiting the room will see the DND"
+" flag on the kanban card."
+msgstr ""
+"Истина, когато гостът е натиснал „Не безпокойте“ на конзолата в стаята. "
+"Служебните карти все още отварят вратата; камериерките с колички за "
+"почистване, които минават покрай стаята, ще видят индикатора „Не безпокойте“"
+" върху канбан картата."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__hb_clean
+msgid ""
+"True when the guest requested cleaning from the in-room console. Visible to "
+"housekeeping on the kanban so they know which rooms to prioritise."
+msgstr ""
+"Истина, когато гостът е заявил почистване от конзолата в стаята. "
+"Камериерките го виждат в канбан изгледа и така знаят кои стаи са с "
+"предимство."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__hb_card_present
+msgid ""
+"True while a card is inserted in the room's energy-saver reader. Used by the"
+" kanban to switch the guest icon between present / absent and to gate the "
+"Last Insert Card label."
+msgstr ""
+"Истина, докато в енергоспестяващия четец на стаята е поставена карта. Канбан"
+" изгледът го използва, за да превключва иконата на госта между присъстващ и "
+"отсъстващ и да управлява показването на етикета „Последно поставена карта“."
 
 #. module: rfid_pms_base
 #: model:ir.ui.menu,name:rfid_pms_base.hr_rfid_menu_user_events
@@ -508,6 +829,17 @@ msgid "User rights for the RFID PMS Base module"
 msgstr "Потребителски права за модула RFID PMS Base"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__has_hotel_buttons
+msgid ""
+"Whether the controller of the room has the Do Not Disturb and Clean buttons."
+" Some hotel controllers have card readers only; the two buttons are then not"
+" shown on the room card."
+msgstr ""
+"Дали контролерът на стаята има бутони „Не безпокойте“ и „Почистване“. Някои "
+"хотелски контролери имат само четци за карти; в този случай двата бутона не "
+"се показват върху картата на стаята."
+
+#. module: rfid_pms_base
 #. odoo-python
 #: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
 msgid "Wrong validity interval"
@@ -515,7 +847,6 @@ msgstr "Грешен интервал на валидност"
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.cards_encode_wiz_view_form
-#: model_terms:ir.ui.view,arch_db:rfid_pms_base.message_wiz_view_form
 msgid "cards_encode_wiz_form"
 msgstr "cards_encode_wiz_form"
 
@@ -574,7 +905,7 @@ msgid ""
 "room access, suite access, staff areas)."
 msgstr ""
 "Изберете вратите, които гостите могат да използват. Всяка хотелска стая се "
-"позовава на група за достъп — създайте по една група за всяко ниво на достъп"
+"позовава на група за достъп - създайте по една група за всяко ниво на достъп"
 " (например: стандартна стая, апартамент, служебни помещения)."
 
 #. module: rfid_pms_base
@@ -597,9 +928,14 @@ msgstr "Гост {n} за "
 #. module: rfid_pms_base
 #: model:ir.model,name:rfid_pms_base.model_onboarding_onboarding
 msgid "Onboarding"
-msgstr "Onboarding"
+msgstr "Въвеждане"
 
 #. module: rfid_pms_base
 #: model:ir.model,name:rfid_pms_base.model_onboarding_onboarding_step
 msgid "Onboarding Step"
-msgstr "Onboarding стъпка"
+msgstr "Стъпка при внедряване"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_rfid_pms_base
+msgid "RFID PMS system Base structures"
+msgstr "Базови структури на RFID PMS системата"

@@ -97,6 +97,18 @@ class SchEncoderRoom(models.Model):
         help="Name of the employee or guest whose card was last inserted at the room's energy-saver reader. Shown only while a card is currently in the reader.",
     )
 
+    has_hotel_buttons = fields.Boolean(
+        string='Has Do Not Disturb and Clean Buttons',
+        compute='_compute_has_hotel_buttons',
+        help="Whether the controller of the room has the Do Not Disturb and Clean buttons. Some hotel controllers have card readers only; the two buttons are then not shown on the room card.",
+    )
+
+    @api.depends('door_id.controller_id.hw_version')
+    def _compute_has_hotel_buttons(self):
+        for room in self:
+            controller = room.door_id.controller_id
+            room.has_hotel_buttons = not controller or controller._has_hotel_buttons()
+
     @api.depends('hb_card_present')
     def _compute_last_insert_name(self):
         # Batched: one query for all rooms in self instead of N+1 — important

@@ -2,7 +2,7 @@
 id: rfid_pms_base
 title: RFID PMS Base
 module: rfid_pms_base
-module_version: 19.0.0.12.4
+module_version: 19.0.0.12.5
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: RFID PMS system Base structures
 last_updated: '2026-12-22'
-source_digest: sha256:f6ac16ccf02689d9308f4df32e3f091996e9bcd074a96d3ccd4e3e873b5b9de1
+source_digest: sha256:06d43ebbf9a6d2e1c5e5b1bf6f48460328f35c75ff0b975cb9b5594c108307b6
 depends:
 - hr_rfid
 - onboarding
@@ -67,7 +67,7 @@ chunking:
 ---
 
 
-# RFID PMS Base - `rfid_pms_base` v19.0.0.12.4
+# RFID PMS Base - `rfid_pms_base` v19.0.0.12.5
 
 RFID PMS system Base structures
 
@@ -79,7 +79,7 @@ RFID PMS system Base structures
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_pms_base`
-- **Version**: `19.0.0.12.4`
+- **Version**: `19.0.0.12.5`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -503,9 +503,11 @@ Python class `SchEncoderRoom` in `models/room.py:5`.  Model.  Description: *Room
 | `last_humidity` | Float | Humidity |  | - | Room humidity reported by the BMS sensor. Currently a stub value until a BMS sensor module is connected. |
 | `last_occupancy` | Char | Occupancy |  | - | Occupancy state reported by the BMS sensor. Currently a stub value until a BMS sensor module is connected. |
 | `last_insert_name` | Char | Last Insert Card |  | - | Name of the employee or guest whose card was last inserted at the room's energy-saver reader. Shown only while a card is currently in the reader. |
+| `has_hotel_buttons` | Boolean | Has Do Not Disturb and Clean Buttons |  | - | Whether the controller of the room has the Do Not Disturb and Clean buttons. Some hotel controllers have card readers only; the two buttons are then not shown on the room card. |
 
 #### Notable methods
 
+- **`_compute_has_hotel_buttons(self)`** - decorators: `@api.depends`
 - **`_compute_last_insert_name(self)`** - decorators: `@api.depends`
   - touches: `hr.rfid.event.user`
 - **`_compute_reservation(self)`** - decorators: `@api.depends`
@@ -735,6 +737,6 @@ Commit `f387026209` (2021-09-03): [FIX] Reservation Time, User rights, User even
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_pms_base`
-- Source digest: `sha256:f6ac16ccf02689d9308f4df32e3f091996e9bcd074a96d3ccd4e3e873b5b9de1`
-- Generated at: `2026-12-22T18:07:10+00:00`
+- Source digest: `sha256:06d43ebbf9a6d2e1c5e5b1bf6f48460328f35c75ff0b975cb9b5594c108307b6`
+- Generated at: `2026-12-22T18:39:52+00:00`
 - Generator: `polimex_module_knowledge`

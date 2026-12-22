@@ -7,10 +7,10 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-06 16:55+0000\n"
-"PO-Revision-Date: 2026-03-06 19:03\n"
+"PO-Revision-Date: 2026-12-22 20:34\n"
 "Last-Translator: \n"
 "Language-Team: \n"
-"Language: el\n"
+"Language: el_GR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
@@ -18,8 +18,21 @@ msgstr ""
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
-msgid "<i class=\"fa fa-home\" role=\"img\" aria-label=\"Enterprise\" title=\"Enterprise\"/>"
-msgstr "<i class=\"fa fa-home\" role=\"img\" aria-label=\"Enterprise\" title=\"Enterprise\"/>"
+msgid ""
+"<i class=\"fa fa-home me-2\" role=\"img\" aria-label=\"Enterprise\" "
+"title=\"Enterprise\"/>"
+msgstr ""
+"<i class=\"fa fa-home me-2\" role=\"img\" aria-label=\"Enterprise\" "
+"title=\"Enterprise\"/>"
+
+#. module: rfid_pms_base
+#: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_form
+msgid ""
+"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"                            Tip: rooms sharing the same Group value cluster together in the Hotel Rooms kanban. Use it to split the kanban by floor or wing (e.g. \"Floor 3\" / \"Suites\" / \"Annex\")."
+msgstr ""
+"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"                            Συμβουλή: τα δωμάτια με την ίδια τιμή στο πεδίο «Ομάδα» εμφανίζονται μαζί στο kanban «Δωμάτια Ξενοδοχείου». Χρησιμοποιήστε το για να χωρίσετε το kanban ανά όροφο ή πτέρυγα (π.χ. «3ος όροφος» / «Σουίτες» / «Παράρτημα»)."
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
@@ -40,6 +53,37 @@ msgstr "<span>Μεταφορά</span>"
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
 msgid "<span>New</span>"
 msgstr "<span>Νέο</span>"
+
+#. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_room
+msgid ""
+"<strong>Prerequisite:</strong> create a guest access group with doors first "
+"(Configuration → Access Groups in the RFID app)."
+msgstr ""
+"<strong>Προαπαιτούμενο:</strong> δημιουργήστε πρώτα μια ομάδα πρόσβασης "
+"επισκεπτών με πόρτες (Διαμόρφωση → Ομάδες Πρόσβασης στην εφαρμογή RFID)."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__access_group_id
+msgid ""
+"Access group the issued guest cards are added to. Defines which doors a card"
+" can open (typically the room + common areas) and on what schedule."
+msgstr ""
+"Ομάδα πρόσβασης στην οποία προστίθενται οι κάρτες επισκεπτών που εκδίδονται."
+" Καθορίζει ποιες πόρτες μπορεί να ανοίξει μια κάρτα (συνήθως το δωμάτιο και "
+"τους κοινόχρηστους χώρους) και με ποιο ωράριο."
+
+#. module: rfid_pms_base
+#: model:onboarding.onboarding.step,description:rfid_pms_base.onboarding_step_pms_first_room
+msgid ""
+"Add a room: room name, internal number, the controller door that locks it, "
+"and the guest access group that will receive cards for it. Once at least one"
+" room exists, the Hotel Rooms kanban becomes your daily working surface."
+msgstr ""
+"Προσθέστε ένα δωμάτιο: όνομα δωματίου, εσωτερικός αριθμός, η πόρτα του "
+"ελεγκτή που το κλειδώνει και η ομάδα πρόσβασης επισκεπτών που θα λαμβάνει "
+"τις κάρτες του. Μόλις υπάρξει τουλάχιστον ένα δωμάτιο, το kanban «Δωμάτια "
+"Ξενοδοχείου» γίνεται η καθημερινή σας επιφάνεια εργασίας."
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
@@ -112,6 +156,18 @@ msgid "Cards"
 msgstr "Κάρτες"
 
 #. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.pms_base_card_action
+msgid ""
+"Cards appear here automatically when receptionists open a reservation from "
+"the Hotel Rooms kanban. Manager-only view — use it to audit which cards are "
+"in circulation and which doors each card can open."
+msgstr ""
+"Οι κάρτες εμφανίζονται εδώ αυτόματα όταν οι υπάλληλοι υποδοχής ανοίγουν "
+"κράτηση από το kanban «Δωμάτια Ξενοδοχείου». Προβολή μόνο για διαχειριστές: "
+"χρησιμοποιήστε την για να ελέγχετε ποιες κάρτες κυκλοφορούν και ποιες πόρτες"
+" μπορεί να ανοίξει η καθεμία."
+
+#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__checkin_date
 msgid "Check In"
 msgstr "Άφιξη"
@@ -127,14 +183,14 @@ msgid "Clean"
 msgstr "Καθαρισμός"
 
 #. module: rfid_pms_base
-#: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
-msgid "Clean Off"
-msgstr "Απενεργοποίηση Καθαρισμού"
-
-#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__hb_clean
 msgid "Clean button pressed"
 msgstr "Πατήθηκε το κουμπί καθαρισμού"
+
+#. module: rfid_pms_base
+#: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
+msgid "Clean off"
+msgstr "Καθαρισμός ανενεργός"
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__company_id
@@ -142,8 +198,17 @@ msgid "Company"
 msgstr "Εταιρεία"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__company_id
+msgid ""
+"Company that owns the room. Hotel data is isolated per company; users only "
+"see rooms of their allowed companies."
+msgstr ""
+"Εταιρεία στην οποία ανήκει το δωμάτιο. Τα δεδομένα του ξενοδοχείου είναι "
+"απομονωμένα ανά εταιρεία· οι χρήστες βλέπουν μόνο τα δωμάτια των εταιρειών "
+"στις οποίες έχουν πρόσβαση."
+
+#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__create_uid
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__create_uid
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__create_uid
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room_move_wiz__create_uid
 msgid "Created by"
@@ -151,7 +216,6 @@ msgstr "Δημιουργήθηκε από"
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__create_date
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__create_date
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__create_date
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room_move_wiz__create_date
 msgid "Created on"
@@ -173,14 +237,14 @@ msgid "DND"
 msgstr "DND"
 
 #. module: rfid_pms_base
-#: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
-msgid "DND Off"
-msgstr "Απενεργοποίηση DND"
-
-#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__hb_dnd
 msgid "DND button pressed"
 msgstr "Πατήθηκε το κουμπί DND"
+
+#. module: rfid_pms_base
+#: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
+msgid "DND off"
+msgstr "DND ανενεργό"
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.cards_encode_wiz_view_form
@@ -188,23 +252,30 @@ msgid "Data for card encoding"
 msgstr "Δεδομένα για κωδικοποίηση κάρτας"
 
 #. module: rfid_pms_base
+#: model:onboarding.onboarding.step,step_image_alt:rfid_pms_base.onboarding_step_pms_access_group
+#: model:onboarding.onboarding.step,title:rfid_pms_base.onboarding_step_pms_access_group
+msgid "Define an access group for guests"
+msgstr "Ορίστε μια ομάδα πρόσβασης για επισκέπτες"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room_move_wiz__room_to_id
+msgid ""
+"Destination room. Only rooms with no active reservation are offered. After "
+"confirmation, the guest cards stay valid but now open the destination room's"
+" door."
+msgstr ""
+"Δωμάτιο προορισμού. Προσφέρονται μόνο δωμάτια χωρίς ενεργή κράτηση. Μετά την"
+" επιβεβαίωση, οι κάρτες επισκεπτών παραμένουν έγκυρες, αλλά πλέον ανοίγουν "
+"την πόρτα του δωματίου προορισμού."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,field_description:rfid_pms_base.field_onboarding_onboarding__display_name
+#: model:ir.model.fields,field_description:rfid_pms_base.field_onboarding_onboarding_step__display_name
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__display_name
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__display_name
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__display_name
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room_move_wiz__display_name
 msgid "Display Name"
-msgstr "Εμφανιζόμενο Όνομα"
-
-#. module: rfid_pms_base
-#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__hb_dnd
-msgid ""
-"Do Not Disturb status for hotel mode. When checked, indicates the room "
-"occupant does not want to be disturbed. Staff cards may override this "
-"setting."
-msgstr ""
-"Κατάσταση Μην Ενοχλείτε για λειτουργία ξενοδοχείου. Όταν είναι "
-"ενεργοποιημένο, υποδηλώνει ότι ο κάτοικος του δωματίου δεν επιθυμεί να "
-"ενοχληθεί. Οι κάρτες προσωπικού ενδέχεται να παρακάμπτουν αυτή τη ρύθμιση."
+msgstr "Εμφάνιση Ονόματος"
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
@@ -213,7 +284,6 @@ msgstr "Μην ενοχλείτε"
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.cards_encode_wiz_view_form
-#: model_terms:ir.ui.view,arch_db:rfid_pms_base.message_wiz_view_form
 msgid "Done"
 msgstr "Ολοκληρώθηκε"
 
@@ -221,11 +291,6 @@ msgstr "Ολοκληρώθηκε"
 #: model:ir.model.constraint,message:rfid_pms_base.constraint_rfid_pms_base_room_unique_room_number
 msgid "Duplicate room number."
 msgstr "Διπλότυπος αριθμός δωματίου."
-
-#. module: rfid_pms_base
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__employee_id
-msgid "Employee"
-msgstr "Εργαζόμενος"
 
 #. module: rfid_pms_base
 #: model:ir.ui.menu,name:rfid_pms_base.employee_list_menu
@@ -243,9 +308,25 @@ msgid "Encode card"
 msgstr "Κωδικοποίηση κάρτας"
 
 #. module: rfid_pms_base
+#: model:onboarding.onboarding.step,done_text:rfid_pms_base.onboarding_step_pms_first_room
+msgid "First room registered!"
+msgstr "Το πρώτο δωμάτιο καταχωρίστηκε!"
+
+#. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_form
 msgid "Friendly Room name"
 msgstr "Φιλικό Όνομα Δωματίου"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__name
+msgid ""
+"Friendly label for the room shown to the receptionist (e.g. 'Suite 101' or "
+"'Twin Sea View'). The internal number below is the technical identifier used"
+" by the controller."
+msgstr ""
+"Φιλική ονομασία του δωματίου που εμφανίζεται στον υπάλληλο υποδοχής (π.χ. "
+"«Σουίτα 101» ή «Δίκλινο με θέα θάλασσα»). Ο εσωτερικός αριθμός παρακάτω "
+"είναι το τεχνικό αναγνωριστικό που χρησιμοποιεί ο ελεγκτής."
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__group
@@ -258,9 +339,31 @@ msgid "Guest Group"
 msgstr "Ομάδα Επισκεπτών"
 
 #. module: rfid_pms_base
+#: model:onboarding.onboarding.step,done_text:rfid_pms_base.onboarding_step_pms_access_group
+msgid "Guest access group ready!"
+msgstr "Η ομάδα πρόσβασης επισκεπτών είναι έτοιμη!"
+
+#. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_partner
+msgid ""
+"Guest contacts created from the New / Add buttons on the Hotel Rooms kanban."
+" Each reservation becomes a parent partner (e.g. R002615) with one child "
+"contact per issued guest card."
+msgstr ""
+"Επαφές επισκεπτών που δημιουργούνται από τα κουμπιά «Νέο» / «Προσθήκη» στο "
+"kanban «Δωμάτια Ξενοδοχείου». Κάθε κράτηση γίνεται γονικός συνεργάτης (π.χ. "
+"R002615) με μία θυγατρική επαφή για κάθε κάρτα επισκέπτη που εκδίδεται."
+
+#. module: rfid_pms_base
 #: model:ir.ui.menu,name:rfid_pms_base.partner_list_menu
 msgid "Guest reservations"
 msgstr "Κρατήσεις επισκεπτών"
+
+#. module: rfid_pms_base
+#. odoo-python
+#: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
+msgid "Guest {n} for "
+msgstr "Επισκέπτης {n} για "
 
 #. module: rfid_pms_base
 #: model:ir.ui.menu,name:rfid_pms_base.menu_read_card
@@ -271,6 +374,11 @@ msgstr "Κάρτα Επισκεπτών"
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
 msgid "Guests present"
 msgstr "Παρόντες επισκέπτες"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__has_hotel_buttons
+msgid "Has Do Not Disturb and Clean Buttons"
+msgstr "Διαθέτει κουμπιά «Μην ενοχλείτε» και «Καθαρισμός»"
 
 #. module: rfid_pms_base
 #: model:ir.ui.menu,name:rfid_pms_base.menu_root
@@ -288,6 +396,11 @@ msgid "Hotel Guests"
 msgstr "Επισκέπτες Ξενοδοχείου"
 
 #. module: rfid_pms_base
+#: model:onboarding.onboarding,name:rfid_pms_base.onboarding_pms_setup
+msgid "Hotel PMS Setup"
+msgstr "Ρύθμιση PMS ξενοδοχείου"
+
+#. module: rfid_pms_base
 #: model:ir.actions.act_window,name:rfid_pms_base.action_window_room
 msgid "Hotel Rooms"
 msgstr "Δωμάτια Ξενοδοχείου"
@@ -298,27 +411,18 @@ msgid "Hotel card encoder"
 msgstr "Κωδικοποιητής καρτών ξενοδοχείου"
 
 #. module: rfid_pms_base
-#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__hb_card_present
-msgid ""
-"Hotel mode indicator showing if a card is currently inserted in the room's "
-"energy-saving card reader. Often used to control room electricity."
-msgstr ""
-"Ένδειξη λειτουργίας ξενοδοχείου που υποδεικνύει εάν μια κάρτα είναι αυτή τη "
-"στιγμή εισαγμένη στον αναγνώστη καρτών εξοικονόμησης ενέργειας του δωματίου."
-" Χρησιμοποιείται συχνά για τον έλεγχο της ηλεκτρικής ενέργειας του δωματίου."
-
-#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__last_humidity
 msgid "Humidity"
 msgstr "Υγρασία"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,field_description:rfid_pms_base.field_onboarding_onboarding__id
+#: model:ir.model.fields,field_description:rfid_pms_base.field_onboarding_onboarding_step__id
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__id
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__id
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__id
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room_move_wiz__id
 msgid "ID"
-msgstr "ID"
+msgstr "Κωδικός"
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__number
@@ -332,7 +436,6 @@ msgstr "Τελευταία Εισαγμένη Κάρτα"
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__write_uid
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__write_uid
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__write_uid
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room_move_wiz__write_uid
 msgid "Last Updated by"
@@ -340,26 +443,37 @@ msgstr "Τελευταία ενημέρωση από"
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__write_date
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__write_date
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__write_date
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room_move_wiz__write_date
 msgid "Last Updated on"
 msgstr "Τελευταία ενημέρωση στις"
 
 #. module: rfid_pms_base
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__message
-msgid "Message"
-msgstr "Μήνυμα"
-
-#. module: rfid_pms_base
-#: model:ir.model,name:rfid_pms_base.model_rfid_pms_base_message_wiz
-msgid "Message Wizard"
-msgstr "Οδηγός Μηνύματος"
-
-#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__mode
 msgid "Mode"
 msgstr "Λειτουργία"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__checkin_date
+msgid ""
+"Moment the card starts working. In New mode defaults to now; in Current mode"
+" inherits from the room's first guest card."
+msgstr ""
+"Χρονική στιγμή από την οποία η κάρτα αρχίζει να λειτουργεί. Στη λειτουργία "
+"«Νέα» η προεπιλογή είναι η τρέχουσα στιγμή· στη λειτουργία «Τρέχουσα» "
+"κληρονομείται από την πρώτη κάρτα επισκέπτη του δωματίου."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__checkout_date
+msgid ""
+"Moment the card stops working. In New mode defaults to tomorrow at 09:00; in"
+" Current mode inherits from the room's first guest card. Maximum 30 days "
+"from check-in."
+msgstr ""
+"Χρονική στιγμή κατά την οποία η κάρτα παύει να λειτουργεί. Στη λειτουργία "
+"«Νέα» η προεπιλογή είναι αύριο στις 09:00· στη λειτουργία «Τρέχουσα» "
+"κληρονομείται από την πρώτη κάρτα επισκέπτη του δωματίου. Το πολύ 30 ημέρες "
+"από την άφιξη (check-in)."
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.room_move_wiz_view_form
@@ -392,6 +506,25 @@ msgid "Name"
 msgstr "Όνομα"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__last_insert_name
+msgid ""
+"Name of the employee or guest whose card was last inserted at the room's "
+"energy-saver reader. Shown only while a card is currently in the reader."
+msgstr ""
+"Όνομα του υπαλλήλου ή του επισκέπτη του οποίου η κάρτα τοποθετήθηκε "
+"τελευταία στον αναγνώστη εξοικονόμησης ενέργειας του δωματίου. Εμφανίζεται "
+"μόνο όσο υπάρχει κάρτα στον αναγνώστη."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__mode
+msgid ""
+"New = open a fresh reservation and revoke any leftover cards; Current = add "
+"another card to the room's existing reservation."
+msgstr ""
+"Νέα = άνοιγμα νέας κράτησης και ανάκληση τυχόν καρτών που έχουν απομείνει· "
+"Τρέχουσα = προσθήκη ακόμη μίας κάρτας στην υπάρχουσα κράτηση του δωματίου."
+
+#. module: rfid_pms_base
 #: model:ir.model.fields.selection,name:rfid_pms_base.selection__rfid_pms_base_card_encode_wiz__mode__new
 msgid "New Reservation"
 msgstr "Νέα Κράτηση"
@@ -402,14 +535,124 @@ msgid "No Guests present"
 msgstr "Δεν υπάρχουν παρόντες επισκέπτες"
 
 #. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.pms_base_card_action
+msgid "No cards have been issued yet"
+msgstr "Δεν έχουν εκδοθεί ακόμη κάρτες"
+
+#. module: rfid_pms_base
+#: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
+msgid "No guests"
+msgstr "Χωρίς επισκέπτες"
+
+#. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_partner
+msgid "No guests on file yet"
+msgstr "Δεν υπάρχουν ακόμη καταχωρισμένοι επισκέπτες"
+
+#. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_hr
+msgid "No hotel employees yet"
+msgstr "Δεν υπάρχουν ακόμη εργαζόμενοι ξενοδοχείου"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__card_number
+msgid ""
+"Number printed on the RFID card or barcode. The wizard zero-pads to 10 "
+"digits before checking the card pool. If the number is in use and the "
+"existing card is inactive or already linked to a contact, it gets recycled."
+msgstr ""
+"Αριθμός τυπωμένος στην κάρτα RFID ή στον γραμμωτό κώδικα. Ο οδηγός τον "
+"συμπληρώνει με μηδενικά στα 10 ψηφία πριν ελέγξει το απόθεμα καρτών. Αν ο "
+"αριθμός χρησιμοποιείται και η υπάρχουσα κάρτα είναι ανενεργή ή ήδη "
+"συνδεδεμένη με επαφή, ανακυκλώνεται."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__number
+msgid ""
+"Numeric identifier the controller uses to address this room's door. Must be "
+"unique across the whole hotel; valid range 1–65535."
+msgstr ""
+"Αριθμητικό αναγνωριστικό που χρησιμοποιεί ο ελεγκτής για να απευθύνεται στην"
+" πόρτα αυτού του δωματίου. Πρέπει να είναι μοναδικό σε όλο το ξενοδοχείο· "
+"έγκυρο εύρος 1-65535."
+
+#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__last_occupancy
 msgid "Occupancy"
 msgstr "Πληρότητα"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__last_occupancy
+msgid ""
+"Occupancy state reported by the BMS sensor. Currently a stub value until a "
+"BMS sensor module is connected."
+msgstr ""
+"Κατάσταση πληρότητας που αναφέρει ο αισθητήρας BMS. Προς το παρόν είναι "
+"τιμή-υποκατάστατο, μέχρι να συνδεθεί μονάδα αισθητήρα BMS."
+
+#. module: rfid_pms_base
+#: model:ir.model,name:rfid_pms_base.model_onboarding_onboarding_step
+msgid "Onboarding Step"
+msgstr "Βήμα Εγγραφής"
+
+#. module: rfid_pms_base
+#: model:onboarding.onboarding.step,button_text:rfid_pms_base.onboarding_step_pms_access_group
+msgid "Open Access Groups"
+msgstr "Άνοιγμα Ομάδων Πρόσβασης"
+
+#. module: rfid_pms_base
+#: model:onboarding.onboarding.step,button_text:rfid_pms_base.onboarding_step_pms_first_room
+msgid "Open Hotel Rooms"
+msgstr "Άνοιγμα Δωματίων Ξενοδοχείου"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__group
+msgid ""
+"Optional grouping label used to split the kanban into columns (e.g. floor or"
+" wing). Rooms with the same group appear side by side."
+msgstr ""
+"Προαιρετική ετικέτα ομαδοποίησης για τον διαχωρισμό του kanban σε στήλες "
+"(π.χ. όροφος ή πτέρυγα). Τα δωμάτια της ίδιας ομάδας εμφανίζονται το ένα "
+"δίπλα στο άλλο."
+
+#. module: rfid_pms_base
 #: model:res.groups.privilege,name:rfid_pms_base.res_groups_privilege_pms
 msgid "PMS Access"
 msgstr "Πρόσβαση PMS"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__reservation
+msgid ""
+"Parent partner that groups every guest card currently issued for this room. "
+"Empty when the room is free; populated automatically when the first card is "
+"encoded."
+msgstr ""
+"Γονικός συνεργάτης που ομαδοποιεί όλες τις κάρτες επισκεπτών που είναι "
+"εκδομένες αυτή τη στιγμή για το δωμάτιο. Είναι κενό όταν το δωμάτιο είναι "
+"ελεύθερο· συμπληρώνεται αυτόματα κατά την κωδικοποίηση της πρώτης κάρτας."
+
+#. module: rfid_pms_base
+#: model_terms:ir.ui.view,arch_db:rfid_pms_base.room_move_wiz_view_form
+msgid ""
+"Pick the destination room. Only rooms without an active reservation are "
+"offered. Existing guest cards stay valid; they will simply unlock the new "
+"room instead."
+msgstr ""
+"Επιλέξτε το δωμάτιο προορισμού. Προσφέρονται μόνο δωμάτια χωρίς ενεργή "
+"κράτηση. Οι υπάρχουσες κάρτες επισκεπτών παραμένουν έγκυρες· απλώς θα "
+"ξεκλειδώνουν πλέον το νέο δωμάτιο."
+
+#. module: rfid_pms_base
+#: model:onboarding.onboarding.step,description:rfid_pms_base.onboarding_step_pms_access_group
+msgid ""
+"Pick the doors guests are allowed to use. Each hotel room will reference an "
+"access group, so create one group per access level (for example: standard "
+"room access, suite access, staff areas)."
+msgstr ""
+"Επιλέξτε τις πόρτες που επιτρέπεται να χρησιμοποιούν οι επισκέπτες. Κάθε "
+"δωμάτιο ξενοδοχείου θα αναφέρεται σε μια ομάδα πρόσβασης, γι' αυτό "
+"δημιουργήστε μία ομάδα για κάθε επίπεδο πρόσβασης (για παράδειγμα: πρόσβαση "
+"τυπικού δωματίου, πρόσβαση σουίτας, χώροι προσωπικού)."
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
@@ -435,24 +678,37 @@ msgstr "Τοποθετήστε κάρτα στον αναγνώστη"
 
 #. module: rfid_pms_base
 #: model:ir.module.category,name:rfid_pms_base.rfid_pms_base_management
+#: model:ir.module.module,shortdesc:base.module_rfid_pms_base
 msgid "RFID PMS Base"
 msgstr "RFID PMS Base"
 
 #. module: rfid_pms_base
-#: model_terms:ir.ui.view,arch_db:rfid_pms_base.cards_encode_wiz_view_form
-msgid "Read Card"
-msgstr "Ανάγνωση Κάρτας"
+#: model:onboarding.onboarding.step,step_image_alt:rfid_pms_base.onboarding_step_pms_first_room
+#: model:onboarding.onboarding.step,title:rfid_pms_base.onboarding_step_pms_first_room
+msgid "Register the first hotel room"
+msgstr "Καταχώριση του πρώτου δωματίου ξενοδοχείου"
 
 #. module: rfid_pms_base
-#: model:ir.model.fields.selection,name:rfid_pms_base.selection__rfid_pms_base_card_encode_wiz__mode__read
-msgid "Read only"
-msgstr "Μόνο ανάγνωση"
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_room
+msgid "Register your first hotel room"
+msgstr "Καταχωρίστε το πρώτο σας δωμάτιο ξενοδοχείου"
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__reservation
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__reservation
 msgid "Reservation"
 msgstr "Κράτηση"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__reservation
+msgid ""
+"Reservation reference used as the parent partner name (e.g. R002615). Only "
+"meaningful in New mode; in Current mode the wizard reuses the existing "
+"reservation."
+msgstr ""
+"Κωδικός αναφοράς κράτησης που χρησιμοποιείται ως όνομα του γονικού συνεργάτη"
+" (π.χ. R002615). Έχει νόημα μόνο στη λειτουργία «Νέα»· στη λειτουργία "
+"«Τρέχουσα» ο οδηγός χρησιμοποιεί ξανά την υπάρχουσα κράτηση."
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__room_id
@@ -475,25 +731,33 @@ msgid "Room To"
 msgstr "Δωμάτιο Προορισμού"
 
 #. module: rfid_pms_base
-#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__hb_clean
-msgid ""
-"Room cleaning request for hotel mode. When checked, indicates the room "
-"occupant has requested cleaning service."
-msgstr ""
-"Αίτημα καθαρισμού δωματίου για λειτουργία ξενοδοχείου. Όταν είναι "
-"ενεργοποιημένο, υποδηλώνει ότι ο κάτοικος του δωματίου έχει ζητήσει υπηρεσία"
-" καθαρισμού."
-
-#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__door_id
 msgid "Room door"
 msgstr "Πόρτα δωματίου"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__last_humidity
+msgid ""
+"Room humidity reported by the BMS sensor. Currently a stub value until a BMS"
+" sensor module is connected."
+msgstr ""
+"Υγρασία δωματίου που αναφέρει ο αισθητήρας BMS. Προς το παρόν είναι τιμή-"
+"υποκατάστατο, μέχρι να συνδεθεί μονάδα αισθητήρα BMS."
 
 #. module: rfid_pms_base
 #. odoo-python
 #: code:addons/rfid_pms_base/models/room.py:0
 msgid "Room number have to be between 1 and 65535"
 msgstr "Ο αριθμός δωματίου πρέπει να είναι μεταξύ 1 και 65535"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__last_temperature
+msgid ""
+"Room temperature reported by the BMS sensor. Currently a stub value until a "
+"BMS sensor module is connected."
+msgstr ""
+"Θερμοκρασία δωματίου που αναφέρει ο αισθητήρας BMS. Προς το παρόν είναι "
+"τιμή-υποκατάστατο, μέχρι να συνδεθεί μονάδα αισθητήρα BMS."
 
 #. module: rfid_pms_base
 #: model:ir.model,name:rfid_pms_base.model_rfid_pms_base_room
@@ -503,14 +767,54 @@ msgid "Rooms"
 msgstr "Δωμάτια"
 
 #. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_room
+msgid ""
+"Rooms tie a guest access group to the controller door that locks the room. "
+"Once you have at least one room here, this kanban becomes the receptionist's"
+" daily working surface — issue new reservations, toggle DND / Clean, and "
+"move occupants between rooms."
+msgstr ""
+"Τα δωμάτια συνδέουν μια ομάδα πρόσβασης επισκεπτών με την πόρτα του ελεγκτή "
+"που κλειδώνει το δωμάτιο. Μόλις προσθέσετε εδώ τουλάχιστον ένα δωμάτιο, αυτό"
+" το kanban γίνεται η καθημερινή επιφάνεια εργασίας του υπαλλήλου υποδοχής: "
+"δημιουργία νέων κρατήσεων, εναλλαγή DND / Καθαρισμού και μεταφορά ενοίκων "
+"μεταξύ δωματίων."
+
+#. module: rfid_pms_base
+#: model_terms:ir.ui.view,arch_db:rfid_pms_base.cards_encode_wiz_view_form
+msgid ""
+"Scan or type the card number and pick the validity window. On Encode Card "
+"the wizard creates the guest contact, activates the card, and binds it to "
+"the room's access group."
+msgstr ""
+"Σαρώστε ή πληκτρολογήστε τον αριθμό κάρτας και επιλέξτε το διάστημα ισχύος. "
+"Με την «Κωδικοποίηση Κάρτας» ο οδηγός δημιουργεί την επαφή του επισκέπτη, "
+"ενεργοποιεί την κάρτα και τη συνδέει με την ομάδα πρόσβασης του δωματίου."
+
+#. module: rfid_pms_base
 #: model:ir.ui.menu,name:rfid_pms_base.menu_settings
 msgid "Settings"
 msgstr "Ρυθμίσεις"
 
 #. module: rfid_pms_base
-#: model:ir.model.fields.selection,name:rfid_pms_base.selection__rfid_pms_base_card_encode_wiz__mode__stuff
-msgid "Stuff encoding"
-msgstr "Κωδικοποίηση Προσωπικού"
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room_move_wiz__room_from_id
+msgid ""
+"Source room the reservation is currently registered against. Read-only — set"
+" automatically from the room you clicked Move on."
+msgstr ""
+"Δωμάτιο προέλευσης στο οποίο είναι προς το παρόν καταχωρισμένη η κράτηση. "
+"Μόνο για ανάγνωση: ορίζεται αυτόματα από το δωμάτιο στο οποίο πατήσατε "
+"«Μεταφορά»."
+
+#. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_hr
+msgid ""
+"Standard HR employees who have cards in the hotel. Their cards typically "
+"belong to a staff access group with broader rights than guest cards."
+msgstr ""
+"Τυπικοί υπάλληλοι του HR που έχουν κάρτες στο ξενοδοχείο. Οι κάρτες τους "
+"ανήκουν συνήθως σε μια ομάδα πρόσβασης προσωπικού με ευρύτερα δικαιώματα από"
+" τις κάρτες επισκεπτών."
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__last_temperature
@@ -523,10 +827,74 @@ msgid "The card number"
 msgstr "Ο αριθμός κάρτας"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__door_id
+msgid ""
+"The controller door wired to this room's lock. The DND, Clean and Card-"
+"present flags shown on the kanban card mirror this door's hotel-mode state."
+msgstr ""
+"Η πόρτα του ελεγκτή που είναι συνδεδεμένη με την κλειδαριά αυτού του "
+"δωματίου. Οι ενδείξεις DND, Καθαρισμού και παρουσίας κάρτας στην κάρτα "
+"kanban αντικατοπτρίζουν την κατάσταση ξενοδοχειακής λειτουργίας αυτής της "
+"πόρτας."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__room_id
+msgid ""
+"The hotel room this card opens. Set automatically from the kanban card you "
+"clicked New / Add on."
+msgstr ""
+"Το δωμάτιο ξενοδοχείου που ανοίγει αυτή η κάρτα. Ορίζεται αυτόματα από την "
+"κάρτα kanban στην οποία πατήσατε «Νέο» / «Προσθήκη»."
+
+#. module: rfid_pms_base
 #. odoo-python
 #: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
 msgid "The period for this card is more than 30 days"
 msgstr "Η περίοδος ισχύος αυτής της κάρτας υπερβαίνει τις 30 ημέρες"
+
+#. module: rfid_pms_base
+#. odoo-python
+#: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
+msgid ""
+"This wizard must be opened from a room's kanban card (use the New or Add "
+"button)."
+msgstr ""
+"Αυτός ο οδηγός πρέπει να ανοίγει από την κάρτα kanban ενός δωματίου "
+"(χρησιμοποιήστε το κουμπί «Νέο» ή «Προσθήκη»)."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__hb_dnd
+msgid ""
+"True when the guest pressed Do Not Disturb on the in-room console. Staff "
+"cards still open the door; cleaning carts visiting the room will see the DND"
+" flag on the kanban card."
+msgstr ""
+"Αληθές όταν ο επισκέπτης έχει πατήσει «Μην ενοχλείτε» στην κονσόλα του "
+"δωματίου. Οι κάρτες προσωπικού εξακολουθούν να ανοίγουν την πόρτα· τα "
+"συνεργεία καθαρισμού που περνούν από το δωμάτιο θα βλέπουν την ένδειξη DND "
+"στην κάρτα kanban."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__hb_clean
+msgid ""
+"True when the guest requested cleaning from the in-room console. Visible to "
+"housekeeping on the kanban so they know which rooms to prioritise."
+msgstr ""
+"Αληθές όταν ο επισκέπτης έχει ζητήσει καθαρισμό από την κονσόλα του "
+"δωματίου. Εμφανίζεται στο kanban στην υπηρεσία καθαριότητας, ώστε να "
+"γνωρίζει ποια δωμάτια έχουν προτεραιότητα."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__hb_card_present
+msgid ""
+"True while a card is inserted in the room's energy-saver reader. Used by the"
+" kanban to switch the guest icon between present / absent and to gate the "
+"Last Insert Card label."
+msgstr ""
+"Αληθές όσο υπάρχει κάρτα στον αναγνώστη εξοικονόμησης ενέργειας του "
+"δωματίου. Χρησιμοποιείται από το kanban για την εναλλαγή του εικονιδίου "
+"επισκέπτη μεταξύ παρουσίας / απουσίας και για τον έλεγχο της εμφάνισης της "
+"ετικέτας «Τελευταία Εισαγμένη Κάρτα»."
 
 #. module: rfid_pms_base
 #: model:ir.ui.menu,name:rfid_pms_base.hr_rfid_menu_user_events
@@ -539,14 +907,15 @@ msgid "User rights for the RFID PMS Base module"
 msgstr "Δικαιώματα χρήστη για το άρθρωμα RFID PMS Base"
 
 #. module: rfid_pms_base
-#: model_terms:ir.ui.view,arch_db:rfid_pms_base.cards_encode_wiz_view_form
-msgid "Valid from"
-msgstr "Ισχύει από"
-
-#. module: rfid_pms_base
-#: model_terms:ir.ui.view,arch_db:rfid_pms_base.cards_encode_wiz_view_form
-msgid "Valid to"
-msgstr "Ισχύει έως"
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__has_hotel_buttons
+msgid ""
+"Whether the controller of the room has the Do Not Disturb and Clean buttons."
+" Some hotel controllers have card readers only; the two buttons are then not"
+" shown on the room card."
+msgstr ""
+"Αν ο ελεγκτής του δωματίου διαθέτει κουμπιά «Μην ενοχλείτε» και "
+"«Καθαρισμός». Ορισμένοι ξενοδοχειακοί ελεγκτές έχουν μόνο αναγνώστες καρτών·"
+" τότε τα δύο κουμπιά δεν εμφανίζονται στην κάρτα του δωματίου."
 
 #. module: rfid_pms_base
 #. odoo-python
@@ -556,7 +925,6 @@ msgstr "Μη έγκυρο διάστημα ισχύος"
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.cards_encode_wiz_view_form
-#: model_terms:ir.ui.view,arch_db:rfid_pms_base.message_wiz_view_form
 msgid "cards_encode_wiz_form"
 msgstr "cards_encode_wiz_form"
 
@@ -569,3 +937,8 @@ msgstr "rfid_pms_base_room_form"
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.room_move_wiz_view_form
 msgid "room_move_wiz_form"
 msgstr "room_move_wiz_form"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_rfid_pms_base
+msgid "RFID PMS system Base structures"
+msgstr "Βασικές δομές του συστήματος RFID PMS"

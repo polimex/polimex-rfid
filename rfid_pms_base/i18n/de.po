@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-06 16:55+0000\n"
-"PO-Revision-Date: 2026-03-06 19:18\n"
+"PO-Revision-Date: 2026-12-22 20:32\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -18,8 +18,21 @@ msgstr ""
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
-msgid "<i class=\"fa fa-home\" role=\"img\" aria-label=\"Enterprise\" title=\"Enterprise\"/>"
-msgstr "<i class=\"fa fa-home\" role=\"img\" aria-label=\"Enterprise\" title=\"Enterprise\"/>"
+msgid ""
+"<i class=\"fa fa-home me-2\" role=\"img\" aria-label=\"Enterprise\" "
+"title=\"Enterprise\"/>"
+msgstr ""
+"<i class=\"fa fa-home me-2\" role=\"img\" aria-label=\"Enterprise\" "
+"title=\"Enterprise\"/>"
+
+#. module: rfid_pms_base
+#: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_form
+msgid ""
+"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"                            Tip: rooms sharing the same Group value cluster together in the Hotel Rooms kanban. Use it to split the kanban by floor or wing (e.g. \"Floor 3\" / \"Suites\" / \"Annex\")."
+msgstr ""
+"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"                            Tipp: Zimmer mit demselben Wert im Feld „Gruppe“ werden in der Kanban-Ansicht „Hotelzimmer“ zusammengefasst. So können Sie die Kanban-Ansicht nach Etage oder Gebäudeflügel unterteilen (z. B. „Etage 3“ / „Suiten“ / „Nebengebäude“)."
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
@@ -40,6 +53,37 @@ msgstr "<span>Verschieben</span>"
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
 msgid "<span>New</span>"
 msgstr "<span>Neu</span>"
+
+#. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_room
+msgid ""
+"<strong>Prerequisite:</strong> create a guest access group with doors first "
+"(Configuration → Access Groups in the RFID app)."
+msgstr ""
+"<strong>Voraussetzung:</strong> Erstellen Sie zuerst eine Zutrittsgruppe für"
+" Gäste mit Türen (Konfiguration → Zutrittsgruppen in der RFID-App)."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__access_group_id
+msgid ""
+"Access group the issued guest cards are added to. Defines which doors a card"
+" can open (typically the room + common areas) and on what schedule."
+msgstr ""
+"Zutrittsgruppe, der die ausgestellten Gästekarten hinzugefügt werden. Sie "
+"legt fest, welche Türen eine Karte öffnen kann (in der Regel das Zimmer und "
+"die Gemeinschaftsbereiche) und nach welchem Zeitplan."
+
+#. module: rfid_pms_base
+#: model:onboarding.onboarding.step,description:rfid_pms_base.onboarding_step_pms_first_room
+msgid ""
+"Add a room: room name, internal number, the controller door that locks it, "
+"and the guest access group that will receive cards for it. Once at least one"
+" room exists, the Hotel Rooms kanban becomes your daily working surface."
+msgstr ""
+"Fügen Sie ein Zimmer hinzu: Zimmername, interne Nummer, die Controller-Tür, "
+"die es verriegelt, und die Gäste-Zutrittsgruppe, die die Karten dafür "
+"erhält. Sobald mindestens ein Zimmer vorhanden ist, wird die Kanban-Ansicht "
+"„Hotelzimmer“ zu Ihrer täglichen Arbeitsoberfläche."
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
@@ -112,6 +156,18 @@ msgid "Cards"
 msgstr "Karten"
 
 #. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.pms_base_card_action
+msgid ""
+"Cards appear here automatically when receptionists open a reservation from "
+"the Hotel Rooms kanban. Manager-only view — use it to audit which cards are "
+"in circulation and which doors each card can open."
+msgstr ""
+"Karten erscheinen hier automatisch, wenn Rezeptionsmitarbeiter eine "
+"Reservierung aus der Kanban-Ansicht „Hotelzimmer“ öffnen. Diese Ansicht ist "
+"nur für Manager: Prüfen Sie hier, welche Karten im Umlauf sind und welche "
+"Türen jede Karte öffnen kann."
+
+#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__checkin_date
 msgid "Check In"
 msgstr "Check-in"
@@ -127,14 +183,14 @@ msgid "Clean"
 msgstr "Reinigen"
 
 #. module: rfid_pms_base
-#: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
-msgid "Clean Off"
-msgstr "Reinigung aus"
-
-#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__hb_clean
 msgid "Clean button pressed"
 msgstr "Reinigen-Taste gedrückt"
+
+#. module: rfid_pms_base
+#: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
+msgid "Clean off"
+msgstr "Reinigung aus"
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__company_id
@@ -142,8 +198,17 @@ msgid "Company"
 msgstr "Unternehmen"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__company_id
+msgid ""
+"Company that owns the room. Hotel data is isolated per company; users only "
+"see rooms of their allowed companies."
+msgstr ""
+"Unternehmen, dem das Zimmer gehört. Die Hoteldaten sind je Unternehmen "
+"getrennt; Benutzer sehen nur die Zimmer der für sie zugelassenen "
+"Unternehmen."
+
+#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__create_uid
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__create_uid
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__create_uid
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room_move_wiz__create_uid
 msgid "Created by"
@@ -151,7 +216,6 @@ msgstr "Erstellt von"
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__create_date
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__create_date
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__create_date
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room_move_wiz__create_date
 msgid "Created on"
@@ -173,14 +237,14 @@ msgid "DND"
 msgstr "DND"
 
 #. module: rfid_pms_base
-#: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
-msgid "DND Off"
-msgstr "DND aus"
-
-#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__hb_dnd
 msgid "DND button pressed"
 msgstr "DND-Taste gedrückt"
+
+#. module: rfid_pms_base
+#: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
+msgid "DND off"
+msgstr "DND aus"
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.cards_encode_wiz_view_form
@@ -188,23 +252,30 @@ msgid "Data for card encoding"
 msgstr "Daten zur Kartenkodierung"
 
 #. module: rfid_pms_base
+#: model:onboarding.onboarding.step,step_image_alt:rfid_pms_base.onboarding_step_pms_access_group
+#: model:onboarding.onboarding.step,title:rfid_pms_base.onboarding_step_pms_access_group
+msgid "Define an access group for guests"
+msgstr "Zutrittsgruppe für Gäste festlegen"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room_move_wiz__room_to_id
+msgid ""
+"Destination room. Only rooms with no active reservation are offered. After "
+"confirmation, the guest cards stay valid but now open the destination room's"
+" door."
+msgstr ""
+"Zielzimmer. Es werden nur Zimmer ohne aktive Reservierung angeboten. Nach "
+"der Bestätigung bleiben die Gästekarten gültig, öffnen nun aber die Tür des "
+"Zielzimmers."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,field_description:rfid_pms_base.field_onboarding_onboarding__display_name
+#: model:ir.model.fields,field_description:rfid_pms_base.field_onboarding_onboarding_step__display_name
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__display_name
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__display_name
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__display_name
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room_move_wiz__display_name
 msgid "Display Name"
 msgstr "Anzeigename"
-
-#. module: rfid_pms_base
-#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__hb_dnd
-msgid ""
-"Do Not Disturb status for hotel mode. When checked, indicates the room "
-"occupant does not want to be disturbed. Staff cards may override this "
-"setting."
-msgstr ""
-"Bitte-nicht-stören-Status für den Hotelmodus. Wenn aktiviert, zeigt dies an,"
-" dass der Zimmerinhaber nicht gestört werden möchte. Mitarbeiterkarten "
-"können diese Einstellung überschreiben."
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
@@ -213,7 +284,6 @@ msgstr "Bitte nicht stören"
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.cards_encode_wiz_view_form
-#: model_terms:ir.ui.view,arch_db:rfid_pms_base.message_wiz_view_form
 msgid "Done"
 msgstr "Fertig"
 
@@ -221,11 +291,6 @@ msgstr "Fertig"
 #: model:ir.model.constraint,message:rfid_pms_base.constraint_rfid_pms_base_room_unique_room_number
 msgid "Duplicate room number."
 msgstr "Doppelte Zimmernummer."
-
-#. module: rfid_pms_base
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__employee_id
-msgid "Employee"
-msgstr "Mitarbeiter"
 
 #. module: rfid_pms_base
 #: model:ir.ui.menu,name:rfid_pms_base.employee_list_menu
@@ -243,9 +308,25 @@ msgid "Encode card"
 msgstr "Karte kodieren"
 
 #. module: rfid_pms_base
+#: model:onboarding.onboarding.step,done_text:rfid_pms_base.onboarding_step_pms_first_room
+msgid "First room registered!"
+msgstr "Erstes Zimmer registriert!"
+
+#. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_form
 msgid "Friendly Room name"
 msgstr "Anzeigename des Zimmers"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__name
+msgid ""
+"Friendly label for the room shown to the receptionist (e.g. 'Suite 101' or "
+"'Twin Sea View'). The internal number below is the technical identifier used"
+" by the controller."
+msgstr ""
+"Gut verständliche Bezeichnung des Zimmers, die der Rezeption angezeigt wird "
+"(z. B. „Suite 101“ oder „Zweibettzimmer mit Meerblick“). Die interne Nummer "
+"unten ist die technische Kennung, die der Controller verwendet."
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__group
@@ -258,9 +339,32 @@ msgid "Guest Group"
 msgstr "Gästegruppe"
 
 #. module: rfid_pms_base
+#: model:onboarding.onboarding.step,done_text:rfid_pms_base.onboarding_step_pms_access_group
+msgid "Guest access group ready!"
+msgstr "Zutrittsgruppe für Gäste ist bereit!"
+
+#. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_partner
+msgid ""
+"Guest contacts created from the New / Add buttons on the Hotel Rooms kanban."
+" Each reservation becomes a parent partner (e.g. R002615) with one child "
+"contact per issued guest card."
+msgstr ""
+"Gästekontakte, die über die Schaltflächen „Neu“ / „Hinzufügen“ in der "
+"Kanban-Ansicht „Hotelzimmer“ erstellt wurden. Jede Reservierung wird zu "
+"einem übergeordneten Partner (z. B. R002615) mit je einem untergeordneten "
+"Kontakt pro ausgestellter Gästekarte."
+
+#. module: rfid_pms_base
 #: model:ir.ui.menu,name:rfid_pms_base.partner_list_menu
 msgid "Guest reservations"
 msgstr "Gästereservierungen"
+
+#. module: rfid_pms_base
+#. odoo-python
+#: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
+msgid "Guest {n} for "
+msgstr "Gast {n} für "
 
 #. module: rfid_pms_base
 #: model:ir.ui.menu,name:rfid_pms_base.menu_read_card
@@ -271,6 +375,11 @@ msgstr "Gästekarte"
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
 msgid "Guests present"
 msgstr "Anwesende Gäste"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__has_hotel_buttons
+msgid "Has Do Not Disturb and Clean Buttons"
+msgstr "Mit Tasten für „Bitte nicht stören“ und Reinigung"
 
 #. module: rfid_pms_base
 #: model:ir.ui.menu,name:rfid_pms_base.menu_root
@@ -288,6 +397,11 @@ msgid "Hotel Guests"
 msgstr "Hotelgäste"
 
 #. module: rfid_pms_base
+#: model:onboarding.onboarding,name:rfid_pms_base.onboarding_pms_setup
+msgid "Hotel PMS Setup"
+msgstr "Hotel-PMS-Einrichtung"
+
+#. module: rfid_pms_base
 #: model:ir.actions.act_window,name:rfid_pms_base.action_window_room
 msgid "Hotel Rooms"
 msgstr "Hotelzimmer"
@@ -298,23 +412,14 @@ msgid "Hotel card encoder"
 msgstr "Hotel-Kartenkodierer"
 
 #. module: rfid_pms_base
-#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__hb_card_present
-msgid ""
-"Hotel mode indicator showing if a card is currently inserted in the room's "
-"energy-saving card reader. Often used to control room electricity."
-msgstr ""
-"Hotelmodusanzeige, die anzeigt, ob eine Karte aktuell in den Energiespar-"
-"Kartenleser des Zimmers eingelegt ist. Wird häufig zur Steuerung des "
-"Zimmerstroms verwendet."
-
-#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__last_humidity
 msgid "Humidity"
 msgstr "Luftfeuchtigkeit"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,field_description:rfid_pms_base.field_onboarding_onboarding__id
+#: model:ir.model.fields,field_description:rfid_pms_base.field_onboarding_onboarding_step__id
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__id
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__id
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__id
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room_move_wiz__id
 msgid "ID"
@@ -332,7 +437,6 @@ msgstr "Zuletzt eingelegte Karte"
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__write_uid
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__write_uid
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__write_uid
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room_move_wiz__write_uid
 msgid "Last Updated by"
@@ -340,26 +444,36 @@ msgstr "Zuletzt geändert von"
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__write_date
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__write_date
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__write_date
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room_move_wiz__write_date
 msgid "Last Updated on"
 msgstr "Zuletzt geändert am"
 
 #. module: rfid_pms_base
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_message_wiz__message
-msgid "Message"
-msgstr "Nachricht"
-
-#. module: rfid_pms_base
-#: model:ir.model,name:rfid_pms_base.model_rfid_pms_base_message_wiz
-msgid "Message Wizard"
-msgstr "Nachrichten-Assistent"
-
-#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__mode
 msgid "Mode"
 msgstr "Modus"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__checkin_date
+msgid ""
+"Moment the card starts working. In New mode defaults to now; in Current mode"
+" inherits from the room's first guest card."
+msgstr ""
+"Zeitpunkt, ab dem die Karte funktioniert. Im Modus „Neu“ standardmäßig der "
+"aktuelle Zeitpunkt; im Modus „Aktuell“ wird er von der ersten Gästekarte des"
+" Zimmers übernommen."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__checkout_date
+msgid ""
+"Moment the card stops working. In New mode defaults to tomorrow at 09:00; in"
+" Current mode inherits from the room's first guest card. Maximum 30 days "
+"from check-in."
+msgstr ""
+"Zeitpunkt, ab dem die Karte nicht mehr funktioniert. Im Modus „Neu“ "
+"standardmäßig morgen um 09:00 Uhr; im Modus „Aktuell“ wird er von der ersten"
+" Gästekarte des Zimmers übernommen. Höchstens 30 Tage ab Check-in."
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.room_move_wiz_view_form
@@ -392,6 +506,26 @@ msgid "Name"
 msgstr "Name"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__last_insert_name
+msgid ""
+"Name of the employee or guest whose card was last inserted at the room's "
+"energy-saver reader. Shown only while a card is currently in the reader."
+msgstr ""
+"Name des Mitarbeiters oder Gasts, dessen Karte zuletzt in den "
+"Energiesparleser des Zimmers gesteckt wurde. Wird nur angezeigt, solange "
+"sich eine Karte im Leser befindet."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__mode
+msgid ""
+"New = open a fresh reservation and revoke any leftover cards; Current = add "
+"another card to the room's existing reservation."
+msgstr ""
+"Neu = eine neue Reservierung anlegen und alle noch vorhandenen Karten "
+"sperren; Aktuell = eine weitere Karte zur bestehenden Reservierung des "
+"Zimmers hinzufügen."
+
+#. module: rfid_pms_base
 #: model:ir.model.fields.selection,name:rfid_pms_base.selection__rfid_pms_base_card_encode_wiz__mode__new
 msgid "New Reservation"
 msgstr "Neue Reservierung"
@@ -402,14 +536,129 @@ msgid "No Guests present"
 msgstr "Keine Gäste anwesend"
 
 #. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.pms_base_card_action
+msgid "No cards have been issued yet"
+msgstr "Noch keine Karten ausgestellt"
+
+#. module: rfid_pms_base
+#: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
+msgid "No guests"
+msgstr "Keine Gäste"
+
+#. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_partner
+msgid "No guests on file yet"
+msgstr "Noch keine Gäste erfasst"
+
+#. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_hr
+msgid "No hotel employees yet"
+msgstr "Noch keine Hotelmitarbeiter"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__card_number
+msgid ""
+"Number printed on the RFID card or barcode. The wizard zero-pads to 10 "
+"digits before checking the card pool. If the number is in use and the "
+"existing card is inactive or already linked to a contact, it gets recycled."
+msgstr ""
+"Auf der RFID Karte oder dem Barcode aufgedruckte Nummer. Der Assistent füllt"
+" sie mit führenden Nullen auf 10 Stellen auf, bevor er den Kartenbestand "
+"prüft. Wird die Nummer bereits verwendet und ist die vorhandene Karte "
+"inaktiv oder schon mit einem Kontakt verknüpft, wird die Karte "
+"wiederverwendet."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__number
+msgid ""
+"Numeric identifier the controller uses to address this room's door. Must be "
+"unique across the whole hotel; valid range 1–65535."
+msgstr ""
+"Numerische Kennung, mit der der Controller die Tür dieses Zimmers anspricht."
+" Muss im gesamten Hotel eindeutig sein; gültiger Bereich 1-65535."
+
+#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__last_occupancy
 msgid "Occupancy"
 msgstr "Belegung"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__last_occupancy
+msgid ""
+"Occupancy state reported by the BMS sensor. Currently a stub value until a "
+"BMS sensor module is connected."
+msgstr ""
+"Vom BMS-Sensor gemeldeter Belegungsstatus. Derzeit ein Platzhalterwert, bis "
+"ein BMS-Sensormodul angeschlossen ist."
+
+#. module: rfid_pms_base
+#: model:ir.model,name:rfid_pms_base.model_onboarding_onboarding
+msgid "Onboarding"
+msgstr "Einführung"
+
+#. module: rfid_pms_base
+#: model:ir.model,name:rfid_pms_base.model_onboarding_onboarding_step
+msgid "Onboarding Step"
+msgstr "Einführungsschritt"
+
+#. module: rfid_pms_base
+#: model:onboarding.onboarding.step,button_text:rfid_pms_base.onboarding_step_pms_access_group
+msgid "Open Access Groups"
+msgstr "Zutrittsgruppen öffnen"
+
+#. module: rfid_pms_base
+#: model:onboarding.onboarding.step,button_text:rfid_pms_base.onboarding_step_pms_first_room
+msgid "Open Hotel Rooms"
+msgstr "Hotelzimmer öffnen"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__group
+msgid ""
+"Optional grouping label used to split the kanban into columns (e.g. floor or"
+" wing). Rooms with the same group appear side by side."
+msgstr ""
+"Optionale Gruppenbezeichnung, mit der die Kanban-Ansicht in Spalten "
+"unterteilt wird (z. B. nach Etage oder Gebäudeflügel). Zimmer derselben "
+"Gruppe werden zusammen angezeigt."
+
+#. module: rfid_pms_base
 #: model:res.groups.privilege,name:rfid_pms_base.res_groups_privilege_pms
 msgid "PMS Access"
 msgstr "PMS-Zugriff"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__reservation
+msgid ""
+"Parent partner that groups every guest card currently issued for this room. "
+"Empty when the room is free; populated automatically when the first card is "
+"encoded."
+msgstr ""
+"Übergeordneter Partner, der alle derzeit für dieses Zimmer ausgestellten "
+"Gästekarten zusammenfasst. Leer, wenn das Zimmer frei ist; wird automatisch "
+"ausgefüllt, sobald die erste Karte codiert wird."
+
+#. module: rfid_pms_base
+#: model_terms:ir.ui.view,arch_db:rfid_pms_base.room_move_wiz_view_form
+msgid ""
+"Pick the destination room. Only rooms without an active reservation are "
+"offered. Existing guest cards stay valid; they will simply unlock the new "
+"room instead."
+msgstr ""
+"Wählen Sie das Zielzimmer. Es werden nur Zimmer ohne aktive Reservierung "
+"angeboten. Vorhandene Gästekarten bleiben gültig; sie entriegeln dann "
+"stattdessen das neue Zimmer."
+
+#. module: rfid_pms_base
+#: model:onboarding.onboarding.step,description:rfid_pms_base.onboarding_step_pms_access_group
+msgid ""
+"Pick the doors guests are allowed to use. Each hotel room will reference an "
+"access group, so create one group per access level (for example: standard "
+"room access, suite access, staff areas)."
+msgstr ""
+"Wählen Sie die Türen, die Gäste benutzen dürfen. Jedes Hotelzimmer verweist "
+"auf eine Zutrittsgruppe. Erstellen Sie daher eine Gruppe je Zutrittsstufe "
+"(zum Beispiel: Zutritt für Standardzimmer, Zutritt für Suiten, "
+"Personalbereiche)."
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
@@ -435,24 +684,37 @@ msgstr "Karte in den Leser einlegen"
 
 #. module: rfid_pms_base
 #: model:ir.module.category,name:rfid_pms_base.rfid_pms_base_management
+#: model:ir.module.module,shortdesc:base.module_rfid_pms_base
 msgid "RFID PMS Base"
 msgstr "RFID PMS Basis"
 
 #. module: rfid_pms_base
-#: model_terms:ir.ui.view,arch_db:rfid_pms_base.cards_encode_wiz_view_form
-msgid "Read Card"
-msgstr "Karte lesen"
+#: model:onboarding.onboarding.step,step_image_alt:rfid_pms_base.onboarding_step_pms_first_room
+#: model:onboarding.onboarding.step,title:rfid_pms_base.onboarding_step_pms_first_room
+msgid "Register the first hotel room"
+msgstr "Erstes Hotelzimmer registrieren"
 
 #. module: rfid_pms_base
-#: model:ir.model.fields.selection,name:rfid_pms_base.selection__rfid_pms_base_card_encode_wiz__mode__read
-msgid "Read only"
-msgstr "Nur lesen"
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_room
+msgid "Register your first hotel room"
+msgstr "Registrieren Sie Ihr erstes Hotelzimmer"
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__reservation
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__reservation
 msgid "Reservation"
 msgstr "Reservierung"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__reservation
+msgid ""
+"Reservation reference used as the parent partner name (e.g. R002615). Only "
+"meaningful in New mode; in Current mode the wizard reuses the existing "
+"reservation."
+msgstr ""
+"Reservierungsreferenz, die als Name des übergeordneten Partners verwendet "
+"wird (z. B. R002615). Nur im Modus „Neu“ relevant; im Modus „Aktuell“ "
+"verwendet der Assistent die bestehende Reservierung."
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__room_id
@@ -475,24 +737,33 @@ msgid "Room To"
 msgstr "Zimmer nach"
 
 #. module: rfid_pms_base
-#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__hb_clean
-msgid ""
-"Room cleaning request for hotel mode. When checked, indicates the room "
-"occupant has requested cleaning service."
-msgstr ""
-"Zimmerreinigungsanforderung für den Hotelmodus. Wenn aktiviert, zeigt dies "
-"an, dass der Zimmerinhaber den Reinigungsservice angefordert hat."
-
-#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__door_id
 msgid "Room door"
 msgstr "Zimmertür"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__last_humidity
+msgid ""
+"Room humidity reported by the BMS sensor. Currently a stub value until a BMS"
+" sensor module is connected."
+msgstr ""
+"Vom BMS-Sensor gemeldete Luftfeuchtigkeit im Zimmer. Derzeit ein "
+"Platzhalterwert, bis ein BMS-Sensormodul angeschlossen ist."
 
 #. module: rfid_pms_base
 #. odoo-python
 #: code:addons/rfid_pms_base/models/room.py:0
 msgid "Room number have to be between 1 and 65535"
 msgstr "Die Zimmernummer muss zwischen 1 und 65535 liegen."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__last_temperature
+msgid ""
+"Room temperature reported by the BMS sensor. Currently a stub value until a "
+"BMS sensor module is connected."
+msgstr ""
+"Vom BMS-Sensor gemeldete Zimmertemperatur. Derzeit ein Platzhalterwert, bis "
+"ein BMS-Sensormodul angeschlossen ist."
 
 #. module: rfid_pms_base
 #: model:ir.model,name:rfid_pms_base.model_rfid_pms_base_room
@@ -502,14 +773,55 @@ msgid "Rooms"
 msgstr "Zimmer"
 
 #. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_room
+msgid ""
+"Rooms tie a guest access group to the controller door that locks the room. "
+"Once you have at least one room here, this kanban becomes the receptionist's"
+" daily working surface — issue new reservations, toggle DND / Clean, and "
+"move occupants between rooms."
+msgstr ""
+"Zimmer verknüpfen eine Gäste-Zutrittsgruppe mit der Controller-Tür, die das "
+"Zimmer verriegelt. Sobald hier mindestens ein Zimmer vorhanden ist, wird "
+"diese Kanban-Ansicht zur täglichen Arbeitsoberfläche der Rezeption: neue "
+"Reservierungen anlegen, DND / Reinigung umschalten und Bewohner in andere "
+"Zimmer verschieben."
+
+#. module: rfid_pms_base
+#: model_terms:ir.ui.view,arch_db:rfid_pms_base.cards_encode_wiz_view_form
+msgid ""
+"Scan or type the card number and pick the validity window. On Encode Card "
+"the wizard creates the guest contact, activates the card, and binds it to "
+"the room's access group."
+msgstr ""
+"Scannen Sie die Karte oder geben Sie die Kartennummer ein und wählen Sie den"
+" Gültigkeitszeitraum. Bei „Karte kodieren“ erstellt der Assistent den "
+"Gästekontakt, aktiviert die Karte und verknüpft sie mit der Zutrittsgruppe "
+"des Zimmers."
+
+#. module: rfid_pms_base
 #: model:ir.ui.menu,name:rfid_pms_base.menu_settings
 msgid "Settings"
 msgstr "Einstellungen"
 
 #. module: rfid_pms_base
-#: model:ir.model.fields.selection,name:rfid_pms_base.selection__rfid_pms_base_card_encode_wiz__mode__stuff
-msgid "Stuff encoding"
-msgstr "Mitarbeiterkodierung"
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room_move_wiz__room_from_id
+msgid ""
+"Source room the reservation is currently registered against. Read-only — set"
+" automatically from the room you clicked Move on."
+msgstr ""
+"Ausgangszimmer, auf das die Reservierung derzeit registriert ist. "
+"Schreibgeschützt: wird automatisch von dem Zimmer übernommen, bei dem Sie "
+"auf „Verschieben“ geklickt haben."
+
+#. module: rfid_pms_base
+#: model_terms:ir.actions.act_window,help:rfid_pms_base.action_window_hr
+msgid ""
+"Standard HR employees who have cards in the hotel. Their cards typically "
+"belong to a staff access group with broader rights than guest cards."
+msgstr ""
+"Reguläre HR-Mitarbeiter, die Karten im Hotel haben. Ihre Karten gehören in "
+"der Regel zu einer Zutrittsgruppe für das Personal mit weiter reichenden "
+"Rechten als Gästekarten."
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__last_temperature
@@ -522,10 +834,71 @@ msgid "The card number"
 msgstr "Die Kartennummer"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__door_id
+msgid ""
+"The controller door wired to this room's lock. The DND, Clean and Card-"
+"present flags shown on the kanban card mirror this door's hotel-mode state."
+msgstr ""
+"Die Controller-Tür, die mit dem Schloss dieses Zimmers verdrahtet ist. Die "
+"Kennzeichen für DND, Reinigung und eingesteckte Karte auf der Kanban-Karte "
+"spiegeln den Zustand dieser Tür im Hotelmodus wider."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__room_id
+msgid ""
+"The hotel room this card opens. Set automatically from the kanban card you "
+"clicked New / Add on."
+msgstr ""
+"Das Hotelzimmer, das diese Karte öffnet. Wird automatisch von der Kanban-"
+"Karte übernommen, auf der Sie auf „Neu“ / „Hinzufügen“ geklickt haben."
+
+#. module: rfid_pms_base
 #. odoo-python
 #: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
 msgid "The period for this card is more than 30 days"
 msgstr "Der Gültigkeitszeitraum dieser Karte beträgt mehr als 30 Tage."
+
+#. module: rfid_pms_base
+#. odoo-python
+#: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
+msgid ""
+"This wizard must be opened from a room's kanban card (use the New or Add "
+"button)."
+msgstr ""
+"Dieser Assistent muss über die Kanban-Karte eines Zimmers geöffnet werden "
+"(mit der Schaltfläche „Neu“ oder „Hinzufügen“)."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__hb_dnd
+msgid ""
+"True when the guest pressed Do Not Disturb on the in-room console. Staff "
+"cards still open the door; cleaning carts visiting the room will see the DND"
+" flag on the kanban card."
+msgstr ""
+"Wahr, wenn der Gast am Bedienfeld im Zimmer „Bitte nicht stören“ gedrückt "
+"hat. Personalkarten öffnen die Tür weiterhin; Reinigungskräfte, die zum "
+"Zimmer kommen, sehen das DND-Kennzeichen auf der Kanban-Karte."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__hb_clean
+msgid ""
+"True when the guest requested cleaning from the in-room console. Visible to "
+"housekeeping on the kanban so they know which rooms to prioritise."
+msgstr ""
+"Wahr, wenn der Gast über das Bedienfeld im Zimmer eine Reinigung angefordert"
+" hat. Für das Housekeeping in der Kanban-Ansicht sichtbar, damit es weiß, "
+"welche Zimmer vorrangig zu reinigen sind."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__hb_card_present
+msgid ""
+"True while a card is inserted in the room's energy-saver reader. Used by the"
+" kanban to switch the guest icon between present / absent and to gate the "
+"Last Insert Card label."
+msgstr ""
+"Wahr, solange eine Karte im Energiesparleser des Zimmers steckt. Die Kanban-"
+"Ansicht wechselt damit das Gastsymbol zwischen anwesend / abwesend und "
+"steuert die Anzeige der Beschriftung „Zuletzt eingelegte Karte“."
 
 #. module: rfid_pms_base
 #: model:ir.ui.menu,name:rfid_pms_base.hr_rfid_menu_user_events
@@ -538,14 +911,16 @@ msgid "User rights for the RFID PMS Base module"
 msgstr "Benutzerrechte für das RFID PMS Basis-Modul"
 
 #. module: rfid_pms_base
-#: model_terms:ir.ui.view,arch_db:rfid_pms_base.cards_encode_wiz_view_form
-msgid "Valid from"
-msgstr "Gültig von"
-
-#. module: rfid_pms_base
-#: model_terms:ir.ui.view,arch_db:rfid_pms_base.cards_encode_wiz_view_form
-msgid "Valid to"
-msgstr "Gültig bis"
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__has_hotel_buttons
+msgid ""
+"Whether the controller of the room has the Do Not Disturb and Clean buttons."
+" Some hotel controllers have card readers only; the two buttons are then not"
+" shown on the room card."
+msgstr ""
+"Gibt an, ob der Controller des Zimmers über die Tasten für „Bitte nicht "
+"stören“ und Reinigung verfügt. Manche Hotel-Controller haben nur "
+"Kartenleser; die beiden Schaltflächen werden dann nicht auf der Zimmerkarte "
+"angezeigt."
 
 #. module: rfid_pms_base
 #. odoo-python
@@ -555,16 +930,20 @@ msgstr "Ungültiger Gültigkeitszeitraum"
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.cards_encode_wiz_view_form
-#: model_terms:ir.ui.view,arch_db:rfid_pms_base.message_wiz_view_form
 msgid "cards_encode_wiz_form"
-msgstr ""
+msgstr "cards_encode_wiz_form"
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_form
 msgid "rfid_pms_base_room_form"
-msgstr ""
+msgstr "rfid_pms_base_room_form"
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.room_move_wiz_view_form
 msgid "room_move_wiz_form"
-msgstr ""
+msgstr "room_move_wiz_form"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_rfid_pms_base
+msgid "RFID PMS system Base structures"
+msgstr "Basisstrukturen des RFID-PMS-Systems"

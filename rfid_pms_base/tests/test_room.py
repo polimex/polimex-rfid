@@ -155,6 +155,15 @@ class TestRfidPmsRoom(TransactionCase):
         happens(3, "8", second)
         self.assertEqual(room.last_insert_name, "Second Guest")
 
+    def test_the_buttons_are_shown_only_where_the_controller_has_them(self):
+        room = self._make_room("Readers only", 960)
+        self.assertTrue(room.has_hotel_buttons)
+        self.controller.hw_version = "10"
+        self.assertFalse(room.has_hotel_buttons)
+        room.with_context(btn="dnd").toggle_hotel()
+        self.env.invalidate_all()
+        self.assertFalse(room.hb_dnd)
+
     def test_toggle_hotel_dnd_flips_door_flag(self):
         room = self._make_room("DND test", 1000)
         self.assertFalse(room.hb_dnd)
