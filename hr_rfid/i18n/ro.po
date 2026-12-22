@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-22 19:37\n"
+"PO-Revision-Date: 2026-12-22 21:09\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -1090,6 +1090,18 @@ msgstr "Un modul cu acest număr de serie există deja!"
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid ""
+"A module with this serial number is already registered. Open it from the "
+"list of modules; if it is not there, it belongs to another company - ask "
+"your administrator."
+msgstr ""
+"Un modul cu acest număr de serie este deja înregistrat. Deschideți-l din "
+"lista de module; dacă nu se află acolo, aparține altei companii - întrebați "
+"administratorul."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_hw_events.py:0
 msgid ""
 "A vending machine asked how much credit a card has, and the vending add-on "
@@ -1947,6 +1959,11 @@ msgstr ""
 "înainte de a-și utiliza din nou cartela. Setați la 0 pentru a dezactiva "
 "această funcție. Notă: Funcționează numai cu controlere care au External DB "
 "activat."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "Approve"
+msgstr "Aprobă"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
@@ -4411,6 +4428,16 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_key_conflict
 msgid "Different Keys Received"
 msgstr "Chei diferite primite"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid ""
+"Different keys came for this serial number. Approve only if this module was "
+"reset or replaced; otherwise something else is using its number."
+msgstr ""
+"Au sosit chei diferite pentru acest număr de serie. Aprobați numai dacă "
+"acest modul a fost resetat sau înlocuit; în caz contrar, altceva folosește "
+"numărul său."
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_digest_digest
@@ -7940,6 +7967,11 @@ msgstr "Card nou cu cod de bare"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_department_def_acc_gr__def_acc_gr
 msgid "New Default Access Group"
 msgstr "Grup de acces implicit nou"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "New Key"
+msgstr "Cheie nouă"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_department__hr_rfid_default_access_group
@@ -12310,6 +12342,15 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid ""
+"The module loses its real-time connection until it sends a new key and you "
+"approve it. Continue?"
+msgstr ""
+"Modulul își pierde conexiunea real-time până când trimite o cheie nouă și o "
+"aprobați. Continuați?"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid ""
 "The module receives its access keys and commands within seconds, even behind"
 " NAT. It keeps working the classic way whenever the real-time connection is "
 "unavailable."
@@ -12814,10 +12855,24 @@ msgstr ""
 "                    Creați grupuri de acces și setați „Grupuri de acces moștenite” pentru ele, pentru a vedea arborele."
 
 #. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
-msgid "This serial number already exist in the system!"
-msgstr "Acest număr de serie există deja în sistem!"
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid ""
+"This module is waiting for approval. Approve it only if its own page shows "
+"the same serial number and the same check code."
+msgstr ""
+"Acest modul este în așteptarea aprobării. Aprobați-l numai dacă propria sa "
+"pagină afișează același număr de serie și același cod de verificare."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid ""
+"This module works with older firmware, but a key came for its serial number."
+" Approve only if you have just updated the module; otherwise something else "
+"is using its number."
+msgstr ""
+"Acest modul funcționează cu un firmware mai vechi, dar a sosit o cheie "
+"pentru numărul său de serie. Aprobați numai dacă tocmai ați actualizat "
+"modulul; în caz contrar, altceva folosește numărul său."
 
 #. module: hr_rfid
 #. odoo-python
@@ -13707,6 +13762,11 @@ msgstr ""
 "12-24V). Monitorizați pentru stabilitatea alimentării."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.webstack_view_search
+msgid "Waiting for Approval"
+msgstr "În așteptarea aprobării"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
 msgid "Web"
 msgstr "Web"
@@ -14000,11 +14060,11 @@ msgstr ""
 msgid ""
 "While trying to reboot the module \n"
 "\n"
-"                                                           error returned {response.reason}({response.status_code}) with body:\n"
+"                                                           error returned {reason}({code}) with body:\n"
 msgstr ""
 "La încercarea de repornire a modulului \n"
 "\n"
-"                                                           eroare returnată {response.reason}({response.status_code}) cu conținut:\n"
+"                                                           a fost returnată eroarea {reason}({code}) cu conținutul:\n"
 
 #. module: hr_rfid
 #. odoo-python
@@ -14012,11 +14072,11 @@ msgstr ""
 msgid ""
 "While trying to reboot the module \n"
 "\n"
-"                                                       error returned {response.reason}({response.status_code}) with body:\n"
+"                                                       error returned {reason}({code}) with body:\n"
 msgstr ""
 "La încercarea de repornire a modulului \n"
 "\n"
-"                                                       eroare returnată {response.reason}({response.status_code}) cu conținut:\n"
+"                                                       a fost returnată eroarea {reason}({code}) cu conținutul:\n"
 
 #. module: hr_rfid
 #. odoo-python

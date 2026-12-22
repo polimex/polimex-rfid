@@ -168,17 +168,21 @@ class HrRfidWebstackWs(models.Model):
                         rec.serial, exc_info=True)
 
     def unlink(self):
-        # A deleted module must not keep a live real-time socket. Send the
+        # A connected module with an approved key stays on the line: the shared
+        # layer asks it to introduce itself again, so it can be added anew at
+        # once. After a bye it would not call for minutes.
+        # Every other one must not keep a live real-time socket. Send the
         # bye (device closes + parks on HTTP, contract v1.1 OD-Q4-c), then
         # kick - both BEFORE the record (and its serial/token) disappears.
         # The kick covers devices that predate the bye handler.
-        for rec in self:
+        to_close = self.filtered(lambda rec: rec.ws_key_state != 'allowed' or not rec.ws_online)
+        for rec in to_close:
             try:
                 rec._ws_send(BYE, {'reason': 'deleted'})
             except Exception:
                 _logger.warning('WS: could not send bye to module %s on '
                                 'unlink', rec.serial, exc_info=True)
-        self._ws_kick()
+        to_close._ws_kick()
         return super().unlink()
 
     # -- provisioning over the classic HTTP channel (SPEC §10) ----------
@@ -222,14 +226,24 @@ class HrRfidWebstackWs(models.Model):
         delivery uses (D1/D7/DB specials included), so both transports carry
         byte-identical commands; it also flips the command to Process and
         records the request, exactly like an HTTP delivery does.
+
+        False when the module has no live connection. The command then stays as
+        it was: marked as sent, it would wait for an answer nobody will give.
         """
         self.ensure_one()
-        json_cmd = command.sudo().send_command(200, on_channel=True)
-        return self._ws_send('hr_rfid.cmd', {
-            'cid': command.id,
-            'cmd': json_cmd['cmd'],
-            'ts': fields.Datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-        })
+        with self.env.cr.savepoint() as savepoint:
+            json_cmd = command.sudo().send_command(200, on_channel=True)
+            sent = self._ws_send('hr_rfid.cmd', {
+                'cid': command.id,
+                'cmd': json_cmd['cmd'],
+                'ts': fields.Datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+            })
+            if not sent:
+                savepoint.rollback()
+        if not sent:
+            _logger.info('WS: module %s has no live connection; command %s (%s) keeps its place',
+                         self.serial, command.id, command.cmd)
+        return bool(sent)
 
     def _ws_publish_next_command(self):
         """One-command-in-flight chain: once a response closes the command

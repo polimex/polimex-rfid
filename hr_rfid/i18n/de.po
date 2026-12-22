@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-22 19:22\n"
+"PO-Revision-Date: 2026-12-22 20:56\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -1090,6 +1090,18 @@ msgstr "Ein Modul mit dieser Seriennummer existiert bereits!"
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid ""
+"A module with this serial number is already registered. Open it from the "
+"list of modules; if it is not there, it belongs to another company - ask "
+"your administrator."
+msgstr ""
+"Ein Modul mit dieser Seriennummer ist bereits registriert. Öffnen Sie es "
+"über die Liste der Module. Ist es dort nicht vorhanden, gehört es zu einem "
+"anderen Unternehmen - wenden Sie sich an Ihren Administrator."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_hw_events.py:0
 msgid ""
 "A vending machine asked how much credit a card has, and the vending add-on "
@@ -1950,6 +1962,11 @@ msgstr ""
 "bevor sie ihre Karte erneut verwenden können. Auf 0 setzen, um diese "
 "Funktion zu deaktivieren. Hinweis: Dies funktioniert nur mit Controllern, "
 "bei denen die externe Datenbank aktiviert ist."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "Approve"
+msgstr "Genehmigen"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
@@ -4425,6 +4442,16 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_key_conflict
 msgid "Different Keys Received"
 msgstr "Abweichende Schlüssel empfangen"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid ""
+"Different keys came for this serial number. Approve only if this module was "
+"reset or replaced; otherwise something else is using its number."
+msgstr ""
+"Für diese Seriennummer sind abweichende Schlüssel eingegangen. Genehmigen "
+"Sie nur, wenn dieses Modul zurückgesetzt oder ersetzt wurde; andernfalls "
+"verwendet etwas anderes dessen Nummer."
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_digest_digest
@@ -7985,6 +8012,11 @@ msgid "New Default Access Group"
 msgstr "Neue Standard-Zutrittsgruppe"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "New Key"
+msgstr "Neuer Schlüssel"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_department__hr_rfid_default_access_group
 msgid ""
 "New employees in this department will automatically receive this access "
@@ -8976,9 +9008,9 @@ msgid ""
 "off and on again."
 msgstr ""
 "Ausgang8 der Zeile „Einschaltverzögerung“ legt fest, welche Alarmsensoren "
-"der Controller überwacht: Addieren Sie 1 für Sensor 1, 2 für Sensor 2, 4 "
-"für Sensor 3 und 8 für Sensor 4; 0 steht für keinen. Eine Änderung wird "
-"erst wirksam, nachdem die Stromversorgung des Controllers aus- und wieder "
+"der Controller überwacht: Addieren Sie 1 für Sensor 1, 2 für Sensor 2, 4 für"
+" Sensor 3 und 8 für Sensor 4; 0 steht für keinen. Eine Änderung wird erst "
+"wirksam, nachdem die Stromversorgung des Controllers aus- und wieder "
 "eingeschaltet wurde."
 
 #. module: hr_rfid
@@ -12382,6 +12414,15 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid ""
+"The module loses its real-time connection until it sends a new key and you "
+"approve it. Continue?"
+msgstr ""
+"Das Modul verliert seine Echtzeitverbindung, bis es einen neuen Schlüssel "
+"sendet und Sie diesen genehmigen. Fortfahren?"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid ""
 "The module receives its access keys and commands within seconds, even behind"
 " NAT. It keeps working the classic way whenever the real-time connection is "
 "unavailable."
@@ -12903,10 +12944,25 @@ msgstr ""
 "                    Zutrittsgruppen anlegen und dort \"Geerbte Zugangskontrollgruppen\" festlegen, um den Baum zu sehen."
 
 #. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
-msgid "This serial number already exist in the system!"
-msgstr "Diese Seriennummer existiert bereits im System!"
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid ""
+"This module is waiting for approval. Approve it only if its own page shows "
+"the same serial number and the same check code."
+msgstr ""
+"Dieses Modul wartet auf Genehmigung. Genehmigen Sie es nur, wenn seine "
+"eigene Seite dieselbe Seriennummer und denselben Prüfcode anzeigt."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid ""
+"This module works with older firmware, but a key came for its serial number."
+" Approve only if you have just updated the module; otherwise something else "
+"is using its number."
+msgstr ""
+"Dieses Modul arbeitet mit älterer Firmware, für seine Seriennummer ist "
+"jedoch ein Schlüssel eingegangen. Genehmigen Sie nur, wenn Sie das Modul "
+"gerade aktualisiert haben; andernfalls verwendet etwas anderes dessen "
+"Nummer."
 
 #. module: hr_rfid
 #. odoo-python
@@ -13795,6 +13851,11 @@ msgstr ""
 "Stromstabilität."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.webstack_view_search
+msgid "Waiting for Approval"
+msgstr "Wartet auf Genehmigung"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
 msgid "Web"
 msgstr "Web"
@@ -14093,11 +14154,11 @@ msgstr "Ob die dauerhafte Echtzeitverbindung für dieses Gerät aktiviert ist."
 msgid ""
 "While trying to reboot the module \n"
 "\n"
-"                                                           error returned {response.reason}({response.status_code}) with body:\n"
+"                                                           error returned {reason}({code}) with body:\n"
 msgstr ""
-"Beim Versuch, das Modul neu zu starten \n"
+"Beim Versuch, das Modul neu zu starten, \n"
 "\n"
-"                                                           Fehler zurückgegeben {response.reason}({response.status_code}) mit Inhalt:\n"
+"                                                           wurde der Fehler {reason}({code}) mit folgendem Inhalt zurückgegeben:\n"
 
 #. module: hr_rfid
 #. odoo-python
@@ -14105,11 +14166,11 @@ msgstr ""
 msgid ""
 "While trying to reboot the module \n"
 "\n"
-"                                                       error returned {response.reason}({response.status_code}) with body:\n"
+"                                                       error returned {reason}({code}) with body:\n"
 msgstr ""
-"Beim Versuch, das Modul neu zu starten \n"
+"Beim Versuch, das Modul neu zu starten, \n"
 "\n"
-"                                                       Fehler zurückgegeben {response.reason}({response.status_code}) mit Inhalt:\n"
+"                                                       wurde der Fehler {reason}({code}) mit folgendem Inhalt zurückgegeben:\n"
 
 #. module: hr_rfid
 #. odoo-python

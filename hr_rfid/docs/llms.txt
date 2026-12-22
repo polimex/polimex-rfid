@@ -7,7 +7,7 @@ audience:
 - user
 summary: Manage employee access control
 last_updated: '2026-12-22'
-source_digest: sha256:f2d7faeb40c5946cf1abea2abea6407703aeeaa306d036f8b2eefb5db3da0457
+source_digest: sha256:7f984e64ba1d959566be615eec74f42f12f7b9c1072b7470a7895eae7bd701c6
 companion_doc: llms-full.md
 ---
 
@@ -132,6 +132,7 @@ cp -r hr_rfid /path/to/odoo/addons/
    - Go to RFID → Configuration → Webstacks
    - Add your webstack with IP and port
    - Test connection using the "Test" button
+   - A module with newer firmware has a secure key of its own and works in real time only after a person approves it, once. Add the module with its serial number (**Add Module**); when it calls, its form says that it waits for approval and shows a **Check Code**. Open the page of the module itself, compare the serial number and the code, and press **Approve**. The filter **Waiting for Approval** in the list of modules shows every module that waits. Until the approval no command goes to it in real time
 
 3. **Controller Setup**
    - Controllers will auto-appear after webstack connection
@@ -307,7 +308,10 @@ access_group.emergency_open()
 - **"A controller with serial number ... answered on this module, and one of the same type and serial number is registered as ..."** in a module's system events - a controller turned up by itself on a module while the same type and serial number is on record under another module of the company. That is how a controller looks when its module was replaced, and setting it up as a new one would erase the cards in it, so it was not added. If this module replaces the other one, use **Get controllers from ...** in the Actions menu of this module. Two different controllers may carry one serial number - the system holds it unique only within a module - and both are kept when they come with their serial numbers on record, from a transfer or a survey of the hardware.
 - **A module that is not accepted keeps its passages** - a module is not accepted when nobody has registered it here, when it is switched off (archived), or when the key it shows is not the one on record. An older 10.3 module in that position is refused in a way it understands (the access log shows its reports answered with 403): it keeps every passage in the controller and offers it again about every ten seconds, so nothing is lost while the module waits to be registered or switched on - the passages come in as soon as it is accepted. A controller holds a limited number of events, so do not leave a working site unaccepted for long. A 100.1 module is told the same in its reply. A module nobody registered leaves only a line in the server log; a switched-off module and a wrong key are written in the module's system events.
 - **A passage that could not be processed** - when the system fails to process a passage a module reports, the module is told to keep it and send it again; a passing fault loses no passage. The failure is written in the module's system events with the report as it came. An older 10.3 module holds back the controller's other passages while it repeats one, so after five refusals the passage is accepted and stays only in that system event. A controller's question about a card (may it pass, how much credit it has) is never asked again later: its answer is for the person standing there.
-- **Enable real-time is not on the form** - the real-time connection exists on iCON1XX 100.1 modules. A 10.3 module works the classic way only: it reports in and takes its commands in the reply.
+- **Enable real-time is not on the form** - the real-time connection exists on iCON1XX 100.1 modules. A 10.3 module works the classic way only: it reports in and takes its commands in the reply. On a module that waits for approval, press **Approve**: that turns the real-time connection on.
+- **"This module is waiting for approval"** - a module with newer firmware sent its secure key. Approve it only if the page of the module shows the same serial number and check code. An RFID officer or manager can approve.
+- **"This module works with older firmware, but a key came for its serial number"** or **"Different keys came for this serial number"** - expected right after the module was updated, reset or replaced. If nobody did that, another device is using its serial number: do not approve, and look for it on the network. **New Key** (on a module with older firmware **Accept new key**) throws away what came, and the module sends its key again.
+- **New Key** - for a module that was reset to factory settings or replaced under the same serial number. The module is without a real-time connection until its new key comes and is approved.
 
 ### In configuration
 log_level = debug

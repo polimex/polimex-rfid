@@ -1464,7 +1464,16 @@ class TestRealTimeIsOfferedWhereItWorks(ConversationCase):
         return bool(
             safe_eval(
                 button.get("invisible"),
-                {"ws_enabled": module.ws_enabled, "hw_version": module.hw_version},
+                {
+                    name: module[name]
+                    for name in (
+                        "ws_enabled",
+                        "hw_version",
+                        "ws_key_state",
+                        "ws_proto",
+                        "key",
+                    )
+                },
             )
         )
 

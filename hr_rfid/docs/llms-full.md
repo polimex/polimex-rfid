@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.31
+module_version: 19.0.2.36.33
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-22'
-source_digest: sha256:f2d7faeb40c5946cf1abea2abea6407703aeeaa306d036f8b2eefb5db3da0457
+source_digest: sha256:7f984e64ba1d959566be615eec74f42f12f7b9c1072b7470a7895eae7bd701c6
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.31
+# RFID Access Control - `hr_rfid` v19.0.2.36.33
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.31`
+- **Version**: `19.0.2.36.33`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -226,6 +226,7 @@ cp -r hr_rfid /path/to/odoo/addons/
    - Go to RFID → Configuration → Webstacks
    - Add your webstack with IP and port
    - Test connection using the "Test" button
+   - A module with newer firmware has a secure key of its own and works in real time only after a person approves it, once. Add the module with its serial number (**Add Module**); when it calls, its form says that it waits for approval and shows a **Check Code**. Open the page of the module itself, compare the serial number and the code, and press **Approve**. The filter **Waiting for Approval** in the list of modules shows every module that waits. Until the approval no command goes to it in real time
 
 3. **Controller Setup**
    - Controllers will auto-appear after webstack connection
@@ -401,7 +402,10 @@ access_group.emergency_open()
 - **"A controller with serial number ... answered on this module, and one of the same type and serial number is registered as ..."** in a module's system events - a controller turned up by itself on a module while the same type and serial number is on record under another module of the company. That is how a controller looks when its module was replaced, and setting it up as a new one would erase the cards in it, so it was not added. If this module replaces the other one, use **Get controllers from ...** in the Actions menu of this module. Two different controllers may carry one serial number - the system holds it unique only within a module - and both are kept when they come with their serial numbers on record, from a transfer or a survey of the hardware.
 - **A module that is not accepted keeps its passages** - a module is not accepted when nobody has registered it here, when it is switched off (archived), or when the key it shows is not the one on record. An older 10.3 module in that position is refused in a way it understands (the access log shows its reports answered with 403): it keeps every passage in the controller and offers it again about every ten seconds, so nothing is lost while the module waits to be registered or switched on - the passages come in as soon as it is accepted. A controller holds a limited number of events, so do not leave a working site unaccepted for long. A 100.1 module is told the same in its reply. A module nobody registered leaves only a line in the server log; a switched-off module and a wrong key are written in the module's system events.
 - **A passage that could not be processed** - when the system fails to process a passage a module reports, the module is told to keep it and send it again; a passing fault loses no passage. The failure is written in the module's system events with the report as it came. An older 10.3 module holds back the controller's other passages while it repeats one, so after five refusals the passage is accepted and stays only in that system event. A controller's question about a card (may it pass, how much credit it has) is never asked again later: its answer is for the person standing there.
-- **Enable real-time is not on the form** - the real-time connection exists on iCON1XX 100.1 modules. A 10.3 module works the classic way only: it reports in and takes its commands in the reply.
+- **Enable real-time is not on the form** - the real-time connection exists on iCON1XX 100.1 modules. A 10.3 module works the classic way only: it reports in and takes its commands in the reply. On a module that waits for approval, press **Approve**: that turns the real-time connection on.
+- **"This module is waiting for approval"** - a module with newer firmware sent its secure key. Approve it only if the page of the module shows the same serial number and check code. An RFID officer or manager can approve.
+- **"This module works with older firmware, but a key came for its serial number"** or **"Different keys came for this serial number"** - expected right after the module was updated, reset or replaced. If nobody did that, another device is using its serial number: do not approve, and look for it on the network. **New Key** (on a module with older firmware **Accept new key**) throws away what came, and the module sends its key again.
+- **New Key** - for a module that was reset to factory settings or replaced under the same serial number. The module is without a real-time connection until its new key comes and is approved.
 
 ###### Debug Mode
 
@@ -1756,7 +1760,7 @@ Python class `ResConfigSettings` in `models/hr_rfid_settings.py:4`.  TransientMo
   - calls `super() `set_values``
 
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
-Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:72`.  Model.  Inherits: `mail.activity.mixin`, `mail.thread`, `balloon.mixin`.  Description: *Module*.
+Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:84`.  Model.  Inherits: `mail.activity.mixin`, `mail.thread`, `balloon.mixin`.  Description: *Module*.
 
 #### Fields
 
@@ -1837,7 +1841,7 @@ Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:72`.  Model.  Inher
 - *13 more not listed*
 
 ### `hr.rfid.webstack.discovery.row` <a id='model-hr-rfid-webstack-discovery-row'></a>
-Python class `HrRfidWebstackDiscoveryRow` in `models/hr_rfid_webstack_discovery.py:8`.  TransientModel (wizard).  Description: *Webstack discovery rows*.
+Python class `HrRfidWebstackDiscoveryRow` in `models/hr_rfid_webstack_discovery.py:9`.  TransientModel (wizard).  Description: *Webstack discovery rows*.
 
 #### Fields
 
@@ -1852,7 +1856,7 @@ Python class `HrRfidWebstackDiscoveryRow` in `models/hr_rfid_webstack_discovery.
 | `discovery_id` | Many2one → \`hr.rfid.webstack.discovery\` | Discovery |  | ✓ | Discovery wizard run that found this module. |
 
 ### `hr.rfid.webstack.discovery` <a id='model-hr-rfid-webstack-discovery'></a>
-Python class `HrRfidWebstackDiscovery` in `models/hr_rfid_webstack_discovery.py:41`.  TransientModel (wizard).  Description: *Webstack discovery*.
+Python class `HrRfidWebstackDiscovery` in `models/hr_rfid_webstack_discovery.py:42`.  TransientModel (wizard).  Description: *Webstack discovery*.
 
 #### Fields
 
@@ -1868,7 +1872,7 @@ Python class `HrRfidWebstackDiscovery` in `models/hr_rfid_webstack_discovery.py:
   - touches: `hr.rfid.webstack`
 
 ### `hr.rfid.webstack.manual.create` <a id='model-hr-rfid-webstack-manual-create'></a>
-Python class `HrRfidWebstackManualCreate` in `models/hr_rfid_webstack_discovery.py:142`.  TransientModel (wizard).  Description: *Webstack Manual Creation*.
+Python class `HrRfidWebstackManualCreate` in `models/hr_rfid_webstack_discovery.py:143`.  TransientModel (wizard).  Description: *Webstack Manual Creation*.
 
 #### Fields
 
@@ -1882,7 +1886,7 @@ Python class `HrRfidWebstackManualCreate` in `models/hr_rfid_webstack_discovery.
 #### Notable methods
 
 - **`create_webstack(self)`** - decorators: -
-  - effects: `sudo`
+  - effects: `raise:ValidationError`, `sudo`
   - touches: `hr.rfid.webstack`
 
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
@@ -2236,9 +2240,10 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_webstack.py`
 
-- **`MAX_DETECTED_CONTROLLERS`** *(scalar)* = `64`  - line 23
-- **`PRESENCE_WINDOW_MINUTES`** *(scalar)* = `10`  - line 28
-- **`PRESENCE_MISSES_BEFORE_DARK`** *(scalar)* = `3`  - line 36
+- **`MAX_DETECTED_CONTROLLERS`** *(scalar)* = `64`  - line 25
+- **`NOT_THE_MODULE`** *(collection)* = `(*PG_CONCURRENCY_EXCEPTIONS_TO_RETRY, exceptions.ConcurrencyError, psycopg2.IntegrityError, exceptions.AccessError)`  - line 30
+- **`PRESENCE_WINDOW_MINUTES`** *(scalar)* = `10`  - line 40
+- **`PRESENCE_MISSES_BEFORE_DARK`** *(scalar)* = `3`  - line 48
 
 ### `models/hr_rfid_webstack_ws.py`
 
@@ -2285,7 +2290,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`unlink_orphan_attachments(records)`** - `models/event_attachments.py:74`
   - Remove files attached to records of this model that no longer exist.
   - effects: `log_info`, `sql`, `sudo`
-- **`get_local_ip()`** - `models/hr_rfid_webstack.py:42`
+- **`get_local_ip()`** - `models/hr_rfid_webstack.py:54`
   - Return the IP address of the machine running the code.
 - **`widened_period(old_start, old_end, start=None, end=None)`** - `models/res_partner.py:9`
   - The period that holds both ``old_start``-``old_end`` and a new one.
@@ -2322,7 +2327,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - Answer a device that speaks a shape this endpoint does not handle.
   - effects: `log_info`
 - **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:726`
-- **`_tz_get(self)`** - `models/hr_rfid_webstack.py:64`
+- **`_tz_get(self)`** - `models/hr_rfid_webstack.py:76`
 
 
 ## Views & Inheritance <a id='views'></a>
@@ -2733,7 +2738,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.report_assets_common`, `web.report_assets_pdf`, `web.assets_unit_tests` (tests only), `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (9): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/realtime_channel_tour.js`
+**Other static JS/SCSS loaded by these bundles** (10): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/realtime_channel_tour.js`
 
 
 
@@ -3031,13 +3036,13 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Store command in model as in execution
 
-**TODO** in `models/hr_rfid_webstack.py:971`
+**TODO** in `models/hr_rfid_webstack.py:986`
 
 > Store command in model as in execution
 
 #### TODO: get list of stored webstack serials
 
-**TODO** in `models/hr_rfid_webstack_discovery.py:46`
+**TODO** in `models/hr_rfid_webstack_discovery.py:47`
 
 > get list of stored webstack serials
 
@@ -3195,6 +3200,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:f2d7faeb40c5946cf1abea2abea6407703aeeaa306d036f8b2eefb5db3da0457`
-- Generated at: `2026-12-22T19:05:44+00:00`
+- Source digest: `sha256:7f984e64ba1d959566be615eec74f42f12f7b9c1072b7470a7895eae7bd701c6`
+- Generated at: `2026-12-22T19:28:23+00:00`
 - Generator: `polimex_module_knowledge`

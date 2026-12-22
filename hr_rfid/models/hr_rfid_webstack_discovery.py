@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-from odoo import api, fields, models, exceptions, _, SUPERUSER_ID
-import socket
 import http.client
 import json
+import socket
+
+from odoo import SUPERUSER_ID, api, exceptions, fields, models
 
 
 class HrRfidWebstackDiscoveryRow(models.TransientModel):
@@ -182,7 +183,10 @@ class HrRfidWebstackManualCreate(models.TransientModel):
                     ws_id.get_controllers()
                     ws_id.action_set_webstack_settings()
             else:
-                exceptions.ValidationError(_('This serial number already exist in the system!'))
+                raise exceptions.ValidationError(self.env._(
+                    'A module with this serial number is already registered. Open it from the list of modules; '
+                    'if it is not there, it belongs to another company - ask your administrator.'
+                ))
         elif self.local_ip_address:  # not used at this moment
             ws_id = self.env['hr.rfid.webstack'].create({
                 'name': self.webstack_name,
@@ -196,6 +200,6 @@ class HrRfidWebstackManualCreate(models.TransientModel):
                 ws_id.get_controllers()
                 ws_id.action_set_webstack_settings()
         else:
-            exceptions.ValidationError(_('Please provide module serial number!'))
+            raise exceptions.ValidationError(self.env._('Please provide module serial number!'))
 
         return self.env.ref('hr_rfid.hr_rfid_webstack_action').sudo().read()[0]

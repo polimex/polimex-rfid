@@ -19,8 +19,25 @@
                                 invisible="behind_nat and last_ip"
                                 string="Read controllers"
                                 help="Read controllers detected in Module"/>
+                        <button name="action_ws_allow" type="object"
+                                string="Approve" class="btn-primary"
+                                context="{'ws_check_code': ws_check_code}"
+                                groups="hr_rfid.hr_rfid_group_officer"
+                                invisible="ws_key_state != 'waiting'"/>
                         <field name="available" widget="statusbar"/>
                     </header>
+                    <div class="alert alert-info mb-0" role="alert"
+                         invisible="ws_key_state != 'waiting' or ws_key_conflict or ws_proto == 3">
+                        This module is waiting for approval. Approve it only if its own page shows the same serial number and the same check code.
+                    </div>
+                    <div class="alert alert-warning mb-0" role="alert"
+                         invisible="ws_key_state != 'waiting' or ws_key_conflict or ws_proto != 3">
+                        This module works with older firmware, but a key came for its serial number. Approve only if you have just updated the module; otherwise something else is using its number.
+                    </div>
+                    <div class="alert alert-warning mb-0" role="alert"
+                         invisible="ws_key_state != 'waiting' or not ws_key_conflict">
+                        Different keys came for this serial number. Approve only if this module was reset or replaced; otherwise something else is using its number.
+                    </div>
                     <sheet>
                         <field name="controllers" invisible="1"/>
                         <div class="oe_button_box" name="button_box">
@@ -59,6 +76,8 @@
                         <group>
                             <group string="System information">
                                 <field name="serial" readonly="1"/>
+                                <field name="ws_check_code" class="fw-bold"
+                                       invisible="ws_key_state != 'waiting'"/>
                                 <field name="hw_version" readonly="1"/>
                                 <field name="version" readonly="1"/>
                                 <field name="active" widget="boolean_toggle"/>
@@ -94,6 +113,9 @@
                                        invisible="behind_nat"/>
                             </group>
                             <group string="Real-time connection" name="ws_realtime">
+                                <field name="ws_key_state" widget="badge"
+                                       decoration-warning="ws_key_state == 'waiting'"
+                                       decoration-success="ws_key_state == 'allowed'"/>
                                 <field name="ws_enabled" readonly="1"/>
                                 <field name="ws_online" invisible="not ws_enabled"/>
                                 <field name="ws_last_seen" readonly="1"
@@ -103,16 +125,21 @@
                                 <div colspan="2">
                                     <button name="action_ws_enable" type="object"
                                             string="Enable real-time" class="btn-primary"
-                                            invisible="ws_enabled or hw_version == '10.3'"
+                                            invisible="ws_enabled or hw_version == '10.3' or (ws_key_state == 'waiting' and ws_proto != 3 and (ws_proto or not key))"
                                             help="The module receives its access keys and commands within seconds, even behind NAT. It keeps working the classic way whenever the real-time connection is unavailable."/>
                                     <button name="action_ws_disable" type="object"
                                             string="Disable real-time"
                                             invisible="not ws_enabled"/>
                                     <button name="action_ws_rekey" type="object"
                                             string="Accept new key" class="btn-secondary"
-                                            invisible="not ws_enabled"
+                                            invisible="not ws_enabled or not (ws_key_state == 'none' or (ws_key_state == 'waiting' and ws_proto == 3))"
                                             groups="hr_rfid.hr_rfid_group_officer"
                                             confirm="Accept a new security key from this module on its next check-in? Use this only after you changed the key on the device itself."/>
+                                    <button name="action_ws_rekey" type="object"
+                                            string="New Key" class="btn-secondary"
+                                            invisible="ws_key_state == 'none' or (ws_key_state == 'waiting' and ws_proto == 3 and ws_enabled)"
+                                            groups="hr_rfid.hr_rfid_group_officer"
+                                            confirm="The module loses its real-time connection until it sends a new key and you approve it. Continue?"/>
                                 </div>
                                 <p class="text-muted" colspan="2">
                                     <i class="fa fa-lightbulb-o" role="img"/>
@@ -142,6 +169,9 @@
                     <field name="updated_at" optional="show"/>
                     <field name="last_ip" optional="show"/>
                     <field name="ws_online" optional="hide"/>
+                    <field name="ws_key_state" widget="badge" optional="hide"
+                           decoration-warning="ws_key_state == 'waiting'"
+                           decoration-success="ws_key_state == 'allowed'"/>
                     <field name="active" invisible="1"/>
                     <field name="last_update" invisible="1"/>
                     <field name="company_id" groups="base.group_multi_company"/>
@@ -163,6 +193,10 @@
                     <field name="updated_at"/>
                     <filter string="Show all" name="showall"
                             domain="['|',('active', '=', False),('active', '=', True)]"/>
+                    <separator/>
+                    <filter string="Waiting for Approval" name="waiting_for_approval"
+                            domain="[('ws_key_state', '=', 'waiting')]"/>
+                    <separator/>
                     <filter string="Shared modules" name="shared_modules"
                             domain="[('shared_company_ids', '!=', False)]"
                             groups="base.group_multi_company"/>

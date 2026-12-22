@@ -63,3 +63,4 @@ from . import test_a_turnstile_counts_only_real_passages
 from . import test_passages_are_changed_by_their_company
 from . import test_hr_officer_keeps_employees
 from . import test_hotel_readers
+from . import test_a_module_is_approved_once

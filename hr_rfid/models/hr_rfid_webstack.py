@@ -4,9 +4,11 @@ from requests import ConnectTimeout
 
 from odoo.addons.hr_rfid.controllers import polimex
 from odoo import api, fields, models, exceptions, _, SUPERUSER_ID, tools, Command
+from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 from datetime import datetime, timedelta
 import socket
 import http.client
+import psycopg2
 import requests
 import json
 import base64
@@ -21,6 +23,16 @@ _logger = logging.getLogger(__name__)
 # module. The hardware bus tops out at 64 devices (`maxDevInList` in the module
 # SDK), so a larger list is never a real bus and is ignored wholesale.
 MAX_DETECTED_CONTROLLERS = 64
+
+# Not a fault of the module or its connection: two people saved the same record
+# at once, which Odoo repeats by itself; the serial number is already taken,
+# which Odoo says in its own words; or the person has no right to save it.
+NOT_THE_MODULE = (
+    *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY,
+    exceptions.ConcurrencyError,
+    psycopg2.IntegrityError,
+    exceptions.AccessError,
+)
 
 # How long a module may stay silent before a presence scan counts it as a miss.
 # Comfortably above the 60 s heartbeat Odoo provisions (`_setup_module`,
@@ -596,10 +608,9 @@ class HrRfidWebstack(models.Model):
                 )
                 if response.status_code != 200:
                     raise exceptions.ValidationError(_('''While trying to reboot the module \n
-                                                       error returned {response.reason}({response.status_code}) with body:\n''').format(
+                                                       error returned {reason}({code}) with body:\n''').format(
                         reason=response.reason, code=response.status_code) +
                                                      response.text)
-            self.key = None
         except (ConnectionError, ConnectTimeout) as e:
             raise exceptions.ValidationError(_('Could not connect to the module. \n'
                                                "Check if it is turned on or if it's on a different ip.\n") +
@@ -637,6 +648,8 @@ class HrRfidWebstack(models.Model):
                     'available': 'a',
                 }
                 ws.write(module)
+            except NOT_THE_MODULE:
+                raise
             except (ConnectionError, ConnectTimeout) as e:
                 raise exceptions.ValidationError(
                     _('Could not connect to the module. \n'
@@ -695,6 +708,8 @@ class HrRfidWebstack(models.Model):
                             'webstack_id': ws.id,
                         }])
                         controller.read_controller_information_cmd()
+            except NOT_THE_MODULE:
+                raise
             except (ConnectionError, ConnectTimeout) as e:
                 raise exceptions.ValidationError(
                     _('Could not connect to the module. \n'
@@ -743,7 +758,7 @@ class HrRfidWebstack(models.Model):
                     )
                     if response.status_code != 200:
                         raise exceptions.ValidationError(_('''While trying to reboot the module \n
-                                                           error returned {response.reason}({response.status_code}) with body:\n''').format(
+                                                           error returned {reason}({code}) with body:\n''').format(
                             reason=response.reason, code=response.status_code) +
                                                          response.text)
             except (ConnectionError, ConnectTimeout) as e:

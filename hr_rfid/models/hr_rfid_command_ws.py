@@ -99,7 +99,9 @@ class HrRfidCommandWs(models.Model):
             command.retries += 1
             try:
                 with self.env.cr.savepoint():
-                    webstack._ws_publish_command(command)
+                    if not webstack._ws_publish_command(command):
+                        # Nothing went out: that is not an attempt.
+                        command.retries -= 1
             except Exception:
                 _logger.warning(
                     'WS: re-publish of command %s (%s) did not go through for '

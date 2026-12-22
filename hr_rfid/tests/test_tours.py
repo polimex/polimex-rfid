@@ -1,7 +1,9 @@
 # Copyright 2026 Polimex Holding Ltd.
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 from odoo import fields
-from odoo.tests import HttpCase, tagged
+from odoo.tests import HttpCase, new_test_user, tagged
+
+from .test_a_module_is_approved_once import Firmware
 
 
 @tagged("post_install", "-at_install", "rfid_tour")
@@ -129,6 +131,31 @@ class TestHrRfidTours(HttpCase):
             self.webstack.ws_provision_pending,
             "Enabling the channel queues device provisioning",
         )
+
+    def test_module_approval_tour(self):
+        """Process: a module with newer firmware waits; an officer finds it by
+        the filter, compares the code and approves it."""
+        module = self.env["hr.rfid.webstack"].create({
+            "name": "Approval tour module",
+            "serial": "470020",
+            "hw_version": "100.1",
+            "tz": "Europe/Sofia",
+            "active": True,
+        })
+        module.copy({"name": "Tour module without a key", "serial": "470021"})
+        Firmware(self.env, "470020").hello(enroll=True)
+        identity = self.env["polimex.ws.identity"].search([
+            ("endpoint_id", "=", module.endpoint_id.id),
+        ])
+        new_test_user(self.env, "approval_tour_officer", "hr_rfid.hr_rfid_group_officer")
+        self.start_tour(
+            "/odoo/action-hr_rfid.hr_rfid_webstack_action",
+            "hr_rfid_module_approval_tour",
+            login="approval_tour_officer",
+        )
+        self.assertEqual(module.ws_key_state, "allowed")
+        self.assertTrue(module.ws_enabled)
+        self.assertEqual(identity.allowed_by_id.login, "approval_tour_officer")
 
     def test_access_group_add_door_tour(self):
         """Process 2: admin creates an Access Group and attaches a door."""
