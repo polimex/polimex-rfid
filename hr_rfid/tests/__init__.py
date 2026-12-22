@@ -36,6 +36,8 @@ from . import test_event_search_by_name
 from . import test_card_schedule_fits_the_controller
 from . import test_two_controllers_with_one_serial
 from . import test_a_module_reports_and_is_answered
+from . import test_a_change_waits_for_its_module_however_long
+from . import test_the_last_decision_about_a_card_wins
 from . import test_a_card_number_is_kept_whole
 from . import test_a_controller_without_cards_asks_odoo
 from . import test_access_given_through_the_api

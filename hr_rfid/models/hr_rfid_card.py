@@ -271,7 +271,7 @@ class HrRfidCard(models.Model):
             c.active = c.activate_on and c.activate_on <= fields.Datetime.now()
             # c.active = c.activate_on and (c.activate_on + timedelta(seconds=30)) <= fields.Datetime.now()
 
-    @api.depends('employee_id', 'contact_id')
+    @api.depends('employee_id.hr_rfid_pin_code', 'contact_id.hr_rfid_pin_code')
     def _compute_pin_code(self):
         for card in self:
             card.pin_code = card.get_owner().hr_rfid_pin_code

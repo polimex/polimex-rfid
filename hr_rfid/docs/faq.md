@@ -44,6 +44,33 @@ controllers - for whoever maintains or supports this module.
     not hand straight to a module it reaches (`_not_delivered_directly`,
     `hr.rfid.ctrl._base_command`) is closed at once instead of waiting for
     the module's next report; upkeep still waits.
+- **`_gc_clean_old_commands(self)`** *(autovacuum)*
+  - Removes commands created more than 14 days ago, except those still to be
+    delivered: `Wait` or `Process` and in `_KEPT_UNTIL_DELIVERED` (D1 the
+    rights of a card, D3 a time schedule) or the erasing of all cards
+    (DC 0303). A card taken away while the module
+    was out of touch for weeks still reaches the controller; an old clock,
+    setting or door opened from the screen does not.
+- **`_queue_card_change(...)`**
+  - The one place a card's D1 is queued (`add_remove_card`,
+    `_add_remove_card_relay`). The change joins only the LAST waiting command
+    of the card at that controller, a right taken away is always said, and
+    waiting commands it settles completely are dropped - so the controller
+    ends with the last decision, whatever waited. It never joins a command
+    waiting ahead of an erasing of all cards, one of another module, or one
+    already sent (the module answers those from memory).
+- **`_queue_new(vals)`**
+  - Every command is written down here. One that sets a state
+    (`_SETS_A_STATE`: a schedule, the I/O table, a lasting output, the mode,
+    the input masks) drops the waiting ones that set the same thing.
+- **`resend_action(self)`**
+  - Refuses a command that a newer one about the same card or setting has
+    replaced (`_newer_about_the_same`); of a card's command, the rights nothing
+    newer has settled are queued as a new one. An old erasing of all cards is
+    refused once cards were written after it.
+- **`_follow_moved_controllers(controllers)`**
+  - Called when a module is replaced: the undelivered rights and settings go
+    to the new module; a door opened for a moment does not.
 - **`_controller_was_answering(self)`**
   - True unless the controller's previous finished command was closed for no
     answer ('30' or '20'); True when there is none before.

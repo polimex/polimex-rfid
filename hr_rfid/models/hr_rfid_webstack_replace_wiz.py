@@ -65,6 +65,7 @@ class HrRfidWebstackReplaceWiz(models.TransientModel):
         if self.replace_existing:
             self.destination_webstack_id.controllers.unlink()
         self.source_controller_ids.write({'webstack_id': self.destination_webstack_id.id})
+        self.env['hr.rfid.command']._follow_moved_controllers(self.source_controller_ids)
         # A replacement device keeps serving the same companies as the old one.
         # sudo on the M2M reads: they are filtered by the operator's company
         # visibility, so an incomplete list would be carried over silently.
@@ -73,6 +74,7 @@ class HrRfidWebstackReplaceWiz(models.TransientModel):
             self.destination_webstack_id.shared_company_ids = [(6, 0, shared_companies.ids)]
         self.source_webstack_id.active = False
         self.destination_webstack_id.active = self.destination_active_state
+        self.destination_webstack_id._ws_publish_next_command()
         base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url')
 
         link = f"{base_url}/web#id={self.destination_webstack_id.id}&model=hr.rfid.webstack&view_type=form"

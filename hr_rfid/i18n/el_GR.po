@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-21 10:12\n"
+"PO-Revision-Date: 2026-12-22 16:10\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -612,11 +612,13 @@ msgstr "<i class=\"fa fa-id-card\" title=\"Κάρτες\"/>"
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_command_action
 msgid ""
-"<i class=\"fa fa-info-circle\"></i> Commands are automatically cleaned up "
-"after 14 days to maintain system performance."
+"<i class=\"fa fa-info-circle\"></i> Commands are cleaned up automatically "
+"after 14 days. Card access and time schedules that still wait for their "
+"module are kept until they are delivered."
 msgstr ""
-"<i class=\"fa fa-info-circle\"></i> Οι εντολές διαγράφονται αυτόματα μετά "
-"από 14 ημέρες για τη διατήρηση της απόδοσης του συστήματος."
+"<i class=\"fa fa-info-circle\"></i> Οι εντολές καθαρίζονται αυτόματα μετά "
+"από 14 ημέρες. Η πρόσβαση καρτών και τα χρονοδιαγράμματα που περιμένουν "
+"ακόμη τη μονάδα τους διατηρούνται μέχρι να παραδοθούν."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
@@ -8173,6 +8175,19 @@ msgstr "Δεν στάλθηκε εγκαίρως στη μονάδα"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__8
 msgid "Not Use"
 msgstr "Χωρίς Χρήση"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"Not sent again: %s. Something newer was asked about the same cards or "
+"setting. If the newer command has failed, send that one again. To write all "
+"cards to the controller again, use \"Reload cards\"."
+msgstr ""
+"Δεν στάλθηκε ξανά: %s. Ζητήθηκε κάτι νεότερο για τις ίδιες κάρτες ή την ίδια"
+" ρύθμιση. Αν η νεότερη εντολή έχει αποτύχει, στείλτε εκείνη ξανά. Για να "
+"γράψετε ξανά όλες τις κάρτες στον ελεγκτή, χρησιμοποιήστε την «Επαναφόρτωση "
+"καρτών»."
 
 #. module: hr_rfid
 #. odoo-python

@@ -138,8 +138,9 @@ class TestOverlappingAccessGroups(RFIDAppCase):
                          'card.door.rel should be removed')
         self.assertEqual(after['cmds_remove'] - before['cmds_remove'], 1,
                          'Should enqueue exactly one REMOVE command')
-        self.assertEqual(after['cmds_add'] - before['cmds_add'], 0,
-                         'Should not enqueue any ADD command')
+        # The ADD of the start never went out; the removal settles it.
+        self.assertEqual(after['cmds_add'] - before['cmds_add'], -1,
+                         'Should not enqueue any ADD command, nor leave the settled one waiting')
 
     def test_r3_card_not_ready_no_rel(self):
         """R3: card.active=False → _activate creates no rel and no commands."""

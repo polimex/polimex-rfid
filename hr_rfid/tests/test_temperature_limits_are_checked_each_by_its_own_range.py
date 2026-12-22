@@ -18,6 +18,9 @@ class TestTemperatureLimits(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # The tests read the texts in English, also on a database without it.
+        cls.env["res.lang"]._activate_lang("en_US")
+        cls.env = cls.env(context=dict(cls.env.context, lang="en_US"))
         cls.webstack = cls.env["hr.rfid.webstack"].create(
             {
                 "name": "Limits WS",

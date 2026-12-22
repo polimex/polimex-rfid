@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.36.23
+module_version: 19.0.2.36.24
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-22'
-source_digest: sha256:644090b682feeb313321ba4902554190b05879677200bed08c5c61a2acd54636
+source_digest: sha256:0c4313c0652f22d2c86228684b1d9f96afa1accd41b18e58b398b51e9f2562b9
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.36.23
+# RFID Access Control - `hr_rfid` v19.0.2.36.24
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.36.23`
+- **Version**: `19.0.2.36.24`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -388,6 +388,9 @@ access_group.emergency_open()
 - **"No answer came to "...", so it may not have been carried out. It is not sent again, because it was meant for that moment"** in a controller's system events - a door opened or closed from the screen (the door's buttons, or "Open / close doors") got no answer. It is never handed over again later, so the door cannot open after the person has gone; look at the door to see whether it opened, and check that the module is in touch and that the controller answers it. On a module Odoo reaches directly, a failed hand-over ends the same way at once. A door set to stay unlocked or locked is a state, not a moment, and is sent until the controller takes it.
 - **""..." was not sent: the module did not take it within 60 seconds"** in a controller's system events - a door opened or closed from the screen waits for a module that only calls in (behind NAT, or with its real-time connection down). A module in touch calls in every few seconds; when the command has not gone out within a minute it is closed and the door is left as it is, so it cannot open whenever the module comes back. The command is in Events > Commands as "Command Execution Unsuccessful" with the error "Not Sent to the Module in Time". Check that the module is in touch and press the button again; if many other commands are waiting for the same module (a large change of access), press it again once they have gone out.
 - **"No answer came to "..."" for the clock or the status reading** in a controller's system events - the controller stopped answering its routine upkeep. The line is written once, when the silence starts, not at every clock setting after it.
+- **A command has been waiting for weeks** - a change made while a module is out of touch is not lost: a card taken away or a new schedule waits, however long, and goes to the controller when the module reports again. Until then the controller works with what it had. When the module is replaced with the wizard, the new one gets them. All other commands are removed after 14 days.
+- **"Not sent again" when a command is sent again** - something newer was asked about the same card or setting (the card was taken away after it was given). Sending the old command would bring the old state back. If the newer command has failed, send that one again.
+
 - **A command stays "Command Processing"** - it is out with the module, which has a short time to answer. Without an answer it is handed over again with the module's next reports and closed as unsuccessful after its attempts; the commands behind it then go out. The clock and the status reading are tried once only - their schedule repeats them - so a controller that does not answer them does not hold up changes of access. The answer to a card shown at a door that asks the server, and the credit for a vending machine, are also given once and never later.
 - **"A card was used at a controller that has not described itself yet"** in a controller's system events - the controller is known only by its number and has not answered what it is, so it has no readers yet. A 100.1 module keeps the passage and sends it again once the controller is described; the report is also kept in the event. If the controller never answers, its passages are noted and accepted so that the module's other reports are not held back; ask it again with "Reload Controller Information" in the Actions menu of the controller.
 - **"A vending machine asked how much credit a card has, and the vending add-on is not installed here"** - the site has a vending controller but not the vending add-on (`hr_rfid_vending`); the request is logged and the machine gets no credit. With the add-on installed, a machine is served over the classic connection and in real time alike.
@@ -978,10 +981,11 @@ Python class `HrRfidCommands` in `models/hr_rfid_command.py:31`.  Model.  Inheri
 - **`_create_d1_cmd_relay(self, ws_id, ctrl_id, card_num, rights_data, rights_mask)`** - decorators: `@api.model`
   - effects: `create`
 - **`add_remove_card(self, card_number, ctrl_id, pin_code, ts_code, rights_data, rights_mask, alarm_right)`** - decorators: `@api.model`
-  - effects: `create`
-  - touches: `hr.rfid.command`, `hr.rfid.ctrl`
+  - touches: `hr.rfid.ctrl`
 - **`_add_remove_card_relay(self, card_number, ctrl_id, rights_data, rights_mask)`** - decorators: `@api.model`
-  - touches: `hr.rfid.command`, `hr.rfid.ctrl`
+  - touches: `hr.rfid.ctrl`
+- **`_queue_card_change(self, ctrl, card_number, rights_data, rights_mask, alarm_right=False, pin_code=None, ts_code=None)`** - decorators: `@api.model`
+  - Queue a change of what a card may do at a controller.
 - **`add_card(self, door_id, ts_id, pin_code, card_id, alarm_right)`** - decorators: `@api.model`
   - touches: `hr.rfid.card`, `hr.rfid.door`, `hr.rfid.time.schedule`
 - **`_add_card_to_relay(self, door_id, card_id)`** - decorators: `@api.model`
@@ -996,8 +1000,7 @@ Python class `HrRfidCommands` in `models/hr_rfid_command.py:31`.  Model.  Inheri
   - touches: `hr.rfid.card.door.rel`
 - **`_next_waiting(self, webstack)`** - decorators: `@api.model`
   - The next command to hand to this module: the oldest one that waits.
-- **`_moment_started_before(self)`** - decorators: `@api.model`
-- *12 more not listed*
+- *16 more not listed*
 
 ### `hr.rfid.command` <a id='model-hr-rfid-command'></a>
 Python class `HrRfidCommandWs` in `models/hr_rfid_command_ws.py:33`.  Model.  Inherits: `hr.rfid.command`.
@@ -1005,8 +1008,7 @@ Python class `HrRfidCommandWs` in `models/hr_rfid_command_ws.py:33`.  Model.  In
 #### Notable methods
 
 - **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
-  - super-split (super `create`): pre=- · post=`log_warn`, `sudo`
-  - effects: `log_warn`, `sudo`
+  - calls `super() `create``
 - **`_ws_republish_cron(self)`** - decorators: `@api.model`
   - Re-publish commands stuck in Process on real-time-online modules.
   - effects: `log_warn`, `sudo`
@@ -1497,7 +1499,7 @@ Python class `HrRfidDoor` in `models/hr_rfid_door.py:16`.  Model.  Inherits: `ma
   - touches: `hr.rfid.card.door.rel`, `hr.rfid.command`
 
 ### `hr.rfid.door.open.close.wiz` <a id='model-hr-rfid-door-open-close-wiz'></a>
-Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:654`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Open or close door*.
+Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:657`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Open or close door*.
 
 #### Fields
 
@@ -1514,7 +1516,7 @@ Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:654`.  Transien
   - effects: `with_context`
 
 ### `hr.rfid.card.door.rel` <a id='model-hr-rfid-card-door-rel'></a>
-Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:695`.  Model.  Description: *Card and door relation model*.
+Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:698`.  Model.  Description: *Card and door relation model*.
 
 #### Fields
 
@@ -1892,7 +1894,7 @@ Python class `HrRfidWebstackReplaceWiz` in `models/hr_rfid_webstack_replace_wiz.
 
 - **`confirm_transfer(self)`** - decorators: -
   - effects: `message_post`, `raise:ValidationError`, `sudo`
-  - touches: `ir.config_parameter`
+  - touches: `hr.rfid.command`, `ir.config_parameter`
 
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
 Python class `HrRfidWebstackWs` in `models/hr_rfid_webstack_ws.py:56`.  Model.  Inherits: `hr.rfid.webstack`, `polimex.ws.mixin`.
@@ -2825,6 +2827,33 @@ controllers - for whoever maintains or supports this module.
     not hand straight to a module it reaches (`_not_delivered_directly`,
     `hr.rfid.ctrl._base_command`) is closed at once instead of waiting for
     the module's next report; upkeep still waits.
+- **`_gc_clean_old_commands(self)`** *(autovacuum)*
+  - Removes commands created more than 14 days ago, except those still to be
+    delivered: `Wait` or `Process` and in `_KEPT_UNTIL_DELIVERED` (D1 the
+    rights of a card, D3 a time schedule) or the erasing of all cards
+    (DC 0303). A card taken away while the module
+    was out of touch for weeks still reaches the controller; an old clock,
+    setting or door opened from the screen does not.
+- **`_queue_card_change(...)`**
+  - The one place a card's D1 is queued (`add_remove_card`,
+    `_add_remove_card_relay`). The change joins only the LAST waiting command
+    of the card at that controller, a right taken away is always said, and
+    waiting commands it settles completely are dropped - so the controller
+    ends with the last decision, whatever waited. It never joins a command
+    waiting ahead of an erasing of all cards, one of another module, or one
+    already sent (the module answers those from memory).
+- **`_queue_new(vals)`**
+  - Every command is written down here. One that sets a state
+    (`_SETS_A_STATE`: a schedule, the I/O table, a lasting output, the mode,
+    the input masks) drops the waiting ones that set the same thing.
+- **`resend_action(self)`**
+  - Refuses a command that a newer one about the same card or setting has
+    replaced (`_newer_about_the_same`); of a card's command, the rights nothing
+    newer has settled are queued as a new one. An old erasing of all cards is
+    refused once cards were written after it.
+- **`_follow_moved_controllers(controllers)`**
+  - Called when a module is replaced: the undelivered rights and settings go
+    to the new module; a door opened for a moment does not.
 - **`_controller_was_answering(self)`**
   - True unless the controller's previous finished command was closed for no
     answer ('30' or '20'); True when there is none before.
@@ -2896,7 +2925,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Why this is here?!
 
-**TODO** in `models/hr_rfid_command.py:654`
+**TODO** in `models/hr_rfid_command.py:691`
 
 > Why this is here?!
 
@@ -3078,6 +3107,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:644090b682feeb313321ba4902554190b05879677200bed08c5c61a2acd54636`
-- Generated at: `2026-12-22T11:29:41+00:00`
+- Source digest: `sha256:0c4313c0652f22d2c86228684b1d9f96afa1accd41b18e58b398b51e9f2562b9`
+- Generated at: `2026-12-22T14:28:20+00:00`
 - Generator: `polimex_module_knowledge`

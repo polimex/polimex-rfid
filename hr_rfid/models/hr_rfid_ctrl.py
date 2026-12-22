@@ -1372,7 +1372,7 @@ class HrRfidController(models.Model):
             if c.is_relay_ctrl():
                 cmd_masks[2] = cmd_masks[3] = 0x7F if c.relay_output_mask else 0
             cmd_data = ''.join(['%02X' % d for d in cmd_masks])
-            result += self._base_command('DD', cmd_data)
+            result += c._base_command('DD', cmd_data)
             c.inputs_mask = m
         return result
 

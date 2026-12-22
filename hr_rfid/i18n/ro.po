@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-21 10:21\n"
+"PO-Revision-Date: 2026-12-22 16:22\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -610,11 +610,13 @@ msgstr "<i class=\"fa fa-id-card\" title=\"Carduri\"/>"
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_command_action
 msgid ""
-"<i class=\"fa fa-info-circle\"></i> Commands are automatically cleaned up "
-"after 14 days to maintain system performance."
+"<i class=\"fa fa-info-circle\"></i> Commands are cleaned up automatically "
+"after 14 days. Card access and time schedules that still wait for their "
+"module are kept until they are delivered."
 msgstr ""
 "<i class=\"fa fa-info-circle\"></i> Comenzile sunt șterse automat după 14 "
-"zile pentru a menține performanța sistemului."
+"zile. Comenzile pentru accesul cardurilor și programele de timp care încă "
+"își așteaptă modulul sunt păstrate până când sunt livrate."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
@@ -8120,6 +8122,19 @@ msgstr "Netrimisă la timp către modul"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__8
 msgid "Not Use"
 msgstr "Neutilizat"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"Not sent again: %s. Something newer was asked about the same cards or "
+"setting. If the newer command has failed, send that one again. To write all "
+"cards to the controller again, use \"Reload cards\"."
+msgstr ""
+"Nu s-a trimis din nou: %s. S-a solicitat ceva mai nou pentru aceleași "
+"carduri sau aceeași setare. Dacă comanda mai nouă a eșuat, trimiteți-o din "
+"nou pe aceea. Pentru a scrie din nou toate cardurile în controler, utilizați"
+" \"Reîncărcați cardurile\"."
 
 #. module: hr_rfid
 #. odoo-python

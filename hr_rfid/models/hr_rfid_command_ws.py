@@ -40,27 +40,15 @@ class HrRfidCommandWs(models.Model):
             # the event-batch path carries the spawned command INLINE in the
             # ev_ack (SPEC §6.3) - a parallel publish would only duplicate it
             return commands
-        for command in commands:
-            webstack = command.webstack_id
-            # One-command-in-flight (owner rule): publish immediately ONLY
-            # when nothing is outstanding on this module - the device stages
-            # at most 4 commands (e=24 NO_QUADRANT on overflow, INTEROP
-            # 2026-07-13). A command left in Wait is chained by
-            # _ws_publish_next_command when the in-flight one answers.
-            if (command.status == 'Wait' and webstack
-                    and webstack.sudo().ws_enabled and webstack.ws_online
-                    and not webstack.sudo().in_cmd_execution()):
-                # The real-time publish is best-effort transport: it must NEVER
-                # break the business transaction that created the command (a
-                # card write, an access-group change). On failure the command
-                # stays Wait -> the HTTP piggyback / next sync delivers it (F6).
-                try:
-                    webstack._ws_publish_command(command)
-                except Exception:
-                    _logger.warning(
-                        'WS: could not publish new command %s (%s) to module '
-                        '%s; it stays queued for the classic delivery.',
-                        command.id, command.cmd, webstack.serial, exc_info=True)
+        # One-command-in-flight (owner rule): something goes out at once ONLY
+        # when nothing is outstanding on the module (the device stages at most
+        # 4 commands, e=24 NO_QUADRANT on overflow, INTEROP 2026-07-13), and it
+        # is the OLDEST that waits, not the one just made: an earlier "give"
+        # must not follow the "take away" asked after it. Best-effort: a
+        # command that could not be published stays Wait for the classic
+        # delivery (F6).
+        for webstack in commands.filtered(lambda c: c.status == 'Wait').webstack_id:
+            webstack._ws_publish_next_command()
         return commands
 
     @api.model

@@ -34,6 +34,12 @@ NO_TURN_TEXT = "does not report whether its arms turned"
 class TestATurnstileCountsOnlyRealPassages(RFIDController, HttpCase):
     _registry_readonly_enabled = False
 
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # The tests read the texts in English, also on a database without it.
+        cls.env["res.lang"]._activate_lang("en_US")
+
     def setUp(self):
         super().setUp()
         self.seconds_ago = 600
@@ -275,7 +281,8 @@ class TestATurnstileCountsOnlyRealPassages(RFIDController, HttpCase):
             }
         )
         response = self._hearbeat(self.test_webstack_10_3_id)
-        for _mode in range(5):
+        while response["cmd"]["c"] == "DE":
+            # One for each controller, with the last word on its doors.
             response = self._send_cmd_response(response)
         self._check_cmd_add_card_and_remove(self.c_110, count=3, rights=0, mask=64)
         self._check_cmd_add_card_and_remove(self.c_115, count=3, rights=0, mask=64)
