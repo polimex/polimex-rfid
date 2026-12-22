@@ -26,6 +26,14 @@ This affects which access groups are available for assignment."""
     #     compute='_compute_all_site_ids'
     # )
 
+    @api.model
+    def default_get(self, fields):
+        """Contacts are made by people who do not work with sites as well: they
+        have none to pass on, and even an empty list would be refused to them."""
+        if not self.env['hr.rfid.site'].has_access('read'):
+            fields = [name for name in fields if name != 'site_ids']
+        return super().default_get(fields)
+
     @api.onchange('site_ids')
     def onchange_site_ids(self):
         access_group_ids = self.site_ids.mapped('access_group_ids')

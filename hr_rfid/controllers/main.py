@@ -454,6 +454,8 @@ class WebRfidController(http.Controller):
         # Hotel reader events
         elif event_action in [36, 37, 38]:
             pin = post_data['event']['dt']
+            if reader_id:
+                controller_id._keep_hotel_state(event_action, reader_id.number, int(pin) == 1)
             event_dict = {
                 'ctrl_addr': controller_id.ctrl_id,
                 'door_id': reader_id.door_id.id,
@@ -499,7 +501,6 @@ class WebRfidController(http.Controller):
                     post_data=post_data,
                     sys_ev_dict=sys_event_dict
                 )
-            door.process_event(event)
             return webstack.check_for_unsent_cmd(200)
         # Temperature Control
         elif event_action in [51, 52, 53, 54]:

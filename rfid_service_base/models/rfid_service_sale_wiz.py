@@ -317,8 +317,8 @@ class RfidServiceBaseSaleWiz(models.TransientModel):
             'start_date': self.start_date,
             'end_date': self.end_date,
             'card_id': card_id.id,
-            'create_uid': self.env.user,
-            'write_uid': self.env.user,
+            'create_uid': self.env.user.id,
+            'write_uid': self.env.user.id,
             'access_group_contact_rel': access_group_contact_rel.id
         })
         sale_id.sudo().message_subscribe(partner_ids=[self.partner_id.id])

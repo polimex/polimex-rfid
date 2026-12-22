@@ -1403,6 +1403,14 @@ class HrRfidCommands(models.Model):
             'max_events_count': max_events_count,
             'last_f0_read': fields.datetime.now(),
         }
+        if (self.controller_id.hw_version, self.controller_id.serial_number) != (hw_ver, serial_num):
+            # Another device in its place: what the old one said about its
+            # hotel readers does not hold for it.
+            ctrl_dict.update({
+                'hotel_readers': 0,
+                'hotel_readers_card_presence': 0,
+                'hotel_readers_buttons_pressed': 0,
+            })
         if ctrl_mode != self.controller_id.mode and self.controller_id.mode is not None and ctrl_already_existed:
             # ctrl_dict['io_table'] = polimex.get_default_io_table(hw_ver, sw_ver, ctrl_mode)
             # The mode is what the controller reports: written as such, it is
