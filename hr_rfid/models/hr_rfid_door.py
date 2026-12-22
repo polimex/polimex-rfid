@@ -205,7 +205,7 @@ class HrRfidDoor(models.Model):
 
     def _set_hb_clean(self):
         for d in self:
-            d.controller_id.change_output_state(21, int(d.hb_dnd), 99)
+            d.controller_id.change_output_state(21, int(d.hb_clean), 99)
             if d.hb_clean:
                 d.controller_id.hotel_readers_buttons_pressed = d.controller_id.hotel_readers_buttons_pressed | 2
             else:
@@ -260,8 +260,8 @@ class HrRfidDoor(models.Model):
                 d.lock_state = False
 
     def _set_lock_state(self):
-        for d in self:
-            d.controller_id.change_output_state(self.lock_output, int(d.lock_state), 99)
+        for d in self.filtered('controller_id'):
+            d.controller_id.change_output_state(d.lock_output, int(d.lock_state), 99)
 
     def _get_io_line(self, event: int, reader_number: int):
         '''
@@ -335,7 +335,8 @@ class HrRfidDoor(models.Model):
 
     def open_door(self):
         self.ensure_one()
-        cmd_id = self.controller_id.change_output_state(self.lock_output, 1, self.lock_time)
+        cmd_id = self.controller_id.with_context(rfid_output_once=True).change_output_state(
+            self.lock_output, 1, self.lock_time)
         self.log_door_change(1, self.lock_time, cmd_id)
         if self.controller_id.webstack_id.behind_nat:
             return self.balloon_warning_sticky(
@@ -357,7 +358,8 @@ class HrRfidDoor(models.Model):
 
     def close_door(self):
         self.ensure_one()
-        cmd_id = self.controller_id.change_output_state(self.lock_output, 0, self.lock_time)
+        cmd_id = self.controller_id.with_context(rfid_output_once=True).change_output_state(
+            self.lock_output, 0, self.lock_time)
         self.log_door_change(0, self.lock_time, cmd_id)
         if self.controller_id.webstack_id.behind_nat:
             return self.balloon_warning_sticky(
@@ -613,7 +615,8 @@ class HrRfidDoorOpenCloseWiz(models.TransientModel):
 
     def open_doors(self):
         for door in self.doors:
-            door.controller_id.change_output_state(door.lock_output, 1, time=self.time)
+            door.controller_id.with_context(rfid_output_once=True).change_output_state(
+                door.lock_output, 1, time=self.time)
         return self.balloon_success(
             title=_('Doors opened'),
             message=_('Doors successfully opened')
@@ -621,7 +624,8 @@ class HrRfidDoorOpenCloseWiz(models.TransientModel):
 
     def close_doors(self):
         for door in self.doors:
-            door.controller_id.change_output_state(door.lock_output, 0, time=self.time)
+            door.controller_id.with_context(rfid_output_once=True).change_output_state(
+                door.lock_output, 0, time=self.time)
         return self.balloon_success(
             title=_('Doors closed'),
             message=_('Doors successfully closed')

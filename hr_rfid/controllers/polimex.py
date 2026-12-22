@@ -3,6 +3,22 @@ import math
 MAX_DIRECT_EXECUTE = 10  # command count for direct execute
 MAX_DIRECT_EXECUTE_TIME = 5  # last X seconds for counting executed cmds
 
+# The time in "open output" (DB), as the firmware of each model reads it
+# (protocol team, 22.12.2026). iCON110, iCON111 and iCON50 keep the output on
+# at 99 and turn it over at 98, so 97 is their longest opening. Every other
+# model counts all of 1-255 and keeps the output on at 0.
+OUTPUT_STAYS_ON_AT_99_HW_VERSIONS = ('6', '8', '12')
+OUTPUT_STAYS_ON = 99
+OUTPUT_LONGEST_BELOW_99 = 97
+OUTPUT_LONGEST = 255
+# iCON180 (and its hotel version), iCON115 and iCON130: told to stay on, the
+# output still goes off when an opening already running ends. Only switching
+# it off stops that opening.
+OUTPUT_KEEPS_COUNTING_HW_VERSIONS = ('10', '11', '14', '17')
+# State and time of that "off"; the time is not read, 01 tells it from a door
+# locked for good.
+OUTPUT_OFF_BEFORE_ON = '0001'
+
 """Polimex Hardware version list"""
 HW_TYPES = [('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'),
             ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'),

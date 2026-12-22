@@ -8761,3 +8761,9 @@ msgstr ""
 "wurde inzwischen etwas Neueres angefordert. Wenn der neuere Befehl "
 "fehlgeschlagen ist, senden Sie diesen erneut. Um alle Karten erneut auf den "
 "Controller zu schreiben, verwenden Sie „Karten neu laden“."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "A door can be opened for up to 255 seconds."
+msgstr "Eine Tür kann bis zu 255 Sekunden lang geöffnet werden."

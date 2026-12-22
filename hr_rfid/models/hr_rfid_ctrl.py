@@ -671,7 +671,9 @@ class HrRfidController(models.Model):
         self.change_io_table(''.join([f"{line[i]:02X}" for i in reversed(range(0, 8))]), line_number)
 
     def change_io_table(self, new_io_table, line=0, no_command=False):
-        cmd_data = f"{line:02d}" + new_io_table
+        # The line number is a byte, as in write_io_table_cmd: line 11 is 0B. Written
+        # as "11" it would be line 17 - another event, opening the door of this one.
+        cmd_data = f"{line:02X}" + new_io_table
         for ctrl in self:
             if ctrl.io_table == new_io_table:
                 continue
@@ -1011,9 +1013,11 @@ class HrRfidController(models.Model):
                 new_cmd.update({'cmd_data': cmd_data})
             commands += self.env['hr.rfid.command'].find_last_wait(new_cmd) or self.env['hr.rfid.command'].with_user(
                 SUPERUSER_ID).create([new_cmd])
-        # Execute commands
-        for c in commands:
-            if not c.webstack_id.is_limit_executed_cmd_reached() and not c.webstack_id.behind_nat and c.webstack_id.active:
+        # Execute commands, an older one about the same first: handed over
+        # later it would undo the new one.
+        for c in commands._after_what_waits_before():
+            if (not c.webstack_id.is_limit_executed_cmd_reached() and not c.webstack_id.behind_nat
+                    and c.webstack_id.active and not c._waits_behind_another()):
                 try:
                     c.webstack_id.direct_execute({}, c)
                 except Exception as e:
@@ -1021,10 +1025,32 @@ class HrRfidController(models.Model):
 
         return commands
 
+    def _output_time(self, time):
+        """The time of an output command as this controller reads it.
+
+        A state that is to last is asked with 0 or 99 (the same on every
+        model); an opening, with ``rfid_output_once`` in the context, counts
+        whatever number it is given.
+        """
+        stays_on_at_99 = self.hw_version in polimex.OUTPUT_STAYS_ON_AT_99_HW_VERSIONS
+        if time == polimex.OUTPUT_STAYS_ON and not self.env.context.get('rfid_output_once'):
+            return time if stays_on_at_99 else 0
+        if not 0 <= time <= polimex.OUTPUT_LONGEST:
+            raise ValidationError(_('A door can be opened for up to 255 seconds.'))
+        return min(time, polimex.OUTPUT_LONGEST_BELOW_99) if stays_on_at_99 else time
+
+    def _still_counts_when_told_to_stay_on(self, out_number, cmd_data):
+        """A door output of a controller that goes on counting an opening after
+        it is told to stay on: it is switched off first. Not the siren and the
+        alarm lines, which count nothing and would be disarmed by it."""
+        first_alarm_output = 4 if self.alarm_lines == 1 else 9
+        return (cmd_data[2:] == '0100' and 0 < out_number < first_alarm_output
+                and self.hw_version in polimex.OUTPUT_KEEPS_COUNTING_HW_VERSIONS)
+
     def change_output_state(self, out_number: int, out_state: int, time: int = 0):
         """
-        :param out: 0 to open door, 1 to close door
-        :param time: Range: [0, 99]
+        :param out_state: 1 opens the door (the output on), 0 closes it
+        :param time: how long, 1-255; 0, and 99 of a state that is to last, is until changed
         """
         _logger.info('Change Output %d state to %d for %d seconds.', out_number, out_state, time)
         self.ensure_one()
@@ -1044,9 +1070,13 @@ class HrRfidController(models.Model):
                 reader = 1
             cmd_data = ('1F%02X' % reader) + self.create_output_data_for_relay_control(out_number)
         else:
-            cmd_data = '%02x%02d%02d' % (out_number, out_state, time)
+            # Off is off at once: no controller reads the time then.
+            cmd_data = '%02x%02X%02X' % (out_number, out_state, out_state and self._output_time(time))
 
-        res = self.with_user(SUPERUSER_ID)._base_command('DB', cmd_data)
+        sender = self.with_user(SUPERUSER_ID)
+        if self._still_counts_when_told_to_stay_on(out_number, cmd_data):
+            sender._base_command('DB', cmd_data[:2] + polimex.OUTPUT_OFF_BEFORE_ON)
+        sender._base_command('DB', cmd_data)
 
     def read_controller_information_cmd(self):
         return self._base_command('F0')

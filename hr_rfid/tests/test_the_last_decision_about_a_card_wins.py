@@ -12,12 +12,18 @@ was carried out.
 """
 
 import random
+from pathlib import Path
+from runpy import run_path
 
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests.common import TransactionCase, tagged
 
 CARD = "0012340001"
-ICON110_HW = "11"
+ICON50_HW = "12"
+ICON110_HW = "6"
+ICON115_HW = "11"
+ICON130_HW = "17"
+ICON180_HW = "10"
 RELAY_HW = "30"
 READER_1 = 1
 READER_2 = 2
@@ -36,7 +42,7 @@ class TestTheLastDecisionAboutACardWins(TransactionCase):
                 "tz": "Europe/Sofia",
             }
         )
-        self.ctrl = self._ctrl(33, ICON110_HW)
+        self.ctrl = self._ctrl(33, ICON115_HW)
 
     def _ctrl(self, number, hw_version):
         return self.env["hr.rfid.ctrl"].create(
@@ -397,20 +403,22 @@ class TestTheLastDecisionAboutACardWins(TransactionCase):
         self.ctrl.change_output_state(2, 0, 0)
 
         waiting = self._waiting(cmd="DB").mapped("cmd_data")
-        self.assertEqual(waiting, ["010100", "020000"])
+        self.assertEqual(waiting, ["010001", "010100", "020000"])
 
     def test_opening_for_a_moment_does_not_undo_what_is_to_last(self):
         self.ctrl.change_output_state(1, 1, 99)
         self.ctrl.change_output_state(1, 1, 3)
 
         waiting = self._waiting(cmd="DB").mapped("cmd_data")
-        self.assertEqual(waiting, ["010199", "010103"])
+        self.assertEqual(waiting, ["010001", "010100", "010103"])
 
     def test_the_same_state_asked_twice_waits_once(self):
         for _press in range(3):
             self.ctrl.change_output_state(1, 1, 0)
 
-        self.assertEqual(len(self._waiting(cmd="DB")), 1)
+        self.assertEqual(
+            self._waiting(cmd="DB").mapped("cmd_data"), ["010001", "010100"]
+        )
 
     def test_a_mode_changed_and_put_back_ends_as_set_last(self):
         for mode in (1, 2, 1):
@@ -424,3 +432,380 @@ class TestTheLastDecisionAboutACardWins(TransactionCase):
             self.ctrl.write_ts(data)
 
         self.assertEqual(self._waiting(cmd="D3").mapped("cmd_data"), [other, first])
+
+    def _four_readers(self, takes_a_whole_table=False):
+        """A controller with four doors. The older module (10.3) is handed the
+        I/O table line by line, the newer one (100.1) at once."""
+        self.module.write(
+            {"hw_version": "100.1", "version": "1.50"}
+            if takes_a_whole_table
+            else {"hw_version": "10.3", "version": "1.34"}
+        )
+        ctrl = self._ctrl(35, ICON180_HW)
+        ctrl.write(
+            {"mode": 4, "io_table_lines": 28, "io_table": "0000000000000003" * 28}
+        )
+        doors = self.env["hr.rfid.door"]
+        for number in range(1, 5):
+            door = self.env["hr.rfid.door"].create(
+                {
+                    "name": "Door %d" % number,
+                    "number": number,
+                    "controller_id": ctrl.id,
+                    "card_type": self.env.ref("hr_rfid.hr_rfid_card_type_def").id,
+                }
+            )
+            self.env["hr.rfid.reader"].create(
+                {
+                    "name": "Reader %d" % number,
+                    "number": number,
+                    "reader_type": "0",
+                    "controller_id": ctrl.id,
+                    "door_ids": [(6, 0, door.ids)],
+                }
+            )
+            doors |= door
+        return ctrl, doors
+
+    def _line(self, seconds):
+        return "%016X" % seconds
+
+    def test_the_opening_time_of_each_door_goes_to_its_own_line(self):
+        """Written as decimal, the time of door 3 landed on the line "reader 4,
+        refused by schedule": who had no right at that hour opened door 4."""
+        ctrl, doors = self._four_readers()
+        for seconds, door in enumerate(doors, start=5):
+            door.lock_time = seconds
+
+        self.assertEqual(
+            self._waiting(ctrl, "D9").mapped("cmd_data"),
+            [
+                "03" + self._line(5),
+                "07" + self._line(6),
+                "0B" + self._line(7),
+                "0F" + self._line(8),
+            ],
+        )
+
+    def test_a_line_changed_after_the_whole_table_goes_after_it(self):
+        ctrl, _doors = self._four_readers(takes_a_whole_table=True)
+        table = self._line(4) * 28
+        ctrl.change_io_table(table)
+        ctrl.change_io_table(self._line(9), line=11)
+
+        self.assertEqual(
+            self._waiting(ctrl, "D9").mapped("cmd_data"),
+            ["00" + table, "0B" + self._line(9)],
+        )
+
+    def test_a_whole_table_put_back_is_the_last_word_on_its_lines(self):
+        """The same table waits already, but a line was changed after it."""
+        ctrl, _doors = self._four_readers(takes_a_whole_table=True)
+        table = self._line(4) * 28
+        ctrl.change_io_table(table)
+        ctrl.change_io_table(self._line(9), line=11)
+        ctrl.change_io_table(table)
+
+        self.assertEqual(self._waiting(ctrl, "D9").mapped("cmd_data"), ["00" + table])
+
+    def test_a_line_put_back_after_a_whole_table_is_sent(self):
+        """The same line waits already, but a whole table was written after it."""
+        ctrl, _doors = self._four_readers(takes_a_whole_table=True)
+        table = self._line(4) * 28
+        ctrl.change_io_table(self._line(9), line=11)
+        ctrl.change_io_table(table)
+        ctrl.change_io_table(self._line(9), line=11)
+
+        self.assertEqual(
+            self._waiting(ctrl, "D9").mapped("cmd_data"),
+            ["00" + table, "0B" + self._line(9)],
+        )
+
+    def test_a_failed_table_sent_again_keeps_the_line_changed_since(self):
+        ctrl, _doors = self._four_readers(takes_a_whole_table=True)
+        ctrl.change_io_table(self._line(4) * 28)
+        failed = self._waiting(ctrl, "D9")
+        failed.status = "Failure"
+        ctrl.change_io_table(self._line(9), line=11)
+        self._waiting(ctrl, "D9").status = "Success"
+
+        failed.resend_action()
+
+        now = self._line(4) * 10 + self._line(9) + self._line(4) * 17
+        self.assertEqual(self._waiting(ctrl, "D9").mapped("cmd_data"), ["00" + now])
+
+    def test_a_failed_line_is_not_sent_over_a_newer_table(self):
+        ctrl, _doors = self._four_readers(takes_a_whole_table=True)
+        ctrl.change_io_table(self._line(9), line=11)
+        failed = self._waiting(ctrl, "D9")
+        failed.status = "Failure"
+        ctrl.change_io_table(self._line(4) * 28)
+        self._waiting(ctrl, "D9").status = "Success"
+
+        failed.resend_action()
+
+        self.assertEqual(failed.status, "Failure")
+        self.assertFalse(self._waiting(ctrl, "D9"))
+
+    def test_a_table_read_meanwhile_does_not_replace_the_one_sent_again(self):
+        """The table failed; then the controller's own (the old one) was read."""
+        ctrl, _doors = self._four_readers(takes_a_whole_table=True)
+        ctrl.change_io_table(self._line(4) * 28)
+        failed = self._waiting(ctrl, "D9")
+        failed.status = "Failure"
+        ctrl.io_table = self._line(3) * 28
+        ctrl.change_io_table(self._line(9), line=11)
+        self._waiting(ctrl, "D9").status = "Success"
+
+        failed.resend_action()
+
+        asked = self._line(4) * 10 + self._line(9) + self._line(4) * 17
+        self.assertEqual(self._waiting(ctrl, "D9").mapped("cmd_data"), ["00" + asked])
+
+    def test_a_reachable_module_gets_the_waiting_table_before_the_line(self):
+        """Handed over after the line, the older table would undo it."""
+        ctrl, _doors = self._four_readers(takes_a_whole_table=True)
+        table = self._line(4) * 28
+        ctrl.change_io_table(table)
+        self.module.write({"behind_nat": False, "active": True})
+        handed = []
+        answers = [False, True, True]
+
+        def direct_execute(module, cmd, command_id=None):
+            handed.append(command_id.cmd_data)
+            if answers.pop(0):
+                command_id.status = "Success"
+
+        self.patch(type(self.module), "direct_execute", direct_execute)
+        ctrl.change_io_table(self._line(9), line=11)
+        self.assertEqual(
+            handed, ["00" + table], "Not answered: the line waits after it"
+        )
+
+        ctrl.change_io_table(self._line(8), line=11)
+        self.assertEqual(handed[1:], ["00" + table, "0B" + self._line(8)])
+        self.assertFalse(self._waiting(ctrl, "D9"))
+
+    def _reached_directly(self, answers):
+        """The module answers the first commands so; what it was handed."""
+        self.module.write({"behind_nat": False, "active": True})
+        handed = []
+
+        def direct_execute(module, cmd, command_id=None):
+            handed.append(command_id.cmd_data)
+            if answers and answers.pop(0):
+                command_id.status = "Success"
+
+        self.patch(type(self.module), "direct_execute", direct_execute)
+        return handed
+
+    def test_the_door_is_not_kept_unlocked_before_the_off_is_taken(self):
+        """The "off" got no answer: the "on" alone would leave the count running."""
+        ctrl, doors = self._four_readers()
+        handed = self._reached_directly([False, True])
+        doors[0].lock_state = True
+
+        self.assertEqual(handed, ["010001", "010001", "010100"])
+        self.assertEqual(self._waiting(ctrl, "DB").mapped("cmd_data"), ["010100"])
+
+    def test_kept_unlocked_opened_and_kept_unlocked_again_ends_unlocked(self):
+        ctrl, doors = self._four_readers()
+        doors[0].lock_state = True
+        ctrl.with_context(rfid_output_once=True).change_output_state(1, 1, 5)
+        doors[0].lock_state = True
+
+        self.assertEqual(
+            self._waiting(ctrl, "DB").mapped("cmd_data"), ["010105", "010001", "010100"]
+        )
+
+    def test_the_last_button_pressed_is_carried_out_last(self):
+        once = self.ctrl.with_context(rfid_output_once=True)
+        for state in (0, 1, 0):
+            once.change_output_state(1, state, 3)
+        self.assertEqual(self._waiting(cmd="DB")[-1].cmd_data[:4], "0100")
+
+        for state in (1, 0, 1):
+            once.change_output_state(2, state, 3)
+        self.assertEqual(self._waiting(cmd="DB")[-1].cmd_data[:4], "0201")
+
+    def test_a_failed_keep_unlocked_is_asked_again_with_its_off(self):
+        ctrl, doors = self._four_readers()
+        doors[0].lock_state = True
+        pair = self._waiting(ctrl, "DB")
+        pair.write({"status": "Failure"})
+
+        pair[0].resend_action()
+        self.assertFalse(self._waiting(ctrl, "DB"), "The off alone would lock the door")
+        pair[1].resend_action()
+        self.assertEqual(
+            self._waiting(ctrl, "DB").mapped("cmd_data"), ["010001", "010100"]
+        )
+
+    def test_the_off_alone_is_not_sent_again_after_the_door_was_opened(self):
+        """Opened from the screen without an end; the "off" got no answer."""
+        ctrl, _doors = self._four_readers()
+        ctrl.with_context(rfid_output_once=True).change_output_state(1, 1, 0)
+        off, on = self._waiting(ctrl, "DB")
+        off.status = "Failure"
+        on.status = "Success"
+
+        off.resend_action()
+
+        self.assertEqual(off.status, "Failure")
+        self.assertFalse(self._waiting(ctrl, "DB"))
+
+    def test_opened_without_an_end_is_switched_off_first(self):
+        """0 seconds in "Open / close doors" is open until closed."""
+        ctrl, doors = self._four_readers()
+        self.env["hr.rfid.door.open.close.wiz"].create(
+            {"doors": [(6, 0, doors[:1].ids)], "time": 0}
+        ).open_doors()
+
+        self.assertEqual(
+            self._waiting(ctrl, "DB").mapped("cmd_data"), ["010001", "010100"]
+        )
+
+    def test_the_siren_and_the_alarm_lines_are_not_switched_off_first(self):
+        ctrl, _doors = self._four_readers()
+        ctrl.alarm_lines = 4
+        self.ctrl.alarm_lines = 1
+        for output in (10, 11):
+            ctrl.change_output_state(output, 1, 99)
+        self.ctrl.change_output_state(4, 1, 99)
+
+        self.assertEqual(
+            self._waiting(ctrl, "DB").mapped("cmd_data"), ["0a0100", "0b0100"]
+        )
+        self.assertEqual(self._waiting(cmd="DB").mapped("cmd_data"), ["040100"])
+
+    def test_an_output_not_known_yet_is_not_switched_off_first(self):
+        """Before its I/O table is read, a door's output is 0."""
+        ctrl, _doors = self._four_readers()
+        ctrl.change_output_state(0, 1, 99)
+
+        self.assertEqual(self._waiting(ctrl, "DB").mapped("cmd_data"), ["000100"])
+
+    def test_a_door_is_closed_whatever_the_time(self):
+        self.ctrl.with_context(rfid_output_once=True).change_output_state(1, 0, 300)
+
+        self.assertEqual(self._waiting(cmd="DB").mapped("cmd_data"), ["010000"])
+
+    def test_what_waited_through_the_upgrade_says_what_was_meant(self):
+        ctrl, _doors = self._four_readers()
+        icon110 = self._ctrl(36, ICON110_HW)
+        batch = self._ctrl(37, ICON180_HW)
+        left_over = self._ctrl(38, ICON180_HW)
+        left_over.io_table = self._line(4) * 16 + self._line(7) + self._line(4) * 11
+
+        def written(controller, cmd, *datas):
+            return self.Command.create(
+                [
+                    {
+                        "webstack_id": self.module.id,
+                        "controller_id": controller.id,
+                        "cmd": cmd,
+                        "cmd_data": data,
+                    }
+                    for data in datas
+                ]
+            )
+
+        rest = self._line(7)
+        lines = written(ctrl, "D9", "03" + rest, "11" + rest, "15" + rest)
+        table = written(batch, "D9", *("%02X" % n + rest for n in range(1, 29)))
+        true_17 = written(left_over, "D9", "11" + rest)
+        stays = written(ctrl, "DB", "010199") + written(icon110, "DB", "010199")
+        closed = written(ctrl, "DB", "030099")
+        done = written(ctrl, "DB", "020199") + written(icon110, "DB", "020199")
+        done += written(self.ctrl, "D9", "11" + self._line(6))
+        done.write({"status": "Success"})
+        self.env.flush_all()
+
+        path = (
+            Path(__file__).parents[1] / "migrations" / "17.0.2.2.4" / "post-migrate.py"
+        )
+        run_path(str(path))["migrate"](self.env.cr, "before")
+        (lines + table + true_17 + stays + closed + done).invalidate_recordset()
+
+        self.assertEqual(
+            lines.mapped("cmd_data"), ["03" + rest, "0B" + rest, "0F" + rest]
+        )
+        self.assertEqual(table[16].cmd_data[:2] + table[20].cmd_data[:2], "1115")
+        self.assertEqual(true_17.cmd_data, "11" + rest)
+        self.assertEqual(
+            stays.mapped("cmd_data"), ["010199"] * 2, "It may be 99 seconds"
+        )
+        self.assertEqual(closed.cmd_data, "030000")
+        self.assertEqual(
+            done.mapped("cmd_data"),
+            ["020100", "020163", "0B" + self._line(6)],
+            "Newer ones are seen",
+        )
+
+    def _opened_for(self, hw_version, seconds):
+        ctrl = self._ctrl(40 + int(hw_version), hw_version)
+        ctrl.with_context(rfid_output_once=True).change_output_state(1, 1, seconds)
+        return int(self._waiting(ctrl, "DB").cmd_data[4:], 16)
+
+    def test_a_door_opens_for_the_seconds_asked(self):
+        """Written as decimal, 10 seconds were 16 and 99 were 153."""
+        for hw_version in (ICON180_HW, ICON115_HW, ICON130_HW):
+            for seconds in (3, 10, 99, 255):
+                with self.subTest(hw_version=hw_version, seconds=seconds):
+                    self.Command.search([("cmd", "=", "DB")]).unlink()
+                    self.env["hr.rfid.ctrl"].search(
+                        [("ctrl_id", "=", 40 + int(hw_version))]
+                    ).unlink()
+                    self.assertEqual(self._opened_for(hw_version, seconds), seconds)
+
+    def test_a_long_opening_does_not_leave_the_door_open(self):
+        """iCON110 and iCON50 keep the output on at 99 and turn it over at 98."""
+        for hw_version in (ICON110_HW, ICON50_HW):
+            with self.subTest(hw_version=hw_version):
+                self.assertEqual(self._opened_for(hw_version, 99), 97)
+
+    def test_longer_than_the_controller_can_count_is_refused(self):
+        for seconds in (-1, 256):
+            with self.assertRaises(ValidationError):
+                self._opened_for(ICON130_HW, seconds)
+            self.env["hr.rfid.ctrl"].search(
+                [("ctrl_id", "=", 40 + int(ICON130_HW))]
+            ).unlink()
+
+    def test_a_door_kept_unlocked_stays_so_after_a_running_opening(self):
+        """The opening for 5 seconds would lock the door when it ends: the
+        output is switched off first, which stops the count."""
+        ctrl, doors = self._four_readers()
+        ctrl.with_context(rfid_output_once=True).change_output_state(1, 1, 5)
+        self.assertEqual(doors[0].lock_output, 1)
+
+        for _press in range(2):
+            doors[0].lock_state = True
+        self.assertEqual(
+            self._waiting(ctrl, "DB").mapped("cmd_data"), ["010105", "010001", "010100"]
+        )
+
+        doors[0].lock_state = False
+        self.assertEqual(self._waiting(ctrl, "DB").mapped("cmd_data")[-1], "010000")
+
+    def test_kept_unlocked_after_a_closing_that_waits_ends_unlocked(self):
+        ctrl, doors = self._four_readers()
+        doors[0].lock_state = True
+        ctrl.with_context(rfid_output_once=True).change_output_state(1, 0, 3)
+        doors[0].lock_state = True
+
+        self.assertEqual(self._waiting(ctrl, "DB")[-1].cmd_data, "010100")
+
+    def test_an_icon110_door_is_kept_unlocked_with_one_command(self):
+        ctrl, doors = self._four_readers()
+        ctrl.hw_version = ICON110_HW
+        doors[0].lock_state = True
+
+        self.assertEqual(self._waiting(ctrl, "DB").mapped("cmd_data"), ["010163"])
+
+    def test_the_clean_room_light_follows_its_own_button(self):
+        """It was sent the state of "do not disturb"."""
+        ctrl, doors = self._four_readers()
+        doors[0].hb_clean = True
+
+        self.assertEqual(self._waiting(ctrl, "DB").mapped("cmd_data"), ["150100"])

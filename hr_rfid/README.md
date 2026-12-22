@@ -12,6 +12,8 @@ TODO Implement this
 
 A change made while a module is out of touch is not lost: a card taken away or a new schedule waits, however long, and goes to the controller when the module reports again. Until then the controller works with what it had. When the module is replaced with the wizard, the new one gets them. All other commands are removed after 14 days.
 
+**A door can be opened for up to 255 seconds.** Open / close doors refuses a longer time: the controllers cannot count more. iCON50, iCON110 and iCON111 count up to 97 seconds; a longer time is shortened to that.
+
 A command is "not sent again" when something newer was asked about the same card or setting (the card was taken away after it was given): the old command would bring the old state back. If the newer command has failed, send that one again.
 
 # Turnstiles count only real passages
