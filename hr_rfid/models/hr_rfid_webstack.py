@@ -455,7 +455,8 @@ class HrRfidWebstack(models.Model):
                       "Check if it is turned on or if it's on a different ip:\n") +
                     str(e))
             except KeyError as __:
-                raise exceptions.ValidationError(_('Information returned by the webstack at {} is invalid', host))
+                message = _('Information returned by the webstack at {} is invalid')
+                raise exceptions.ValidationError(message.format(host)) from None
             except Exception as e:
                 raise exceptions.ValidationError(_('Unexpected communication error:\n') + str(e))
         if controllers:
@@ -620,9 +621,10 @@ class HrRfidWebstack(models.Model):
                 if retry < 3:
                     result = self._execute_direct_cmd(cmd, retry + 1)
                 if not result:
-                    raise exceptions.ValidationError(_('While trying to send the command to the module, '
-                                                       'it returned code {} with body:\n', str(response.status_code))
-                                                     + response.content.decode())
+                    message = _('While trying to send the command to the module, '
+                                'it returned code {} with body:\n')
+                    raise exceptions.ValidationError(
+                        message.format(response.status_code) + response.content.decode())
             _logger.info('Direct receiving %s' % str(result))
             return result
         except requests.exceptions.ReadTimeout as __:
