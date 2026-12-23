@@ -132,12 +132,10 @@ class TestAnEventSentAgainIsRecordedOnce(ConversationCase):
             "may this card pass is asked again only when the answer was lost",
         )
 
-    def test_an_event_that_came_over_the_channel_is_not_logged_again_over_http(self):
-        """The module sends over HTTP what it could not confirm on the
-        channel: the same key on both ways keeps it one event."""
+    def _over_the_channel(self, event):
+        """The module sends one event on the channel; what it is told about it."""
         self.new.sudo().ws_enabled = True
-        before = self._door_openings_logged()
-        with patch.object(type(self.env["bus.bus"]), "_sendone"):
+        with patch.object(type(self.env["bus.bus"]), "_sendone") as sendone:
             self.env["ir.websocket"]._serve_ir_websocket(
                 "hr_rfid",
                 {
@@ -146,9 +144,77 @@ class TestAnEventSentAgainIsRecordedOnce(ConversationCase):
                     "k": self.new.sudo().key,
                     "t": "ev",
                     "bid": 301,
-                    "ev": [self._door_opening()],
+                    "ev": [event],
                 },
             )
+        (told,) = [
+            call.args[2]["res"]
+            for call in sendone.call_args_list
+            if call.args[1] == "hr_rfid.ev_ack"
+        ]
+        return told[0]
+
+    def _is_claimed(self, event):
+        Dedup = self.env["hr.rfid.ws.dedup"]
+        return Dedup._seen(self.new, *self.new._report_key(event))
+
+    def test_an_event_on_the_channel_is_claimed_before_it_is_handled(self):
+        """The same event may be on its way over HTTP at that very moment: the
+        claim is what holds it back, so it cannot come after the handling."""
+        webstack_class = type(self.env["hr.rfid.webstack"])
+        event = self._door_opening()
+        claimed = []
+
+        def handle(webstack, post_data):
+            claimed.append(self._is_claimed(event))
+            return {"status": 200}
+
+        with patch.object(webstack_class, "_hw_parse_event", handle):
+            self._over_the_channel(event)
+        self.assertEqual(claimed, [True])
+
+    def test_an_event_claimed_a_moment_ago_over_http_is_not_handled_on_the_channel(
+        self,
+    ):
+        """HTTP took the event after the channel had looked and found nothing."""
+        event = self._door_opening()
+        self.assertFalse(self.new._a_report_already_handled(event))
+        before = self._door_openings_logged()
+        with patch.object(
+            type(self.env["hr.rfid.ws.dedup"]), "_seen", lambda *a, **k: False
+        ):
+            told = self._over_the_channel(event)
+        self.assertEqual((told["ok"], told["dup"]), (True, True))
+        self.assertEqual(self._door_openings_logged(), before)
+
+    def test_an_event_not_accepted_on_the_channel_is_handled_when_sent_again(self):
+        """NEGATIVE: refused or failed, the event keeps no claim - whichever
+        way the module sends it again, it is handled."""
+        webstack_class = type(self.env["hr.rfid.webstack"])
+
+        def refuse(webstack, post_data):
+            return {"status": 400}
+
+        def fail(webstack, post_data):
+            raise ValueError("cannot be read")
+
+        event = self._door_opening()
+        for handle in (refuse, fail):
+            with self.subTest(handle=handle.__name__):
+                with patch.object(webstack_class, "_hw_parse_event", handle):
+                    told = self._over_the_channel(event)
+                self.assertFalse(told["ok"])
+                self.assertFalse(self._is_claimed(event))
+        before = self._door_openings_logged()
+        again = self.say(self.new, {"event": event}, json_rpc=True)
+        self.assertEqual(again.told.get("status"), 200)
+        self.assertEqual(self._door_openings_logged(), before + 1)
+
+    def test_an_event_that_came_over_the_channel_is_not_logged_again_over_http(self):
+        """The module sends over HTTP what it could not confirm on the
+        channel: the same key on both ways keeps it one event."""
+        before = self._door_openings_logged()
+        self._over_the_channel(self._door_opening())
         self.assertEqual(self._door_openings_logged(), before + 1)
         again = self.say(self.new, {"event": self._door_opening()}, json_rpc=True)
         self.assertEqual(again.told.get("status"), 200)

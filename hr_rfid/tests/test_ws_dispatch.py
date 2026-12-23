@@ -492,6 +492,73 @@ class TestWsDispatch(RFIDAppCase):
              if call.args[1] == 'hr_rfid.ev_ack'],
             'the device was answered about a batch that will be replayed')
 
+    def test_a_clash_while_an_event_is_claimed_is_left_to_odoo_to_replay(self):
+        """NEGATIVE: a database error while the event is claimed is not
+        "somebody has it already": told so, the module would erase an event
+        nobody has recorded."""
+        ws = self._enable()
+        self._known_controller(ws)
+
+        def clashing(_self, _vals_list):
+            raise self._clash()
+
+        with (
+            patch.object(type(self.env['hr.rfid.ws.dedup']), 'create', clashing),
+            patch.object(type(self.env['bus.bus']), '_sendone') as sendone,
+            self.assertRaises(pg_errors.SerializationFailure),
+        ):
+            self._dispatch(self._msg('ev', bid=1, ev=[self._event_dict()]))
+        self.assertFalse(
+            [call for call in sendone.call_args_list
+             if call.args[1] == 'hr_rfid.ev_ack'])
+
+    def test_the_same_event_twice_in_one_batch_the_first_refused(self):
+        ws = self._enable()
+        self._known_controller(ws)
+        webstack_class = type(ws)
+        handle = webstack_class._hw_parse_event
+        calls = []
+
+        def refuse_the_first(webstack, post_data):
+            calls.append(1)
+            if len(calls) == 1:
+                return {'status': 400}
+            return handle(webstack, post_data)
+
+        event = self._event_dict()
+        with (
+            patch.object(webstack_class, '_hw_parse_event', refuse_the_first),
+            patch.object(type(self.env['bus.bus']), '_sendone') as sendone,
+        ):
+            self._dispatch(self._msg('ev', bid=1, ev=[event, dict(event)]))
+        payload = [c for c in sendone.call_args_list
+                   if c.args[1] == 'hr_rfid.ev_ack'][-1].args[2]
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(payload['res'], [
+            {'i': 0, 'ok': False, 'dup': False},
+            {'i': 1, 'ok': True, 'dup': False},
+        ])
+
+    def test_a_clash_while_a_controller_is_added_is_left_to_odoo_to_replay(self):
+        """Two reports that both find no controller at an address must not
+        both add it: the second is run again and finds the first one's."""
+        ws = self._enable()
+
+        def clashing(_self):
+            raise self._clash()
+
+        for message in (
+            self._msg('ev', bid=1, ev=[self._event_dict(ctrl_id=9)]),
+            self._msg('hello', ctrl=[9]),
+        ):
+            with (
+                self.subTest(message=message['t']),
+                patch.object(type(ws), '_hold_while_a_controller_is_added', clashing),
+                patch.object(type(self.env['bus.bus']), '_sendone'),
+                self.assertRaises(pg_errors.SerializationFailure),
+            ):
+                self._dispatch(message)
+
     def test_auth_fail_writes_are_bounded(self):
         """Bad-token frames increment the counter only up to the threshold
         (F1): once the single system event has fired, further frames in the

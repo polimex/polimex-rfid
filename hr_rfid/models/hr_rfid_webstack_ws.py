@@ -351,9 +351,12 @@ class HrRfidWebstackWs(models.Model):
         - ``ok:false`` -> NOT consumed; the device re-sends it later
           (after the inline setup command, after the error clears).
 
-        The dedup table is written only for successfully processed events;
-        each event runs in its own savepoint so one poisoned entry never
-        breaks the batch.
+        An event is claimed in the dedup table BEFORE it is processed, as an
+        HTTP report is: the same event may arrive both ways at once, and
+        whoever comes second waits for the first and finds it done. The claim
+        of an event that was not accepted is given back. Each event runs in
+        its own savepoint, so one poisoned entry never breaks the batch and
+        leaves no claim behind.
         """
         self.ensure_one()
         bid = data.get('bid')
@@ -394,7 +397,8 @@ class HrRfidWebstackWs(models.Model):
             try:
                 with self.env.cr.savepoint():
                     key = Dedup._claim_key(event)
-                    if key and Dedup._seen(rec, ctrl_num, *key):
+                    if key and (Dedup._seen(rec, ctrl_num, *key)
+                                or not Dedup._claim(rec, ctrl_num, *key)):
                         entry.update(ok=True, dup=True)
                         results.append(entry)
                         continue
@@ -407,8 +411,8 @@ class HrRfidWebstackWs(models.Model):
                     )._hw_parse_event({'convertor': rec.serial, 'event': event})
                     status = result.get('status') if isinstance(result, dict) else None
                     entry['ok'] = status == 200
-                    if entry['ok'] and key:
-                        Dedup._claim(rec, ctrl_num, *key)
+                    if key and not entry['ok']:
+                        Dedup._release(rec, ctrl_num, *key)
                     # An event may spawn an immediate command - the ev64
                     # cloud-permission reply (status 200) or the F0 setup of
                     # a new controller (status 400). Carry it inline in the

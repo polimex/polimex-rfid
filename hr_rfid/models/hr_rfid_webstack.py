@@ -293,6 +293,36 @@ class HrRfidWebstack(models.Model):
         controller = self._controller_of(event)
         return bool(controller) and controller._refuses_a_failed_event(event)
 
+    def _hold_while_a_controller_is_added(self):
+        """Call before adding a controller that was looked for and not found.
+
+        Two reports of one module handled at the same moment - the first event
+        of a new controller sent twice, or an event and a heartbeat - both
+        find no controller at that address, and both would add it: nothing in
+        the database forbids two at one address. Writing the module's row
+        makes the second wait for the first, and then PostgreSQL refuses it,
+        because the row changed after it began. Odoo runs it again
+        (odoo/service/model.py, retrying) and it finds the controller.
+        """
+        self.ensure_one()
+        self.env.cr.execute(
+            'UPDATE hr_rfid_webstack SET id = id WHERE id = %s', [self.id])
+
+    def _add_controller_at(self, address):
+        """Add the controller the module has at this address, unless it is
+        here already, and ask it what it is."""
+        self.ensure_one()
+        Controller = self.env['hr.rfid.ctrl'].sudo()
+        if Controller.search_count(
+                [('ctrl_id', '=', address), ('webstack_id', '=', self.id)], limit=1):
+            return
+        self._hold_while_a_controller_is_added()
+        Controller.create({
+            'name': 'Controller',
+            'ctrl_id': address,
+            'webstack_id': self.id,
+        }).read_controller_information_cmd()
+
     def _report_key(self, event):
         """What tells this report of a controller's event from its repeat.
 
@@ -687,6 +717,7 @@ class HrRfidWebstack(models.Model):
                 if not isinstance(controllers, int):
                     raise exceptions.ValidationError(_('Webstack gave us bad data when requesting /config.json'))
 
+                addresses = []
                 for dev in range(controllers):
                     response = requests.get(f'http://{host}/sdk/status.json?dev={dev}')
 
@@ -699,14 +730,11 @@ class HrRfidWebstack(models.Model):
                     except Exception as e:
                         _logger.error(str(e))
                         continue
-                    if not self.env['hr.rfid.ctrl'].search_count(
-                            [('ctrl_id', '=', ctrl_js['dev']['devID']), ('webstack_id', '=', ws.id)]):
-                        controller = self.env['hr.rfid.ctrl'].sudo().create([{
-                            'name': 'Controller',
-                            'ctrl_id': ctrl_js['dev']['devID'],
-                            'webstack_id': ws.id,
-                        }])
-                        controller.read_controller_information_cmd()
+                    addresses.append(ctrl_js['dev']['devID'])
+                # Added after the module has answered for all of them: from the
+                # first one added, the module's own reports wait for this.
+                for address in addresses:
+                    ws._add_controller_at(address)
             except NOT_THE_MODULE:
                 raise
             except (ConnectionError, ConnectTimeout) as e:
@@ -1335,7 +1363,6 @@ class HrRfidWebstack(models.Model):
                 "(hardware max %d); ignoring the oversized list.",
                 self.name, len(detected_ids), MAX_DETECTED_CONTROLLERS)
             return
-        ctrl_env = self.env['hr.rfid.ctrl'].sudo()
         known_ids = set(self.controllers.mapped('ctrl_id'))
         for ctrl_id in detected_ids:
             # Accept only a real, non-zero integer ID. 0 is the broadcast /
@@ -1355,12 +1382,12 @@ class HrRfidWebstack(models.Model):
             # is required so a DB-level error does not leave the cursor aborted.
             try:
                 with self.env.cr.savepoint():
-                    controller = ctrl_env.create({
-                        'name': 'Controller',
-                        'ctrl_id': ctrl_id,
-                        'webstack_id': self.id,
-                    })
-                    controller.read_controller_information_cmd()
+                    self._add_controller_at(ctrl_id)
+            except polimex.RUN_AGAIN_ERRORS:
+                # Another report of this module was being handled at the same
+                # moment. Odoo runs this one again, and it will then see the
+                # controller if the other one has added it.
+                raise
             except Exception:
                 _logger.warning(
                     "Webstack %s: could not pre-provision controller %s from the "

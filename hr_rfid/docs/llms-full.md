@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.37.2
+module_version: 19.0.2.37.3
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-23'
-source_digest: sha256:b81af0b61d9569b8cbf13879bb523e07b0666d5da1e275b5c6d63943e3285a6a
+source_digest: sha256:d53222dbe059c0799b3b8331a17e26985b3301fe76d5adb91cfbe3cf3b5082f0
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.37.2
+# RFID Access Control - `hr_rfid` v19.0.2.37.3
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.37.2`
+- **Version**: `19.0.2.37.3`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -2016,8 +2016,7 @@ Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:82`.  Model.  Inher
   - effects: `http_get`, `i18n`, `raise:ValidationError`
 - **`get_controllers(self)`** - decorators: -
   - Retrieve the list of controllers from the webstack.
-  - effects: `http_get`, `i18n`, `log_error`, `raise:ValidationError`, `sudo`, `with_context`
-  - touches: `hr.rfid.ctrl`
+  - effects: `http_get`, `i18n`, `log_error`, `raise:ValidationError`, `with_context`
 - **`reboot_cmd(self)`** - decorators: -
   - Reboots the module.
   - effects: `http_get`, `http_post`, `i18n`, `raise:ValidationError`
@@ -2165,7 +2164,7 @@ Python class `HrRfidWorkcode` in `models/hr_rfid_workcode.py:5`.  Model.  Inheri
   - effects: `raise:ValidationError`
 
 ### `hr.rfid.ws.dedup` <a id='model-hr-rfid-ws-dedup'></a>
-Python class `HrRfidWsDedup` in `models/hr_rfid_ws_dedup.py:32`.  Model.  Description: *Real-time Event Deduplication*.
+Python class `HrRfidWsDedup` in `models/hr_rfid_ws_dedup.py:34`.  Model.  Description: *Real-time Event Deduplication*.
 
 #### Fields
 
@@ -2187,10 +2186,10 @@ Python class `HrRfidWsDedup` in `models/hr_rfid_ws_dedup.py:32`.  Model.  Descri
 - **`_event_key(self, event)`** - decorators: `@api.model`
   - The place of the event in the controller's memory and the controller's own date and time of it: ``(bos, ev_ts)``.
 - **`_seen(self, webstack, ctrl_id_num, bos, ev_ts, ev_sig)`** - decorators: `@api.model`
-  - True when this event key was already successfully processed.
+  - True when this event key was already processed.
   - effects: `sudo`
 - **`_claim(self, webstack, ctrl_id_num, bos, ev_ts, ev_sig)`** - decorators: `@api.model`
-  - Record a SUCCESSFULLY processed event key (claim only on success: an event answered with a non-200 status stays unclaimed so its re-send gets processed - mirrors the HTTP path where a non-200…
+  - Take an event to be processed; False when somebody already has it.
   - effects: `sudo`
 - **`_release(self, webstack, ctrl_id_num, bos, ev_ts, ev_sig)`** - decorators: `@api.model`
   - Give up a claim taken BEFORE the event was processed.
@@ -2538,10 +2537,10 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_ws_dedup.py`
 
-- **`WS_DEDUP_RETENTION_DAYS`** *(scalar)* = `7`  - line 23
-- **`NO_SIGNATURE`** *(scalar)* = `'-'`  - line 26
-- **`EV_TS_SIZE`** *(scalar)* = `20`  - line 28
-- **`GC_UNLINK_LIMIT`** *(scalar)* = `1000`  - line 29
+- **`WS_DEDUP_RETENTION_DAYS`** *(scalar)* = `7`  - line 25
+- **`NO_SIGNATURE`** *(scalar)* = `'-'`  - line 28
+- **`EV_TS_SIZE`** *(scalar)* = `20`  - line 30
+- **`GC_UNLINK_LIMIT`** *(scalar)* = `1000`  - line 31
 
 ### `models/hr_rfid_zone.py`
 
@@ -3605,7 +3604,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Store command in model as in execution
 
-**TODO** in `models/hr_rfid_webstack.py:1011`
+**TODO** in `models/hr_rfid_webstack.py:1039`
 
 > Store command in model as in execution
 
@@ -3617,13 +3616,13 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Debug and test relay controller with this event
 
-**TODO** in `models/hr_rfid_webstack_hw_events.py:231`
+**TODO** in `models/hr_rfid_webstack_hw_events.py:232`
 
 > Debug and test relay controller with this event
 
 #### TODO: Reader number in relay controller hold the door 1 or 2!!!!!
 
-**TODO** in `models/hr_rfid_webstack_hw_events.py:347`
+**TODO** in `models/hr_rfid_webstack_hw_events.py:348`
 
 > Reader number in relay controller hold the door 1 or 2!!!!!
 
@@ -3663,7 +3662,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > remove buttons and move actions
 
-### From `git_log` (36)
+### From `git_log` (35)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -3769,6 +3768,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:b81af0b61d9569b8cbf13879bb523e07b0666d5da1e275b5c6d63943e3285a6a`
-- Generated at: `2026-12-23T02:48:13+00:00`
+- Source digest: `sha256:d53222dbe059c0799b3b8331a17e26985b3301fe76d5adb91cfbe3cf3b5082f0`
+- Generated at: `2026-12-23T04:20:13+00:00`
 - Generator: `polimex_module_knowledge`

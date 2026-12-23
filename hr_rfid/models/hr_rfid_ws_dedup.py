@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Exactly-once guard for hardware events, over the websocket and over HTTP
-(an HTTP report is claimed before it is handled: hr.rfid.webstack
-``_a_report_already_handled``).
+"""Exactly-once guard for hardware events, over the websocket and over HTTP.
+
+An event is claimed before it is handled, whichever way it came (hr.rfid.webstack
+``_a_report_already_handled`` and ``_ws_on_event_batch``): one that arrives both
+ways at the same moment is handled once.
 
 The controller EEPROM FIFO delivers at-least-once: a lost ``ev_ack`` makes
 the device re-send the same event (it is still at the BOS position). This
@@ -106,7 +108,7 @@ class HrRfidWsDedup(models.Model):
 
     @api.model
     def _seen(self, webstack, ctrl_id_num, bos, ev_ts, ev_sig):
-        """True when this event key was already successfully processed."""
+        """True when this event key was already processed."""
         return bool(self.sudo().search_count([
             ('webstack_id', '=', webstack.id),
             ('ctrl_id_num', '=', ctrl_id_num),
@@ -117,20 +119,21 @@ class HrRfidWsDedup(models.Model):
 
     @api.model
     def _claim(self, webstack, ctrl_id_num, bos, ev_ts, ev_sig):
-        """Record a SUCCESSFULLY processed event key (claim only on success:
-        an event answered with a non-200 status stays unclaimed so its
-        re-send gets processed - mirrors the HTTP path where a non-200
-        response keeps the event in the controller FIFO).
+        """Take an event to be processed; False when somebody already has it.
+
+        Taken before the processing. While another transaction holds the same
+        event this waits for it to end: committed, the event is done; rolled
+        back, it is ours. A claim on an event that was not accepted (a
+        non-200 status, the controller keeps it) is given back with
+        ``_release``, so that its re-send gets processed.
 
         Runs in a savepoint so the unique-constraint violation of a racing
         re-send never poisons the surrounding transaction.
 
         Only an ``IntegrityError`` (the expected duplicate-key race) is
         swallowed as "already claimed". Any OTHER database error must
-        propagate: catching it here would return False on a genuinely
-        unclaimed event that was in fact processed, so a later re-send would
-        pass ``_seen``-False and process it a SECOND time - a silent hole in
-        the exactly-once guarantee (F7).
+        propagate: False means "somebody has it", so the module would be told
+        "accepted", would erase the event, and nobody would have recorded it.
         """
         try:
             # The refused INSERT is the expected end of a race, handled here;

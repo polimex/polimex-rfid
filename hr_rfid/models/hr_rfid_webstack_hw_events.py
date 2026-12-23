@@ -146,6 +146,7 @@ class HrRfidWebstackHwEvents(models.Model):
         ], limit=1).with_context(no_output=True)
         # Create new controller if needed
         if len(controller_id) == 0 and post_data['event']['id']:
+            self._hold_while_a_controller_is_added()
             controller_id = controller_id.create({
                 'name': 'Controller',
                 'ctrl_id': post_data['event']['id'],
