@@ -374,6 +374,39 @@ class TestAModuleIsApprovedOnce(TransactionCase):
         ):
             self.module.action_set_webstack_settings()
 
+    def test_the_message_names_the_module_whose_answer_cannot_be_read(self):
+        """Whoever reads the controllers of a module is told at which address the
+        answer was not a module's. A server error came instead of the message."""
+        self.module.write({"last_ip": "192.0.2.10", "behind_nat": False})
+        answer = SimpleNamespace(
+            status_code=200, json=lambda: {"convertor": SERIAL, "sdk": {}}
+        )
+        with (
+            patch.object(requests, "get", return_value=answer),
+            self.assertRaisesRegex(ValidationError, r"webstack at 192\.0\.2\.10 is"),
+        ):
+            self.module.get_controllers()
+
+    def test_the_log_says_with_what_code_a_module_refused_a_command(self):
+        """Half the lines about a refused command were about the message itself
+        ("not all arguments converted"), not about the refusal."""
+        self.module.write({"last_ip": "192.0.2.10", "behind_nat": False})
+        refused = SimpleNamespace(status_code=503, content=b"busy")
+        with (
+            patch.object(requests, "post", return_value=refused),
+            self.assertLogs(level="ERROR") as log,
+        ):
+            answer = self.module._execute_direct_cmd(
+                {"cmd": {"id": 5, "c": "D7", "d": ""}}
+            )
+        self.assertFalse(answer, "a refusal is not an answer")
+        about_something_else = [
+            line
+            for line in (record.getMessage() for record in log.records)
+            if "it returned code 503 with body:\nbusy" not in line
+        ]
+        self.assertEqual(about_something_else, [])
+
     @mute_logger("odoo.addons.hr_rfid.models.hr_rfid_webstack")
     def test_a_module_that_does_not_answer_is_still_said_so(self):
         """NEGATIVE: the message about the module stays as it was."""

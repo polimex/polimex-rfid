@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-23 04:40\n"
+"PO-Revision-Date: 2026-12-23 21:03\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -2581,6 +2581,11 @@ msgstr "Manuell"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__5
 msgid "CRC Error"
 msgstr "CRC Fehler"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_wrong_key
+msgid "Calls With a Wrong Key"
+msgstr "Aufrufe mit falschem Schlüssel"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_validator__can_be_changed
@@ -7241,8 +7246,10 @@ msgstr "Informationen"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid "Information returned by the webstack at {} is invalid"
-msgstr "Die vom Webstack bei {} zurückgegebenen Informationen sind ungültig"
+msgid "Information returned by the webstack at %(address)s is invalid"
+msgstr ""
+"Die vom WebStack unter %(address)s zurückgegebenen Informationen sind "
+"ungültig"
 
 #. module: hr_rfid
 #. odoo-python
@@ -11905,6 +11912,18 @@ msgstr ""
 "dies erneut auftritt, informieren Sie Ihren Administrator."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_wrong_key
+msgid ""
+"Something calls with this serial number but without the approved key, and is"
+" not let in: the device was reset or replaced, or something else uses its "
+"number. Computed from the key record of the device, not stored."
+msgstr ""
+"Etwas ruft mit dieser Seriennummer, aber ohne den genehmigten Schlüssel an "
+"und wird nicht zugelassen: Das Gerät wurde zurückgesetzt oder ersetzt, oder "
+"etwas anderes verwendet seine Nummer. Wird aus dem Schlüsseldatensatz des "
+"Geräts berechnet, nicht gespeichert."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_replace_wiz__source_controller_ids
 msgid "Source Controller"
 msgstr "Quell-Controller"
@@ -12916,23 +12935,37 @@ msgstr ""
 "Sie die IO-Tabelle erneut."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_open_connection
+msgid ""
+"The device calls without https, so its secure key cannot be taken. Computed "
+"from the key record of the device, not stored."
+msgstr ""
+"Das Gerät ruft ohne https an, daher kann sein sicherer Schlüssel nicht "
+"übernommen werden. Wird aus dem Schlüsseldatensatz des Geräts berechnet, "
+"nicht gespeichert."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_needs_provisioning
 msgid ""
 "The device has no secure key yet (blank or the insecure 0000 placeholder). "
-"Re-key it so it presents a real generated credential."
+"Re-key it so it presents a real generated credential. Computed from the key "
+"of the connection, not stored."
 msgstr ""
-"Das Gerät verfügt noch über keinen sicheren Schlüssel (leer oder der "
-"unsichere Platzhalter 0000). Erneuern Sie den Schlüssel, damit ein echt "
-"generierter Berechtigungsnachweis vorliegt."
+"Das Gerät hat noch keinen sicheren Schlüssel (leer oder der unsichere "
+"Platzhalter 0000). Vergeben Sie einen neuen Schlüssel, damit es echte, "
+"generierte Zugangsdaten vorweist. Wird aus dem Schlüssel der Verbindung "
+"berechnet, nicht gespeichert."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_online
 msgid ""
 "The device is currently connected in real time (activity within the last two"
-" heartbeat intervals)."
+" heartbeat intervals). Computed from the time of the last real-time "
+"activity, not stored."
 msgstr ""
 "Das Gerät ist derzeit in Echtzeit verbunden (Aktivität innerhalb der letzten"
-" zwei Heartbeat-Intervalle)."
+" zwei Heartbeat-Intervalle). Wird aus dem Zeitpunkt der letzten "
+"Echtzeitaktivität berechnet, nicht gespeichert."
 
 #. module: hr_rfid
 #. odoo-python
@@ -14616,6 +14649,11 @@ msgid "Unlocked"
 msgstr "Entriegelt"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_open_connection
+msgid "Unprotected Connection"
+msgstr "Ungeschützte Verbindung"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
 msgid "Up and running"
 msgstr "Betriebsbereit"
@@ -15377,11 +15415,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
-"While trying to send the command to the module, it returned code {} with "
-"body:\n"
+"While trying to send the command to the module, it returned code %(code)s "
+"with body:\n"
 msgstr ""
-"Beim Versuch, den Befehl an das Modul zu senden, wurde Code {} mit Inhalt "
-"zurückgegeben:\n"
+"Beim Versuch, den Befehl an das Modul zu senden, gab es den Code %(code)s "
+"mit folgendem Inhalt zurück:\n"
 
 #. module: hr_rfid
 #. odoo-python
