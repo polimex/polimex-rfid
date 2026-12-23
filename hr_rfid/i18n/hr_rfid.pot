@@ -19,6 +19,15 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid ""
+"\"%(command)s\" was answered without the data after %(attempts)d attempts, "
+"so what is shown here about the controller was not renewed. Ask for it again"
+" from the Actions menu of the controller."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
 "\"%(command)s\" was not sent: the module did not take it within %(seconds)d "
 "seconds. It is not sent later, because it was meant for that moment, so "
 "nothing was changed. Check that the module is in touch; if other commands "
@@ -1740,6 +1749,11 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_res_config_settings__module_hr_rfid_andromeda_import
 msgid "Andromeda Import"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__95
+msgid "Answer Came Without Its Data"
 msgstr ""
 
 #. module: hr_rfid

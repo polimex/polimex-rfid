@@ -64,6 +64,16 @@ ERROR_NO_ANSWER = '30'
 # reached the controller, and it says nothing about whether it answers.
 ERROR_NOT_SENT = '32'
 ERROR_CONTROLLER_SILENT = '20'
+# The command was carried out, but its answer came without the data. A module
+# keeps the answers to the last commands of the real-time channel by their
+# number and gives them again when the same command comes again; one of more
+# than 65 bytes it does not keep, and says "done" with nothing in it (firmware
+# 100.1, OdooWsCmdDedup.h, read 23.12.2026). A later firmware says so with this
+# code; 25 is taken there: no controller line is set up in the module.
+ERROR_ANSWER_NOT_KEPT = '95'
+#: Reads whose answer always carries data when it is a success. Empty, it is
+#: an answer that was not kept: nothing was read, and nothing is written from it.
+READS_THAT_BRING_DATA = ('F0', 'F2', 'F3', 'F4', 'F6', 'F9', 'FB', 'FF', 'B3')
 
 # The time in "open output" (DB), as the firmware of each model reads it
 # (protocol team, 22.12.2026). iCON110, iCON111 and iCON50 keep the output on

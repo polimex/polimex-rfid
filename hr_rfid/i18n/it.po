@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-22 21:40\n"
+"PO-Revision-Date: 2026-12-23 04:44\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -12,6 +12,19 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"\"%(command)s\" was answered without the data after %(attempts)d attempts, "
+"so what is shown here about the controller was not renewed. Ask for it again"
+" from the Actions menu of the controller."
+msgstr ""
+"Al comando \"%(command)s\" è stata data risposta senza i dati dopo "
+"%(attempts)d tentativi, quindi le informazioni sul controller mostrate qui "
+"non sono state aggiornate. Richiederle di nuovo dal Menu azioni del "
+"controller."
 
 #. module: hr_rfid
 #. odoo-python
@@ -2043,6 +2056,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid.field_res_config_settings__module_hr_rfid_andromeda_import
 msgid "Andromeda Import"
 msgstr "Importazione Andromeda"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__95
+msgid "Answer Came Without Its Data"
+msgstr "Risposta ricevuta senza i relativi dati"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_exchange__kind__results

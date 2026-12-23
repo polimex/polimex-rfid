@@ -105,6 +105,7 @@ class HrRfidCommands(models.Model):
         ('30', 'No response from the Module'),
         ('31', 'Incorrect Data Response'),
         ('32', 'Not Sent to the Module in Time'),
+        ('95', 'Answer Came Without Its Data'),
     ]
 
     error_codes = list(map(lambda a: a[0], errors))
@@ -907,6 +908,47 @@ class HrRfidCommands(models.Model):
         self.ensure_one()
         return self.single_attempt and self.cmd not in polimex.ROUTINE_COMMANDS
 
+    def _brought_no_data(self, response):
+        """A read answered without what was read: "done" with nothing in it,
+        or the module's own word that it did not keep the answer."""
+        self.ensure_one()
+        return self.cmd in polimex.READS_THAT_BRING_DATA and (
+            str(response['e']) == polimex.ERROR_ANSWER_NOT_KEPT
+            or (response['e'] == 0 and not response.get('d')))
+
+    def _read_again_under_a_new_number(self, post_data):
+        """Close this read and ask for the same with a command of its own.
+
+        The module knows a command by its number and answers one it has
+        carried out from memory. Handed over again, this one would bring the
+        same answer without data every time; a new one is read from the
+        controller. The attempts are counted on, so it ends.
+        """
+        self.ensure_one()
+        self.response = json.dumps(post_data)
+        if not self._may_be_sent_again():
+            self._close_unanswered(polimex.ERROR_ANSWER_NOT_KEPT)
+            return
+        # Delays asked after these are what holds: read again at the end of the
+        # queue, these would be written over them.
+        if not (self.alarm_delays_asked and self._newer_alarm_delays()):
+            # Not published on creation: this one still holds the one place a
+            # module has for a command. Whoever read the answer moves the
+            # queue on.
+            self.with_context(ws_no_publish=True).create([{
+                'webstack_id': self.webstack_id.id,
+                'controller_id': self.controller_id.id,
+                'cmd': self.cmd,
+                'cmd_data': self.cmd_data,
+                'alarm_delays_asked': self.alarm_delays_asked,
+                'retries': self.retries + 1,
+            }])
+        self.write({
+            'status': 'Failure',
+            'error': polimex.ERROR_ANSWER_NOT_KEPT,
+            'ex_timestamp': fields.Datetime.now(),
+        })
+
     def _not_delivered_directly(self):
         """Odoo could not hand the command to a module it reaches.
 
@@ -937,14 +979,15 @@ class HrRfidCommands(models.Model):
         stay stuck because a note about it could not be written.
 
         :param error: the code from ``errors`` - '30' when the module never
-                      answered, '20' when it said the controller was silent
+                      answered, '20' when it said the controller was silent,
+                      '95' when the answer to a read came without its data
         """
         cmd_names = dict(self._fields['cmd']._description_selection(self.env))
         # Only a command that is still open: one already finished is not
         # closed, or reported, a second time.
         for command in self.filtered(lambda c: c.status in ('Wait', 'Process')):
             routine = command.cmd in polimex.ROUTINE_COMMANDS
-            was_answering = command._controller_was_answering()
+            was_answering = command._controller_was_answering(error)
             command.write({
                 'status': 'Failure',
                 'error': error,
@@ -954,7 +997,14 @@ class HrRfidCommands(models.Model):
                 continue
             attempts = command.retries + 1
             what = cmd_names.get(command.cmd, command.cmd)
-            if routine:
+            if error == polimex.ERROR_ANSWER_NOT_KEPT:
+                description = self.env._(
+                    '"%(command)s" was answered without the data after '
+                    '%(attempts)d attempts, so what is shown here about the '
+                    'controller was not renewed. Ask for it again from the '
+                    'Actions menu of the controller.',
+                    command=what, attempts=attempts)
+            elif routine:
                 description = self.env._(
                     'No answer came to "%(command)s". Check that the module is '
                     'in touch and that the controller answers it.',
@@ -1004,11 +1054,15 @@ class HrRfidCommands(models.Model):
                 self.id, self.cmd, self.controller_id.id,
                 exc_info=True)
 
-    def _controller_was_answering(self):
+    def _controller_was_answering(self, error=polimex.ERROR_NO_ANSWER):
         """Did the controller answer the last command before this one?
 
         True also when there is none before it. Used to tell the moment a
         controller goes silent from the silence that follows it.
+
+        :param error: what this command is closed for. An answer without its
+            data is not silence: it is compared with another one like it, so
+            that a controller that goes silent after it is still reported
         """
         self.ensure_one()
         previous = self.sudo().search([
@@ -1016,8 +1070,10 @@ class HrRfidCommands(models.Model):
             ('id', '<', self.id),
             ('status', 'in', ('Success', 'Failure')),
         ], order='id desc', limit=1)
-        return not (previous.status == 'Failure' and previous.error in (
-            polimex.ERROR_NO_ANSWER, polimex.ERROR_CONTROLLER_SILENT))
+        alike = (polimex.ERROR_NO_ANSWER, polimex.ERROR_CONTROLLER_SILENT)
+        if error == polimex.ERROR_ANSWER_NOT_KEPT:
+            alike = (error,)
+        return not (previous.status == 'Failure' and previous.error in alike)
 
     @api.model
     def _sync_clocks(self):

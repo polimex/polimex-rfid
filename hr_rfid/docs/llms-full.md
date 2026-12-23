@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.37.1
+module_version: 19.0.2.37.2
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee access control
-last_updated: '2026-12-22'
-source_digest: sha256:3fbc45c1b22397fedfb7d31c74ebf746dac821b7fadefcdaaeadcbd65027066f
+last_updated: '2026-12-23'
+source_digest: sha256:b81af0b61d9569b8cbf13879bb523e07b0666d5da1e275b5c6d63943e3285a6a
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.37.1
+# RFID Access Control - `hr_rfid` v19.0.2.37.2
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.37.1`
+- **Version**: `19.0.2.37.2`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -458,6 +458,7 @@ access_group.emergency_open()
 - **"No answer came to "..." for card ... after N attempts, so it may not have been carried out"** in a controller's system events - a change of that card's access was handed to the module and no answer came back, so it is not known whether the controller took it. Check that the module is in touch and that the controller answers it (the line, the controller's address, its power). The command is in Events > Commands as "Command Execution Unsuccessful" with the error "No response from the Module" or "No Response from controller".
 - **"No answer came to "...", so it may not have been carried out. It is not sent again, because it was meant for that moment"** in a controller's system events - a door opened or closed from the screen (the door's buttons, or "Open / close doors") got no answer. It is never handed over again later, so the door cannot open after the person has gone; look at the door to see whether it opened, and check that the module is in touch and that the controller answers it. On a module Odoo reaches directly, a failed hand-over ends the same way at once. A door set to stay unlocked or locked is a state, not a moment, and is sent until the controller takes it.
 - **""..." was not sent: the module did not take it within 60 seconds"** in a controller's system events - a door opened or closed from the screen waits for a module that only calls in (behind NAT, or with its real-time connection down). A module in touch calls in every few seconds; when the command has not gone out within a minute it is closed and the door is left as it is, so it cannot open whenever the module comes back. The command is in Events > Commands as "Command Execution Unsuccessful" with the error "Not Sent to the Module in Time". Check that the module is in touch and press the button again; if many other commands are waiting for the same module (a large change of access), press it again once they have gone out.
+- **A command that reads from a controller ended with the error "Answer Came Without Its Data", and the same command follows it** - a module in real time answers a command it gets a second time from memory, and a long answer (the whole IO table) is not kept there. What Odoo knew about the controller stays as it was, and the data is read again by the new command, up to five times. Nothing to do, unless the last one ended the same way too: then ask for the reading again from the controller's Actions menu.
 - **"No answer came to "..."" for the clock or the status reading** in a controller's system events - the controller stopped answering its routine upkeep. The line is written once, when the silence starts, not at every clock setting after it.
 - **A command has been waiting for weeks** - a change made while a module is out of touch is not lost: a card taken away or a new schedule waits, however long, and goes to the controller when the module reports again. Until then the controller works with what it had. When the module is replaced with the wizard, the new one gets them. All other commands are removed after 14 days.
 - **Saving the IO table of an iCON180 leaves its alarm lines as they are.** In the rows "On Delay" and "Off Delay" only Out1 - Out4, the delays to leave and to enter, are saved: the controller keeps the state of its alarm lines in Out5 - Out8. Odoo reads the two rows first; if the controller does not answer, they are not changed, its system events say so and the table shows the old delays - save it again. On a hotel RF189 only this table says which alarm lines the controller watches, with Out8 of the row "On Delay": add 1 for line 1, 2 for line 2, 4 for line 3 and 8 for line 4 (5 = lines 1 and 3, 0 = none). Left as it was when the table was opened, the lines stay as they are. A change starts to work after the power of the controller is switched off and on again. The table shows it once the controller has taken it; if it does not, its system events say "The alarm lines were not switched" - set Out8 again and save.
@@ -2409,31 +2410,33 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`ERROR_NO_ANSWER`** *(scalar)* = `'30'`  - line 62
 - **`ERROR_NOT_SENT`** *(scalar)* = `'32'`  - line 65
 - **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 66
-- **`OUTPUT_STAYS_ON_AT_99_HW_VERSIONS`** *(collection)* = `('6', '8', '12')`  - line 73
-- **`OUTPUT_STAYS_ON`** *(scalar)* = `99`  - line 74
-- **`OUTPUT_TURNS_OVER`** *(scalar)* = `98`  - line 75
-- **`OUTPUT_LONGEST`** *(scalar)* = `255`  - line 76
-- **`OUTPUT_KEEPS_COUNTING_HW_VERSIONS`** *(collection)* = `('10', '11', '14', '17')`  - line 80
-- **`TURNSTILE_HW_VERSION`** *(scalar)* = `'9'`  - line 83
-- **`TURNSTILE_COUNTING_OUTPUT`** *(scalar)* = `3`  - line 84
-- **`ALARM_STATE_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('10', '14')`  - line 88
-- **`ALARM_STATE_IO_LINES`** *(collection)* = `(27, 28)`  - line 89
-- **`ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('14',)`  - line 92
-- **`ALARM_LINES_IO_LINE`** *(scalar)* = `27`  - line 93
-- **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 96
-- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 99
-- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 116
-- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 123
-- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 132
-- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 139
-- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 150
-- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 151
-- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 160
-- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 161
-- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 162
-- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 166
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 167
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 660
+- **`ERROR_ANSWER_NOT_KEPT`** *(scalar)* = `'95'`  - line 73
+- **`READS_THAT_BRING_DATA`** *(collection)* = `('F0', 'F2', 'F3', 'F4', 'F6', 'F9', 'FB', 'FF', 'B3')`  - line 76
+- **`OUTPUT_STAYS_ON_AT_99_HW_VERSIONS`** *(collection)* = `('6', '8', '12')`  - line 83
+- **`OUTPUT_STAYS_ON`** *(scalar)* = `99`  - line 84
+- **`OUTPUT_TURNS_OVER`** *(scalar)* = `98`  - line 85
+- **`OUTPUT_LONGEST`** *(scalar)* = `255`  - line 86
+- **`OUTPUT_KEEPS_COUNTING_HW_VERSIONS`** *(collection)* = `('10', '11', '14', '17')`  - line 90
+- **`TURNSTILE_HW_VERSION`** *(scalar)* = `'9'`  - line 93
+- **`TURNSTILE_COUNTING_OUTPUT`** *(scalar)* = `3`  - line 94
+- **`ALARM_STATE_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('10', '14')`  - line 98
+- **`ALARM_STATE_IO_LINES`** *(collection)* = `(27, 28)`  - line 99
+- **`ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('14',)`  - line 102
+- **`ALARM_LINES_IO_LINE`** *(scalar)* = `27`  - line 103
+- **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 106
+- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 109
+- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 126
+- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 133
+- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 142
+- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 149
+- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 160
+- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 161
+- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 170
+- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 171
+- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 172
+- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 176
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 177
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 670
 
 ### `models/barcode_pattern.py`
 
@@ -2559,12 +2562,12 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
 - **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:741`
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:663`
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:672`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:682`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:684`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:687`
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:695`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:673`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:682`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:692`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:694`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:697`
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:705`
 - **`check_pattern(pattern)`** - `models/barcode_pattern.py:58`
   - Raise :class:`PatternTooSlow` for a pattern that may not finish.
 - **`_PatternWays.of_sequence(self, items, follow)`** - `models/barcode_pattern.py:195`
@@ -3584,7 +3587,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Why this is here?!
 
-**TODO** in `models/hr_rfid_command.py:701`
+**TODO** in `models/hr_rfid_command.py:702`
 
 > Why this is here?!
 
@@ -3660,7 +3663,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > remove buttons and move actions
 
-### From `git_log` (37)
+### From `git_log` (36)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -3766,6 +3769,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:3fbc45c1b22397fedfb7d31c74ebf746dac821b7fadefcdaaeadcbd65027066f`
-- Generated at: `2026-12-22T20:46:13+00:00`
+- Source digest: `sha256:b81af0b61d9569b8cbf13879bb523e07b0666d5da1e275b5c6d63943e3285a6a`
+- Generated at: `2026-12-23T02:48:13+00:00`
 - Generator: `polimex_module_knowledge`

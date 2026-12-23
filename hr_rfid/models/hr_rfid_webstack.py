@@ -1406,6 +1406,10 @@ class HrRfidWebstack(models.Model):
             controller.report_sys_ev(_('Controller sent us a response to a command we never sent'))
             return {'status': 200}
 
+        if command._brought_no_data(response):
+            command._read_again_under_a_new_number(post_data)
+            return not direct_cmd and self.check_for_unsent_cmd(200)
+
         # controller not response!
         if response['e'] != 0:
             if response['e'] == 20 and not direct_cmd:  # controller not response!
