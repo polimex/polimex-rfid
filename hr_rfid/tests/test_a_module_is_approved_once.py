@@ -3,6 +3,7 @@
 and works only after a person compares its code with the one on the module's own
 page and approves it. Until then nothing goes to it."""
 
+import json
 import secrets
 from datetime import timedelta
 from types import SimpleNamespace
@@ -391,7 +392,9 @@ class TestAModuleIsApprovedOnce(TransactionCase):
         """Half the lines about a refused command were about the message itself
         ("not all arguments converted"), not about the refusal."""
         self.module.write({"last_ip": "192.0.2.10", "behind_nat": False})
-        refused = SimpleNamespace(status_code=503, content=b"busy")
+        refused = SimpleNamespace(
+            status_code=503, content=b"busy", json=lambda: json.loads("busy")
+        )
         with (
             patch.object(requests, "post", return_value=refused),
             self.assertLogs(level="ERROR") as log,

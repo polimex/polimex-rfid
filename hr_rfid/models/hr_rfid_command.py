@@ -97,6 +97,7 @@ class HrRfidCommands(models.Model):
         ('12', 'Controller Busy, Local Menu Active or Master Card Mode in Use'),
         ('13', '1-Wire Error'),
         ('14', 'Unknown Command'),
+        ('15', 'Firmware Is Being Written to a Controller (WebSDK)'),
         ('20', 'No Response from controller (WebSDK)'),
         ('21', 'Bad JSON Structure (WebSDK)'),
         ('22', 'Bad CRC from Controller (WebSDK)'),
@@ -786,10 +787,107 @@ class HrRfidCommands(models.Model):
         ask it here.
         """
         self._close_past_their_moment(webstack)
-        return self.search(Domain([
+        waiting = Domain([
             ('webstack_id', '=', webstack.id),
             ('status', '=', 'Wait'),
-        ]) & self._still_in_time_domain(), order='id asc', limit=1)
+        ]) & self._still_in_time_domain()
+        if webstack._line_rests():
+            # A door is still tried: whether the line is free by now, only the
+            # module knows, and somebody stands there.
+            waiting &= Domain('single_attempt', '=', True) & Domain(
+                'cmd', 'not in', polimex.ROUTINE_COMMANDS)
+            # Not past an older command about the same output: handed over
+            # after this one, that would undo it.
+            return self.search(waiting, order='id asc').filtered(
+                lambda c: not c._waits_behind_another())[:1]
+        command = self.search(waiting, order='id asc', limit=1)
+        if not command and webstack.line_taken_until:
+            # Nothing waits for the line any more: the next time it is taken
+            # is a new one, with its own line in the log.
+            webstack.sudo().line_taken_until = False
+        return command
+
+    def _held_by_the_line(self):
+        """Not to be handed over now: the module's line is taken and this can wait."""
+        self.ensure_one()
+        return self.webstack_id._line_rests() and not self._meant_for_the_moment()
+
+    def _finds_the_line_taken(self, error):
+        """The module did not even try: its line to the controllers is in use.
+
+        A module that had no room for the command time after time is taken for
+        one whose line is taken: nothing reached the controller either way,
+        and a change of access must not be dropped for it.
+        """
+        self.ensure_one()
+        return error in polimex.ERRORS_LINE_TAKEN or (
+            error == polimex.ERROR_NO_ROOM
+            and not self.single_attempt and not self._may_be_sent_again())
+
+    def _wait_for_the_line(self, error, post_data):
+        """Put the command back in its place and let the module's queue rest.
+
+        Not an attempt: nothing was sent to the controller. What was meant for
+        the moment is closed instead, with its line in the log, and so is
+        routine upkeep, which its schedule repeats.
+        """
+        self.ensure_one()
+        module = self.webstack_id.sudo()
+        begins = not module.line_taken_until
+        # Pending writes go first: a savepoint sends them as it begins, and a
+        # conflict of THOSE is not one about the rest.
+        self.env.cr.flush()
+        try:
+            with self.env.cr.savepoint():
+                module.line_taken_until = fields.Datetime.now() + timedelta(
+                    seconds=polimex.LINE_TAKEN_PAUSE_S)
+                module.flush_recordset(['line_taken_until'])
+        except polimex.RUN_AGAIN_ERRORS:
+            # The module reported at this very moment. Run again, the request
+            # would send a door command twice; without the rest the queue is
+            # only refused once more.
+            module.invalidate_recordset(['line_taken_until'], flush=False)
+            _logger.info('The rest of module %s was not kept: it reported meanwhile.', module.serial)
+        vals = {'status': 'Wait', 'response': json.dumps(post_data)}
+        if error == polimex.ERROR_NO_ROOM:
+            # Those attempts never reached the controller.
+            vals['retries'] = 0
+        if self.single_attempt:
+            vals.update({
+                'status': 'Failure',
+                'error': error,
+                'ex_timestamp': fields.Datetime.now(),
+            })
+        self.write(vals)
+        if begins:
+            # Once, not at every offer until the line is free.
+            if error == polimex.ERROR_LINE_WRITES_FIRMWARE:
+                description = self.env._(
+                    'The module is writing firmware to one of its controllers and takes no other commands '
+                    'meanwhile. Changes of cards and settings wait and go out by themselves after that.')
+            elif error == polimex.ERROR_LINE_IS_BRIDGED:
+                description = self.env._(
+                    'A program is connected to the controllers through the module, so the module takes no other '
+                    'commands. Changes of cards and settings wait and go out by themselves once it disconnects.')
+            else:
+                description = self.env._(
+                    'The module does not take commands for its controllers now. Changes of cards and settings '
+                    'wait and are offered to it again every minute. If this goes on, check whether a program '
+                    'is connected to the controllers through the module.')
+            self._note_in_the_controllers_log(description)
+        self._say_the_moment_passed()
+
+    def _say_the_moment_passed(self):
+        """The module did not take a door command: say so where the operator looks."""
+        self.ensure_one()
+        if not self._meant_for_the_moment():
+            return
+        cmd_names = dict(self._fields['cmd']._description_selection(self.env))
+        self._note_in_the_controllers_log(self.env._(
+            '"%(command)s" was not carried out: the line to the controllers is in use, so nothing was '
+            'changed. It is not sent later, because it was meant for that moment. Try again once the '
+            'line is free.',
+            command=cmd_names.get(self.cmd, self.cmd)))
 
     @api.model
     def _moment_started_before(self):
@@ -980,7 +1078,8 @@ class HrRfidCommands(models.Model):
 
         :param error: the code from ``errors`` - '30' when the module never
                       answered, '20' when it said the controller was silent,
-                      '95' when the answer to a read came without its data
+                      '22' when its answers came damaged, '95' when the answer
+                      to a read came without its data
         """
         cmd_names = dict(self._fields['cmd']._description_selection(self.env))
         # Only a command that is still open: one already finished is not
@@ -1003,6 +1102,24 @@ class HrRfidCommands(models.Model):
                     '%(attempts)d attempts, so what is shown here about the '
                     'controller was not renewed. Ask for it again from the '
                     'Actions menu of the controller.',
+                    command=what, attempts=attempts)
+            elif error == polimex.ERROR_ANSWER_DAMAGED and command.single_attempt:
+                description = self.env._(
+                    'The answer to "%(command)s" came damaged, so it is not '
+                    'known whether it was carried out. It is not sent again. '
+                    'Check the cable between the module and the controller.',
+                    command=what)
+            elif error == polimex.ERROR_ANSWER_DAMAGED and command.card_number:
+                description = self.env._(
+                    'The answers to "%(command)s" for card %(card)s came damaged '
+                    'in %(attempts)d attempts, so it may not have been carried '
+                    'out. Check the cable between the module and the controller.',
+                    command=what, card=command.card_number, attempts=attempts)
+            elif error == polimex.ERROR_ANSWER_DAMAGED:
+                description = self.env._(
+                    'The answers to "%(command)s" came damaged in %(attempts)d '
+                    'attempts, so it may not have been carried out. Check the '
+                    'cable between the module and the controller.',
                     command=what, attempts=attempts)
             elif routine:
                 description = self.env._(
@@ -1071,7 +1188,7 @@ class HrRfidCommands(models.Model):
             ('status', 'in', ('Success', 'Failure')),
         ], order='id desc', limit=1)
         alike = (polimex.ERROR_NO_ANSWER, polimex.ERROR_CONTROLLER_SILENT)
-        if error == polimex.ERROR_ANSWER_NOT_KEPT:
+        if error in (polimex.ERROR_ANSWER_NOT_KEPT, polimex.ERROR_ANSWER_DAMAGED):
             alike = (error,)
         return not (previous.status == 'Failure' and previous.error in alike)
 
@@ -1471,7 +1588,8 @@ class HrRfidCommands(models.Model):
             # WS session on the module UART bridge. Direct is the no-socket path.
             if (records and len(records) == 1
                     and not records.webstack_id.is_limit_executed_cmd_reached()
-                    and records.webstack_id.active and not records.webstack_id.ws_online):
+                    and records.webstack_id.active and not records.webstack_id.ws_online
+                    and not records._held_by_the_line()):
                 records.webstack_id.direct_execute(command_id=records)
 
         return records

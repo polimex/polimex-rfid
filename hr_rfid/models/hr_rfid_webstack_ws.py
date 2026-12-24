@@ -496,8 +496,11 @@ class HrRfidWebstackWs(models.Model):
             # its channel in the last moments, bus.py _poll), or answers late
             # a command already closed. It is left alone: matched by code it
             # would close another command of the same kind still waiting.
+            # A module that refuses a command answers for itself (id 255,
+            # command FF), so there the cid alone says which one it is about.
+            refused = response.get('id') == 255 and response.get('e')
             if (candidate and candidate.webstack_id == rec
-                    and candidate.cmd[:2] == str(response.get('c'))):
+                    and (refused or candidate.cmd[:2] == str(response.get('c')))):
                 if candidate.status != 'Process':
                     _logger.debug(
                         'WS: module %s answered again command %s, which is '
@@ -508,6 +511,11 @@ class HrRfidWebstackWs(models.Model):
         rec.parse_response(
             {'convertor': rec.serial, 'response': response},
             direct_cmd=True, command=command)
+        if rec.line_taken_until and str(response.get('e')) not in (
+                *polimex.ERRORS_LINE_TAKEN, polimex.ERROR_NO_ROOM):
+            # Something came through to a controller: the line is free, and
+            # the next time it is taken is a new one.
+            rec.line_taken_until = False
         # One-command-in-flight: this response freed the slot - deliver the
         # next queued command (if any) right away instead of waiting for a
         # poll / the republish cron.

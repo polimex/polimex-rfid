@@ -64,6 +64,22 @@ ERROR_NO_ANSWER = '30'
 # reached the controller, and it says nothing about whether it answers.
 ERROR_NOT_SENT = '32'
 ERROR_CONTROLLER_SILENT = '20'
+# The controller answered and the answer came damaged (noise on the line, a
+# loose cable). What was in it is not known, so the command is handed over
+# again like one the controller stayed silent to.
+ERROR_ANSWER_DAMAGED = '22'
+# The module did not put the command on the line to its controllers, because
+# the line is taken: firmware is being written to a controller (15, about two
+# minutes) or a program talks to the controllers through the module (23, as
+# long as it likes). Agreed with the firmware 100.1 team, 23.12.2026.
+ERROR_LINE_WRITES_FIRMWARE = '15'
+ERROR_LINE_IS_BRIDGED = '23'
+ERRORS_LINE_TAKEN = (ERROR_LINE_WRITES_FIRMWARE, ERROR_LINE_IS_BRIDGED)
+# The module had no room for the command. Until the code above is used for a
+# bridge, a 100.1 says this for it too, for as long as the bridge lasts.
+ERROR_NO_ROOM = '24'
+#: How long the queue of a module rests after it said its line is taken.
+LINE_TAKEN_PAUSE_S = 60
 # The command was carried out, but its answer came without the data. A module
 # keeps the answers to the last commands of the real-time channel by their
 # number and gives them again when the same command comes again; one of more

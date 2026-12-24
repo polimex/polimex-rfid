@@ -109,6 +109,7 @@
                             <group string="Status">
                                 <field name="last_ip"/>
                                 <field name="updated_at" readonly="1"/>
+                                <field name="line_taken_until" invisible="not line_taken_until"/>
                                 <field name="http_link" readonly="1" widget="url"
                                        invisible="behind_nat"/>
                             </group>

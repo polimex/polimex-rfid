@@ -326,7 +326,8 @@ class HrRfidZone(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        res = self
+        # Not self: Duplicate calls this on the zone it copies.
+        res = self.browse()
         for vals in vals_list:
             z = super().create(vals)
             if vals.get('anti_pass_back', False):

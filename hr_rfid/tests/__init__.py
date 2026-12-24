@@ -73,3 +73,4 @@ from . import test_barcode_tours
 from . import test_exit_buttons_of_two_doors
 from . import test_an_answer_without_its_data
 from . import test_doors_opened_without_a_card
+from . import test_a_command_the_controller_did_not_get_is_not_lost

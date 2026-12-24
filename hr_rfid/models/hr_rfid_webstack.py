@@ -185,6 +185,15 @@ class HrRfidWebstack(models.Model):
         help='Last time this module communicated with Odoo. If this is more than 10 minutes ago, the module may be offline or experiencing connection issues.',
     )
 
+    line_taken_until = fields.Datetime(
+        string='Commands Rest Until',
+        help='Set when the module says that the line to its controllers is in use: firmware is being written to '
+             'a controller, or a program is connected to the controllers through the module. Until this moment '
+             'changes of cards and settings wait; then the first of them is offered to the module again.',
+        readonly=True,
+        copy=False,
+    )
+
     controllers = fields.One2many(
         'hr.rfid.ctrl',
         'webstack_id',
@@ -987,7 +996,7 @@ class HrRfidWebstack(models.Model):
             response = requests.post(f'http://{self.last_ip}/sdk/cmd.json', auth=(username, password), json=cmd,
                                      timeout=timeout)
             result = None
-            if response.status_code == 200:
+            if response.status_code == 200 or self._says_the_line_is_taken(response):
                 result = response.json()
             else:  # response.status_code != 200:
                 _logger.error('While trying to send the command to the module, '
@@ -1009,6 +1018,19 @@ class HrRfidWebstack(models.Model):
             _logger.exception(tools.exception_to_unicode(e))
             # raise
 
+    @api.model
+    def _says_the_line_is_taken(self, response):
+        """The module refused a direct command with 503 and the reason in it.
+
+        An answer like any other, only not worth repeating at once.
+        """
+        if response.status_code != 503:
+            return False
+        try:
+            return str(response.json()['response']['e']) in polimex.ERRORS_LINE_TAKEN
+        except (ValueError, KeyError, TypeError):
+            return False
+
     def direct_execute(self, cmd: dict, command_id: models.Model = None):
         """
         :param cmd: A dictionary that contains the command to be executed.
@@ -1027,7 +1049,8 @@ class HrRfidWebstack(models.Model):
                 cmd_response = command_id.webstack_id._execute_direct_cmd(
                     {'cmd': command_id.send_command(200)['cmd']})
                 if cmd_response:
-                    command_id.webstack_id.parse_response(cmd_response, direct_cmd=True)
+                    command_id.webstack_id.parse_response(
+                        cmd_response, direct_cmd=True, command=command_id.sudo())
                 else:
                     command_id._not_delivered_directly()
             except Exception as e:
@@ -1094,6 +1117,12 @@ class HrRfidWebstack(models.Model):
         """
         return (str(serial) if serial else '').startswith('4')
 
+    def _line_rests(self):
+        """The module said lately that the line to its controllers is in use."""
+        self.ensure_one()
+        until = self.sudo().line_taken_until
+        return bool(until) and until > fields.Datetime.now()
+
     def in_cmd_execution(self):
         return self.env['hr.rfid.command'].search_count([
             ('webstack_id', 'in', self.mapped('id')),
@@ -1149,8 +1178,8 @@ class HrRfidWebstack(models.Model):
     def _retry_command(self, status_code, cmd, event=None, error=polimex.ERROR_NO_ANSWER):
         """A command went without an answer: hand it over again, or give it up.
 
-        Reached two ways: the module says the controller stayed silent (e=20),
-        or the command has outlived the time a module needs to answer
+        Reached two ways: the module says the controller stayed silent (e=20)
+        or its answer came damaged (e=22), or the command has outlived the time a module needs to answer
         (check_for_unsent_cmd). Given up, it is closed with its reason
         (hr.rfid.command._close_unanswered) and the queue moves on in the same
         reply.
@@ -1183,7 +1212,7 @@ class HrRfidWebstack(models.Model):
         Odoo can reach) and must not go out a second time.
         """
         self.ensure_one()
-        if command.status == 'Wait' and not self.in_cmd_execution():
+        if command.status == 'Wait' and not self.in_cmd_execution() and not command._held_by_the_line():
             return command.send_command(status_code)
         return self.check_for_unsent_cmd(status_code)
 
@@ -1413,6 +1442,15 @@ class HrRfidWebstack(models.Model):
         response = post_data['response']
         controller = self.controllers.filtered(lambda c: c.ctrl_id == response.get('id', -1)).with_context(
             no_output=True)
+        if not controller and response.get('e'):
+            # A module that did not take the command answers for itself, with
+            # no controller in it (id 255, command FF). One command is out at
+            # a time, so it is about that one.
+            if command is None and str(response['e']) in (*polimex.ERRORS_LINE_TAKEN, polimex.ERROR_NO_ROOM):
+                command = command_env.search([
+                    ('webstack_id', '=', self.id), ('status', '=', 'Process')], order='id desc', limit=1) or None
+            if command:
+                controller = command.controller_id.with_context(no_output=True)
         if not controller:
             self.report_sys_ev(_('Module sent us a response from a controller that does not exist'),
                                post_data=post_data)
@@ -1434,22 +1472,33 @@ class HrRfidWebstack(models.Model):
             controller.report_sys_ev(_('Controller sent us a response to a command we never sent'))
             return {'status': 200}
 
+        error = str(response['e'])
+        if command._finds_the_line_taken(error):
+            command._wait_for_the_line(error, post_data)
+            return not direct_cmd and self.check_for_unsent_cmd(200)
+        if self.line_taken_until and error != polimex.ERROR_NO_ROOM and not direct_cmd:
+            # Not on a call of ours: a conflict on the module's row would have
+            # the request run again, and the door opened a second time. The
+            # rest ends by itself within the minute.
+            self.sudo().line_taken_until = False
+
         if command._brought_no_data(response):
             command._read_again_under_a_new_number(post_data)
             return not direct_cmd and self.check_for_unsent_cmd(200)
 
         # controller not response!
         if response['e'] != 0:
-            if response['e'] == 20 and not direct_cmd:  # controller not response!
-                return self._retry_command(200, command, error=polimex.ERROR_CONTROLLER_SILENT)
-            if response['e'] in (20, 24) and command._may_be_sent_again():
+            unheard = error in (polimex.ERROR_CONTROLLER_SILENT, polimex.ERROR_ANSWER_DAMAGED)
+            if unheard and not direct_cmd:
+                return self._retry_command(200, command, error=error)
+            if (unheard or error == polimex.ERROR_NO_ROOM) and command._may_be_sent_again():
                 # Back to wait its turn instead of Failure.
                 # e=24: device command buffer momentarily full (NO_QUADRANT -
                 # the module stages at most 4 commands; INTEROP 2026-07-13),
                 # transient by contract.
-                # e=20 on this path: the controller stayed silent to a command
-                # that was delivered on its own (the real-time channel, or a
-                # module Odoo reaches). No reply of ours carries a command
+                # e=20 on this path: the controller stayed silent (e=22: its
+                # answer came damaged) to a command that was delivered on its
+                # own (the real-time channel, or a module Odoo reaches). No reply of ours carries a command
                 # there, so handing it over again in place would only mark it
                 # sent, and the queue would wait for an answer to nothing.
                 # The websocket chain (_ws_publish_next_command), the
@@ -1462,15 +1511,17 @@ class HrRfidWebstack(models.Model):
                     'response': json.dumps(post_data),
                 })
                 return not direct_cmd and self.check_for_unsent_cmd(200)
-            if response['e'] == 20:
-                command._close_unanswered(polimex.ERROR_CONTROLLER_SILENT)
+            if unheard:
+                command._close_unanswered(error)
                 return False
             command.write({
                 'status': 'Failure',
-                'error': str(response['e']),
+                'error': error,
                 'ex_timestamp': fields.Datetime.now(),
                 'response': json.dumps(post_data),
             })
+            if error == polimex.ERROR_NO_ROOM:
+                command._say_the_moment_passed()
             command._explain_a_refused_card_schedule()
             return not direct_cmd and self.check_for_unsent_cmd(200)
 

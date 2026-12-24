@@ -23,6 +23,16 @@ class TestZoneCreation(RFIDController, HttpCase):
         self.assertTrue(zone.id, 'Zone should be created')
         self.assertEqual(zone.name, 'Test Zone')
 
+    def test_duplicate_zone(self):
+        """Duplicate opens the copy, one zone, not the copy together with the original."""
+        zone = self.env['hr.rfid.zone'].create({
+            'name': 'Test Zone',
+            'company_id': self.test_company_id,
+        })
+        copied = zone.copy()
+        self.assertEqual(len(copied), 1)
+        self.assertNotEqual(copied, zone)
+
     def test_create_apb_zone(self):
         """Test creating anti-passback zone."""
         zone = self.env['hr.rfid.zone'].create({

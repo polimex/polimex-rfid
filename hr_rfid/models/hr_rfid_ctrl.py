@@ -1349,7 +1349,7 @@ class HrRfidController(models.Model):
             # (WebSDK) path is for modules WITHOUT a live socket only.
             if (not c.webstack_id.is_limit_executed_cmd_reached() and not c.webstack_id.behind_nat
                     and c.webstack_id.active and not c.webstack_id.ws_online
-                    and not c._waits_behind_another()
+                    and not c._waits_behind_another() and not c._held_by_the_line()
                     and not self.env.context.get('rfid_only_queue')):
                 try:
                     c.webstack_id.direct_execute({}, c)

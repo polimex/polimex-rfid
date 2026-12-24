@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-23 21:23\n"
+"PO-Revision-Date: 2026-12-24 14:32\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -24,6 +24,19 @@ msgstr ""
 "La comanda „%(command)s\" s-a primit răspuns fără date după %(attempts)d "
 "încercări, astfel că informațiile afișate aici despre controler nu au fost "
 "actualizate. Solicitați-le din nou din meniul Acțiuni al controlerului."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"\"%(command)s\" was not carried out: the line to the controllers is in use, "
+"so nothing was changed. It is not sent later, because it was meant for that "
+"moment. Try again once the line is free."
+msgstr ""
+"Comanda \"%(command)s\" nu a fost executată: linia către controlere este în "
+"uz, așa că nu s-a modificat nimic. Comanda nu va fi trimisă mai târziu, "
+"deoarece era destinată acelui moment. Încercați din nou când linia este "
+"liberă."
 
 #. module: hr_rfid
 #. odoo-python
@@ -1172,6 +1185,18 @@ msgstr ""
 "Un modul cu acest număr de serie este deja înregistrat. Deschideți-l din "
 "lista de module; dacă nu se află acolo, aparține altei companii - întrebați "
 "administratorul."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"A program is connected to the controllers through the module, so the module "
+"takes no other commands. Changes of cards and settings wait and go out by "
+"themselves once it disconnects."
+msgstr ""
+"Un program este conectat la controlere prin modul, așa că modulul nu acceptă"
+" alte comenzi. Modificările cardurilor și ale setărilor așteaptă și se "
+"trimit automat după deconectarea programului."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__pattern
@@ -3231,6 +3256,11 @@ msgstr "Comandă la controler"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Commands"
 msgstr "Comenzi"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__line_taken_until
+msgid "Commands Rest Until"
+msgstr "Comenzi în pauză până la"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_command_action
@@ -6057,6 +6087,11 @@ msgstr "Incendiu/Urgență"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__19
 msgid "FireControl"
 msgstr "FireControl"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__15
+msgid "Firmware Is Being Written to a Controller (WebSDK)"
+msgstr "Se scrie firmware într-un controler (WebSDK)"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__sw_version
@@ -11652,6 +11687,19 @@ msgstr ""
 "excepția cazului în care filtrul este eliminat."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__line_taken_until
+msgid ""
+"Set when the module says that the line to its controllers is in use: "
+"firmware is being written to a controller, or a program is connected to the "
+"controllers through the module. Until this moment changes of cards and "
+"settings wait; then the first of them is offered to the module again."
+msgstr ""
+"Se setează când modulul semnalează că linia către controlerele sale este în "
+"uz: se scrie firmware într-un controler sau un program este conectat la "
+"controlere prin modul. Până în acest moment, modificările cardurilor și ale "
+"setărilor așteaptă; apoi prima dintre ele este propusă din nou modulului."
+
+#. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.action_hr_rfid_configuration
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_partner_form_inherit_hr_rfid
 msgid "Settings"
@@ -12543,6 +12591,42 @@ msgstr ""
 "rândul \"Întârziere pornire\" și salvați."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The answer to \"%(command)s\" came damaged, so it is not known whether it "
+"was carried out. It is not sent again. Check the cable between the module "
+"and the controller."
+msgstr ""
+"Răspunsul la \"%(command)s\" a ajuns deteriorat, așa că nu se știe dacă a "
+"fost executată comanda. Comanda nu se trimite din nou. Verificați cablul "
+"dintre modul și controler."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The answers to \"%(command)s\" came damaged in %(attempts)d attempts, so it "
+"may not have been carried out. Check the cable between the module and the "
+"controller."
+msgstr ""
+"Răspunsurile la \"%(command)s\" au ajuns deteriorate în %(attempts)d "
+"încercări, așa că este posibil să nu fi fost executată comanda. Verificați "
+"cablul dintre modul și controler."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The answers to \"%(command)s\" for card %(card)s came damaged in "
+"%(attempts)d attempts, so it may not have been carried out. Check the cable "
+"between the module and the controller."
+msgstr ""
+"Răspunsurile la \"%(command)s\" pentru cardul %(card)s au ajuns deteriorate "
+"în %(attempts)d încercări, așa că este posibil să nu fi fost executată "
+"comanda. Verificați cablul dintre modul și controler."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__door_ids
 msgid ""
 "The barcode doors this validator checks. Leave empty to check the codes "
@@ -13217,6 +13301,19 @@ msgstr "Modulul nu se află în spatele NAT!"
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The module does not take commands for its controllers now. Changes of cards "
+"and settings wait and are offered to it again every minute. If this goes on,"
+" check whether a program is connected to the controllers through the module."
+msgstr ""
+"Modulul nu acceptă acum comenzi pentru controlerele sale. Modificările "
+"cardurilor și ale setărilor așteaptă și îi sunt propuse din nou în fiecare "
+"minut. Dacă situația persistă, verificați dacă un program este conectat la "
+"controlere prin modul."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
 "The module has barcode readers and no controllers. You will find the readers"
@@ -13237,6 +13334,18 @@ msgstr ""
 "comunice, lucru pe care îl face în mod normal în câteva secunde. Dacă nu a "
 "fost trimisă în %(seconds)d secunde, este închisă, iar ușa rămâne în starea "
 "actuală."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The module is writing firmware to one of its controllers and takes no other "
+"commands meanwhile. Changes of cards and settings wait and go out by "
+"themselves after that."
+msgstr ""
+"Modulul scrie firmware într-unul dintre controlerele sale și nu acceptă alte"
+" comenzi între timp. Modificările cardurilor și ale setărilor așteaptă și se"
+" trimit automat după aceea."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form

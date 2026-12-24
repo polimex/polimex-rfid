@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-23 21:08\n"
+"PO-Revision-Date: 2026-12-24 14:15\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -24,6 +24,19 @@ msgstr ""
 "Η εντολή \"%(command)s\" απαντήθηκε χωρίς τα δεδομένα μετά από %(attempts)d "
 "προσπάθειες, επομένως όσα εμφανίζονται εδώ σχετικά με τον ελεγκτή δεν "
 "ανανεώθηκαν. Ζητήστε τα ξανά από το μενού «Ενέργειες» του ελεγκτή."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"\"%(command)s\" was not carried out: the line to the controllers is in use, "
+"so nothing was changed. It is not sent later, because it was meant for that "
+"moment. Try again once the line is free."
+msgstr ""
+"Η εντολή \"%(command)s\" δεν εκτελέστηκε: η γραμμή προς τους ελεγκτές είναι "
+"κατειλημμένη, επομένως δεν έγινε καμία αλλαγή. Δεν θα αποσταλεί αργότερα, "
+"επειδή προοριζόταν για εκείνη τη στιγμή. Δοκιμάστε ξανά μόλις ελευθερωθεί η "
+"γραμμή."
 
 #. module: hr_rfid
 #. odoo-python
@@ -1176,6 +1189,18 @@ msgstr ""
 "Υπάρχει ήδη καταχωρισμένη μονάδα με αυτόν τον σειριακό αριθμό. Ανοίξτε την "
 "από τη λίστα των μονάδων. Αν δεν εμφανίζεται εκεί, ανήκει σε άλλη εταιρεία -"
 " απευθυνθείτε στον διαχειριστή σας."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"A program is connected to the controllers through the module, so the module "
+"takes no other commands. Changes of cards and settings wait and go out by "
+"themselves once it disconnects."
+msgstr ""
+"Ένα πρόγραμμα είναι συνδεδεμένο με τους ελεγκτές μέσω της μονάδας, επομένως "
+"η μονάδα δεν δέχεται άλλες εντολές. Οι αλλαγές σε κάρτες και ρυθμίσεις "
+"περιμένουν και αποστέλλονται αυτόματα μόλις αποσυνδεθεί το πρόγραμμα."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__pattern
@@ -3246,6 +3271,11 @@ msgstr "Εντολή προς ελεγκτή"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Commands"
 msgstr "Εντολές"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__line_taken_until
+msgid "Commands Rest Until"
+msgstr "Αναστολή εντολών έως"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_command_action
@@ -6091,6 +6121,11 @@ msgstr "Πυρκαγιά/Έκτακτη Ανάγκη"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__19
 msgid "FireControl"
 msgstr "FireControl"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__15
+msgid "Firmware Is Being Written to a Controller (WebSDK)"
+msgstr "Γίνεται εγγραφή υλικολογισμικού σε ελεγκτή (WebSDK)"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__sw_version
@@ -11713,6 +11748,20 @@ msgstr ""
 "δέντρο και παραλείπεται, εκτός αν αφαιρεθεί το φίλτρο."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__line_taken_until
+msgid ""
+"Set when the module says that the line to its controllers is in use: "
+"firmware is being written to a controller, or a program is connected to the "
+"controllers through the module. Until this moment changes of cards and "
+"settings wait; then the first of them is offered to the module again."
+msgstr ""
+"Ορίζεται όταν η μονάδα αναφέρει ότι η γραμμή προς τους ελεγκτές της είναι "
+"κατειλημμένη: γίνεται εγγραφή υλικολογισμικού σε ελεγκτή ή ένα πρόγραμμα "
+"είναι συνδεδεμένο με τους ελεγκτές μέσω της μονάδας. Έως αυτή τη στιγμή, οι "
+"αλλαγές σε κάρτες και ρυθμίσεις περιμένουν. Στη συνέχεια, η πρώτη από αυτές "
+"προσφέρεται ξανά στη μονάδα."
+
+#. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.action_hr_rfid_configuration
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_partner_form_inherit_hr_rfid
 msgid "Settings"
@@ -12612,6 +12661,42 @@ msgstr ""
 " της γραμμής \"Καθυστέρηση ενεργοποίησης\" και αποθηκεύστε."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The answer to \"%(command)s\" came damaged, so it is not known whether it "
+"was carried out. It is not sent again. Check the cable between the module "
+"and the controller."
+msgstr ""
+"Η απάντηση στην εντολή \"%(command)s\" ελήφθη αλλοιωμένη, επομένως δεν είναι"
+" γνωστό αν η εντολή εκτελέστηκε. Δεν θα αποσταλεί ξανά. Ελέγξτε το καλώδιο "
+"μεταξύ της μονάδας και του ελεγκτή."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The answers to \"%(command)s\" came damaged in %(attempts)d attempts, so it "
+"may not have been carried out. Check the cable between the module and the "
+"controller."
+msgstr ""
+"Οι απαντήσεις στην εντολή \"%(command)s\" ελήφθησαν αλλοιωμένες σε "
+"%(attempts)d προσπάθειες, επομένως η εντολή ενδέχεται να μην εκτελέστηκε. "
+"Ελέγξτε το καλώδιο μεταξύ της μονάδας και του ελεγκτή."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The answers to \"%(command)s\" for card %(card)s came damaged in "
+"%(attempts)d attempts, so it may not have been carried out. Check the cable "
+"between the module and the controller."
+msgstr ""
+"Οι απαντήσεις στην εντολή \"%(command)s\" για την κάρτα %(card)s ελήφθησαν "
+"αλλοιωμένες σε %(attempts)d προσπάθειες, επομένως η εντολή ενδέχεται να μην "
+"εκτελέστηκε. Ελέγξτε το καλώδιο μεταξύ της μονάδας και του ελεγκτή."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__door_ids
 msgid ""
 "The barcode doors this validator checks. Leave empty to check the codes "
@@ -13300,6 +13385,19 @@ msgstr "Η μονάδα δεν πρέπει να βρίσκεται πίσω α�
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The module does not take commands for its controllers now. Changes of cards "
+"and settings wait and are offered to it again every minute. If this goes on,"
+" check whether a program is connected to the controllers through the module."
+msgstr ""
+"Η μονάδα δεν δέχεται αυτήν τη στιγμή εντολές για τους ελεγκτές της. Οι "
+"αλλαγές σε κάρτες και ρυθμίσεις περιμένουν και προσφέρονται ξανά στη μονάδα "
+"κάθε λεπτό. Εάν αυτό συνεχιστεί, ελέγξτε αν κάποιο πρόγραμμα είναι "
+"συνδεδεμένο με τους ελεγκτές μέσω της μονάδας."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
 "The module has barcode readers and no controllers. You will find the readers"
@@ -13320,6 +13418,18 @@ msgstr ""
 " μονάδα, κάτι που συνήθως γίνεται μέσα σε λίγα δευτερόλεπτα. Αν δεν έχει "
 "σταλεί εντός %(seconds)d δευτερολέπτων, κλείνει και η πόρτα παραμένει όπως "
 "είναι."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The module is writing firmware to one of its controllers and takes no other "
+"commands meanwhile. Changes of cards and settings wait and go out by "
+"themselves after that."
+msgstr ""
+"Η μονάδα εγγράφει υλικολογισμικό σε έναν από τους ελεγκτές της και στο "
+"μεταξύ δεν δέχεται άλλες εντολές. Οι αλλαγές σε κάρτες και ρυθμίσεις "
+"περιμένουν και αποστέλλονται αυτόματα μετά την ολοκλήρωση της εγγραφής."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form

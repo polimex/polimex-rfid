@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.37.5
+module_version: 19.0.2.37.7
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-24'
-source_digest: sha256:d3dbf0e5c20acfd2d8beaf84f2767b5b43a6a12b8a4054373a8aa16e9fc4e179
+source_digest: sha256:0b19a8a956fdefd80f9ec57ea8f9df2c0aee3226320b25949d75af77d52e08cc
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.37.5
+# RFID Access Control - `hr_rfid` v19.0.2.37.7
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.37.5`
+- **Version**: `19.0.2.37.7`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -459,6 +459,8 @@ access_group.emergency_open()
 - **"No answer came to "...", so it may not have been carried out. It is not sent again, because it was meant for that moment"** in a controller's system events - a door opened or closed from the screen (the door's buttons, or "Open / close doors") got no answer. It is never handed over again later, so the door cannot open after the person has gone; look at the door to see whether it opened, and check that the module is in touch and that the controller answers it. On a module Odoo reaches directly, a failed hand-over ends the same way at once. A door set to stay unlocked or locked is a state, not a moment, and is sent until the controller takes it.
 - **""..." was not sent: the module did not take it within 60 seconds"** in a controller's system events - a door opened or closed from the screen waits for a module that only calls in (behind NAT, or with its real-time connection down). A module in touch calls in every few seconds; when the command has not gone out within a minute it is closed and the door is left as it is, so it cannot open whenever the module comes back. The command is in Events > Commands as "Command Execution Unsuccessful" with the error "Not Sent to the Module in Time". Check that the module is in touch and press the button again; if many other commands are waiting for the same module (a large change of access), press it again once they have gone out.
 - **A command that reads from a controller ended with the error "Answer Came Without Its Data", and the same command follows it** - a module in real time answers a command it gets a second time from memory, and a long answer (the whole IO table) is not kept there. What Odoo knew about the controller stays as it was, and the data is read again by the new command, up to five times. Nothing to do, unless the last one ended the same way too: then ask for the reading again from the controller's Actions menu.
+- **"The answers to "..." came damaged in N attempts"** in a controller's system events - the controller answers, but what arrives is spoiled on the way: a loose or too long cable, noise, a bad termination. The command is sent again by itself, up to five times, and only then closed as unsuccessful with the error "Bad CRC from Controller". Check the cable between the module and the controller, then send the command again from Events > Commands. A door opened or closed from the screen is not sent a second time; look at the door.
+- **"The module is writing firmware to one of its controllers..." or "A program is connected to the controllers through the module..."** in a controller's system events - the module uses its line to the controllers for something else and takes no commands meanwhile. Nothing is lost and there is nothing to do: changes of cards and settings stay "Command Waiting for Webstack Communication" and are offered to the module again about every minute until it takes them ("Commands Rest Until" of the module holds the moment). The line is written once for the whole time. A door opened or closed from the screen in that time is not carried out later; its line says so - press the button again once the line is free.
 - **"No answer came to "..."" for the clock or the status reading** in a controller's system events - the controller stopped answering its routine upkeep. The line is written once, when the silence starts, not at every clock setting after it.
 - **A command has been waiting for weeks** - a change made while a module is out of touch is not lost: a card taken away or a new schedule waits, however long, and goes to the controller when the module reports again. Until then the controller works with what it had. When the module is replaced with the wizard, the new one gets them. All other commands are removed after 14 days.
 - **Saving the IO table of an iCON180 leaves its alarm lines as they are.** In the rows "On Delay" and "Off Delay" only Out1 - Out4, the delays to leave and to enter, are saved: the controller keeps the state of its alarm lines in Out5 - Out8. Odoo reads the two rows first; if the controller does not answer, they are not changed, its system events say so and the table shows the old delays - save it again. On a hotel RF189 only this table says which alarm lines the controller watches, with Out8 of the row "On Delay": add 1 for line 1, 2 for line 2, 4 for line 3 and 8 for line 4 (5 = lines 1 and 3, 0 = none). Left as it was when the table was opened, the lines stay as they are. A change starts to work after the power of the controller is switched off and on again. The table shows it once the controller has taken it; if it does not, its system events say "The alarm lines were not switched" - set Out8 again and save.
@@ -1213,7 +1215,8 @@ Python class `HrRfidCommandWs` in `models/hr_rfid_command_ws.py:33`.  Model.  In
   - calls `super() `create``
 - **`_ws_republish_cron(self)`** - decorators: `@api.model`
   - Re-publish commands stuck in Process on real-time-online modules.
-  - effects: `log_warn`, `sudo`
+  - effects: `log_info`, `log_warn`, `sudo`
+  - touches: `hr.rfid.webstack`
 
 ### `hr.rfid.ctrl.output.ts` <a id='model-hr-rfid-ctrl-output-ts'></a>
 Python class `HrRfidControllerOutputTS` in `models/hr_rfid_ctrl.py:17`.  Model.  Description: *Output TS for Controllers*.
@@ -1979,6 +1982,7 @@ Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:82`.  Model.  Inher
 | `behind_nat` | Boolean | Behind NAT | ✓ | ✓ | Enable if the module is behind a firewall/router (most common). When enabled, the module initiates connection to Odoo. When disabled, Odoo can directly connect to the module's IP address. |
 | `last_ip` | Char | Last IP |  | ✓ | The IP address the module last connected from. For modules behind NAT, this is the public IP. For direct connection modules, this is used to send commands. |
 | `updated_at` | Datetime | Last Update |  | ✓ | Last time this module communicated with Odoo. If this is more than 10 minutes ago, the module may be offline or experiencing connection issues. |
+| `line_taken_until` | Datetime | Commands Rest Until |  | ✓ | Set when the module says that the line to its controllers is in use: firmware is being written to a controller, or a program is connected to the controllers through the module. Until this moment changes of cards and settings wait; then the first of them is offered to the module again. |
 | `controllers` | One2many → \`hr.rfid.ctrl\` | Controllers |  | ✓ | List of access control devices connected to this module. Each controller manages doors, readers, and access permissions. Click "Read controllers" to auto-detect connected devices. |
 | `http_link` | Char | Http Link |  | - | Direct web interface link to the module. Only available when "Behind NAT" is disabled. Click to access the module's configuration page. |
 | `module_username` | Selection | Module Username |  | ✓ | Username for accessing the module's web interface. Use "admin" for full access or "SDK" for API access only. Must match the username configured in the module. |
@@ -2034,10 +2038,9 @@ Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:82`.  Model.  Inher
   - touches: `hr.rfid.event.system`
 - **`sync_all_clocks(self)`** - decorators: `@api.model`
   - touches: `hr.rfid.webstack`
-- **`direct_execute(self, cmd, command_id=None)`** - decorators: -
-  - :param cmd: A dictionary that contains the command to be executed. :param command_id: (optional) A model instance representing a stored command. :return: The response from the command execution.
-  - effects: `log_error`
-- *13 more not listed*
+- **`_says_the_line_is_taken(self, response)`** - decorators: `@api.model`
+  - The module refused a direct command with 503 and the reason in it.
+- *14 more not listed*
 
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
 Python class `HrRfidWebstackBarcode` in `models/hr_rfid_webstack_barcode.py:28`.  Model.  Inherits: `hr.rfid.webstack`.
@@ -2240,7 +2243,7 @@ Python class `HrRfidZone` in `models/hr_rfid_zone.py:18`.  Model.  Inherits: `ma
 - **`process_event(self, event)`** - decorators: -
 
 ### `hr.rfid.zone.doors.wiz` <a id='model-hr-rfid-zone-doors-wiz'></a>
-Python class `HrRfidZoneDoorsWizard` in `models/hr_rfid_zone.py:378`.  TransientModel (wizard).  Description: *Add or remove doors to the zone*.
+Python class `HrRfidZoneDoorsWizard` in `models/hr_rfid_zone.py:379`.  TransientModel (wizard).  Description: *Add or remove doors to the zone*.
 
 #### Fields
 
@@ -2409,33 +2412,39 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`ERROR_NO_ANSWER`** *(scalar)* = `'30'`  - line 62
 - **`ERROR_NOT_SENT`** *(scalar)* = `'32'`  - line 65
 - **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 66
-- **`ERROR_ANSWER_NOT_KEPT`** *(scalar)* = `'95'`  - line 73
-- **`READS_THAT_BRING_DATA`** *(collection)* = `('F0', 'F2', 'F3', 'F4', 'F6', 'F9', 'FB', 'FF', 'B3')`  - line 76
-- **`OUTPUT_STAYS_ON_AT_99_HW_VERSIONS`** *(collection)* = `('6', '8', '12')`  - line 83
-- **`OUTPUT_STAYS_ON`** *(scalar)* = `99`  - line 84
-- **`OUTPUT_TURNS_OVER`** *(scalar)* = `98`  - line 85
-- **`OUTPUT_LONGEST`** *(scalar)* = `255`  - line 86
-- **`OUTPUT_KEEPS_COUNTING_HW_VERSIONS`** *(collection)* = `('10', '11', '14', '17')`  - line 90
-- **`TURNSTILE_HW_VERSION`** *(scalar)* = `'9'`  - line 93
-- **`TURNSTILE_COUNTING_OUTPUT`** *(scalar)* = `3`  - line 94
-- **`ALARM_STATE_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('10', '14')`  - line 98
-- **`ALARM_STATE_IO_LINES`** *(collection)* = `(27, 28)`  - line 99
-- **`ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('14',)`  - line 102
-- **`ALARM_LINES_IO_LINE`** *(scalar)* = `27`  - line 103
-- **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 106
-- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 109
-- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 126
-- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 133
-- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 142
-- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 149
-- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 160
-- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 161
-- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 170
-- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 171
-- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 172
-- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 176
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 177
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 670
+- **`ERROR_ANSWER_DAMAGED`** *(scalar)* = `'22'`  - line 70
+- **`ERROR_LINE_WRITES_FIRMWARE`** *(scalar)* = `'15'`  - line 75
+- **`ERROR_LINE_IS_BRIDGED`** *(scalar)* = `'23'`  - line 76
+- **`ERRORS_LINE_TAKEN`** *(collection)* = `(ERROR_LINE_WRITES_FIRMWARE, ERROR_LINE_IS_BRIDGED)`  - line 77
+- **`ERROR_NO_ROOM`** *(scalar)* = `'24'`  - line 80
+- **`LINE_TAKEN_PAUSE_S`** *(scalar)* = `60`  - line 82
+- **`ERROR_ANSWER_NOT_KEPT`** *(scalar)* = `'95'`  - line 89
+- **`READS_THAT_BRING_DATA`** *(collection)* = `('F0', 'F2', 'F3', 'F4', 'F6', 'F9', 'FB', 'FF', 'B3')`  - line 92
+- **`OUTPUT_STAYS_ON_AT_99_HW_VERSIONS`** *(collection)* = `('6', '8', '12')`  - line 99
+- **`OUTPUT_STAYS_ON`** *(scalar)* = `99`  - line 100
+- **`OUTPUT_TURNS_OVER`** *(scalar)* = `98`  - line 101
+- **`OUTPUT_LONGEST`** *(scalar)* = `255`  - line 102
+- **`OUTPUT_KEEPS_COUNTING_HW_VERSIONS`** *(collection)* = `('10', '11', '14', '17')`  - line 106
+- **`TURNSTILE_HW_VERSION`** *(scalar)* = `'9'`  - line 109
+- **`TURNSTILE_COUNTING_OUTPUT`** *(scalar)* = `3`  - line 110
+- **`ALARM_STATE_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('10', '14')`  - line 114
+- **`ALARM_STATE_IO_LINES`** *(collection)* = `(27, 28)`  - line 115
+- **`ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('14',)`  - line 118
+- **`ALARM_LINES_IO_LINE`** *(scalar)* = `27`  - line 119
+- **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 122
+- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 125
+- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 142
+- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 149
+- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 158
+- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 165
+- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 176
+- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 177
+- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 186
+- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 187
+- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 188
+- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 192
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 193
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 686
 
 ### `models/barcode_pattern.py`
 
@@ -2561,12 +2570,12 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
 - **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:741`
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:673`
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:682`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:692`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:694`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:697`
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:705`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:689`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:698`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:708`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:710`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:713`
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:721`
 - **`check_pattern(pattern)`** - `models/barcode_pattern.py:58`
   - Raise :class:`PatternTooSlow` for a pattern that may not finish.
 - **`_PatternWays.of_sequence(self, items, follow)`** - `models/barcode_pattern.py:195`
@@ -3302,6 +3311,24 @@ controllers - for whoever maintains or supports this module.
     is not upkeep (a door opened or closed from the screen, an answer to a
     card) says instead that it is not sent again, because it was meant for
     that moment.
+- **`_finds_the_line_taken(self, error)`, `_wait_for_the_line(self, error, post_data)`, `_held_by_the_line(self)`**
+  - The module refused the command without trying: '15' (it writes firmware to
+    a controller), '23' (a program uses the module as a bridge), or '24' (no
+    room) with the attempts used up. The command goes back to `Wait` without
+    spending an attempt, `hr.rfid.webstack.line_taken_until` is set
+    `LINE_TAKEN_PAUSE_S` (60 s) ahead and one line goes to the controller's
+    log for the whole episode. What was meant for the moment, and upkeep, is
+    closed instead. During the rest `_next_waiting` hands over only commands
+    meant for the moment that do not wait behind an older one about the same
+    output. After it the next report of the module, or
+    `_ws_republish_cron` in real time, offers the first waiting command again.
+  - The module says it for itself: `id` 255, `c` "FF", `e` 23 or 24 with HTTP
+    200, or HTTP 503 with `{"response": {"e": 15}}` on a direct call
+    (`_says_the_line_is_taken`); `parse_response` matches it to the command
+    that is out.
+- **Error '22' (the answer came damaged)** is repeated like '20' and closed by
+  `_close_unanswered` with its own text; a `single_attempt` command is not
+  repeated.
 - **`_meant_for_the_moment(self)`**
   - `single_attempt` and not routine upkeep. Such a command that Odoo could
     not hand straight to a module it reaches (`_not_delivered_directly`,
@@ -3588,7 +3615,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Why this is here?!
 
-**TODO** in `models/hr_rfid_command.py:702`
+**TODO** in `models/hr_rfid_command.py:703`
 
 > Why this is here?!
 
@@ -3606,7 +3633,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Store command in model as in execution
 
-**TODO** in `models/hr_rfid_webstack.py:1040`
+**TODO** in `models/hr_rfid_webstack.py:1063`
 
 > Store command in model as in execution
 
@@ -3770,6 +3797,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:d3dbf0e5c20acfd2d8beaf84f2767b5b43a6a12b8a4054373a8aa16e9fc4e179`
-- Generated at: `2026-12-24T10:05:34+00:00`
+- Source digest: `sha256:0b19a8a956fdefd80f9ec57ea8f9df2c0aee3226320b25949d75af77d52e08cc`
+- Generated at: `2026-12-24T12:38:10+00:00`
 - Generator: `polimex_module_knowledge`

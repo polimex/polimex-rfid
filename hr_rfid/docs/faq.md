@@ -39,6 +39,24 @@ controllers - for whoever maintains or supports this module.
     is not upkeep (a door opened or closed from the screen, an answer to a
     card) says instead that it is not sent again, because it was meant for
     that moment.
+- **`_finds_the_line_taken(self, error)`, `_wait_for_the_line(self, error, post_data)`, `_held_by_the_line(self)`**
+  - The module refused the command without trying: '15' (it writes firmware to
+    a controller), '23' (a program uses the module as a bridge), or '24' (no
+    room) with the attempts used up. The command goes back to `Wait` without
+    spending an attempt, `hr.rfid.webstack.line_taken_until` is set
+    `LINE_TAKEN_PAUSE_S` (60 s) ahead and one line goes to the controller's
+    log for the whole episode. What was meant for the moment, and upkeep, is
+    closed instead. During the rest `_next_waiting` hands over only commands
+    meant for the moment that do not wait behind an older one about the same
+    output. After it the next report of the module, or
+    `_ws_republish_cron` in real time, offers the first waiting command again.
+  - The module says it for itself: `id` 255, `c` "FF", `e` 23 or 24 with HTTP
+    200, or HTTP 503 with `{"response": {"e": 15}}` on a direct call
+    (`_says_the_line_is_taken`); `parse_response` matches it to the command
+    that is out.
+- **Error '22' (the answer came damaged)** is repeated like '20' and closed by
+  `_close_unanswered` with its own text; a `single_attempt` command is not
+  repeated.
 - **`_meant_for_the_moment(self)`**
   - `single_attempt` and not routine upkeep. Such a command that Odoo could
     not hand straight to a module it reaches (`_not_delivered_directly`,

@@ -28,6 +28,15 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid ""
+"\"%(command)s\" was not carried out: the line to the controllers is in use, "
+"so nothing was changed. It is not sent later, because it was meant for that "
+"moment. Try again once the line is free."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
 "\"%(command)s\" was not sent: the module did not take it within %(seconds)d "
 "seconds. It is not sent later, because it was meant for that moment, so "
 "nothing was changed. Check that the module is in touch; if other commands "
@@ -951,6 +960,15 @@ msgid ""
 "A module with this serial number is already registered. Open it from the "
 "list of modules; if it is not there, it belongs to another company - ask "
 "your administrator."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"A program is connected to the controllers through the module, so the module "
+"takes no other commands. Changes of cards and settings wait and go out by "
+"themselves once it disconnects."
 msgstr ""
 
 #. module: hr_rfid
@@ -2843,6 +2861,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Commands"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__line_taken_until
+msgid "Commands Rest Until"
 msgstr ""
 
 #. module: hr_rfid
@@ -5308,6 +5331,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__18
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__19
 msgid "FireControl"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__15
+msgid "Firmware Is Being Written to a Controller (WebSDK)"
 msgstr ""
 
 #. module: hr_rfid
@@ -10251,6 +10279,15 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__line_taken_until
+msgid ""
+"Set when the module says that the line to its controllers is in use: "
+"firmware is being written to a controller, or a program is connected to the "
+"controllers through the module. Until this moment changes of cards and "
+"settings wait; then the first of them is offered to the module again."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.action_hr_rfid_configuration
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_partner_form_inherit_hr_rfid
 msgid "Settings"
@@ -11026,6 +11063,33 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The answer to \"%(command)s\" came damaged, so it is not known whether it "
+"was carried out. It is not sent again. Check the cable between the module "
+"and the controller."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The answers to \"%(command)s\" came damaged in %(attempts)d attempts, so it "
+"may not have been carried out. Check the cable between the module and the "
+"controller."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The answers to \"%(command)s\" for card %(card)s came damaged in "
+"%(attempts)d attempts, so it may not have been carried out. Check the cable "
+"between the module and the controller."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__door_ids
 msgid ""
 "The barcode doors this validator checks. Leave empty to check the codes "
@@ -11565,6 +11629,15 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The module does not take commands for its controllers now. Changes of cards "
+"and settings wait and are offered to it again every minute. If this goes on,"
+" check whether a program is connected to the controllers through the module."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
 "The module has barcode readers and no controllers. You will find the readers"
@@ -11578,6 +11651,15 @@ msgid ""
 "The module is behind NAT, so the command waits for the module to get in "
 "touch, which it normally does within seconds. If it has not gone out in "
 "%(seconds)d seconds it is closed and the door is left as it is."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The module is writing firmware to one of its controllers and takes no other "
+"commands meanwhile. Changes of cards and settings wait and go out by "
+"themselves after that."
 msgstr ""
 
 #. module: hr_rfid

@@ -17,7 +17,7 @@ from datetime import timedelta
 
 from odoo import api, fields, models
 from ..controllers.polimex import (
-    CMD_ANSWER_TIMEOUT_S, CMD_MAX_RETRIES,
+    CMD_ANSWER_TIMEOUT_S, CMD_MAX_RETRIES, RUN_AGAIN_ERRORS,
 )
 
 _logger = logging.getLogger(__name__)
@@ -108,3 +108,15 @@ class HrRfidCommandWs(models.Model):
                     'module %s (attempt %d); will retry next cron.',
                     command.id, command.cmd, webstack.serial, command.retries,
                     exc_info=True)
+        # The queue of a module whose line was taken has rested long enough:
+        # nothing else would start it again, no answer is on its way.
+        for webstack in self.env['hr.rfid.webstack'].sudo().search([
+            ('ws_enabled', '=', True),
+            ('line_taken_until', '<=', fields.Datetime.now()),
+        ]):
+            try:
+                with self.env.cr.savepoint():
+                    webstack._ws_publish_next_command()
+            except RUN_AGAIN_ERRORS:
+                # The module reported meanwhile; it is asked at the next minute.
+                _logger.info('The queue of module %s waits for the next minute.', webstack.serial)
