@@ -30,7 +30,10 @@ class RfidServiceSale(models.Model):
             report = self.env.ref('rfid_service_zpl_labels.action_report_rfid_wristband')
         
         # Generate ZPL content
-        zpl_content, format_type = report._render_qweb_text(report.report_name, [self.id])
+        # The label carries the number of the card, and the cashier who prints it
+        # has no right on the cards: who may read the sale may print its label.
+        self.check_access('read')
+        zpl_content, format_type = report.sudo()._render_qweb_text(report.report_name, [self.id])
         
         # Ensure content is string
         if isinstance(zpl_content, bytes):

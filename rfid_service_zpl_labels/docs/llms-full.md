@@ -2,7 +2,7 @@
 id: rfid_service_zpl_labels
 title: Services ZPL Labels
 module: rfid_service_zpl_labels
-module_version: 19.0.1.0.4
+module_version: 19.0.1.0.6
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: "\n        ZPL wristband printing for RFID services with direct network printing\n    "
 last_updated: '2026-12-24'
-source_digest: sha256:63f9e21cc3f613249022ca903d212b0a0052418e9950c442951ccbaf46bf22cf
+source_digest: sha256:4c63046fef203c78e430b1db64f5cf007fc73c51e4d50b9def6d3cea9fc8c442
 depends:
 - rfid_service_base
 - hr_rfid
@@ -72,7 +72,7 @@ chunking:
 ---
 
 
-# Services ZPL Labels - `rfid_service_zpl_labels` v19.0.1.0.4
+# Services ZPL Labels - `rfid_service_zpl_labels` v19.0.1.0.6
 
 
         ZPL wristband printing for RFID services with direct network printing
@@ -86,7 +86,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_service_zpl_labels`
-- **Version**: `19.0.1.0.4`
+- **Version**: `19.0.1.0.6`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -672,6 +672,6 @@ Commit `74349691f3` (2025-06-13): Fix variable name in ZPL content rendering
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_service_zpl_labels`
-- Source digest: `sha256:63f9e21cc3f613249022ca903d212b0a0052418e9950c442951ccbaf46bf22cf`
-- Generated at: `2026-12-24T12:21:15+00:00`
+- Source digest: `sha256:4c63046fef203c78e430b1db64f5cf007fc73c51e4d50b9def6d3cea9fc8c442`
+- Generated at: `2026-12-24T13:22:48+00:00`
 - Generator: `polimex_module_knowledge`

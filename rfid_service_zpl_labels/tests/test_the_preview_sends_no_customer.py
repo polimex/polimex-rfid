@@ -150,8 +150,7 @@ class TestThePreviewSendsNoCustomer(HttpCase):
             self.env,
             login="label_cashier",
             password="label_cashier",
-            groups="base.group_user,rfid_service_base.group_card_user,"
-            "hr_rfid.hr_rfid_group_officer",
+            groups="base.group_user,rfid_service_base.group_card_user",
         )
 
         page, sent = self._preview(

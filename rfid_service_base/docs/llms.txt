@@ -7,7 +7,7 @@ audience:
 - user
 summary: "\n        Base module for visitor management and temporary RFID access control\n    "
 last_updated: '2026-12-24'
-source_digest: sha256:a0a4a161d8b875811495046c65b92cf8ec53e0a58660ff10b3720e9a56a9a195
+source_digest: sha256:5bdcee3150c58bb54a23da8140062443d8c54cc8b89891af6d95a93900d5a623
 companion_doc: llms-full.md
 ---
 
@@ -198,6 +198,15 @@ Examples:
    - Create multiple cards
    - Same service, different visitors
    - Batch print/email
+
+##### Who may sell
+
+The role "User" of "RFID Services Access" is enough for the person at the till:
+they sell to a new or a known customer, extend and cancel a service, print and
+e-mail the card. They do not need the roles for all contacts or for all cards,
+and the list of cards stays closed to them. The phone and e-mail of a contact
+who has a login in the system are changed only by somebody who may edit
+contacts. Services are set up by the role "Manager".
 
 ##### Bracelets that are used many times
 

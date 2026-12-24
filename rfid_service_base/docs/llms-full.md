@@ -2,7 +2,7 @@
 id: rfid_service_base
 title: RFID Service system Base
 module: rfid_service_base
-module_version: 19.0.0.12.7
+module_version: 19.0.0.12.8
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: "\n        Base module for visitor management and temporary RFID access control\n    "
 last_updated: '2026-12-24'
-source_digest: sha256:a0a4a161d8b875811495046c65b92cf8ec53e0a58660ff10b3720e9a56a9a195
+source_digest: sha256:5bdcee3150c58bb54a23da8140062443d8c54cc8b89891af6d95a93900d5a623
 depends:
 - hr_rfid
 - onboarding
@@ -78,7 +78,7 @@ chunking:
 ---
 
 
-# RFID Service system Base - `rfid_service_base` v19.0.0.12.7
+# RFID Service system Base - `rfid_service_base` v19.0.0.12.8
 
 
         Base module for visitor management and temporary RFID access control
@@ -92,7 +92,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_service_base`
-- **Version**: `19.0.0.12.7`
+- **Version**: `19.0.0.12.8`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -277,6 +277,15 @@ Examples:
    - Create multiple cards
    - Same service, different visitors
    - Batch print/email
+
+###### Who may sell
+
+The role "User" of "RFID Services Access" is enough for the person at the till:
+they sell to a new or a known customer, extend and cancel a service, print and
+e-mail the card. They do not need the roles for all contacts or for all cards,
+and the list of cards stays closed to them. The phone and e-mail of a contact
+who has a login in the system are changed only by somebody who may edit
+contacts. Services are set up by the role "Manager".
 
 ###### Bracelets that are used many times
 
@@ -592,7 +601,7 @@ Python class `BaseRFIDService` in `models/rfid_service_sale.py:11`.  Model.  Inh
   - effects: `raise:UserError`
 - **`print_card(self)`** - decorators: -
 - **`cancel_sale(self)`** - decorators: -
-  - effects: `message_post`
+  - effects: `message_post`, `sudo`
 - **`fix_partner(self)`** - decorators: -
   - touches: `rfid.service.sale`
 
@@ -857,6 +866,6 @@ Commit `9fe5aa23d7` (2023-09-26): fix demo data
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_service_base`
-- Source digest: `sha256:a0a4a161d8b875811495046c65b92cf8ec53e0a58660ff10b3720e9a56a9a195`
-- Generated at: `2026-12-24T12:29:39+00:00`
+- Source digest: `sha256:5bdcee3150c58bb54a23da8140062443d8c54cc8b89891af6d95a93900d5a623`
+- Generated at: `2026-12-24T13:22:48+00:00`
 - Generator: `polimex_module_knowledge`

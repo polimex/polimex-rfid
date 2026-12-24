@@ -173,6 +173,15 @@ Examples:
    - Same service, different visitors
    - Batch print/email
 
+### Who may sell
+
+The role "User" of "RFID Services Access" is enough for the person at the till:
+they sell to a new or a known customer, extend and cancel a service, print and
+e-mail the card. They do not need the roles for all contacts or for all cards,
+and the list of cards stays closed to them. The phone and e-mail of a contact
+who has a login in the system are changed only by somebody who may edit
+contacts. Services are set up by the role "Manager".
+
 ### Bracelets that are used many times
 
 Take the bracelet back and sell the next customer a service with the same

@@ -201,8 +201,8 @@ This is the technical record that enables physical access for the customer."""
         action["name"] = _("Extend RFID Service for %s" % self.partner_id.name)
         action['binding_model_id'] = self.service_id
         action['view_id'] = self.env.ref("rfid_service_base.sale_wiz_action").id
-        card_number = self.card_number or self.partner_id.hr_rfid_card_ids and self.partner_id.hr_rfid_card_ids[
-            0].number
+        # The cashier has no right on the cards; the number is on the sale they extend.
+        card_number = self.card_number or self.partner_id.sudo().hr_rfid_card_ids[:1].number
         action["context"] = {
             'default_extend_sale_id': self.id,
             'default_service_id': self.service_id.id,
@@ -229,7 +229,10 @@ This is the technical record that enables physical access for the customer."""
         return self.env.ref('hr_rfid.action_report_res_partner_foldable_badge').report_action(self.partner_id)
 
     def cancel_sale(self):
-        for s in self.filtered(lambda sale: sale.state not in ['finished', 'canceled']):
+        # The button is the cashier's. The access behind the sale is not theirs
+        # to edit, so it is stopped for them - on the sales they may see.
+        self.check_access('read')
+        for s in self.sudo().filtered(lambda sale: sale.state not in ['finished', 'canceled']):
             s.access_group_contact_rel.write({
                 'activate_on': fields.Datetime.now() - timedelta(seconds=2),
                 'expiration': fields.Datetime.now() - timedelta(seconds=1),
