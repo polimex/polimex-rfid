@@ -172,6 +172,8 @@ class HrRfidWebstackHwEvents(models.Model):
 
         # Find Reader
         reader_num = post_data['event']['reader']
+        if event_action == 64:
+            reader_num = controller_id._reader_asking_in_event_64(reader_num, post_data['event']['dt'])
         reader_b6 = False
         if reader_num == 0:
             if int(post_data['event']['event_n']) in range(3, 18):
@@ -211,14 +213,7 @@ class HrRfidWebstackHwEvents(models.Model):
         if reader_id and reader_id.door_id:  # regular door
             door = reader_id.door_id
         elif controller_id.is_relay_ctrl():  # relay door
-            door_number = None
-            door = None
-            if controller_id.mode == 3:
-                try:
-                    door_number = controller_id.decode_door_number_for_relay(dt)
-                    door = controller_id.door_ids.filtered(lambda d: d.number == door_number)
-                except:
-                    door_number = None
+            door = controller_id._door_named_by_event(post_data['event'], reader_id, card_id)
             if not door and card_id:  # relay door
                 door = reader_id.door_ids.filtered(lambda d: d.id in card_id.door_ids.mapped('id'))
                 # door = set(card_id.door_ids) & set(reader_id.door_ids)
@@ -663,7 +658,8 @@ class HrRfidWebstackHwEvents(models.Model):
             else:
                 # External db event: the controller keeps no cards and asks
                 # whether this one may pass, at the controller's local time.
-                doors = card_id._doors_it_opens_now(reader_id.door_ids, controller_id.webstack_id._local_now())
+                doors = card_id._doors_it_opens_now(
+                    controller_id._doors_answering_to(reader_id), controller_id.webstack_id._local_now())
                 return self._hw_respond_to_ev_64(bool(doors), controller_id, reader_id, card_id, post_data,
                                                  doors=doors)
         # Don't know what is this. Just report it
@@ -687,7 +683,6 @@ class HrRfidWebstackHwEvents(models.Model):
         """
         cmd_env = self.env['hr.rfid.command'].sudo()
         ev_env = self.env['hr.rfid.event.user'].sudo()
-        open_door = 3 if open_door is True else 4
         cmd = {
             'webstack_id': controller.webstack_id.id,
             'controller_id': controller.id,
@@ -700,19 +695,15 @@ class HrRfidWebstackHwEvents(models.Model):
             # person has walked away.
             'single_attempt': True,
         }
-        # The reader the card was shown at and the verdict, in one byte.
-        verdict = open_door + 4 * (reader.number - 1)
         if controller.is_relay_ctrl():
-            data = 0
-            if open_door == 3:
+            opened = controller.door_ids.browse()
+            if open_door is True:
                 user_doors = card.get_owner().get_doors() if doors is None else doors
-                for door in reader.door_ids.filtered(lambda d: d in user_doors):
-                    data |= 1 << (door.number - 1)
-            if controller.hw_version not in polimex.RELAY_HW_VERSIONS_NAMING_THE_READER:
-                verdict = 0
-            cmd['cmd_data'] = '40%02X' % verdict + controller.convert_int_to_cmd_data_for_output_control(data)
+                opened = controller._doors_answering_to(reader).filtered(lambda d: d in user_doors)
+            cmd['cmd_data'] = controller._relay_answer_to_event_64(reader, card, opened)
         else:
-            cmd['cmd_data'] = '40%02X00' % verdict
+            # The reader the card was shown at and the verdict, in one byte.
+            cmd['cmd_data'] = '40%02X00' % ((3 if open_door is True else 4) + 4 * (reader.number - 1))
         event = {
             'ctrl_addr': controller.ctrl_id,
             'door_id': reader.door_id.id,

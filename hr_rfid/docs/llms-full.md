@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.37.3
+module_version: 19.0.2.37.5
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee access control
-last_updated: '2026-12-23'
-source_digest: sha256:d53222dbe059c0799b3b8331a17e26985b3301fe76d5adb91cfbe3cf3b5082f0
+last_updated: '2026-12-24'
+source_digest: sha256:d3dbf0e5c20acfd2d8beaf84f2767b5b43a6a12b8a4054373a8aa16e9fc4e179
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.37.3
+# RFID Access Control - `hr_rfid` v19.0.2.37.5
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.37.3`
+- **Version**: `19.0.2.37.5`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -3400,6 +3400,8 @@ controllers - for whoever maintains or supports this module.
 - **`_reply_with_command(command, status_code)`** - used by the reports that are answered with a command of their own (event 30 the clock, event 25/31 the status reading, an unknown controller its F0): the command goes out in the reply only when nothing else is out; otherwise it waits its turn.
 - **`single_attempt`** commands are never re-sent: the answer to event 64 (DB, and DB2 for vending credit) and routine upkeep.
 - **The answer to event 64** (a controller in external database mode asks about a card it does not keep) follows the same rights Odoo writes to the controllers that keep their cards (`hr.rfid.card._doors_it_opens_now`): the card is valid now (`card_ready`) and of the door's card type; the owner's place in the access group has started, has not expired and has visits left; the doors of inherited groups count; and the door's time schedule in that group covers the controller's local time (server time plus the module's time zone, `hr.rfid.time.schedule._lets_in_at`: Monday-first weekday rows, the last minute of a period included, schedule 0 at any time, 00:00-00:00 unused, holiday row not read). A group whose minimum time between passes is not over opens nothing - the member's group and, for an inherited door, the group the door comes from. A relay controller opens only the doors the card opens now.
+- **Which reader asked (relay iCON115 and iCON EL, hardware 31)** (`_reader_asking_in_event_64`): both readers report the same `reader`; the real one is the second of the four 3-digit numbers in `dt` (characters 11-12 when `reader` is 1, characters 9-10 when `reader` is 0 - the builds that send the numbers before the reader byte). The rights, the answer (3/4 for reader 1, 7/8 for reader 2) and the event follow that reader. In modes 1 and 3 all relays answer to both readers (`_doors_answering_to`), in mode 2 each reader has its own. In mode 3 the answer carries the number of ONE relay, in modes 1 and 2 a bit for each (`_relay_answer_to_event_64`); "open" never goes out without a relay. Hardware 30 and 32 keep the answer they always had.
+- **The door of a passage on a relay controller** (`_door_named_by_event`): mode 3 names one relay by number, modes 1 and 2 carry a bit for each; one bit among the relays of that reader is one door, several bits name none and the door is taken from the card's own doors as before. The builds that send the numbers before the reader byte report what is left after counting off the relay boards (floor 10 as 2), so in mode 3 their passage is kept for the one relay the card may open there.
 - **Visits through an inherited door** count on the membership that gave the door (`filter_by_door` reads `all_door_ids`): a day pass whose group includes the gym is used up at the gym door.
 - **The working time editor** numbers a day's periods 1-4 and keeps every minute on save (whole minutes, rounded; the 4th period's end is read in full).
 - **A report that fails here** is recorded as a system event with the traceback AND the raw report (`with_context(keep_report=True)` bypasses the "save communications" setting, up to `KEPT_REPORT_MAX_CHARS` = 20000): a 10.3 reads an empty reply as "accepted" and forgets the event, so this record is its only copy. The kept copy leaves out the module's key (`_report_without_key`). Only for a module that has proved its key; before that the report is kept only if the site keeps its communication. The work on the report runs inside a savepoint (`post_event`, and the vending override): a failure undoes what was half done, and the record can still be written after a database error. The real-time channel does the same per event (`_ws_on_event_batch`).
@@ -3592,7 +3594,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:1727`
+**TODO** in `models/hr_rfid_ctrl.py:1821`
 
 > Check if result is usless and delete command as previos function
 
@@ -3604,7 +3606,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Store command in model as in execution
 
-**TODO** in `models/hr_rfid_webstack.py:1039`
+**TODO** in `models/hr_rfid_webstack.py:1040`
 
 > Store command in model as in execution
 
@@ -3616,13 +3618,13 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Debug and test relay controller with this event
 
-**TODO** in `models/hr_rfid_webstack_hw_events.py:232`
+**TODO** in `models/hr_rfid_webstack_hw_events.py:227`
 
 > Debug and test relay controller with this event
 
 #### TODO: Reader number in relay controller hold the door 1 or 2!!!!!
 
-**TODO** in `models/hr_rfid_webstack_hw_events.py:348`
+**TODO** in `models/hr_rfid_webstack_hw_events.py:343`
 
 > Reader number in relay controller hold the door 1 or 2!!!!!
 
@@ -3768,6 +3770,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:d53222dbe059c0799b3b8331a17e26985b3301fe76d5adb91cfbe3cf3b5082f0`
-- Generated at: `2026-12-23T04:20:13+00:00`
+- Source digest: `sha256:d3dbf0e5c20acfd2d8beaf84f2767b5b43a6a12b8a4054373a8aa16e9fc4e179`
+- Generated at: `2026-12-24T10:05:34+00:00`
 - Generator: `polimex_module_knowledge`
