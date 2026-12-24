@@ -22,3 +22,4 @@ from . import test_hotel_readers
 from . import test_visits_left
 from . import test_exit_buttons_of_two_doors
 from . import test_a_refusal_of_a_module_is_told
+from . import test_doors_opened_without_a_card

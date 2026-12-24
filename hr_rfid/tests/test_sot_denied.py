@@ -146,14 +146,3 @@ class TestSotDenied(HttpCase):
                          'Unknown card must not create a user event')
         self.assertGreaterEqual(self._count_sys_events(), sys_before + 1,
                                 'Unknown card must create a system event')
-
-    def test_03_no_card_falls_back_to_system_event(self):
-        """Hardware-only trigger (card=0000000000) → system event fallback."""
-        sys_before = self._count_sys_events()
-
-        response = self._post_event_32(card_number='0000000000')
-        self.assertTrue(response.ok)
-        self.assertEqual(response.status_code, 200)
-
-        self.assertGreaterEqual(self._count_sys_events(), sys_before + 1,
-                                'Zero card must create a system event')
