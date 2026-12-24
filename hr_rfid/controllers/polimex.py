@@ -42,6 +42,11 @@ ALARM_LINES_IO_LINE = 27
 # locked for good.
 OUTPUT_OFF_BEFORE_ON = '0001'
 
+# Controllers without schedules for their outputs. A vending machine does not
+# know DF and FF; in an iGas they write and read the two gas limits
+# (GAS_712_4.asm:2185, :2633), so a schedule sent there would change the alarm.
+NO_OUTPUT_SCHEDULES_HW_VERSIONS = ('16', '20', '21', '25')
+
 """Polimex Hardware version list"""
 HW_TYPES = [('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'),
             ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'),

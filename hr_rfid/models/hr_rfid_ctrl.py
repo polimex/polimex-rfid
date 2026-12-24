@@ -751,6 +751,10 @@ class HrRfidController(models.Model):
             self.ensure_one()
             return self.hw_version in ['16']
 
+    def _keeps_output_schedules(self):
+        self.ensure_one()
+        return self.hw_version not in polimex.NO_OUTPUT_SCHEDULES_HW_VERSIONS
+
     def is_turnstile_ctrl(self, hw_version=None):
         if hw_version:
             return hw_version in ['9']
@@ -1642,7 +1646,7 @@ class HrRfidController(models.Model):
             c.write_controller_mode(new_mode)
 
     def write_output_ts(self):
-        for ctrl in self:
+        for ctrl in self.filtered(lambda c: c._keeps_output_schedules()):
             cmd_data = ''
             ts_for_send = []
             for out in range(ctrl.outputs if ctrl.outputs <= 8 else 8):

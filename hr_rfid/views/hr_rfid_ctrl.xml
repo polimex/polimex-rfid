@@ -195,7 +195,7 @@
                                         </tree>
                                     </field>
                                 </group>
-                                <group col="4">
+                                <group col="4" attrs="{'invisible': [('hw_version', 'in', ['16', '20', '21', '25'])]}">
                                     <field name="output_ts_ids">
                                         <tree editable="bottom">
                                             <field name="output_number"/>
