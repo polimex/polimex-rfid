@@ -6,9 +6,16 @@ import logging
 
 from odoo.addons.hr_attendance_multi_rfid.models.hr_attendance import (
     A_SCHEDULE_REACHES_MIDNIGHT_WITHIN,
+    reaches_midnight,
 )
+from odoo.addons.hr_attendance_multi_rfid.models.hr_employee import NightShift
 
 _logger = logging.getLogger(__name__)
+
+# On a calendar whose rows are shifts, two rows that meet at midnight are one
+# shift up to this many hours (22-24 and 0-6, 18-24 and 0-6); longer, they are
+# two shifts that follow one another (16-24 and 0-8).
+A_SHIFT_ON_TWO_ROWS_IS_UP_TO = 12
 
 
 class HrEmployee(models.Model):
@@ -52,39 +59,106 @@ class HrEmployee(models.Model):
         through that midnight, from or to the end of the shift: ten at night
         to six is one day of work, the day of the evening it began in.
 
-        A calendar whose rows are shifts of their own (Daily Ranges Are
-        Shifts) is measured row by row, and a floating one has no hours a
-        night could be read from: there every day begins at midnight.
+        A floating calendar has no hours a night could be read from: there
+        every day begins at midnight.
 
         :param for_date: date - a day of the person's own calendar
         :param calendar: the working calendar; the one in force for the person
                          that day when not given
         :return: (opens, closes, night) - naive UTC datetimes, and the shift
-                 the day ends with (hr.employee._night_shift_through) or None
+                 the day ends with (_shift_running_at_the_start_of) or None
         """
         self.ensure_one()
         calendar = calendar or self._calendar_in_force(for_date)
         midnight, next_midnight = self._local_days_window(for_date, for_date)
         # The shift that ends in this day is of the schedule of its evening.
-        last_night = night = None
-        if not self._calendar_in_force(for_date - timedelta(days=1)).daily_ranges_are_shifts:
-            last_night = self._night_shift_through(for_date)
-        if not calendar.daily_ranges_are_shifts:
-            night = self._night_shift_through(for_date + timedelta(days=1), calendar)
+        last_night = self._shift_running_at_the_start_of(for_date)
+        night = self._shift_running_at_the_start_of(for_date + timedelta(days=1), calendar)
         return (
             last_night.ends.astimezone(UTC).replace(tzinfo=None) if last_night else midnight,
             night.ends.astimezone(UTC).replace(tzinfo=None) if night else next_midnight,
             night)
 
+    def _shift_running_at_the_start_of(self, day, calendar=None):
+        """The shift over the midnight a day begins with, on any calendar.
+
+        On one whose rows are shifts of their own (Daily Ranges Are Shifts)
+        the work may go round the clock and still hold a night shift: a row
+        cannot run past midnight, so ten at night to six is entered as two.
+
+        :param calendar: the one in force that evening when not given
+        :return: NightShift, as hr.employee._night_shift_through, or None
+        """
+        self.ensure_one()
+        evening = day - timedelta(days=1)
+        calendar = calendar or self._calendar_in_force(evening)
+        if not calendar.daily_ranges_are_shifts or calendar.flexible_hours:
+            return self._night_shift_through(day, calendar)
+        evening_begins, next_midnight = self._local_days_bounds(evening, day)
+        midnight = self._local_days_bounds(day, day)[0]
+        rows = list(calendar._attendance_intervals_batch(
+            evening_begins, next_midnight, resources=self.resource_id,
+            tz=timezone(self._local_tz()))[self.resource_id.id])
+        before = [row for row in rows if row[0] < midnight and reaches_midnight(row[1], midnight)]
+        after = [row for row in rows if row[0] == midnight and not reaches_midnight(row[1], next_midnight)]
+        if not before or not after:
+            return None
+        night = [before[-1], after[0]]
+        if sum(row[2].duration_hours for row in night) > A_SHIFT_ON_TWO_ROWS_IS_UP_TO:
+            return None
+        return NightShift(night[0][0], night[1][1], night)
+
     def _working_day_of(self, moment):
         """The day of the daily figures a stay that began at a moment belongs to.
+
+        Where every row of the schedule is a shift, the next one may begin as
+        the night one ends. Whoever has been there for most of the night since
+        they came is still on it; anybody else is on the shift whose beginning
+        is nearer - ten minutes before the morning one is early for it.
 
         :param moment: naive UTC datetime
         :return: date
         """
         self.ensure_one()
         day = self._local_day(moment)
-        return day if moment >= self._working_day(day)[0] else day - timedelta(days=1)
+        night = self._shift_running_at_the_start_of(day)
+        if not night or moment >= night.ends.astimezone(UTC).replace(tzinfo=None):
+            return day
+        evening = day - timedelta(days=1)
+        if not self._calendar_in_force(evening).daily_ranges_are_shifts:
+            return evening
+        begins, ends = (edge.astimezone(UTC).replace(tzinfo=None) for edge in night[:2])
+        stays = self.env['hr.attendance'].search([
+            ('employee_id', '=', self.id), ('in_mode', '!=', 'technical'),
+            ('check_in', '<', moment), ('check_out', '>', begins),
+        ], order='check_in')
+        if stays:
+            last = stays[-1].check_in
+            if self._local_day(last) == day and self._working_day_of(last) == day:
+                # Already here for the morning, only badging again.
+                return day
+            came = max(begins, stays[0].check_in)
+            there = sum(
+                (min(stay.check_out, moment) - max(stay.check_in, begins) for stay in stays), timedelta())
+            if there * 2 > moment - came:
+                return evening
+        return day if ends - moment < moment - begins else evening
+
+    def _stays_of_working_day(self, for_date, working_day=None):
+        """The attendances a row of the daily figures is made of, in order.
+
+        :param working_day: _working_day() of that day, when the caller has it
+        """
+        self.ensure_one()
+        opens, closes, _night = working_day or self._working_day(for_date)
+        midnight, next_midnight = self._local_days_window(for_date, for_date)
+        return self.env['hr.attendance'].search([
+            ('employee_id', '=', self.id),
+            ('check_in', '>=', midnight),
+            ('check_in', '<', closes),
+        ], order='check_in').filtered(
+            lambda stay: opens <= stay.check_in < next_midnight
+            or self._working_day_of(stay.check_in) == for_date)
 
     def _get_scheduled_work_ranges(self, calendar, for_date, tz, owed=False, working_day=None):
         """Scheduled work ranges of one working day, as sorted naive-UTC
@@ -255,21 +329,17 @@ class HrEmployee(models.Model):
                 # read page by page, ten at night to six was two hours of work
                 # and six of overtime.
                 working_day = e._working_day(current_date, calendar)
-                current_date_start, current_date_end, night = working_day
+                night = working_day[2]
 
-                attendances = self.env['hr.attendance'].search([
-                    ('employee_id', '=', e.id),
-                    # Core absence detection plants a one-second 'technical'
-                    # attendance at local midnight for every no-show
-                    # (hr_attendance/models/hr_attendance.py:664-675). It is
-                    # bookkeeping for the overtime engine, not presence: fed
-                    # into the measurement it turns a no-show day into "came
-                    # at midnight" (8h early_come, 0h worked) and starves the
-                    # absence branch that should have fired instead.
-                    ('in_mode', '!=', 'technical'),
-                    ('check_in', '>=', current_date_start),
-                    ('check_in', '<', current_date_end),
-                ], order='check_in')
+                # Core absence detection plants a one-second 'technical'
+                # attendance at local midnight for every no-show
+                # (hr_attendance/models/hr_attendance.py:664-675). It is
+                # bookkeeping for the overtime engine, not presence: fed
+                # into the measurement it turns a no-show day into "came
+                # at midnight" (8h early_come, 0h worked) and starves the
+                # absence branch that should have fired instead.
+                attendances = e._stays_of_working_day(current_date, working_day).filtered(
+                    lambda stay: stay.in_mode != 'technical')
                 
                 # Process attendances, including those without check_out
                 attendance_ranges = []
@@ -383,11 +453,20 @@ class HrEmployee(models.Model):
                 # create hook.
                 if calendar.daily_ranges_are_shifts and work_time_ranges:
                     # Handle shift-based schedules
-                    shift_intersections = [self._total_time(self._intersection_time([wr], attendance_ranges)) for
-                                           wr in work_time_ranges]
-                    max_shift_time = max(shift_intersections)
-                    shift_number = shift_intersections.index(max_shift_time)
-                    work_time_ranges = [work_time_ranges[shift_number]]
+                    # Every row is a shift, but for the one over midnight.
+                    night_begins = night and night.begins.astimezone(UTC).replace(tzinfo=None)
+                    shifts = [[wr] for wr in work_time_ranges if not night or wr[0] < night_begins]
+                    if len(shifts) < len(work_time_ranges):
+                        shifts.append(work_time_ranges[len(shifts):])
+                    shift_intersections = [
+                        self._total_time(self._intersection_time(shift, attendance_ranges)) for shift in shifts]
+                    work_time_ranges = shifts[shift_intersections.index(max(shift_intersections))]
+                    # Its place on the page of the day, the end of last night
+                    # counted: the same shift has the same number every day.
+                    midnight, _next_midnight = e._local_days_window(current_date, current_date)
+                    shift_number = len(e._work_ranges_between(calendar, midnight, work_time_ranges[0][0]))
+                    # What was owed is this shift, not every shift of the day.
+                    owed_ranges = self._intersection_time(owed_ranges, work_time_ranges)
                 
                 # Calculate attendance metrics with improved error handling
                 try:

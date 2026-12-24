@@ -184,7 +184,14 @@ is two and a half hours late for Monday. The day after the last night of the
 week has no row of its own. A public holiday or a day off on the day the shift
 begins takes the whole night; one on the next day takes only the hours after
 midnight. On a schedule with **Daily Ranges Are Shifts** every
-range is still measured by itself.
+range is a shift, and the person is measured against the one they worked. The
+night one, entered as 22:00-24:00 and 00:00-06:00, is one shift of eight hours,
+also when nobody came for it. Two ranges that meet at midnight are one shift up
+to 12 hours together; longer, they are two shifts that follow one another
+(16:00-24:00 and 00:00-08:00). Whoever comes in during the night is counted on
+the shift whose beginning is nearer: at 05:50 on the morning one, at 01:00 on
+the night one. Whoever has been there for most of the night stays on it, also
+when they go out and come back.
 
 Night work (22:00-06:00) is counted
 by the clock of the day worked, also when a winter day is recomputed in

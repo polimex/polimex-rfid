@@ -2,7 +2,7 @@
 id: hr_attendance_multi_rfid
 title: RFID Attendance
 module: hr_attendance_multi_rfid
-module_version: 19.0.1.6.7
+module_version: 19.0.1.6.8
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee attendance
 last_updated: '2026-12-24'
-source_digest: sha256:87615e3ab61d906c3f69399868194502cfb7b9138a25a62a4b353703acf0c1db
+source_digest: sha256:97196832a636e0d491e48b282c435a7b09988e7adabaf01c7c64c395312ecbe6
 depends:
 - hr_rfid
 - hr_attendance
@@ -71,7 +71,7 @@ chunking:
 ---
 
 
-# RFID Attendance - `hr_attendance_multi_rfid` v19.0.1.6.7
+# RFID Attendance - `hr_attendance_multi_rfid` v19.0.1.6.8
 
 Manage employee attendance
 
@@ -83,7 +83,7 @@ Manage employee attendance
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendance_multi_rfid`
-- **Version**: `19.0.1.6.7`
+- **Version**: `19.0.1.6.8`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -1743,6 +1743,6 @@ Commit `805151030b` (2019-03-22): Fix create methods to use the new "model_creat
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendance_multi_rfid`
-- Source digest: `sha256:87615e3ab61d906c3f69399868194502cfb7b9138a25a62a4b353703acf0c1db`
-- Generated at: `2026-12-24T12:58:04+00:00`
+- Source digest: `sha256:97196832a636e0d491e48b282c435a7b09988e7adabaf01c7c64c395312ecbe6`
+- Generated at: `2026-12-24T13:50:14+00:00`
 - Generator: `polimex_module_knowledge`

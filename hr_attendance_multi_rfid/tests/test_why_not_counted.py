@@ -386,6 +386,42 @@ class TestTheLastExitIsTheCheckOut(AZoneThatCountsAttendance):
 
         self.assertEqual(self._attendance_of().check_out, typed)
 
+    def test_a_stay_typed_after_the_badge_is_not_run_over(self):
+        """Its hours would be counted twice."""
+        left = self._passage(self.reader_in, self.morning) and self._passage(
+            self.reader_out, self.morning + timedelta(hours=4))
+        self.env['hr.attendance'].create({
+            'employee_id': self.employee.id,
+            'check_in': self.morning + timedelta(hours=5),
+            'check_out': self.morning + timedelta(hours=8),
+        })
+
+        self._passage(self.reader_out, self.morning + timedelta(hours=8, minutes=30))
+
+        self.assertEqual(
+            sorted(self._attendance_of().mapped('check_out')),
+            [left.event_time, self.morning + timedelta(hours=8)])
+
+    def test_nor_one_that_goes_on_after_the_exit(self):
+        """Typed until the evening, or not finished yet."""
+        for came, ends in (
+            (self.morning - timedelta(days=1), self.morning - timedelta(hours=12)),
+            (self.morning, False),
+        ):
+            with self.subTest(ends=ends):
+                self._passage(self.reader_in, came)
+                left = self._passage(self.reader_out, came + timedelta(hours=1))
+                self.env['hr.attendance'].create({
+                    'employee_id': self.employee.id,
+                    'check_in': came + timedelta(hours=2),
+                    'check_out': ends,
+                })
+
+                self._passage(self.reader_out, came + timedelta(hours=5))
+
+                first = self._attendance_of().filtered(lambda stay, came=came: stay.check_in == came)
+                self.assertEqual(first.check_out, left.event_time)
+
 
 @tagged('post_install', '-at_install', 'rfid_attendance_reason')
 class TestTheWorkCodeSaysWhichWay(AZoneThatCountsAttendance):

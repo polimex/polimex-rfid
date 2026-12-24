@@ -2,7 +2,7 @@
 id: hr_rfid_odoo_import
 title: RFID Odoo Data Import
 module: hr_rfid_odoo_import
-module_version: 19.0.3.1.15
+module_version: 19.0.3.1.16
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Import RFID access control data from older Odoo instances (v14-v18)
-last_updated: '2026-12-08'
-source_digest: sha256:dd700605d93a930bb54c1c79d6bc38e0dc38656fe438ffebedc60584c55e2faa
+last_updated: '2026-12-24'
+source_digest: sha256:9d35a209e10f471b1872501848395cddd6ec934b6b6e01d6d99ea9ce71cd681d
 depends:
 - hr_rfid
 entities:
@@ -66,7 +66,7 @@ chunking:
 ---
 
 
-# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.15
+# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.16
 
 Import RFID access control data from older Odoo instances (v14-v18)
 
@@ -78,7 +78,7 @@ Import RFID access control data from older Odoo instances (v14-v18)
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_odoo_import`
-- **Version**: `19.0.3.1.15`
+- **Version**: `19.0.3.1.16`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -1788,6 +1788,6 @@ Commit `b839ce5dc2` (2026-03-19): [FIX] hr_rfid_odoo_import: Improve data comple
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_odoo_import`
-- Source digest: `sha256:dd700605d93a930bb54c1c79d6bc38e0dc38656fe438ffebedc60584c55e2faa`
-- Generated at: `2026-12-08T08:51:37+00:00`
+- Source digest: `sha256:9d35a209e10f471b1872501848395cddd6ec934b6b6e01d6d99ea9ce71cd681d`
+- Generated at: `2026-12-24T13:39:17+00:00`
 - Generator: `polimex_module_knowledge`

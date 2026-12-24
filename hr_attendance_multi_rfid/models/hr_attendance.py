@@ -452,7 +452,8 @@ class HrAttendance(models.Model):
         hours, span = self._scheduled_day()
         if float_compare(hours, 0.0, precision_digits=2) > 0:
             return hours, span
-        ordinary = self.employee_id.resource_calendar_id.hours_per_day or 0.0
+        employee = self.employee_id
+        ordinary = employee._ordinary_shift_hours(employee.resource_calendar_id)
         return ordinary, ordinary
 
     def _max_allowed_stay_hours(self):

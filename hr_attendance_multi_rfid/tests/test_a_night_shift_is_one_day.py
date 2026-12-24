@@ -150,6 +150,20 @@ class TestANightShiftIsOneDay(ForgottenBadgeCase):
 
         self.assertTrue(self._stays(self.guard).forgotten_badge)
 
+    def test_a_forgotten_badge_on_a_day_off_is_worth_a_whole_night(self):
+        """Core's average of five nights is 6.67 hours: they stand on six pages."""
+        calendar = self.guard.resource_calendar_id
+        calendar.hours_per_day = calendar._get_hours_per_day()
+        self.assertAlmostEqual(calendar.hours_per_day, 6.67, 2, "the starting point")
+        came = self.at(self.monday, 24 * 6 + 10)
+        self._in(came, self.guard)
+
+        self._sweep(came + timedelta(days=2))
+
+        self.assertEqual(
+            self._story(self.guard), [(came, came + timedelta(hours=8), True)]
+        )
+
     def _day_off(self, day, last_second=None, person=None):
         """A day off as it is entered: from the first minute to the last second."""
         return self.env["resource.calendar.leaves"].create(

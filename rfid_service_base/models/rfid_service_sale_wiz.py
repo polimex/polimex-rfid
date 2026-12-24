@@ -244,9 +244,10 @@ class RfidServiceBaseSaleWiz(models.TransientModel):
         else:
             if partner_id.phone != self.mobile or partner_id.email != self.email:
                 # A contact with a login is changed only by who has the right:
-                # the new password of that login goes to this e-mail.
-                has_login = partner_id.sudo().with_context(active_test=False).user_ids
-                (partner_id if has_login else partner_id.sudo()).write({
+                # the new password of that login goes to this e-mail. A company
+                # is no customer of the till at all.
+                own_rights = partner_id.is_company or partner_id.sudo().with_context(active_test=False).user_ids
+                (partner_id if own_rights else partner_id.sudo()).write({
                     'phone': self.mobile,
                     'email': self.email,
                 })

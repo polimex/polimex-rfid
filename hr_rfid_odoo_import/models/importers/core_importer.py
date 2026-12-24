@@ -1280,6 +1280,15 @@ class IoTableImporter(PhaseImporter):
         controllers = self.env[model].browse(target_ids).exists()
         asked = 0
         for ctrl in controllers:
+            if not ctrl.inputs_known:
+                # An older Odoo read inputs 8 and up wrong, whatever it says.
+                try:
+                    with self.env.cr.savepoint():
+                        ctrl.read_input_masks_cmd()
+                except Exception:
+                    _logger.warning(
+                        "Could not ask controller %s for its inputs", ctrl.id,
+                        exc_info=True)
             if ctrl.io_table:
                 # Already knows its table; nothing to ask for.
                 continue

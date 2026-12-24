@@ -33,9 +33,8 @@ import json
 from datetime import timedelta
 from unittest.mock import patch
 
-from psycopg2 import errors as pg_errors
-
 from lxml import etree
+from psycopg2 import errors as pg_errors
 
 from odoo import fields
 from odoo.tests.common import HttpCase, new_test_user, tagged
@@ -537,6 +536,21 @@ class TestAChangeReachesTheController(ConversationCase):
         self.assertTrue(first.ex_timestamp)
         self.assertEqual(after.command["c"], "D1")
         self.assertEqual(second.status, "Process")
+
+    def test_a_door_from_the_screen_goes_before_the_waiting_cards(self):
+        """Hundreds of cards on the way: the person at the door waits for none."""
+        out = self.a_change_of_access(self.new_ctrl, "0012340001")
+        waiting = self.a_change_of_access(self.new_ctrl, "0012340002")
+        handed = self.heartbeat(self.new).command
+        self.new_door.open_door()
+
+        after = self.answer(self.new_ctrl, handed)
+
+        self.assertEqual(out.status, "Success")
+        self.assertEqual(after.command["c"], "DB")
+        self.assertEqual(waiting.status, "Wait")
+        after = self.answer(self.new_ctrl, after.command, data=after.command["d"])
+        self.assertEqual(after.command["c"], "D1", "then the cards go on")
 
     def test_reports_in_a_burst_do_not_send_the_command_again(self):
         """A module emptying its backlog reports many times a second; the command is out once.

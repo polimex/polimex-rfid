@@ -259,6 +259,37 @@ class HrEmployee(models.Model):
             return None
         return NightShift(begins, ends, [row for row in work if begins <= row[0] and row[1] <= ends])
 
+    def _ordinary_shift_hours(self, calendar):
+        """How long an ordinary day of work is on this calendar, in hours.
+
+        Core's average (hours_per_day) - except where a shift runs through
+        midnight. Core divides the hours by the pages of the calendar that
+        hold any (resource_calendar.py, _get_hours_per_day), and five nights
+        stand on six pages: 6.67 hours for a night of eight. There the hours
+        are divided by the days on which work begins.
+        """
+        self.ensure_one()
+        average = calendar.hours_per_day or 0.0
+        if calendar.flexible_hours or not any(
+                row.hour_to >= A_ROW_REACHES_MIDNIGHT_FROM for row in calendar.attendance_ids):
+            return average
+        monday = self._local_day(fields.Datetime.now())
+        monday -= timedelta(days=monday.weekday())
+        hours = begins = 0
+        over_midnight = False
+        # Two weeks, for the calendars that alternate them.
+        for day in (monday + timedelta(days=n) for n in range(14)):
+            day_begins, day_ends = self._local_days_bounds(day, day)
+            rows = calendar._attendance_intervals_batch(
+                day_begins, day_ends, resources=self.resource_id,
+                tz=timezone(self._local_tz()))[self.resource_id.id]
+            last_night = self._night_shift_through(day, calendar)
+            over_midnight |= bool(last_night)
+            # By the clock of the schedule: the night the clocks change in is no shorter.
+            hours += sum(row[2].duration_hours for row in rows)
+            begins += any(row[0] >= (last_night.ends if last_night else day_begins) for row in rows)
+        return hours / begins if over_midnight and begins else average
+
     def _shift_goes_on_until(self, shift):
         """Where the work of a shift over midnight ends for this person.
 

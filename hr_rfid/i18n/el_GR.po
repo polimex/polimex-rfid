@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-24 14:15\n"
+"PO-Revision-Date: 2026-12-24 15:11\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -2513,10 +2513,12 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__inputs_mask
 msgid ""
 "Binary mask that defines the type of each input (NC/NO). Each bit represents"
-" one input: 1 = Normally Closed, 0 = Normally Open."
+" one input: 1 = active when closed (NO contact), 0 = active when open (NC "
+"contact)."
 msgstr ""
-"Δυαδική μάσκα που ορίζει τον τύπο κάθε εισόδου (NC/NO). Κάθε bit "
-"αντιπροσωπεύει μία είσοδο: 1 = Κανονικά Κλειστό, 0 = Κανονικά Ανοιχτό."
+"Δυαδική μάσκα που ορίζει τον τύπο κάθε εισόδου (NC/NO). Κάθε bit αντιστοιχεί"
+" σε μία είσοδο: 1 = ενεργή όταν είναι κλειστή (επαφή NO), 0 = ενεργή όταν "
+"είναι ανοιχτή (επαφή NC)."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__rights_data
@@ -2671,48 +2673,56 @@ msgstr "Πλήθος Καρτών"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__2
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__2
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__2
 msgid "Card Denied"
 msgstr "Άρνηση Κάρτας"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__4
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__4
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__4
 msgid "Card Denied APB"
 msgstr "Άρνηση Κάρτας APB"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__8
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__8
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__8
 msgid "Card Denied Insert"
 msgstr "Άρνηση Κάρτας - Εισαγωγή"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__3
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__3
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__3
 msgid "Card Denied T/S"
 msgstr "Άρνηση Κάρτας T/S"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__9
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__9
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__9
 msgid "Card Ejected"
 msgstr "Εξαγωγή Κάρτας"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__1
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__1
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__1
 msgid "Card Granted"
 msgstr "Χορήγηση Κάρτας"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__6
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__6
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__6
 msgid "Card Granted (no entry)"
 msgstr "Χορήγηση Κάρτας (χωρίς είσοδο)"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__7
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__7
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__7
 msgid "Card Granted Insert"
 msgstr "Χορήγηση Κάρτας - Εισαγωγή"
@@ -2982,6 +2992,15 @@ msgid "Change and Apply for Everyone"
 msgstr "Αλλαγή και Εφαρμογή για Όλους"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_input_mask__waits_to_be_sent
+msgid ""
+"Changed before the controller had said how its inputs are set: sent as soon "
+"as it answers."
+msgstr ""
+"Άλλαξε πριν ο ελεγκτής αναφέρει πώς είναι ρυθμισμένες οι είσοδοί του: θα "
+"σταλεί μόλις απαντήσει."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_check_code
 msgid "Check Code"
 msgstr "Κωδικός ελέγχου"
@@ -3031,6 +3050,19 @@ msgstr ""
 "Επιλέξτε αυτό για αφαίρεση όλων των τρεχουσών ομάδων πρόσβασης πριν από την "
 "προσθήκη των νέων. Χρησιμοποιήστε με προσοχή - αυτό θα ανακαλέσει όλα τα "
 "υπάρχοντα δικαιώματα πρόσβασης."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_input_mask__i_mask
+msgid ""
+"Checked (as from the factory): the input is active when its contact closes -"
+" for a normally open (NO) button or sensor. Unchecked: the input is active "
+"when its contact opens or nothing is connected - for a normally closed (NC) "
+"one."
+msgstr ""
+"Επιλεγμένο (όπως από το εργοστάσιο): η είσοδος είναι ενεργή όταν κλείνει η "
+"επαφή της - για κανονικά ανοιχτό (NO) μπουτόν ή αισθητήρα. Μη επιλεγμένο: η "
+"είσοδος είναι ενεργή όταν ανοίγει η επαφή της ή δεν είναι συνδεδεμένο τίποτα"
+" - για κανονικά κλειστό (NC)."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__validator_id
@@ -5407,9 +5439,15 @@ msgid "Emergency Group"
 msgstr "Ομάδα Έκτακτης Ανάγκης"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__emergency_input
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_io_table_row__event_number__19
 msgid "Emergency Input"
 msgstr "Είσοδος Έκτακτης Ανάγκης"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__emergency_input_when_open
+msgid "Emergency Input When Open"
+msgstr "Είσοδος έκτακτης ανάγκης ενεργή όταν είναι ανοιχτή"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_view_kanban
@@ -6644,6 +6682,7 @@ msgstr "Αργία"
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__12
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__12
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__12
 msgid "Hotel Button Pressed"
@@ -7350,6 +7389,11 @@ msgid "Inherits From"
 msgstr "Κληρονομεί από"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid "Input"
+msgstr "Είσοδος"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__input_js
 msgid "Input JSON"
 msgstr "JSON Εισόδου"
@@ -7380,18 +7424,6 @@ msgid "Input must be unique!"
 msgstr "Η εισαγωγή πρέπει να είναι μοναδική!"
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_input_mask__i_mask
-msgid ""
-"Input type configuration: Checked = Normally Closed (NC), Unchecked = "
-"Normally Open (NO). NC means the circuit is closed when inactive, NO means "
-"the circuit is open when inactive."
-msgstr ""
-"Διαμόρφωση τύπου εισόδου: Ενεργοποιημένο = Κανονικά Κλειστό (NC), "
-"Απενεργοποιημένο = Κανονικά Ανοιχτό (NO). Το NC σημαίνει ότι το κύκλωμα "
-"είναι κλειστό όταν είναι ανενεργό, το NO σημαίνει ότι το κύκλωμα είναι "
-"ανοιχτό όταν είναι ανενεργό."
-
-#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__io_table
 msgid "Input/Output Table"
 msgstr "Πίνακας Εισόδου/Εξόδου"
@@ -7401,6 +7433,11 @@ msgstr "Πίνακας Εισόδου/Εξόδου"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_input_mask__input_count
 msgid "Inputs"
 msgstr "Είσοδοι"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__inputs_known
+msgid "Inputs Known"
+msgstr "Γνωστές είσοδοι"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__inputs_mask
@@ -10896,6 +10933,11 @@ msgid "Relay Output Mask"
 msgstr "Μάσκα εξόδων ρελέ"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__relay_output_mask_waits
+msgid "Relay Output Mask Waits"
+msgstr "Η μάσκα εξόδων ρελέ αναμένει"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__relay_time_factor
 msgid "Relay Time Factor"
 msgstr "Παράγοντας Χρόνου Relay"
@@ -11062,6 +11104,7 @@ msgstr "Αίτημα"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__64
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__64
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__64
 msgid "Request Instructions"
 msgstr "Οδηγίες Αιτήματος"
@@ -12945,6 +12988,27 @@ msgid "The contacts whose access permissions you want to modify."
 msgstr "Οι επαφές των οποίων τα δικαιώματα πρόσβασης θέλετε να τροποποιήσετε."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid ""
+"The controller has not said yet how its inputs are set. A change made here is\n"
+"                                        sent as soon as it answers."
+msgstr ""
+"Ο ελεγκτής δεν έχει αναφέρει ακόμη πώς είναι ρυθμισμένες οι είσοδοί του. Μια αλλαγή που γίνεται εδώ\n"
+"                                        θα σταλεί μόλις απαντήσει."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__inputs_known
+msgid ""
+"The controller has said how its inputs are set. Until then a change of an "
+"input waits for its answer: all inputs are written together, and one written"
+" without knowing it could open the doors."
+msgstr ""
+"Ο ελεγκτής έχει αναφέρει πώς είναι ρυθμισμένες οι είσοδοί του. Μέχρι τότε, η"
+" αλλαγή μιας εισόδου αναμένει την απάντησή του: όλες οι είσοδοι εγγράφονται "
+"μαζί και μια εγγραφή χωρίς να είναι γνωστή η ρύθμισή τους θα μπορούσε να "
+"ανοίξει τις πόρτες."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The controller mode value is invalid. Please check it!"
@@ -13193,6 +13257,16 @@ msgid ""
 msgstr ""
 "Οι πόρτες που θα ανοιχτούν ή κλειστούν. Μπορείτε να επιλέξετε πολλές πόρτες "
 "για να τις ελέγξετε ταυτόχρονα."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__emergency_input_when_open
+msgid ""
+"The emergency input is set to be active when its contact opens: with nothing"
+" connected to it, the doors open and stay open."
+msgstr ""
+"Η είσοδος έκτακτης ανάγκης έχει ρυθμιστεί να είναι ενεργή όταν ανοίγει η "
+"επαφή της: χωρίς να είναι συνδεδεμένο τίποτα σε αυτήν, οι πόρτες ανοίγουν "
+"και παραμένουν ανοιχτές."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__employee_id
@@ -13577,6 +13651,16 @@ msgid "The number is not in range"
 msgstr "Ο αριθμός δεν βρίσκεται εντός εύρους"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__emergency_input
+msgid ""
+"The number of the input the fire panel is connected to on this controller; 0"
+" when the model has none or its firmware does not turn that input over."
+msgstr ""
+"Ο αριθμός της εισόδου στην οποία είναι συνδεδεμένος ο πίνακας πυρανίχνευσης "
+"σε αυτόν τον ελεγκτή. Είναι 0 όταν το μοντέλο δεν διαθέτει τέτοια είσοδο ή "
+"το υλικολογισμικό του δεν αντιστρέφει αυτήν την είσοδο."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__pass_event_id
 msgid ""
 "The pass written when the module confirmed that the door opened. This is the"
@@ -13715,6 +13799,15 @@ msgid ""
 msgstr ""
 "Οι ρυθμίσεις πραγματικού χρόνου άλλαξαν και θα παραδοθούν στην επόμενη "
 "σύνδεση της συσκευής (check-in)."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__relay_output_mask_waits
+msgid ""
+"The relay output setting was changed before the controller had said how its "
+"inputs are set: sent as soon as it answers."
+msgstr ""
+"Η ρύθμιση εξόδων ρελέ άλλαξε πριν ο ελεγκτής αναφέρει πώς είναι ρυθμισμένες "
+"οι είσοδοί του: θα σταλεί μόλις απαντήσει."
 
 #. module: hr_rfid
 #. odoo-python
@@ -15106,6 +15199,11 @@ msgstr ""
 "Ιστορικό: παλαιά σάρωση από τη μνήμη της μονάδας, η οποία μόνο καταγράφεται."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_input_mask__waits_to_be_sent
+msgid "Waits To Be Sent"
+msgstr "Αναμένει αποστολή"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
 msgid "Web"
 msgstr "Web"
@@ -15758,12 +15856,14 @@ msgstr "Ζώνη"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__10
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__10
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__10
 msgid "Zone Arm"
 msgstr "Ενεργοποίηση Ζώνης"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__5
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__5
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__5
 msgid "Zone Arm Denied"
 msgstr "Απόρριψη Ενεργοποίησης Ζώνης"
@@ -15787,12 +15887,14 @@ msgstr "Πλήθος Ζωνών"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__11
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__11
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__11
 msgid "Zone Disarm"
 msgstr "Απενεργοποίηση Ζώνης"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__15
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__15
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__15
 msgid "Zone Disarm Denied"
 msgstr "Απόρριψη Απενεργοποίησης Ζώνης"
@@ -16014,6 +16116,19 @@ msgstr "σε Ομάδες Πρόσβασης"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_form
 msgid "in Zones"
 msgstr "σε Ζώνες"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid ""
+"is the emergency input, and\n"
+"                                        it is unchecked: with nothing connected to it, the doors open and stay open. Leave it\n"
+"                                        unchecked only when the fire panel is connected to it through a normally closed (NC)\n"
+"                                        contact."
+msgstr ""
+"είναι η είσοδος έκτακτης ανάγκης και\n"
+"                                        δεν είναι επιλεγμένη: χωρίς να είναι συνδεδεμένο τίποτα σε αυτήν, οι πόρτες ανοίγουν και παραμένουν ανοιχτές. Αφήστε την\n"
+"                                        μη επιλεγμένη μόνο όταν ο πίνακας πυρανίχνευσης είναι συνδεδεμένος σε αυτήν μέσω κανονικά κλειστής (NC)\n"
+"                                        επαφής."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz

@@ -2,7 +2,7 @@
 id: hr_attendance_late
 title: Late Attendance
 module: hr_attendance_late
-module_version: 19.0.2.4.4
+module_version: 19.0.2.4.6
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Enhances employee attendance tracking with additional work time calculations
 last_updated: '2026-12-24'
-source_digest: sha256:8792b5d03cf9fa696b1fe7069e5a2245d6eb102ba83729eac9fca915566adc53
+source_digest: sha256:7dbc7727fc374f5c8d6a65a959e54a4616a8662fc1977c8a4d2e077663d51121
 depends:
 - hr_attendance
 - digest
@@ -73,7 +73,7 @@ chunking:
 ---
 
 
-# Late Attendance - `hr_attendance_late` v19.0.2.4.4
+# Late Attendance - `hr_attendance_late` v19.0.2.4.6
 
 Enhances employee attendance tracking with additional work time calculations
 
@@ -85,7 +85,7 @@ Enhances employee attendance tracking with additional work time calculations
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendance_late`
-- **Version**: `19.0.2.4.4`
+- **Version**: `19.0.2.4.6`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -282,7 +282,14 @@ is two and a half hours late for Monday. The day after the last night of the
 week has no row of its own. A public holiday or a day off on the day the shift
 begins takes the whole night; one on the next day takes only the hours after
 midnight. On a schedule with **Daily Ranges Are Shifts** every
-range is still measured by itself.
+range is a shift, and the person is measured against the one they worked. The
+night one, entered as 22:00-24:00 and 00:00-06:00, is one shift of eight hours,
+also when nobody came for it. Two ranges that meet at midnight are one shift up
+to 12 hours together; longer, they are two shifts that follow one another
+(16:00-24:00 and 00:00-08:00). Whoever comes in during the night is counted on
+the shift whose beginning is nearer: at 05:50 on the morning one, at 01:00 on
+the night one. Whoever has been there for most of the night stays on it, also
+when they go out and come back.
 
 Night work (22:00-06:00) is counted
 by the clock of the day worked, also when a winter day is recomputed in
@@ -498,7 +505,7 @@ Python class `Digest` in `models/digest.py:8`.  Model.  Inherits: `digest.digest
 | `kpi_hr_rfid_att_no_show_value` | Integer | Kpi Hr Rfid Att No Show Value |  | - | Live count of scheduled employees with no attendance (no-show) during the digest window. |
 
 ### `hr.attendance` <a id='model-hr-attendance'></a>
-Python class `HrAttendance` in `models/hr_attendance.py:6`.  Model.  Inherits: `hr.attendance`.
+Python class `HrAttendance` in `models/hr_attendance.py:7`.  Model.  Inherits: `hr.attendance`.
 
 #### Notable methods
 
@@ -554,7 +561,7 @@ Python class `Department` in `models/hr_department.py:5`.  Model.  Inherits: `hr
 | `ignore_extra_time` | Float | Ignore Extra Time |  | ✓ | Times smaller than this will be ignored in the calculations on a daily basis. |
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_employee.py:14`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_employee.py:21`.  Model.  Inherits: `hr.employee`.
 
 #### Fields
 
@@ -571,7 +578,7 @@ Python class `HrEmployee` in `models/hr_employee.py:14`.  Model.  Inherits: `hr.
 - **`update_extra_attendance_data(self, from_datetime, to_datetime=None, overwrite_existing=False)`** - decorators: -
   - Update attendance extra records for employees in date range.
   - effects: `log_error`, `log_info`, `log_warn`, `sudo`
-  - touches: `hr.attendance`, `hr.attendance.extra`
+  - touches: `hr.attendance.extra`
 - **`get_work_time_details(self, for_date, work_time_ranges, attendance_ranges, day_period=(time(6, 0), time(22, 0)), owed_ranges=None, overtime_ranges=None)`** - decorators: `@api.model`
   - Calculate detailed work time metrics for a specific date.
   - effects: `log_debug`
@@ -632,7 +639,12 @@ Python class `WizardHrEmployee` in `wizards/hr_attendance_extra_wizard.py:5`.  T
 
 ## Module Constants <a id='constants'></a>
 
-No module-level UPPER_CASE constants are declared by this module.
+UPPER_CASE module-level assignments - rates, mappings, priority tables, status maps. Answer 'what values does the module hard-code?' here.
+
+
+### `models/hr_employee.py`
+
+- **`A_SHIFT_ON_TWO_ROWS_IS_UP_TO`** *(scalar)* = `12`  - line 18
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -896,6 +908,6 @@ Commit `8a074b5388` (2022-05-12): fix from 14.0
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendance_late`
-- Source digest: `sha256:8792b5d03cf9fa696b1fe7069e5a2245d6eb102ba83729eac9fca915566adc53`
-- Generated at: `2026-12-24T12:57:07+00:00`
+- Source digest: `sha256:7dbc7727fc374f5c8d6a65a959e54a4616a8662fc1977c8a4d2e077663d51121`
+- Generated at: `2026-12-24T14:00:39+00:00`
 - Generator: `polimex_module_knowledge`

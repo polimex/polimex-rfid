@@ -14,7 +14,9 @@ controllers - for whoever maintains or supports this module.
 ### Commands in `hr.rfid.command`
 
 - **`_next_waiting(self, webstack)`**
-  - The next command to hand to a module: the oldest in `Wait`. The one rule
+  - The next command to hand to a module: a door opened or closed from the
+    screen first (unless an older command about the same output waits), then
+    the oldest in `Wait`. The one rule
     for both deliveries - `hr.rfid.webstack.check_for_unsent_cmd` (the reply
     to a module's report) and the real-time channel
     (`_ws_publish_next_command`, `_ws_on_connect_sync`).
@@ -165,7 +167,39 @@ controllers - for whoever maintains or supports this module.
 - **A late passage** (`hr.rfid.zone._passage_is_overtaken`): a granted passage more than `LATE_PASSAGE_AFTER_MINUTES` (10) old on arrival, with a newer one of the same person through a door of the zone, does not change the zone's people or the anti-passback flags; it is still recorded and still counts for attendance by its own time. A "newer" passage stamped after the server's own time is not counted (a controller with its clock ahead), and a passage that is not late always moves the zone. Each skip is logged at INFO with both passages.
 - **Vending without a server for it** (`_hw_vending_request_for_balance`): logged as "the vending add-on is not installed here" and accepted. Reached only on a site without `hr_rfid_vending`: the add-on overrides `_hw_parse_event` and answers the reports of vending controllers itself, on the classic route and in real time alike.
 
+### The inputs of a controller (`hr.rfid.ctrl.input.mask`)
+
+- **FB (read) and DD (write)** carry seven inputs to a byte
+  (`INPUTS_IN_A_MASK_BYTE`), two bytes of inputs and two of outputs (relay
+  controllers). Bit 1: active when closed. Before 19.0.2.37.8 the second byte
+  was read as zeros, and the next change of any input wrote it back: the
+  emergency input of iCON130, iCON180 and the turnstile was turned over and the
+  doors stayed open.
+- **`inputs_known`**: the controller has answered FB. Until then
+  `write_input_masks_cmd()` asks (FB) instead of writing; what a person changed
+  carries `waits_to_be_sent` (`relay_output_mask_waits` for the relay outputs)
+  and `process_input_masks()` sends it after the answer. A controller that never
+  answered is asked again with the clocks (`_send_inputs_still_waiting`, every
+  3 hours); one replaced by another device, or that reports another firmware,
+  is asked anew. An answer too short for the inputs the controller has is not
+  taken (a warning in the log). **Read Input Masks** on the form asks at any time.
+- An FB answer older than a DD still waiting is left aside: it is the state
+  before that change. A failed DD sent again is made from the inputs as they
+  are set now; when they are no longer as it asked, it is not sent and the
+  screen says so.
+- **Upgrade to 19.0.2.37.8**: controllers with more than 7 inputs and relay
+  controllers are asked again. One whose emergency input was already turned over
+  shows the warning on its form after it answers - check the input there.
+
 ### Cards and their schedules
+
+- **`hr.rfid.card._take_the_doors_of_the_holder(old_pin)`**
+  - A card given to another person opens what that person may open NOW: access
+    expired, not started or with its visits used up gives no door
+    (`_filter_active`), and the schedule, alarm right and PIN are the new
+    holder's. The upgrade to 19.0.2.37.8 takes from the cards the doors only
+    such idle access gives; a schedule left from an earlier holder is corrected
+    by "Reload cards" on the controller or by the next change of the card.
 
 - **`hr.rfid.access.group.door.rel._check_schedule_fits_the_controller()`**
   - Refuses a schedule above what the door's controller holds for a card: `hr.rfid.ctrl._card_schedule_max()` from `controllers/polimex.py` `CARD_SCHEDULE_MAX` (protocol D47: iCON130/iCON180/hotel 0-3, iCON110/iCON115/turnstile 0-15, others no known limit). The controller would otherwise refuse the whole card write (e=4). A controller that refuses a card anyway is explained in its system events by `hr.rfid.command._explain_a_refused_card_schedule()` (D1 with error 4 and a schedule above the limit).

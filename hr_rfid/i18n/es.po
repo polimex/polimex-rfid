@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-24 14:21\n"
+"PO-Revision-Date: 2026-12-24 15:16\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -2505,10 +2505,12 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__inputs_mask
 msgid ""
 "Binary mask that defines the type of each input (NC/NO). Each bit represents"
-" one input: 1 = Normally Closed, 0 = Normally Open."
+" one input: 1 = active when closed (NO contact), 0 = active when open (NC "
+"contact)."
 msgstr ""
 "Máscara binaria que define el tipo de cada entrada (NC/NO). Cada bit "
-"representa una entrada: 1 = Normalmente Cerrado, 0 = Normalmente Abierto."
+"representa una entrada: 1 = activa cuando está cerrada (contacto NO), 0 = "
+"activa cuando está abierta (contacto NC)."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__rights_data
@@ -2664,48 +2666,56 @@ msgstr "Recuento de Tarjetas"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__2
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__2
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__2
 msgid "Card Denied"
 msgstr "Tarjeta Denegada"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__4
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__4
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__4
 msgid "Card Denied APB"
 msgstr "Tarjeta Denegada APB"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__8
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__8
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__8
 msgid "Card Denied Insert"
 msgstr "Tarjeta Denegada (Inserción)"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__3
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__3
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__3
 msgid "Card Denied T/S"
 msgstr "Tarjeta Denegada T/S"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__9
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__9
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__9
 msgid "Card Ejected"
 msgstr "Tarjeta Expulsada"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__1
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__1
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__1
 msgid "Card Granted"
 msgstr "Tarjeta Concedida"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__6
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__6
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__6
 msgid "Card Granted (no entry)"
 msgstr "Tarjeta Concedida (sin entrada)"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__7
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__7
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__7
 msgid "Card Granted Insert"
 msgstr "Tarjeta Concedida (Inserción)"
@@ -2975,6 +2985,15 @@ msgid "Change and Apply for Everyone"
 msgstr "Cambiar y Aplicar para Todos"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_input_mask__waits_to_be_sent
+msgid ""
+"Changed before the controller had said how its inputs are set: sent as soon "
+"as it answers."
+msgstr ""
+"Modificado antes de que el controlador indicara cómo están configuradas sus "
+"entradas: se enviará en cuanto responda."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_check_code
 msgid "Check Code"
 msgstr "Código de verificación"
@@ -3023,6 +3042,19 @@ msgstr ""
 "Marque esta opción para eliminar todos los grupos de acceso actuales antes "
 "de añadir los nuevos. Úselo con precaución: esto revocará todos los permisos"
 " de acceso existentes."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_input_mask__i_mask
+msgid ""
+"Checked (as from the factory): the input is active when its contact closes -"
+" for a normally open (NO) button or sensor. Unchecked: the input is active "
+"when its contact opens or nothing is connected - for a normally closed (NC) "
+"one."
+msgstr ""
+"Marcado (como viene de fábrica): la entrada está activa cuando su contacto "
+"se cierra, para un botón o sensor normalmente abierto (NO). Desmarcado: la "
+"entrada está activa cuando su contacto se abre o no hay nada conectado, para"
+" uno normalmente cerrado (NC)."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__validator_id
@@ -5369,9 +5401,15 @@ msgid "Emergency Group"
 msgstr "Grupo de Emergencia"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__emergency_input
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_io_table_row__event_number__19
 msgid "Emergency Input"
 msgstr "Entrada de Emergencia"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__emergency_input_when_open
+msgid "Emergency Input When Open"
+msgstr "Entrada de emergencia con contacto abierto"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_view_kanban
@@ -6619,6 +6657,7 @@ msgstr "Festivo"
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__12
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__12
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__12
 msgid "Hotel Button Pressed"
@@ -7326,6 +7365,11 @@ msgid "Inherits From"
 msgstr "Hereda de"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid "Input"
+msgstr "Entrada"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__input_js
 msgid "Input JSON"
 msgstr "JSON de Entrada"
@@ -7356,18 +7400,6 @@ msgid "Input must be unique!"
 msgstr "¡La entrada debe ser única!"
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_input_mask__i_mask
-msgid ""
-"Input type configuration: Checked = Normally Closed (NC), Unchecked = "
-"Normally Open (NO). NC means the circuit is closed when inactive, NO means "
-"the circuit is open when inactive."
-msgstr ""
-"Configuración del tipo de entrada: Marcado = Normalmente Cerrado (NC), Sin "
-"marcar = Normalmente Abierto (NO). NC significa que el circuito está cerrado"
-" cuando está inactivo, NO significa que el circuito está abierto cuando está"
-" inactivo."
-
-#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__io_table
 msgid "Input/Output Table"
 msgstr "Tabla de Entrada/Salida"
@@ -7377,6 +7409,11 @@ msgstr "Tabla de Entrada/Salida"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_input_mask__input_count
 msgid "Inputs"
 msgstr "Entradas"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__inputs_known
+msgid "Inputs Known"
+msgstr "Entradas conocidas"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__inputs_mask
@@ -10866,6 +10903,11 @@ msgid "Relay Output Mask"
 msgstr "Máscara de salida del relé"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__relay_output_mask_waits
+msgid "Relay Output Mask Waits"
+msgstr "Máscara de salida del relé pendiente"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__relay_time_factor
 msgid "Relay Time Factor"
 msgstr "Factor de tiempo del relé"
@@ -11024,6 +11066,7 @@ msgstr "Solicitud"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__64
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__64
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__64
 msgid "Request Instructions"
 msgstr "Instrucciones de solicitud"
@@ -12918,6 +12961,27 @@ msgid "The contacts whose access permissions you want to modify."
 msgstr "Los contactos cuyos permisos de acceso desea modificar."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid ""
+"The controller has not said yet how its inputs are set. A change made here is\n"
+"                                        sent as soon as it answers."
+msgstr ""
+"El controlador aún no ha indicado cómo están configuradas sus entradas. Un cambio realizado aquí se\n"
+"                                        envía en cuanto responda."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__inputs_known
+msgid ""
+"The controller has said how its inputs are set. Until then a change of an "
+"input waits for its answer: all inputs are written together, and one written"
+" without knowing it could open the doors."
+msgstr ""
+"El controlador ha indicado cómo están configuradas sus entradas. Hasta "
+"entonces, el cambio de una entrada espera su respuesta: todas las entradas "
+"se escriben juntas, y una escrita sin conocer este dato podría abrir las "
+"puertas."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The controller mode value is invalid. Please check it!"
@@ -13161,6 +13225,16 @@ msgid ""
 msgstr ""
 "Las puertas que se abrirán o cerrarán. Puede seleccionar varias puertas para"
 " controlarlas simultáneamente."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__emergency_input_when_open
+msgid ""
+"The emergency input is set to be active when its contact opens: with nothing"
+" connected to it, the doors open and stay open."
+msgstr ""
+"La entrada de emergencia está configurada para estar activa cuando su "
+"contacto se abre: si no hay nada conectado a ella, las puertas se abren y "
+"permanecen abiertas."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__employee_id
@@ -13540,6 +13614,16 @@ msgid "The number is not in range"
 msgstr "El número no está en el rango"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__emergency_input
+msgid ""
+"The number of the input the fire panel is connected to on this controller; 0"
+" when the model has none or its firmware does not turn that input over."
+msgstr ""
+"El número de la entrada a la que está conectada la central de incendios en "
+"este controlador; 0 cuando el modelo no dispone de ninguna o su firmware no "
+"invierte esa entrada."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__pass_event_id
 msgid ""
 "The pass written when the module confirmed that the door opened. This is the"
@@ -13675,6 +13759,16 @@ msgid ""
 "The real-time settings changed and will be delivered on the next check-in."
 msgstr ""
 "Los ajustes en tiempo real cambiaron y se entregarán en el próximo check-in."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__relay_output_mask_waits
+msgid ""
+"The relay output setting was changed before the controller had said how its "
+"inputs are set: sent as soon as it answers."
+msgstr ""
+"El ajuste de la salida del relé se modificó antes de que el controlador "
+"indicara cómo están configuradas sus entradas: se enviará en cuanto "
+"responda."
 
 #. module: hr_rfid
 #. odoo-python
@@ -15051,6 +15145,11 @@ msgstr ""
 "Historial: una lectura antigua de la memoria del módulo, solo registrada."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_input_mask__waits_to_be_sent
+msgid "Waits To Be Sent"
+msgstr "Pendiente de envío"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
 msgid "Web"
 msgstr "Web"
@@ -15700,12 +15799,14 @@ msgstr "Zona"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__10
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__10
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__10
 msgid "Zone Arm"
 msgstr "Armado de zona"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__5
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__5
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__5
 msgid "Zone Arm Denied"
 msgstr "Armado de zona denegado"
@@ -15729,12 +15830,14 @@ msgstr "Recuento de zonas"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__11
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__11
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__11
 msgid "Zone Disarm"
 msgstr "Desarmado de zona"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__15
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__15
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__15
 msgid "Zone Disarm Denied"
 msgstr "Desarmado de zona denegado"
@@ -15956,6 +16059,18 @@ msgstr "en Grupos de acceso"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_form
 msgid "in Zones"
 msgstr "en Zonas"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid ""
+"is the emergency input, and\n"
+"                                        it is unchecked: with nothing connected to it, the doors open and stay open. Leave it\n"
+"                                        unchecked only when the fire panel is connected to it through a normally closed (NC)\n"
+"                                        contact."
+msgstr ""
+"es la entrada de emergencia, y\n"
+"                                        está desmarcada: si no hay nada conectado a ella, las puertas se abren y permanecen abiertas. Déjela\n"
+"                                        desmarcada solo cuando la central de incendios esté conectada a ella mediante un contacto normalmente cerrado (NC)."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz

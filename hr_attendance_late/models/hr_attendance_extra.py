@@ -253,11 +253,9 @@ class HrAttendanceExtra(models.Model):
 
     def open_attendance_logs(self):
         self.ensure_one()
-        day_start, day_end, _night = self.employee_id._working_day(self.for_date)
         domain = [
             ('employee_id', '=', self.employee_id.id),
-            ('check_in', '>=', day_start),
-            ('check_in', '<', day_end),
+            ('id', 'in', self.employee_id._stays_of_working_day(self.for_date).ids),
         ]
         res = self.env['ir.actions.act_window']._for_xml_id('hr_attendance.hr_attendance_action')
         res.update(

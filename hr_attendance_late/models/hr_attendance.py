@@ -1,4 +1,5 @@
 from collections import defaultdict
+from datetime import timedelta
 
 from odoo import api, models
 
@@ -51,7 +52,13 @@ class HrAttendance(models.Model):
                 employee_dates[employee].add(employee._local_day(attendance.check_in))
                 continue
             if attendance.check_in:
-                employee_dates[employee].add(employee._working_day_of(attendance.check_in))
+                day = employee._working_day_of(attendance.check_in)
+                employee_dates[employee].add(day)
+                if (employee._calendar_in_force(day).daily_ranges_are_shifts
+                        and employee._shift_running_at_the_start_of(day + timedelta(days=1))):
+                    # How long they stayed says whether the next stay before
+                    # its end is still of this night.
+                    employee_dates[employee].add(day + timedelta(days=1))
             if attendance.check_out:
                 employee_dates[employee].add(employee._working_day_of(attendance.check_out))
         return employee_dates

@@ -453,7 +453,7 @@ class HrRfidCommands(models.Model):
         over = self.filtered(lambda cmd: cmd.status in ['Failure', 'Process'])
         # An old "give" sent after the card was taken away would open the door.
         replaced = over.filtered(lambda cmd: (
-            cmd._newer_about_the_same() or cmd._goes_after_an_off() or cmd._is_the_off_before_an_on()
+            cmd._newer_about_the_same() or cmd.cmd == 'DD' or cmd._goes_after_an_off() or cmd._is_the_off_before_an_on()
             or cmd._writes_over_alarm_state() or (cmd.alarm_delays_asked and cmd._newer_alarm_delays())
             or (cmd._switches_alarm_lines() and cmd.controller_id._keeps_alarm_state_in_io_table())))
         outdated = replaced.filtered(lambda cmd: not cmd._ask_again_what_still_holds())
@@ -782,24 +782,27 @@ class HrRfidCommands(models.Model):
         """The next command to hand to this module: the oldest one that waits.
 
         In the order they were asked for - the set-up of a controller is a
-        sequence, and so is what happens to one card. One rule for both
-        deliveries: the answer to a module's report and the real-time channel
-        ask it here.
+        sequence, and so is what happens to one card. Only a door opened or
+        closed from the screen goes before the rest: somebody stands there,
+        and behind the cards of a large change it would wait past its moment
+        and be closed unsent. One rule for both deliveries: the answer to a
+        module's report and the real-time channel ask it here.
         """
         self._close_past_their_moment(webstack)
         waiting = Domain([
             ('webstack_id', '=', webstack.id),
             ('status', '=', 'Wait'),
         ]) & self._still_in_time_domain()
-        if webstack._line_rests():
-            # A door is still tried: whether the line is free by now, only the
-            # module knows, and somebody stands there.
-            waiting &= Domain('single_attempt', '=', True) & Domain(
-                'cmd', 'not in', polimex.ROUTINE_COMMANDS)
-            # Not past an older command about the same output: handed over
-            # after this one, that would undo it.
-            return self.search(waiting, order='id asc').filtered(
-                lambda c: not c._waits_behind_another())[:1]
+        doors = self.search(
+            waiting & Domain('single_attempt', '=', True)
+            & Domain('cmd', 'not in', polimex.ROUTINE_COMMANDS), order='id asc')
+        # Not past an older command about the same output: handed over after
+        # this one, that would undo it.
+        door = doors.filtered(lambda c: not c._waits_behind_another())[:1]
+        if door or webstack._line_rests():
+            # A door is tried also while the line rests: whether it is free by
+            # now, only the module knows.
+            return door
         command = self.search(waiting, order='id asc', limit=1)
         if not command and webstack.line_taken_until:
             # Nothing waits for the line any more: the next time it is taken
@@ -1197,6 +1200,7 @@ class HrRfidCommands(models.Model):
         ws_env = self.env['hr.rfid.webstack']
 
         ws_env.search([('active', '=', True)]).mapped('controllers').synchronize_clock_cmd()
+        self.env['hr.rfid.ctrl']._send_inputs_still_waiting()
 
     @api.model
     def _read_statuses(self):
@@ -1424,6 +1428,14 @@ class HrRfidCommands(models.Model):
         :return: whether there were any
         """
         self.ensure_one()
+        if self.cmd == 'DD' and not self._newer_about_the_same():
+            # All inputs go together: as they are set now, not as they were.
+            if not self.controller_id._inputs_still_as_asked(self.cmd_data):
+                return False
+            if not self.controller_id.inputs_known:
+                self.controller_id._inputs_wait_for_the_answer()
+            self.controller_id.write_input_masks_cmd()
+            return True
         if self._goes_after_an_off() and not self._newer_about_the_same():
             self.controller_id.with_context(rfid_output_once=self.single_attempt).change_output_state(
                 int(self.cmd_data[:2], 16), 1, 0)
@@ -1495,6 +1507,8 @@ class HrRfidCommands(models.Model):
             or (c.cmd == 'DC' and c.cmd_data == '0303')
             or c._what_it_sets(c._as_asked()) is not None
             or c.alarm_delays_asked
+            # What was changed on its inputs waits for this answer.
+            or (c.cmd in ('FB', 'F0') and not c.controller_id.inputs_known)
         )
         for controller in undelivered.controller_id:
             undelivered.filtered(lambda c, moved=controller: c.controller_id == moved).write({
@@ -1743,6 +1757,12 @@ class HrRfidCommands(models.Model):
             # was a working controller keeps its doors and its events.
             if not self.controller_id.serial_number:
                 self.controller_id.unlink()
+            else:
+                # Another device answers there now: nothing about the inputs
+                # of the old one goes to it.
+                self.controller_id._hold_back_inputs()
+                self.controller_id.with_context(from_controller=True).write({
+                    'inputs_known': False, 'another_one_answers': True})
             return
 
         old_reader_count = len(self.controller_id.reader_ids)
@@ -1932,15 +1952,24 @@ class HrRfidCommands(models.Model):
             'max_cards_count': max_cards_count,
             'max_events_count': max_events_count,
             'last_f0_read': fields.Datetime.now(),
+            'another_one_answers': False,
         }
         if (self.controller_id.hw_version, self.controller_id.serial_number) != (hw_ver, serial_num):
             # Another device in its place: what the old one said about its
-            # hotel readers does not hold for it.
+            # hotel readers and its inputs does not hold for it.
             ctrl_dict.update({
                 'hotel_readers': 0,
                 'hotel_readers_card_presence': 0,
                 'hotel_readers_buttons_pressed': 0,
             })
+        other_firmware = ctrl_already_existed and self.controller_id.sw_version != sw_ver
+        if other_firmware or (self.controller_id.hw_version, self.controller_id.serial_number) != (hw_ver, serial_num):
+            # Another device, or a firmware that may read the same bytes about
+            # its inputs in another way: it is asked how they are set.
+            ctrl_dict['inputs_known'] = False
+            if other_firmware and self.controller_id.inputs_known:
+                # What was changed while it was known goes out as changed.
+                self.controller_id._hold_back_inputs()
         # Bit 3 is dual person mode only where the controller carries it out
         # (iCON50 reports its anti-passback there); elsewhere the saved choice
         # stays as it is.
@@ -1954,6 +1983,10 @@ class HrRfidCommands(models.Model):
                 self.controller_id.change_io_table(new_io)
         else:
             self.controller_id.with_context({'from_controller': True}).write(ctrl_dict)
+        if not self.controller_id.inputs_known:
+            self.controller_id._hold_back_inputs()
+            if ctrl_already_existed:
+                self.controller_id._ask_for_the_inputs()
 
         cmd_env = self.env['hr.rfid.command'].sudo()
 

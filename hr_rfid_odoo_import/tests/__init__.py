@@ -31,3 +31,4 @@ from . import test_source_address
 from . import test_a_stay_recorded_here_is_kept
 from . import test_a_lost_link_is_never_silent
 from . import test_a_second_run_counts_what_was_already_here
+from . import test_inputs_are_asked_from_the_controller

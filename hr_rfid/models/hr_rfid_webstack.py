@@ -1616,11 +1616,28 @@ class HrRfidWebstack(models.Model):
                     'io_table': controller._with_rows_still_waiting(response['d'])
                 })
         if response['c'] == 'FB':
-            input_masks = 0
-            byte_data = bytes.fromhex(response['d'])
-            for i in range(2):
-                input_masks += byte_data[i] & 0x7F << (i * 8)
-            controller.process_input_masks(input_masks, output_relay_mask = byte_data[2:])
+            byte_data = bytes.fromhex(response['d'] or '')
+            input_masks = polimex.input_masks_from_bytes(byte_data)
+            if not controller.inputs_known:
+                # A change made before anything was known of the inputs is not
+                # newer than the answer, it waits for it.
+                controller._hold_back_inputs()
+            if controller.another_one_answers:
+                # These are the inputs of the one that answers in its place.
+                controller._ask_for_the_inputs()
+            elif len(byte_data) * polimex.INPUTS_IN_A_MASK_BYTE < min(
+                    controller.inputs, polimex.INPUT_MASK_BYTES * polimex.INPUTS_IN_A_MASK_BYTE):
+                # Nothing is said of the last inputs: they stay not known, and
+                # the screen says so.
+                _logger.warning(
+                    'Controller %s answered with %d bytes for its %d inputs: not taken.',
+                    controller.id, len(byte_data), controller.inputs)
+            # Changed after the reading was asked: this is the state before it.
+            elif not command_env.search_count([
+                ('controller_id', '=', controller.id), ('cmd', '=', 'DD'),
+                ('status', 'in', ('Wait', 'Process')), ('id', '>', command.id),
+            ], limit=1):
+                controller.process_input_masks(input_masks, output_relay_mask=byte_data[2:])
         if response['c'] == 'FC':
             # One byte of flags: bit 0 checks the pair of readers of door 1,
             # bit 1 the pair of door 2 - the same numbers the door's own

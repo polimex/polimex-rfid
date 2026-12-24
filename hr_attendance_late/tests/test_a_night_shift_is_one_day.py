@@ -286,10 +286,158 @@ class TestANightShiftIsOneDay(TransactionCase):
         self.assertAlmostEqual(row.overtime, 3.0, 2)
         self.assertAlmostEqual(row.overtime_night, 3.0, 2)
 
-    def test_rows_that_are_shifts_are_measured_as_before(self):
-        """NEGATIVE: on such a calendar a shift is a row of the day."""
-        self.calendar.daily_ranges_are_shifts = True
-
-        self.assertEqual(
-            self.guard._working_day(MONDAY + timedelta(days=1))[0], self._at(1, 0)
+    def _three_shifts(self, *shifts):
+        self.guard.resource_calendar_id = self._calendar(
+            "Shifts",
+            [(day, "morning", *rows) for day in range(5) for rows in shifts],
+            daily_ranges_are_shifts=True,
         )
+
+    def test_the_third_shift_is_a_shift_of_eight_hours(self):
+        """On a calendar whose rows are shifts the night stands on two of them."""
+        self._three_shifts((0, 6), (6, 14), (14, 22), (22, 24))
+        self._stay(self._at(0, 21, 50), self._at(1, 6))
+
+        row = self._week()[0]
+
+        self.assertAlmostEqual(row.theoretical_work_time, 8.0, 2)
+        self.assertAlmostEqual(row.actual_work_time, 8.0, 2)
+        self.assertAlmostEqual(row.actual_work_time_night, 8.0, 2)
+        self.assertEqual(row.overtime, 0)
+        self.assertEqual(row.shift_number, 4)
+
+    def test_the_first_and_the_second_shift_are_what_they_were(self):
+        """NEGATIVE: also for whoever comes ten minutes before the night is over."""
+        self._three_shifts((0, 6), (6, 14), (14, 22), (22, 24))
+        self._stay(self._at(0, 5, 50), self._at(0, 14))
+        self._stay(self._at(1, 14), self._at(1, 23))
+
+        week = self._week()
+
+        self.assertAlmostEqual(week[0].theoretical_work_time, 8.0, 2)
+        self.assertAlmostEqual(week[0].actual_work_time, 8.0, 2)
+        self.assertEqual(week[0].shift_number, 2)
+        self.assertAlmostEqual(week[1].actual_work_time, 8.0, 2)
+        self.assertAlmostEqual(week[1].overtime, 1.0, 2)
+        self.assertEqual(week[1].shift_number, 3)
+
+    def test_two_shifts_that_meet_at_midnight_stay_two(self):
+        """NEGATIVE: four to midnight is a whole shift, not half of a longer one."""
+        self._three_shifts((0, 8), (8, 16), (16, 24))
+        self._stay(self._at(0, 16), self._at(1, 1))
+
+        row = self._week()[0]
+
+        self.assertAlmostEqual(row.theoretical_work_time, 8.0, 2)
+        self.assertAlmostEqual(row.actual_work_time, 8.0, 2)
+        self.assertEqual(row.early_leave_time, 0)
+        self.assertAlmostEqual(row.overtime, 1.0, 2)
+
+    def test_the_morning_after_the_last_night_is_no_absence(self):
+        """Saturday holds only the end of Friday's night."""
+        self.calendar.daily_ranges_are_shifts = True
+        for day in range(5):
+            self._stay(self._at(day, 22), self._at(day + 1, 6))
+
+        week = self._week()
+
+        self.assertEqual(sorted(week), [0, 1, 2, 3, 4])
+        self.assertEqual({row.actual_work_time for row in week.values()}, {8.0})
+
+    def test_a_missed_night_in_the_middle_of_the_week_is_eight_hours(self):
+        self.calendar.daily_ranges_are_shifts = True
+        for day in (0, 2):
+            self._stay(self._at(day, 22), self._at(day + 1, 6))
+
+        week = self._week()
+
+        self.assertAlmostEqual(week[1].theoretical_work_time, 8.0, 2)
+        self.assertEqual(week[1].actual_work_time, 0)
+        self.assertAlmostEqual(week[2].actual_work_time, 8.0, 2)
+
+    def test_called_in_on_the_day_the_last_night_ends(self):
+        self.calendar.daily_ranges_are_shifts = True
+        self._stay(self._at(4, 22), self._at(5, 6))
+        self._stay(self._at(5, 14), self._at(5, 18))
+
+        saturday = self._week()[5]
+
+        self.assertAlmostEqual(saturday.extra_time, 4.0, 2)
+        self.assertEqual(saturday.late_time, 0)
+        self.assertEqual(saturday.theoretical_work_time, 0)
+
+    def test_a_night_with_a_break_outside_is_one_night(self):
+        """And the entry after midnight takes nothing from the next one."""
+        self._three_shifts((0, 6), (6, 14), (14, 22), (22, 24))
+        self._stay(self._at(0, 22), self._at(1, 2))
+        self._stay(self._at(1, 2, 30), self._at(1, 6))
+        self._stay(self._at(1, 22), self._at(2, 6))
+
+        week = self._week()
+
+        self.assertAlmostEqual(week[0].actual_work_time, 7.5, 2)
+        self.assertEqual(week[0].overtime, 0)
+        self.assertEqual(week[0].attendance_count, "2")
+        self.assertAlmostEqual(week[1].actual_work_time, 8.0, 2)
+        self.assertEqual(week[1].early_come_time, 0)
+
+    def test_whoever_comes_early_for_the_morning_is_not_on_the_night(self):
+        """Also while still at work, and with the badge read twice."""
+        self._three_shifts((0, 6), (6, 14), (14, 22), (22, 24))
+        self._stay(self._at(0, 14), self._at(0, 22, 30))
+        tuesday = MONDAY + timedelta(days=1)
+
+        stay = self._stay(self._at(1, 5, 50), False)
+
+        self.assertEqual(self.guard._working_day_of(stay.check_in), tuesday)
+        stay.check_out = self._at(1, 5, 58)
+        self._stay(self._at(1, 6, 5), self._at(1, 14))
+        monday, tuesday = (self._week()[day] for day in (0, 1))
+        self.assertEqual(monday.attendance_count, "1")
+        self.assertAlmostEqual(monday.actual_work_time, 8.0, 2)
+        self.assertEqual(tuesday.attendance_count, "2")
+        self.assertAlmostEqual(tuesday.early_come_time, 10 / 60, 2)
+        self.assertAlmostEqual(tuesday.actual_work_time, 7 + 55 / 60, 2)
+
+    def test_badging_twice_before_the_morning_shift(self):
+        self._three_shifts((0, 6), (6, 14), (14, 22), (22, 24))
+        self._stay(self._at(1, 5, 30), self._at(1, 5, 45))
+        self._stay(self._at(1, 5, 50), self._at(1, 14))
+
+        week = self._week()
+
+        self.assertEqual(week[1].attendance_count, "2")
+        self.assertAlmostEqual(week[1].actual_work_time, 8.0, 2)
+        self.assertNotIn(0, [day for day, row in week.items() if row.actual_work_time])
+
+    def test_whoever_was_there_all_night_is_still_on_it(self):
+        self._three_shifts((0, 6), (6, 14), (14, 22), (22, 24))
+        night = self._stay(self._at(0, 22), self._at(1, 5))
+        self._stay(self._at(1, 5, 10), self._at(1, 7))
+
+        week = self._week()
+
+        self.assertEqual(week[0].attendance_count, "2")
+        self.assertAlmostEqual(week[0].overtime, 1.0, 2)
+        self.assertNotIn(1, [day for day, row in week.items() if row.actual_work_time])
+
+        # They had gone home before midnight: this is an early morning.
+        night.check_out = self._at(0, 23)
+
+        rows = self.env["hr.attendance.extra"].search(
+            [("employee_id", "=", self.guard.id), ("actual_work_time", ">", 0)],
+            order="for_date",
+        )
+        self.assertEqual(rows.mapped("for_date"), [MONDAY, MONDAY + timedelta(days=1)])
+
+    def test_a_holiday_on_the_day_the_night_begins_takes_all_of_it(self):
+        self.calendar.daily_ranges_are_shifts = True
+        self.env["resource.calendar.leaves"].create(
+            {
+                "name": "Holiday",
+                "date_from": self._at(4, 0),
+                "date_to": self._at(4, 23, 59),
+            }
+        )
+
+        self.assertEqual(sorted(self._week()), [0, 1, 2, 3])

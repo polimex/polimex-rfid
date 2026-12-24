@@ -144,6 +144,90 @@ class TestTwoControllersWithOneSerial(RFIDController, HttpCase):
         self.assertIn("The one on ET3", said)
         self.assertIn(self.first_module.name, said)
 
+    def test_the_inputs_of_a_working_controller_do_not_go_to_another(self):
+        """A controller of another module is wired in its place: written with
+        the inputs of the old one, its doors could stay open."""
+        self._known(self.first_module, 31)
+        working = self._known(self.second_module, 33, serial="700")
+        working.with_context(from_controller=True).write(
+            {"inputs": 5, "inputs_known": True}
+        )
+        working.input_mask_ids._generate_input_masks(working, 0x1F)
+        working.with_context(rfid_only_queue=True).write_input_masks_cmd()
+        self.env["hr.rfid.command"].search(
+            [("webstack_id", "=", self.second_module.id), ("cmd", "=", "DD")]
+        ).status = "Failure"
+        working.with_context(rfid_only_queue=True).read_controller_information_cmd()
+        asked = self._hearbeat(self.second_module)
+        self.assertEqual(asked["cmd"]["c"], "F0")
+        working.input_mask_ids[1].with_context(rfid_only_queue=True).i_mask = False
+
+        self._send_cmd_response(
+            asked,
+            F0_ICON130_542,
+            module=self.second_module.serial,
+            key=self.second_module.key,
+        )
+
+        self.assertEqual(working.serial_number, "700")
+        self.assertFalse(working.inputs_known)
+        self.assertTrue(working.input_mask_ids[1].waits_to_be_sent)
+        self.assertFalse(
+            self.env["hr.rfid.command"].search(
+                [
+                    ("controller_id", "=", working.id),
+                    ("cmd", "=", "DD"),
+                    ("status", "in", ("Wait", "Process")),
+                ]
+            )
+        )
+
+        # A reading already on its way, and the job that asks again.
+        working.with_context(rfid_only_queue=True).read_input_masks_cmd()
+        self.env["hr.rfid.command"].with_context(rfid_only_queue=True)._sync_clocks()
+        answers = {"F0": F0_ICON130_542, "FB": "7f7f"}
+        asked = []
+        command = self._hearbeat(self.second_module)
+        while command and "cmd" in command and len(asked) < 8:
+            asked.append(command["cmd"]["c"])
+            # The reply to an answer brings the next command.
+            command = self._send_cmd_response(
+                command,
+                answers.get(asked[-1], ""),
+                module=self.second_module.serial,
+                key=self.second_module.key,
+            )
+        self.assertIn("FB", asked)
+        self.assertIn("F0", asked)
+        self.assertNotIn("DD", asked)
+        self.assertFalse(working.inputs_known)
+
+        # The right one is back: it is asked, and what was changed goes to it.
+        self.env["hr.rfid.command"].search(
+            [("webstack_id", "=", self.second_module.id)]
+        ).write({"status": "Success"})
+        working.with_context(rfid_only_queue=True).write_input_masks_cmd()
+        command = self._hearbeat(self.second_module)
+        self.assertEqual(command["cmd"]["c"], "F0")
+        self._send_cmd_response(
+            command,
+            F0_ICON130_542.replace("00050402", "00070000"),
+            module=self.second_module.serial,
+            key=self.second_module.key,
+        )
+        self.assertFalse(working.another_one_answers)
+        self.assertEqual(working.serial_number, "700")
+        self.assertFalse(self._erasing_commands(self.second_module))
+        self.assertTrue(
+            self.env["hr.rfid.command"].search_count(
+                [
+                    ("controller_id", "=", working.id),
+                    ("cmd", "=", "FB"),
+                    ("status", "=", "Wait"),
+                ]
+            )
+        )
+
     def test_a_controller_with_the_serial_of_another_company_is_taken_in(self):
         """What another company has is no reason to refuse - and is never
         named in this company's log."""

@@ -136,6 +136,25 @@ Event Endpoint: /hr/rfid/event
 - **Fire**: IO support with fire alarm control panel with 4 analog fire line inputs
 - **iTemp**: up to 90 temperature sensors, IO support with temperature monitoring
 
+#### Inputs: Normally Open or Normally Closed
+
+The controller's form, page **Setup**, lists its inputs with a switch
+**Mask (NC/NO)** each:
+
+- **Checked** (as from the factory): the input is active when its contact
+  closes - for a normally open (NO) button or sensor.
+- **Unchecked**: the input is active when its contact opens or when nothing is
+  connected - for a normally closed (NC) one.
+
+One of the inputs is for the fire panel. Unchecked, with nothing connected to
+it, the doors open and stay open; the form warns when it is set so (iCON115 and
+iCON130 with firmware 7.46 or newer, the turnstile and iCON180 with 7.47 or
+newer).
+
+All inputs are written together, so nothing is sent before the controller has
+said how they are set. A change made earlier waits for its answer, and the form
+says so.
+
 ## 📖 Usage
 
 ### Managing Cards

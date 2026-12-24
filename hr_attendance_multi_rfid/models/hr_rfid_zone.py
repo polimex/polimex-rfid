@@ -280,12 +280,15 @@ class HrRfidZone(models.Model):
                     # Not by in_zone_id: it is cleared when the stay closes
                     # (hr.attendance.write), so a closed stay never matched and
                     # the last exit never moved the check-out. A record a
-                    # person typed is theirs and is not moved.
+                    # person typed is theirs and is not moved, and neither is
+                    # an older stay behind it: that would run over the typed
+                    # one, also while it is open or ends after this exit.
                     last_att_id = self.env['hr.attendance'].search([
-                        ('check_out', '<', event.event_time),
+                        ('check_in', '<=', event.event_time),
+                        ('in_mode', '!=', 'technical'),
                         ('employee_id', '=', person.id),
-                        ('in_mode', '=', 'rfid'),
-                    ], order='check_out desc', limit=1)
+                    ], order='check_in desc', limit=1).filtered(
+                        lambda a: a.in_mode == 'rfid' and a.check_out and a.check_out < event.event_time)
                     
                     # Only update if the event is within 8 hours of the last check-out
                     # This prevents updating very old records with out-of-order events
