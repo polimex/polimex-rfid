@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-24 15:01\n"
+"PO-Revision-Date: 2026-12-24 17:11\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -125,6 +125,12 @@ msgstr ""
 "'Сгъваема карта - %s' % (object.name or 'Карта за достъп').replace('/','')"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid ""
+". They are sent again once a day: check the connection of the controller."
+msgstr ". Изпращат се отново веднъж на ден: проверете връзката на контролера."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__relay_time_factor__1
 msgid "0.1 seconds"
 msgstr "0,1 секунди"
@@ -179,6 +185,11 @@ msgstr ""
 " карти за двуфакторна автентикация. По подразбиране '0000' означава, че не "
 "се изисква ПИН. ПИН кодът трябва да се въведе на четците на вратите при "
 "достъп до ограничени зони."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid ": this type of controller does not keep them."
+msgstr ": този тип контролер не ги пази."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_action
@@ -365,13 +376,13 @@ msgid ""
 "                    • <b>TS 0</b> = \"Not using TS\" - Always allows access (no time restrictions)<br>\n"
 "                    • <b>TS 1-15</b> = Custom schedules with specific access hours<br>\n"
 "                    • <b>Empty schedule</b> = Blocks all access when assigned to a door<br>\n"
-"                    • <b>Holiday settings</b> = Override normal weekday schedules on holidays"
+"                    • <b>Holiday row</b> = The hours on public holidays, for a schedule with its own hours on them"
 msgstr ""
-"<b>Ключови понятия:</b><br>\n"
-"                    • <b>TS 0</b> = \"Не се използва TS\" - Винаги позволява достъп (без времеви ограничения)<br>\n"
-"                    • <b>TS 1-15</b> = Персонализирани графици с конкретни часове за достъп<br>\n"
-"                    • <b>Празен график</b> = Блокира целия достъп, когато е зададен на врата<br>\n"
-"                    • <b>Настройки за празници</b> = Замества нормалните седмични графици в празнични дни"
+"<b>Основни понятия:</b><br>\n"
+"                    • <b>TS 0</b> = „Не използва TS“ - винаги разрешава достъп (без ограничения по време)<br>\n"
+"                    • <b>TS 1-15</b> = персонализирани графици с определени часове за достъп<br>\n"
+"                    • <b>Празен график</b> = блокира всеки достъп, когато е зададен на врата<br>\n"
+"                    • <b>Ред „Почивен ден“</b> = часовете в официалните почивни дни, за график, който има собствени часове за тях"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_webstack_action
@@ -976,15 +987,15 @@ msgid ""
 "                                • Each day can have up to 4 separate access periods<br/>\n"
 "                                • Enter times in 24-hour format (e.g., 8:30 = 8:30, 17:45 = 17:45)<br/>\n"
 "                                • Leave begin and end at 0:00 to skip an interval<br/>\n"
-"                                • Holiday settings override the regular weekday schedule<br/>\n"
+"                                • The Holiday rows apply on public holidays, when the schedule has its own hours on them<br/>\n"
 "                                • Changes are synchronized to all controllers using this schedule"
 msgstr ""
-"<strong>Как да конфигурирате времето за достъп:</strong><br/>\n"
-"                                • Всеки ден може да има до 4 отделни периода на достъп<br/>\n"
-"                                • Въведете времето във 24-часов формат (напр. 8:30 = 8:30, 17:45 = 17:45)<br/>\n"
+"<strong>Как да настроите часовете за достъп:</strong><br/>\n"
+"                                • Всеки ден може да има до 4 отделни периода за достъп<br/>\n"
+"                                • Въвеждайте часовете в 24-часов формат (напр. 8:30 = 8:30, 17:45 = 17:45)<br/>\n"
 "                                • Оставете началото и края на 0:00, за да пропуснете интервал<br/>\n"
-"                                • Настройките за празници имат приоритет пред обичайния график за делнични дни<br/>\n"
-"                                • Промените се синхронизират с всички контролери, използващи този график"
+"                                • Редовете „Почивен ден“ важат в официалните почивни дни, когато графикът има собствени часове за тях<br/>\n"
+"                                • Промените се синхронизират с всички контролери, които използват този график"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_access_group_action
@@ -2262,6 +2273,17 @@ msgstr ""
 "управление на присъствието."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__another_one_answers
+msgid ""
+"At the address of this controller answered one that is registered on another"
+" module. Until this one answers again, it is asked who it is instead of how "
+"its inputs are set, and no inputs are written."
+msgstr ""
+"На адреса на този контролер е отговорил контролер, регистриран към друг "
+"модул. Докато този контролер не отговори отново, той се пита кой е, вместо "
+"как са настроени входовете му, и не се записват никакви входове."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__message_attachment_count
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__message_attachment_count
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__message_attachment_count
@@ -2655,57 +2677,57 @@ msgstr "Брой карти"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__2
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__2
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__2
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__2
 msgid "Card Denied"
 msgstr "Картата е отказана"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__4
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__4
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__4
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__4
 msgid "Card Denied APB"
 msgstr "Картата е отказана APB"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__8
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__8
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__8
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__8
 msgid "Card Denied Insert"
 msgstr "Картата е отказана при вмъкване"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__3
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__3
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__3
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__3
 msgid "Card Denied T/S"
 msgstr "Картата е отказана T/S"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__9
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__9
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__9
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__9
 msgid "Card Ejected"
 msgstr "Картата е извадена"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__1
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__1
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__1
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__1
 msgid "Card Granted"
 msgstr "Достъп разрешен"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__6
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__6
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__6
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__6
 msgid "Card Granted (no entry)"
 msgstr "Достъп разрешен (без влизане)"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__7
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__7
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__7
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__7
 msgid "Card Granted Insert"
 msgstr "Достъп разрешен при поставяне"
 
@@ -3469,6 +3491,17 @@ msgstr ""
 "известяване (напр. „Насилствено отваряне на врата (Имейл)“)."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__controllers_that_did_not_take_it
+msgid ""
+"Computed from the controllers of this schedule: those that did not get the "
+"public holidays or one of their time schedules. Everything is sent to them "
+"again once a day."
+msgstr ""
+"Изчислява се от контролерите на този график: тези, които не са получили "
+"официалните почивни дни или някой от своите времеви графици. Веднъж дневно "
+"всичко им се изпраща отново."
+
+#. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_res_config_settings
 msgid "Config Settings"
 msgstr "Настройки"
@@ -3763,6 +3796,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Controllers"
 msgstr "Контролери"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__controllers_that_did_not_take_it
+msgid "Controllers That Did Not Take It"
+msgstr "Контролери, които не са го приели"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__controllers_without_holidays
+msgid "Controllers Without Holidays"
+msgstr "Контролери без официални почивни дни"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_action
@@ -4392,12 +4435,13 @@ msgstr "Номер на ден"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_ts_line__day
 msgid ""
-"Day of the week or Holiday. The Holiday setting applies to all dates marked "
-"as holidays in the system, overriding the regular weekday schedule."
+"Day of the week or Holiday. The hours of the Holiday row apply on the public"
+" holidays of the company instead of those of the weekday, when the schedule "
+"has its own hours on public holidays."
 msgstr ""
-"Ден от седмицата или Празник. Настройката \"Празник\" се прилага за всички "
-"дати, маркирани като празници в системата, замествайки редовния график за "
-"делничните дни."
+"Ден от седмицата или „Почивен ден“. Часовете от реда „Почивен ден“ важат в "
+"официалните почивни дни на фирмата вместо часовете за съответния ден от "
+"седмицата, когато графикът има собствени часове за официалните почивни дни."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_view_kanban
@@ -4953,6 +4997,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__display_name
+#: model:ir.model.fields,field_description:hr_rfid.field_resource_calendar_leaves__display_name
 msgid "Display Name"
 msgstr "Име за показване"
 
@@ -6456,6 +6501,11 @@ msgid "HR RFID: Check module presence"
 msgstr "HR RFID: Проверка за наличие на модул"
 
 #. module: hr_rfid
+#: model:ir.actions.server,name:hr_rfid.hr_rfid_write_holidays_cron_ir_actions_server
+msgid "HR RFID: Public holidays in the controllers"
+msgstr "HR RFID: Официални почивни дни в контролерите"
+
+#. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_read_ctrl_status_cron_ir_actions_server
 msgid "HR RFID: Read controller statuses"
 msgstr "HR RFID: Четене на състоянията на контролерите"
@@ -6638,11 +6688,16 @@ msgid "Holiday"
 msgstr "Почивен ден"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__holiday_row_is_empty
+msgid "Holiday Row Is Empty"
+msgstr "Редът „почивен ден“ е празен"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__12
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__12
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__12
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__12
 msgid "Hotel Button Pressed"
 msgstr "Натиснат бутон \"Хотел\""
 
@@ -6931,6 +6986,7 @@ msgstr "I2C грешка"
 #: model:ir.model.fields,field_description:hr_rfid.field_res_config_settings__id
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner__id
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__id
+#: model:ir.model.fields,field_description:hr_rfid.field_resource_calendar_leaves__id
 msgid "ID"
 msgstr "ID"
 
@@ -8672,6 +8728,15 @@ msgid "No modules registered yet!"
 msgstr "Все още няма регистрирани модули!"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid ""
+"No public holidays are entered for the year ahead. An administrator or a "
+"Time Off officer enters them."
+msgstr ""
+"Не са въведени официални почивни дни за една година напред. Въвежда ги "
+"администратор или служител, отговарящ за „Почивка“."
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_reader_action
 msgid "No readers configured yet"
 msgstr "Все още няма конфигурирани четци"
@@ -9122,6 +9187,16 @@ msgstr ""
 "задейства, активирай алармата\")."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__public_holidays_count
+msgid ""
+"Number of public holidays the company has in the coming year, counted from "
+"its list of public holidays. The nearest 32 are kept in the controllers."
+msgstr ""
+"Брой на официалните почивни дни, които фирмата има през следващата година, "
+"преброени от нейния списък с официални почивни дни. Най-близките 32 се "
+"съхраняват в контролерите."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__zone_count
 msgid "Number of security zones this door belongs to. Click to see all zones."
 msgstr ""
@@ -9225,6 +9300,18 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_io_table_row__event_number__27
 msgid "On Delay"
 msgstr "Забавяне при включване"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__use_holidays
+msgid ""
+"On a public holiday of the company the hours of the Holiday row apply "
+"instead of those of the weekday; a Holiday row without hours lets nobody in "
+"on these days. When it is off, a public holiday is a day like any other."
+msgstr ""
+"В официален почивен ден на фирмата важат часовете от реда „Почивен ден“ "
+"вместо тези за деня от седмицата; ред „Почивен ден“ без часове не допуска "
+"никого в тези дни. Когато е изключено, официалният почивен ден е ден като "
+"всеки друг."
 
 #. module: hr_rfid
 #. odoo-python
@@ -9695,6 +9782,11 @@ msgid "Own Doors"
 msgstr "Собствени врати"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__use_holidays
+msgid "Own Hours on Public Holidays"
+msgstr "Собствени часове в официални почивни дни"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
 msgid "Owner"
 msgstr "Собственик"
@@ -9986,6 +10078,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_proto
 msgid "Protocol Version"
 msgstr "Версия на протокола"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__public_holidays_count
+msgid "Public Holidays"
+msgstr "Официални почивни дни"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__6
@@ -11016,8 +11115,8 @@ msgstr "Заявка"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__64
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__64
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__64
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__64
 msgid "Request Instructions"
 msgstr "Инструкции за заявка"
 
@@ -11039,6 +11138,11 @@ msgstr "Изпрати отново"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
 msgid "Reset"
 msgstr "Нулиране"
+
+#. module: hr_rfid
+#: model:ir.model,name:hr_rfid.model_resource_calendar_leaves
+msgid "Resource Time Off Detail"
+msgstr "Детайли на отсъствието на ресурса"
 
 #. module: hr_rfid
 #: model:ir.ui.menu,name:hr_rfid.resource_calendar_menu
@@ -12386,6 +12490,20 @@ msgid "The Active state of the destination module."
 msgstr "Активното състояние на целевия модул."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid ""
+"The Holiday row has no hours: on public holidays nobody is let in with this "
+"schedule."
+msgstr ""
+"Редът „Почивен ден“ няма часове: в официалните почивни дни никой не се "
+"допуска с този график."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__holiday_row_is_empty
+msgid "The Holiday row of this schedule has no hours."
+msgstr "Редът „Почивен ден“ на този график няма часове."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__last_ip
 msgid ""
 "The IP address the module last connected from. For modules behind NAT, this "
@@ -12925,6 +13043,15 @@ msgstr ""
 "%(number)s (контролер %(name)s)."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__controllers_without_holidays
+msgid ""
+"The controllers of this schedule that do not keep the public holidays "
+"(iCON50): its hours on these days do not apply there."
+msgstr ""
+"Контролерите на този график, които не пазят официалните почивни дни "
+"(iCON50): часовете му за тези дни не се прилагат там."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_contact_rel__activate_on
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_employee_rel__activate_on
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_rel__activate_on
@@ -13288,6 +13415,11 @@ msgid ""
 msgstr ""
 "Групите, които се надграждат върху тази: всяка от тях отваря вратите на тази"
 " група, както и своите."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid "The hours on public holidays do not apply on"
+msgstr "Часовете за официалните почивни дни не се прилагат на"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th_log__humidity
@@ -13654,6 +13786,22 @@ msgid ""
 msgstr ""
 "Основната врата, контролирана от този четец. Това поле се показва, когато "
 "четецът контролира точно една врата."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__holidays_written
+msgid ""
+"The public holidays as last sent to this controller; empty when none were "
+"ever sent, '?' when they or a time schedule did not reach it: the daily job "
+"sends them again."
+msgstr ""
+"Официалните почивни дни, както са изпратени последно към този контролер; "
+"празно, когато никога не са изпращани, „?“, когато те или някой времеви "
+"график не са достигнали до него: ежедневната задача ги изпраща отново."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid "The public holidays or a time schedule did not reach"
+msgstr "Официалните почивни дни или времеви график не достигнаха до"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__mode_waits_to_be_sent
@@ -15709,15 +15857,15 @@ msgstr "Зона"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__10
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__10
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__10
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__10
 msgid "Zone Arm"
 msgstr "Активиране на зона"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__5
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__5
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__5
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__5
 msgid "Zone Arm Denied"
 msgstr "Отказано активиране на зона"
 
@@ -15740,15 +15888,15 @@ msgstr "Брой зони"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__11
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__11
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__11
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__11
 msgid "Zone Disarm"
 msgstr "Деактивиране на зона"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__15
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__15
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__15
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__15
 msgid "Zone Disarm Denied"
 msgstr "Отказано деактивиране на зона"
 
@@ -16003,6 +16151,12 @@ msgstr "места"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__32
 msgid "reserved"
 msgstr "резервиран"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
+msgid "resource_id"
+msgstr "resource_id"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_view_kanban

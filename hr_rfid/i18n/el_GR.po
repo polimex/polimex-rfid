@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-24 15:11\n"
+"PO-Revision-Date: 2026-12-24 17:19\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -130,6 +130,13 @@ msgstr ""
 "Badge').replace('/','`')"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid ""
+". They are sent again once a day: check the connection of the controller."
+msgstr ""
+". Αποστέλλονται ξανά μία φορά την ημέρα: ελέγξτε τη σύνδεση του ελεγκτή."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__relay_time_factor__1
 msgid "0.1 seconds"
 msgstr "0,1 δευτερόλεπτα"
@@ -184,6 +191,11 @@ msgstr ""
 "συνδυασμό με κάρτες RFID για έλεγχο ταυτότητας δύο παραγόντων. Η προεπιλογή "
 "'0000' σημαίνει ότι δεν απαιτείται PIN. Ο κωδικός PIN πρέπει να εισάγεται "
 "στους αναγνώστες πόρτας κατά την πρόσβαση σε περιορισμένες περιοχές."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid ": this type of controller does not keep them."
+msgstr ": αυτός ο τύπος ελεγκτή δεν τις διατηρεί."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_action
@@ -371,13 +383,13 @@ msgid ""
 "                    • <b>TS 0</b> = \"Not using TS\" - Always allows access (no time restrictions)<br>\n"
 "                    • <b>TS 1-15</b> = Custom schedules with specific access hours<br>\n"
 "                    • <b>Empty schedule</b> = Blocks all access when assigned to a door<br>\n"
-"                    • <b>Holiday settings</b> = Override normal weekday schedules on holidays"
+"                    • <b>Holiday row</b> = The hours on public holidays, for a schedule with its own hours on them"
 msgstr ""
 "<b>Βασικές έννοιες:</b><br>\n"
-"                    • <b>TS 0</b> = «Χωρίς χρήση TS» - Παρέχει πάντα πρόσβαση (χωρίς χρονικούς περιορισμούς)<br>\n"
-"                    • <b>TS 1-15</b> = Προσαρμοσμένα χρονοδιαγράμματα με συγκεκριμένες ώρες πρόσβασης<br>\n"
-"                    • <b>Κενό χρονοδιάγραμμα</b> = Αποκλείει κάθε πρόσβαση όταν εκχωρείται σε πόρτα<br>\n"
-"                    • <b>Ρυθμίσεις αργιών</b> = Παράκαμψη κανονικών ημερήσιων χρονοδιαγραμμάτων κατά τις αργίες"
+"                    • <b>TS 0</b> = \"Δεν χρησιμοποιεί χρονοδιάγραμμα\" - Επιτρέπει πάντα την πρόσβαση (χωρίς χρονικούς περιορισμούς)<br>\n"
+"                    • <b>TS 1-15</b> = Προσαρμοσμένα χρονοπρογράμματα με συγκεκριμένες ώρες πρόσβασης<br>\n"
+"                    • <b>Κενό χρονοπρόγραμμα</b> = Αποκλείει κάθε πρόσβαση όταν αντιστοιχίζεται σε πόρτα<br>\n"
+"                    • <b>Γραμμή αργίας</b> = Οι ώρες κατά τις επίσημες αργίες, για χρονοπρόγραμμα με δικές του ώρες σε αυτές"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_webstack_action
@@ -979,15 +991,15 @@ msgid ""
 "                                • Each day can have up to 4 separate access periods<br/>\n"
 "                                • Enter times in 24-hour format (e.g., 8:30 = 8:30, 17:45 = 17:45)<br/>\n"
 "                                • Leave begin and end at 0:00 to skip an interval<br/>\n"
-"                                • Holiday settings override the regular weekday schedule<br/>\n"
+"                                • The Holiday rows apply on public holidays, when the schedule has its own hours on them<br/>\n"
 "                                • Changes are synchronized to all controllers using this schedule"
 msgstr ""
-"<strong>Τρόπος διαμόρφωσης ωρών πρόσβασης:</strong><br/>\n"
+"<strong>Τρόπος ρύθμισης των ωρών πρόσβασης:</strong><br/>\n"
 "                                • Κάθε ημέρα μπορεί να έχει έως 4 ξεχωριστές περιόδους πρόσβασης<br/>\n"
-"                                • Εισάγετε ώρες σε μορφή 24 ωρών (π.χ., 8:30 = 8:30, 17:45 = 17:45)<br/>\n"
-"                                • Αφήστε την έναρξη και τη λήξη στις 0:00 για παράλειψη ενός διαστήματος<br/>\n"
-"                                • Οι ρυθμίσεις αργιών παρακάμπτουν το κανονικό ημερήσιο χρονοδιάγραμμα<br/>\n"
-"                                • Οι αλλαγές συγχρονίζονται με όλους τους ελεγκτές που χρησιμοποιούν αυτό το χρονοδιάγραμμα"
+"                                • Εισαγάγετε τις ώρες σε μορφή 24ώρου (π.χ. 8:30 = 8:30, 17:45 = 17:45)<br/>\n"
+"                                • Αφήστε την έναρξη και τη λήξη στο 0:00 για να παραλειφθεί ένα διάστημα<br/>\n"
+"                                • Οι γραμμές αργίας ισχύουν κατά τις επίσημες αργίες, όταν το χρονοπρόγραμμα έχει δικές του ώρες σε αυτές<br/>\n"
+"                                • Οι αλλαγές συγχρονίζονται με όλους τους ελεγκτές που χρησιμοποιούν αυτό το χρονοπρόγραμμα"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_access_group_action
@@ -2280,6 +2292,18 @@ msgstr ""
 "παρακολούθηση χρόνου και διαχείριση παρουσίας."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__another_one_answers
+msgid ""
+"At the address of this controller answered one that is registered on another"
+" module. Until this one answers again, it is asked who it is instead of how "
+"its inputs are set, and no inputs are written."
+msgstr ""
+"Στη διεύθυνση αυτού του ελεγκτή απάντησε ένας ελεγκτής που είναι "
+"καταχωρημένος σε άλλη μονάδα. Μέχρι να απαντήσει ξανά ο συγκεκριμένος, "
+"ερωτάται ποιος είναι αντί για το πώς είναι ρυθμισμένες οι είσοδοί του, και "
+"δεν εγγράφονται είσοδοι."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__message_attachment_count
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__message_attachment_count
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__message_attachment_count
@@ -2673,57 +2697,57 @@ msgstr "Πλήθος Καρτών"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__2
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__2
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__2
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__2
 msgid "Card Denied"
 msgstr "Άρνηση Κάρτας"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__4
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__4
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__4
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__4
 msgid "Card Denied APB"
 msgstr "Άρνηση Κάρτας APB"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__8
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__8
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__8
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__8
 msgid "Card Denied Insert"
 msgstr "Άρνηση Κάρτας - Εισαγωγή"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__3
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__3
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__3
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__3
 msgid "Card Denied T/S"
 msgstr "Άρνηση Κάρτας T/S"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__9
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__9
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__9
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__9
 msgid "Card Ejected"
 msgstr "Εξαγωγή Κάρτας"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__1
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__1
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__1
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__1
 msgid "Card Granted"
 msgstr "Χορήγηση Κάρτας"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__6
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__6
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__6
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__6
 msgid "Card Granted (no entry)"
 msgstr "Χορήγηση Κάρτας (χωρίς είσοδο)"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__7
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__7
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__7
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__7
 msgid "Card Granted Insert"
 msgstr "Χορήγηση Κάρτας - Εισαγωγή"
 
@@ -3494,6 +3518,17 @@ msgstr ""
 "κανάλι ειδοποίησης (π.χ. 'Door Forced Open (Email)')."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__controllers_that_did_not_take_it
+msgid ""
+"Computed from the controllers of this schedule: those that did not get the "
+"public holidays or one of their time schedules. Everything is sent to them "
+"again once a day."
+msgstr ""
+"Υπολογίζεται από τους ελεγκτές αυτού του χρονοδιαγράμματος: εκείνους που δεν"
+" έλαβαν τις επίσημες αργίες ή κάποιο από τα χρονοδιαγράμματά τους. Όλα "
+"αποστέλλονται ξανά σε αυτούς μία φορά την ημέρα."
+
+#. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_res_config_settings
 msgid "Config Settings"
 msgstr "Ρυθμίσεις διαμόρφωσης"
@@ -3789,6 +3824,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Controllers"
 msgstr "Ελεγκτές"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__controllers_that_did_not_take_it
+msgid "Controllers That Did Not Take It"
+msgstr "Ελεγκτές που δεν το έλαβαν"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__controllers_without_holidays
+msgid "Controllers Without Holidays"
+msgstr "Ελεγκτές χωρίς αργίες"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_action
@@ -4428,12 +4473,13 @@ msgstr "Αριθμός ημέρας"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_ts_line__day
 msgid ""
-"Day of the week or Holiday. The Holiday setting applies to all dates marked "
-"as holidays in the system, overriding the regular weekday schedule."
+"Day of the week or Holiday. The hours of the Holiday row apply on the public"
+" holidays of the company instead of those of the weekday, when the schedule "
+"has its own hours on public holidays."
 msgstr ""
-"Ημέρα εβδομάδας ή Αργία. Η ρύθμιση Αργίας εφαρμόζεται σε όλες τις "
-"ημερομηνίες που έχουν επισημανθεί ως αργίες στο σύστημα, παρακάμπτοντας το "
-"κανονικό ημερήσιο χρονοδιάγραμμα."
+"Ημέρα της εβδομάδας ή Αργία. Οι ώρες της γραμμής αργίας ισχύουν κατά τις "
+"επίσημες αργίες της εταιρείας αντί για εκείνες της ημέρας της εβδομάδας, "
+"όταν το χρονοπρόγραμμα έχει δικές του ώρες στις επίσημες αργίες."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_view_kanban
@@ -4994,6 +5040,7 @@ msgstr "Εκτέλεση οδηγού ανίχνευσης που εντόπισ
 #: model:ir.model.fields,field_description:hr_rfid.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__display_name
+#: model:ir.model.fields,field_description:hr_rfid.field_resource_calendar_leaves__display_name
 msgid "Display Name"
 msgstr "Εμφάνιση Ονόματος"
 
@@ -6496,6 +6543,11 @@ msgid "HR RFID: Check module presence"
 msgstr "HR RFID: Έλεγχος παρουσίας μονάδας"
 
 #. module: hr_rfid
+#: model:ir.actions.server,name:hr_rfid.hr_rfid_write_holidays_cron_ir_actions_server
+msgid "HR RFID: Public holidays in the controllers"
+msgstr "HR RFID: Επίσημες αργίες στους ελεγκτές"
+
+#. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_read_ctrl_status_cron_ir_actions_server
 msgid "HR RFID: Read controller statuses"
 msgstr "HR RFID: Ανάγνωση καταστάσεων ελεγκτών"
@@ -6680,11 +6732,16 @@ msgid "Holiday"
 msgstr "Αργία"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__holiday_row_is_empty
+msgid "Holiday Row Is Empty"
+msgstr "Η γραμμή αργίας είναι κενή"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__12
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__12
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__12
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__12
 msgid "Hotel Button Pressed"
 msgstr "Πατήθηκε Κουμπί Ξενοδοχείου"
 
@@ -6975,6 +7032,7 @@ msgstr "Σφάλμα I2C"
 #: model:ir.model.fields,field_description:hr_rfid.field_res_config_settings__id
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner__id
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__id
+#: model:ir.model.fields,field_description:hr_rfid.field_resource_calendar_leaves__id
 msgid "ID"
 msgstr "Κωδικός"
 
@@ -8740,6 +8798,15 @@ msgid "No modules registered yet!"
 msgstr "Δεν έχουν καταχωριστεί μονάδες ακόμα!"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid ""
+"No public holidays are entered for the year ahead. An administrator or a "
+"Time Off officer enters them."
+msgstr ""
+"Δεν έχουν καταχωρηθεί επίσημες αργίες για το επόμενο έτος. Τις καταχωρεί "
+"ένας διαχειριστής ή ένας υπεύθυνος Άδειας."
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_reader_action
 msgid "No readers configured yet"
 msgstr "Δεν έχουν ρυθμιστεί αναγνώστες ακόμα"
@@ -9196,6 +9263,16 @@ msgstr ""
 "ενεργοποίηση συναγερμού\")."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__public_holidays_count
+msgid ""
+"Number of public holidays the company has in the coming year, counted from "
+"its list of public holidays. The nearest 32 are kept in the controllers."
+msgstr ""
+"Αριθμός των επίσημων αργιών που έχει η εταιρεία το επόμενο έτος, όπως "
+"προκύπτει από τη λίστα των επίσημων αργιών της. Οι 32 πλησιέστερες "
+"διατηρούνται στους ελεγκτές."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__zone_count
 msgid "Number of security zones this door belongs to. Click to see all zones."
 msgstr ""
@@ -9301,6 +9378,18 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_io_table_row__event_number__27
 msgid "On Delay"
 msgstr "Καθυστέρηση Ενεργοποίησης"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__use_holidays
+msgid ""
+"On a public holiday of the company the hours of the Holiday row apply "
+"instead of those of the weekday; a Holiday row without hours lets nobody in "
+"on these days. When it is off, a public holiday is a day like any other."
+msgstr ""
+"Σε επίσημη αργία της εταιρείας ισχύουν οι ώρες της γραμμής αργίας αντί για "
+"εκείνες της ημέρας της εβδομάδας· μια γραμμή αργίας χωρίς ώρες δεν επιτρέπει"
+" την είσοδο σε κανέναν αυτές τις ημέρες. Όταν είναι απενεργοποιημένο, μια "
+"επίσημη αργία είναι ημέρα όπως όλες οι άλλες."
 
 #. module: hr_rfid
 #. odoo-python
@@ -9773,6 +9862,11 @@ msgid "Own Doors"
 msgstr "Δικές της πόρτες"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__use_holidays
+msgid "Own Hours on Public Holidays"
+msgstr "Δικές του ώρες στις επίσημες αργίες"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
 msgid "Owner"
 msgstr "Κάτοχος"
@@ -10071,6 +10165,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_proto
 msgid "Protocol Version"
 msgstr "Έκδοση πρωτοκόλλου"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__public_holidays_count
+msgid "Public Holidays"
+msgstr "Επίσημες αργίες"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__6
@@ -11104,8 +11205,8 @@ msgstr "Αίτημα"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__64
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__64
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__64
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__64
 msgid "Request Instructions"
 msgstr "Οδηγίες Αιτήματος"
 
@@ -12476,6 +12577,20 @@ msgid "The Active state of the destination module."
 msgstr "Η κατάσταση ενεργοποίησης της μονάδας προορισμού."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid ""
+"The Holiday row has no hours: on public holidays nobody is let in with this "
+"schedule."
+msgstr ""
+"Η γραμμή αργίας δεν έχει ώρες: κατά τις επίσημες αργίες δεν επιτρέπεται η "
+"είσοδος σε κανέναν με αυτό το χρονοπρόγραμμα."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__holiday_row_is_empty
+msgid "The Holiday row of this schedule has no hours."
+msgstr "Η γραμμή αργίας αυτού του χρονοπρογράμματος δεν έχει ώρες."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__last_ip
 msgid ""
 "The IP address the module last connected from. For modules behind NAT, this "
@@ -13026,6 +13141,15 @@ msgstr ""
 "%(number)s (ελεγκτής %(name)s)."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__controllers_without_holidays
+msgid ""
+"The controllers of this schedule that do not keep the public holidays "
+"(iCON50): its hours on these days do not apply there."
+msgstr ""
+"Οι ελεγκτές αυτού του χρονοπρογράμματος που δεν διατηρούν τις επίσημες "
+"αργίες (iCON50): οι ώρες του για αυτές τις ημέρες δεν ισχύουν εκεί."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_contact_rel__activate_on
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_employee_rel__activate_on
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_rel__activate_on
@@ -13400,6 +13524,11 @@ msgstr ""
 " της ομάδας καθώς και τις δικές της."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid "The hours on public holidays do not apply on"
+msgstr "Οι ώρες των επίσημων αργιών δεν ισχύουν σε"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th_log__humidity
 msgid ""
 "The humidity reading at this point in time (as a percentage). Track changes "
@@ -13769,6 +13898,22 @@ msgid ""
 msgstr ""
 "Η κύρια πόρτα που ελέγχεται από αυτόν τον αναγνώστη. Αυτό το πεδίο "
 "εμφανίζεται όταν ο αναγνώστης ελέγχει ακριβώς μία πόρτα."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__holidays_written
+msgid ""
+"The public holidays as last sent to this controller; empty when none were "
+"ever sent, '?' when they or a time schedule did not reach it: the daily job "
+"sends them again."
+msgstr ""
+"Οι επίσημες αργίες όπως στάλθηκαν τελευταία σε αυτόν τον ελεγκτή. Κενό όταν "
+"δεν έχουν σταλεί ποτέ, '?' όταν οι ίδιες ή κάποιο χρονοδιάγραμμα δεν έφτασαν"
+" σε αυτόν: η καθημερινή εργασία τα στέλνει ξανά."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid "The public holidays or a time schedule did not reach"
+msgstr "Οι επίσημες αργίες ή κάποιο χρονοδιάγραμμα δεν έφτασαν σε"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__mode_waits_to_be_sent
@@ -15856,15 +16001,15 @@ msgstr "Ζώνη"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__10
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__10
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__10
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__10
 msgid "Zone Arm"
 msgstr "Ενεργοποίηση Ζώνης"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__5
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__5
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__5
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__5
 msgid "Zone Arm Denied"
 msgstr "Απόρριψη Ενεργοποίησης Ζώνης"
 
@@ -15887,15 +16032,15 @@ msgstr "Πλήθος Ζωνών"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__11
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__11
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__11
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__11
 msgid "Zone Disarm"
 msgstr "Απενεργοποίηση Ζώνης"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__15
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__15
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__15
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__15
 msgid "Zone Disarm Denied"
 msgstr "Απόρριψη Απενεργοποίησης Ζώνης"
 
@@ -16150,6 +16295,12 @@ msgstr "σημεία"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__32
 msgid "reserved"
 msgstr "δεσμευμένο"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
+msgid "resource_id"
+msgstr "resource_id"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_view_kanban

@@ -295,6 +295,8 @@ class CoreImporter(PhaseImporter):
         fields_to_read = ['name', 'number', 'company_id', 'ts_data']
         if self.b._has_field(model, 'is_empty'):
             fields_to_read.append('is_empty')
+        if self.b._has_field(model, 'use_holidays'):
+            fields_to_read.append('use_holidays')
         source_records = self.b._search_read(model, co_domain, fields_to_read)
         imported = 0
         linked = 0
@@ -334,6 +336,8 @@ class CoreImporter(PhaseImporter):
                 update_vals = {}
                 if rec.get('ts_data') and rec['ts_data'] != existing.ts_data:
                     update_vals['ts_data'] = rec['ts_data']
+                if 'use_holidays' in rec and rec['use_holidays'] != existing.use_holidays:
+                    update_vals['use_holidays'] = rec['use_holidays']
                 if rec.get('name') and rec['name'] != existing.name:
                     update_vals['name'] = rec['name']
                 if update_vals:
@@ -348,6 +352,8 @@ class CoreImporter(PhaseImporter):
                 }
                 if rec.get('ts_data'):
                     vals['ts_data'] = rec['ts_data']
+                if rec.get('use_holidays'):
+                    vals['use_holidays'] = True
                 data_list = [{
                     'xml_id': self.b._xml_id(prefix, rec['id']),
                     'values': vals,

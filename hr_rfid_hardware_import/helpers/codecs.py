@@ -345,9 +345,9 @@ def week_fingerprint(ts_data):
 
 
 def ts_is_empty(ts_data):
-    """Empty exactly as hr_rfid's own schedule sees it: nothing set after the
-    slot echo, the holiday reference included."""
-    return (ts_data or "")[2:].replace("0", "") == ""
+    """Empty exactly as hr_rfid's own schedule sees it: no hours, whatever list
+    of holidays it goes by."""
+    return (ts_data or "")[2:258].replace("0", "") == ""
 
 
 def decode_ts(data):
@@ -415,7 +415,11 @@ def ts_summary(grid):
 
 
 def decode_holidays(data):
-    """One holiday slot: echo + 32 x (day, month); empty pairs are dropped."""
+    """One holiday slot: echo + 32 x (day, month), in packed BCD like the clock.
+
+    The controller stops at the first day 0. Bytes that are no date (what an
+    unused list was left with) are passed over.
+    """
     bs = hex_bytes(data)
     if len(bs) != HOLIDAY_REPLY_BYTES:
         raise DecodeError(
@@ -423,9 +427,16 @@ def decode_holidays(data):
         )
     dates = []
     for i in range(32):
-        day, month = bs[1 + i * 2], bs[2 + i * 2]
-        if 1 <= day <= 31 and 1 <= month <= 12:
-            dates.append((day, month))
+        day, month = ("%02X" % byte for byte in bs[1 + i * 2 : 3 + i * 2])
+        if day == "00":
+            break
+        if (
+            day.isdigit()
+            and month.isdigit()
+            and int(day) <= 31
+            and 1 <= int(month) <= 12
+        ):
+            dates.append((int(day), int(month)))
     return {"slot": bs[0], "dates": dates}
 
 

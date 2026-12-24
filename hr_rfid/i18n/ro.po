@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-24 15:27\n"
+"PO-Revision-Date: 2026-12-24 17:31\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -127,6 +127,13 @@ msgstr ""
 "'Foldable Badge - %s' % (object.name or 'Access Badge').replace('//','')"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid ""
+". They are sent again once a day: check the connection of the controller."
+msgstr ""
+". Se trimit din nou o dată pe zi: verificați conexiunea controlerului."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__relay_time_factor__1
 msgid "0.1 seconds"
 msgstr "0,1 secunde"
@@ -181,6 +188,11 @@ msgstr ""
 "carduri RFID pentru autentificarea în doi factori. Valoarea implicită '0000'"
 " înseamnă că nu este necesar un cod PIN. Codul PIN trebuie introdus la "
 "cititoarele de la ușă când se accesează zonele restricționate."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid ": this type of controller does not keep them."
+msgstr ": acest tip de controler nu le păstrează."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_action
@@ -367,13 +379,13 @@ msgid ""
 "                    • <b>TS 0</b> = \"Not using TS\" - Always allows access (no time restrictions)<br>\n"
 "                    • <b>TS 1-15</b> = Custom schedules with specific access hours<br>\n"
 "                    • <b>Empty schedule</b> = Blocks all access when assigned to a door<br>\n"
-"                    • <b>Holiday settings</b> = Override normal weekday schedules on holidays"
+"                    • <b>Holiday row</b> = The hours on public holidays, for a schedule with its own hours on them"
 msgstr ""
-"<b>Concepte cheie:</b><br>\n"
-"                    • <b>TS 0</b> = \"Fără TS\" - Permite întotdeauna accesul (fără restricții de timp)<br>\n"
-"                    • <b>TS 1-15</b> = Programe personalizate cu ore de acces specifice<br>\n"
-"                    • <b>Program gol</b> = Blochează tot accesul când este atribuit unei uși<br>\n"
-"                    • <b>Setări sărbători</b> = Suprascrie programele normale ale zilelor lucrătoare în zilele de sărbătoare"
+"<b>Concepte de bază:</b><br>\n"
+"                    • <b>OP 0</b> = „OP nefolosit” - Permite întotdeauna accesul (fără restricții orare)<br>\n"
+"                    • <b>OP 1-15</b> = Programe personalizate cu ore de acces specifice<br>\n"
+"                    • <b>Program gol</b> = Blochează orice acces atunci când este atribuit unei uși<br>\n"
+"                    • <b>Rândul Sărbătoare legală</b> = Orele din sărbătorile legale, pentru un program care are ore proprii în aceste zile"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_webstack_action
@@ -977,15 +989,15 @@ msgid ""
 "                                • Each day can have up to 4 separate access periods<br/>\n"
 "                                • Enter times in 24-hour format (e.g., 8:30 = 8:30, 17:45 = 17:45)<br/>\n"
 "                                • Leave begin and end at 0:00 to skip an interval<br/>\n"
-"                                • Holiday settings override the regular weekday schedule<br/>\n"
+"                                • The Holiday rows apply on public holidays, when the schedule has its own hours on them<br/>\n"
 "                                • Changes are synchronized to all controllers using this schedule"
 msgstr ""
 "<strong>Cum se configurează orele de acces:</strong><br/>\n"
-"                                • Fiecare zi poate avea până la 4 perioade de acces separate<br/>\n"
-"                                • Introduceți orele în format de 24 de ore (ex.: 8:30 = 8:30, 17:45 = 17:45)<br/>\n"
+"                                • Fiecare zi poate avea până la 4 intervale de acces separate<br/>\n"
+"                                • Introduceți orele în format de 24 de ore (de ex., 8:30 = 8:30, 17:45 = 17:45)<br/>\n"
 "                                • Lăsați începutul și sfârșitul la 0:00 pentru a omite un interval<br/>\n"
-"                                • Setările pentru sărbători suprascriu programul normal al zilelor lucrătoare<br/>\n"
-"                                • Modificările sunt sincronizate cu toate controlerele care utilizează acest program"
+"                                • Rândurile Sărbătoare legală se aplică în sărbătorile legale, atunci când programul are ore proprii în aceste zile<br/>\n"
+"                                • Modificările sunt sincronizate cu toate controlerele care folosesc acest program"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_access_group_action
@@ -2266,6 +2278,17 @@ msgstr ""
 "gestionarea prezenței."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__another_one_answers
+msgid ""
+"At the address of this controller answered one that is registered on another"
+" module. Until this one answers again, it is asked who it is instead of how "
+"its inputs are set, and no inputs are written."
+msgstr ""
+"La adresa acestui controler a răspuns unul care este înregistrat pe alt "
+"modul. Până când acesta răspunde din nou, este întrebat cine este, în loc de"
+" cum sunt configurate intrările sale, și nu se scrie nicio intrare."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__message_attachment_count
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__message_attachment_count
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__message_attachment_count
@@ -2660,57 +2683,57 @@ msgstr "Număr carduri"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__2
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__2
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__2
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__2
 msgid "Card Denied"
 msgstr "Card refuzat"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__4
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__4
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__4
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__4
 msgid "Card Denied APB"
 msgstr "Card refuzat APB"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__8
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__8
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__8
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__8
 msgid "Card Denied Insert"
 msgstr "Card refuzat la inserare"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__3
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__3
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__3
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__3
 msgid "Card Denied T/S"
 msgstr "Card refuzat T/S"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__9
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__9
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__9
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__9
 msgid "Card Ejected"
 msgstr "Card ejectat"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__1
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__1
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__1
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__1
 msgid "Card Granted"
 msgstr "Card acordat"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__6
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__6
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__6
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__6
 msgid "Card Granted (no entry)"
 msgstr "Card acordat (fără intrare)"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__7
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__7
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__7
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__7
 msgid "Card Granted Insert"
 msgstr "Card acordat la inserare"
 
@@ -3477,6 +3500,17 @@ msgstr ""
 "notificare (de ex. „Ușă forțată deschisă (E-mail)”)."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__controllers_that_did_not_take_it
+msgid ""
+"Computed from the controllers of this schedule: those that did not get the "
+"public holidays or one of their time schedules. Everything is sent to them "
+"again once a day."
+msgstr ""
+"Calculat din controlerele acestui program: cele care nu au primit "
+"sărbătorile legale sau unul dintre programele lor de timp. Totul le este "
+"trimis din nou o dată pe zi."
+
+#. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_res_config_settings
 msgid "Config Settings"
 msgstr "Setări de configurare"
@@ -3771,6 +3805,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Controllers"
 msgstr "Controlere"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__controllers_that_did_not_take_it
+msgid "Controllers That Did Not Take It"
+msgstr "Controlere care nu le-au preluat"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__controllers_without_holidays
+msgid "Controllers Without Holidays"
+msgstr "Controlere fără sărbători legale"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_action
@@ -4404,12 +4448,13 @@ msgstr "Număr zi"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_ts_line__day
 msgid ""
-"Day of the week or Holiday. The Holiday setting applies to all dates marked "
-"as holidays in the system, overriding the regular weekday schedule."
+"Day of the week or Holiday. The hours of the Holiday row apply on the public"
+" holidays of the company instead of those of the weekday, when the schedule "
+"has its own hours on public holidays."
 msgstr ""
-"Ziua săptămânii sau Sărbătoare. Setarea Sărbătoare se aplică tuturor datelor"
-" marcate ca sărbători în sistem, suprascriind programul normal al zilelor "
-"lucrătoare."
+"Ziua săptămânii sau Sărbătoare legală. Orele din rândul Sărbătoare legală se"
+" aplică în sărbătorile legale ale companiei în locul celor din ziua "
+"săptămânii, atunci când programul are ore proprii în sărbătorile legale."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_view_kanban
@@ -4967,6 +5012,7 @@ msgstr "Rularea wizardului de descoperire care a găsit acest modul."
 #: model:ir.model.fields,field_description:hr_rfid.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__display_name
+#: model:ir.model.fields,field_description:hr_rfid.field_resource_calendar_leaves__display_name
 msgid "Display Name"
 msgstr "Nume afișat"
 
@@ -6467,6 +6513,11 @@ msgid "HR RFID: Check module presence"
 msgstr "HR RFID: Verificare prezență modul"
 
 #. module: hr_rfid
+#: model:ir.actions.server,name:hr_rfid.hr_rfid_write_holidays_cron_ir_actions_server
+msgid "HR RFID: Public holidays in the controllers"
+msgstr "HR RFID: Sărbătorile legale în controlere"
+
+#. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_read_ctrl_status_cron_ir_actions_server
 msgid "HR RFID: Read controller statuses"
 msgstr "HR RFID: Citiți stările controlerelor"
@@ -6649,11 +6700,16 @@ msgid "Holiday"
 msgstr "Sărbătoare"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__holiday_row_is_empty
+msgid "Holiday Row Is Empty"
+msgstr "Rândul Sărbătoare legală este gol"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__12
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__12
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__12
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__12
 msgid "Hotel Button Pressed"
 msgstr "Buton hotel apăsat"
 
@@ -6942,6 +6998,7 @@ msgstr "Eroare I2C"
 #: model:ir.model.fields,field_description:hr_rfid.field_res_config_settings__id
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner__id
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__id
+#: model:ir.model.fields,field_description:hr_rfid.field_resource_calendar_leaves__id
 msgid "ID"
 msgstr "ID"
 
@@ -8686,6 +8743,15 @@ msgid "No modules registered yet!"
 msgstr "Niciun modul înregistrat încă!"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid ""
+"No public holidays are entered for the year ahead. An administrator or a "
+"Time Off officer enters them."
+msgstr ""
+"Nu sunt introduse sărbători legale pentru anul următor. Le introduce un "
+"administrator sau un responsabil Concediu."
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_reader_action
 msgid "No readers configured yet"
 msgstr "Niciun cititor configurat încă"
@@ -9140,6 +9206,16 @@ msgstr ""
 "(ex., \"dacă senzorul de ușă s-a activat, activați alarma\")."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__public_holidays_count
+msgid ""
+"Number of public holidays the company has in the coming year, counted from "
+"its list of public holidays. The nearest 32 are kept in the controllers."
+msgstr ""
+"Numărul de sărbători legale pe care compania le are în anul următor, "
+"calculat din lista sa de sărbători legale. Cele mai apropiate 32 sunt "
+"păstrate în controlere."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__zone_count
 msgid "Number of security zones this door belongs to. Click to see all zones."
 msgstr ""
@@ -9244,6 +9320,18 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_io_table_row__event_number__27
 msgid "On Delay"
 msgstr "Întârziere pornire"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__use_holidays
+msgid ""
+"On a public holiday of the company the hours of the Holiday row apply "
+"instead of those of the weekday; a Holiday row without hours lets nobody in "
+"on these days. When it is off, a public holiday is a day like any other."
+msgstr ""
+"Într-o sărbătoare legală a companiei se aplică orele din rândul Sărbătoare "
+"legală în locul celor din ziua săptămânii; un rând Sărbătoare legală fără "
+"ore nu permite accesul nimănui în aceste zile. Când opțiunea este "
+"dezactivată, o sărbătoare legală este o zi ca oricare alta."
 
 #. module: hr_rfid
 #. odoo-python
@@ -9717,6 +9805,11 @@ msgid "Own Doors"
 msgstr "Uși proprii"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__use_holidays
+msgid "Own Hours on Public Holidays"
+msgstr "Ore proprii în sărbătorile legale"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
 msgid "Owner"
 msgstr "Proprietar"
@@ -10011,6 +10104,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_proto
 msgid "Protocol Version"
 msgstr "Versiune protocol"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__public_holidays_count
+msgid "Public Holidays"
+msgstr "Sărbători legale"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__6
@@ -11036,8 +11136,8 @@ msgstr "Solicitare"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__64
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__64
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__64
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__64
 msgid "Request Instructions"
 msgstr "Instrucțiuni solicitare"
 
@@ -11059,6 +11159,11 @@ msgstr "Retrimiteți"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
 msgid "Reset"
 msgstr "Resetare"
+
+#. module: hr_rfid
+#: model:ir.model,name:hr_rfid.model_resource_calendar_leaves
+msgid "Resource Time Off Detail"
+msgstr "Detaliu Timp Resurse"
 
 #. module: hr_rfid
 #: model:ir.ui.menu,name:hr_rfid.resource_calendar_menu
@@ -12412,6 +12517,20 @@ msgid "The Active state of the destination module."
 msgstr "Starea activă a modulului destinație."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid ""
+"The Holiday row has no hours: on public holidays nobody is let in with this "
+"schedule."
+msgstr ""
+"Rândul Sărbătoare legală nu are ore: în sărbătorile legale nu este permis "
+"accesul nimănui cu acest program."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__holiday_row_is_empty
+msgid "The Holiday row of this schedule has no hours."
+msgstr "Rândul Sărbătoare legală al acestui program nu are ore."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__last_ip
 msgid ""
 "The IP address the module last connected from. For modules behind NAT, this "
@@ -12955,6 +13074,15 @@ msgstr ""
 "%(number)s (controler %(name)s)."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__controllers_without_holidays
+msgid ""
+"The controllers of this schedule that do not keep the public holidays "
+"(iCON50): its hours on these days do not apply there."
+msgstr ""
+"Controlerele acestui program care nu păstrează sărbătorile legale (iCON50): "
+"orele programului pentru aceste zile nu se aplică acolo."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_contact_rel__activate_on
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_employee_rel__activate_on
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_rel__activate_on
@@ -13316,6 +13444,11 @@ msgid ""
 msgstr ""
 "Grupurile care se bazează pe acesta: fiecare dintre ele deschide ușile "
 "acestui grup, precum și pe ale sale."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid "The hours on public holidays do not apply on"
+msgstr "Orele din sărbătorile legale nu se aplică la"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th_log__humidity
@@ -13684,6 +13817,22 @@ msgid ""
 msgstr ""
 "Ușa principală controlată de acest cititor. Acest câmp este afișat când "
 "cititorul controlează exact o singură ușă."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__holidays_written
+msgid ""
+"The public holidays as last sent to this controller; empty when none were "
+"ever sent, '?' when they or a time schedule did not reach it: the daily job "
+"sends them again."
+msgstr ""
+"Sărbătorile legale, așa cum au fost trimise ultima dată la acest controler; "
+"gol când nu au fost trimise niciodată, '?' când ele sau un program de timp "
+"nu au ajuns la el: sarcina zilnică le trimite din nou."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid "The public holidays or a time schedule did not reach"
+msgstr "Sărbătorile legale sau un program de timp nu au ajuns la"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__mode_waits_to_be_sent
@@ -15751,15 +15900,15 @@ msgstr "Zonă"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__10
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__10
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__10
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__10
 msgid "Zone Arm"
 msgstr "Activare zonă"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__5
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__5
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__5
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__5
 msgid "Zone Arm Denied"
 msgstr "Activare zonă refuzată"
 
@@ -15782,15 +15931,15 @@ msgstr "Număr zone"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__11
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__11
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__11
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__11
 msgid "Zone Disarm"
 msgstr "Dezactivare zonă"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__15
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__15
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__15
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__15
 msgid "Zone Disarm Denied"
 msgstr "Dezactivare zonă refuzată"
 
@@ -16045,6 +16194,12 @@ msgstr "locuri"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__32
 msgid "reserved"
 msgstr "rezervat"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
+msgid "resource_id"
+msgstr "resource_id"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_view_kanban

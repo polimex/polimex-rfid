@@ -99,7 +99,7 @@ cp -r hr_rfid /path/to/odoo/addons/
 
 4. **Access Groups**
    - Create access groups under RFID → Access Groups
-   - Define time schedules if needed
+   - Define time schedules if needed. For other hours on public holidays: fill in the Holiday rows (button "Details"), then switch on "Own Hours on Public Holidays" in the schedule
    - Assign doors to groups
 
 5. **Doors opened with a barcode or QR code** (only for a module with a barcode reader)
@@ -169,6 +169,24 @@ says so.
    - RFID → Cards → Import
    - Use Excel template provided
    - Map columns and import
+
+### Other Hours on Public Holidays
+
+1. Open the time schedule, press "Details" and fill in the Holiday rows, for
+   example 10:00 - 14:00.
+2. Switch on "Own Hours on Public Holidays" in the schedule.
+
+The days are the public holidays of the company, the same ones the Time Off app
+and the working hours use; the button "Public Holidays" in the schedule opens
+them. They go to the controllers by themselves, once a day and when the list is
+changed: the nearest 32 days, up to a year ahead.
+
+While the switch is off, a public holiday is a day like any other, whatever the
+Holiday rows say. A Holiday row without hours lets nobody in on these days, and
+the schedule warns about it. The hours on public holidays do not apply on an
+iCON50: it does not keep them, and the schedule names such controllers.
+
+Public holidays are entered by an administrator or a Time Off officer.
 
 ### Monitoring Access
 

@@ -619,6 +619,14 @@ class HrRfidController(models.Model):
         help='Voltage level supplied to the controller from the external power source in VDC. Should match the controller\'s specifications (usually 12-24V). Monitor for power stability.'
     )
 
+    holidays_written = fields.Char(
+        readonly=True,
+        copy=False,
+        export_string_translation=False,
+        help="The public holidays as last sent to this controller; empty when none were ever sent, '?' when they "
+             "or a time schedule did not reach it: the daily job sends them again.",
+    )
+
     last_f0_read = fields.Datetime(
         string='Last System Information Update',
         help='Date and time when the controller\'s system information (hardware details, capabilities, firmware version) was last retrieved. Updates when F0 command is executed.'
@@ -2007,12 +2015,71 @@ class HrRfidController(models.Model):
     def write_ts(self, ts_data: str):
         return self._base_command('D3', ts_data)
 
+    def _keeps_holidays(self):
+        self.ensure_one()
+        return self.hw_version not in polimex.NO_HOLIDAYS_HW_VERSIONS
+
+    def _write_schedule(self, ts):
+        """Write a time schedule (D3), after the days its Holiday row is for."""
+        if ts.use_holidays:
+            self._write_holidays()
+        for ctrl in self:
+            ctrl.write_ts(ts._for_the_controller(ctrl))
+
+    def _write_holidays(self):
+        """Write the public holidays of the company where they changed (D4)."""
+        schedules = self.env['hr.rfid.time.schedule'].sudo()
+        by_company = self.sudo().filtered(lambda c: c._keeps_holidays()).grouped(lambda c: c.webstack_id.company_id)
+        for company, controllers in by_company.items():
+            days = schedules._public_holidays(company)[:polimex.HOLIDAYS_IN_A_LIST]
+            data = ('%02X' % polimex.HOLIDAY_LIST_NUMBER) + ''.join(
+                '%02d%02d' % (day.day, day.month) for day in days).ljust(polimex.HOLIDAYS_IN_A_LIST * 4, '0')
+            for ctrl in controllers:
+                if ctrl.holidays_written == data:
+                    continue
+                schedules_too = ctrl.holidays_written in (False, '', '?')
+                # Before the command: a module Odoo reaches answers at once,
+                # and a refusal leaves its mark here.
+                ctrl.holidays_written = data
+                ctrl._base_command('D4', data)
+                if schedules_too:
+                    # Never sent: the schedules used to go without the byte that
+                    # says which list they go by, and what is there now must not
+                    # be ours. Not taken the last time: it may be one of them.
+                    for ts in ctrl._schedules_it_goes_by():
+                        ts.controller_ids = [(4, ctrl.id, 0)]
+                        ctrl.write_ts(ts._for_the_controller(ctrl))
+
+    def _schedules_it_goes_by(self):
+        """hr.rfid.time.schedule._controllers_that_go_by_it, the other way round."""
+        self.ensure_one()
+        return self.env['hr.rfid.time.schedule'].sudo().search([
+            ('number', '!=', 0),
+            # The numbers in a controller belong to the company that owns it.
+            ('company_id', 'in', [self.sudo().webstack_id.company_id.id, False]),
+            '|', '|',
+            ('controller_ids', 'in', self.id),
+            ('access_group_door_ids.door_id.controller_id', '=', self.id),
+            ('id', 'in', self.sudo().output_ts_ids.time_schedule_id.ids),
+        ])
+
+    @api.model
+    def _cron_write_holidays(self):
+        """The days that passed go, the next ones come, and what did not reach
+        a controller goes again, a schedule switched off as well."""
+        controllers = self.env['hr.rfid.time.schedule'].search([
+            ('use_holidays', '=', True)])._controllers_that_go_by_it()
+        controllers |= self.search([('holidays_written', '=', '?')])
+        controllers.filtered('webstack_id.active')._write_holidays()
+
     def write_ts_id(self, ts_id):
         if self.env.context.get('no_hardware_commands'):
             return
-        if ts_id and ts_id.number != 0 and not ts_id.is_empty:
+        # One without hours as well: it lets nobody in, whatever hours the
+        # controller has under this number from before.
+        if ts_id and ts_id.number != 0:
             for ctrl in self.filtered(lambda c: c.id not in ts_id.controller_ids.mapped('id')):
-                ctrl.write_ts(ts_id.ts_data)
+                ctrl._write_schedule(ts_id)
                 ts_id.sudo().write({'controller_ids': [(4, ctrl.id, 0)]})
 
     def delete_ts_id(self, ts_id):

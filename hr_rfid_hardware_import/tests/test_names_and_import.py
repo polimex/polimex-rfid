@@ -103,6 +103,23 @@ class TestNamesAndImport(HwImportCase):
         wiz.action_load()
         self.assertEqual(self._card(run, "0000100003").person_id.name, "Excel Holder")
 
+    def test_the_same_hours_by_another_list_of_holidays_are_another_schedule(self):
+        """A controller left by another Odoo goes by its list 8; the schedule
+        here does not, and must be written when a right with it is granted."""
+        run = self._resolved_survey()
+        self._import(run)
+        read = run.ctrl_ids.filtered(lambda c: c.address == ADDR_180)
+        ts1 = self.env["hr.rfid.time.schedule"].search(
+            [("company_id", "=", self.company.id), ("number", "=", 1)]
+        )
+        importer = importer_module.HardwareImporter(run)
+        for holiday_ref, held in ((8, False), (0, True)):
+            with self.subTest(holiday_ref=holiday_ref):
+                ts1.sudo().controller_ids = [(5, 0, 0)]
+                read.ts_ids.filtered(lambda t: t.number == 1).holiday_ref = holiday_ref
+                importer._link_schedules(read, read.ctrl_rec_id)
+                self.assertEqual(read.ctrl_rec_id in ts1.controller_ids, held)
+
     def test_the_import_creates_everything_with_zero_write_commands(self):
         run = self._resolved_survey()
         self.assertFalse(

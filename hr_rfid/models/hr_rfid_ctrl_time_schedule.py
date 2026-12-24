@@ -1,5 +1,14 @@
-from odoo import fields, models, api, _, exceptions
+import logging
+from datetime import datetime, time, timedelta
+
+from pytz import UTC, timezone
+
+from odoo import _, api, exceptions, fields, models
 from odoo.exceptions import ValidationError
+
+from ..controllers import polimex
+
+_logger = logging.getLogger(__name__)
 
 DEFAULT_TS_LINE = '''01
                    00 00  00 00  00 00  00 00  00 00  00 00  00 00  00 00
@@ -42,6 +51,38 @@ class HrRfidTimeSchedule(models.Model):
                                       'company-specific and cannot be shared between companies.',
                                  default=lambda self: self.env.company)
 
+    use_holidays = fields.Boolean(
+        string='Own Hours on Public Holidays',
+        tracking=True,
+        help='On a public holiday of the company the hours of the Holiday row apply instead of those of the '
+             'weekday; a Holiday row without hours lets nobody in on these days. When it is off, a public '
+             'holiday is a day like any other.'
+    )
+
+    holiday_row_is_empty = fields.Boolean(
+        compute='_compute_is_empty',
+        help='The Holiday row of this schedule has no hours.'
+    )
+
+    public_holidays_count = fields.Integer(
+        string='Public Holidays',
+        compute='_compute_public_holidays_count',
+        help='Number of public holidays the company has in the coming year, counted from its list of public '
+             'holidays. The nearest 32 are kept in the controllers.'
+    )
+
+    controllers_without_holidays = fields.Char(
+        compute='_compute_controllers_without_holidays',
+        help='The controllers of this schedule that do not keep the public holidays (iCON50): its hours on '
+             'these days do not apply there.'
+    )
+
+    controllers_that_did_not_take_it = fields.Char(
+        compute='_compute_controllers_that_did_not_take_it',
+        help='Computed from the controllers of this schedule: those that did not get the public holidays or '
+             'one of their time schedules. Everything is sent to them again once a day.'
+    )
+
     is_empty = fields.Boolean(
         compute='_compute_is_empty',
         help='Indicates whether this time schedule has any active time periods defined. '
@@ -73,7 +114,108 @@ class HrRfidTimeSchedule(models.Model):
     @api.depends('ts_data')
     def _compute_is_empty(self):
         for ts in self:
-            ts.is_empty = len(ts.ts_data[2:].replace('0', '')) == 0
+            hours = ts._get_day()[:polimex.TS_HOURS_LENGTH]
+            ts.is_empty = not hours.strip('0')
+            ts.holiday_row_is_empty = not ts._get_day(polimex.TS_HOLIDAY_ROW).strip('0')
+
+    @api.depends('company_id')
+    def _compute_public_holidays_count(self):
+        for ts in self:
+            ts.public_holidays_count = len(ts._public_holidays(ts.company_id or self.env.company))
+
+    @api.depends('use_holidays', 'controller_ids.hw_version', 'access_group_door_ids.door_id')
+    def _compute_controllers_without_holidays(self):
+        for ts in self:
+            ts.controllers_without_holidays = ts.use_holidays and ', '.join(
+                ts._controllers_that_go_by_it().filtered(lambda c: not c._keeps_holidays()).mapped('name'))
+
+    @api.depends('controller_ids.holidays_written')
+    def _compute_controllers_that_did_not_take_it(self):
+        for ts in self:
+            ts.controllers_that_did_not_take_it = ', '.join(
+                ts.sudo().controller_ids.filtered(lambda c: c.holidays_written == '?').mapped('name'))
+
+    @api.model
+    def _public_holidays(self, company, day=None):
+        """The public holidays of a company: from yesterday to a year ahead,
+        or only whether ``day`` is one.
+
+        They are the time off of the whole company the calendars of Odoo keep
+        (resource.calendar.leaves without a resource): for every calendar, or
+        for the one the company works by. A day is a holiday when its noon is
+        in it, so one typed in another time zone or with working hours only is
+        still that day. Yesterday: the controller may be in a zone where it is
+        not over yet.
+
+        :return: sorted dates
+        """
+        calendar = company.resource_calendar_id
+        tz = timezone(calendar.tz or 'UTC')
+        yesterday = datetime.now(tz).date() - timedelta(days=1)
+        # The controller keeps a day and a month: a year holds each one once.
+        days = [day] if day else [yesterday + timedelta(days=ahead) for ahead in range(365)]
+        noons = {
+            date: tz.localize(datetime.combine(date, time(12))).astimezone(UTC).replace(tzinfo=None)
+            for date in days
+        }
+        leaves = self.env['resource.calendar.leaves'].sudo().search([
+            ('resource_id', '=', False),
+            ('time_type', '=', 'leave'),
+            ('company_id', 'in', [company.id, False]),
+            ('calendar_id', 'in', [calendar.id, False]),
+            ('date_to', '>=', min(noons.values())),
+            ('date_from', '<=', max(noons.values())),
+        ])
+        return [
+            date for date, noon in noons.items()
+            if any(leave.date_from <= noon <= leave.date_to for leave in leaves)
+        ]
+
+    def _for_the_controller(self, controller):
+        """The schedule as D3 takes it: number, eight rows of hours, and the
+        list of holidays its Holiday row goes by (0: none).
+
+        One brought in from a controller set up with other software may go by
+        a list that is in the controller: it stays with it until somebody
+        turns the switch. Ours is only for the switch: read back from a
+        controller Odoo wrote before, it is not kept up to date any more.
+        """
+        self.ensure_one()
+        data = self._get_day()
+        hours, list_there = data[:polimex.TS_HOURS_LENGTH], data[polimex.TS_HOURS_LENGTH:][:2]
+        ours = '%02X' % polimex.HOLIDAY_LIST_NUMBER
+        if self.use_holidays:
+            holidays = ours if controller._keeps_holidays() else '00'
+        else:
+            holidays = list_there.replace(ours, '') or '00'
+        return '%02X' % self.number + hours + holidays
+
+    def _controllers_that_go_by_it(self):
+        """Those it was written in, and those a door or an output of which has
+        it: chosen while it had no hours, or brought in from another Odoo."""
+        schedules = self.sudo()
+        return schedules.controller_ids | schedules.access_group_door_ids.door_id.controller_id | self.env[
+            'hr.rfid.ctrl.output.ts'].sudo().search([('time_schedule_id', 'in', self.ids)]).controller_id
+
+    def _send_to_controllers(self):
+        """Write the schedule in every controller that goes by it."""
+        if self.env.context.get('no_hardware_commands'):
+            return
+        for ts in self.sudo().filtered('number'):
+            controllers = ts._controllers_that_go_by_it()
+            ts.controller_ids |= controllers
+            controllers._write_schedule(ts)
+
+    def action_public_holidays(self):
+        """The list the company keeps its public holidays in."""
+        self.ensure_one()
+        action = self.env.ref('hr_holidays.open_view_public_holiday', raise_if_not_found=False)
+        xmlid = 'hr_holidays.open_view_public_holiday' if action else 'resource.action_resource_calendar_leave_tree'
+        return {
+            **self.env['ir.actions.act_window']._for_xml_id(xmlid),
+            'name': self.env._('Public Holidays'),
+            'domain': [('resource_id', '=', False)],
+        }
 
     def _get_day(self, day=None):
         self.ensure_one()
@@ -104,16 +246,19 @@ class HrRfidTimeSchedule(models.Model):
         (iCON180 firmware, ``set_ts_flag``). An interval of 00:00-00:00 is
         taken as unused, as the schedule editor means it; here Odoo departs
         from the firmware on purpose, which matches such an interval during
-        the minute 00:00 and so lets a card in then. The holiday row is not
-        read: no holiday calendar is written to the controllers, so they
-        never use it either.
+        the minute 00:00 and so lets a card in then. On a public holiday the
+        Holiday row applies, when the schedule has its own hours for them.
         """
         self.ensure_one()
         if self.number == 0:
             return True
+        row = local_dt.weekday()
+        if self.use_holidays and self._public_holidays(
+                self.company_id or self.env.company, day=local_dt.date()):
+            row = polimex.TS_HOLIDAY_ROW
         now = local_dt.hour * 100 + local_dt.minute
         for number in range(4):
-            interval = self._get_interval_from_day_str(local_dt.weekday(), number)
+            interval = self._get_interval_from_day_str(row, number)
             if len(interval) < 8 or interval == '00000000':
                 continue
             start, stop = int(interval[:4]), int(interval[4:])
@@ -124,9 +269,19 @@ class HrRfidTimeSchedule(models.Model):
     def reset_ts_data(self):
         for ts in self:
             ts.ts_data = '%02X' % ts.number + DEFAULT_TS_LINE[2:]
-            ts.controller_ids.write_ts(ts.ts_data)
+            ts._send_to_controllers()
 
     # ORM
+    def write(self, vals):
+        turned = self.filtered(lambda ts: 'use_holidays' in vals and ts.use_holidays != bool(vals['use_holidays']))
+        res = super().write(vals)
+        for ts in turned:
+            # What the switch says holds from now on, not the list of another
+            # software the schedule was brought in with.
+            ts.ts_data = '%02X' % ts.number + ts._get_day()[:polimex.TS_HOURS_LENGTH] + '00'
+        turned._send_to_controllers()
+        return res
+
     def unlink(self):
         raise exceptions.ValidationError(_('Cannot delete time schedules!'))
 
@@ -204,8 +359,8 @@ class HrRfidTimeScheduleWizDayLine(models.TransientModel):
             ('7', 'Holiday')
         ],
         string="Day",
-        help="Day of the week or Holiday. The Holiday setting applies to all dates marked as holidays "
-             "in the system, overriding the regular weekday schedule.",
+        help="Day of the week or Holiday. The hours of the Holiday row apply on the public holidays of the "
+             "company instead of those of the weekday, when the schedule has its own hours on public holidays.",
         readonly=True
     )
     week_id = fields.Many2one(
@@ -302,9 +457,44 @@ class HrRfidTimeScheduleWizWeek(models.TransientModel):
                     raise ValidationError(_("The intervals for day %d are overlapping" % day))
 
     def save_ts(self):
-        new_ts_data = '%02X' % self.ts_id.number + self.interval_ids.get_set_str()
-        self.sudo().ts_id.ts_data = new_ts_data
-        if not self.ts_id.is_empty:
-            self.ts_id.controller_ids.write_ts(new_ts_data)
+        ts = self.sudo().ts_id
+        ts.ts_data = '%02X' % ts.number + self.interval_ids.get_set_str() + ts._get_day()[polimex.TS_HOURS_LENGTH:]
+        ts._send_to_controllers()
         act_id = self.env.ref('hr_rfid.hr_rfid_time_schedule_action').sudo().read()[0]
         return act_id
+
+
+class ResourceCalendarLeaves(models.Model):
+    _inherit = 'resource.calendar.leaves'
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        leaves = super().create(vals_list)
+        leaves._tell_the_controllers()
+        return leaves
+
+    def write(self, vals):
+        # Before as well: a public holiday turned into the time off of one person.
+        self._tell_the_controllers()
+        res = super().write(vals)
+        self._tell_the_controllers()
+        return res
+
+    def unlink(self):
+        self._tell_the_controllers()
+        return super().unlink()
+
+    def _tell_the_controllers(self):
+        """A public holiday changed: the job that writes them in the
+        controllers runs as soon as this is saved, and not for whoever is
+        typing the list."""
+        if all(leave.resource_id for leave in self) or not self.env[
+                'hr.rfid.time.schedule'].sudo().search_count([('use_holidays', '=', True)], limit=1):
+            return
+        job = self.env.ref('hr_rfid.hr_rfid_write_holidays_cron', raise_if_not_found=False)
+        if job:
+            job.sudo()._trigger()
+        else:
+            _logger.warning(
+                'The job hr_rfid.hr_rfid_write_holidays_cron is missing: the changed public holidays do not '
+                'reach the controllers.')

@@ -152,7 +152,9 @@ closed with a message that names *Reopen the survey*.
   compared by a fingerprint of the weekly grid. Several variants block the
   schedule import until the operator chooses a source controller; the
   company's own schedule is overwritten by the controllers' one (owner
-  decision).
+  decision). A controller counts as already holding the company's schedule
+  when the hours AND the list of holidays its Holiday row goes by are the
+  same; otherwise it is written when a right with it is granted.
 * People: one generated owner per card, replaced by the people of the names
   file (matched by card number only; identical names merged, flagged for
   review). A person whose cards open one door on different schedules is

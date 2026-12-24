@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.37.8
+module_version: 19.0.2.38.0
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-24'
-source_digest: sha256:5a2341d6a2b3381aaf803170d7b70d0188688b0002f9c0acaef120d4e7a688f7
+source_digest: sha256:63b961e5214b5304e4514601292ab2eb376644a226a19a39d7142780bdf6dfb2
 depends:
 - hr
 - contacts
@@ -57,11 +57,11 @@ installable: true
 application: true
 auto_install: false
 counts:
-  models: 64
+  models: 65
   views: 109
   access_rules: 81
   record_rules: 40
-  crons: 7
+  crons: 8
   images: 8
 images:
 - path: static/description/icon.png
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.37.8
+# RFID Access Control - `hr_rfid` v19.0.2.38.0
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.37.8`
+- **Version**: `19.0.2.38.0`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -236,7 +236,7 @@ cp -r hr_rfid /path/to/odoo/addons/
 
 4. **Access Groups**
    - Create access groups under RFID → Access Groups
-   - Define time schedules if needed
+   - Define time schedules if needed. For other hours on public holidays: fill in the Holiday rows (button "Details"), then switch on "Own Hours on Public Holidays" in the schedule
    - Assign doors to groups
 
 5. **Doors opened with a barcode or QR code** (only for a module with a barcode reader)
@@ -306,6 +306,24 @@ says so.
    - RFID → Cards → Import
    - Use Excel template provided
    - Map columns and import
+
+###### Other Hours on Public Holidays
+
+1. Open the time schedule, press "Details" and fill in the Holiday rows, for
+   example 10:00 - 14:00.
+2. Switch on "Own Hours on Public Holidays" in the schedule.
+
+The days are the public holidays of the company, the same ones the Time Off app
+and the working hours use; the button "Public Holidays" in the schedule opens
+them. They go to the controllers by themselves, once a day and when the list is
+changed: the nearest 32 days, up to a year ahead.
+
+While the switch is off, a public holiday is a day like any other, whatever the
+Holiday rows say. A Holiday row without hours lets nobody in on these days, and
+the schedule warns about it. The hours on public holidays do not apply on an
+iCON50: it does not keep them, and the schedule names such controllers.
+
+Public holidays are entered by an administrator or a Time Off officer.
 
 ###### Monitoring Access
 
@@ -1346,6 +1364,7 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:140`.  Model.  Inheri
 | `hysteresis` | Float | Hysteresis |  | ✓ | Temperature hysteresis (dead band) in Celsius to prevent alarm flickering. The temperature must change by this amount before the alarm state changes. Valid range: 0.5 to 9°C. Example: If high temp is 30°C with 2°C hysteresis, alarm triggers at 30°C but clears only when temp drops below 28°C. |
 | `system_voltage` | Float | System Voltage |  | ✓ | Current voltage level of the controller's internal power supply in VDC. Normal range is typically 11-14V for 12V systems. Low voltage may indicate power supply issues. |
 | `input_voltage` | Float | Input Voltage |  | ✓ | Voltage level supplied to the controller from the external power source in VDC. Should match the controller's specifications (usually 12-24V). Monitor for power stability. |
+| `holidays_written` | Char | Holidays Written |  | ✓ | The public holidays as last sent to this controller; empty when none were ever sent, '?' when they or a time schedule did not reach it: the daily job sends them again. |
 | `last_f0_read` | Datetime | Last System Information Update |  | ✓ | Date and time when the controller's system information (hardware details, capabilities, firmware version) was last retrieved. Updates when F0 command is executed. |
 | `commands_count` | Char | Commands count |  | - | Total number of commands (pending and executed) for this controller. High numbers may indicate communication issues if commands are not being processed. |
 | `system_event_count` | Char | System Events count |  | - | Number of system events (errors, status changes, communication issues) logged by this controller. Review these events to monitor controller health. |
@@ -1392,7 +1411,7 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:140`.  Model.  Inheri
   - effects: `raise:ValidationError`
 - **`is_alarm_ctrl(self, hw_version=None)`** - decorators: -
 - **`is_relay_ctrl(self, hw_version=None)`** - decorators: -
-- *44 more not listed*
+- *45 more not listed*
 
 ### `hr.rfid.ctrl.alarm` <a id='model-hr-rfid-ctrl-alarm'></a>
 Python class `HrRfidCtrlAlarm` in `models/hr_rfid_ctrl_alarm.py:6`.  Model.  Inherits: `mail.thread`, `balloon.mixin`.  Description: *Controller Alarm Lines*.  Default order: `controller_id, line_number`.
@@ -1596,7 +1615,7 @@ Python class `CtrlTemperatureAndHumidityLog` in `models/hr_rfid_ctrl_th_log.py:4
 | `event_time` | Datetime | Reading Time |  | ✓ | The exact date and time when this temperature/humidity reading was taken. Use this to analyze environmental conditions over specific time periods. |
 
 ### `hr.rfid.time.schedule` <a id='model-hr-rfid-time-schedule'></a>
-Python class `HrRfidTimeSchedule` in `models/hr_rfid_ctrl_time_schedule.py:16`.  Model.  Inherits: `mail.thread`.  Description: *Time Schedule*.
+Python class `HrRfidTimeSchedule` in `models/hr_rfid_ctrl_time_schedule.py:25`.  Model.  Inherits: `mail.thread`.  Description: *Time Schedule*.
 
 #### Fields
 
@@ -1605,6 +1624,11 @@ Python class `HrRfidTimeSchedule` in `models/hr_rfid_ctrl_time_schedule.py:16`. 
 | `name` | Char | Name | ✓ | ✓ | Give this time schedule a descriptive name that helps identify when it's used. For example: "Regular Working Hours", "Night Shift", "Weekend Access", etc. |
 | `number` | Integer | TS Number | ✓ | ✓ | System-assigned time schedule number (0-15). TS 0 is reserved for "Not using TS" which means no time restrictions. Each controller can store up to 16 time schedules. |
 | `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company this time schedule belongs to. Time schedules are company-specific and cannot be shared between companies. |
+| `use_holidays` | Boolean | Own Hours on Public Holidays |  | ✓ | On a public holiday of the company the hours of the Holiday row apply instead of those of the weekday; a Holiday row without hours lets nobody in on these days. When it is off, a public holiday is a day like any other. |
+| `holiday_row_is_empty` | Boolean | Holiday Row Is Empty |  | - | The Holiday row of this schedule has no hours. |
+| `public_holidays_count` | Integer | Public Holidays |  | - | Number of public holidays the company has in the coming year, counted from its list of public holidays. The nearest 32 are kept in the controllers. |
+| `controllers_without_holidays` | Char | Controllers Without Holidays |  | - | The controllers of this schedule that do not keep the public holidays (iCON50): its hours on these days do not apply there. |
+| `controllers_that_did_not_take_it` | Char | Controllers That Did Not Take It |  | - | Computed from the controllers of this schedule: those that did not get the public holidays or one of their time schedules. Everything is sent to them again once a day. |
 | `is_empty` | Boolean | Is Empty |  | - | Indicates whether this time schedule has any active time periods defined. Empty time schedules block all access when assigned to doors. |
 | `ts_data` | Char | Ts Data |  | ✓ | Internal representation of the time schedule data in hexadecimal format. Contains a 7x24 grid plus holiday settings. Do not modify directly - use the Details button to edit time periods through the wizard. |
 | `access_group_door_ids` | One2many → \`hr.rfid.access.group.door.rel\` | Access Group/Door Combinations |  | ✓ | Shows all doors and access groups that use this time schedule. This helps you understand which areas and employee groups are affected by changes to this schedule. |
@@ -1613,7 +1637,20 @@ Python class `HrRfidTimeSchedule` in `models/hr_rfid_ctrl_time_schedule.py:16`. 
 #### Notable methods
 
 - **`_compute_is_empty(self)`** - decorators: `@api.depends`
+- **`_compute_public_holidays_count(self)`** - decorators: `@api.depends`
+- **`_compute_controllers_without_holidays(self)`** - decorators: `@api.depends`
+- **`_compute_controllers_that_did_not_take_it(self)`** - decorators: `@api.depends`
+  - effects: `sudo`
+- **`_public_holidays(self, company, day=None)`** - decorators: `@api.model`
+  - The public holidays of a company: from yesterday to a year ahead, or only whether ``day`` is one.
+  - effects: `sudo`
+  - touches: `resource.calendar.leaves`
+- **`action_public_holidays(self)`** - decorators: -
+  - The list the company keeps its public holidays in.
+  - touches: `ir.actions.act_window`
 - **`reset_ts_data(self)`** - decorators: -
+- **`write(self, vals)`** - decorators: -
+  - calls `super() `write``
 - **`unlink(self)`** - decorators: -
   - effects: `raise:ValidationError`
 - **`_default_for_company(self, company=None)`** - decorators: `@api.model`
@@ -1624,7 +1661,7 @@ Python class `HrRfidTimeSchedule` in `models/hr_rfid_ctrl_time_schedule.py:16`. 
   - touches: `hr.rfid.time.schedule`, `res.company`
 
 ### `hr.rfid.ctrl.ts.line` <a id='model-hr-rfid-ctrl-ts-line'></a>
-Python class `HrRfidTimeScheduleWizDayLine` in `models/hr_rfid_ctrl_time_schedule.py:168`.  TransientModel (wizard).  Description: *Time Schedule line Wizard*.  Default order: `day`.
+Python class `HrRfidTimeScheduleWizDayLine` in `models/hr_rfid_ctrl_time_schedule.py:323`.  TransientModel (wizard).  Description: *Time Schedule line Wizard*.  Default order: `day`.
 
 #### Fields
 
@@ -1635,7 +1672,7 @@ Python class `HrRfidTimeScheduleWizDayLine` in `models/hr_rfid_ctrl_time_schedul
 | `end` | Float | End |  | ✓ | End time for this access period. Enter in 24-hour format (e.g., 17.5 for 5:30 PM, 23.75 for 11:45 PM). Must be after the begin time. Set to 0:00 to disable this interval. |
 | `number` | Integer | Number |  | ✓ | Interval number (1-4). Each day can have up to 4 separate access periods. For example: Interval 1 for morning (8:00-12:00), Interval 2 for afternoon (13:00-17:00). |
 | `day_number` | Integer | Day Number |  | ✓ | Internal day number (0-7) used for data processing. |
-| `day` | Selection | Day |  | ✓ | Day of the week or Holiday. The Holiday setting applies to all dates marked as holidays in the system, overriding the regular weekday schedule. |
+| `day` | Selection | Day |  | ✓ | Day of the week or Holiday. The hours of the Holiday row apply on the public holidays of the company instead of those of the weekday, when the schedule has its own hours on public holidays. |
 | `week_id` | Many2one → \`hr.rfid.ctrl.ts.week.wiz\` | Week |  | ✓ | Reference to the parent time schedule week wizard. |
 
 #### Notable methods
@@ -1648,7 +1685,7 @@ Python class `HrRfidTimeScheduleWizDayLine` in `models/hr_rfid_ctrl_time_schedul
 - **`get_set_str(self)`** - decorators: -
 
 ### `hr.rfid.ctrl.ts.week.wiz` <a id='model-hr-rfid-ctrl-ts-week-wiz'></a>
-Python class `HrRfidTimeScheduleWizWeek` in `models/hr_rfid_ctrl_time_schedule.py:250`.  TransientModel (wizard).  Description: *Time Schedule Week Wizard*.
+Python class `HrRfidTimeScheduleWizWeek` in `models/hr_rfid_ctrl_time_schedule.py:405`.  TransientModel (wizard).  Description: *Time Schedule Week Wizard*.
 
 #### Fields
 
@@ -1665,6 +1702,18 @@ Python class `HrRfidTimeScheduleWizWeek` in `models/hr_rfid_ctrl_time_schedule.p
   - effects: `raise:ValidationError`
 - **`save_ts(self)`** - decorators: -
   - effects: `sudo`
+
+### `resource.calendar.leaves` <a id='model-resource-calendar-leaves'></a>
+Python class `ResourceCalendarLeaves` in `models/hr_rfid_ctrl_time_schedule.py:467`.  Model.  Inherits: `resource.calendar.leaves`.
+
+#### Notable methods
+
+- **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
+  - calls `super() `create``
+- **`write(self, vals)`** - decorators: -
+  - calls `super() `write``
+- **`unlink(self)`** - decorators: -
+  - calls `super() `unlink``
 
 ### `hr.rfid.door` <a id='model-hr-rfid-door'></a>
 Python class `HrRfidDoor` in `models/hr_rfid_door.py:13`.  Model.  Inherits: `mail.thread`, `balloon.mixin`.  Description: *Door*.  Default order: `controller_id,number`.
@@ -2468,12 +2517,17 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 173
 - **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 184
 - **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 185
-- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 194
-- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 195
-- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 196
-- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 200
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 201
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 694
+- **`TS_HOURS_LENGTH`** *(expression)* = `8 * 4 * 8`  - line 188
+- **`TS_HOLIDAY_ROW`** *(scalar)* = `7`  - line 189
+- **`HOLIDAY_LIST_NUMBER`** *(scalar)* = `8`  - line 194
+- **`HOLIDAYS_IN_A_LIST`** *(scalar)* = `32`  - line 195
+- **`NO_HOLIDAYS_HW_VERSIONS`** *(collection)* = `('12',)`  - line 197
+- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 206
+- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 207
+- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 208
+- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 212
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 213
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 706
 
 ### `models/barcode_pattern.py`
 
@@ -2543,7 +2597,7 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_ctrl_time_schedule.py`
 
-- **`DEFAULT_TS_LINE`** *(expression)* = `'01\n                   00 00  00 00  00 00  00 00  00 00  00 00  00 00  00 00\n                   00 00  00 00  00 00  00 00  00 00  00 00  00 00  00 00 \n                   00 00  00 00  00 00  00 00  00 00  00 00  00 00  00 00\n         `  - line 4
+- **`DEFAULT_TS_LINE`** *(expression)* = `'01\n                   00 00  00 00  00 00  00 00  00 00  00 00  00 00  00 00\n                   00 00  00 00  00 00  00 00  00 00  00 00  00 00  00 00 \n                   00 00  00 00  00 00  00 00  00 00  00 00  00 00  00 00\n         `  - line 13
 
 ### `models/hr_rfid_event_system.py`
 
@@ -2599,14 +2653,14 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
 - **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:741`
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:697`
-- **`input_masks_from_bytes(data)`** - `controllers/polimex.py:706`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:709`
+- **`input_masks_from_bytes(data)`** - `controllers/polimex.py:718`
   - The first bytes of FB and DD as one number, input 1 in its lowest bit.
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:712`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:722`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:724`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:727`
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:735`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:724`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:734`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:736`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:739`
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:747`
 - **`check_pattern(pattern)`** - `models/barcode_pattern.py:58`
   - Raise :class:`PatternTooSlow` for a pattern that may not finish.
 - **`_PatternWays.of_sequence(self, items, follow)`** - `models/barcode_pattern.py:195`
@@ -3169,6 +3223,7 @@ XML records seeded at install and scheduled actions.
 - **`hr_rfid_ws_republish_cron`** (HR RFID: Real-time command re-publish) on `model_hr_rfid_command`, runs every 1 minutes, active=True
 - **`hr_rfid_barcode_expire_cron`** (HR RFID: Barcode answers not confirmed) on `model_hr_rfid_barcode_scan`, runs every 1 minutes, active=True
 - **`hr_rfid_barcode_reprocess_cron`** (HR RFID: Barcode requests handled again) on `model_hr_rfid_barcode_exchange`, runs every 10 minutes, active=True
+- **`hr_rfid_write_holidays_cron`** (HR RFID: Public holidays in the controllers) on `model_hr_rfid_ctrl`, runs every 1 days, active=True
 
 ### Data records summary
 
@@ -3176,7 +3231,7 @@ XML records seeded at install and scheduled actions.
 - `hr.rfid.event.user`: 11 record(s)
 - `hr.rfid.card.type`: 10 record(s)
 - `ir.actions.server`: 10 record(s)
-- `ir.cron`: 7 record(s)
+- `ir.cron`: 8 record(s)
 - `hr.rfid.card`: 7 record(s)
 - `onboarding.onboarding.step`: 5 record(s)
 - `hr.rfid.access.group.employee.rel`: 5 record(s)
@@ -3217,7 +3272,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.report_assets_common`, `web.report_assets_pdf`, `web.assets_unit_tests` (tests only), `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (11): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/realtime_channel_tour.js`
+**Other static JS/SCSS loaded by these bundles** (12): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/public_holidays_tour.js`, `static/tests/tours/realtime_channel_tour.js`
 
 
 
@@ -3370,7 +3425,7 @@ controllers - for whoever maintains or supports this module.
 - **`_gc_clean_old_commands(self)`** *(autovacuum)*
   - Removes commands created more than 14 days ago, except those still to be
     delivered: `Wait` or `Process` and in `_KEPT_UNTIL_DELIVERED` (D1 the
-    rights of a card, D3 a time schedule) or the erasing of all cards
+    rights of a card, D3 a time schedule, D4 the public holidays) or the erasing of all cards
     (DC 0303). A card taken away while the module
     was out of touch for weeks still reaches the controller; an old clock,
     setting or door opened from the screen does not.
@@ -3459,7 +3514,8 @@ controllers - for whoever maintains or supports this module.
 - **A controller that has not described itself** (`_hw_description_is_on_its_way`): a card event for a controller with no `hw_version` is answered 400 while its F0 is `Wait`/`Process` (asked here if it never was), with a system event that keeps the report. After an F0 that ended without describing it, the event is noted ("Could not find a reader with that id") and accepted, so the module is not held back.
 - **`_reply_with_command(command, status_code)`** - used by the reports that are answered with a command of their own (event 30 the clock, event 25/31 the status reading, an unknown controller its F0): the command goes out in the reply only when nothing else is out; otherwise it waits its turn.
 - **`single_attempt`** commands are never re-sent: the answer to event 64 (DB, and DB2 for vending credit) and routine upkeep.
-- **The answer to event 64** (a controller in external database mode asks about a card it does not keep) follows the same rights Odoo writes to the controllers that keep their cards (`hr.rfid.card._doors_it_opens_now`): the card is valid now (`card_ready`) and of the door's card type; the owner's place in the access group has started, has not expired and has visits left; the doors of inherited groups count; and the door's time schedule in that group covers the controller's local time (server time plus the module's time zone, `hr.rfid.time.schedule._lets_in_at`: Monday-first weekday rows, the last minute of a period included, schedule 0 at any time, 00:00-00:00 unused, holiday row not read). A group whose minimum time between passes is not over opens nothing - the member's group and, for an inherited door, the group the door comes from. A relay controller opens only the doors the card opens now.
+- **The answer to event 64** (a controller in external database mode asks about a card it does not keep) follows the same rights Odoo writes to the controllers that keep their cards (`hr.rfid.card._doors_it_opens_now`): the card is valid now (`card_ready`) and of the door's card type; the owner's place in the access group has started, has not expired and has visits left; the doors of inherited groups count; and the door's time schedule in that group covers the controller's local time (server time plus the module's time zone, `hr.rfid.time.schedule._lets_in_at`: Monday-first weekday rows, the last minute of a period included, schedule 0 at any time, 00:00-00:00 unused, the Holiday row on a public holiday of the company when the schedule has `use_holidays`). A group whose minimum time between passes is not over opens nothing - the member's group and, for an inherited door, the group the door comes from. A relay controller opens only the doors the card opens now.
+- **Hours on public holidays** (`hr.rfid.time.schedule.use_holidays`, off by default): the days are the company's `resource.calendar.leaves` without a resource (`_public_holidays`: for every calendar or for the company's own; a day counts when the holiday covers its noon in the company's time zone; a year ahead). `hr.rfid.ctrl._write_holidays` sends the nearest 32 as D4 (day and month in BCD, as in the clock: 25 December is 25 12) to list 8, before the schedule (D3), whose last byte says which list its Holiday row goes by (`_for_the_controller`: 08 with the switch on; with it off, the list another software set, never ours). `holidays_written` keeps what was sent: the daily job `hr_rfid_write_holidays_cron`, also run when a public holiday is entered, changed or deleted, sends only where it differs. A D4 or a D3 that failed on such a controller leaves '?' there: the form of the schedule names it, and the job sends the days and the schedules again, also when the switch was turned off. iCON50 has neither command (`NO_HOLIDAYS_HW_VERSIONS`): it is named on the form of the schedule.
 - **Which reader asked (relay iCON115 and iCON EL, hardware 31)** (`_reader_asking_in_event_64`): both readers report the same `reader`; the real one is the second of the four 3-digit numbers in `dt` (characters 11-12 when `reader` is 1, characters 9-10 when `reader` is 0 - the builds that send the numbers before the reader byte). The rights, the answer (3/4 for reader 1, 7/8 for reader 2) and the event follow that reader. In modes 1 and 3 all relays answer to both readers (`_doors_answering_to`), in mode 2 each reader has its own. In mode 3 the answer carries the number of ONE relay, in modes 1 and 2 a bit for each (`_relay_answer_to_event_64`); "open" never goes out without a relay. Hardware 30 and 32 keep the answer they always had.
 - **The door of a passage on a relay controller** (`_door_named_by_event`): mode 3 names one relay by number, modes 1 and 2 carry a bit for each; one bit among the relays of that reader is one door, several bits name none and the door is taken from the card's own doors as before. The builds that send the numbers before the reader byte report what is left after counting off the relay boards (floor 10 as 2), so in mode 3 their passage is kept for the one relay the card may open there.
 - **Visits through an inherited door** count on the membership that gave the door (`filter_by_door` reads `all_door_ids`): a day pass whose group includes the gym is used up at the gym door.
@@ -3680,13 +3736,13 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Why this is here?!
 
-**TODO** in `models/hr_rfid_command.py:703`
+**TODO** in `models/hr_rfid_command.py:704`
 
 > Why this is here?!
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:1971`
+**TODO** in `models/hr_rfid_ctrl.py:1979`
 
 > Check if result is usless and delete command as previos function
 
@@ -3862,6 +3918,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:5a2341d6a2b3381aaf803170d7b70d0188688b0002f9c0acaef120d4e7a688f7`
-- Generated at: `2026-12-24T14:00:39+00:00`
+- Source digest: `sha256:63b961e5214b5304e4514601292ab2eb376644a226a19a39d7142780bdf6dfb2`
+- Generated at: `2026-12-24T15:10:58+00:00`
 - Generator: `polimex_module_knowledge`

@@ -676,7 +676,7 @@ class TestAWorkingTimeIsReadAsWritten(RFIDController):
         self.schedule.ts_data = _schedule_data(
             2, {0: "07051210" + "13201720" + "00000000" + "20002230"}
         )
-        before = self.schedule.ts_data[:258]
+        before = self.schedule.ts_data
         wizard = (
             self.env["hr.rfid.ctrl.ts.week.wiz"]
             .with_context(active_id=self.schedule.id)

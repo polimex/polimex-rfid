@@ -317,6 +317,7 @@ class TestSecondRunChangesNothing(TransactionCase):
                 "number": 1,
                 "company_id": company,
                 "ts_data": False,
+                "use_holidays": True,
             }],
             "hr.rfid.webstack": [{
                 "id": WEBSTACK,
@@ -576,6 +577,13 @@ class TestSecondRunChangesNothing(TransactionCase):
             slots, 16,
             "the company should hold exactly the sixteen slots the hardware "
             "has, and holds %s" % slots,
+        )
+        self.assertTrue(
+            self.env['hr.rfid.time.schedule'].sudo().search([
+                ('company_id', '=', self.company.id), ('number', '=', 1),
+            ]).use_holidays,
+            "the schedule has its own hours on public holidays there, and "
+            "would have been a day like any other here",
         )
         # The card type ships with the modules on both sides: it is matched to
         # the one already here, never copied.

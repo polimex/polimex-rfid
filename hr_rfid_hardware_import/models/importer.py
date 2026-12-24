@@ -789,13 +789,16 @@ class HardwareImporter:
 
     def _link_schedules(self, ctrl, record):
         """Record which company schedules this controller already holds, so the
-        module does not write them again when a right using them is granted."""
+        module does not write them again when a right using them is granted.
+        With the hours goes the list of holidays they are for: another one is
+        another schedule on these days."""
         for reading in ctrl.ts_ids.filtered(lambda t: not t.is_empty):
             ts = self.run._company_ts(reading.number)
             if not ts or not ts.ts_data or len(ts.ts_data) < 258:
                 continue
             if (
                 codecs.week_fingerprint(ts.ts_data) == reading.week_fingerprint
+                and int(ts._for_the_controller(record)[-2:], 16) == reading.holiday_ref
                 and record not in ts.controller_ids
             ):
                 ts.with_context(**IMPORT_CONTEXT).sudo().write(

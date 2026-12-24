@@ -104,6 +104,12 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid ""
+". They are sent again once a day: check the connection of the controller."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__relay_time_factor__1
 msgid "0.1 seconds"
 msgstr ""
@@ -149,6 +155,11 @@ msgid ""
 "4-digit PIN code for secure door access. Used in combination with RFID cards"
 " for two-factor authentication. Default '0000' means no PIN required. The "
 "PIN must be entered on door readers when accessing restricted areas."
+msgstr ""
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid ": this type of controller does not keep them."
 msgstr ""
 
 #. module: hr_rfid
@@ -294,7 +305,7 @@ msgid ""
 "                    • <b>TS 0</b> = \"Not using TS\" - Always allows access (no time restrictions)<br>\n"
 "                    • <b>TS 1-15</b> = Custom schedules with specific access hours<br>\n"
 "                    • <b>Empty schedule</b> = Blocks all access when assigned to a door<br>\n"
-"                    • <b>Holiday settings</b> = Override normal weekday schedules on holidays"
+"                    • <b>Holiday row</b> = The hours on public holidays, for a schedule with its own hours on them"
 msgstr ""
 
 #. module: hr_rfid
@@ -805,7 +816,7 @@ msgid ""
 "                                • Each day can have up to 4 separate access periods<br/>\n"
 "                                • Enter times in 24-hour format (e.g., 8:30 = 8:30, 17:45 = 17:45)<br/>\n"
 "                                • Leave begin and end at 0:00 to skip an interval<br/>\n"
-"                                • Holiday settings override the regular weekday schedule<br/>\n"
+"                                • The Holiday rows apply on public holidays, when the schedule has its own hours on them<br/>\n"
 "                                • Changes are synchronized to all controllers using this schedule"
 msgstr ""
 
@@ -1943,6 +1954,14 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__another_one_answers
+msgid ""
+"At the address of this controller answered one that is registered on another"
+" module. Until this one answers again, it is asked who it is instead of how "
+"its inputs are set, and no inputs are written."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__message_attachment_count
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__message_attachment_count
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__message_attachment_count
@@ -2301,57 +2320,57 @@ msgstr ""
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__2
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__2
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__2
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__2
 msgid "Card Denied"
 msgstr ""
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__4
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__4
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__4
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__4
 msgid "Card Denied APB"
 msgstr ""
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__8
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__8
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__8
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__8
 msgid "Card Denied Insert"
 msgstr ""
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__3
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__3
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__3
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__3
 msgid "Card Denied T/S"
 msgstr ""
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__9
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__9
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__9
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__9
 msgid "Card Ejected"
 msgstr ""
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__1
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__1
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__1
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__1
 msgid "Card Granted"
 msgstr ""
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__6
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__6
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__6
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__6
 msgid "Card Granted (no entry)"
 msgstr ""
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__7
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__7
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__7
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__7
 msgid "Card Granted Insert"
 msgstr ""
 
@@ -3042,6 +3061,14 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__controllers_that_did_not_take_it
+msgid ""
+"Computed from the controllers of this schedule: those that did not get the "
+"public holidays or one of their time schedules. Everything is sent to them "
+"again once a day."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_res_config_settings
 msgid "Config Settings"
 msgstr ""
@@ -3306,6 +3333,16 @@ msgstr ""
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_controllers
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Controllers"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__controllers_that_did_not_take_it
+msgid "Controllers That Did Not Take It"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__controllers_without_holidays
+msgid "Controllers Without Holidays"
 msgstr ""
 
 #. module: hr_rfid
@@ -3851,8 +3888,9 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_ts_line__day
 msgid ""
-"Day of the week or Holiday. The Holiday setting applies to all dates marked "
-"as holidays in the system, overriding the regular weekday schedule."
+"Day of the week or Holiday. The hours of the Holiday row apply on the public"
+" holidays of the company instead of those of the weekday, when the schedule "
+"has its own hours on public holidays."
 msgstr ""
 
 #. module: hr_rfid
@@ -4338,6 +4376,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__display_name
+#: model:ir.model.fields,field_description:hr_rfid.field_resource_calendar_leaves__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -5669,6 +5708,11 @@ msgid "HR RFID: Check module presence"
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.actions.server,name:hr_rfid.hr_rfid_write_holidays_cron_ir_actions_server
+msgid "HR RFID: Public holidays in the controllers"
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_read_ctrl_status_cron_ir_actions_server
 msgid "HR RFID: Read controller statuses"
 msgstr ""
@@ -5835,11 +5879,16 @@ msgid "Holiday"
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__holiday_row_is_empty
+msgid "Holiday Row Is Empty"
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__12
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__12
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__12
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__12
 msgid "Hotel Button Pressed"
 msgstr ""
 
@@ -6092,6 +6141,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid.field_res_config_settings__id
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner__id
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__id
+#: model:ir.model.fields,field_description:hr_rfid.field_resource_calendar_leaves__id
 msgid "ID"
 msgstr ""
 
@@ -7665,6 +7715,13 @@ msgid "No modules registered yet!"
 msgstr ""
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid ""
+"No public holidays are entered for the year ahead. An administrator or a "
+"Time Off officer enters them."
+msgstr ""
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_reader_action
 msgid "No readers configured yet"
 msgstr ""
@@ -8058,6 +8115,13 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__public_holidays_count
+msgid ""
+"Number of public holidays the company has in the coming year, counted from "
+"its list of public holidays. The nearest 32 are kept in the controllers."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__zone_count
 msgid "Number of security zones this door belongs to. Click to see all zones."
 msgstr ""
@@ -8140,6 +8204,14 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_io_table_row__event_number__27
 msgid "On Delay"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__use_holidays
+msgid ""
+"On a public holiday of the company the hours of the Holiday row apply "
+"instead of those of the weekday; a Holiday row without hours lets nobody in "
+"on these days. When it is off, a public holiday is a day like any other."
 msgstr ""
 
 #. module: hr_rfid
@@ -8559,6 +8631,11 @@ msgid "Own Doors"
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__use_holidays
+msgid "Own Hours on Public Holidays"
+msgstr ""
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
 msgid "Owner"
 msgstr ""
@@ -8802,6 +8879,13 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_proto
 msgid "Protocol Version"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__public_holidays_count
+msgid "Public Holidays"
 msgstr ""
 
 #. module: hr_rfid
@@ -9755,8 +9839,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__64
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__64
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__64
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__64
 msgid "Request Instructions"
 msgstr ""
 
@@ -9775,6 +9859,11 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
 msgid "Reset"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model,name:hr_rfid.model_resource_calendar_leaves
+msgid "Resource Time Off Detail"
 msgstr ""
 
 #. module: hr_rfid
@@ -10927,6 +11016,18 @@ msgid "The Active state of the destination module."
 msgstr ""
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid ""
+"The Holiday row has no hours: on public holidays nobody is let in with this "
+"schedule."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__holiday_row_is_empty
+msgid "The Holiday row of this schedule has no hours."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__last_ip
 msgid ""
 "The IP address the module last connected from. For modules behind NAT, this "
@@ -11365,6 +11466,13 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__controllers_without_holidays
+msgid ""
+"The controllers of this schedule that do not keep the public holidays "
+"(iCON50): its hours on these days do not apply there."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_contact_rel__activate_on
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_employee_rel__activate_on
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_rel__activate_on
@@ -11641,6 +11749,11 @@ msgstr ""
 msgid ""
 "The groups that build on this one: each of them opens the doors of this "
 "group as well as its own."
+msgstr ""
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid "The hours on public holidays do not apply on"
 msgstr ""
 
 #. module: hr_rfid
@@ -11926,6 +12039,19 @@ msgstr ""
 msgid ""
 "The primary door controlled by this reader. This field is shown when the "
 "reader controls exactly one door."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__holidays_written
+msgid ""
+"The public holidays as last sent to this controller; empty when none were "
+"ever sent, '?' when they or a time schedule did not reach it: the daily job "
+"sends them again."
+msgstr ""
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
+msgid "The public holidays or a time schedule did not reach"
 msgstr ""
 
 #. module: hr_rfid
@@ -13669,15 +13795,15 @@ msgstr ""
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__10
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__10
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__10
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__10
 msgid "Zone Arm"
 msgstr ""
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__5
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__5
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__5
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__5
 msgid "Zone Arm Denied"
 msgstr ""
 
@@ -13700,15 +13826,15 @@ msgstr ""
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__11
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__11
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__11
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__11
 msgid "Zone Disarm"
 msgstr ""
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__15
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__15
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__15
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__15
 msgid "Zone Disarm Denied"
 msgstr ""
 
@@ -13955,6 +14081,12 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__32
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__32
 msgid "reserved"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
+msgid "resource_id"
 msgstr ""
 
 #. module: hr_rfid

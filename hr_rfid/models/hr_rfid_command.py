@@ -317,10 +317,11 @@ class HrRfidCommands(models.Model):
         for record in self:
             record.name = str(record.cmd) + ' ' + find_desc(record.cmd)
 
-    # Who may pass and when: the rights of a card and a time schedule. Written
-    # once, when they change, so nothing repeats them if they get lost. With
+    # Who may pass and when: the rights of a card, a time schedule and the public
+    # holidays it goes by. Written once, when they change, so nothing repeats
+    # them while they wait (the holidays: only after they failed). With
     # them stays the erasing of all cards (DC 0303) they were written after.
-    _KEPT_UNTIL_DELIVERED = ('D1', 'D3')
+    _KEPT_UNTIL_DELIVERED = ('D1', 'D3', 'D4')
 
     @api.autovacuum
     def _gc_clean_old_commands(self):
@@ -1216,10 +1217,10 @@ class HrRfidCommands(models.Model):
                 vals.pop('response')
 
     # Commands that set a state, and how many characters of their data say what
-    # it is the state of: a schedule, a line of the I/O table, an output, or
+    # it is the state of: a schedule, a list of holidays, a line of the I/O table, an output, or
     # whether the settings are written or read. 0: the controller has one.
     _SETS_A_STATE = {
-        'D3': 2, 'D9': 2, 'DB': 2, 'B0': 2, 'B1': 2,
+        'D3': 2, 'D4': 2, 'D9': 2, 'DB': 2, 'B0': 2, 'B1': 2,
         'D5': 0, 'D6': 0, 'DD': 0, 'DE': 0, 'DF': 0,
     }
 
@@ -1618,6 +1619,8 @@ class HrRfidCommands(models.Model):
             lambda c: c.status != 'Failure' and (c.alarm_delays_asked or c._writes_over_alarm_state())
         ) if vals.get('status') == 'Failure' else self.browse()
         res = super().write(vals)
+        if vals.get('status') == 'Failure':
+            self._holidays_did_not_arrive()
         for command in unanswered:
             if command._newer_alarm_delays():
                 continue
@@ -1630,6 +1633,12 @@ class HrRfidCommands(models.Model):
                     'The delays to leave and to enter the alarm lines were not saved: the controller did not '
                     'tell which alarm lines are on. Check the connection and save the IO table again.'))
         return res
+
+    def _holidays_did_not_arrive(self):
+        """The controller did not take the public holidays, or a schedule that
+        is to go by them or no longer: the daily job sends them all again."""
+        controllers = self.filtered(lambda c: c.cmd in ('D3', 'D4')).controller_id.sudo()
+        controllers.filtered('holidays_written').holidays_written = '?'
 
     # Command Response Parsers
     def log_cmd_error_and_return_next(self, description, error, status_code, post_data='{}'):
@@ -1961,6 +1970,7 @@ class HrRfidCommands(models.Model):
                 'hotel_readers': 0,
                 'hotel_readers_card_presence': 0,
                 'hotel_readers_buttons_pressed': 0,
+                'holidays_written': False,
             })
         other_firmware = ctrl_already_existed and self.controller_id.sw_version != sw_ver
         if other_firmware or (self.controller_id.hw_version, self.controller_id.serial_number) != (hw_ver, serial_num):

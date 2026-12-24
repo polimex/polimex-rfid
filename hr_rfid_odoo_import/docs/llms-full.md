@@ -2,7 +2,7 @@
 id: hr_rfid_odoo_import
 title: RFID Odoo Data Import
 module: hr_rfid_odoo_import
-module_version: 19.0.3.1.16
+module_version: 19.0.3.1.17
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Import RFID access control data from older Odoo instances (v14-v18)
 last_updated: '2026-12-24'
-source_digest: sha256:9d35a209e10f471b1872501848395cddd6ec934b6b6e01d6d99ea9ce71cd681d
+source_digest: sha256:c4c366fc66596eee8e18417bcd496b21f453a1d3c34fd39eb48d56f24923169d
 depends:
 - hr_rfid
 entities:
@@ -66,7 +66,7 @@ chunking:
 ---
 
 
-# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.16
+# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.17
 
 Import RFID access control data from older Odoo instances (v14-v18)
 
@@ -78,7 +78,7 @@ Import RFID access control data from older Odoo instances (v14-v18)
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_odoo_import`
-- **Version**: `19.0.3.1.16`
+- **Version**: `19.0.3.1.17`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -723,8 +723,8 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `log_warn`
 - **`CoreImporter.run(self, wizard)`** - `models/importers/core_importer.py:48`
   - Execute Phase 1 + Phase 3.
-- **`ZoneImporter.run(self, wizard)`** - `models/importers/core_importer.py:1248`
-- **`IoTableImporter.run(self, wizard)`** - `models/importers/core_importer.py:1276`
+- **`ZoneImporter.run(self, wizard)`** - `models/importers/core_importer.py:1254`
+- **`IoTableImporter.run(self, wizard)`** - `models/importers/core_importer.py:1282`
   - effects: `log_warn`
 - **`events_from_domain(options, field='event_time')`** - `models/importers/event_importer.py:17`
   - The "Events from date" limit, as a source domain.
@@ -1016,38 +1016,38 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`CoreImporter._import_time_schedules(self)`** - `models/importers/core_importer.py:290`
   - Step 5: hr.rfid.time.schedule - match by number + company.
   - effects: `with_context`
-- **`CoreImporter._import_alarm_groups(self)`** - `models/importers/core_importer.py:370`
+- **`CoreImporter._import_alarm_groups(self)`** - `models/importers/core_importer.py:376`
   - Step 8: hr.rfid.ctrl.alarm.group - TWO PASSES (parent_id self-ref).
   - effects: `with_context`
-- **`CoreImporter._import_emergency_groups(self)`** - `models/importers/core_importer.py:425`
+- **`CoreImporter._import_emergency_groups(self)`** - `models/importers/core_importer.py:431`
   - Step 9: hr.rfid.ctrl.emergency.group - company-level.
-- **`CoreImporter._import_webstacks(self)`** - `models/importers/core_importer.py:464`
+- **`CoreImporter._import_webstacks(self)`** - `models/importers/core_importer.py:470`
   - Step 10: hr.rfid.webstack - filtered by company.
-- **`CoreImporter._import_controllers(self)`** - `models/importers/core_importer.py:547`
+- **`CoreImporter._import_controllers(self)`** - `models/importers/core_importer.py:553`
   - Step 11: hr.rfid.ctrl - filtered by webstack.
   - effects: `with_context`
   - touches: `hr.rfid.ctrl`
-- **`CoreImporter._import_doors(self)`** - `models/importers/core_importer.py:641`
+- **`CoreImporter._import_doors(self)`** - `models/importers/core_importer.py:647`
   - Step 12: hr.rfid.door - filtered by ctrl→ws→company chain.
   - effects: `with_context`
-- **`CoreImporter._import_readers(self)`** - `models/importers/core_importer.py:718`
+- **`CoreImporter._import_readers(self)`** - `models/importers/core_importer.py:724`
   - Step 13: hr.rfid.reader - filtered by ctrl.
   - effects: `with_context`
-- **`CoreImporter._import_input_masks(self)`** - `models/importers/core_importer.py:790`
+- **`CoreImporter._import_input_masks(self)`** - `models/importers/core_importer.py:796`
   - Step 14: hr.rfid.ctrl.input.mask - per controller.
-- **`CoreImporter._import_output_ts(self)`** - `models/importers/core_importer.py:840`
+- **`CoreImporter._import_output_ts(self)`** - `models/importers/core_importer.py:846`
   - Step 15: hr.rfid.ctrl.output.ts - per controller.
-- **`CoreImporter._import_alarms(self)`** - `models/importers/core_importer.py:892`
+- **`CoreImporter._import_alarms(self)`** - `models/importers/core_importer.py:898`
   - Step 16: hr.rfid.ctrl.alarm - depends on ctrl + door + alarm_group.
-- **`CoreImporter._import_th_sensors(self)`** - `models/importers/core_importer.py:959`
+- **`CoreImporter._import_th_sensors(self)`** - `models/importers/core_importer.py:965`
   - Step 17: hr.rfid.ctrl.th - depends on ctrl + door.
-- **`CoreImporter._import_zones(self)`** - `models/importers/core_importer.py:1020`
+- **`CoreImporter._import_zones(self)`** - `models/importers/core_importer.py:1026`
   - Step 18: hr.rfid.zone - M2M: door_ids, departments, categories, employees, contacts.
-- **`CoreImporter._carry_forgotten_badge_settings(self, source_zones)`** - `models/importers/core_importer.py:1105`
+- **`CoreImporter._carry_forgotten_badge_settings(self, source_zones)`** - `models/importers/core_importer.py:1111`
   - What the OLD zones said about forgotten badges, said here properly.
   - effects: `log_info`
   - touches: `res.company`
-- **`CoreImporter._import_notifications(self)`** - `models/importers/core_importer.py:1153`
+- **`CoreImporter._import_notifications(self)`** - `models/importers/core_importer.py:1159`
   - Step 19: hr.rfid.notification - owned by its zone.
 - **`EventImporter._event_date_domain(self, field='event_time')`** - `models/importers/event_importer.py:74`
   - Build date filter domain for events.
@@ -1788,6 +1788,6 @@ Commit `b839ce5dc2` (2026-03-19): [FIX] hr_rfid_odoo_import: Improve data comple
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_odoo_import`
-- Source digest: `sha256:9d35a209e10f471b1872501848395cddd6ec934b6b6e01d6d99ea9ce71cd681d`
-- Generated at: `2026-12-24T13:39:17+00:00`
+- Source digest: `sha256:c4c366fc66596eee8e18417bcd496b21f453a1d3c34fd39eb48d56f24923169d`
+- Generated at: `2026-12-24T14:46:54+00:00`
 - Generator: `polimex_module_knowledge`

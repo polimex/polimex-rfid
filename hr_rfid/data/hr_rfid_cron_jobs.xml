@@ -97,4 +97,17 @@
             <field name="priority">10</field>
         </record>
 
+        <!-- Once a day, and at once when a public holiday is entered or changed
+             (resource.calendar.leaves._tell_the_controllers). -->
+        <record id="hr_rfid_write_holidays_cron" model="ir.cron">
+            <field name="name">HR RFID: Public holidays in the controllers</field>
+            <field name="model_id" ref="model_hr_rfid_ctrl"/>
+            <field name="code">model._cron_write_holidays()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now() + timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="priority">10</field>
+        </record>
+
 </odoo>

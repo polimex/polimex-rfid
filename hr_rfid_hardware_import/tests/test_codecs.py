@@ -212,6 +212,26 @@ class TestCodecs(TransactionCase):
         self.assertTrue(dec["is_empty"])
         self.assertEqual(dec["ts_data"], "01" + "00" * 128 + "00")
 
+    def test_holidays_are_read_like_the_clock(self):
+        """15 December and 1 January, the list ends at day 0; an unused list may
+        hold bytes that are no date."""
+        for data, dates in (
+            ("0115120101" + "00" * 60, [(15, 12), (1, 1)]),
+            ("01" + "2512" + "0000" + "0303" + "00" * 58, [(25, 12)]),
+            ("02" + "63" * 64, []),
+            ("03" + "1A0C" + "2412" + "00" * 60, [(24, 12)]),
+        ):
+            with self.subTest(data=data[:14]):
+                self.assertEqual(codecs.decode_holidays(data)["dates"], dates)
+
+    def test_no_hours_but_a_list_of_holidays_is_empty_here_and_there(self):
+        """The controller was set up with other software, by its list 2."""
+        dec = codecs.decode_ts("01" + "00" * 128 + "02")
+        ts = self.env["hr.rfid.time.schedule"].search([("number", "=", 1)], limit=1)
+        ts.sudo().write({"ts_data": dec["ts_data"]})
+        self.assertTrue(dec["is_empty"])
+        self.assertTrue(ts.is_empty)
+
     def test_status_decodes_like_the_core(self):
         data = "5a0000000719000000000000020202020000000000000000"
         status = codecs.decode_status(data)

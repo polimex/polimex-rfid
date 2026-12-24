@@ -183,6 +183,18 @@ CARD_SCHEDULE_MAX = {'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9'
 # door.
 CARD_SCHEDULE_MISREAD_BY = frozenset({('11', '744'), ('11', '746')})
 CARD_SCHEDULE_MISREAD_MAX = 3
+# A time schedule (D3): the number, 8 rows (Monday - Sunday, holidays) of 4
+# intervals HHMMHHMM, and the list of holidays (1-8) the last row goes by.
+TS_HOURS_LENGTH = 8 * 4 * 8
+TS_HOLIDAY_ROW = 7
+# A list of holidays (D4): its number and 32 pairs day, month, compared as they
+# are with the date of the clock chip, so in BCD like it (RF180_749_3.asm,
+# protocol team 24.12.2026). Day 0 ends the list. The last of the eight lists is
+# ours: software that set a controller up before used them from the first on.
+HOLIDAY_LIST_NUMBER = 8
+HOLIDAYS_IN_A_LIST = 32
+# iCON50 has neither schedules nor holidays (D3 and D4 are not in its firmware).
+NO_HOLIDAYS_HW_VERSIONS = ('12',)
 # The two ways a module writes the date of an event, and what tells them
 # apart when the version cannot. A 100.1 set to report to Odoo (JSON-RPC
 # envelope, and the real-time channel) writes the month first; left in its
