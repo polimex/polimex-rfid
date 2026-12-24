@@ -27,3 +27,4 @@ from . import test_a_damaged_answer_drops_no_change
 from . import test_inputs_eight_and_up
 from . import test_a_card_opens_what_its_holder_may_now
 from . import test_vending_texts_are_in_the_catalog
+from . import test_a_gas_detector_keeps_its_limits

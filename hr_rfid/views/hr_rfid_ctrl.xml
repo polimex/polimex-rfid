@@ -201,7 +201,7 @@
                                         </list>
                                     </field>
                                 </group>
-                                <group>
+                                <group invisible="hw_version in ['16', '20', '21', '25']">
                                     <field name="output_ts_ids">
                                         <list editable="bottom">
                                             <field name="output_number"/>
