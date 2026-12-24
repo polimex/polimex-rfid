@@ -2,13 +2,13 @@
 from odoo import http, fields, exceptions, _
 from odoo.http import request
 from functools import reduce
+from odoo.addons.hr_rfid.controllers import polimex
 from odoo.addons.hr_rfid.controllers.main import WebRfidController, BadTimeException
 
 import operator
 import datetime
 import traceback
 import json
-import psycopg2
 import logging
 import time
 
@@ -18,7 +18,7 @@ _logger = logging.getLogger(__name__)
 class HrRfidVending(WebRfidController):
 
     @http.route(['/hr/rfid/event'], type='json', auth='none', methods=['POST'], cors='*', csrf=False,
-                save_session=False, sitemap=False)
+                save_session=False, sitemap=False, readonly=False)
     def post_event(self, **post):
         post_data = self._decode_post(post)
 
@@ -45,7 +45,10 @@ class HrRfidVending(WebRfidController):
         item_missing_err_str = _('Item number %d missing from vending machine configuration')
         item_cost_diff_err_str = _('Item %s has the cost of %f but vending reported it costs %f!')
 
+        answered_by_the_base = []
+
         def ret_super():
+            answered_by_the_base.append(True)
             return super(HrRfidVending, self).post_event(**post)
         def ret_local_no_command(controller, ev=None):
             return ret_local(controller.webstack_id.check_for_unsent_cmd(status_code, ev))
@@ -249,20 +252,15 @@ class HrRfidVending(WebRfidController):
         try:
             if 'event' in post_data:
                 _logger.debug('Vending: Received=' + str(post_data))
-                ret = parse_event()
+                # A sale that failed is undone whole: the module sends it again.
+                with request.env.cr.savepoint():
+                    ret = parse_event()
+                    if not answered_by_the_base:
+                        webstack_id._forget_a_refused_event(post_data['event'])
             else:
                 ret = ret_super()
 
             return ret
-        except (KeyError, exceptions.UserError, exceptions.AccessError, exceptions.AccessDenied,
-                exceptions.MissingError, exceptions.ValidationError,
-                psycopg2.DataError, ValueError) as __:
-            # commented DeferredException ^
-            # TODO Fix sys events!!!====================================================================================
-            webstack_id.report_sys_ev(description=traceback.format_exc(),
-                                      post_data=json.dumps(post_data))
-            _logger.exception('Vending: Caught an exception, returning status=500 and creating a system event')
-            return {'status': 500}
         except BadTimeException:
             t = post_data['event']['date'] + ' ' + post_data['event']['time']
             ev_num = str(post_data['event']['event_n'])
@@ -271,3 +269,12 @@ class HrRfidVending(WebRfidController):
                                      post_data=json.dumps(post_data))
             _logger.debug('Caught a time error, returning status=200 and creating a system event')
             return {'status': 200}
+        except polimex.RUN_AGAIN_ERRORS:
+            raise
+        except Exception:
+            # commented DeferredException ^
+            # TODO Fix sys events!!!====================================================================================
+            webstack_id.report_sys_ev(description=traceback.format_exc(),
+                                      post_data=json.dumps(post_data))
+            _logger.exception('Vending: Caught an exception, returning status=500 and creating a system event')
+            return self._answer_a_failed_report(webstack_id, post_data, True)

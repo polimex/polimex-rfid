@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2024-07-19 11:37+0000\n"
-"PO-Revision-Date: 2026-12-24 15:08\n"
+"PO-Revision-Date: 2026-12-24 18:43\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -2104,57 +2104,57 @@ msgstr "Kartenzahl"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__2
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__2
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__2
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__2
 msgid "Card Denied"
 msgstr "Karte abgelehnt"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__4
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__4
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__4
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__4
 msgid "Card Denied APB"
 msgstr "Karte abgelehnt APB"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__8
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__8
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__8
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__8
 msgid "Card Denied Insert"
 msgstr "Karteinzug verweigert"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__3
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__3
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__3
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__3
 msgid "Card Denied T/S"
 msgstr "Karte abgelehnt T/S"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__9
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__9
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__9
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__9
 msgid "Card Ejected"
 msgstr "Karte ausgeworfen"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__1
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__1
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__1
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__1
 msgid "Card Granted"
 msgstr "Karte gewährt"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__6
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__6
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__6
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__6
 msgid "Card Granted (no entry)"
 msgstr "Karte gewährt (kein Eintritt)"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__7
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__7
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__7
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__7
 msgid "Card Granted Insert"
 msgstr "Karteinzug gewährt"
 
@@ -2483,6 +2483,11 @@ msgstr ""
 "Wählen Sie die Zugangsgruppe, die neue Mitarbeiter automatisch erhalten. Sie"
 " sollte die grundlegenden Bereiche enthalten, auf die sie für ihre tägliche "
 "Arbeit zugreifen müssen."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Choose the format for Odoo"
+msgstr "Wählen Sie das Format für Odoo"
 
 #. module: hr_rfid
 #. odoo-python
@@ -4895,6 +4900,16 @@ msgid "Enter friendly name of the reader"
 msgstr "Geben Sie einen benutzerfreundlichen Namen für den Leser ein."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Enter the address of your Odoo, followed by /hr/rfid/event"
+msgstr "Geben Sie die Adresse Ihres Odoo ein, gefolgt von /hr/rfid/event"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Enter the port, when it is not the usual one"
+msgstr "Geben Sie den Port ein, wenn es nicht der übliche ist"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__error
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_command_view_search
 msgid "Error"
@@ -4943,6 +4958,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_pivot
 msgid "Event"
 msgstr "Ereignis "
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__refused_event_key
+msgid "Event Being Refused"
+msgstr "Abgelehntes Ereignis"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_employee__employee_event_count
@@ -5194,6 +5214,11 @@ msgstr ""
 "Gruppe mit Ablaufzeit hinzu."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Find the connected controllers"
+msgstr "Angeschlossene Controller suchen"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__19
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__19
 msgid "Fire/Emergency"
@@ -5332,11 +5357,6 @@ msgstr ""
 "erzeugen"
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "Generate event on all controllers in this module"
-msgstr "Ereignis auf allen Controllern in diesem Modul generieren"
-
-#. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_webstack_replace_destination_wiz_action
 msgid "Get controllers from ..."
 msgstr "Controller von ... abrufen"
@@ -5407,19 +5427,6 @@ msgid ""
 msgstr ""
 "Gehen Sie zum Mitarbeiterformular, um im Reiter RFID-Informationen "
 "zusätzliche Zugangskontrollgruppen zu verwalten."
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "Go to module LOCAL IP address, Log in!"
-msgstr "Gehen Sie zur lokalen IP-Adresse des Moduls und melden Sie sich an!"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid ""
-"Go to module LOCAL IP address. On Module home you will find Serial Number"
-msgstr ""
-"Gehen Sie zur lokalen IP-Adresse des Moduls. Auf der Startseite des Moduls "
-"finden Sie die Seriennummer."
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_workcode__user_action__break
@@ -5600,9 +5607,9 @@ msgstr "Feiertag"
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__12
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__12
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__12
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__12
 msgid "Hotel Button Pressed"
 msgstr "Hotelknopf gedrückt"
 
@@ -5653,6 +5660,18 @@ msgstr ""
 "Sekunden). Übliche Werte: 3-5 Sekunden für normale Türen, 10-15 Sekunden für"
 " Behindertenzugang. Auf 0 setzen für dauerhafte Entriegelung (nicht "
 "empfohlen)."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_count
+msgid ""
+"How many times in a row the module was told to keep that event. After the "
+"limit the event is accepted and written down in the system events as failed,"
+" so that the controller's other events can come."
+msgstr ""
+"Wie oft hintereinander das Modul angewiesen wurde, dieses Ereignis zu "
+"behalten. Nach Erreichen des Limits wird das Ereignis angenommen und in den "
+"Systemereignissen als fehlgeschlagen vermerkt, damit die anderen Ereignisse "
+"des Controllers übertragen werden können."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__schedule_setting
@@ -5900,41 +5919,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_reader__reader_type__0
 msgid "In"
 msgstr "In"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "In \"Device Manager\" menu use \"Scan\" to detect all available controllers"
-msgstr ""
-"Verwenden Sie im Menü \"Geräte-Manager\" die Option \"Scan\", um alle "
-"verfügbaren Controller zu erkennen."
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "In \"Setup/Services\" menu Enable \"SDK sends events\", \"RPC JSON format (Odoo)\""
-msgstr ""
-"Aktivieren Sie im Menü \"Setup/Services\" die Optionen \"SDK sendet "
-"Ereignisse\" und \"RPC JSON-Format (Odoo)\"."
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "In \"Setup/Services\" menu Press \"Save settings\""
-msgstr "Drücken Sie im Menü \"Setup/Services\" auf \"Einstellungen speichern\"."
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "In \"Setup/Services\" menu fill \"HTTP Port\" if not standard one"
-msgstr ""
-"Füllen Sie im Menü \"Setup/Services\" das Feld \"HTTP-Port\" aus, falls es "
-"sich nicht um den Standardport handelt."
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid ""
-"In \"Setup/Services\" menu fill \"HTTP Server Push URL\" with {Odoo IP or\n"
-"                                Domain}/hr/rfid/event e.g. my.server.com/hr/rfid/event"
-msgstr ""
-"Füllen Sie im Menü \"Setup/Services\" das Feld \"HTTP Server Push URL\" mit "
-"{Odoo IP oder Domain}/hr/rfid/event aus, z. B. my.server.com/hr/rfid/event."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__enableDC
@@ -7651,6 +7635,15 @@ msgid "Open or close door"
 msgstr "Tür öffnen oder schließen"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid ""
+"Open the module's own page in a browser, at its local IP address. The serial"
+" number is on the first page."
+msgstr ""
+"Öffnen Sie die eigene Seite des Moduls in einem Browser unter seiner lokalen"
+" IP-Adresse. Die Seriennummer steht auf der ersten Seite."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__31
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__31
 msgid "Open/Close Door From PC"
@@ -8954,8 +8947,8 @@ msgstr "Anfrage"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__64
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__64
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__64
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__64
 msgid "Request Instructions"
 msgstr "Anweisungen anfordern"
 
@@ -9044,6 +9037,7 @@ msgstr "Samstag"
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_io_table_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_ts_wiz
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "Save"
 msgstr "Sichern"
 
@@ -9528,6 +9522,15 @@ msgid "Short"
 msgstr "Kurz"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid ""
+"Show a card at every controller. A controller appears in Odoo with its first"
+" event."
+msgstr ""
+"Halten Sie an jedem Controller eine Karte vor. Ein Controller erscheint in "
+"Odoo mit seinem ersten Ereignis."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
 #: model_terms:ir.ui.view,arch_db:hr_rfid.webstack_view_search
 msgid "Show all"
@@ -9561,6 +9564,15 @@ msgstr ""
 "• EIN - Sirene ist aktiv (lauter Alarmton)\n"
 "• AUS - Sirene ist still\n"
 "Die Sirene wird automatisch aktiviert, wenn ein scharfgeschalteter Sensor auslöst"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid ""
+"Sign in to the module's page and set what the table says. Its page is in "
+"English."
+msgstr ""
+"Melden Sie sich auf der Seite des Moduls an und stellen Sie ein, was in der "
+"Tabelle steht. Die Seite ist auf Englisch."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__siren
@@ -10478,6 +10490,18 @@ msgstr ""
 " aus der Kartenzuweisung übernommen."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_key
+msgid ""
+"The event of this controller whose handling failed here and which its module"
+" was told to keep and send again: its place in the controller memory and the"
+" controller's own date and time of it. Empty when no event is being refused."
+msgstr ""
+"Das Ereignis dieses Controllers, dessen Verarbeitung hier fehlgeschlagen ist"
+" und bei dem sein Modul angewiesen wurde, es zu behalten und erneut zu "
+"senden: sein Platz im Speicher des Controllers sowie das Datum und die "
+"Uhrzeit des Controllers dazu. Leer, wenn kein Ereignis abgelehnt wird."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__ex_timestamp
 msgid ""
 "The exact date and time when the controller completed processing this "
@@ -11235,6 +11259,11 @@ msgstr ""
 "Zehntelsekunden für eine genauere Steuerung."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__refused_event_count
+msgid "Times Refused"
+msgstr "Anzahl Ablehnungen"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__timestamp
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__event_time
 msgid "Timestamp"
@@ -11249,11 +11278,6 @@ msgstr "Zeitzone"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__tz_offset
 msgid "Timezone offset"
 msgstr "Zeitzonen-Offset"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "To setup a module follow this steps:"
-msgstr "Um ein Modul einzurichten, folgen Sie diesen Schritten:"
 
 #. module: hr_rfid
 #. odoo-python
@@ -11368,6 +11392,16 @@ msgid "Turn off the siren"
 msgstr "Sirene ausschalten"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Turn on the regular contact, every 60 seconds"
+msgstr "Regelmäßigen Kontakt alle 60 Sekunden einschalten"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Turn on the sending of events"
+msgstr "Senden von Ereignissen einschalten"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
 msgid "Turn on the siren"
 msgstr "Sirene einschalten"
@@ -11420,6 +11454,11 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr "Art der Ausnahmeaktivität im Protokoll."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Type the serial number above and add the module."
+msgstr "Geben Sie oben die Seriennummer ein und fügen Sie das Modul hinzu."
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__available__u
@@ -11559,13 +11598,6 @@ msgid ""
 msgstr ""
 "Nutzen Sie Vererbung, um hierarchischen Zutritt aufzubauen (z. B. erbt "
 "\"Manager-Zutritt\" von \"Mitarbeiter-Zutritt\")"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "Use this serial number in the field below and add Module to the system"
-msgstr ""
-"Verwenden Sie diese Seriennummer im folgenden Feld, um das Modul dem System "
-"hinzuzufügen."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_access_group_action
@@ -11933,6 +11965,11 @@ msgstr ""
 "eintritt"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "What to do"
+msgstr "Was zu tun ist"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_command_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_sys_ev_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_form
@@ -12007,6 +12044,11 @@ msgstr "Wann: %s"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_form
 msgid "Where"
 msgstr "Wo"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Where on the module's page"
+msgstr "Wo auf der Seite des Moduls"
 
 #. module: hr_rfid
 #. odoo-python
@@ -12215,15 +12257,15 @@ msgstr "Zone"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__10
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__10
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__10
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__10
 msgid "Zone Arm"
 msgstr "Zone scharfgestellt "
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__5
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__5
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__5
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__5
 msgid "Zone Arm Denied"
 msgstr "Zonenscharfstellung verweigert"
 
@@ -12246,15 +12288,15 @@ msgstr "Zonenanzahl"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__11
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__11
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__11
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__11
 msgid "Zone Disarm"
 msgstr "Zone deaktivieren"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__15
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__15
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__15
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__15
 msgid "Zone Disarm Denied"
 msgstr "Zonen-Deaktivierung verweigert"
 

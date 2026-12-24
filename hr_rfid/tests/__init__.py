@@ -29,3 +29,4 @@ from . import test_a_card_opens_what_its_holder_may_now
 from . import test_vending_texts_are_in_the_catalog
 from . import test_a_gas_detector_keeps_its_limits
 from . import test_a_refused_module_keeps_its_events
+from . import test_a_failed_event_stays_in_the_controller

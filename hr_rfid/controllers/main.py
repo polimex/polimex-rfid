@@ -620,7 +620,7 @@ class WebRfidController(http.Controller):
         return cmd.send_command(200)
 
     @http.route(['/hr/rfid/barcode'], type='json', auth='none', methods=['POST'], cors='*', csrf=False,
-                save_session=False, sitemap=False)
+                save_session=False, sitemap=False, readonly=False)
     def post_barcode(self, **post):
         """
         :param post: Dictionary of parameters sent in the POST request.
@@ -681,10 +681,14 @@ class WebRfidController(http.Controller):
         to hand over. With a real error code it keeps them and offers them
         again until it is accepted.
         """
+        if self._reads_only_the_status_line():
+            return http.Response('', status=400)
+        return {'status': 400}
+
+    def _reads_only_the_status_line(self):
+        """Whether the report comes from a module that reads no reply body."""
         report = request.dispatcher.jsonrequest
-        if report.get('id') or report.get('jsonrpc'):
-            return {'status': 400}
-        return http.Response('', status=400)
+        return not (report.get('id') or report.get('jsonrpc'))
 
     def _find_webstack(self, post_data):
         """The module with the serial of the report, a switched off one too."""
@@ -744,7 +748,7 @@ class WebRfidController(http.Controller):
         return webstack_id, None
 
     @http.route(['/hr/rfid/event'], type='json', auth='none', methods=['POST'], cors='*', csrf=False,
-                save_session=False, sitemap=False)
+                save_session=False, sitemap=False, readonly=False)
     def post_event(self, **post):
         """
         This method handles the POST request to the '/hr/rfid/event' route. It processes the received data from the request and performs necessary actions based on the data.
@@ -761,10 +765,12 @@ class WebRfidController(http.Controller):
 
         # Known before the check, so that an error in it is written to its module.
         webstack_id = self._find_webstack(post_data)
+        proved = False
         try:
             webstack_id, refusal = self._authenticate_webstack(post_data)
             if refusal is not None:
                 return refusal
+            proved = True
 
             result = {
                 'status': 400
@@ -779,7 +785,11 @@ class WebRfidController(http.Controller):
                              a[0] == str(post_data['event']['event_n'])])
                 )
                              )
-                result = self._parse_event(post_data=post_data, webstack=webstack_id)
+                # What a failure had half done is undone: the module sends the
+                # event again, and it must not be recorded twice.
+                with request.env.cr.savepoint():
+                    result = self._parse_event(post_data=post_data, webstack=webstack_id)
+                    webstack_id._forget_a_refused_event(post_data['event'])
             elif 'response' in post_data:
                 _logger.info(f'Command response from {webstack_id.name}/{webstack_id.company_id.name}')
                 result = webstack_id.parse_response(post_data=post_data)
@@ -787,6 +797,8 @@ class WebRfidController(http.Controller):
                 result = {'cmd': result['cmd']}
             webstack_id.write(_ws_db_update_dict())
             return result
+        except polimex.RUN_AGAIN_ERRORS:
+            raise
         except (KeyError, exceptions.UserError, exceptions.AccessError, exceptions.AccessDenied,
                 exceptions.MissingError, exceptions.ValidationError,
                 psycopg2.DataError, ValueError) as e:
@@ -804,7 +816,7 @@ class WebRfidController(http.Controller):
                 'error_description': traceback.format_exc() or str(e),
                 'input_js': json.dumps(post_data),
             })
-            return {'status': 500}
+            return self._answer_a_failed_report(webstack_id, post_data, proved)
         except BadTimeException:
             _logger.error(f'Caught a time error from {webstack_id.name}/{webstack_id.company_id.name}, returning '
                           f'status=200 and creating a system event')
@@ -831,7 +843,28 @@ class WebRfidController(http.Controller):
                 'error_description': str(e),
                 'input_js': json.dumps(post_data),
             }])
-            return {'status': 500}
+            return self._answer_a_failed_report(webstack_id, post_data, proved)
+
+    def _answer_a_failed_report(self, webstack, post_data, proved):
+        """What a module is told when the handling of its report failed here.
+
+        An old module reads only the status line: "200" erases the event from
+        the controller, anything else has it sent again. So it hears a real
+        error a few times and then "200", or one event that cannot be handled
+        would hold up all the others. A controller's QUESTION (may this card
+        pass, how much credit has it) is not kept: answered ten seconds later
+        it would open a door for somebody who has walked away.
+        """
+        event = post_data.get('event')
+        if proved and isinstance(event, dict) and self._reads_only_the_status_line():
+            if (event.get('event_n') != polimex.EVENT_ASKS_THE_SERVER
+                    and webstack._refuses_a_failed_event(event)):
+                _logger.warning(
+                    'Module %s is told to keep the event of its controller %s and send it again (at most %d times).',
+                    webstack.serial, event.get('id'), polimex.FAILED_EVENT_REFUSALS_MAX)
+                return http.Response('', status=500)
+            return {'status': 200}
+        return {'status': 500}
 
     def _parse_raw_data(self, post_data: dict):
         """
