@@ -206,7 +206,7 @@
                                             </tree>
                                         </field>
                                     </group>
-                                    <group string="Output Time schedules">
+                                    <group string="Output Time schedules" invisible="hw_version in ['16', '20', '21', '25']">
                                         <field name="output_ts_ids" nolabel="1" colspan="2">
                                             <tree editable="bottom">
                                                 <field name="output_number"/>
