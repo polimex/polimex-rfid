@@ -176,7 +176,7 @@ class TestACardOpensWhatItsHolderMayNow(TransactionCase):
         self.env.flush_all()
         spec = spec_from_file_location(
             "holder_migration",
-            file_path("hr_rfid/migrations/17.0.2.2.17/post-migrate.py"),
+            file_path("hr_rfid/migrations/17.0.2.2.20/post-migrate.py"),
         )
         migration = module_from_spec(spec)
         spec.loader.exec_module(migration)

@@ -988,12 +988,21 @@ class HrRfidWebstack(models.Model):
                     'io_table': controller._with_rows_still_waiting(response['d'])
                 })
         if response['c'] == 'FB':
-            input_masks = 0
-            byte_data = bytes.fromhex(response['d'])
-            for i in range(polimex.INPUT_MASK_BYTES):
-                input_masks |= (byte_data[i] & 0x7F) << (i * polimex.INPUTS_IN_A_MASK_BYTE)
+            byte_data = bytes.fromhex(response['d'] or '')
+            input_masks = polimex.input_masks_from_bytes(byte_data)
+            if not controller.inputs_known:
+                # A change made before anything was known of the inputs is not
+                # newer than the answer, it waits for it.
+                controller._hold_back_inputs()
+            if len(byte_data) * polimex.INPUTS_IN_A_MASK_BYTE < min(
+                    controller.inputs, polimex.INPUT_MASK_BYTES * polimex.INPUTS_IN_A_MASK_BYTE):
+                # Nothing is said of the last inputs: they stay not known, and
+                # the screen says so.
+                _logger.warning(
+                    'Controller %s answered with %d bytes for its %d inputs: not taken.',
+                    controller.id, len(byte_data), controller.inputs)
             # Changed after the reading was asked: this is the state before it.
-            if not command_env.search_count([
+            elif not command_env.search_count([
                 ('controller_id', '=', controller.id), ('cmd', '=', 'DD'),
                 ('status', 'in', ('Wait', 'Process')), ('id', '>', command.id),
             ], limit=1):

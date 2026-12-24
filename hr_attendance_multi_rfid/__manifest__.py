@@ -2,7 +2,7 @@
 # noinspection PyStatementEffect
 {
     'name': 'RFID Attendance',
-    'version': '17.0.1.0.2',
+    'version': '17.0.1.0.3',
     'category': 'Human Resources',
     'summary': 'Manage employee attendance',
     'author': 'Polimex',

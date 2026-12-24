@@ -179,7 +179,7 @@
                                     </group>
                                 </group>
                                 <group>
-                                    <group invisible="inputs_known">
+                                    <group>
                                         <button name="read_input_masks_cmd" type="object" string="Read Input Masks"
                                                 class="oe_highlight"
                                                 help="Read Input statuses. The command will be executed till a minute. Come back later to see the result."/>
