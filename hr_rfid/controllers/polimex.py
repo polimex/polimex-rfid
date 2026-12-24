@@ -63,6 +63,9 @@ ERROR_NO_ANSWER = '30'
 # Never handed to the module at all - not the same as "no answer": nothing
 # reached the controller, and it says nothing about whether it answers.
 ERROR_NOT_SENT = '32'
+# "Wrong Value/Parameter": a value the command needs is missing, so there was
+# nothing to send (hr.rfid.webstack._hand_over).
+ERROR_NOT_BUILT = '4'
 ERROR_CONTROLLER_SILENT = '20'
 # The controller answered and the answer came damaged (noise on the line, a
 # loose cable). What was in it is not known, so the command is handed over

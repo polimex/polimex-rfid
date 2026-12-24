@@ -1175,6 +1175,25 @@ class HrRfidWebstack(models.Model):
         self.ensure_one()
         return self.get_ws_time(post_data).strftime('%Y-%m-%d %H:%M:%S')
 
+    def _hand_over(self, command, status_code):
+        """The reply that carries this command to the module.
+
+        One that cannot be put together (a field its bytes need is empty) is
+        closed. The report it would have answered was handled, and must not be
+        undone and refused because of a command that has nothing to do with it.
+        """
+        try:
+            with self.env.cr.savepoint():
+                return command.send_command(status_code)
+        except polimex.RUN_AGAIN_ERRORS:
+            raise
+        except Exception:
+            _logger.exception(
+                'Command %s of module %s cannot be put together and is closed.',
+                command.id, self.serial)
+            command._close_unanswered(polimex.ERROR_NOT_BUILT)
+            return {'status': status_code}
+
     def _retry_command(self, status_code, cmd, event=None, error=polimex.ERROR_NO_ANSWER):
         """A command went without an answer: hand it over again, or give it up.
 
@@ -1194,7 +1213,7 @@ class HrRfidWebstack(models.Model):
 
         if event is not None:
             event.command_id = cmd
-        return cmd.send_command(status_code)
+        return self._hand_over(cmd, status_code)
 
     def _reply_with_command(self, command, status_code):
         """Answer the module's report with this command - if it is free to take it.
@@ -1213,7 +1232,7 @@ class HrRfidWebstack(models.Model):
         """
         self.ensure_one()
         if command.status == 'Wait' and not self.in_cmd_execution() and not command._held_by_the_line():
-            return command.send_command(status_code)
+            return self._hand_over(command, status_code)
         return self.check_for_unsent_cmd(status_code)
 
     def check_for_unsent_cmd(self, status_code, event=None):
@@ -1274,7 +1293,7 @@ class HrRfidWebstack(models.Model):
 
         if event is not None:
             event.command_id = command_id.id
-        return command_id.send_command(status_code)
+        return self._hand_over(command_id, status_code)
 
     def report_sys_ev(self, description, post_data=None, controller_id=None, sys_ev_dict: dict = None):
         '''

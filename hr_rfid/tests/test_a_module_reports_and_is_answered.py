@@ -38,6 +38,7 @@ from psycopg2 import errors as pg_errors
 
 from odoo import fields
 from odoo.tests.common import HttpCase, new_test_user, tagged
+from odoo.tools import mute_logger
 from odoo.tools.safe_eval import safe_eval
 
 from ..controllers.polimex import (
@@ -1303,6 +1304,26 @@ class TestAnOldModuleKeepsAPassageThatFailedHere(ConversationCase):
             (self.old_ctrl.refused_event_key, self.old_ctrl.refused_event_count),
             (False, 0),
         )
+
+    def test_a_command_that_cannot_be_put_together_costs_no_passage(self):
+        """The reply to a passage carries the next command in the queue. One
+        whose card number is missing is closed; the passage stays on record."""
+        broken = self.env["hr.rfid.command"].create(
+            {
+                "webstack_id": self.old.id,
+                "controller_id": self.old_ctrl.id,
+                "cmd": "D1",
+                "card_number": False,
+            }
+        )
+
+        with mute_logger("odoo.addons.hr_rfid.models.hr_rfid_webstack"):
+            reply = self._the_passage()
+
+        self.assertEqual(reply.http_status, 200)
+        self.assertEqual(self._passages_on_record(), 1)
+        broken.invalidate_recordset()
+        self.assertEqual(broken.status, "Failure")
 
     def test_an_event_from_an_address_nobody_knows_is_accepted(self):
         """NEGATIVE: there is no controller to keep the count for, and a
