@@ -46,13 +46,26 @@ class HrAttendance(models.Model):
         for att in self:
             # in_zone_ids = att.employee_id.in_zone_ids.filtered(lambda z: z.attendance)
             if vals.get('check_out', False) and not att.check_out and att.in_zone_id:
-                if self.env.context.get('from_event', None) is None:
+                # The end of an older stay, forgotten or told late, does not
+                # take out somebody who has entered the same zone again since:
+                # that would end the stay they are in now.
+                if self.env.context.get('from_event', None) is None and not self.search([
+                    ('employee_id', '=', att.employee_id.id),
+                    ('check_out', '=', False),
+                    ('check_in', '>', att.check_in),
+                    ('in_zone_id', '=', att.in_zone_id.id),
+                ], limit=1):
                     att.in_zone_id.person_left(att.employee_id)
                 vals['in_zone_id'] = False
         return super(HrAttendance, self).write(vals)
 
     def _get_zone_settings(self):
         self.ensure_one()
+        # The zone of the stay itself first: the person may be shown in another
+        # one, or in none, when passages were told late.
+        zone = self.in_zone_id
+        if zone.attendance and zone.max_time_in_zone:
+            return zone.max_time_in_zone, zone.auto_close_time_for_zone
         att_zones_ids = self.employee_id.in_zone_ids.filtered(lambda z: z.attendance and z.max_time_in_zone)
         if att_zones_ids:
             # TODO multiple zone not proccessed!!!

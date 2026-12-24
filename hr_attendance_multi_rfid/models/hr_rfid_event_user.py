@@ -13,6 +13,11 @@ class HrRfidUserEvent(models.Model):
         default='no_info',
     )
 
+    def _is_left_through(self, passage, person):
+        """Does this exit end the stay this entry began: any door that keeps attendance does."""
+        self.ensure_one()
+        return bool(passage.door_id.zone_ids._first_for(person))
+
     def button_show_employee_att_events(self):
         self.ensure_one()
         return {
