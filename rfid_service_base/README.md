@@ -173,6 +173,19 @@ Examples:
    - Same service, different visitors
    - Batch print/email
 
+### Bracelets that are used many times
+
+Take the bracelet back and sell the next customer a service with the same
+number - there is nothing to clear by hand. It opens the doors at once.
+
+- The bracelet is free when the service sold with it was canceled, has ended or
+  has no visits left, and its holder has no other access.
+- A bracelet that still serves its holder, or is sold for a later date, is
+  refused with the name of the holder.
+- A working card with no "Deactivate on" date is the holder's own card and is
+  not sold to somebody else. To give it to another customer, switch it off
+  first.
+
 ## 🔌 API Extension
 
 ### Custom Services

@@ -1,1 +1,3 @@
 from . import test_services
+from . import test_a_bracelet_goes_to_the_next_customer
+from . import test_a_card_with_no_end_buys_a_service
