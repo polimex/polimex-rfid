@@ -410,9 +410,15 @@ class HrRfidWebstackHwEvents(models.Model):
                 },
             )
             return self.check_for_unsent_cmd(200)
-        # External control
-        elif event_action in [29]:
-            controller_id.report_sys_ev('External control', post_data=post_data)
+        # External control: the doors or an output were opened without a card.
+        # iCON180 up to 7.48 and the temperature controller with outputs up to
+        # 7.44 send 29, the builds after them 32. Every 32 that means "arm or
+        # disarm denied" (iCON115 and iCON180 up to 7.41) names the card; those
+        # are read below.
+        elif event_action == 29 or (event_action == 32 and not is_card_event):
+            controller_id.report_sys_ev(
+                'External control', post_data=post_data, sys_ev_dict={'event_action': '29'}
+            )
             return self.check_for_unsent_cmd(200)
         # Power On controller
         elif event_action in [30]:
@@ -437,7 +443,7 @@ class HrRfidWebstackHwEvents(models.Model):
             )
 
             return self._reply_with_command(controller_id.read_status(), 200)
-        # SOT Denied (firmware v7.13+): arm/disarm attempt refused by controller.
+        # SOT Denied (iCON115, iCON180 up to 7.41): arm/disarm attempt refused by controller.
         # Same semantics as event 33 (Zone Arm/Disarm Denied) - card event with
         # direction derived from current zone state (line_id.armed).
         # Falls back to a system event when no cardholder is known.

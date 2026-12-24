@@ -72,3 +72,4 @@ from . import test_barcode_limits
 from . import test_barcode_tours
 from . import test_exit_buttons_of_two_doors
 from . import test_an_answer_without_its_data
+from . import test_doors_opened_without_a_card
