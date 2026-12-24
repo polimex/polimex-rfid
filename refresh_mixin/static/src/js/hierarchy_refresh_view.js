@@ -7,12 +7,18 @@ import {useBusRefresh} from "@refresh_mixin/js/use_bus_refresh";
 class HierarchyRefreshController extends hierarchyView.Controller {
     setup() {
         super.setup();
-        // Hierarchy view: visible-id matching across the tree is unreliable,
-        // so always reload on update if the view is alive.
+        const model = this.model;
         useBusRefresh({
             resModel: this.props.resModel,
-            model: this.model,
-            reloadOnAnyChange: true,
+            model,
+            reload: (recordIds) => {
+                // Without a search load() reads the top records only and closes the
+                // branches the user opened; reload() reads what is shown.
+                if (recordIds && model.isSearchDefaultOrEmpty()) {
+                    return model.reload();
+                }
+                return model.load();
+            },
         });
     }
 }

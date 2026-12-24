@@ -2,7 +2,7 @@
 id: refresh_mixin
 title: Polimex Refresh Mixin
 module: refresh_mixin
-module_version: 19.0.1.5.3
+module_version: 19.0.1.6.0
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Refresh Mixin for Odoo models
-last_updated: '2026-12-07'
-source_digest: sha256:eb3719356c64475abf92a3b19265a46e7c0731bc927d0e8fcb23d0bd53f32aae
+last_updated: '2026-12-24'
+source_digest: sha256:6e6476f81d3703588486f8aa9e041b75d97e3e16cb3bffb74f3991de4eb6bb8f
 depends:
 - web
 - bus
@@ -60,7 +60,7 @@ chunking:
 ---
 
 
-# Polimex Refresh Mixin - `refresh_mixin` v19.0.1.5.3
+# Polimex Refresh Mixin - `refresh_mixin` v19.0.1.6.0
 
 Refresh Mixin for Odoo models
 
@@ -72,7 +72,7 @@ Refresh Mixin for Odoo models
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `refresh_mixin`
-- **Version**: `19.0.1.5.3`
+- **Version**: `19.0.1.6.0`
 - **Category**: Technical
 - **License**: LGPL-3
 - **Author**: Polimex Team <software@polimex.co>
@@ -83,393 +83,85 @@ Technical overview - module identity, license, dependencies and entry points. Th
 
 ### README (verbatim)
 
-#### Refresh Mixin
+=====================
+Polimex Refresh Mixin
+=====================
 
-[![License: LGPL v3](https://img.shields.io/badge/License-LGPL%20v3-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0)
-[![Version](https://img.shields.io/badge/Version-18.0.1.0.0-green.svg)](https://apps.odoo.com)
+What it is for
+==============
 
-Reusable mixin for adding auto-refresh functionality to Odoo views.
+A screen that is left open - the doors, the events, the alarms - shows what
+happened without anybody pressing refresh. When a record is changed or
+created, the open lists, kanban boards and hierarchies that show it reload by
+themselves.
 
-##### 🎯 Overview
+The module only carries the mechanism. Which screens refresh is decided by
+the modules that use it, for example *RFID Refresh Views*.
 
-Refresh Mixin is a technical module that provides a reusable JavaScript mixin for adding automatic refresh capabilities to any Odoo view. It handles refresh timing, error recovery, focus detection, and provides a consistent API for implementing real-time updates across different view types.
+Configuration
+=============
 
-##### ✨ Key Features
+The refresh is switched off until it is turned on for the company:
 
-###### Core Functionality
-- **View Agnostic**: Works with List, Kanban, Form views
-- **Configurable Intervals**: Set custom refresh rates
-- **Smart Refresh**: Only updates when needed
-- **Error Handling**: Automatic retry with backoff
+1. Open *Settings / Users & Companies / Companies* and choose the company.
+2. Turn on *Real-time View Refresh* (group *Real-time Updates*; with *RFID
+   Refresh Views* installed the switch stands among the RFID settings of the
+   company).
 
-###### Performance Features
-- **Focus Detection**: Pause when window inactive
-- **Batch Updates**: Efficient data fetching
-- **Memory Management**: No memory leaks
-- **Network Optimization**: Minimal data transfer
+A record that belongs to no company does not refresh anything.
 
-###### Developer Friendly
-- **Simple API**: Easy to implement
-- **Event System**: Hook into refresh cycle
-- **Debug Support**: Built-in logging
-- **TypeScript Ready**: Type definitions available
+Usage
+=====
 
-##### 📋 Requirements
+There is nothing to press. Keep the list or the board open; the filters and
+the search stay as they are when it reloads. A list reloads when one of the
+records it shows is changed, or when a new record is created in one of the
+companies you work in.
+Deleting a record does not refresh the open screens.
 
-- Odoo 18.0+
-- Modern web browser
-- JavaScript ES6 support
+Developer notes
+===============
 
-###### No Dependencies
-```python
-'depends': ['web']  # Only core web module needed
-```
+Server side, the model inherits ``refresh.mixin``:
 
-##### 🛠️ Installation
+* ``_refresh_on_write`` (default ``True``) and ``_refresh_on_create``
+  (default ``False``) say which operations are announced;
+* ``_refresh_ignore_fields`` names the fields whose change alone is not
+  announced, such as the time of the last contact with a device;
+* ``get_company_ids()`` is overridden when a record concerns several
+  companies, or takes its company from another record;
+* ``_get_refresh_payload_extra()`` adds data to the notice.
 
-```bash
-./odoo-bin -d your_database -i refresh_mixin
-```
+Every notice is a row in the bus table, so a model written every few seconds
+announces its changes in batches, not one by one.
 
-No configuration needed - it's a developer tool.
+Client side, a view gets the refresh with ``js_class``:
+``list_refresh_view``, ``kanban_refresh_view`` or ``hierarchy_refresh_view``.
+Any other view calls the hook in the ``setup()`` of its controller:
 
-##### 📖 Usage
+.. code-block:: javascript
 
-###### Basic Implementation
+    import {useBusRefresh} from "@refresh_mixin/js/use_bus_refresh";
 
-Add refresh to a list view:
-
-```javascript
-odoo.define('my_module.RefreshableListView', function (require) {
-    'use strict';
-    
-    const ListController = require('web.ListController');
-    const RefreshMixin = require('refresh_mixin.RefreshMixin');
-    
-    const RefreshableListController = ListController.extend(RefreshMixin, {
-        init: function (parent, model, renderer, params) {
-            this._super.apply(this, arguments);
-            // Set refresh interval (milliseconds)
-            this.refreshInterval = 5000; // 5 seconds
-            this.refreshEnabled = true;
-        },
-        
-        start: function () {
-            this.startRefresh();
-            return this._super.apply(this, arguments);
-        },
-        
-        destroy: function () {
-            this.stopRefresh();
-            this._super.apply(this, arguments);
-        },
+    useBusRefresh({
+        resModel: this.props.resModel,
+        model: this.model,
+        minInterval: 5000,
+        reload: (recordIds) => this.readPositions(recordIds),
     });
-    
-    return RefreshableListController;
-});
-```
 
-###### Advanced Usage
-
-```javascript
-const MyController = Controller.extend(RefreshMixin, {
-    init: function () {
-        this._super.apply(this, arguments);
-        
-        // Configuration
-        this.refreshInterval = 10000;
-        this.refreshEnabled = true;
-        this.refreshOnFocus = true;
-        this.refreshBackoff = true;
-        this.maxRefreshInterval = 60000;
-    },
-    
-    // Custom refresh logic
-    _onRefresh: function () {
-        console.log('Refreshing data...');
-        
-        // Call parent refresh
-        return this._super.apply(this, arguments).then(() => {
-            // Post-refresh actions
-            this._updateCounters();
-            this._notifyUsers();
-        });
-    },
-    
-    // Conditional refresh
-    _shouldRefresh: function () {
-        // Only refresh if we have records
-        return this.model.get(this.handle).count > 0;
-    },
-    
-    // Handle refresh errors
-    _onRefreshError: function (error) {
-        console.error('Refresh failed:', error);
-        // Optionally show user notification
-        this.displayNotification({
-            title: 'Refresh Error',
-            message: 'Failed to update data',
-            type: 'warning',
-        });
-    },
-});
-```
-
-##### 🔌 API Reference
-
-###### Properties
-
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `refreshInterval` | Number | 30000 | Refresh interval in milliseconds |
-| `refreshEnabled` | Boolean | false | Enable/disable refresh |
-| `refreshOnFocus` | Boolean | true | Pause refresh when window loses focus |
-| `refreshBackoff` | Boolean | true | Increase interval on errors |
-| `maxRefreshInterval` | Number | 300000 | Maximum interval when backing off |
-
-###### Methods
-
-###### `startRefresh()`
-Start the automatic refresh cycle.
-```javascript
-this.startRefresh();
-```
-
-###### `stopRefresh()`
-Stop the automatic refresh cycle.
-```javascript
-this.stopRefresh();
-```
-
-###### `forceRefresh()`
-Trigger an immediate refresh.
-```javascript
-this.forceRefresh().then(() => {
-    console.log('Refresh completed');
-});
-```
-
-###### `setRefreshInterval(interval)`
-Change the refresh interval.
-```javascript
-this.setRefreshInterval(10000); // 10 seconds
-```
-
-###### `pauseRefresh()`
-Temporarily pause refreshing.
-```javascript
-this.pauseRefresh();
-```
-
-###### `resumeRefresh()`
-Resume a paused refresh cycle.
-```javascript
-this.resumeRefresh();
-```
-
-###### Events
-
-The mixin triggers events you can listen to:
-
-```javascript
-// Listen for refresh events
-this.on('refresh:start', this, this._onRefreshStart);
-this.on('refresh:complete', this, this._onRefreshComplete);
-this.on('refresh:error', this, this._onRefreshError);
-```
-
-##### 🎨 UI Integration
-
-###### Add Refresh Controls
-
-```javascript
-renderButtons: function ($node) {
-    this._super.apply(this, arguments);
-    
-    // Add refresh button
-    this.$refreshButton = $('<button/>')
-        .addClass('btn btn-secondary')
-        .text('Refresh')
-        .click(this.forceRefresh.bind(this));
-    
-    this.$buttons.append(this.$refreshButton);
-    
-    // Add interval selector
-    this.$intervalSelect = $('<select/>')
-        .addClass('custom-select ml-2')
-        .append('<option value="5000">5 seconds</option>')
-        .append('<option value="10000">10 seconds</option>')
-        .append('<option value="30000">30 seconds</option>')
-        .val(this.refreshInterval)
-        .change((e) => this.setRefreshInterval(e.target.value));
-    
-    this.$buttons.append(this.$intervalSelect);
-},
-```
-
-###### Visual Indicators
-
-```javascript
-_onRefreshStart: function () {
-    // Show loading indicator
-    this.$('.o_list_view').addClass('o_refreshing');
-},
-
-_onRefreshComplete: function () {
-    // Hide loading indicator
-    this.$('.o_list_view').removeClass('o_refreshing');
-    
-    // Flash updated rows
-    this.$('.o_data_row[data-updated="true"]')
-        .addClass('o_refresh_highlight')
-        .delay(1000)
-        .queue(function () {
-            $(this).removeClass('o_refresh_highlight').dequeue();
-        });
-},
-```
-
-##### ⚙️ Advanced Features
-
-###### Intelligent Refresh
-
-```javascript
-// Only refresh if data has changed
-_onRefresh: function () {
-    return this.model.checkForUpdates(this.handle).then((hasUpdates) => {
-        if (hasUpdates) {
-            return this._super.apply(this, arguments);
-        }
-        console.log('No updates, skipping refresh');
-    });
-},
-```
-
-###### Batch Operations
-
-```javascript
-// Refresh multiple views together
-const RefreshCoordinator = Class.extend({
-    init: function () {
-        this.controllers = [];
-    },
-    
-    register: function (controller) {
-        this.controllers.push(controller);
-    },
-    
-    refreshAll: function () {
-        return Promise.all(
-            this.controllers.map(c => c.forceRefresh())
-        );
-    },
-});
-```
-
-###### Performance Monitoring
-
-```javascript
-_onRefresh: function () {
-    const startTime = performance.now();
-    
-    return this._super.apply(this, arguments).then(() => {
-        const duration = performance.now() - startTime;
-        console.log(`Refresh completed in ${duration}ms`);
-        
-        // Adjust interval based on performance
-        if (duration > 1000 && this.refreshInterval < 30000) {
-            this.setRefreshInterval(this.refreshInterval * 2);
-        }
-    });
-},
-```
-
-##### 🐛 Troubleshooting
-
-###### Common Issues
-
-1. **Refresh not starting**
-   ```javascript
-   // Check these settings
-   console.log('Enabled:', this.refreshEnabled);
-   console.log('Interval:', this.refreshInterval);
-   console.log('Timer ID:', this._refreshTimerId);
-   ```
-
-2. **Memory leaks**
-   ```javascript
-   // Always clean up in destroy
-   destroy: function () {
-       this.stopRefresh();
-       this._super.apply(this, arguments);
-   }
-   ```
-
-3. **Too frequent refreshes**
-   ```javascript
-   // Implement throttling
-   _onRefresh: _.throttle(function () {
-       return this._super.apply(this, arguments);
-   }, 5000),
-   ```
-
-###### Debug Mode
-
-Enable debug logging:
-```javascript
-// In your controller
-init: function () {
-    this._super.apply(this, arguments);
-    this.refreshDebug = true; // Enable debug logs
-}
-```
-
-##### 📊 Performance Best Practices
-
-1. **Choose Appropriate Intervals**
-   - High-frequency data: 5-10 seconds
-   - Normal updates: 30-60 seconds  
-   - Low-priority data: 2-5 minutes
-
-2. **Optimize Data Fetching**
-   - Only request needed fields
-   - Use incremental updates
-   - Implement server-side caching
-
-3. **Handle Edge Cases**
-   - Network disconnections
-   - Session timeouts
-   - Database locks
-
-##### 🤝 Contributing
-
-We welcome contributions:
-1. Fork the repository
-2. Add new features
-3. Ensure backward compatibility
-4. Submit pull request
-
-##### 📄 License
-
-Licensed under LGPL-3.0 ([GNU Lesser General Public License v3](https://www.gnu.org/licenses/lgpl-3.0)).
-
-##### 👥 Credits
-
-###### Authors
-- Polimex Dev Team
-
-###### Maintainer
-- [Polimex](https://polimex.co)
-
-##### 🌐 Links
-
-- [Documentation](https://polimex.co/docs/refresh-mixin)
-- [Examples](https://github.com/polimex/odoo-apps/tree/18.0/refresh_mixin/examples)
-- [Odoo Apps Store](https://apps.odoo.com/apps/modules/18.0/refresh_mixin/)
-
----
-
-For more information, visit [polimex.co](https://polimex.co)
+* ``model.load()`` must return a promise and work without arguments; the hook
+  waits for a load that is already on its way.
+* Without ``reload`` the hook calls ``model.load()`` when a changed record is
+  among ``model.root.records``, or on every change with
+  ``reloadOnAnyChange: true``.
+* ``reload(recordIds)`` is called instead of ``model.load()``, with the ids of
+  all records changed since the last call, shown or not. ``null`` means "read
+  everything": a record was created, or the previous reload failed. The
+  promise it returns must settle; when it calls ``model.load()``, it does so
+  before any ``await``.
+* ``minInterval`` is the least time in milliseconds between the starts of two
+  reloads. A change that comes earlier waits and is not lost.
 
 
 ## Installation & Configuration <a id='install'></a>
@@ -561,7 +253,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.assets_backend_lazy`, `web.assets_unit_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (1): `static/tests/use_bus_refresh.test.js`
+**Other static JS/SCSS loaded by these bundles** (2): `static/tests/hierarchy_refresh_view.test.js`, `static/tests/use_bus_refresh.test.js`
 
 
 
@@ -612,6 +304,6 @@ Commit `b44350f777` (2025-12-19): [FIX] refresh_mixin: Add missing res_company m
 ## Source provenance <a id='provenance'></a>
 
 - Module: `refresh_mixin`
-- Source digest: `sha256:eb3719356c64475abf92a3b19265a46e7c0731bc927d0e8fcb23d0bd53f32aae`
-- Generated at: `2026-12-07T16:38:24+00:00`
+- Source digest: `sha256:6e6476f81d3703588486f8aa9e041b75d97e3e16cb3bffb74f3991de4eb6bb8f`
+- Generated at: `2026-12-24T10:54:26+00:00`
 - Generator: `polimex_module_knowledge`

@@ -1,0 +1,79 @@
+=====================
+Polimex Refresh Mixin
+=====================
+
+What it is for
+==============
+
+A screen that is left open - the doors, the events, the alarms - shows what
+happened without anybody pressing refresh. When a record is changed or
+created, the open lists, kanban boards and hierarchies that show it reload by
+themselves.
+
+The module only carries the mechanism. Which screens refresh is decided by
+the modules that use it, for example *RFID Refresh Views*.
+
+Configuration
+=============
+
+The refresh is switched off until it is turned on for the company:
+
+1. Open *Settings / Users & Companies / Companies* and choose the company.
+2. Turn on *Real-time View Refresh* (group *Real-time Updates*; with *RFID
+   Refresh Views* installed the switch stands among the RFID settings of the
+   company).
+
+A record that belongs to no company does not refresh anything.
+
+Usage
+=====
+
+There is nothing to press. Keep the list or the board open; the filters and
+the search stay as they are when it reloads. A list reloads when one of the
+records it shows is changed, or when a new record is created in one of the
+companies you work in.
+Deleting a record does not refresh the open screens.
+
+Developer notes
+===============
+
+Server side, the model inherits ``refresh.mixin``:
+
+* ``_refresh_on_write`` (default ``True``) and ``_refresh_on_create``
+  (default ``False``) say which operations are announced;
+* ``_refresh_ignore_fields`` names the fields whose change alone is not
+  announced, such as the time of the last contact with a device;
+* ``get_company_ids()`` is overridden when a record concerns several
+  companies, or takes its company from another record;
+* ``_get_refresh_payload_extra()`` adds data to the notice.
+
+Every notice is a row in the bus table, so a model written every few seconds
+announces its changes in batches, not one by one.
+
+Client side, a view gets the refresh with ``js_class``:
+``list_refresh_view``, ``kanban_refresh_view`` or ``hierarchy_refresh_view``.
+Any other view calls the hook in the ``setup()`` of its controller:
+
+.. code-block:: javascript
+
+    import {useBusRefresh} from "@refresh_mixin/js/use_bus_refresh";
+
+    useBusRefresh({
+        resModel: this.props.resModel,
+        model: this.model,
+        minInterval: 5000,
+        reload: (recordIds) => this.readPositions(recordIds),
+    });
+
+* ``model.load()`` must return a promise and work without arguments; the hook
+  waits for a load that is already on its way.
+* Without ``reload`` the hook calls ``model.load()`` when a changed record is
+  among ``model.root.records``, or on every change with
+  ``reloadOnAnyChange: true``.
+* ``reload(recordIds)`` is called instead of ``model.load()``, with the ids of
+  all records changed since the last call, shown or not. ``null`` means "read
+  everything": a record was created, or the previous reload failed. The
+  promise it returns must settle; when it calls ``model.load()``, it does so
+  before any ``await``.
+* ``minInterval`` is the least time in milliseconds between the starts of two
+  reloads. A change that comes earlier waits and is not lost.
