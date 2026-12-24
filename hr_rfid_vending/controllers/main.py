@@ -22,11 +22,24 @@ class HrRfidVending(WebRfidController):
     def post_event(self, **post):
         post_data = self._decode_post(post)
 
+        # Without these two it is not a report of a module: the base answers it.
+        if 'convertor' not in post_data or 'key' not in post_data:
+            return super().post_event(**post)
+
+        # A sale, a recharge and a request for a balance are money: they are
+        # believed only from the module that proves its key.
+        try:
+            webstack_id, refusal = self._authenticate_webstack(post_data)
+        except (KeyError, ValueError, exceptions.UserError):
+            # The base meets the same error, writes it down and answers.
+            return super().post_event(**post)
+        if refusal is not None:
+            return refusal
+
         cmd_env = request.env['hr.rfid.command'].sudo()
         ev_env = request.env['hr.rfid.vending.event'].sudo()
         sys_ev_env = request.env['hr.rfid.event.system'].sudo()
 
-        webstack_id = request.env['hr.rfid.webstack'].sudo().search([('serial', '=', str(post_data['convertor']))])
         status_code = 200
 
         item_missing_err_str = _('Item number %d missing from vending machine configuration')
@@ -248,7 +261,7 @@ class HrRfidVending(WebRfidController):
             # TODO Fix sys events!!!====================================================================================
             webstack_id.report_sys_ev(description=traceback.format_exc(),
                                       post_data=json.dumps(post_data))
-            _logger.debug('Vending: Caught an exception, returning status=500 and creating a system event')
+            _logger.exception('Vending: Caught an exception, returning status=500 and creating a system event')
             return {'status': 500}
         except BadTimeException:
             t = post_data['event']['date'] + ' ' + post_data['event']['time']

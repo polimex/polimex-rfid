@@ -8,6 +8,7 @@ from odoo.addons.hr_rfid.models.hr_rfid_webstack import BadTimeException
 from odoo.addons.hr_rfid.models.hr_rfid_event_system import HrRfidSystemEvent
 from odoo import http, fields, exceptions, _, SUPERUSER_ID
 from odoo.http import request
+from odoo.tools import consteq
 from odoo.addons.hr_rfid.controllers import polimex
 from odoo.addons.hr_rfid.models.hr_rfid_event_system import action_selection as system_action_selection
 
@@ -564,6 +565,74 @@ class WebRfidController(http.Controller):
         else:
             return post
 
+    def _refuse_the_module(self):
+        """What a module is told when it is not accepted here: nobody
+        registered it, it is switched off, or its key is another one.
+
+        An old module reads only the status line, and "HTTP 200" means
+        delivered: it would erase from the controller every passage it tried
+        to hand over. With a real error code it keeps them and offers them
+        again until it is accepted.
+        """
+        report = request.dispatcher.jsonrequest
+        if report.get('id') or report.get('jsonrpc'):
+            return {'status': 400}
+        return http.Response('', status=400)
+
+    def _find_webstack(self, post_data):
+        """The module with the serial of the report, a switched off one too."""
+        return request.env['hr.rfid.webstack'].with_user(SUPERUSER_ID).search([
+            '|', ('active', '=', True), ('active', '=', False),
+            ('serial', '=', str(post_data['convertor']))
+        ])
+
+    def _authenticate_webstack(self, post_data):
+        """The module a report comes from, proved by its key.
+
+        Returns the module and the reply of a refusal, None when it is
+        accepted. Called by every module that answers /hr/rfid/event itself
+        (hr_rfid_vending), before it believes anything in the report.
+        """
+        webstack_id = self._find_webstack(post_data)
+        if not webstack_id:
+            if request.env['ir.config_parameter'].sudo().get_param('hr_rfid.save_new_webstacks') in ['true', 'True',
+                                                                                                     '1']:
+                new_webstack_dict = {
+                    'name': f"Module {post_data['convertor']}",
+                    'serial': str(post_data['convertor']),
+                    'key': post_data['key'],
+                    'last_ip': _get_remote_ip_address(),
+                    'updated_at': fields.Datetime.now(),
+                    'available': 'a',
+                    'company_id': request.env['res.company'].sudo().search([])[0].id,
+                }
+                webstack_id = request.env['hr.rfid.webstack'].sudo().with_context(
+                    tz=request.env['res.users'].sudo().browse(2).tz).create(new_webstack_dict)
+            else:
+                _logger.info('Unknown Module. Received=%s', post_data)
+                return webstack_id, self._refuse_the_module()
+
+        if not webstack_id.key:
+            webstack_id.key = post_data['key']
+            webstack_id.available = 'a'
+            webstack_id.message_post(
+                body=_("The Module contacted us and activated.")
+            )
+
+        elif not consteq(webstack_id.key.encode(), str(post_data['key']).encode()):
+            webstack_id.report_sys_ev('Webstack key and key in json did not match', post_data=post_data)
+            _logger.info(
+                'Wrong Module key for %s/%s! Received=%s',
+                webstack_id.name, webstack_id.company_id.name, post_data)
+            return webstack_id, self._refuse_the_module()
+
+        if not webstack_id.active:
+            webstack_id.write(_ws_db_update_dict())
+            webstack_id.report_sys_ev('Webstack is not active', post_data=post_data)
+            return webstack_id, self._refuse_the_module()
+
+        return webstack_id, None
+
     @http.route(['/hr/rfid/event'], type='json', auth='none', methods=['POST'], cors='*', csrf=False,
                 save_session=False)
     def post_event(self, **post):
@@ -577,46 +646,12 @@ class WebRfidController(http.Controller):
         if 'convertor' not in post_data:
             return self._parse_raw_data(post_data)
 
-        webstack_id = request.env['hr.rfid.webstack'].with_user(SUPERUSER_ID).search([
-            '|', ('active', '=', True), ('active', '=', False),
-            ('serial', '=', str(post_data['convertor']))
-        ])
+        # Known before the check, so that an error in it is written to its module.
+        webstack_id = self._find_webstack(post_data)
         try:
-            if not webstack_id:
-                if request.env['ir.config_parameter'].sudo().get_param('hr_rfid.save_new_webstacks') in ['true', 'True',
-                                                                                                         '1']:
-                    new_webstack_dict = {
-                        'name': f"Module {post_data['convertor']}",
-                        'serial': str(post_data['convertor']),
-                        'key': post_data['key'],
-                        'last_ip': _get_remote_ip_address(),
-                        'updated_at': fields.Datetime.now(),
-                        'available': 'a',
-                        'company_id': request.env['res.company'].sudo().search([])[0].id,
-                    }
-                    webstack_id = request.env['hr.rfid.webstack'].sudo().with_context(
-                        tz=request.env['res.users'].sudo().browse(2).tz).create(new_webstack_dict)
-                else:
-                    _logger.info('Unknown Module. Received=' + str(post_data))
-                    return {'status': 400}
-
-            if not webstack_id.key:
-                webstack_id.key = post_data['key']
-                webstack_id.available = 'a'
-                webstack_id.message_post(
-                    body=_("The Module contacted us and activated.")
-                )
-
-            elif webstack_id.key != post_data['key']:
-                webstack_id.report_sys_ev('Webstack key and key in json did not match', post_data=post_data)
-                _logger.info(f'Wrong Module key for {webstack_id.name}/{webstack_id.company_id.name}! Received=' + str(
-                    post_data))
-                return {'status': 400}
-
-            if not webstack_id.active:
-                webstack_id.write(_ws_db_update_dict())
-                webstack_id.report_sys_ev('Webstack is not active', post_data=post_data)
-                return {'status': 400}
+            webstack_id, refusal = self._authenticate_webstack(post_data)
+            if refusal is not None:
+                return refusal
 
             result = {
                 'status': 400
@@ -651,7 +686,7 @@ class WebRfidController(http.Controller):
 
             # _logger.error('Caught an exception, returning status=500 and creating a system event (%s)' % str(e))
             request.env['hr.rfid.event.system'].sudo().create({
-                'webstack_id': webstack_id and webstack_id.id,
+                'webstack_id': webstack_id.id,
                 'timestamp': fields.Datetime.now(),
                 'error_description': traceback.format_exc() or str(e),
                 'input_js': json.dumps(post_data),
@@ -679,7 +714,7 @@ class WebRfidController(http.Controller):
                           f'status=500 and creating a system event: %s\n%s', str(e),
                           traceback.format_exc())
             request.env['hr.rfid.event.system'].sudo().create([{
-                'webstack_id': webstack_id and webstack_id.id,
+                'webstack_id': webstack_id.id,
                 'timestamp': fields.Datetime.now(),
                 'error_description': str(e),
                 'input_js': json.dumps(post_data),

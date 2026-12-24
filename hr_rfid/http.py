@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 import json
 
+import werkzeug.wrappers
+
 from odoo import http
 import logging
 
@@ -39,6 +41,10 @@ _logger = logging.getLogger(__name__)
 #     )
 
 def _response(self, result=None, error=None):
+    # A refusal (WebRfidController._refuse_the_module) is a ready reply.
+    if isinstance(result, werkzeug.wrappers.Response):
+        return result
+
     response = {'jsonrpc': '2.0', 'id': self.request_id}
     if error is not None:
         response['error'] = error
