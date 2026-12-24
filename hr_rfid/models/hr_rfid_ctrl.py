@@ -1,6 +1,7 @@
 from odoo import fields, models, api, exceptions, _, SUPERUSER_ID
 from odoo.addons.hr_rfid.controllers import polimex
 
+import json
 import logging
 from datetime import timedelta
 
@@ -518,6 +519,25 @@ class HrRfidController(models.Model):
         default=0,
     )
 
+    refused_event_key = fields.Char(
+        string='Event Being Refused',
+        readonly=True,
+        copy=False,
+        help='The event of this controller whose handling failed here and which '
+             'its module was told to keep and send again: its place in the '
+             'controller memory and the controller\'s own date and time of it. '
+             'Empty when no event is being refused.',
+    )
+    refused_event_count = fields.Integer(
+        string='Times Refused',
+        readonly=True,
+        copy=False,
+        default=0,
+        help='How many times in a row the module was told to keep that event. '
+             'After the limit the event is accepted and written down in the system '
+             'events as failed, so that the controller\'s other events can come.',
+    )
+
     last_f0_read = fields.Datetime(
         string='Last System Information Update',
     )
@@ -777,6 +797,26 @@ class HrRfidController(models.Model):
         elif self:
             self.ensure_one()
             return self.hw_version in ['16']
+
+    def _refuses_a_failed_event(self, event):
+        """Count one more failure of this event; say whether the module keeps it.
+
+        An old module repeats the event at the head of the controller's memory,
+        so one event and one count per controller are all there is to remember.
+        False once it has been refused polimex.FAILED_EVENT_REFUSALS_MAX times,
+        and for a report that cannot be told from another.
+        """
+        self.ensure_one()
+        moment = '%s %s' % (event.get('date') or '', event.get('time') or '')
+        if not moment.strip():
+            return False
+        key = json.dumps([event.get('bos'), moment])
+        refused = self.refused_event_count + 1 if self.refused_event_key == key else 1
+        if refused > polimex.FAILED_EVENT_REFUSALS_MAX:
+            self.sudo().write({'refused_event_key': False, 'refused_event_count': 0})
+            return False
+        self.sudo().write({'refused_event_key': key, 'refused_event_count': refused})
+        return True
 
     def _keeps_output_schedules(self):
         self.ensure_one()

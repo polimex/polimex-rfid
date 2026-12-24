@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2024-07-19 11:37+0000\n"
-"PO-Revision-Date: 2026-12-24 15:08\n"
+"PO-Revision-Date: 2026-12-24 18:40\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -1394,8 +1394,8 @@ msgstr "Kartenzahl"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__2
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__2
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__2
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__2
 #, python-format
 msgid "Card Denied"
 msgstr "Karte abgelehnt"
@@ -1404,8 +1404,8 @@ msgstr "Karte abgelehnt"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__4
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__4
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__4
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__4
 #, python-format
 msgid "Card Denied APB"
 msgstr "Karte abgelehnt APB"
@@ -1414,8 +1414,8 @@ msgstr "Karte abgelehnt APB"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__8
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__8
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__8
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__8
 #, python-format
 msgid "Card Denied Insert"
 msgstr "Karteinzug verweigert"
@@ -1424,8 +1424,8 @@ msgstr "Karteinzug verweigert"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__3
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__3
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__3
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__3
 #, python-format
 msgid "Card Denied T/S"
 msgstr "Karte abgelehnt T/S"
@@ -1434,8 +1434,8 @@ msgstr "Karte abgelehnt T/S"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__9
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__9
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__9
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__9
 #, python-format
 msgid "Card Ejected"
 msgstr "Karte ausgeworfen"
@@ -1444,8 +1444,8 @@ msgstr "Karte ausgeworfen"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__1
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__1
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__1
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__1
 #, python-format
 msgid "Card Granted"
 msgstr "Karte gewährt"
@@ -1454,8 +1454,8 @@ msgstr "Karte gewährt"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__6
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__6
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__6
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__6
 #, python-format
 msgid "Card Granted (no entry)"
 msgstr "Karte gewährt (kein Eintritt)"
@@ -1464,8 +1464,8 @@ msgstr "Karte gewährt (kein Eintritt)"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__7
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__7
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__7
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__7
 #, python-format
 msgid "Card Granted Insert"
 msgstr "Karteinzug gewährt"
@@ -3420,6 +3420,11 @@ msgid "Event"
 msgstr "Ereignis "
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__refused_event_key
+msgid "Event Being Refused"
+msgstr "Abgelehntes Ereignis"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__event_interval
 msgid "Event Interval"
 msgstr "Ereignisintervall"
@@ -3990,9 +3995,9 @@ msgstr "Feiertag"
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__12
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__12
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__12
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__12
 #, python-format
 msgid "Hotel Button Pressed"
 msgstr "Hotelknopf gedrückt"
@@ -4035,6 +4040,18 @@ msgstr "Stunde"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__alarm_lines
 msgid "How many alarm inputs there are"
 msgstr "Wie viele Alarmeingänge gibt es?"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_count
+msgid ""
+"How many times in a row the module was told to keep that event. After the "
+"limit the event is accepted and written down in the system events as failed,"
+" so that the controller's other events can come."
+msgstr ""
+"Wie oft hintereinander das Modul angewiesen wurde, dieses Ereignis zu "
+"behalten. Nach Erreichen des Limits wird das Ereignis angenommen und in den "
+"Systemereignissen als fehlgeschlagen vermerkt, damit die anderen Ereignisse "
+"des Controllers übertragen werden können."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__retries
@@ -6766,8 +6783,8 @@ msgstr "Anfrage"
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__64
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__64
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__64
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__64
 #, python-format
 msgid "Request Instructions"
 msgstr "Anweisungen anfordern"
@@ -7581,6 +7598,18 @@ msgid "The end time of the interval"
 msgstr "Die Endzeit des Intervalls"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_key
+msgid ""
+"The event of this controller whose handling failed here and which its module"
+" was told to keep and send again: its place in the controller memory and the"
+" controller's own date and time of it. Empty when no event is being refused."
+msgstr ""
+"Das Ereignis dieses Controllers, dessen Verarbeitung hier fehlgeschlagen ist"
+" und bei dem das Modul angewiesen wurde, es zu behalten und erneut zu "
+"senden: sein Platz im Speicher des Controllers sowie Datum und Uhrzeit des "
+"Ereignisses laut Controller. Leer, wenn kein Ereignis abgelehnt wird."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
 #, python-format
@@ -7938,6 +7967,11 @@ msgstr "Zeit, zu der das Ereignis eingetreten ist"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__event_time
 msgid "Time the event triggered"
 msgstr "Zeit, zu der das Ereignis ausgelöst wurde"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__refused_event_count
+msgid "Times Refused"
+msgstr "Anzahl der Ablehnungen"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_th_log__event_time
@@ -8780,8 +8814,8 @@ msgstr "Zone"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__10
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__10
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__10
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__10
 #, python-format
 msgid "Zone Arm"
 msgstr "Zone scharfgestellt "
@@ -8790,8 +8824,8 @@ msgstr "Zone scharfgestellt "
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__5
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__5
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__5
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__5
 #, python-format
 msgid "Zone Arm Denied"
 msgstr "Zonenscharfstellung verweigert"
@@ -8823,8 +8857,8 @@ msgstr "Zonenanzahl"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__11
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__11
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__11
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__11
 #, python-format
 msgid "Zone Disarm"
 msgstr "Zone deaktivieren"
@@ -8833,8 +8867,8 @@ msgstr "Zone deaktivieren"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__15
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__15
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__15
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__15
 #, python-format
 msgid "Zone Disarm Denied"
 msgstr "Zonen-Deaktivierung verweigert"

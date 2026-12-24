@@ -749,6 +749,22 @@ class HrRfidWebstack(models.Model):
               'carried out. Check the module and the cable between it and the controller.',
               command=what.strip(), attempts=cmd.retries + 1))
 
+    def _hand_over(self, cmd, status_code):
+        """The reply that carries a queued command.
+
+        One that cannot be put together is closed: the event it would have
+        answered was handled, and must not be refused because of it.
+        """
+        try:
+            with self.env.cr.savepoint():
+                return cmd.send_command(status_code)
+        except polimex.RUN_AGAIN_ERRORS:
+            raise
+        except Exception:
+            _logger.exception('Command %s of module %s cannot be put together and is closed.', cmd.id, self.serial)
+            self._close_undelivered(cmd, '4')
+            return {'status': status_code}
+
     def _retry_command(self, status_code, cmd, event=None, error=None):
         if cmd.retries >= 5:
             self._close_undelivered(cmd, error)
@@ -758,7 +774,7 @@ class HrRfidWebstack(models.Model):
 
         if event is not None:
             event.command_id = cmd
-        return cmd.send_command(status_code)
+        return self._hand_over(cmd, status_code)
 
     def check_for_unsent_cmd(self, status_code, event=None):
         """
@@ -794,7 +810,7 @@ class HrRfidWebstack(models.Model):
 
         if event is not None:
             event.command_id = command_id.id
-        return command_id.send_command(status_code)
+        return self._hand_over(command_id, status_code)
 
     def report_sys_ev(self, description, post_data=None, controller_id=None, sys_ev_dict: dict = None):
         '''
@@ -850,6 +866,22 @@ class HrRfidWebstack(models.Model):
 
         return sys_ev_env.create(sys_ev)
         # sys_ev_env.refresh_views()
+
+    def _controller_of(self, event):
+        """The controller of this module an event came from, by its address."""
+        self.ensure_one()
+        return self.sudo().controllers.filtered(lambda c: c.ctrl_id == event.get('id'))[:1]
+
+    def _refuses_a_failed_event(self, event):
+        """Whether the module is told to keep an event that failed here."""
+        controller = self._controller_of(event)
+        return bool(controller) and controller._refuses_a_failed_event(event)
+
+    def _forget_a_refused_event(self, event):
+        """The controller's event was handled after all: nothing is refused."""
+        controller = self._controller_of(event)
+        if controller.refused_event_count:
+            controller.write({'refused_event_key': False, 'refused_event_count': 0})
 
     def parse_heartbeat(self, post_data: dict):
         self.ensure_one()

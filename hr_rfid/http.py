@@ -40,7 +40,24 @@ _logger = logging.getLogger(__name__)
 #         headers=[('Content-Type', mime), ('Content-Length', len(body))]
 #     )
 
+#: The database was busy with the same records through all of Odoo's own tries.
+BUSY_DATABASE = ('SerializationFailure', 'DeadlockDetected', 'LockNotAvailable', 'TransactionRollbackError')
+
+
+def _must_come_again(report, error):
+    """Whether a module that reads only the status line must keep its report.
+
+    With "200" it would erase the event from the controller.
+    """
+    if not error or report.get('id') or report.get('jsonrpc') or 'convertor' not in report:
+        return False
+    return (error.get('data') or {}).get('name', '').rpartition('.')[2] in BUSY_DATABASE
+
+
 def _response(self, result=None, error=None):
+    if _must_come_again(self.jsonrequest, error):
+        return Response('', status=500)
+
     # A refusal (WebRfidController._refuse_the_module) is a ready reply.
     if isinstance(result, werkzeug.wrappers.Response):
         return result
