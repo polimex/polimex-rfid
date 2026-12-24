@@ -91,6 +91,20 @@ class TestAChangeWaitsForItsModuleHoweverLong(RFIDAppCase, HttpCase):
 
         self.assertEqual(self._hearbeat(self.module)["cmd"]["c"], "D1")
 
+    def test_a_door_from_the_screen_goes_before_the_waiting_cards(self):
+        """Hundreds of cards on the way: the person at the door waits for none."""
+        self._a_card_taken_away()
+        opened = self._a_command("DB", cmd_data="010103")
+        closed = self._a_command("DB", cmd_data="010000")
+
+        first = self._hearbeat(self.module)["cmd"]
+        self.assertEqual((first["c"], first["d"]), ("DB", "010103"))
+        opened.status = "Success"
+        second = self._hearbeat(self.module)["cmd"]
+        self.assertEqual((second["c"], second["d"]), ("DB", "010000"))
+        closed.status = "Success"
+        self.assertEqual(self._hearbeat(self.module)["cmd"]["c"], "D1")
+
     def test_what_is_over_is_cleaned(self):
         """Carried out or given up: removed after two weeks, not before."""
         done, failed, recent = (self._a_card_taken_away() for _i in range(3))

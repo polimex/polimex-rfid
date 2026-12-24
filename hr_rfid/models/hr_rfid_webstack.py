@@ -782,10 +782,13 @@ class HrRfidWebstack(models.Model):
 
         # Higher priority first (e.g. anti-passback flag changes), then FIFO
         # by id among equal priorities.
-        command_id = commands_env.search([
-            ('webstack_id', '=', self.id),
-            ('status', '=', 'Wait'),
-        ], order='priority desc, id asc', limit=1)
+        waiting = [('webstack_id', '=', self.id), ('status', '=', 'Wait')]
+        # Before all of them a door opened or closed from the screen: somebody
+        # stands there, and behind the cards of a large change it would open
+        # minutes later. Not past an older command about the same output.
+        doors = commands_env.search(waiting + [('cmd', '=', 'DB')], order='id asc')
+        command_id = doors.filtered(lambda c: not c._waits_behind_another())[:1] \
+            or commands_env.search(waiting, order='priority desc, id asc', limit=1)
 
         if not command_id:
             return {'status': status_code}
