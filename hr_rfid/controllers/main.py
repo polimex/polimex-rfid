@@ -75,6 +75,8 @@ class WebRfidController(http.Controller):
 
         # Find Reader
         reader_num = post_data['event']['reader']
+        if event_action == 64:
+            reader_num = controller_id._reader_asking_in_event_64(reader_num, post_data['event']['dt'])
         reader_b6 = False
         if reader_num == 0:
             if int(post_data['event']['event_n']) in range(3, 18):
@@ -104,14 +106,7 @@ class WebRfidController(http.Controller):
         if reader_id and reader_id.door_id:  # regular door
             door = reader_id.door_id
         elif controller_id.is_relay_ctrl():  # relay door
-            door_number = None
-            door = None
-            if controller_id.mode == 3:
-                try:
-                    door_number = controller_id.decode_door_number_for_relay(dt)
-                    door = controller_id.door_ids.filtered(lambda d: d.number == door_number)
-                except:
-                    door_number = None
+            door = controller_id._door_named_by_event(post_data['event'], reader_id, card_id)
             if not door and card_id:  # relay door
                 door = reader_id.door_ids.filtered(lambda d: d.id in card_id.door_ids.mapped('id'))
                 # door = set(card_id.door_ids) & set(reader_id.door_ids)
@@ -562,7 +557,7 @@ class WebRfidController(http.Controller):
                 ag_ids = card_id.get_owner().hr_rfid_access_group_ids
                 ret = request.env['hr.rfid.access.group.door.rel'].sudo().search([
                     ('access_group_id', 'in', ag_ids.mapped('access_group_id.id')),
-                    ('door_id', 'in', reader_id.door_ids.mapped('id'))
+                    ('door_id', 'in', controller_id._doors_answering_to(reader_id).ids)
                 ])
                 flag = True
                 if len(ret) > 0:
@@ -593,7 +588,6 @@ class WebRfidController(http.Controller):
         """
         cmd_env = request.env['hr.rfid.command'].sudo()
         ev_env = request.env['hr.rfid.event.user'].sudo()
-        open_door = 3 if open_door is True else 4
         cmd = {
             'webstack_id': controller.webstack_id.id,
             'controller_id': controller.id,
@@ -601,19 +595,15 @@ class WebRfidController(http.Controller):
             'status': 'Process',
             'ex_timestamp': fields.Datetime.now(),
         }
-        # The reader the card was shown at and the verdict, in one byte.
-        verdict = open_door + 4 * (reader.number - 1)
         if controller.is_relay_ctrl():
-            data = 0
-            if open_door == 3:
+            opened = controller.door_ids.browse()
+            if open_door is True:
                 user_doors = card.get_owner().get_doors()
-                for door in reader.door_ids.filtered(lambda d: d in user_doors):
-                    data |= 1 << (door.number - 1)
-            if controller.hw_version not in polimex.RELAY_HW_VERSIONS_NAMING_THE_READER:
-                verdict = 0
-            cmd['cmd_data'] = '40%02X' % verdict + controller.convert_int_to_cmd_data_for_output_control(data)
+                opened = controller._doors_answering_to(reader).filtered(lambda d: d in user_doors)
+            cmd['cmd_data'] = controller._relay_answer_to_event_64(reader, card, opened)
         else:
-            cmd['cmd_data'] = '40%02X00' % verdict
+            # The reader the card was shown at and the verdict, in one byte.
+            cmd['cmd_data'] = '40%02X00' % ((3 if open_door is True else 4) + 4 * (reader.number - 1))
         event = {
             'ctrl_addr': controller.ctrl_id,
             'door_id': reader.door_id.id,
