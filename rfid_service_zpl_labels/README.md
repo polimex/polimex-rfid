@@ -119,6 +119,12 @@ Navigate to **Settings → Technical → Parameters → System Parameters**:
 3. Click **"Print Label"** button
 4. The wristband is sent directly to the configured printer
 
+#### Looking at a wristband before printing
+The **Preview Label** button opens a page with the picture of the label and its ZPL text.
+The picture is drawn by an outside service (labelary.com), so it always shows a sample
+customer, card number and dates: the name and card of a real visitor are not sent there.
+What is printed carries the real ones.
+
 #### Batch Printing
 1. Go to **RFID Services → Service Sales**
 2. Select multiple service sale records
