@@ -10,6 +10,8 @@ from odoo.tools import float_compare
 # TODO Add this event if happend
 @tagged('rfid_vending')
 class VendingController(RFIDController, HttpCase):
+    readonly_enabled = False
+
     def test_vending_functionality(self):
         self._add_Vending()
 
@@ -87,8 +89,9 @@ class VendingController(RFIDController, HttpCase):
         })
         if expected != 0:
             es = '{:02}'.format(expected)
+            card = ''.join('0' + digit for digit in self.test_card_employee.number)
             self.assertEqual(response, {
-                'cmd': {'id': ctrl_id.ctrl_id, 'c': 'DB', 'd': f'4000010203040501020304050{es[0]}0{es[1]}'}})
+                'cmd': {'id': ctrl_id.ctrl_id, 'c': 'DB', 'd': f'4000{card}0{es[0]}0{es[1]}'}})
             response = self._send_cmd_response(response, '0000')
         self.assertEqual(response, {})
 
