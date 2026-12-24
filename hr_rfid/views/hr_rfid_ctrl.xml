@@ -175,7 +175,7 @@
                                         <field name="webstack_id" readonly="1"/>
                                     </group>
                                 </group>
-                                <group col="4" invisible="inputs_known">
+                                <group col="4">
                                     <button name="read_input_masks_cmd" type="object" string="Read Input Masks"
                                             class="oe_highlight" help="Read Input statuses. The command will be executed till a minute. Come back later to see the result."/>
                                 </group>

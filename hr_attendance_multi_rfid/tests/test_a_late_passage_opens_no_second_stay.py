@@ -486,6 +486,27 @@ class TestALatePassageOpensNoSecondStay(TransactionCase):
             [(self._at(8), self._at(12)), (self._at(13), self._at(17))],
         )
 
+    def test_nor_by_an_exit_during_it(self):
+        """Typed until the evening, or not finished yet."""
+        self.zone.overwrite_check_out = True
+        for day, ends in ((0, self._at(22)), (1, False)):
+            with self.subTest(ends=ends):
+                self._in(self._at(8, day=day))
+                self._out(self._at(12, day=day))
+                self.env["hr.attendance"].create(
+                    {
+                        "employee_id": self.employee.id,
+                        "check_in": self._at(13, day=day),
+                        "check_out": ends,
+                    }
+                )
+
+                self._out(self._at(17.5, day=day))
+
+                self.assertIn(
+                    (self._at(8, day=day), self._at(12, day=day)), self._spans()
+                )
+
     def test_closing_a_forgotten_stay_leaves_the_present_one_open(self):
         """The automatic closing ended the stay of today together with the old one."""
         self._in(self._at(8, day=1))

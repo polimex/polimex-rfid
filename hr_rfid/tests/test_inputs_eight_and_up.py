@@ -9,9 +9,10 @@ nothing connected to it the doors open and stay open.
 
 from importlib.util import module_from_spec, spec_from_file_location
 
-from odoo.tests.common import TransactionCase, tagged
+from odoo.tests.common import HttpCase, TransactionCase, tagged
 from odoo.tools.misc import file_path
 
+from odoo.addons.hr_rfid.tests.controller import RFIDController
 from odoo.addons.hr_rfid.tests.hardware import one_door
 
 ALL_ON = 0x3FFF
@@ -157,9 +158,9 @@ class TestInputsEightAndUp(TransactionCase):
 
         self.assertFalse(self._input(2).i_mask)
 
-    def test_a_failed_change_sent_again_carries_the_inputs_of_now(self):
-        self._controller_says("7f7f0000")
-        old = self.Command.create(
+    def _failed_change(self):
+        """Input 2 unchecked, written as it was before inputs 8 and up were read."""
+        return self.Command.create(
             {
                 "webstack_id": self.ctrl.webstack_id.id,
                 "controller_id": self.ctrl.id,
@@ -167,11 +168,42 @@ class TestInputsEightAndUp(TransactionCase):
                 "cmd_data": "7D000000",
                 "status": "Failure",
             }
-        )
+        ).with_context(rfid_only_queue=True)
 
-        old.with_context(rfid_only_queue=True).resend_action()
+    def test_a_failed_change_sent_again_carries_the_inputs_of_now(self):
+        self._controller_says("7d7f0000")
 
-        self.assertEqual(self._sent(), "7F7F0000")
+        self._failed_change().resend_action()
+
+        self.assertEqual(self._sent(), "7D7F0000")
+
+    def test_a_failed_change_the_screen_no_longer_shows_is_not_sent_again(self):
+        self._controller_says("7f7f0000")
+
+        answer = self._failed_change().resend_action()
+
+        self.assertFalse(self._asked("DD"))
+        self.assertEqual(answer["params"]["type"], "warning")
+
+    def test_a_failed_change_of_an_input_above_the_seventh_read_back_since(self):
+        self._controller_says("7f7f0000")
+        failed = self._failed_change()
+        failed.cmd_data = "7F7D0000"
+
+        answer = failed.resend_action()
+
+        self.assertFalse(self._asked("DD"))
+        self.assertEqual(answer["params"]["type"], "warning")
+
+    def test_a_failed_change_waits_for_a_controller_not_known_yet(self):
+        self._controller_says("7d000000")
+        self.ctrl.with_context(from_controller=True).inputs_known = False
+
+        self._failed_change().resend_action()
+
+        self.assertFalse(self._asked("DD"))
+        self._controller_says("7f7f0000")
+        self.assertEqual(self._sent(), "7D7F0000")
 
     def _change_waiting_for_an_answer(self):
         self._controller_says("7f7f0000")
@@ -215,7 +247,7 @@ class TestInputsEightAndUp(TransactionCase):
         self.env.flush_all()
         spec = spec_from_file_location(
             "inputs_migration",
-            file_path("hr_rfid/migrations/18.0.2.5.29/post-migrate.py"),
+            file_path("hr_rfid/migrations/18.0.2.5.31/post-migrate.py"),
         )
         migration = module_from_spec(spec)
         spec.loader.exec_module(migration)
@@ -269,3 +301,96 @@ class TestInputsEightAndUp(TransactionCase):
 
         self.assertTrue(self.ctrl.inputs_known)
         self.assertFalse(self._asked("FB"))
+
+    def test_the_update_holds_back_a_change_to_one_that_never_answered(self):
+        """A relay controller, its outputs switched before it was ever read."""
+        self.ctrl.with_context(from_controller=True).write(
+            {"hw_version": "31", "inputs": 5, "relay_output_mask": True}
+        )
+        self.ctrl.input_mask_ids.unlink()
+        self.ctrl.with_context(rfid_only_queue=True)._base_command("DD", "00007F7F")
+
+        self._update_from_the_old_reading()
+
+        self.assertFalse(self._asked("DD"))
+        self.assertEqual(len(self._asked("FB")), 1)
+        self._controller_says("5f7f0000")
+        self.assertEqual(self._sent(), "5F7F7F7F")
+
+    def test_a_short_answer_changes_nothing(self):
+        self.ctrl.input_mask_ids.unlink()
+        self.ctrl.with_context(from_controller=True).inputs_known = False
+
+        self._controller_says("7f")
+
+        self.assertFalse(self.ctrl.inputs_known)
+        self.ctrl.with_context(from_controller=True).inputs = 5
+        self._controller_says("1f")
+        self.assertEqual(self._checked(), [1, 2, 3, 4, 5])
+
+    def test_a_change_made_while_the_answer_was_read_is_sent(self):
+        self._controller_says("7f7f0000")
+        self._input(2).with_context(from_controller=True).write(
+            {"i_mask": False, "waits_to_be_sent": True}
+        )
+
+        self.Command.with_context(rfid_only_queue=True)._sync_clocks()
+
+        self.assertEqual(self._sent(), "7D7F0000")
+        self.assertFalse(self._input(2).waits_to_be_sent)
+
+
+@tagged("standard", "at_install", "rfid", "rfid_inputs")
+class TestAnotherFirmwareIsAskedAboutItsInputs(RFIDController, HttpCase):
+    """Between two versions of a relay controller's firmware the second byte
+    of its inputs went from unused to in use."""
+
+    readonly_enabled = False
+
+    def _reads_itself(self, f0):
+        ctrl = self.c_130
+        ctrl.read_controller_information_cmd()
+        response = self._hearbeat(ctrl.webstack_id)
+        self.assertEqual(response["cmd"]["c"], "F0")
+        return self._send_cmd_response(response, f0)
+
+    def test_only_when_the_firmware_is_another(self):
+        self._add_iCon130()
+        ctrl = self.c_130
+        ctrl.with_context(from_controller=True).inputs_known = True
+        described = self.default_F0[int(ctrl.hw_version)]
+
+        self.assertEqual(self._reads_itself(described), {})
+        self.assertTrue(ctrl.inputs_known)
+
+        answer = self._reads_itself(described[:12] + "070909" + described[18:])
+        self.assertEqual(answer["cmd"]["c"], "FB")
+        self.assertFalse(ctrl.inputs_known)
+
+    def test_an_input_unchecked_meanwhile_stays_unchecked(self):
+        """The fire panel wired to a contact that opens, chosen on purpose."""
+        self._add_iCon130()
+        ctrl = self.c_130.with_context(rfid_only_queue=True)
+        ctrl.with_context(from_controller=True).inputs_known = True
+        ctrl.input_mask_ids.with_context(from_controller=True).unlink()
+        ctrl.with_context(from_controller=True).inputs = 9
+        ctrl.input_mask_ids._generate_input_masks(ctrl, 0x3FFF)
+        described = self.default_F0[int(ctrl.hw_version)]
+        ctrl.read_controller_information_cmd()
+        asked = self._hearbeat(ctrl.webstack_id)
+        self.assertEqual(asked["cmd"]["c"], "F0")
+
+        ctrl.input_mask_ids.filtered(lambda i: i.i_number == 9).i_mask = False
+        self._send_cmd_response(asked, described[:12] + "070909" + described[18:])
+
+        ctrl.process_input_masks(0x3FFF, b"\x00\x00")
+        self.assertEqual(
+            self.env["hr.rfid.command"]
+            .search(
+                [("controller_id", "=", ctrl.id), ("cmd", "=", "DD")],
+                order="id desc",
+                limit=1,
+            )
+            .cmd_data[:4],
+            "7F7D",
+        )
