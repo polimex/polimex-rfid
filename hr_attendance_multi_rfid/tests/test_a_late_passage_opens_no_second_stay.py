@@ -430,6 +430,62 @@ class TestALatePassageOpensNoSecondStay(TransactionCase):
 
         self.assertEqual(self._spans(), [(self._at(8), self._at(17))])
 
+    def test_the_last_exit_moves_the_end_when_the_zone_says_so(self):
+        self.zone.overwrite_check_out = True
+        self._in(self._at(8))
+        self._out(self._at(12))
+        self._out(self._at(12.5))
+        last = self._out(self._at(17))
+
+        self.assertEqual(self._spans(), [(self._at(8), self._at(17))])
+        self.assertEqual(last.in_or_out, "out")
+
+    def test_a_second_exit_moves_nothing_in_an_ordinary_zone(self):
+        self._in(self._at(8))
+        self._out(self._at(12))
+        self._out(self._at(12.5))
+
+        self.assertEqual(self._spans(), [(self._at(8), self._at(12))])
+
+    def test_an_exit_much_later_moves_nothing(self):
+        self.zone.overwrite_check_out = True
+        self._in(self._at(8))
+        self._out(self._at(12))
+        late = self._out(self._at(20.5))
+
+        self.assertEqual(self._spans(), [(self._at(8), self._at(12))])
+        self.assertNotEqual(late.in_or_out, "out")
+
+    def test_an_end_a_person_typed_is_not_moved(self):
+        self.zone.overwrite_check_out = True
+        self._in(self._at(8))
+        self._out(self._at(12))
+        self.env["hr.attendance"].search(
+            [("employee_id", "=", self.employee.id)]
+        ).check_out = self._at(12.25)
+        self._out(self._at(12.5))
+
+        self.assertEqual(self._spans(), [(self._at(8), self._at(12.25))])
+
+    def test_a_stay_typed_after_the_badge_is_not_run_over(self):
+        """Moving the badge stay over the typed one would count its hours twice."""
+        self.zone.overwrite_check_out = True
+        self._in(self._at(8))
+        self._out(self._at(12))
+        self.env["hr.attendance"].create(
+            {
+                "employee_id": self.employee.id,
+                "check_in": self._at(13),
+                "check_out": self._at(17),
+            }
+        )
+        self._out(self._at(17.5))
+
+        self.assertEqual(
+            self._spans(),
+            [(self._at(8), self._at(12)), (self._at(13), self._at(17))],
+        )
+
     def test_closing_a_forgotten_stay_leaves_the_present_one_open(self):
         """The automatic closing ended the stay of today together with the old one."""
         self._in(self._at(8, day=1))
