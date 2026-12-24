@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-24 17:19\n"
+"PO-Revision-Date: 2026-12-24 18:03\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -3124,6 +3124,11 @@ msgstr ""
 "πρόσβαση για την καθημερινή τους εργασία."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Choose the format for Odoo"
+msgstr "Επιλέξτε τη μορφή για το Odoo"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
 msgid "Circular reference found in the inherited access groups: %s"
@@ -5852,6 +5857,17 @@ msgid "Enter friendly name of the reader"
 msgstr "Εισάγετε φιλικό όνομα αναγνώστη"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Enter the address of your Odoo, followed by /hr/rfid/event"
+msgstr ""
+"Εισαγάγετε τη διεύθυνση του Odoo σας, ακολουθούμενη από /hr/rfid/event"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Enter the port, when it is not the usual one"
+msgstr "Εισαγάγετε τη θύρα, όταν δεν είναι η συνηθισμένη"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__error
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__error
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_exchange_view_form
@@ -6196,6 +6212,11 @@ msgid "Find the \"RFID information\" tab and add a group with expiration time"
 msgstr "Εύρεση καρτέλας RFID"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Find the connected controllers"
+msgstr "Εύρεση των συνδεδεμένων ελεγκτών"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__19
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__19
 msgid "Fire/Emergency"
@@ -6362,11 +6383,6 @@ msgstr ""
 "Δημιουργία νέας τυχαίας κάρτας barcode για εκτύπωση καρτών εργαζομένων"
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "Generate event on all controllers in this module"
-msgstr "Δημιουργία συμβάντος σε όλους τους ελεγκτές αυτής της μονάδας"
-
-#. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_webstack_replace_destination_wiz_action
 msgid "Get controllers from ..."
 msgstr "Λήψη ελεγκτών από ..."
@@ -6437,19 +6453,6 @@ msgid ""
 msgstr ""
 "Μεταβείτε στη Φόρμα Εργαζομένου για διαχείριση επιπλέον ομάδων πρόσβασης στην καρτέλα RFID\n"
 "                                            Πληροφορίες"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "Go to module LOCAL IP address, Log in!"
-msgstr "Μεταβείτε στην ΤΟΠΙΚΗ διεύθυνση IP της μονάδας, Συνδεθείτε!"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid ""
-"Go to module LOCAL IP address. On Module home you will find Serial Number"
-msgstr ""
-"Μεταβείτε στην ΤΟΠΙΚΗ διεύθυνση IP της μονάδας. Στην αρχική σελίδα της "
-"Μονάδας θα βρείτε τον Σειριακό Αριθμό"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_workcode__user_action__break
@@ -7169,41 +7172,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_reader__reader_type__0
 msgid "In"
 msgstr "Είσοδος"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "In \"Device Manager\" menu use \"Scan\" to detect all available controllers"
-msgstr ""
-"Στο μενού \"Device Manager\" χρησιμοποιήστε \"Scan\" για ανίχνευση όλων των "
-"διαθέσιμων ελεγκτών"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "In \"Setup/Services\" menu Enable \"SDK sends events\", \"RPC JSON format (Odoo)\""
-msgstr ""
-"Στο μενού \"Setup/Services\" Ενεργοποιήστε \"SDK sends events\", \"RPC JSON "
-"format (Odoo)\""
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "In \"Setup/Services\" menu Press \"Save settings\""
-msgstr "Στο μενού \"Setup/Services\" Πατήστε \"Save settings\""
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "In \"Setup/Services\" menu fill \"HTTP Port\" if not standard one"
-msgstr ""
-"Στο μενού \"Setup/Services\" συμπληρώστε \"HTTP Port\" εάν δεν είναι ο "
-"τυπικός"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid ""
-"In \"Setup/Services\" menu fill \"HTTP Server Push URL\" with {Odoo IP or\n"
-"                                Domain}/hr/rfid/event e.g. my.server.com/hr/rfid/event"
-msgstr ""
-"Στο μενού \"Setup/Services\" συμπληρώστε \"HTTP Server Push URL\" με {Odoo IP or\n"
-"                                Domain}/hr/rfid/event π.χ. my.server.com/hr/rfid/event"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__place_count
@@ -9512,6 +9480,15 @@ msgid "Open the access group"
 msgstr "Άνοιγμα της ομάδας πρόσβασης"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid ""
+"Open the module's own page in a browser, at its local IP address. The serial"
+" number is on the first page."
+msgstr ""
+"Ανοίξτε τη σελίδα της ίδιας της μονάδας σε ένα πρόγραμμα περιήγησης, στην "
+"τοπική διεύθυνση IP της. Ο σειριακός αριθμός βρίσκεται στην πρώτη σελίδα."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__31
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__31
 msgid "Open/Close Door From PC"
@@ -11302,6 +11279,7 @@ msgstr "Σάββατο"
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_io_table_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_ts_wiz
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "Save"
 msgstr "Αποθήκευση"
 
@@ -11982,6 +11960,15 @@ msgstr ""
 "Υπολογίζεται από το κλειδί σε αναμονή και δεν αποθηκεύεται."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid ""
+"Show a card at every controller. A controller appears in Odoo with its first"
+" event."
+msgstr ""
+"Παρουσιάστε μια κάρτα σε κάθε ελεγκτή. Ένας ελεγκτής εμφανίζεται στο Odoo με"
+" το πρώτο του συμβάν."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
 #: model_terms:ir.ui.view,arch_db:hr_rfid.webstack_view_search
 msgid "Show all"
@@ -12020,6 +12007,15 @@ msgstr ""
 "• ON - Η σειρήνα είναι ενεργή (δυνατός ήχος συναγερμού)\n"
 "• OFF - Η σειρήνα είναι σιωπηλή\n"
 "Η σειρήνα ενεργοποιείται αυτόματα όταν ενεργοποιείται ενεργός αισθητήρας"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid ""
+"Sign in to the module's page and set what the table says. Its page is in "
+"English."
+msgstr ""
+"Συνδεθείτε στη σελίδα της μονάδας και ορίστε όσα αναφέρει ο πίνακας. Η "
+"σελίδα της είναι στα αγγλικά."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__siren
@@ -14685,11 +14681,6 @@ msgid "Timezone offset"
 msgstr "Μετατόπιση ζώνης ώρας"
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "To setup a module follow this steps:"
-msgstr "Για να ρυθμίσετε μια μονάδα ακολουθήστε τα παρακάτω βήματα:"
-
-#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "Todo Check communication or contact with support team"
@@ -14826,6 +14817,16 @@ msgid "Turn off the siren"
 msgstr "Απενεργοποίηση της σειρήνας"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Turn on the regular contact, every 60 seconds"
+msgstr "Ενεργοποιήστε την τακτική επικοινωνία, κάθε 60 δευτερόλεπτα"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Turn on the sending of events"
+msgstr "Ενεργοποιήστε την αποστολή συμβάντων"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
 msgid "Turn on the siren"
 msgstr "Ενεργοποίηση της σειρήνας"
@@ -14891,6 +14892,11 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr "Τύπος της καταγεγραμμένης δραστηριότητας εξαίρεσης."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Type the serial number above and add the module."
+msgstr "Πληκτρολογήστε τον σειριακό αριθμό παραπάνω και προσθέστε τη μονάδα."
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__available__u
@@ -15046,13 +15052,6 @@ msgid ""
 msgstr ""
 "Χρησιμοποιήστε κληρονόμηση για τη δημιουργία ιεραρχικής πρόσβασης (π.χ., "
 "\"Πρόσβαση Διευθυντή\" κληρονομεί \"Πρόσβαση Υπαλλήλου\")"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "Use this serial number in the field below and add Module to the system"
-msgstr ""
-"Χρησιμοποιήστε αυτόν τον σειριακό αριθμό στο παρακάτω πεδίο και προσθέστε τη"
-" μονάδα στο σύστημα"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_access_group_action
@@ -15553,6 +15552,11 @@ msgid "What this validator checks, for example \"Access cards\"."
 msgstr "Τι ελέγχει αυτός ο επικυρωτής, για παράδειγμα «Κάρτες πρόσβασης»."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "What to do"
+msgstr "Τι πρέπει να κάνετε"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__error
 msgid ""
 "What went wrong when the request was handled. The technical details are in "
@@ -15696,6 +15700,11 @@ msgstr "Πότε: %s"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_form
 msgid "Where"
 msgstr "Πού"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Where on the module's page"
+msgstr "Πού στη σελίδα της μονάδας"
 
 #. module: hr_rfid
 #. odoo-python

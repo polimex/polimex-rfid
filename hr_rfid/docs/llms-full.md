@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.0
+module_version: 19.0.2.38.1
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-24'
-source_digest: sha256:63b961e5214b5304e4514601292ab2eb376644a226a19a39d7142780bdf6dfb2
+source_digest: sha256:f3e2ef0834d70d20d9da9ac445cd0c8334b89268fedd30d5761322c467e4008d
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.0
+# RFID Access Control - `hr_rfid` v19.0.2.38.1
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.0`
+- **Version**: `19.0.2.38.1`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -226,6 +226,8 @@ cp -r hr_rfid /path/to/odoo/addons/
    - Go to RFID → Configuration → Webstacks
    - Add your webstack with IP and port
    - Test connection using the "Test" button
+   - On the module's own page (in English, at its local IP address) set: Device Manager > Scan > Start; then in Setup > Services: SDK sends events, RPC JSON format (Odoo), HTTP Server Push URL = the address of your Odoo followed by `/hr/rfid/event`, HTTP Port when it is not the usual one, HeartBeat Time 60; then Save settings. The window **Add Module** shows the same list
+   - Show a card at every controller: it appears in Odoo with its first event
    - A module with newer firmware has a secure key of its own and works in real time only after a person approves it, once. Add the module with its serial number (**Add Module**); when it calls, its form says that it waits for approval and shows a **Check Code**. Open the page of the module itself, compare the serial number and the code, and press **Approve**. The filter **Waiting for Approval** in the list of modules shows every module that waits. Until the approval no command goes to it in real time
 
 3. **Controller Setup**
@@ -2512,22 +2514,23 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 130
 - **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 133
 - **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 150
-- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 157
-- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 166
-- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 173
-- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 184
-- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 185
-- **`TS_HOURS_LENGTH`** *(expression)* = `8 * 4 * 8`  - line 188
-- **`TS_HOLIDAY_ROW`** *(scalar)* = `7`  - line 189
-- **`HOLIDAY_LIST_NUMBER`** *(scalar)* = `8`  - line 194
-- **`HOLIDAYS_IN_A_LIST`** *(scalar)* = `32`  - line 195
-- **`NO_HOLIDAYS_HW_VERSIONS`** *(collection)* = `('12',)`  - line 197
-- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 206
-- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 207
-- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 208
-- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 212
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 213
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 706
+- **`NO_OUTPUT_SCHEDULES_HW_VERSIONS`** *(collection)* = `(*VENDING_HW_VERSIONS, '25')`  - line 154
+- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 161
+- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 170
+- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 177
+- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 188
+- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 189
+- **`TS_HOURS_LENGTH`** *(expression)* = `8 * 4 * 8`  - line 192
+- **`TS_HOLIDAY_ROW`** *(scalar)* = `7`  - line 193
+- **`HOLIDAY_LIST_NUMBER`** *(scalar)* = `8`  - line 198
+- **`HOLIDAYS_IN_A_LIST`** *(scalar)* = `32`  - line 199
+- **`NO_HOLIDAYS_HW_VERSIONS`** *(collection)* = `('12',)`  - line 201
+- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 210
+- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 211
+- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 212
+- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 216
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 217
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 710
 
 ### `models/barcode_pattern.py`
 
@@ -2653,14 +2656,14 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
 - **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:741`
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:709`
-- **`input_masks_from_bytes(data)`** - `controllers/polimex.py:718`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:713`
+- **`input_masks_from_bytes(data)`** - `controllers/polimex.py:722`
   - The first bytes of FB and DD as one number, input 1 in its lowest bit.
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:724`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:734`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:736`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:739`
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:747`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:728`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:738`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:740`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:743`
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:751`
 - **`check_pattern(pattern)`** - `models/barcode_pattern.py:58`
   - Raise :class:`PatternTooSlow` for a pattern that may not finish.
 - **`_PatternWays.of_sequence(self, items, follow)`** - `models/barcode_pattern.py:195`
@@ -3742,7 +3745,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:1979`
+**TODO** in `models/hr_rfid_ctrl.py:1983`
 
 > Check if result is usless and delete command as previos function
 
@@ -3918,6 +3921,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:63b961e5214b5304e4514601292ab2eb376644a226a19a39d7142780bdf6dfb2`
-- Generated at: `2026-12-24T15:10:58+00:00`
+- Source digest: `sha256:f3e2ef0834d70d20d9da9ac445cd0c8334b89268fedd30d5761322c467e4008d`
+- Generated at: `2026-12-24T16:26:35+00:00`
 - Generator: `polimex_module_knowledge`

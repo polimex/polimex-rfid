@@ -148,6 +148,10 @@ HW_TYPES = [('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140
 # rights. One iCON180 board carries three vending firmwares: 16 (Executive
 # with a coin mechanism), 20 (Executive only) and 21 (MDB cashless).
 VENDING_HW_VERSIONS = ('16', '20', '21')
+# Controllers without schedules for their outputs. A vending machine does not
+# know DF and FF; in an iGas they write and read the two gas limits
+# (GAS_712_4.asm:2185, :2633), so a schedule sent there would change the alarm.
+NO_OUTPUT_SCHEDULES_HW_VERSIONS = (*VENDING_HW_VERSIONS, '25')
 # Hardware codes that carry out dual person mode (bit 3 of the mode byte, D5 /
 # F0). Read by the protocol team in the firmware sources (19.11.2026): only
 # iCON130, from build 7.36_3. The turnstile reports itself as an iCON130 by

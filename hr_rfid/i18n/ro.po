@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-24 17:31\n"
+"PO-Revision-Date: 2026-12-24 18:22\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -3109,6 +3109,11 @@ msgstr ""
 "activitatea zilnică."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Choose the format for Odoo"
+msgstr "Alegeți formatul pentru Odoo"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
 msgid "Circular reference found in the inherited access groups: %s"
@@ -5813,6 +5818,16 @@ msgid "Enter friendly name of the reader"
 msgstr "Introduceți un nume prietenos pentru cititor"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Enter the address of your Odoo, followed by /hr/rfid/event"
+msgstr "Introduceți adresa instanței Odoo, urmată de /hr/rfid/event"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Enter the port, when it is not the usual one"
+msgstr "Introduceți portul, dacă nu este cel obișnuit"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__error
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__error
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_exchange_view_form
@@ -6161,6 +6176,11 @@ msgid "Find the \"RFID information\" tab and add a group with expiration time"
 msgstr "Găsiți fila \"Informații RFID\" și adăugați un grup cu timp de expirare"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Find the connected controllers"
+msgstr "Găsiți controlerele conectate"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__19
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__19
 msgid "Fire/Emergency"
@@ -6333,11 +6353,6 @@ msgstr ""
 "legitimațiilor angajaților"
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "Generate event on all controllers in this module"
-msgstr "Generați eveniment pe toate controlerele din acest modul"
-
-#. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_webstack_replace_destination_wiz_action
 msgid "Get controllers from ..."
 msgstr "Obțineți controlere de la ..."
@@ -6407,19 +6422,6 @@ msgid ""
 msgstr ""
 "Mergeți la Formularul angajat pentru a gestiona grupuri de acces suplimentare în fila RFID\n"
 "                                            Informații"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "Go to module LOCAL IP address, Log in!"
-msgstr "Mergeți la adresa IP LOCALĂ a modulului, autentificați-vă!"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid ""
-"Go to module LOCAL IP address. On Module home you will find Serial Number"
-msgstr ""
-"Mergeți la adresa IP LOCALĂ a modulului. Pe pagina de start a modulului veți"
-" găsi Numărul de serie"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_workcode__user_action__break
@@ -7136,41 +7138,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_reader__reader_type__0
 msgid "In"
 msgstr "Intrare"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "In \"Device Manager\" menu use \"Scan\" to detect all available controllers"
-msgstr ""
-"În meniul \"Manager dispozitive\" utilizați \"Scanare\" pentru a detecta "
-"toate controlerele disponibile"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "In \"Setup/Services\" menu Enable \"SDK sends events\", \"RPC JSON format (Odoo)\""
-msgstr ""
-"În meniul \"Setup/Services\" activați \"SDK sends events\", \"RPC JSON "
-"format (Odoo)\""
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "In \"Setup/Services\" menu Press \"Save settings\""
-msgstr "În meniul \"Setup/Services\" apăsați \"Save settings\""
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "In \"Setup/Services\" menu fill \"HTTP Port\" if not standard one"
-msgstr ""
-"În meniul \"Setup/Services\" completați \"HTTP Port\" dacă nu este cel "
-"standard"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid ""
-"In \"Setup/Services\" menu fill \"HTTP Server Push URL\" with {Odoo IP or\n"
-"                                Domain}/hr/rfid/event e.g. my.server.com/hr/rfid/event"
-msgstr ""
-"În meniul \"Setup/Services\" completați \"HTTP Server Push URL\" cu {Odoo IP or\n"
-"                                Domain}/hr/rfid/event ex. my.server.com/hr/rfid/event"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__place_count
@@ -9458,6 +9425,15 @@ msgid "Open the access group"
 msgstr "Deschide grupul de acces"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid ""
+"Open the module's own page in a browser, at its local IP address. The serial"
+" number is on the first page."
+msgstr ""
+"Deschideți într-un browser pagina proprie a modulului, la adresa IP locală a"
+" acestuia. Numărul de serie se află pe prima pagină."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__31
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__31
 msgid "Open/Close Door From PC"
@@ -11239,6 +11215,7 @@ msgstr "Sâmbătă"
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_io_table_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_ts_wiz
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "Save"
 msgstr "Salvați"
 
@@ -11925,6 +11902,15 @@ msgstr ""
 "calculează din cheia în așteptare, nu se stochează."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid ""
+"Show a card at every controller. A controller appears in Odoo with its first"
+" event."
+msgstr ""
+"Prezentați un card la fiecare controler. Un controler apare în Odoo odată cu"
+" primul său eveniment."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
 #: model_terms:ir.ui.view,arch_db:hr_rfid.webstack_view_search
 msgid "Show all"
@@ -11963,6 +11949,15 @@ msgstr ""
 "• PORNIT - Sirena este activă (sunet puternic de alarmă)\n"
 "• OPRIT - Sirena este silențioasă\n"
 "Sirena se activează automat când un senzor activat este declanșat"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid ""
+"Sign in to the module's page and set what the table says. Its page is in "
+"English."
+msgstr ""
+"Autentificați-vă în pagina modulului și configurați ceea ce indică tabelul. "
+"Pagina acestuia este în limba engleză."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__siren
@@ -14589,11 +14584,6 @@ msgid "Timezone offset"
 msgstr "Decalaj fus orar"
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "To setup a module follow this steps:"
-msgstr "Pentru a configura un modul, urmați acești pași:"
-
-#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "Todo Check communication or contact with support team"
@@ -14728,6 +14718,16 @@ msgid "Turn off the siren"
 msgstr "Oprire sirenă"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Turn on the regular contact, every 60 seconds"
+msgstr "Activați contactul periodic, la fiecare 60 de secunde"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Turn on the sending of events"
+msgstr "Activați trimiterea evenimentelor"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
 msgid "Turn on the siren"
 msgstr "Pornire sirenă"
@@ -14794,6 +14794,11 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr "Tipul activității de excepție înregistrate."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Type the serial number above and add the module."
+msgstr "Introduceți numărul de serie de mai sus și adăugați modulul."
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__available__u
@@ -14950,13 +14955,6 @@ msgid ""
 msgstr ""
 "Utilizați moștenirea pentru a construi acces ierarhic (ex., \"Acces "
 "manager\" moștenește \"Acces angajat\")"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "Use this serial number in the field below and add Module to the system"
-msgstr ""
-"Utilizați acest număr de serie în câmpul de mai jos și adăugați modulul în "
-"sistem"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_access_group_action
@@ -15455,6 +15453,11 @@ msgid "What this validator checks, for example \"Access cards\"."
 msgstr "Ce verifică acest validator, de exemplu „Carduri de acces”."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "What to do"
+msgstr "Ce trebuie făcut"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__error
 msgid ""
 "What went wrong when the request was handled. The technical details are in "
@@ -15598,6 +15601,11 @@ msgstr "Când: %s"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_form
 msgid "Where"
 msgstr "Unde"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+msgid "Where on the module's page"
+msgstr "Unde, în pagina modulului"
 
 #. module: hr_rfid
 #. odoo-python

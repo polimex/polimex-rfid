@@ -530,7 +530,8 @@ class SurveyReader:
             apb = self._read_setting(ctrl, values, "FC", "fc_hex", codecs.decode_apb)
             if apb is not None:
                 values["apb_bitmap"] = apb
-        if ctrl.outputs and ctrl.family != "vending":
+        # A gas detector answers FF with its two limits.
+        if ctrl.outputs and ctrl.family not in ("vending", "gas"):
             out_ts = self._read_setting(
                 ctrl,
                 values,

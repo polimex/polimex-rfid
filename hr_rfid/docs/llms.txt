@@ -7,7 +7,7 @@ audience:
 - user
 summary: Manage employee access control
 last_updated: '2026-12-24'
-source_digest: sha256:63b961e5214b5304e4514601292ab2eb376644a226a19a39d7142780bdf6dfb2
+source_digest: sha256:f3e2ef0834d70d20d9da9ac445cd0c8334b89268fedd30d5761322c467e4008d
 companion_doc: llms-full.md
 ---
 
@@ -132,6 +132,8 @@ cp -r hr_rfid /path/to/odoo/addons/
    - Go to RFID → Configuration → Webstacks
    - Add your webstack with IP and port
    - Test connection using the "Test" button
+   - On the module's own page (in English, at its local IP address) set: Device Manager > Scan > Start; then in Setup > Services: SDK sends events, RPC JSON format (Odoo), HTTP Server Push URL = the address of your Odoo followed by `/hr/rfid/event`, HTTP Port when it is not the usual one, HeartBeat Time 60; then Save settings. The window **Add Module** shows the same list
+   - Show a card at every controller: it appears in Odoo with its first event
    - A module with newer firmware has a secure key of its own and works in real time only after a person approves it, once. Add the module with its serial number (**Add Module**); when it calls, its form says that it waits for approval and shows a **Check Code**. Open the page of the module itself, compare the serial number and the code, and press **Approve**. The filter **Waiting for Approval** in the list of modules shows every module that waits. Until the approval no command goes to it in real time
 
 3. **Controller Setup**
