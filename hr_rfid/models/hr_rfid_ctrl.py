@@ -70,7 +70,13 @@ class HrRfidCtrlInputMask(models.Model):
     ]
 
     i_number = fields.Integer(string='Number', required=True, readonly=True)
-    i_mask = fields.Boolean(string='Mask (NC/NO)', required=True)
+    i_mask = fields.Boolean(
+        string='Mask (NC/NO)',
+        required=True,
+        help="Checked (as from the factory): the input is active when its contact closes - for a normally open (NO) "
+             "button or sensor. Unchecked: the input is active when its contact opens or nothing is connected - "
+             "for a normally closed (NC) one."
+    )
     controller_id = fields.Many2one(
         comodel_name='hr.rfid.ctrl',
         required=True,
@@ -79,12 +85,16 @@ class HrRfidCtrlInputMask(models.Model):
     input_count = fields.Integer(
         related='controller_id.inputs'
     )
+    waits_to_be_sent = fields.Boolean(
+        readonly=True,
+        help="Changed before the controller had said how its inputs are set: sent as soon as it answers.",
+    )
 
     @api.model
     def _generate_input_masks(self, ctrl_id, masks):
         im_ids = self.search([('controller_id', '=', ctrl_id.id)])
         if im_ids:
-            im_ids._update_input_masks(masks)
+            im_ids.filtered(lambda im: not im.waits_to_be_sent)._update_input_masks(masks)
         else:
             self.sudo().create([{
                 'i_number': i + 1,
@@ -93,14 +103,20 @@ class HrRfidCtrlInputMask(models.Model):
 
     def _update_input_masks(self, masks):
         for im in self:
-            if masks:
-                im.i_mask = masks & (1 << im.i_number - 1) != 0
+            im.i_mask = masks & im._bit() != 0
+
+    def _bit(self):
+        """The place of this input in the mask of its controller."""
+        self.ensure_one()
+        return 1 << (self.i_number - 1)
 
     def write(self, vals):
         res = super().write(vals)
         if not self.env.context.get('from_controller', False):
-            for i in self:
-                i.controller_id.write_input_masks_cmd()
+            self.filtered(lambda im: not im.controller_id.inputs_known).with_context(
+                from_controller=True).write({'waits_to_be_sent': True})
+            self.controller_id.write_input_masks_cmd()
+        return res
 
 class HrRfidController(models.Model):
     _name = 'hr.rfid.ctrl'
@@ -155,6 +171,28 @@ class HrRfidController(models.Model):
         comodel_name='hr.rfid.ctrl.input.mask',
         inverse_name='controller_id',
         string='Input Masks',
+    )
+    inputs_known = fields.Boolean(
+        readonly=True,
+        copy=False,
+        help="The controller has said how its inputs are set. Until then a change of an input waits for its answer: "
+             "all inputs are written together, and one written without knowing it could open the doors.",
+    )
+    relay_output_mask_waits = fields.Boolean(
+        readonly=True,
+        copy=False,
+        help="The relay output setting was changed before the controller had said how its inputs are set: "
+             "sent as soon as it answers.",
+    )
+    emergency_input = fields.Integer(
+        compute='_compute_emergency_input',
+        help="The number of the input the fire panel is connected to on this controller; 0 when the model has none "
+             "or its firmware does not turn that input over.",
+    )
+    emergency_input_when_open = fields.Boolean(
+        compute='_compute_emergency_input',
+        help="The emergency input is set to be active when its contact opens: with nothing connected to it, "
+             "the doors open and stay open.",
     )
     input_states = fields.Integer(
         help='State of the inputs of the controller',
@@ -499,6 +537,16 @@ class HrRfidController(models.Model):
             if ctrl.mode == 0:
                 raise exceptions.ValidationError(_('The controller mode value is invalid. Please check it!'))
 
+    @api.depends('hw_version', 'sw_version', 'input_mask_ids.i_mask', 'input_mask_ids.i_number')
+    def _compute_emergency_input(self):
+        for c in self:
+            number, since = polimex.EMERGENCY_INPUT_BY_HW_VERSION.get(c.hw_version, (0, 0))
+            if int(c.sw_version or 0) < since:
+                number = 0
+            c.emergency_input = number
+            c.emergency_input_when_open = any(
+                im.i_number == number and not im.i_mask for im in c.input_mask_ids)
+
     @api.depends('input_states')
     def _compute_emergency_state(self):
         for c in self:
@@ -811,6 +859,10 @@ class HrRfidController(models.Model):
 
     def write(self, vals):
         from_controller = self.env.context.get('from_controller', False)
+        if not from_controller and 'relay_output_mask' in vals:
+            # Before the write: an input saved with it may bring the answer.
+            self.filtered(lambda c: not c.inputs_known).with_context(
+                from_controller=True).write({'relay_output_mask_waits': True})
         for ctrl in self:
             old_ext_db = ctrl.external_db
             old_alarm_lines_setup = ctrl.alarm_lines_setup
@@ -836,8 +888,7 @@ class HrRfidController(models.Model):
         if 'output_ts_ids' in vals.keys():
             self.write_output_ts()
         if not from_controller and ("input_mask_ids" in vals.keys() or "relay_output_mask" in vals.keys()):
-            new_mask = sum((1 << i) for i, bit in enumerate(self.input_mask_ids) if bit.i_mask)
-            self.write_input_masks_cmd(new_mask)
+            self.write_input_masks_cmd()
 
     def sys_event(self, error_description, event_action, input_json):
         for ctrl in self:
@@ -1361,22 +1412,66 @@ class HrRfidController(models.Model):
     def read_input_masks_cmd(self):
         return self._base_command('FB')
 
+    def _input_masks_on_the_screen(self):
+        """The mask as the rows of the inputs say it.
+
+        What has no row (the inputs of a board attached to a relay controller)
+        stays as the controller reported it.
+        """
+        self.ensure_one()
+        shown = chosen = 0
+        for im in self.input_mask_ids:
+            shown |= im._bit()
+            chosen |= im._bit() if im.i_mask else 0
+        return chosen | (self.inputs_mask & ~shown)
+
     def write_input_masks_cmd(self, masks: int = None):
+        """Send how the inputs are set, all of them in one command (DD).
+
+        While the controller has not said how they are (inputs_known) it is
+        asked first, and what was changed follows its answer
+        (process_input_masks): a zero sent for an input nobody chose turns it
+        over, and an emergency input turned over opens the doors.
+        """
         result = self.env['hr.rfid.command']
-        if masks is None:
-            for c in self:
-                new_mask = sum((1 << i) for i, bit in enumerate(c.input_mask_ids) if bit.i_mask)
-                result += c.write_input_masks_cmd(new_mask)
-            return result
         for c in self:
-            m = masks or c.inputs_mask or 0
-            cmd_masks = [int(m >> (i * 7)) & 0x7F for i in range(4)]
+            if masks is None and not c.inputs_known:
+                if not self.env['hr.rfid.command'].sudo().search_count([
+                    ('webstack_id', '=', c.webstack_id.id), ('controller_id', '=', c.id),
+                    ('cmd', '=', 'FB'), ('status', 'in', ('Wait', 'Process')),
+                ], limit=1):
+                    result += c.read_input_masks_cmd()
+                continue
+            m = c._input_masks_on_the_screen() if masks is None else masks
+            cmd_masks = [int(m >> (i * polimex.INPUTS_IN_A_MASK_BYTE)) & 0x7F for i in range(4)]
             if c.is_relay_ctrl():
                 cmd_masks[2] = cmd_masks[3] = 0x7F if c.relay_output_mask else 0
             cmd_data = ''.join(['%02X' % d for d in cmd_masks])
             result += c._base_command('DD', cmd_data)
             c.inputs_mask = m
         return result
+
+    def _hold_back_inputs(self):
+        """What is not delivered yet about the inputs waits for the answer of
+        the controller: the command was made from inputs that are not its own."""
+        undelivered = self.env['hr.rfid.command'].sudo().search([
+            ('controller_id', 'in', self.ids), ('cmd', '=', 'DD'), ('status', 'in', ('Wait', 'Process')),
+        ])
+        changed = undelivered.controller_id.with_context(from_controller=True)
+        # Above the seventh only a checked one goes out: unchecked is what an
+        # older reading left there, and it opens the doors on an emergency input.
+        changed.input_mask_ids.filtered(lambda i: i.i_number <= 7 or i.i_mask).write({'waits_to_be_sent': True})
+        changed.filtered(lambda c: c.is_relay_ctrl()).write({'relay_output_mask_waits': True})
+        undelivered.unlink()
+
+    @api.model
+    def _send_inputs_still_waiting(self):
+        """Ask again the controllers that never answered how their inputs are
+        set, where somebody has changed them meanwhile."""
+        self.search([
+            ('webstack_id.active', '=', True), ('inputs_known', '=', False),
+            '|', ('relay_output_mask_waits', '=', True), ('input_mask_ids.waits_to_be_sent', '=', True),
+        ]).write_input_masks_cmd()
 
     def write_alarm_line_setup(self):
         # _logger.info('Write Alarm Line Setup')
@@ -1396,11 +1491,20 @@ class HrRfidController(models.Model):
         return result
 
     def process_input_masks(self, masks, output_relay_mask):
-        for c in self:
-            self.env['hr.rfid.ctrl.input.mask'].with_context({'from_controller':True})._generate_input_masks(c, masks)
-            c.with_context({'from_controller':True}).write(
-                {'inputs_mask': masks, 'relay_output_mask': 0x7F in output_relay_mask}
-            )
+        """The controller said how its inputs are set. What was changed before
+        it did (waits_to_be_sent) is kept, and sent now."""
+        for c in self.with_context(from_controller=True):
+            rows = self.env['hr.rfid.ctrl.input.mask'].with_context(from_controller=True)
+            rows._generate_input_masks(c, masks)
+            waiting = c.input_mask_ids.filtered('waits_to_be_sent')
+            send = waiting or c.relay_output_mask_waits
+            vals = {'inputs_mask': masks, 'inputs_known': True, 'relay_output_mask_waits': False}
+            if not c.relay_output_mask_waits:
+                vals['relay_output_mask'] = 0x7F in output_relay_mask
+            c.write(vals)
+            waiting.write({'waits_to_be_sent': False})
+            if send:
+                c.write_input_masks_cmd()
 
     def read_outputs_ts_cmd(self):
         return self._base_command('FF')

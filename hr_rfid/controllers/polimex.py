@@ -19,6 +19,14 @@ OUTPUT_KEEPS_COUNTING_HW_VERSIONS = ('10', '11', '14', '17')
 # A turnstile does so on output 3 only; 1 and 2 let one person through and do
 # not read the time.
 TURNSTILE_HW_VERSION = '9'
+# The input the fire panel is connected to, by controller, and the firmware from
+# which the inputs' mask turns it over too: set as "active when open" there, with
+# nothing connected to it, the doors open and stay open.
+EMERGENCY_INPUT_BY_HW_VERSION = {'9': (9, 747), '10': (10, 747), '11': (5, 746), '17': (9, 746)}
+# FB and DD carry the inputs seven to a byte, two bytes; every input is "active
+# when closed" from the factory.
+INPUTS_IN_A_MASK_BYTE = 7
+INPUT_MASK_BYTES = 2
 TURNSTILE_COUNTING_OUTPUT = 3
 # iCON180 and the hotel RF189 keep the state of their alarm lines in Out5 - Out8 of
 # these two rows of the I/O table; Out1 - Out4 are the delays to leave and to

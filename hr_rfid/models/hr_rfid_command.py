@@ -255,7 +255,7 @@ class HrRfidCommands(models.Model):
         over = self.filtered(lambda cmd: cmd.status in ['Failure', 'Process'])
         # An old "give" sent after the card was taken away would open the door.
         replaced = over.filtered(lambda cmd: (
-            cmd._newer_about_the_same() or cmd._goes_after_an_off() or cmd._is_the_off_before_an_on()
+            cmd._newer_about_the_same() or cmd.cmd == 'DD' or cmd._goes_after_an_off() or cmd._is_the_off_before_an_on()
             or cmd._writes_over_alarm_state() or (cmd.alarm_delays_asked and cmd._newer_alarm_delays())
             or (cmd._switches_alarm_lines() and cmd.controller_id._keeps_alarm_state_in_io_table())))
         outdated = replaced.filtered(lambda cmd: not cmd._ask_again_what_still_holds())
@@ -599,6 +599,7 @@ class HrRfidCommands(models.Model):
         ws_env = self.env['hr.rfid.webstack']
 
         ws_env.search([('active', '=', True)]).mapped('controllers').synchronize_clock_cmd()
+        self.env['hr.rfid.ctrl']._send_inputs_still_waiting()
 
     @api.model
     def _read_statuses(self):
@@ -840,6 +841,10 @@ class HrRfidCommands(models.Model):
         :return: whether there were any
         """
         self.ensure_one()
+        if self.cmd == 'DD' and not self._newer_about_the_same():
+            # All inputs go together: as they are set now, not as they were.
+            self.controller_id.write_input_masks_cmd()
+            return True
         if self._goes_after_an_off() and not self._newer_about_the_same():
             self.controller_id.change_output_state(int(self.cmd_data[:2], 16), 1, 0)
             return True
@@ -910,6 +915,8 @@ class HrRfidCommands(models.Model):
             or (c.cmd == 'DC' and c.cmd_data == '0303')
             or c._what_it_sets(c._as_asked()) is not None
             or c.alarm_delays_asked
+            # What was changed on its inputs waits for this answer.
+            or (c.cmd == 'FB' and not c.controller_id.inputs_known)
         )
         for controller in undelivered.controller_id:
             undelivered.filtered(lambda c, moved=controller: c.controller_id == moved).write({
@@ -1275,8 +1282,9 @@ class HrRfidCommands(models.Model):
         }
         if (self.controller_id.hw_version, self.controller_id.serial_number) != (hw_ver, serial_num):
             # Another device in its place: what the old one said about its
-            # hotel readers does not hold for it.
+            # hotel readers and its inputs does not hold for it.
             ctrl_dict.update({
+                'inputs_known': False,
                 'hotel_readers': 0,
                 'hotel_readers_card_presence': 0,
                 'hotel_readers_buttons_pressed': 0,
@@ -1289,6 +1297,8 @@ class HrRfidCommands(models.Model):
                 self.controller_id.change_io_table(new_io)
         else:
             self.controller_id.write(ctrl_dict)
+        if not self.controller_id.inputs_known:
+            self.controller_id._hold_back_inputs()
 
         cmd_env = self.env['hr.rfid.command'].sudo()
 

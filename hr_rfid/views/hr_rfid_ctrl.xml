@@ -179,12 +179,24 @@
                                     </group>
                                 </group>
                                 <group>
-                                    <group invisible="input_mask_ids">
+                                    <group invisible="inputs_known">
                                         <button name="read_input_masks_cmd" type="object" string="Read Input Masks"
                                                 class="oe_highlight"
                                                 help="Read Input statuses. The command will be executed till a minute. Come back later to see the result."/>
                                     </group>
                                     <group invisible="not input_mask_ids" string="Input masks">
+                                        <field name="inputs_known" invisible="1"/>
+                                        <field name="emergency_input_when_open" invisible="1"/>
+                                        <div class="alert alert-info" role="status" colspan="2" invisible="inputs_known">
+                                            The controller has not said yet how its inputs are set. A change made here is
+                                            sent as soon as it answers.
+                                        </div>
+                                        <div class="alert alert-warning" role="alert" colspan="2" invisible="not emergency_input_when_open or not inputs_known">
+                                            Input <field name="emergency_input" class="oe_inline"/> is the emergency input, and
+                                            it is unchecked: with nothing connected to it, the doors open and stay open. Leave it
+                                            unchecked only when the fire panel is connected to it through a normally closed (NC)
+                                            contact.
+                                        </div>
                                         <field name="input_mask_ids" nolabel="1" colspan="2"
                                                options="{'no_open': True, 'no_create': True, 'no_delete':True}"
                                         >

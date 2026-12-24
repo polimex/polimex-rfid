@@ -7,10 +7,10 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2024-07-19 11:37+0000\n"
-"PO-Revision-Date: 2024-07-30 01:36+0200\n"
+"PO-Revision-Date: 2026-12-24 15:08\n"
 "Last-Translator: \n"
 "Language-Team: \n"
-"Language: de_DE\n"
+"Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -37,8 +37,8 @@ msgstr "%s-Liste"
 #. module: hr_rfid
 #: model:ir.actions.report,print_report_name:hr_rfid.action_report_hr_rfid_card_foldable_badge
 msgid ""
-"'Foldable Badge - %s - %s' % ((object.name or 'Access Badge')."
-"replace('/',''), object.get_owner().name.replace('/',''))"
+"'Foldable Badge - %s - %s' % ((object.name or 'Access "
+"Badge').replace('/',''), object.get_owner().name.replace('/',''))"
 msgstr ""
 "„Klapptasche - %s - %s“ % ((object.name or 'Zugangsausweis').replace('/', "
 "''), object.get_owner().name.replace('/', ''))"
@@ -46,7 +46,8 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.actions.report,print_report_name:hr_rfid.action_report_hr_employee_foldable_badge
 #: model:ir.actions.report,print_report_name:hr_rfid.action_report_res_partner_foldable_badge
-msgid "'Foldable Badge - %s' % (object.name or 'Access Badge').replace('/','')"
+msgid ""
+"'Foldable Badge - %s' % (object.name or 'Access Badge').replace('/','')"
 msgstr ""
 "„Klapptasche - %s“ % (object.name or 'Zugangsausweis').replace('/', '')"
 
@@ -98,8 +99,7 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "                    Dear <t t-out=\"object.name or ''\">Oscar Morgan</t>,\n"
 "                    <br>\n"
-"                    In our system is generated barcode badge for access "
-"control.\n"
+"                    In our system is generated barcode badge for access control.\n"
 "                    <br>\n"
 "                    Please find the attached PDF file.\n"
 "                    <br>\n"
@@ -109,21 +109,38 @@ msgid ""
 "                    Thank you,\n"
 "                    <t t-if=\"user.signature\">\n"
 "                        <br>\n"
-"                        <t t-out=\"user.signature or ''\">--<br>Mitchell "
-"Admin\n"
+"                        <t t-out=\"user.signature or ''\">--<br>Mitchell Admin\n"
 "                        </t>\n"
 "                    </t>\n"
 "                </div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"                    Guten Tag <t t-out=\"object.name or ''\">Oscar Morgan</t>,\n"
+"                    <br>\n"
+"                    In unserem System wurde ein Barcode-Ausweis für die Zugangskontrolle erstellt.\n"
+"                    <br>\n"
+"                    Die PDF-Datei finden Sie im Anhang.\n"
+"                    <br>\n"
+"                    Wenn Sie Fragen haben, lassen Sie es uns bitte wissen.\n"
+"                    <br>\n"
+"                    <br>\n"
+"                    Vielen Dank,\n"
+"                    <t t-if=\"user.signature\">\n"
+"                        <br>\n"
+"                        <t t-out=\"user.signature or ''\">--<br>Mitchell Admin\n"
+"                        </t>\n"
+"                    </t>\n"
+"                </div>\n"
+"            "
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
-msgid ""
-"<i class=\"fa fa-fw fa-bell text-danger\" role=\"img\" aria-label=\"Siren "
-"On\"/>"
+msgid "<i class=\"fa fa-fw fa-bell text-danger\" role=\"img\" aria-label=\"Siren On\"/>"
 msgstr ""
+"<i class=\"fa fa-fw fa-bell text-danger\" role=\"img\" aria-label=\"Sirene "
+"ein\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
@@ -132,6 +149,8 @@ msgid ""
 "<i class=\"fa fa-fw fa-bell-slash-o text-success\" role=\"img\" aria-"
 "label=\"Siren Off\"/>"
 msgstr ""
+"<i class=\"fa fa-fw fa-bell-slash-o text-success\" role=\"img\" aria-"
+"label=\"Sirene aus\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_view_kanban
@@ -139,6 +158,8 @@ msgid ""
 "<i class=\"fa fa-fw fa-fire text-danger\" role=\"img\" aria-label=\"Turn on "
 "Emergency for this Group manually\"/>"
 msgstr ""
+"<i class=\"fa fa-fw fa-fire text-danger\" role=\"img\" aria-label=\"Notfall "
+"für diese Gruppe manuell aktivieren\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_view_kanban
@@ -146,66 +167,65 @@ msgid ""
 "<i class=\"fa fa-fw fa-free-code-camp text-success\" role=\"img\" aria-"
 "label=\"Turn off Emergency for this Group manually\"/>"
 msgstr ""
+"<i class=\"fa fa-fw fa-free-code-camp text-success\" role=\"img\" aria-"
+"label=\"Notfall für diese Gruppe manuell deaktivieren\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
 msgid "<i class=\"fa fa-fw fa-list\" role=\"img\" aria-label=\"Cards\"/>"
-msgstr ""
+msgstr "<i class=\"fa fa-fw fa-list\" role=\"img\" aria-label=\"Karten\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
 msgid "<i class=\"fa fa-fw fa-list\" role=\"img\" aria-label=\"Commands\"/>"
-msgstr ""
+msgstr "<i class=\"fa fa-fw fa-list\" role=\"img\" aria-label=\"Befehle\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
-msgid ""
-"<i class=\"fa fa-fw fa-list\" role=\"img\" aria-label=\"System Events\"/>"
-msgstr ""
+msgid "<i class=\"fa fa-fw fa-list\" role=\"img\" aria-label=\"System Events\"/>"
+msgstr "<i class=\"fa fa-fw fa-list\" role=\"img\" aria-label=\"Systemereignisse\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
 msgid "<i class=\"fa fa-fw fa-list\" role=\"img\" aria-label=\"User Events\"/>"
-msgstr ""
+msgstr "<i class=\"fa fa-fw fa-list\" role=\"img\" aria-label=\"Benutzerereignisse\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
-msgid ""
-"<i class=\"fa fa-fw fa-list\" role=\"img\" aria-label=\"in Access Groups\"/>"
-msgstr ""
+msgid "<i class=\"fa fa-fw fa-list\" role=\"img\" aria-label=\"in Access Groups\"/>"
+msgstr "<i class=\"fa fa-fw fa-list\" role=\"img\" aria-label=\"in Zutrittsgruppen\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
 msgid "<i class=\"fa fa-fw fa-list\" role=\"img\" aria-label=\"in Zones\"/>"
-msgstr ""
+msgstr "<i class=\"fa fa-fw fa-list\" role=\"img\" aria-label=\"in Zonen\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
 msgid ""
-"<i class=\"fa fa-fw fa-lock text-danger\" role=\"img\" aria-label=\"Lock the "
-"Door\"/>"
+"<i class=\"fa fa-fw fa-lock text-danger\" role=\"img\" aria-label=\"Lock the"
+" Door\"/>"
 msgstr ""
+"<i class=\"fa fa-fw fa-lock text-danger\" role=\"img\" aria-label=\"Tür "
+"verriegeln\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
-msgid ""
-"<i class=\"fa fa-fw fa-microchip\" role=\"img\" aria-label=\"Controllers\"/>"
-msgstr ""
+msgid "<i class=\"fa fa-fw fa-microchip\" role=\"img\" aria-label=\"Controllers\"/>"
+msgstr "<i class=\"fa fa-fw fa-microchip\" role=\"img\" aria-label=\"Controller\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
-msgid ""
-"<i class=\"fa fa-fw fa-microchip\" role=\"img\" aria-label=\"System Events\"/"
-">"
-msgstr ""
+msgid "<i class=\"fa fa-fw fa-microchip\" role=\"img\" aria-label=\"System Events\"/>"
+msgstr "<i class=\"fa fa-fw fa-microchip\" role=\"img\" aria-label=\"Systemereignisse\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 msgid "<i class=\"fa fa-fw fa-rss\" role=\"img\" aria-label=\"Readers\"/>"
-msgstr ""
+msgstr "<i class=\"fa fa-fw fa-rss\" role=\"img\" aria-label=\"Leser\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
@@ -213,6 +233,8 @@ msgid ""
 "<i class=\"fa fa-fw fa-shield text-danger\" role=\"img\" aria-label=\"Arm "
 "the Door\"/>"
 msgstr ""
+"<i class=\"fa fa-fw fa-shield text-danger\" role=\"img\" aria-label=\"Tür "
+"scharf schalten\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_view_kanban
@@ -220,6 +242,8 @@ msgid ""
 "<i class=\"fa fa-fw fa-shield text-danger\" role=\"img\" aria-label=\"Arm "
 "the Group manually\"/>"
 msgstr ""
+"<i class=\"fa fa-fw fa-shield text-danger\" role=\"img\" aria-label=\"Gruppe"
+" manuell scharf schalten\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
@@ -227,17 +251,18 @@ msgid ""
 "<i class=\"fa fa-fw fa-shield text-danger\" role=\"img\" aria-label=\"Arm "
 "the Line manually\"/>"
 msgstr ""
+"<i class=\"fa fa-fw fa-shield text-danger\" role=\"img\" aria-label=\"Linie "
+"manuell scharf schalten\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
-msgid ""
-"<i class=\"fa fa-fw fa-shield\" role=\"img\" aria-label=\"Alarm lines\"/>"
-msgstr ""
+msgid "<i class=\"fa fa-fw fa-shield\" role=\"img\" aria-label=\"Alarm lines\"/>"
+msgstr "<i class=\"fa fa-fw fa-shield\" role=\"img\" aria-label=\"Alarmlinien\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 msgid "<i class=\"fa fa-fw fa-sign-in\" role=\"img\" aria-label=\"Doors\"/>"
-msgstr ""
+msgstr "<i class=\"fa fa-fw fa-sign-in\" role=\"img\" aria-label=\"Türen\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
@@ -246,12 +271,13 @@ msgid ""
 "<i class=\"fa fa-fw fa-thermometer-full text-info\" role=\"img\" "
 "title=\"Temperature\"/>"
 msgstr ""
+"<i class=\"fa fa-fw fa-thermometer-full text-info\" role=\"img\" "
+"title=\"Temperatur\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
-msgid ""
-"<i class=\"fa fa-fw fa-tint text-info\" role=\"img\" title=\"Humidity\"/>"
-msgstr ""
+msgid "<i class=\"fa fa-fw fa-tint text-info\" role=\"img\" title=\"Humidity\"/>"
+msgstr "<i class=\"fa fa-fw fa-tint text-info\" role=\"img\" title=\"Luftfeuchtigkeit\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
@@ -259,6 +285,8 @@ msgid ""
 "<i class=\"fa fa-fw fa-universal-access text-success\" role=\"img\" aria-"
 "label=\"Disarm the Door\"/>"
 msgstr ""
+"<i class=\"fa fa-fw fa-universal-access text-success\" role=\"img\" aria-"
+"label=\"Tür unscharf schalten\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_view_kanban
@@ -266,6 +294,8 @@ msgid ""
 "<i class=\"fa fa-fw fa-universal-access text-success\" role=\"img\" aria-"
 "label=\"Disarm the Group manually\"/>"
 msgstr ""
+"<i class=\"fa fa-fw fa-universal-access text-success\" role=\"img\" aria-"
+"label=\"Gruppe manuell unscharf schalten\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
@@ -273,6 +303,8 @@ msgid ""
 "<i class=\"fa fa-fw fa-universal-access text-success\" role=\"img\" aria-"
 "label=\"Disarm the Line manually\"/>"
 msgstr ""
+"<i class=\"fa fa-fw fa-universal-access text-success\" role=\"img\" aria-"
+"label=\"Linie manuell unscharf schalten\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
@@ -280,16 +312,34 @@ msgid ""
 "<i class=\"fa fa-fw fa-unlock text-success\" role=\"img\" aria-"
 "label=\"Unlock the Door\"/>"
 msgstr ""
+"<i class=\"fa fa-fw fa-unlock text-success\" role=\"img\" aria-label=\"Tür "
+"entriegeln\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
 msgid "<i class=\"fa fa-fw fa-user\" role=\"img\" aria-label=\"User Events\"/>"
+msgstr "<i class=\"fa fa-fw fa-user\" role=\"img\" aria-label=\"Benutzerereignisse\"/>"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_hierarchy_view
+msgid "<i class=\"fa fa-shield text-danger ms-auto\" title=\"Arm the Group\"/>"
 msgstr ""
+"<i class=\"fa fa-shield text-danger ms-auto\" title=\"Gruppe scharf "
+"schalten\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.webstack_onboarding_panel
 msgid "<i class=\"fa fa-times\" title=\"Close the onboarding panel\"/>"
+msgstr "<i class=\"fa fa-times\" title=\"Einführungsbereich schließen\"/>"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_hierarchy_view
+msgid ""
+"<i class=\"fa fa-universal-access text-success ms-auto\" title=\"Disarm the "
+"Group\"/>"
 msgstr ""
+"<i class=\"fa fa-universal-access text-success ms-auto\" title=\"Gruppe "
+"unscharf schalten\"/>"
 
 #. module: hr_rfid
 #. odoo-python
@@ -300,6 +350,9 @@ msgid ""
 "                    No accessible doors for this employee.\n"
 "                </p>"
 msgstr ""
+"<p class=\"o_view_nocontent\">\n"
+"                    Keine zugänglichen Türen für diesen Mitarbeiter.\n"
+"                </p>"
 
 #. module: hr_rfid
 #. odoo-python
@@ -310,6 +363,9 @@ msgid ""
 "                    No accessible doors for this partner.\n"
 "                </p>"
 msgstr ""
+"<p class=\"o_view_nocontent\">\n"
+"                    Keine zugänglichen Türen für diesen Partner.\n"
+"                </p>"
 
 #. module: hr_rfid
 #. odoo-python
@@ -320,6 +376,9 @@ msgid ""
 "                    No events for this employee.\n"
 "                </p>"
 msgstr ""
+"<p class=\"o_view_nocontent\">\n"
+"                    Keine Ereignisse für diesen Mitarbeiter.\n"
+"                </p>"
 
 #. module: hr_rfid
 #. odoo-python
@@ -330,6 +389,9 @@ msgid ""
 "                    No events for this partner.\n"
 "                </p>"
 msgstr ""
+"<p class=\"o_view_nocontent\">\n"
+"                    Keine Ereignisse für diesen Partner.\n"
+"                </p>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
@@ -337,6 +399,8 @@ msgid ""
 "<span class=\"fa fa-circle text-danger\" role=\"img\" aria-"
 "label=\"Disabled\" title=\"Disabled\" name=\"webstack_disabled\"/>"
 msgstr ""
+"<span class=\"fa fa-circle text-danger\" role=\"img\" aria-"
+"label=\"Deaktiviert\" title=\"Deaktiviert\" name=\"webstack_disabled\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
@@ -344,6 +408,8 @@ msgid ""
 "<span class=\"fa fa-circle text-success\" role=\"img\" aria-label=\"Up and "
 "running\" title=\"Up and running\" name=\"webstack_enabled_and_running\"/>"
 msgstr ""
+"<span class=\"fa fa-circle text-success\" role=\"img\" aria-label=\"In "
+"Betrieb\" title=\"In Betrieb\" name=\"webstack_enabled_and_running\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
@@ -352,47 +418,49 @@ msgid ""
 "but not running\" title=\"Enabled but not running\" "
 "name=\"webstack_enabled\"/>"
 msgstr ""
+"<span class=\"fa fa-circle text-warning\" role=\"img\" aria-"
+"label=\"Aktiviert, aber nicht in Betrieb\" title=\"Aktiviert, aber nicht in "
+"Betrieb\" name=\"webstack_enabled\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 msgid "<span class=\"ms-2 me-1\">ID</span>"
-msgstr ""
+msgstr "<span class=\"ms-2 me-1\">ID</span>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
 msgid "<span class=\"o_stat_text\">Details</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Details</span>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid "<span class=\"oe_grey p-2\">%</span>"
-msgstr ""
+msgstr "<span class=\"oe_grey p-2\">%</span>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid "<span class=\"oe_grey p-2\">VDC</span>"
-msgstr ""
+msgstr "<span class=\"oe_grey p-2\">VDC</span>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid "<span class=\"oe_grey p-2\">°C</span>"
-msgstr ""
+msgstr "<span class=\"oe_grey p-2\">°C</span>"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__cloud_card
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_sys_wiz__cloud_card
 msgid ""
-"A cloud card will not be added to controllers that are in the \"externalDB\" "
-"mode."
+"A cloud card will not be added to controllers that are in the \"externalDB\""
+" mode."
 msgstr ""
 "Eine Cloud-Karte wird nicht zu Controllern hinzugefügt, wenn sie  sich im "
 "\"externalDB\"-Modus befinden."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__name
-#, fuzzy
 msgid "A label to easily differentiate doors"
-msgstr "Ein Etikett, um Türen leicht zu unterscheiden"
+msgstr "Eine Bezeichnung, um Türen leicht zu unterscheiden"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__name
@@ -401,15 +469,13 @@ msgstr "Ein Etikett, um Module leicht zu unterscheiden."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__name
-#, fuzzy
 msgid "A label to help differentiate between access groups"
-msgstr "Ein Etikett, um Zugangsgruppen leicht zu unterscheiden"
+msgstr "Eine Bezeichnung, die hilft, zwischen Zugangsgruppen zu unterscheiden"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_workcode__name
-#, fuzzy
 msgid "A label to remind what the workcode represents."
-msgstr "Ein Etikett, das daran erinnert, wofür der Arbeitscode steht."
+msgstr "Eine Bezeichnung, die daran erinnert, wofür der Arbeitscode steht."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__ctrl_id
@@ -429,7 +495,7 @@ msgstr "Neue Module akzeptieren"
 #. module: hr_rfid
 #: model:mail.template,subject:hr_rfid.card_barcode_mail_template_badge
 msgid "Access Barcode badge for {{ object.name }}"
-msgstr ""
+msgstr "Barcode-Zutrittsausweis für {{ object.name }}"
 
 #. module: hr_rfid
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_root_menu_access_control
@@ -498,6 +564,7 @@ msgstr "Zugangsgruppen-/Mitarbeiterbeziehungen"
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_access_group_action
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_department_mass_wiz__acc_gr_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_employee__hr_rfid_access_group_ids
+#: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__acc_gr_ids
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_access_groups
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_search
@@ -674,6 +741,11 @@ msgid "Add To Employees"
 msgstr "Zu Mitarbeiter hinzufügen"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.res_partner_mass_acc_grs_wiz
+msgid "Add To Partners"
+msgstr "Zu Partnern hinzufügen"
+
+#. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_department_add_def_acc_grs
 msgid "Add access group and change to default"
 msgstr "Zugangsgruppe hinzufügen und als Standard festlegen"
@@ -732,6 +804,11 @@ msgid "Add/Delete Card"
 msgstr "Karte hinzufügen/löschen"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.res_partner_mass_acc_grs_wiz
+msgid "Add/Remove Access Groups for Partners"
+msgstr "Zugangsgruppen für Partner hinzufügen/entfernen"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_mass_acc_grs_wiz
 msgid "Add/Remove Access Groups from Employees"
 msgstr "Zugangsgruppen von Mitarbeitern hinzufügen/entfernen"
@@ -743,6 +820,12 @@ msgstr "Zugangsgruppen von Mitarbeitern hinzufügen/entfernen"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_view_form
 msgid "Add/Remove Doors"
 msgstr "Türen hinzufügen/entfernen"
+
+#. module: hr_rfid
+#: model:ir.model,name:hr_rfid.model_res_partner_mass_wiz
+msgid "Add/remove multiple access groups from partners"
+msgstr ""
+"Mehrere Zugangsgruppen zu Partnern hinzufügen oder von ihnen entfernen"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_department_mass_wiz
@@ -773,8 +856,7 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_employee_rel__permitted_visits
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_rel__permitted_visits
 msgid ""
-"After reaching the allowed visits for this group, the group will be "
-"deactivated.\n"
+"After reaching the allowed visits for this group, the group will be deactivated.\n"
 "Zero visits exclude the function for automatic deactivation."
 msgstr ""
 "Nach Erreichen der zulässigen Besuche für diese Gruppe wird die Gruppe "
@@ -834,6 +916,11 @@ msgid "Alarm Lines Count"
 msgstr "Anzahl der Alarmsensoren"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__alarm_lines_setup
+msgid "Alarm Lines Setup"
+msgstr "Einrichtung der Alarmsensoren"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_door_rel__alarm_right
 msgid "Alarm Right"
 msgstr "Alarmrecht"
@@ -843,6 +930,11 @@ msgstr "Alarmrecht"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_wizard__alarm_rights
 msgid "Alarm Rights"
 msgstr "Alarmrechte"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__alarm_sensor_events
+msgid "Alarm Sensor Events"
+msgstr "Alarmsensor-Ereignisse"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__siren_state
@@ -921,6 +1013,11 @@ msgstr "Alarmsensoren für {}"
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_alarm_groups
 msgid "Alarm lines group"
 msgstr "Alarmsensorgruppe"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__alarm_lines_setup
+msgid "Alarm lines setup in (bytes)"
+msgstr "Einrichtung der Alarmsensoren in (Bytes)"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__alarm_line_ids
@@ -1064,7 +1161,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_form_view
 msgid "Are you sure to turn Emergency mode for the group"
 msgstr ""
-"Sind Sie sicher, dass Sie den Notfallmodus für die Gruppe aktivieren möchten?"
+"Sind Sie sicher, dass Sie den Notfallmodus für die Gruppe aktivieren "
+"möchten?"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
@@ -1094,7 +1192,6 @@ msgstr "Scharfschalten bei Sirene"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_view_kanban
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
 msgid "Arm State"
 msgstr "Scharfschaltzustand"
 
@@ -1120,6 +1217,11 @@ msgstr "Manuell scharfstellen"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
 msgid "Arm the Door"
 msgstr "Die Tür scharfschalten"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
+msgid "Arm the Line manually"
+msgstr "Linie manuell scharf schalten"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__armed
@@ -1203,10 +1305,11 @@ msgstr "Barcode Nummer"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #, python-format
 msgid ""
-"Because the webstack is behind NAT, we have to wait for the webstack to call "
-"us, so we created a command. The door will open/close as soon as possible."
+"Because the webstack is behind NAT, we have to wait for the webstack to call"
+" us, so we created a command. The door will open/close as soon as possible."
 msgstr ""
 "Da der Webstack sich hinter einer NAT befindet, müssen wir warten, bis der "
 "Webstack uns anruft. Deshalb haben wir einen Befehl erstellt. Die Tür wird "
@@ -1263,6 +1366,7 @@ msgstr "CRC Fehler"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_replace_wiz_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_doors_wiz
+#: model_terms:ir.ui.view,arch_db:hr_rfid.res_partner_mass_acc_grs_wiz
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -1290,6 +1394,7 @@ msgstr "Kartenzahl"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__2
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__2
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__2
 #, python-format
 msgid "Card Denied"
@@ -1299,6 +1404,7 @@ msgstr "Karte abgelehnt"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__4
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__4
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__4
 #, python-format
 msgid "Card Denied APB"
@@ -1308,6 +1414,7 @@ msgstr "Karte abgelehnt APB"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__8
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__8
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__8
 #, python-format
 msgid "Card Denied Insert"
@@ -1317,6 +1424,7 @@ msgstr "Karteinzug verweigert"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__3
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__3
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__3
 #, python-format
 msgid "Card Denied T/S"
@@ -1326,6 +1434,7 @@ msgstr "Karte abgelehnt T/S"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__9
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__9
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__9
 #, python-format
 msgid "Card Ejected"
@@ -1335,6 +1444,7 @@ msgstr "Karte ausgeworfen"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__1
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__1
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__1
 #, python-format
 msgid "Card Granted"
@@ -1344,6 +1454,7 @@ msgstr "Karte gewährt"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__6
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__6
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__6
 #, python-format
 msgid "Card Granted (no entry)"
@@ -1353,6 +1464,7 @@ msgstr "Karte gewährt (kein Eintritt)"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__7
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__7
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__7
 #, python-format
 msgid "Card Granted Insert"
@@ -1380,6 +1492,7 @@ msgstr "Karte nicht gefunden"
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__number
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_sys_wiz__card_number
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__card_number
 msgid "Card Number"
 msgstr "Kartennummer "
 
@@ -1454,7 +1567,8 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__hotel_readers_card_presence
 msgid "Card inserted in Hotel readers connected to controller"
 msgstr ""
-"Karte in Hotel-Lesegeräten eingesteckt, die mit dem Controller verbunden sind"
+"Karte in Hotel-Lesegeräten eingesteckt, die mit dem Controller verbunden "
+"sind"
 
 #. module: hr_rfid
 #. odoo-python
@@ -1485,6 +1599,7 @@ msgstr "Kartennummer aus diesem Ereignis"
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
 #: code:addons/hr_rfid/models/hr_rfid_card.py:0
 #, python-format
 msgid "Card number must be exactly 10 digits"
@@ -1523,8 +1638,8 @@ msgstr "Kartenreferenz"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__card_reference
 msgid ""
-"Card reference provide human recognizable label or any other text. It can be "
-"used for Badge Printed ID, or other identification"
+"Card reference provide human recognizable label or any other text. It can be"
+" used for Badge Printed ID, or other identification"
 msgstr ""
 "Die Kartenreferenz bietet ein für Menschen erkennbares Etikett oder einen "
 "anderen Text. Sie kann für die auf dem Ausweis gedruckte ID oder andere "
@@ -1553,8 +1668,8 @@ msgid ""
 "Card user and contact cannot both be set in the same time, and cannot both "
 "be empty."
 msgstr ""
-"Kartenbenutzer und Kontakt können nicht gleichzeitig gesetzt und nicht beide "
-"leer sein."
+"Kartenbenutzer und Kontakt können nicht gleichzeitig gesetzt und nicht beide"
+" leer sein."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_form
@@ -1659,6 +1774,15 @@ msgid "Change and Apply for Everyone"
 msgstr "Ändern und für alle anwenden"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_input_mask__waits_to_be_sent
+msgid ""
+"Changed before the controller had said how its inputs are set: sent as soon "
+"as it answers."
+msgstr ""
+"Geändert, bevor der Controller gemeldet hatte, wie seine Eingänge "
+"eingestellt sind: Wird gesendet, sobald er antwortet."
+
+#. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_access_group_check_doors_action
 msgid "Check Doors"
 msgstr "Türen überprüfen"
@@ -1671,9 +1795,27 @@ msgid "Check connection to the Module"
 msgstr "Verbindung zum Modul überprüfen"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_input_mask__i_mask
+msgid ""
+"Checked (as from the factory): the input is active when its contact closes -"
+" for a normally open (NO) button or sensor. Unchecked: the input is active "
+"when its contact opens or nothing is connected - for a normally closed (NC) "
+"one."
+msgstr ""
+"Aktiviert (Werkseinstellung): Der Eingang ist aktiv, wenn sein Kontakt "
+"schließt - für einen Taster oder Sensor mit Schließerkontakt (NO). "
+"Deaktiviert: Der Eingang ist aktiv, wenn sein Kontakt öffnet oder nichts "
+"angeschlossen ist - für einen Öffnerkontakt (NC)."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__child_ids
 msgid "Child"
 msgstr "Kind"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_form_view
+msgid "Child alarm groups"
+msgstr "Untergeordnete Alarmgruppen"
 
 #. module: hr_rfid
 #. odoo-python
@@ -1711,6 +1853,7 @@ msgstr "Tür schließen"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #, python-format
 msgid "Close door command success"
 msgstr "Türschließbefehl erfolgreich"
@@ -1722,6 +1865,7 @@ msgstr "Türen schließen"
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #, python-format
 msgid "Closed the door for %d seconds."
@@ -1753,6 +1897,11 @@ msgstr "Cloud-Kartenanforderung"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
 msgid "Cloud Cards"
 msgstr "Cloud-Karten"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__color
+msgid "Color Index"
+msgstr "Farbkennzeichnung"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_workcode__user_action__start
@@ -1819,6 +1968,7 @@ msgstr "Befehlsdaten"
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 #, python-format
 msgid "Command resend"
@@ -2003,8 +2153,7 @@ msgstr ""
 "Steuern Sie die Zeitpläne der Ausgänge des Controllers.\n"
 "Sie können PLC-ähnliche Logik für alle Ausgänge des Controllers hinzufügen.\n"
 "Wählen Sie die Ausgabennummer und den Zeitplancode.\n"
-"Das Relais wird während der Arbeitszeiten geöffnet und außerhalb der "
-"Arbeitszeiten geschlossen."
+"Das Relais wird während der Arbeitszeiten geöffnet und außerhalb der Arbeitszeiten geschlossen."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__alarm_line_ids
@@ -2042,6 +2191,7 @@ msgstr "Controller"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 #, python-format
 msgid "Controller %s has mode=%d, which is not supported!"
@@ -2059,7 +2209,8 @@ msgstr "Controller-Alarmsensoren"
 #, python-format
 msgid "Controller Busy, Local Menu Active or Master Card Mode in Use"
 msgstr ""
-"Controller beschäftigt, lokales Menü aktiv oder Masterkartenmodus in Gebrauch"
+"Controller beschäftigt, lokales Menü aktiv oder Masterkartenmodus in "
+"Gebrauch"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__ctrl_addr
@@ -2182,14 +2333,15 @@ msgstr "Controller, die von diesem WebStack verwaltet werden"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 #, python-format
 msgid ""
 "Could not connect to the module. \n"
 "Check if it is turned on or if it's on a different ip.\n"
 msgstr ""
 "Verbindung zum Modul konnte nicht hergestellt werden. \n"
-"Überprüfen Sie, ob es eingeschaltet ist oder ob es eine andere IP-Adresse "
-"hat.\n"
+"Überprüfen Sie, ob es eingeschaltet ist oder ob es eine andere IP-Adresse hat.\n"
 
 #. module: hr_rfid
 #. odoo-python
@@ -2200,15 +2352,23 @@ msgid ""
 "Check if it is turned on or if it's on a different ip:\n"
 msgstr ""
 "Verbindung zum Modul konnte nicht hergestellt werden.\n"
-"Überprüfen Sie, ob es eingeschaltet ist oder ob es eine andere IP-Adresse "
-"hat:\n"
+"Überprüfen Sie, ob es eingeschaltet ist oder ob es eine andere IP-Adresse hat:\n"
 
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/controllers/main.py:0
+#: code:addons/hr_rfid/controllers/main.py:0
+#: code:addons/hr_rfid/controllers/main.py:0
+#: code:addons/hr_rfid/controllers/main.py:0
+#: code:addons/hr_rfid/controllers/main.py:0
 #, python-format
 msgid "Could not find the card"
 msgstr "Karte konnte nicht gefunden werden"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_form_view
+msgid "Create Child"
+msgstr "Untergeordnete Gruppe erstellen"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__create_date
@@ -2216,7 +2376,13 @@ msgid "Create Date"
 msgstr "Erstellungsdatum"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_form_view
+msgid "Create a new child group"
+msgstr "Neue untergeordnete Gruppe erstellen"
+
+#. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #, python-format
 msgid "Created a command to close the door for %d seconds."
@@ -2224,6 +2390,7 @@ msgstr "Befehl erstellt, um die Tür für %d Sekunden zu schließen."
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #, python-format
 msgid "Created a command to open the door for %d seconds."
@@ -2271,6 +2438,7 @@ msgstr "Befehl erstellt, um die Tür für %d Sekunden zu öffnen."
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_workcode__create_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__create_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone_doors_wiz__create_uid
+#: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__create_uid
 msgid "Created by"
 msgstr "Erstellt von"
 
@@ -2315,6 +2483,7 @@ msgstr "Erstellt von"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_workcode__create_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__create_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone_doors_wiz__create_date
+#: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__create_date
 msgid "Created on"
 msgstr "Erstellt am"
 
@@ -2435,10 +2604,10 @@ msgstr "Standard-IO-Tabelle"
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
 msgid ""
-"Define how long the Events in the "
-"system                                             will live in DAYS! After "
-"this period of days, the system will delete "
-"old                                             events."
+"Define how long the Events in the system"
+"                                             will live in DAYS! After this "
+"period of days, the system will delete old"
+"                                             events."
 msgstr ""
 "Definieren Sie, wie lange die Ereignisse im System in Tagen gespeichert "
 "werden sollen! Nach diesem Zeitraum werden die alten Ereignisse vom System "
@@ -2547,10 +2716,12 @@ msgstr "Ziel-Webstack"
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_digest_digest
 msgid "Digest"
-msgstr "Zusammenfassung"
+msgstr "Übersicht"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_alarm__state__disabled
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_form_view
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_th_form_view
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Disabled"
@@ -2593,6 +2764,11 @@ msgstr "Manuell entschärfen"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
 msgid "Disarm the Door"
 msgstr "Die Tür entschärfen"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
+msgid "Disarm the Line manually"
+msgstr "Linie manuell unscharf schalten"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_alarm__armed__disarm
@@ -2648,6 +2824,7 @@ msgstr "Entdeckung"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_workcode__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone_doors_wiz__display_name
+#: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__display_name
 msgid "Display Name"
 msgstr "Anzeigename"
 
@@ -2661,7 +2838,8 @@ msgstr "Übertragung durchführen"
 #: code:addons/hr_rfid/models/digest.py:0
 #, python-format
 msgid "Do not have access, skip this data for user's digest email"
-msgstr "Kein Zugriff, diese Daten für die Benutzerzusammenfassung überspringen"
+msgstr ""
+"Kein Zugriff, diese Daten für die Benutzerzusammenfassung überspringen"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_door
@@ -2736,6 +2914,11 @@ msgid "Door affected by this event"
 msgstr "Von diesem Ereignis betroffene Tür"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__door_rel_ids
+msgid "Door list"
+msgstr "Türliste"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_alarm__door_id
 msgid "Door related to this alarm line"
 msgstr "Tür, die mit dieser Alarmzeile verbunden ist"
@@ -2750,7 +2933,6 @@ msgstr "Ereignisse der Tür"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__door_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_wizard__door_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__door_ids
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__door_rel_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__door_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__door_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__door_ids
@@ -2776,8 +2958,8 @@ msgid ""
 "Doors \"%s\" and \"%s\" both belong to a controller that cannot give access "
 "to multiple doors with same card type in a group."
 msgstr ""
-"Die Türen „%s“ und „%s“ gehören beide zu einem Controller, der keinen Zugang "
-"zu mehreren Türen mit demselben Kartentyp in einer Gruppe gewähren kann."
+"Die Türen „%s“ und „%s“ gehören beide zu einem Controller, der keinen Zugang"
+" zu mehreren Türen mit demselben Kartentyp in einer Gruppe gewähren kann."
 
 #. module: hr_rfid
 #. odoo-python
@@ -2927,11 +3109,10 @@ msgstr "Bearbeiten"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid ""
 "Edit Department and set \"Default Access Group\" - this group will\n"
-"                                            be added to all existing or "
-"future added Employees in department"
+"                                            be added to all existing or future added Employees in department"
 msgstr ""
-"Abteilung bearbeiten und \"Standard-Zugangsgruppe\" festlegen - diese Gruppe "
-"wird allen bestehenden oder zukünftigen Mitarbeitern in der Abteilung "
+"Abteilung bearbeiten und \"Standard-Zugangsgruppe\" festlegen - diese Gruppe"
+" wird allen bestehenden oder zukünftigen Mitarbeitern in der Abteilung "
 "hinzugefügt."
 
 #. module: hr_rfid
@@ -2944,10 +3125,7 @@ msgid "Ejected Card"
 msgstr "Ausgeworfene Karte"
 
 #. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_notification.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__notification_type__email
-#, python-format
 msgid "Email"
 msgstr "Email"
 
@@ -2969,10 +3147,16 @@ msgstr "Notfallgruppe"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__emergency_input
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_io_table_row__event_number__19
 #, python-format
 msgid "Emergency Input"
 msgstr "Notfalleingabe"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__emergency_input_when_open
+msgid "Emergency Input When Open"
+msgstr "Notfalleingabe bei offenem Kontakt"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_form_view
@@ -3007,12 +3191,10 @@ msgstr "Notfallverteilungsgruppe"
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
 msgid ""
-"Emergency distribution group manage the emergency signal from one controller "
-"to a group.\n"
+"Emergency distribution group manage the emergency signal from one controller to a group.\n"
 "                    The function decrease installation cost and manage the"
 msgstr ""
-"Die Notfallverteilungsgruppe verwaltet das Notfallsignal von einem "
-"Controller zu einer Gruppe.\n"
+"Die Notfallverteilungsgruppe verwaltet das Notfallsignal von einem Controller zu einer Gruppe.\n"
 "Diese Funktion senkt die Installationskosten und verwaltet die..."
 
 #. module: hr_rfid
@@ -3051,6 +3233,7 @@ msgstr "Mitarbeiter"
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
 #: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
 #, python-format
 msgid ""
@@ -3116,6 +3299,21 @@ msgid "Employees to Exclude"
 msgstr "Auszuschließende Mitarbeiter"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_alarm__enabled
+msgid "Enable the alarm line in the controller"
+msgstr "Den Alarmsensor im Controller aktivieren"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_alarm__enableAC
+msgid ""
+"Enable the integration between access control system and alarm functionality"
+" of the line in the controller"
+msgstr ""
+"Die Integration zwischen dem Zugangskontrollsystem und der Alarmfunktion der"
+" Linie im Controller aktivieren"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__enabled
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_th_form_view
 msgid "Enabled"
 msgstr "Aktiviert"
@@ -3191,8 +3389,7 @@ msgstr ""
 msgid ""
 "Error received while trying to setup the module!\n"
 " \n"
-"                          (/protect/uart/conf) returned {reason}({code}) "
-"with body:\n"
+"                          (/protect/uart/conf) returned {reason}({code}) with body:\n"
 msgstr ""
 "Fehler beim Versuch, das Modul einzurichten!\n"
 "\n"
@@ -3208,10 +3405,13 @@ msgstr "Fehlerantwort von Webstack. {} ({})"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 #, python-format
 msgid "Error while trying to connect to the module. Information:\n"
 msgstr ""
-"Fehler beim Versuch, eine Verbindung zum Modul herzustellen. Informationen:\n"
+"Fehler beim Versuch, eine Verbindung zum Modul herzustellen. "
+"Informationen:\n"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_system_ev_view_pivot
@@ -3282,6 +3482,8 @@ msgstr "Ereignisse bezüglich dieses Lesers"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_employee.py:0
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
+#: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
+#: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: code:addons/hr_rfid/models/res_partner.py:0
 #, python-format
 msgid "Events for {}"
@@ -3314,6 +3516,7 @@ msgstr "Ereignisse von {}"
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #, python-format
 msgid "Events on {}"
@@ -3389,6 +3592,7 @@ msgstr "Ausgangsknopf %d gedrückt"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_department_mass_wiz__expiration
+#: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__expiration
 msgid "Expiration"
 msgstr "Ablaufdatum"
 
@@ -3581,8 +3785,8 @@ msgstr "Controller von ... abrufen"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_wizard__alarm_rights
 msgid "Give alarm rights for this door. The user can Arm/Disarm door."
 msgstr ""
-"Geben Sie Alarmrechte für diese Tür. Der Benutzer kann die Tür scharf-/"
-"unscharfschalten."
+"Geben Sie Alarmrechte für diese Tür. Der Benutzer kann die Tür "
+"scharf-/unscharfschalten."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -3609,8 +3813,8 @@ msgstr "Gehen Sie zur Abteilungseinstellung im Mitarbeiter-Menü."
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid "Go to Employee Form and add card to Employee in tab RFID Information"
 msgstr ""
-"Gehen Sie zum Mitarbeiterformular und fügen Sie im Reiter RFID-Informationen "
-"dem Mitarbeiter eine Karte hinzu."
+"Gehen Sie zum Mitarbeiterformular und fügen Sie im Reiter RFID-Informationen"
+" dem Mitarbeiter eine Karte hinzu."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -3786,6 +3990,7 @@ msgstr "Feiertag"
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__12
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__12
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__12
 #, python-format
@@ -3887,6 +4092,7 @@ msgstr "Hysterese für die Ereignisauslösung. Bereich 0,5..9 ℃"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__1
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__2
 #, python-format
@@ -3935,6 +4141,7 @@ msgstr "I2C Fehler"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_workcode__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone_doors_wiz__id
+#: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__id
 msgid "ID"
 msgstr "ID"
 
@@ -4052,7 +4259,8 @@ msgstr "Wenn angekreuzt, haben einige Nachrichten einen Zustellfehler."
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__lock_state
 msgid ""
-"If in the controller check box for read state is True, the status is present."
+"If in the controller check box for read state is True, the status is "
+"present."
 msgstr ""
 "Wenn im Kontrollkästchen des Controllers das Feld für den Lesestatus auf "
 "„Wahr“ steht, ist der Status „Vorhanden“."
@@ -4070,6 +4278,16 @@ msgid ""
 msgstr ""
 "Wenn der Status „Befehl nicht erfolgreich“ ist, wird dieses Feld mit dem "
 "Grund für das Scheitern aktualisiert."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__alarm_sensor_events
+msgid ""
+"If the controller uses the \"Alarm Sensor Events\" feature, the controller "
+"will send event on every alarm line state change even in disarm mode."
+msgstr ""
+"Wenn der Controller die Funktion „Alarmsensor-Ereignisse“ verwendet, sendet "
+"er bei jeder Änderung des Status der Alarmsensoren ein Ereignis, auch im "
+"unscharfen Zustand."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__external_db
@@ -4099,17 +4317,14 @@ msgstr "In"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid ""
-"In \"Device Manager\" menu use \"Scan\" to detect all available controllers"
+msgid "In \"Device Manager\" menu use \"Scan\" to detect all available controllers"
 msgstr ""
 "Verwenden Sie im Menü \"Geräte-Manager\" die Option \"Scan\", um alle "
 "verfügbaren Controller zu erkennen."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid ""
-"In \"Setup/Services\" menu Enable \"SDK sends events\", \"RPC JSON format "
-"(Odoo)\""
+msgid "In \"Setup/Services\" menu Enable \"SDK sends events\", \"RPC JSON format (Odoo)\""
 msgstr ""
 "Aktivieren Sie im Menü \"Setup/Services\" die Optionen \"SDK sendet "
 "Ereignisse\" und \"RPC JSON-Format (Odoo)\"."
@@ -4117,8 +4332,7 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "In \"Setup/Services\" menu Press \"Save settings\""
-msgstr ""
-"Drücken Sie im Menü \"Setup/Services\" auf \"Einstellungen speichern\"."
+msgstr "Drücken Sie im Menü \"Setup/Services\" auf \"Einstellungen speichern\"."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
@@ -4131,8 +4345,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid ""
 "In \"Setup/Services\" menu fill \"HTTP Server Push URL\" with {Odoo IP or\n"
-"                                Domain}/hr/rfid/event e.g. my.server.com/hr/"
-"rfid/event"
+"                                Domain}/hr/rfid/event e.g. my.server.com/hr/rfid/event"
 msgstr ""
 "Füllen Sie im Menü \"Setup/Services\" das Feld \"HTTP Server Push URL\" mit "
 "{Odoo IP oder Domain}/hr/rfid/event aus, z. B. my.server.com/hr/rfid/event."
@@ -4146,6 +4359,24 @@ msgstr "In Zone"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
 msgid "In group:"
 msgstr "In Gruppe:"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__enableDC
+msgid "Include Door contact"
+msgstr "Türkontakt einbeziehen"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_alarm__enableDC
+msgid ""
+"Include the door contact in the alarm functionality of the line in the "
+"controller"
+msgstr ""
+"Den Türkontakt in die Alarmfunktion der Linie im Controller einbeziehen"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_form_view
+msgid "Included alarm lines"
+msgstr "Einbezogene Alarmsensoren"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_view_form
@@ -4171,7 +4402,8 @@ msgstr "Information"
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 #, python-format
 msgid "Information returned by the webstack at {} is invalid"
-msgstr "Die vom Webstack unter {} zurückgegebenen Informationen sind ungültig."
+msgstr ""
+"Die vom Webstack unter {} zurückgegebenen Informationen sind ungültig."
 
 #. module: hr_rfid
 #. odoo-python
@@ -4214,6 +4446,11 @@ msgid "Inheritors"
 msgstr "Erben"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid "Input"
+msgstr "Eingang"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__input_js
 msgid "Input JSON"
 msgstr "Eingabe-JSON"
@@ -4244,6 +4481,11 @@ msgid "Input and output table for the controller."
 msgstr "Eingabe- und Ausgabetabelle für den Controller."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid "Input masks"
+msgstr "Eingabemasken"
+
+#. module: hr_rfid
 #: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_ctrl_input_mask_controller_input_mask_unique
 msgid "Input must be unique!"
 msgstr "Die Eingabe muss eindeutig sein!"
@@ -4258,6 +4500,11 @@ msgstr "Eingabe-/Ausgabetabelle"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_input_mask__input_count
 msgid "Inputs"
 msgstr "Eingänge"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__inputs_known
+msgid "Inputs Known"
+msgstr "Eingänge bekannt"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__inputs_mask
@@ -4277,6 +4524,11 @@ msgstr "Eingesetzte Karte"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.card_barcode_report_template_foldable_badge
 msgid "Instruction for use this barcode"
 msgstr "Anleitung zur Verwendung dieses Barcodes"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__enableAC
+msgid "Integrate with Access control"
+msgstr "In die Zugangskontrolle integrieren"
 
 #. module: hr_rfid
 #. odoo-python
@@ -4467,6 +4719,7 @@ msgstr "Letztes Update:"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_workcode__write_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__write_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone_doors_wiz__write_uid
+#: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__write_uid
 msgid "Last Updated by"
 msgstr "Zuletzt aktualisiert von"
 
@@ -4512,6 +4765,7 @@ msgstr "Zuletzt aktualisiert von"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_workcode__write_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__write_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone_doors_wiz__write_date
+#: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__write_date
 msgid "Last Updated on"
 msgstr "Zuletzt aktualisiert am"
 
@@ -4618,8 +4872,8 @@ msgstr "Jedes Lesen protokollieren"
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
 msgid ""
-"Log all JSON data from communication "
-"to                                             events."
+"Log all JSON data from communication to"
+"                                             events."
 msgstr "Alle JSON-Daten aus der Kommunikation zu Ereignissen protokollieren."
 
 #. module: hr_rfid
@@ -4627,8 +4881,8 @@ msgstr "Alle JSON-Daten aus der Kommunikation zu Ereignissen protokollieren."
 msgid ""
 "Log all hardware communication. Debug purpose only and work in debug mode"
 msgstr ""
-"Alle Hardware-Kommunikation protokollieren. Nur zu Debugging-Zwecken und nur "
-"im Debug-Modus."
+"Alle Hardware-Kommunikation protokollieren. Nur zu Debugging-Zwecken und nur"
+" im Debug-Modus."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__log_out_on_exit
@@ -4674,6 +4928,16 @@ msgstr "Maske (NC/NO)"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__inputs_mask
 msgid "Mask for the inputs of the controller"
 msgstr "Maske für die Eingänge des Controllers"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__relay_output_mask
+msgid ""
+"Mask for the relay outputs of the relay controller. If True, the relay "
+"outputs on the relay extension boards are inverted (NC) else normally (NO)."
+msgstr ""
+"Maske für die Relaisausgänge des Relais-Controllers. Bei True sind die "
+"Relaisausgänge auf den Relais-Erweiterungsplatinen invertiert (NC), "
+"andernfalls normal (NO)."
 
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_department_mass_remove_access_group_action
@@ -5034,6 +5298,7 @@ msgstr "Normal"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__11
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__8
 #, python-format
@@ -5057,11 +5322,6 @@ msgstr "Benachrichtigungstyp"
 msgid "Notification must have at least one checked event!"
 msgstr ""
 "Die Benachrichtigung muss mindestens ein markiertes Ereignis enthalten!"
-
-#. module: hr_rfid
-#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_notification_no_notification_recipients
-msgid "Notification must have at least one recipient!"
-msgstr "Die Benachrichtigung muss mindestens einen Empfänger haben!"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__notification_ids
@@ -5267,6 +5527,7 @@ msgstr "Tür öffnen"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #, python-format
 msgid "Open door command success"
 msgstr "Befehl zum Türöffnen erfolgreich"
@@ -5328,6 +5589,7 @@ msgstr "OpenDoor4 von In4"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #, python-format
 msgid "Opened the door for %d seconds."
 msgstr "Die Tür wurde für %d Sekunden geöffnet."
@@ -5336,10 +5598,8 @@ msgstr "Die Tür wurde für %d Sekunden geöffnet."
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid ""
 "Optionally add Available Access groups - this groups can be added manually\n"
-"                                            to Employees in this Department. "
-"If no Available groups in Employee setup\n"
-"                                            menu you will see <strong>only</"
-"strong> Default Access Group!!!"
+"                                            to Employees in this Department. If no Available groups in Employee setup\n"
+"                                            menu you will see <strong>only</strong> Default Access Group!!!"
 msgstr ""
 "Optional: Fügen Sie verfügbare Zugangskontrollgruppen hinzu – diese Gruppen "
 "können manuell den Mitarbeitern in dieser Abteilung zugewiesen werden. Wenn "
@@ -5413,6 +5673,11 @@ msgid "Output TS for Controllers"
 msgstr "Ausgang TS für Controller"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid "Output Time schedules"
+msgstr "Zeitpläne der Ausgänge"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/controllers/main.py:0
 #, python-format
@@ -5455,11 +5720,12 @@ msgstr "Ausgänge"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
+#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
 #, python-format
 msgid "Overlap found between access group(%s) active period ranges for (%s)"
 msgstr ""
-"Überlappung zwischen den Aktivitätszeiträumen der Zugangskontrollgruppe (%s) "
-"für (%s) gefunden"
+"Überlappung zwischen den Aktivitätszeiträumen der Zugangskontrollgruppe (%s)"
+" für (%s) gefunden"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
@@ -5489,6 +5755,7 @@ msgstr "Teilweise bewaffnet"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
+#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
 #, python-format
 msgid ""
 "Partner %s have the %s door twice via different access groups. This is not "
@@ -5510,6 +5777,7 @@ msgid "Partner Event Count"
 msgstr "Anzahl der Partner-Ereignisse"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__partner_ids
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_partners
 msgid "Partners"
 msgstr "Partner"
@@ -5518,20 +5786,14 @@ msgstr "Partner"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_notification__notify_partner_ids
 msgid ""
 "Partners to notify:\n"
-"                * Only Partners with a user account can receive \"System "
-"Chat\" notifications.\n"
-"                * Only Partners with an email address can receive \"Email\" "
-"notifications.\n"
-"                * Only Partners with a mobile phone number can receive \"SMS "
-"Message\" notifications."
+"                * Only Partners with a user account can receive \"System Chat\" notifications.\n"
+"                * Only Partners with an email address can receive \"Email\" notifications.\n"
+"                * Only Partners with a mobile phone number can receive \"SMS Message\" notifications."
 msgstr ""
 "Partner zur Benachrichtigung:\n"
-"                * Nur Partner mit einem Benutzerkonto können „System-Chat“-"
-"Benachrichtigungen erhalten.\n"
-"                * Nur Partner mit einer E-Mail-Adresse können „E-Mail“-"
-"Benachrichtigungen erhalten.\n"
-"                * Nur Partner mit einer Mobiltelefonnummer können „SMS-"
-"Nachrichten“-Benachrichtigungen erhalten."
+"                * Nur Partner mit einem Benutzerkonto können „System-Chat“-Benachrichtigungen erhalten.\n"
+"                * Nur Partner mit einer E-Mail-Adresse können „E-Mail“-Benachrichtigungen erhalten.\n"
+"                * Nur Partner mit einer Mobiltelefonnummer können „SMS-Nachrichten“-Benachrichtigungen erhalten."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__module_password
@@ -5541,15 +5803,15 @@ msgstr "Passwort für das Administratorkonto des Moduls"
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
 msgid ""
-"Permit automatic adding modules "
-"from                                             communication. This feature "
-"do not support Multi Company. New Modules "
-"are                                             added to first company!"
+"Permit automatic adding modules from"
+"                                             communication. This feature do "
+"not support Multi Company. New Modules are"
+"                                             added to first company!"
 msgstr ""
-"Permit automatic adding modules "
-"from                                             communication. This feature "
-"do not support Multi Company. New Modules "
-"are                                             added to first company!"
+"Permit automatic adding modules from"
+"                                             communication. This feature do "
+"not support Multi Company. New Modules are"
+"                                             added to first company!"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_res_config_settings__save_new_webstacks
@@ -5570,7 +5832,8 @@ msgstr "Erlaubte Besuche"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__permitted_department_ids
 msgid ""
-"Permitted departments for this zone. If empty, it applies to all departments."
+"Permitted departments for this zone. If empty, it applies to all "
+"departments."
 msgstr ""
 "Erlaubte Abteilungen für diese Zone. Wenn das Feld leer ist, gilt es für "
 "alle Abteilungen."
@@ -5578,7 +5841,8 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__permitted_employee_category_ids
 msgid ""
-"Permitted employee tags for this zone. If empty, it applies to all employees."
+"Permitted employee tags for this zone. If empty, it applies to all "
+"employees."
 msgstr ""
 "Erlaubte Abteilungen für diese Zone. Wenn das Feld leer ist, gilt es für "
 "alle Abteilungen."
@@ -5613,8 +5877,8 @@ msgstr ""
 msgid ""
 "Pin code for this user, four zeroes means that the user has no pin code."
 msgstr ""
-"PIN-Code für diesen Benutzer; vier Nullen bedeuten, dass der Benutzer keinen "
-"PIN-Code hat."
+"PIN-Code für diesen Benutzer; vier Nullen bedeuten, dass der Benutzer keinen"
+" PIN-Code hat."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_command_view_form
@@ -5627,7 +5891,8 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
 msgid "Please create a new group from the Create button"
-msgstr "Bitte erstellen Sie eine neue Gruppe über die Schaltfläche „Erstellen“"
+msgstr ""
+"Bitte erstellen Sie eine neue Gruppe über die Schaltfläche „Erstellen“"
 
 #. module: hr_rfid
 #. odoo-python
@@ -5821,6 +6086,11 @@ msgstr "RFID"
 #: model:ir.module.category,name:hr_rfid.hr_rfid_management
 msgid "RFID Access"
 msgstr "RFID Zugang"
+
+#. module: hr_rfid
+#: model:ir.actions.act_window,name:hr_rfid.res_partner_mass_remove_access_group_action
+msgid "RFID Add/Remove Access Groups"
+msgstr "RFID-Zugangsgruppen hinzufügen/entfernen"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_employee__hr_rfid_card_ids
@@ -6077,6 +6347,14 @@ msgstr "Im Modul erkannte Controller lesen"
 #, python-format
 msgid "Read/Search Card And Info"
 msgstr "Karte und Informationen lesen/suchen"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__cmd__b0
+#, python-format
+msgid "Read/Write Alarm Lines"
+msgstr "Alarmsensoren lesen/schreiben"
 
 #. module: hr_rfid
 #. odoo-python
@@ -6381,6 +6659,16 @@ msgid "Relation between access groups and employees"
 msgstr "Beziehung zwischen Zugangskontrollgruppen und Mitarbeitern"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__relay_output_mask
+msgid "Relay Output Mask"
+msgstr "Relaisausgangsmaske"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__relay_output_mask_waits
+msgid "Relay Output Mask Waits"
+msgstr "Relaisausgangsmaske ausstehend"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__relay_time_factor
 msgid "Relay Time Factor"
 msgstr "Relais-Zeitfaktor"
@@ -6440,6 +6728,16 @@ msgid "Remove From Employees"
 msgstr "Von Mitarbeitern entfernen"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.res_partner_mass_acc_grs_wiz
+msgid "Remove From Partners"
+msgstr "Von Partnern entfernen"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__remove_existing
+msgid "Remove existing access groups"
+msgstr "Vorhandene Zugangsgruppen entfernen"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_replace_wiz__replace_existing
 msgid "Replace Existing"
 msgstr "Vorhandenes ersetzen"
@@ -6466,7 +6764,9 @@ msgstr "Anfrage"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
+#: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__64
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__64
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__64
 #, python-format
 msgid "Request Instructions"
@@ -6647,8 +6947,8 @@ msgstr "Seriennummer"
 
 #. module: hr_rfid
 #: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_webstack_rfid_webstack_serial_unique
-msgid "Serial number for webstacks must be unique!"
-msgstr "Seriennummer für Webstacks muss eindeutig sein!"
+msgid "Serial number for Module must be unique!"
+msgstr "Die Seriennummer des Moduls muss eindeutig sein!"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__serial_number
@@ -6747,6 +7047,8 @@ msgstr "Sirene"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #, python-format
 msgid "Siren Control"
@@ -6911,10 +7213,7 @@ msgid "Sunday"
 msgstr "Sonntag"
 
 #. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_notification.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__notification_type__discuss
-#, python-format
 msgid "System Chat"
 msgstr "System Chat"
 
@@ -6982,6 +7281,7 @@ msgstr "Systemereignis"
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_event_system.py:0
 #: code:addons/hr_rfid/models/hr_rfid_event_system.py:0
 #, python-format
 msgid "System event does not have a card number in it"
@@ -7219,6 +7519,27 @@ msgid "The command is marked for execution again."
 msgstr "Der Befehl ist zur erneuten Ausführung markiert."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid ""
+"The controller has not said yet how its inputs are set. A change made here is\n"
+"                                            sent as soon as it answers."
+msgstr ""
+"Der Controller hat noch nicht gemeldet, wie seine Eingänge eingestellt sind. Eine hier vorgenommene Änderung wird\n"
+"                                            gesendet, sobald er antwortet."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__inputs_known
+msgid ""
+"The controller has said how its inputs are set. Until then a change of an "
+"input waits for its answer: all inputs are written together, and one written"
+" without knowing it could open the doors."
+msgstr ""
+"Der Controller hat gemeldet, wie seine Eingänge eingestellt sind. Bis dahin "
+"wartet die Änderung eines Eingangs auf seine Antwort: Alle Eingänge werden "
+"gemeinsam geschrieben, und ein ohne diese Kenntnis geschriebener Eingang "
+"könnte die Türen öffnen."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 #, python-format
@@ -7243,6 +7564,16 @@ msgstr "Die Tür wurde gewaltsam oder mit einem Schlüssel geöffnet"
 #, python-format
 msgid "The door is still opened"
 msgstr "Die Tür ist noch geöffnet"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__emergency_input_when_open
+msgid ""
+"The emergency input is set to be active when its contact opens: with nothing"
+" connected to it, the doors open and stay open."
+msgstr ""
+"Die Notfalleingabe ist so eingestellt, dass sie aktiv ist, wenn ihr Kontakt "
+"öffnet: Ist nichts daran angeschlossen, öffnen sich die Türen und bleiben "
+"offen."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_ts_line__end
@@ -7296,10 +7627,16 @@ msgstr "Das Modul darf sich nicht hinter einem NAT befinden!"
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 #, python-format
 msgid ""
-"The module was rebooted. It takes up to 10 sec to restore the work conditions"
+"The module was rebooted. It takes up to 10 sec to restore the work "
+"conditions"
 msgstr ""
 "Das Modul wurde neu gestartet. Es kann bis zu 10 Sekunden dauern, bis die "
 "Betriebsbedingungen wiederhergestellt sind."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_form_view
+msgid "The name of the alarm lines group"
+msgstr "Der Name der Alarmsensorgruppe"
 
 #. module: hr_rfid
 #. odoo-python
@@ -7307,6 +7644,26 @@ msgstr ""
 #, python-format
 msgid "The number is not in range"
 msgstr "Die Nummer liegt nicht im Bereich"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__emergency_input
+msgid ""
+"The number of the input the fire panel is connected to on this controller; 0"
+" when the model has none or its firmware does not turn that input over."
+msgstr ""
+"Die Nummer des Eingangs, an den die Brandmeldezentrale an diesem Controller "
+"angeschlossen ist; 0, wenn das Modell keinen hat oder seine Firmware diesen "
+"Eingang nicht umkehrt."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__relay_output_mask_waits
+msgid ""
+"The relay output setting was changed before the controller had said how its "
+"inputs are set: sent as soon as it answers."
+msgstr ""
+"Die Einstellung der Relaisausgänge wurde geändert, bevor der Controller "
+"gemeldet hatte, wie seine Eingänge eingestellt sind: Wird gesendet, sobald "
+"er antwortet."
 
 #. module: hr_rfid
 #. odoo-python
@@ -7318,10 +7675,8 @@ msgstr "Der angeforderte Tag liegt nicht im Bereich!"
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid ""
-"The system do not permit giving a access to door directly. You need to "
-"create an\n"
-"                                Access Group and add doors to it. Next you "
-"have two options to give access to\n"
+"The system do not permit giving a access to door directly. You need to create an\n"
+"                                Access Group and add doors to it. Next you have two options to give access to\n"
 "                                users in the system as follow:"
 msgstr ""
 "Das System erlaubt es nicht, direkt Zugang zur Tür zu gewähren. Sie müssen "
@@ -7333,19 +7688,15 @@ msgstr ""
 msgid ""
 "The system is protected against not registered modules!\n"
 "                    <br>\n"
-"                    You have to add manually the module serial number from "
-"the menu above.\n"
+"                    You have to add manually the module serial number from the menu above.\n"
 "                    <br>\n"
-"                    Please find detailed instruction in the menu \"Hardware "
-"Manager / Add Module\""
+"                    Please find detailed instruction in the menu \"Hardware Manager / Add Module\""
 msgstr ""
 "Das System ist gegen nicht registrierte Module geschützt!\n"
 "<br>\n"
-"Sie müssen die Seriennummer des Moduls manuell über das obige Menü "
-"hinzufügen.\n"
+"Sie müssen die Seriennummer des Moduls manuell über das obige Menü hinzufügen.\n"
 "<br>\n"
-"Bitte finden Sie detaillierte Anweisungen im Menü \"Hardware-Manager / Modul "
-"hinzufügen\"."
+"Bitte finden Sie detaillierte Anweisungen im Menü \"Hardware-Manager / Modul hinzufügen\"."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__lock_time
@@ -7370,8 +7721,8 @@ msgid ""
 "The user will be able to control ONLY the employees from his Department. "
 "Usefully for Head of Department"
 msgstr ""
-"Der Benutzer kann NUR die Mitarbeiter aus seiner Abteilung steuern. Nützlich "
-"für Abteilungsleiter."
+"Der Benutzer kann NUR die Mitarbeiter aus seiner Abteilung steuern. Nützlich"
+" für Abteilungsleiter."
 
 #. module: hr_rfid
 #: model:res.groups,comment:hr_rfid.hr_rfid_view_emergency_on_off
@@ -7391,8 +7742,8 @@ msgstr ""
 #: model:res.groups,comment:hr_rfid.hr_rfid_view_door_open_close
 msgid "The user will be able to control the doors from interface"
 msgstr ""
-"Der Benutzer wird in der Lage sein, die Türen über die Benutzeroberfläche zu "
-"steuern."
+"Der Benutzer wird in der Lage sein, die Türen über die Benutzeroberfläche zu"
+" steuern."
 
 #. module: hr_rfid
 #: model:res.groups,comment:hr_rfid.hr_rfid_group_officer
@@ -7419,12 +7770,23 @@ msgid "The version of the software on the controller"
 msgstr "Die Version der Software auf dem Controller"
 
 #. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_event_system_action
+msgid "There are no events for today, which is a good sign!"
+msgstr "Für heute gibt es keine Ereignisse, das ist ein gutes Zeichen!"
+
+#. module: hr_rfid
+#: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_event_user_action
+msgid ""
+"There aren't any events form today. Have you already set up the system?"
+msgstr ""
+"Für heute gibt es keine Ereignisse. Haben Sie das System bereits "
+"eingerichtet?"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_replace_wiz_view_form
 msgid ""
-"This function will move controllers from one module to another. The source "
-"module will be\n"
-"                            disabled.The Destination module will be Enabled. "
-"We suggest to make both modules inactive!"
+"This function will move controllers from one module to another. The source module will be\n"
+"                            disabled.The Destination module will be Enabled. We suggest to make both modules inactive!"
 msgstr ""
 "Diese Funktion wird Controller von einem Modul auf ein anderes verschieben. "
 "Das Quellmodul wird deaktiviert, das Zielmodul wird aktiviert. Wir "
@@ -7435,8 +7797,8 @@ msgstr ""
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 #, python-format
 msgid ""
-"This is a automatic Todo activity based on communication statistics with the "
-"module."
+"This is a automatic Todo activity based on communication statistics with the"
+" module."
 msgstr ""
 "Dies ist eine automatische Todo-Aktivität basierend auf den "
 "Kommunikationsstatistiken mit dem Modul."
@@ -7451,6 +7813,8 @@ msgstr "Diese Seriennummer existiert bereits im System!"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
 #, python-format
 msgid "This will take time. For more information check controller's commands"
@@ -7553,9 +7917,7 @@ msgstr "Zeitplandaten für"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
 #, python-format
-msgid ""
-"Time schedule does not match for door \"%s\" in access groups \"%s\" and "
-"\"%s\""
+msgid "Time schedule does not match for door \"%s\" in access groups \"%s\" and \"%s\""
 msgstr ""
 "Der Zeitplan stimmt nicht mit der Tür \"%s\" in den Zugangskontrollgruppen "
 "\"%s\" und \"%s\" überein"
@@ -7821,7 +8183,8 @@ msgstr "Der gültige Bereich für hohe Temperaturen liegt bei -55 bis 125 °C"
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 #, python-format
 msgid "Valid Low Temperature range is -55 .. 125 ℃"
-msgstr "Der gültige Bereich für niedrige Temperaturen liegt bei -55 bis 125 °C"
+msgstr ""
+"Der gültige Bereich für niedrige Temperaturen liegt bei -55 bis 125 °C"
 
 #. module: hr_rfid
 #. odoo-python
@@ -7958,6 +8321,11 @@ msgstr "Besuchszähler"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_rel__visits_counting
 msgid "Visits Counting"
 msgstr "Besuchszählung"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_input_mask__waits_to_be_sent
+msgid "Waits To Be Sent"
+msgstr "Wartet auf Versand"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
@@ -8162,13 +8530,11 @@ msgstr "Welche Türen in welcher Zugriffgruppe diesen Zeitplan verwenden"
 msgid ""
 "While trying to reboot the module \n"
 "\n"
-"                                                           error returned "
-"{response.reason}({response.status_code}) with body:\n"
+"                                                           error returned {response.reason}({response.status_code}) with body:\n"
 msgstr ""
 "Beim Versuch, das Modul neu zu starten,\n"
 "\n"
-"wurde der Fehler {response.reason}({response.status_code}) mit folgendem "
-"Inhalt zurückgegeben:\n"
+"wurde der Fehler {response.reason}({response.status_code}) mit folgendem Inhalt zurückgegeben:\n"
 
 #. module: hr_rfid
 #. odoo-python
@@ -8177,13 +8543,11 @@ msgstr ""
 msgid ""
 "While trying to reboot the module \n"
 "\n"
-"                                                       error returned "
-"{response.reason}({response.status_code}) with body:\n"
+"                                                       error returned {response.reason}({response.status_code}) with body:\n"
 msgstr ""
 "Beim Versuch, das Modul neu zu starten,\n"
 "\n"
-"wurde der Fehler {response.reason}({response.status_code}) mit folgendem "
-"Inhalt zurückgegeben:\n"
+"wurde der Fehler {response.reason}({response.status_code}) mit folgendem Inhalt zurückgegeben:\n"
 
 #. module: hr_rfid
 #. odoo-python
@@ -8193,8 +8557,8 @@ msgid ""
 "While trying to send the command to the module, it returned code {} with "
 "body:\n"
 msgstr ""
-"Beim Versuch, den Befehl an das Modul zu senden, wurde Code {} mit folgendem "
-"Inhalt zurückgegeben:\n"
+"Beim Versuch, den Befehl an das Modul zu senden, wurde Code {} mit folgendem"
+" Inhalt zurückgegeben:\n"
 
 #. module: hr_rfid
 #. odoo-python
@@ -8203,8 +8567,7 @@ msgstr ""
 msgid ""
 "While trying to setup /protect/config.htm the module\n"
 "\n"
-"                                                 error returned {reason}"
-"({code}) with body:\n"
+"                                                 error returned {reason}({code}) with body:\n"
 msgstr ""
 "Beim Versuch, /protect/config.htm einzurichten, hat das Modul\n"
 "\n"
@@ -8245,6 +8608,11 @@ msgid "Wizard for replacing one webstack with another"
 msgstr "Assistent zum Ersetzen eines Webstack durch einen anderen"
 
 #. module: hr_rfid
+#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_workcode_rfid_workcode_unique
+msgid "Work code must be unique!"
+msgstr "Der Arbeitscode muss eindeutig sein!"
+
+#. module: hr_rfid
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_workcodes
 msgid "Work codes"
 msgstr "Arbeitscodes"
@@ -8273,19 +8641,14 @@ msgid ""
 "means that you haven't created a workcode label for this one in the "
 "workcodes page."
 msgstr ""
-"Arbeitscode, der vom Ereignis empfangen wurde. Wenn Sie diese Version sehen, "
-"bedeutet das, dass Sie für diesen Arbeitscode auf der Seite „Arbeitscodes“ "
+"Arbeitscode, der vom Ereignis empfangen wurde. Wenn Sie diese Version sehen,"
+" bedeutet das, dass Sie für diesen Arbeitscode auf der Seite „Arbeitscodes“ "
 "noch kein Etikett erstellt haben."
 
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_workcode_action
 msgid "Workcodes"
 msgstr "Arbeitscodes"
-
-#. module: hr_rfid
-#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_workcode_rfid_workcode_unique
-msgid "Workcodes must be unique!"
-msgstr "Arbeitscodes müssen eindeutig sein!"
 
 #. module: hr_rfid
 #. odoo-python
@@ -8403,8 +8766,7 @@ msgid ""
 "Your current setup not permit this operation. You need to do it manually.\n"
 " Please call your support team for more information!"
 msgstr ""
-"Ihre aktuelle Konfiguration erlaubt diesen Vorgang nicht. Sie müssen ihn "
-"manuell durchführen.\n"
+"Ihre aktuelle Konfiguration erlaubt diesen Vorgang nicht. Sie müssen ihn manuell durchführen.\n"
 "Bitte wenden Sie sich für weitere Informationen an Ihr Support-Team!"
 
 #. module: hr_rfid
@@ -8418,6 +8780,7 @@ msgstr "Zone"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__10
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__10
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__10
 #, python-format
 msgid "Zone Arm"
@@ -8427,6 +8790,7 @@ msgstr "Zone scharfgestellt "
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__5
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__5
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__5
 #, python-format
 msgid "Zone Arm Denied"
@@ -8459,6 +8823,7 @@ msgstr "Zonenanzahl"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__11
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__11
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__11
 #, python-format
 msgid "Zone Disarm"
@@ -8468,6 +8833,7 @@ msgstr "Zone deaktivieren"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__15
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__15
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__15
 #, python-format
 msgid "Zone Disarm Denied"
@@ -8651,6 +9017,19 @@ msgid "in Zones"
 msgstr "in Zonen"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid ""
+"is the emergency input, and\n"
+"                                            it is unchecked: with nothing connected to it, the doors open and stay open. Leave it\n"
+"                                            unchecked only when the fire panel is connected to it through a normally closed (NC)\n"
+"                                            contact."
+msgstr ""
+"ist die Notfalleingabe und\n"
+"                                            ist deaktiviert: Ist nichts daran angeschlossen, öffnen sich die Türen und bleiben offen. Lassen Sie sie\n"
+"                                            nur dann deaktiviert, wenn die Brandmeldezentrale über einen Öffnerkontakt (NC)\n"
+"                                            daran angeschlossen ist."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "or"
 msgstr "oder"
@@ -8682,8 +9061,7 @@ msgstr "{} in Zonen"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
 msgid ""
 "℃\n"
-"                                                    <i class=\"fa fa-fw fa-"
-"tint text-info\" role=\"img\" title=\"Humidity\"/>"
+"                                                    <i class=\"fa fa-fw fa-tint text-info\" role=\"img\" title=\"Humidity\"/>"
 msgstr ""
 "°C\n"
 "<i class=\"fa fa-fw fa-tint text-info\" role=\"img\" title=\"Feuchtigkeit\"/>"
@@ -8701,6 +9079,7 @@ msgstr "Meldet Drehung der Arme"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+#, python-format
 msgid ""
 "This turnstile does not report whether its arms turned, so every accepted "
 "card is counted as a passage. Check the wiring of the limit switch of the "
@@ -8752,6 +9131,7 @@ msgstr "iTemp 4R"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#, python-format
 msgid ""
 "Not sent again: %s. Something newer was asked about the same cards or "
 "setting. If the newer command has failed, send that one again. To write all "
@@ -8765,6 +9145,7 @@ msgstr ""
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+#, python-format
 msgid "A door can be opened for up to 255 seconds."
 msgstr "Eine Tür kann bis zu 255 Sekunden lang geöffnet werden."
 
@@ -8815,6 +9196,7 @@ msgstr "Zeigt Alarmsensoren an"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#, python-format
 msgid ""
 "The delays to leave and to enter the alarm lines were not saved: the "
 "controller did not tell which alarm lines are on. Check the connection and "
@@ -8833,6 +9215,7 @@ msgstr "Alarmsensoren beim Öffnen"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0
+#, python-format
 msgid ""
 "Out8 of the row \"On Delay\" can be from 0 to 15: 1 for line 1, 2 for line "
 "2, 4 for line 3 and 8 for line 4, added together."
@@ -8858,8 +9241,8 @@ msgid ""
 "Set when the alarm lines of the controller are switched on and off only in "
 "this table, with Out8 of the row \"On Delay\"."
 msgstr ""
-"Aktiviert, wenn die Alarmsensoren des Controllers nur in dieser Tabelle "
-"ein- und ausgeschaltet werden, und zwar mit Ausgang8 der Zeile "
+"Aktiviert, wenn die Alarmsensoren des Controllers nur in dieser Tabelle ein-"
+" und ausgeschaltet werden, und zwar mit Ausgang8 der Zeile "
 "„Einschaltverzögerung“."
 
 #. module: hr_rfid
@@ -8870,6 +9253,7 @@ msgstr "Schaltet Alarmsensoren"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#, python-format
 msgid ""
 "The alarm lines were not switched: the controller did not carry it out. "
 "Check the connection, open the IO table, set Out8 of the row \"On Delay\" "
@@ -8883,6 +9267,7 @@ msgstr ""
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0
+#, python-format
 msgid "There are no factory defaults for this type of controller."
 msgstr "Für diesen Controller-Typ gibt es keine Werkseinstellungen."
 
@@ -8900,9 +9285,9 @@ msgid ""
 "off and on again."
 msgstr ""
 "Ausgang8 der Zeile „Einschaltverzögerung“ legt fest, welche Alarmsensoren "
-"der Controller überwacht: Addieren Sie 1 für Sensor 1, 2 für Sensor 2, 4 "
-"für Sensor 3 und 8 für Sensor 4; 0 steht für keinen. Eine Änderung wird "
-"erst wirksam, nachdem die Stromversorgung des Controllers aus- und wieder "
+"der Controller überwacht: Addieren Sie 1 für Sensor 1, 2 für Sensor 2, 4 für"
+" Sensor 3 und 8 für Sensor 4; 0 steht für keinen. Eine Änderung wird erst "
+"wirksam, nachdem die Stromversorgung des Controllers aus- und wieder "
 "eingeschaltet wurde."
 
 #. module: hr_rfid
@@ -8942,3 +9327,13 @@ msgstr ""
 "Auf „%(command)s“ kam nach %(attempts)s Versuchen keine gültige Antwort, "
 "daher wurde der Befehl möglicherweise nicht ausgeführt. Prüfen Sie das Modul"
 " und das Kabel zwischen ihm und dem Controller."
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid
+msgid "RFID Access Control"
+msgstr "RFID Zugangskontrolle"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid
+msgid "Manage employee access control"
+msgstr "Zugangskontrolle der Mitarbeiter verwalten"
