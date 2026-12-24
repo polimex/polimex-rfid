@@ -187,17 +187,22 @@ class RfidServiceBaseSaleWiz(models.TransientModel):
         transaction_name = self._get_service_sale_seq()
         access_group_contact_rel = self.env['hr.rfid.access.group.contact.rel']
         if not partner_id:
-            partner_id = self.env['res.partner'].create({
+            # The role of the services is enough to register a customer; the
+            # right to edit all contacts is not needed at the till.
+            partner_id = self.env['res.partner'].sudo().create({
                 # 'name': '%s (%s)' % (transaction_name, self.service_id.name),
                 'name': transaction_name,
                 'company_id': self.service_id.company_id.id,
                 'mobile': self.mobile,
                 'email': self.email,
                 'parent_id': self.parent_id.id,
-            })
+            }).with_env(self.env)
         else:
             if partner_id.mobile != self.mobile or partner_id.email != self.email:
-                partner_id.write({
+                # A contact with a login is changed only by who has the right:
+                # the new password of that login goes to this e-mail.
+                has_login = partner_id.sudo().with_context(active_test=False).user_ids
+                (partner_id if has_login else partner_id.sudo()).write({
                     'mobile': self.mobile,
                     'email': self.email,
                 })
