@@ -799,15 +799,16 @@ class HrRfidWebstack(models.Model):
             processing_comm = processing_comm[-1]
             return self._retry_command(status_code, processing_comm, event)
 
-        command_id = commands_env.search([
-            ('webstack_id', '=', self.id),
-            ('status', '=', 'Wait'),
-        ], order='id desc')
+        waiting = [('webstack_id', '=', self.id), ('status', '=', 'Wait')]
+        # A door opened or closed from the screen goes before the rest: somebody
+        # stands there, and behind the cards of a large change it would open
+        # minutes later. Not past an older command about the same output.
+        doors = commands_env.search(waiting + [('cmd', '=', 'DB')], order='id asc')
+        command_id = doors.filtered(lambda c: not c._waits_behind_another())[:1] \
+            or commands_env.search(waiting, order='id asc', limit=1)
 
-        if len(command_id) == 0:
+        if not command_id:
             return {'status': status_code}
-
-        command_id = command_id[-1]
 
         if event is not None:
             event.command_id = command_id.id
