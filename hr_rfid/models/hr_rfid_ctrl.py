@@ -988,13 +988,107 @@ class HrRfidController(models.Model):
                 th_id.write(new_dict)
                 return th_id
 
+    def _names_the_reader_in_event_64(self):
+        self.ensure_one()
+        return self.hw_version in polimex.RELAY_HW_VERSIONS_NAMING_THE_READER
+
+    def _reader_asking_in_event_64(self, reported, dt):
+        """The number of the reader where the card was shown.
+
+        The relay iCON115 and the iCON EL elevator send the same "reader" for
+        both of their readers and name the real one in the second of the four
+        numbers in ``dt`` (save_event64_r1 and _r2 of the firmware).
+        """
+        self.ensure_one()
+        if not self._names_the_reader_in_event_64():
+            return reported
+        named = {'01': 1, '02': 2}.get(self._four_numbers_of_card_event(reported, dt)[10:12])
+        return named if named in self.reader_ids.mapped('number') else reported
+
+    def _four_numbers_of_card_event(self, reported, dt):
+        """The four numbers of three digits a relay controller sends with a
+        card event, from their first digit on.
+
+        Some builds send them before the reader byte (command_fa of iCON EL
+        7.39 and of relay iCON115 7.40). Their first digit, a 0, is then in the
+        place of the reader and the rest comes one byte earlier. Told by that
+        0: no other build of this hardware reports a card at reader 0. The
+        software version does not tell it, 7.40 is seen in both orders.
+        """
+        self.ensure_one()
+        shifted = self._names_the_reader_in_event_64() and not reported
+        return ('00' if shifted else '') + (dt or '')
+
+    def _doors_answering_to(self, reader):
+        """The doors a card shown at ``reader`` can open.
+
+        In modes 1 and 3 all relays answer to both readers, while they are
+        kept under reader 1 only.
+        """
+        self.ensure_one()
+        if self._names_the_reader_in_event_64() and self.mode in (1, 3):
+            return self.door_ids
+        return reader.door_ids
+
+    def _relay_answer_to_event_64(self, reader, card, doors):
+        """The data of the DB command which opens ``doors``, or refuses the
+        card when there are none."""
+        self.ensure_one()
+        relays = sum(1 << (door.number - 1) for door in doors)
+        if not self._names_the_reader_in_event_64():
+            verdict = 0
+        else:
+            verdict = (3 if doors else 4) + 4 * (reader.number - 1)
+            if self.mode == 3:
+                # One relay, by its number: bits for relay 3 open relay 4.
+                # The controller keeps one door per card type.
+                doors = doors.sorted('number')
+                same_type = doors.filtered(lambda door: door.card_type == card.card_type)
+                relays = (same_type or doors)[:1].number
+        return '40%02X' % verdict + self.convert_int_to_cmd_data_for_output_control(relays)
+
+    def _door_named_by_event(self, event, reader, card):
+        """The door whose relay a relay controller names in ``dt`` of an
+        event: by its number in mode 3, by a bit in modes 1 and 2. No door
+        when the event does not tell one for certain."""
+        self.ensure_one()
+        no_door = self.door_ids.browse()
+        action = event['event_n']
+        if action == 64:  # names the reader
+            return no_door
+        is_passage = action in range(3, 19)
+        if is_passage and not event['reader'] and (self.mode != 3 or self._names_the_reader_in_event_64()):
+            # The builds that send the numbers before the reader byte (see
+            # _four_numbers_of_card_event) keep in them what was left after
+            # counting off the relay boards: floor 10 comes as 2. In mode 3 a
+            # card opens one relay of its type, so its rights tell the door.
+            if self.mode != 3 or not card:
+                return no_door
+            doors = card.get_owner().get_doors().filtered(
+                lambda door: door in self.door_ids and door.card_type == card.card_type)
+            return doors if len(doors) == 1 else no_door
+        try:
+            number = self.decode_door_number_for_relay(event['dt'] or '')
+        except ValueError:
+            return no_door
+        if self.mode != 3:
+            if self.mode == 2 and is_passage:
+                # The bits of both readers come; only its own relays opened.
+                number &= 0xFFFF0000 if reader.number == 2 else 0xFFFF
+            number = number.bit_length() if number & (number - 1) == 0 else 0
+        return self.door_ids.filtered(lambda door: door.number == number)
+
     def decode_door_number_for_relay(self, data):
         self.ensure_one()
         pcs_str = [data[i * 6:i * 6 + 6] for i in range(4)]  # ['000000', '000000', '000000', '000101']
         pcs_int = []
         for pcs in pcs_str:
             pcs_int.append(int(''.join(str(int(pcs[i * 2: i * 2 + 2])) for i in range(3))))
-        return int(''.join([str(p) for p in pcs_int]))
+        # As convert_int_to_cmd_data_for_output_control writes it: relay 300 is 001 044.
+        number = 0
+        for value in pcs_int:
+            number = number * 256 + value
+        return number
 
     def update_alarm_lines_setup(self, new_data=None):
         for c in self.filtered(lambda ctrl: ctrl.alarm_lines_setup != '').with_context({'from_controller':True}):
