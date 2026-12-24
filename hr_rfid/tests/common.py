@@ -407,7 +407,8 @@ class RFIDAppCase(common.TransactionCase):
                     time=None,
                     event_code=None,
                     system_event=False,
-                    relay_num=1):
+                    relay_num=1,
+                    dt=None):
         # ctrl.read()
         if ctrl.is_relay_ctrl():
             if event_code != 3:
@@ -421,7 +422,7 @@ class RFIDAppCase(common.TransactionCase):
                           "time": time or self.test_time_10_3,
                           "date": date or self.test_date_10_3,
                           "day": day or self.test_dow_10_3,
-                          "dt": (pin or '0000') + "000000000000000000%02d" % relay_num,
+                          "dt": dt or (pin or '0000') + "000000000000000000%02d" % relay_num,
                           # "dt": (pin or '0000') + "0000000000",
                           "err": 0,
                           "event_n": event_code or 4,  # Int(action_selection[X]
