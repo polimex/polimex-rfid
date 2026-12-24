@@ -228,7 +228,7 @@ class HrAttendanceExtra(models.Model):
 
         # A day either side: the days are each person's own, and in UTC they
         # begin hours before or after midnight. The day of each record is
-        # then read the way the daily figures read it (_local_day).
+        # then read the way the daily figures read it (_working_day_of).
         all_attendances = self.env['hr.attendance'].search([
             ('employee_id', 'in', employee_ids),
             ('check_in', '>=', datetime.combine(min_date - timedelta(days=1), time(0, 0))),
@@ -238,7 +238,7 @@ class HrAttendanceExtra(models.Model):
         # Group by (employee_id, date) in memory - O(N) complexity
         counts = defaultdict(int)
         for att in all_attendances:
-            att_date = att.employee_id._local_day(att.check_in)
+            att_date = att.employee_id._working_day_of(att.check_in)
             key = (att.employee_id.id, att_date)
             counts[key] += 1
 
@@ -253,8 +253,7 @@ class HrAttendanceExtra(models.Model):
 
     def open_attendance_logs(self):
         self.ensure_one()
-        day_start, day_end = self.employee_id._local_days_window(
-            self.for_date, self.for_date)
+        day_start, day_end, _night = self.employee_id._working_day(self.for_date)
         domain = [
             ('employee_id', '=', self.employee_id.id),
             ('check_in', '>=', day_start),

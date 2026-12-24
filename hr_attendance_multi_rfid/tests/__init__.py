@@ -16,3 +16,4 @@ from . import test_a_forgotten_day_ends_with_the_schedule
 from . import test_the_exit_says_who_made_it
 from . import test_passages_reported_out_of_order
 from . import test_a_barcode_pass_is_attendance
+from . import test_a_night_shift_is_one_day

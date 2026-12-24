@@ -1,17 +1,32 @@
-from datetime import datetime, time, timedelta
+import logging
+from collections import namedtuple
+from datetime import date, datetime, time, timedelta
 
-from odoo import models, exceptions, _, api, fields
 from pytz import timezone, utc
 
-import logging
+from odoo import _, api, exceptions, fields, models
 
-from .hr_attendance import stay_outlasts
+from .hr_attendance import (
+    A_SCHEDULE_REACHES_MIDNIGHT_WITHIN,
+    reaches_midnight,
+    stay_outlasts,
+    work_goes_on_since,
+    work_goes_on_until,
+)
 
 _logger = logging.getLogger(__name__)
 
 # An attendance without a check-out has not ended yet: for the rebuild's
 # overlap arithmetic it runs to the end of time.
 STILL_OPEN = datetime.max
+
+# A schedule row that ends at this hour or later runs to midnight: 24:00, or
+# 23:59 as some people type it.
+A_ROW_REACHES_MIDNIGHT_FROM = 23.98
+
+# A shift over midnight: its first and its last moment, and the rows of work in
+# it as core gives them (start, stop, records).
+NightShift = namedtuple('NightShift', ('begins', 'ends', 'work'))
 
 
 class HrEmployee(models.Model):
@@ -189,6 +204,81 @@ class HrEmployee(models.Model):
         tz = timezone(self._local_tz())
         return (tz.localize(datetime.combine(from_date, time.min)),
                 tz.localize(datetime.combine(to_date + timedelta(days=1), time.min)))
+
+    def _calendar_in_force(self, day):
+        """The working schedule this person is on that day, as core chooses it.
+
+        :param day: date
+        :return: resource.calendar
+        """
+        self.ensure_one()
+        versions = self.sudo()._get_versions_with_contract_overlap_with_period(day, day)
+        in_force = versions.filtered(lambda v: v.date_start <= day <= (v.date_end or date.max))
+        calendar = in_force[:1].resource_calendar_id if versions else self.resource_calendar_id
+        return calendar or self.company_id.resource_calendar_id
+
+    def _night_shift_through(self, day, calendar=None):
+        """The shift that is running when a day of this person's calendar begins.
+
+        The one answer behind the limit of a stay, the hours it is credited
+        and the row of the daily figures it is filed under. Read from the
+        schedule as it stands, with no holiday and no leave taken out: Tuesday
+        being a holiday does not make Monday night two hours long. And from
+        the schedule of the evening it began in, whatever the person moves to
+        at midnight.
+
+        :param day: date - the day that begins while the shift is running
+        :param calendar: resource.calendar; the one in force that evening when
+                         not given
+        :return: NightShift, zone-aware; None when nothing runs through that
+                 midnight, or when the work has been going on since the
+                 midnight before or goes on until the next one: a schedule
+                 that does not stop has no night shift.
+        """
+        self.ensure_one()
+        evening = day - timedelta(days=1)
+        calendar = calendar or self._calendar_in_force(evening)
+        if not calendar or calendar.flexible_hours or not any(
+                row.hour_to >= A_ROW_REACHES_MIDNIGHT_FROM for row in calendar.attendance_ids):
+            return None
+        evening_begins, next_midnight = self._local_days_bounds(evening, day)
+        midnight = self._local_days_bounds(day, day)[0]
+        work, breaks = (
+            list(calendar._attendance_intervals_batch(
+                evening_begins, next_midnight, resources=self.resource_id,
+                tz=timezone(self._local_tz()), lunch=lunch)[self.resource_id.id])
+            for lunch in (False, True))
+        begins = work_goes_on_since(
+            [row for row in work if row[0] < midnight], midnight,
+            [row for row in breaks if row[0] < midnight])
+        ends = work_goes_on_until(
+            [row for row in work if row[0] >= midnight], midnight,
+            [row for row in breaks if row[0] >= midnight])
+        if (not evening_begins < begins < midnight < ends
+                or reaches_midnight(ends, next_midnight)):
+            return None
+        return NightShift(begins, ends, [row for row in work if begins <= row[0] and row[1] <= ends])
+
+    def _shift_goes_on_until(self, shift):
+        """Where the work of a shift over midnight ends for this person.
+
+        A holiday or their own leave from midnight on ends it there; when
+        nothing of the shift is left they came in although they were free,
+        and stayed for the shift as it stands in the schedule.
+
+        :param shift: _night_shift_through
+        :return: zone-aware datetime
+        """
+        self.ensure_one()
+        calendar = self._calendar_in_force(shift.begins.date())
+        # The leaves core takes off a working day (_get_expected_attendances).
+        left = calendar._work_intervals_batch(
+            shift.begins, shift.ends, resources=self.resource_id, tz=timezone(self._local_tz()),
+            domain=[('company_id', 'in', [False, self.company_id.id]), ('time_type', '=', 'leave')],
+        )[self.resource_id.id]
+        return max(
+            (stop for start, stop, _meta in left if stop - start > A_SCHEDULE_REACHES_MIDNIGHT_WITHIN),
+            default=shift.ends)
 
     def _recalc_clear_domain(self, period_start, period_end):
         """Which of this person's attendance a rebuild is asking to remove.

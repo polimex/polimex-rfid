@@ -2,7 +2,7 @@
 id: l10n_bg_hr_form_76
 title: Attendance Form 76 Bulgaria
 module: l10n_bg_hr_form_76
-module_version: 19.0.1.0.11
+module_version: 19.0.1.0.13
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Form 76 for Bulgaria
-last_updated: '2026-11-20'
-source_digest: sha256:9678104194307ade14dc29a0c0c636201b8be7055516fcea6926552563a00bac
+last_updated: '2026-12-24'
+source_digest: sha256:9bdc52e08fda8f29701b04dd62f5b80c971e0b5d04992d02ffa8ac1eaf0d7e81
 depends:
 - hr_attendance_late
 - hr_holidays
@@ -58,7 +58,7 @@ chunking:
 ---
 
 
-# Attendance Form 76 Bulgaria - `l10n_bg_hr_form_76` v19.0.1.0.11
+# Attendance Form 76 Bulgaria - `l10n_bg_hr_form_76` v19.0.1.0.13
 
 Form 76 for Bulgaria
 
@@ -70,7 +70,7 @@ Form 76 for Bulgaria
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `l10n_bg_hr_form_76`
-- **Version**: `19.0.1.0.11`
+- **Version**: `19.0.1.0.13`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -90,6 +90,18 @@ The attendance sheet of a department for a month (form 76, "Таблица за
 the month, a cell per day with the hours worked or the letter of the
 absence, and the totals the NSI template asks for.
 
+Configuration
+=============
+
+1. Give every time-off type its Form 76 letter: **Time Off ->
+   Configuration -> Time Off Types**, open the type, group *Form 76
+   Description*.
+2. Fill in the contract dates, the working schedule and the **Timezone** of
+   every employee: they decide who is on the sheet and which days are days
+   off.
+3. Fill in the internal number of the employee, if the company uses one: it
+   is printed beside the name.
+
 Usage
 =====
 
@@ -104,7 +116,10 @@ the days off of the employee's schedule and the public holidays of the
 employee's own company, as they live them, in their own
 **Timezone** (employee form, *Settings* tab) - the same days the worked
 hours in the form are filed under. A night shift that begins at midnight
-is therefore marked on its own day, not on the evening before.
+is therefore marked on its own day, not on the evening before. One that
+begins in the evening and runs through midnight is the day of that
+evening: when the last night of the week ends on Saturday morning,
+Saturday is a day off ("Н").
 
 What the columns hold
 ---------------------
@@ -180,7 +195,7 @@ Python class `HrEmployee` in `models/hr_employee.py:12`.  Model.  Inherits: `hr.
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `corporate_internal_number` | Char | Corporate Internal Number |  | ✓ | Вътрешен корпоративен номер на служителя в дружеството (например табелен/служебе |
+| `corporate_internal_number` | Char | Corporate Internal Number |  | ✓ | Вътрешен корпоративен номер на служителя в дружеството (например табелен/служебен №). Излиза в съответната колона на Форма 76, ако е попълнен. |
 
 #### Notable methods
 
@@ -194,10 +209,10 @@ Python class `HolidaysType` in `models/hr_leave_type.py:27`.  Model.  Inherits: 
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `form76_code` | Char | Код за форма 76 |  | ✓ | Буквата, с която Форма 76 отбелязва дните на този отпуск, на кирилица: О - редов |
-| `form76_code_from_catalog` | Boolean | Form76 Code From Catalog |  | - | The Bulgarian time-off catalog holds this type's Form 76 letter, so the sheet pr |
-| `form76_law_reason` | Char | Основание за оптуска |  | ✓ | Правното основание за този тип отпуск (член/алинея от КТ или друг нормативен акт |
-| `form76_description` | Text | Описание |  | ✓ | Свободен текст за вътрешни нужди — пояснява в кои ситуации да се ползва този тип |
+| `form76_code` | Char | Код за форма 76 |  | ✓ | Буквата, с която Форма 76 отбелязва дните на този отпуск, на кирилица: О - редовен отпуск, М - отпуск по майчинство, Б - отпуск по болест, Д - изпълнение на държавни задължения, А - с разрешение на администрацията. Дните се броят в колоната на буквата. |
+| `form76_code_from_catalog` | Boolean | Form76 Code From Catalog |  | - | The Bulgarian time-off catalog holds this type's Form 76 letter, so the sheet prints that one. |
+| `form76_law_reason` | Char | Основание за оптуска |  | ✓ | Правното основание за този тип отпуск (член/алинея от КТ или друг нормативен акт). Излиза в съответната колона на справката. |
+| `form76_description` | Text | Описание |  | ✓ | Свободен текст за вътрешни нужди — пояснява в кои ситуации да се ползва този тип отпуск. Не излиза в справката. |
 
 #### Notable methods
 
@@ -217,10 +232,10 @@ Python class `WizardHrForm76` in `wizards/report_form_76_wizard.py:5`.  Transien
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `department_ids` | Many2many → \`hr.department\` | Departments | ✓ | ✓ | Generate report for this Department/s |
-| `report_year` | Integer | Calendar Year | ✓ | ✓ | Календарна година за която се генерира Форма 76. Приема стойности от 2020 нататъ |
+| `report_year` | Integer | Calendar Year | ✓ | ✓ | Календарна година за която се генерира Форма 76. Приема стойности от 2020 нататък. |
 | `report_month` | Selection | Report Month | ✓ | ✓ | Месец, за който се генерира Форма 76 в комбинация с годината по-горе. |
-| `precision` | Integer | Precision | ✓ | ✓ | Round the hours to exact precision. Precision=2 (0.00) means 2 digits after deci |
-| `set_hours_to` | Integer | Set Hours To | ✓ | ✓ | Replace hours with this hours.  This operation will replace real hours per day w |
+| `precision` | Integer | Precision | ✓ | ✓ | Round the hours to exact precision. Precision=2 (0.00) means 2 digits after decimal point. |
+| `set_hours_to` | Integer | Set Hours To | ✓ | ✓ | Replace hours with this hours. This operation will replace real hours per day with this value! 0 means do not change the real hours |
 
 #### Notable methods
 
@@ -322,7 +337,7 @@ XML records seeded at install and scheduled actions.
 
 ## UI & Frontend <a id='assets'></a>
 
-JavaScript, SCSS, OWL components and QWeb templates shipped by this module.
+Frontend files shipped by this module, by kind.
 
 
 **QWeb templates in XML data, rendered by the server** (6): `hr_holiday_request`, `hr_holidays_request_document`, `report_f76_header`, `report_form_76`, `report_f76_department`, `report_f76_footer`
@@ -343,7 +358,7 @@ Visual assets shipped with the module.
 
 
 ## FAQ & Troubleshooting <a id='faq'></a>
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `git_log` (1)
 
@@ -355,6 +370,6 @@ Commit `9a3d488b20` (2026-04-21): [FIX] manifest validator issues flagged by Odo
 ## Source provenance <a id='provenance'></a>
 
 - Module: `l10n_bg_hr_form_76`
-- Source digest: `sha256:9678104194307ade14dc29a0c0c636201b8be7055516fcea6926552563a00bac`
-- Generated at: `2026-11-20T09:33:26+00:00`
+- Source digest: `sha256:9bdc52e08fda8f29701b04dd62f5b80c971e0b5d04992d02ffa8ac1eaf0d7e81`
+- Generated at: `2026-12-24T12:58:04+00:00`
 - Generator: `polimex_module_knowledge`

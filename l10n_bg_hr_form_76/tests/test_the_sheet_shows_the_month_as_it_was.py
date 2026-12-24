@@ -55,6 +55,43 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
         values.update(figures)
         return self.env["hr.attendance.extra"].create(values)
 
+    def test_the_morning_after_the_last_night_is_a_day_off(self):
+        """Five nights a week: Saturday holds only the end of Friday's, and is
+        no day the person failed to come."""
+        rows = [(d, "afternoon", 22, 24) for d in range(5)]
+        rows += [(d, "morning", 0, 6) for d in range(1, 6)]
+        nights = self.env["resource.calendar"].create(
+            {
+                "name": "Weeknights",
+                "tz": "Europe/Sofia",
+                "attendance_ids": [
+                    (5, 0, 0),
+                    *(
+                        (
+                            0,
+                            0,
+                            {
+                                "name": f"{day} {period}",
+                                "dayofweek": str(day),
+                                "hour_from": start,
+                                "hour_to": stop,
+                                "day_period": period,
+                            },
+                        )
+                        for day, period, start, stop in rows
+                    ),
+                ],
+            }
+        )
+        self.employee_1.resource_calendar_id = nights
+        report = self.env["report.l10n_bg_hr_form_76.report_form_76"]
+
+        days = report._get_holiday_map(
+            self.employee_1.ids, date(2026, 11, 9), date(2026, 11, 15)
+        )[self.employee_1.id]
+
+        self.assertEqual(list(days.values()), [False] * 5 + ["Н", "Н"])
+
     # -- The sheet itself ---------------------------------------------------
 
     def test_hr_can_print_the_sheet_with_the_nsi_headings(self):

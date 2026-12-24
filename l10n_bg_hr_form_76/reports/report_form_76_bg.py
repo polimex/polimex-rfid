@@ -193,8 +193,12 @@ class ReportForm76(models.AbstractModel):
                             has_global_leave = any(
                                 s <= day_end and e >= day_start
                                 for s, e, _meta in public_holidays[emp.resource_id.id])
+                            # The end of last night's shift is the day before,
+                            # as the daily figures count it.
+                            last_night = emp._night_shift_through(current)
+                            work_from = last_night.ends if last_night else day_start
                             has_attendance = any(
-                                s <= day_end and e >= day_start
+                                s <= day_end and e >= day_start and s >= work_from
                                 for s, e, _meta in attendance_intervals[emp.resource_id.id])
                             day_map[current] = 'Н' if has_global_leave or not has_attendance else False
 

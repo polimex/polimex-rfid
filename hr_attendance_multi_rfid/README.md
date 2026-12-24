@@ -260,6 +260,13 @@ person's own schedule says for that day, plus the tolerance beside the switch.
 An eight-hour day with four hours of tolerance means a stay is settled once it
 passes twelve.
 
+A night shift is one day. On a schedule from 22:00 to 06:00 the night is judged
+as eight hours from the evening it began in, although the calendar writes it on
+two days (22:00-24:00 and 00:00-06:00 the next morning). Whoever comes in after
+midnight, while the shift is still running, is on that same shift. Enter both
+parts in the working schedule: without the morning part the shift ends at
+midnight.
+
 Right under it, **Forgotten badge** decides WHAT is then recorded:
 
 | Setting | What the person gets |

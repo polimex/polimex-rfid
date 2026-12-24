@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Enhances employee attendance tracking with additional work time calculations
-last_updated: '2026-12-22'
-source_digest: sha256:7fb2bcec059c3918bb2e1044bcc9072ca496a339004eb83430f55d452476514d
+last_updated: '2026-12-24'
+source_digest: sha256:8792b5d03cf9fa696b1fe7069e5a2245d6eb102ba83729eac9fca915566adc53
 companion_doc: llms-full.md
 ---
 
@@ -203,10 +203,25 @@ Every daily row is the day as the employee lived it, in their own
 **Timezone** (employee form, *Settings* tab). A stay belongs, whole, to the
 day it began on there: in Sofia, a stay begun at 00:30 on Tuesday is
 Tuesday's, measured against Tuesday's schedule, although the database
-stores that moment with Monday's date. Night work (22:00-06:00) is counted
+stores that moment with Monday's date.
+
+A night shift is one row, on the day it began. On a schedule from 22:00 to
+06:00 (entered as 22:00-24:00 and 00:00-06:00 the next morning) Monday's row
+holds the whole night: eight hours of ordinary work, and whoever came at 00:30
+is two and a half hours late for Monday. The day after the last night of the
+week has no row of its own. A public holiday or a day off on the day the shift
+begins takes the whole night; one on the next day takes only the hours after
+midnight. On a schedule with **Daily Ranges Are Shifts** every
+range is still measured by itself.
+
+Night work (22:00-06:00) is counted
 by the clock of the day worked, also when a winter day is recomputed in
 summer, and a day with no badge becomes an absence only once it is over
-for the person.
+for the person - a night shift's day at midnight; whoever comes later that
+night after all has the day counted again.
+
+Every day is measured against the schedule the person was on that day, also
+when they have moved to another one since.
 
 Rows computed before this rule keep their figures until their day is
 computed again (**Recompute Extra Attendance** for those days).

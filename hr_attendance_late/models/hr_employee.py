@@ -4,6 +4,10 @@ from datetime import datetime, timedelta, time
 from pytz import timezone, UTC
 import logging
 
+from odoo.addons.hr_attendance_multi_rfid.models.hr_attendance import (
+    A_SCHEDULE_REACHES_MIDNIGHT_WITHIN,
+)
+
 _logger = logging.getLogger(__name__)
 
 
@@ -41,9 +45,53 @@ class HrEmployee(models.Model):
                         if end1 and end2 and start1 <= end2 and start2 <= end1]
         return intersection
 
-    def _get_scheduled_work_ranges(self, calendar, for_date, tz, owed=False):
-        """Scheduled work ranges of one local calendar day, as sorted
-        naive-UTC ``(start, stop)`` tuples.
+    def _working_day(self, for_date, calendar=None):
+        """The bounds of a day of the daily figures for this person.
+
+        From their local midnight to the next one - or, where a shift runs
+        through that midnight, from or to the end of the shift: ten at night
+        to six is one day of work, the day of the evening it began in.
+
+        A calendar whose rows are shifts of their own (Daily Ranges Are
+        Shifts) is measured row by row, and a floating one has no hours a
+        night could be read from: there every day begins at midnight.
+
+        :param for_date: date - a day of the person's own calendar
+        :param calendar: the working calendar; the one in force for the person
+                         that day when not given
+        :return: (opens, closes, night) - naive UTC datetimes, and the shift
+                 the day ends with (hr.employee._night_shift_through) or None
+        """
+        self.ensure_one()
+        calendar = calendar or self._calendar_in_force(for_date)
+        midnight, next_midnight = self._local_days_window(for_date, for_date)
+        # The shift that ends in this day is of the schedule of its evening.
+        last_night = night = None
+        if not self._calendar_in_force(for_date - timedelta(days=1)).daily_ranges_are_shifts:
+            last_night = self._night_shift_through(for_date)
+        if not calendar.daily_ranges_are_shifts:
+            night = self._night_shift_through(for_date + timedelta(days=1), calendar)
+        return (
+            last_night.ends.astimezone(UTC).replace(tzinfo=None) if last_night else midnight,
+            night.ends.astimezone(UTC).replace(tzinfo=None) if night else next_midnight,
+            night)
+
+    def _working_day_of(self, moment):
+        """The day of the daily figures a stay that began at a moment belongs to.
+
+        :param moment: naive UTC datetime
+        :return: date
+        """
+        self.ensure_one()
+        day = self._local_day(moment)
+        return day if moment >= self._working_day(day)[0] else day - timedelta(days=1)
+
+    def _get_scheduled_work_ranges(self, calendar, for_date, tz, owed=False, working_day=None):
+        """Scheduled work ranges of one working day, as sorted naive-UTC
+        ``(start, stop)`` tuples. The day is the person's own, a night shift
+        whole on the day it begins (_working_day) - and so a holiday or a day
+        off on that day takes the whole of it, and one on the next day only
+        the hours after midnight.
 
         Built on core ``resource.calendar._work_intervals_batch`` so the
         theoretical schedule is exactly what the rest of Odoo considers
@@ -78,21 +126,41 @@ class HrEmployee(models.Model):
         :param owed: also take this person's own validated time off off the
                      day (what they owed), instead of only the company-wide
                      holidays (whether it is a working day at all)
+        :param working_day: _working_day() of that day, when the caller has it
         :return: list of naive-UTC (start, stop) tuples sorted by start
         """
         self.ensure_one()
         if not calendar:
             return []
-        day_start = tz.localize(datetime.combine(for_date, time.min))
-        day_end = tz.localize(
-            datetime.combine(for_date + timedelta(days=1), time.min))
+        opens, closes, night = working_day or self._working_day(for_date, calendar)
+        # A holiday entered as a whole day ends a second before midnight and
+        # leaves that second of a row that runs to 24:00.
+        ranges = [
+            (start, stop) for start, stop in self._work_ranges_between(calendar, opens, closes, owed=owed)
+            if stop - start > A_SCHEDULE_REACHES_MIDNIGHT_WITHIN]
+        if night:
+            begins = night.begins.astimezone(UTC).replace(tzinfo=None)
+            _midnight, next_midnight = self._local_days_window(for_date, for_date)
+            if not any(begins <= start < next_midnight for start, _stop in ranges):
+                ranges = [row for row in ranges if row[0] < next_midnight]
+        return ranges
+
+    def _work_ranges_between(self, calendar, start, stop, owed=False):
+        """Scheduled work between two moments - see _get_scheduled_work_ranges.
+
+        :param start: naive UTC datetime
+        :param stop: naive UTC datetime
+        """
+        self.ensure_one()
+        tz = timezone(self._local_tz())
         # A resource-less leave is one that belongs to nobody in particular -
         # the shape core's Time Off -> Public Holidays creates
         # (resource_calendar_leaves.py:47-49). Restricting the domain to those
         # keeps a person's own leave out of the answer.
         leaves_domain = None if owed else [('resource_id', '=', False)]
         intervals = calendar._work_intervals_batch(
-            day_start, day_end, resources=self.resource_id, tz=tz,
+            UTC.localize(start).astimezone(tz), UTC.localize(stop).astimezone(tz),
+            resources=self.resource_id, tz=tz,
             domain=leaves_domain,
         )[self.resource_id.id]
         return sorted(
@@ -148,22 +216,23 @@ class HrEmployee(models.Model):
         for e in self:
             _logger.info('Attendance extra calculation for %s' % e.name)
             current_date = from_datetime
-            # The employee's own working calendar, falling back to the company
-            # one - the same resolution core hr uses for scheduling.
-            calendar = e.resource_calendar_id or e.company_id.resource_calendar_id
             # The person's own zone (_local_tz): the schedule, the day and the
             # night boundary are all read in it, as core reads the hours a
             # day is worth (hr_employee.py, _get_expected_attendances).
             tz = timezone(e._local_tz())
-            # A flexible-hours calendar plans no rows at all: measured against
-            # it every day reads "unscheduled" and the whole presence lands in
-            # extra_time at the rest-day/holiday premium. There is nothing to
-            # be late against, so no daily measurement rows are produced -
-            # core's auto check-out cron excludes these people for the same
-            # reason (hr_attendance.py:594).
-            if calendar.flexible_hours:
-                continue
             while current_date <= to_datetime:
+                # The schedule the person was on that day, as core chooses it:
+                # a past day measured again keeps its own.
+                calendar = e._calendar_in_force(current_date)
+                # A flexible-hours calendar plans no rows at all: measured against
+                # it every day reads "unscheduled" and the whole presence lands in
+                # extra_time at the rest-day/holiday premium. There is nothing to
+                # be late against, so no daily measurement rows are produced -
+                # core's auto check-out cron excludes these people for the same
+                # reason (hr_attendance.py:594).
+                if calendar.flexible_hours:
+                    current_date += timedelta(days=1)
+                    continue
                 attendance_extra_id = self.env['hr.attendance.extra'].sudo().search([
                     ('employee_id', '=', e.id),
                     ('for_date', '=', current_date),
@@ -179,12 +248,14 @@ class HrEmployee(models.Model):
                 # other half of the same mistake: eight hours worked showed as
                 # sixteen, and a record that had been left open for months
                 # lent its whole length to every day it touched.
-                # (Owner's decision, 24.08.2026.) The day is the person's own
-                # (_local_days_window): cut at UTC midnight, a stay begun
-                # between 00:00 and 03:00 in Sofia was filed under the day
-                # before, against that day's schedule.
-                current_date_start, current_date_end = e._local_days_window(
-                    current_date, current_date)
+                # (Owner's decision, 24.08.2026.) The day is the person's own:
+                # cut at UTC midnight, a stay begun between 00:00 and 03:00 in
+                # Sofia was filed under the day before, against that day's
+                # schedule. And a night shift is one day (_working_day):
+                # read page by page, ten at night to six was two hours of work
+                # and six of overtime.
+                working_day = e._working_day(current_date, calendar)
+                current_date_start, current_date_end, night = working_day
 
                 attendances = self.env['hr.attendance'].search([
                     ('employee_id', '=', e.id),
@@ -249,10 +320,11 @@ class HrEmployee(models.Model):
                     # the hours earn what they earn.
                     #
                     # A stay credited to the end of its schedule stays among
-                    # those that can: on a schedule that runs past midnight
-                    # this measurement reads the hours after it as overtime
-                    # (it knows the day, not the shift), and they are
-                    # scheduled work that must not fall off the row.
+                    # those that can: on a calendar whose rows are shifts of
+                    # their own, or one that never stops, this measurement
+                    # reads the hours after midnight as overtime (it knows the
+                    # day), and they are scheduled work that must not fall off
+                    # the row.
                     if not never_badged_out or att._end_of_the_schedule_ahead():
                         overtime_ranges.append((check_in, check_out))
 
@@ -263,10 +335,10 @@ class HrEmployee(models.Model):
                 # here and reused both for the absence-row theoretical time
                 # below and the presence calculation further down.
                 work_time_ranges = e._get_scheduled_work_ranges(
-                    calendar, current_date, tz)
+                    calendar, current_date, tz, working_day=working_day)
                 # What this person owed: the same day minus their own leave.
                 owed_ranges = e._get_scheduled_work_ranges(
-                    calendar, current_date, tz, owed=True)
+                    calendar, current_date, tz, owed=True, working_day=working_day)
 
                 # Check if we have any attendance data to process
                 if not attendance_ranges:
@@ -277,7 +349,9 @@ class HrEmployee(models.Model):
                     # counted directly: theoretical_work_time > 0 and
                     # actual_work_time = 0. Non-working days stay rowless.
                     planned_time = (self._total_time(owed_ranges) / 3600.0) if owed_ranges else 0.0
-                    # Only a day that is over for the person can be missed.
+                    # A night nobody came to is missed once its day is over,
+                    # as core counts it; whoever comes after midnight after
+                    # all has the day measured again.
                     if planned_time > 0 and current_date < e._local_day(now):
                         absence_vals = {
                             'theoretical_work_time': planned_time,
@@ -336,9 +410,10 @@ class HrEmployee(models.Model):
                     att_extra_vals['shift_number'] = shift_number + 1
 
                 # Cap theoretical_work_time at calendar hours_per_day if exceeds 20 hours
-                # This prevents errors from misconfigured calendars or overlapping attendance periods
-                if att_extra_vals.get('theoretical_work_time', None) is not None and att_extra_vals['theoretical_work_time'] > 20:
-                    att_extra_vals['theoretical_work_time'] = min(att_extra_vals['theoretical_work_time'], e.resource_calendar_id.hours_per_day)
+                # This prevents errors from misconfigured calendars or overlapping attendance periods.
+                # A shift over midnight may well be a day and a night long (duty from eight to eight).
+                if not night and att_extra_vals.get('theoretical_work_time', None) is not None and att_extra_vals['theoretical_work_time'] > 20:
+                    att_extra_vals['theoretical_work_time'] = min(att_extra_vals['theoretical_work_time'], calendar.hours_per_day)
 
                 # Apply department tolerance settings
                 if att_extra_vals and (

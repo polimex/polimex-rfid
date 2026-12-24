@@ -2,7 +2,7 @@
 id: hr_attendance_multi_rfid
 title: RFID Attendance
 module: hr_attendance_multi_rfid
-module_version: 19.0.1.6.6
+module_version: 19.0.1.6.7
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee attendance
-last_updated: '2026-12-22'
-source_digest: sha256:c362b552203593e8a096dafb9346c5a9da05b59da73ab1a5301c5871843b8351
+last_updated: '2026-12-24'
+source_digest: sha256:87615e3ab61d906c3f69399868194502cfb7b9138a25a62a4b353703acf0c1db
 depends:
 - hr_rfid
 - hr_attendance
@@ -71,7 +71,7 @@ chunking:
 ---
 
 
-# RFID Attendance - `hr_attendance_multi_rfid` v19.0.1.6.6
+# RFID Attendance - `hr_attendance_multi_rfid` v19.0.1.6.7
 
 Manage employee attendance
 
@@ -83,7 +83,7 @@ Manage employee attendance
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendance_multi_rfid`
-- **Version**: `19.0.1.6.6`
+- **Version**: `19.0.1.6.7`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -355,6 +355,13 @@ badge-out that never happened.
 person's own schedule says for that day, plus the tolerance beside the switch.
 An eight-hour day with four hours of tolerance means a stay is settled once it
 passes twelve.
+
+A night shift is one day. On a schedule from 22:00 to 06:00 the night is judged
+as eight hours from the evening it began in, although the calendar writes it on
+two days (22:00-24:00 and 00:00-06:00 the next morning). Whoever comes in after
+midnight, while the shift is still running, is on that same shift. Enter both
+parts in the working schedule: without the morning part the shift ends at
+midnight.
 
 Right under it, **Forgotten badge** decides WHAT is then recorded:
 
@@ -763,7 +770,7 @@ Python class `HrAttendanceRecalcLog` in `models/attendance_recalc_run.py:718`.  
 | `error_message` | Text | Reason |  | ✓ | Why this person's attendance was not rebuilt, and what to do about it. |
 
 ### `hr.attendance` <a id='model-hr-attendance'></a>
-Python class `HrAttendance` in `models/hr_attendance.py:99`.  Model.  Inherits: `hr.attendance`.
+Python class `HrAttendance` in `models/hr_attendance.py:119`.  Model.  Inherits: `hr.attendance`.
 
 #### Fields
 
@@ -800,7 +807,7 @@ Python class `HrAttendance` in `models/hr_attendance.py:99`.  Model.  Inherits: 
   - calls `super() `_check_validity``
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_employee.py:17`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_employee.py:32`.  Model.  Inherits: `hr.employee`.
 
 #### Notable methods
 
@@ -921,7 +928,8 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_employee.py`
 
-- **`STILL_OPEN`** *(expression)* = `datetime.max`  - line 14
+- **`STILL_OPEN`** *(expression)* = `datetime.max`  - line 21
+- **`A_ROW_REACHES_MIDNIGHT_FROM`** *(scalar)* = `23.98`  - line 25
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -939,6 +947,8 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - Where the scheduled work in core's intervals of a day ends.
 - **`work_goes_on_until(intervals, moment, breaks=())`** - `models/hr_attendance.py:76`
   - Where the scheduled work that goes straight on from a moment ends.
+- **`work_goes_on_since(intervals, moment, breaks=())`** - `models/hr_attendance.py:99`
+  - Where the scheduled work that runs straight up to a moment began.
 
 
 ## Views & Inheritance <a id='views'></a>
@@ -1322,8 +1332,22 @@ re-credits them.
 
 - **`forgotten_badge`** (Boolean, indexed) - the system judged this stay a
   forgotten badge. Set under every policy, so they can all be found.
-- **`_scheduled_day(self)`** - `(hours, span)` for the day of the check-in,
-  from core's `hr.employee._get_expected_attendances`, so leaves, public
+- **`_night_shift(self)`** - `(shift, opens)`: the shift over midnight the
+  stay belongs to, `None` when it belongs to none and is judged by its
+  calendar day. A check-in after midnight, before last night's shift is
+  over, is on that shift; one after the day's other work is over is on
+  tonight's. `opens` is the moment from which earlier stays count for the same
+  shift or day (`_hours_earlier_that_day`).
+- **`hr.employee._night_shift_through(self, day, calendar=None)`** - the one
+  test for a shift that runs through the midnight a day begins with:
+  `NightShift(begins, ends, work)` or `None`. Read from the schedule as it
+  stands on the evening it begins - holidays, leave and a contract that changes
+  at midnight do not shorten the night. A schedule that does not stop has no
+  night shift, nor has a floating one. The daily figures of
+  `hr_attendance_late` ask it too.
+- **`_scheduled_day(self)`** - `(hours, span)` for the shift of the stay or
+  the day of the check-in - the day from core's
+  `hr.employee._get_expected_attendances`, so leaves, public
   holidays and two-week calendars read as they do everywhere else. `(0, 0)`
   on an unscheduled day - no answer, not a small one.
 - **`_max_allowed_stay_hours(self)`** - scheduled hours + the company's
@@ -1332,7 +1356,9 @@ re-credits them.
 - **`_end_of_the_schedule_ahead(self)`** - where the schedule the person came
   in under ends, when that still lay ahead of the check-in: the last scheduled
   minute of the stay's day (`_expected_work_on`, core's intervals, own leave
-  taken off). A schedule that reaches midnight and goes straight on the next
+  taken off), or of what holidays and leave left of the shift over midnight
+  (`hr.employee._shift_goes_on_until`; the whole shift when they left nothing
+  of it). A schedule that reaches midnight and goes straight on the next
   morning is one shift (22:00-06:00 ends at 06:00); a check-in after midnight
   while last evening's shift was still running ends with that shift, the same
   morning. `False` when the check-in is after the schedule's end, on an
@@ -1343,9 +1369,8 @@ re-credits them.
   23:59:59.999999 in core, and one typed as 23:59 a minute short:
   `A_SCHEDULE_REACHES_MIDNIGHT_WITHIN`), `work_goes_on_until` (a break the
   schedule declares - core's lunch rows, `_breaks_on` - does not end the
-  shift), `last_scheduled_moment`. Only the END
-  is read by the shift; whether a stay is forgotten at all is still judged
-  by the hours of its calendar day (`_max_allowed_stay_hours`).
+  shift), `last_scheduled_moment`. Whether a stay is forgotten at all is
+  judged by the same shift (`_max_allowed_stay_hours`).
 - **`_settled_check_out(self)`** - when the stay is taken to have ended:
   check-in + the SPAN of the scheduled day (break included, so a settled day
   is worth a normal one), or, after an earlier stay that day, what is left of
@@ -1718,6 +1743,6 @@ Commit `805151030b` (2019-03-22): Fix create methods to use the new "model_creat
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendance_multi_rfid`
-- Source digest: `sha256:c362b552203593e8a096dafb9346c5a9da05b59da73ab1a5301c5871843b8351`
-- Generated at: `2026-12-22T19:48:49+00:00`
+- Source digest: `sha256:87615e3ab61d906c3f69399868194502cfb7b9138a25a62a4b353703acf0c1db`
+- Generated at: `2026-12-24T12:58:04+00:00`
 - Generator: `polimex_module_knowledge`

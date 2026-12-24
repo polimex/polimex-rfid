@@ -96,6 +96,26 @@ def work_goes_on_until(intervals, moment, breaks=()):
     return end
 
 
+def work_goes_on_since(intervals, moment, breaks=()):
+    """Where the scheduled work that runs straight up to a moment began.
+
+    The other side of work_goes_on_until, a declared break included.
+
+    :return: the moment itself when nothing scheduled runs up to it
+    """
+    scheduled = sorted(
+        [(stop, start, True) for start, stop, _meta in intervals]
+        + [(stop, start, False) for start, stop, _meta in breaks], reverse=True)
+    reached = began = moment
+    for stop, start, is_work in scheduled:
+        if not reaches_midnight(stop, reached):
+            break
+        reached = min(reached, start)
+        if is_work:
+            began = min(began, start)
+    return began
+
+
 class HrAttendance(models.Model):
     _name = 'hr.attendance'
     _inherit = 'hr.attendance'
@@ -262,14 +282,65 @@ class HrAttendance(models.Model):
                  it as such.
         """
         self.ensure_one()
-        intervals = self._expected_work_on(
-            self.employee_id._local_day(self.check_in))
+        shift, opens = self._night_shift()
+        if shift:
+            intervals = shift.work
+        else:
+            # Without the end of last night's shift: whoever comes in after it
+            # is over is not on it.
+            intervals = [row for row in self._expected_work_on(
+                self.employee_id._local_day(self.check_in)) if row[0] >= opens]
         if not intervals:
             return 0.0, 0.0
         hours = sum_intervals(intervals)
-        first = min(start for start, _stop, _meta in intervals)
-        last = last_scheduled_moment(intervals)
+        # Measured as time that passed: over a night the clocks change in, the
+        # hands of the clock are an hour out.
+        as_stored = to_timezone(None)
+        first = as_stored(min(start for start, _stop, _meta in intervals))
+        last = as_stored(last_scheduled_moment(intervals))
         return hours, (last - first).total_seconds() / 3600.0
+
+    def _night_shift(self):
+        """The shift over midnight this stay belongs to, if it belongs to one.
+
+        Ten at night to six stands on two pages of the calendar, and neither
+        is the person's day: Monday's holds two hours of it, Tuesday's the end
+        of one night and the beginning of the next. Whoever came in after
+        midnight, before last night's shift was over, is on that one; whoever
+        came in after the day's other work was over is on tonight's.
+
+        :return: (shift, opens) - hr.employee._night_shift_through, None when
+                 the stay is judged by the day it began on; and the moment
+                 from which an entry counts for the same shift or day.
+        """
+        self.ensure_one()
+        employee = self.employee_id
+        day = employee._local_day(self.check_in)
+        came_in = localized(self.check_in)
+        last_night = employee._night_shift_through(day)
+        if last_night and came_in < last_night.ends:
+            return last_night, self._entries_count_from(last_night, day - timedelta(days=1))
+        tonight = employee._night_shift_through(day + timedelta(days=1))
+        if tonight:
+            opens = self._entries_count_from(tonight, day)
+            if came_in >= opens:
+                return tonight, opens
+        if last_night:
+            return None, last_night.ends
+        return None, employee._local_days_bounds(day, day)[0]
+
+    def _entries_count_from(self, shift, evening):
+        """From when an entry is for this shift: once the work before it is over.
+
+        :param shift: hr.employee._night_shift_through
+        :param evening: date - the day the shift begins on
+        """
+        employee = self.employee_id
+        night_before = employee._night_shift_through(evening)
+        opens = night_before.ends if night_before else employee._local_days_bounds(evening, evening)[0]
+        return max(
+            (stop for start, stop, _meta in self._expected_work_on(evening) if start < shift.begins),
+            default=opens)
 
     def _expected_work_on(self, day):
         """What this person was scheduled to work on one day of their calendar.
@@ -286,8 +357,11 @@ class HrAttendance(models.Model):
         """
         self.ensure_one()
         employee = self.employee_id
-        return list(employee._get_expected_attendances(
-            *employee._local_days_bounds(day, day)))
+        # A holiday entered as a whole day ends a second before midnight, and
+        # leaves that second of a row that runs to 24:00. It is nobody's work.
+        return [
+            row for row in employee._get_expected_attendances(*employee._local_days_bounds(day, day))
+            if row[1] - row[0] > A_SCHEDULE_REACHES_MIDNIGHT_WITHIN]
 
     def _breaks_on(self, day):
         """The breaks this person's schedule declares on one day of their calendar.
@@ -328,27 +402,21 @@ class HrAttendance(models.Model):
             # (_expected_work_on), and its end is the end of nothing.
             return False
         employee = self.employee_id
+        as_stored = to_timezone(None)
+        came_in = localized(self.check_in)
+        one_day = timedelta(days=1)
+        shift, opens = self._night_shift()
+        if shift:
+            # What was left of it: a holiday or the person's own leave from
+            # midnight on ends the shift there. Whoever came in after that
+            # stayed for the shift as it stands in the schedule.
+            owed_until = employee._shift_goes_on_until(shift)
+            return as_stored(owed_until if came_in < owed_until else shift.ends)
         day = employee._local_day(self.check_in)
-        intervals = self._expected_work_on(day)
+        intervals = [row for row in self._expected_work_on(day) if row[0] >= opens]
         if not intervals:
             return False
-        one_day = timedelta(days=1)
-        day_begins, next_day_begins = employee._local_days_bounds(day, day)
-        came_in = localized(self.check_in)
-        as_stored = to_timezone(None)
-
-        if intervals[0][0] <= day_begins:
-            # The day opens at work. Where yesterday's schedule ran up to this
-            # midnight, that is the rest of last evening's shift.
-            the_day_before = self._expected_work_on(day - one_day)
-            if the_day_before and reaches_midnight(
-                    last_scheduled_moment(the_day_before), day_begins):
-                rest_of_last_night = work_goes_on_until(
-                    intervals, day_begins, self._breaks_on(day))
-                # A shift, not a schedule that fills the whole day.
-                a_shift = not reaches_midnight(rest_of_last_night, next_day_begins)
-                if a_shift and came_in < rest_of_last_night:
-                    return as_stored(rest_of_last_night)
+        _day_begins, next_day_begins = employee._local_days_bounds(day, day)
 
         end = last_scheduled_moment(intervals)
         if reaches_midnight(end, next_day_begins):
@@ -419,8 +487,10 @@ class HrAttendance(models.Model):
         """
         self.ensure_one()
         employee = self.employee_id
-        day = employee._local_day(self.check_in)
-        start, _end = employee._local_days_window(day, day)
+        # A night is one day of work: what came before midnight counts too, and
+        # the night before takes nothing from this one.
+        _shift, opens = self._night_shift()
+        start = to_timezone(None)(opens)
         return sum(self.search([
             ('employee_id', '=', employee.id),
             ('check_in', '>=', start),
@@ -531,12 +601,8 @@ class HrAttendance(models.Model):
         settled here are mostly still open.
         """
         self.ensure_one()
-        employee = self.employee_id
-        day = employee._local_day(self.check_in)
-        versions = employee.sudo()._get_versions_with_contract_overlap_with_period(day, day)
-        in_force = versions.filtered(lambda v: v.date_start <= day <= (v.date_end or date.max))
-        calendar = in_force[:1].resource_calendar_id if versions else employee.resource_calendar_id
-        return calendar or employee.company_id.resource_calendar_id
+        return self.employee_id._calendar_in_force(
+            self.employee_id._local_day(self.check_in))
 
     def _end_after_worked_hours(self, hours):
         """The first second at which this stay is worth `hours`, as core counts it.

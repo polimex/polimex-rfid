@@ -233,8 +233,22 @@ re-credits them.
 
 - **`forgotten_badge`** (Boolean, indexed) - the system judged this stay a
   forgotten badge. Set under every policy, so they can all be found.
-- **`_scheduled_day(self)`** - `(hours, span)` for the day of the check-in,
-  from core's `hr.employee._get_expected_attendances`, so leaves, public
+- **`_night_shift(self)`** - `(shift, opens)`: the shift over midnight the
+  stay belongs to, `None` when it belongs to none and is judged by its
+  calendar day. A check-in after midnight, before last night's shift is
+  over, is on that shift; one after the day's other work is over is on
+  tonight's. `opens` is the moment from which earlier stays count for the same
+  shift or day (`_hours_earlier_that_day`).
+- **`hr.employee._night_shift_through(self, day, calendar=None)`** - the one
+  test for a shift that runs through the midnight a day begins with:
+  `NightShift(begins, ends, work)` or `None`. Read from the schedule as it
+  stands on the evening it begins - holidays, leave and a contract that changes
+  at midnight do not shorten the night. A schedule that does not stop has no
+  night shift, nor has a floating one. The daily figures of
+  `hr_attendance_late` ask it too.
+- **`_scheduled_day(self)`** - `(hours, span)` for the shift of the stay or
+  the day of the check-in - the day from core's
+  `hr.employee._get_expected_attendances`, so leaves, public
   holidays and two-week calendars read as they do everywhere else. `(0, 0)`
   on an unscheduled day - no answer, not a small one.
 - **`_max_allowed_stay_hours(self)`** - scheduled hours + the company's
@@ -243,7 +257,9 @@ re-credits them.
 - **`_end_of_the_schedule_ahead(self)`** - where the schedule the person came
   in under ends, when that still lay ahead of the check-in: the last scheduled
   minute of the stay's day (`_expected_work_on`, core's intervals, own leave
-  taken off). A schedule that reaches midnight and goes straight on the next
+  taken off), or of what holidays and leave left of the shift over midnight
+  (`hr.employee._shift_goes_on_until`; the whole shift when they left nothing
+  of it). A schedule that reaches midnight and goes straight on the next
   morning is one shift (22:00-06:00 ends at 06:00); a check-in after midnight
   while last evening's shift was still running ends with that shift, the same
   morning. `False` when the check-in is after the schedule's end, on an
@@ -254,9 +270,8 @@ re-credits them.
   23:59:59.999999 in core, and one typed as 23:59 a minute short:
   `A_SCHEDULE_REACHES_MIDNIGHT_WITHIN`), `work_goes_on_until` (a break the
   schedule declares - core's lunch rows, `_breaks_on` - does not end the
-  shift), `last_scheduled_moment`. Only the END
-  is read by the shift; whether a stay is forgotten at all is still judged
-  by the hours of its calendar day (`_max_allowed_stay_hours`).
+  shift), `last_scheduled_moment`. Whether a stay is forgotten at all is
+  judged by the same shift (`_max_allowed_stay_hours`).
 - **`_settled_check_out(self)`** - when the stay is taken to have ended:
   check-in + the SPAN of the scheduled day (break included, so a settled day
   is worth a normal one), or, after an earlier stay that day, what is left of

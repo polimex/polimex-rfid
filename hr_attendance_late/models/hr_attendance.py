@@ -39,16 +39,21 @@ class HrAttendance(models.Model):
 
         Pattern: Similar to hr.attendance._get_attendances_dates()
 
-        The days are the person's own (hr.employee._local_day), the ones the
-        daily figures are filed under - not the UTC dates of the two moments.
+        The days are the ones the daily figures are filed under
+        (hr.employee._working_day_of) - not the UTC dates of the two moments.
         """
         employee_dates = defaultdict(set)
         for attendance in attendances:
             employee = attendance.employee_id
-            if attendance.check_in:
+            if attendance.in_mode == 'technical':
+                # Core's mark of a day nobody came, put at its midnight: it is
+                # about that day, not about the shift that ends in it.
                 employee_dates[employee].add(employee._local_day(attendance.check_in))
+                continue
+            if attendance.check_in:
+                employee_dates[employee].add(employee._working_day_of(attendance.check_in))
             if attendance.check_out:
-                employee_dates[employee].add(employee._local_day(attendance.check_out))
+                employee_dates[employee].add(employee._working_day_of(attendance.check_out))
         return employee_dates
 
     def _batch_update_extra_attendance(self, employee_dates):

@@ -7,6 +7,18 @@ The attendance sheet of a department for a month (form 76, "Таблица за
 the month, a cell per day with the hours worked or the letter of the
 absence, and the totals the NSI template asks for.
 
+Configuration
+=============
+
+1. Give every time-off type its Form 76 letter: **Time Off ->
+   Configuration -> Time Off Types**, open the type, group *Form 76
+   Description*.
+2. Fill in the contract dates, the working schedule and the **Timezone** of
+   every employee: they decide who is on the sheet and which days are days
+   off.
+3. Fill in the internal number of the employee, if the company uses one: it
+   is printed beside the name.
+
 Usage
 =====
 
@@ -21,7 +33,10 @@ the days off of the employee's schedule and the public holidays of the
 employee's own company, as they live them, in their own
 **Timezone** (employee form, *Settings* tab) - the same days the worked
 hours in the form are filed under. A night shift that begins at midnight
-is therefore marked on its own day, not on the evening before.
+is therefore marked on its own day, not on the evening before. One that
+begins in the evening and runs through midnight is the day of that
+evening: when the last night of the week ends on Saturday morning,
+Saturday is a day off ("Н").
 
 What the columns hold
 ---------------------
