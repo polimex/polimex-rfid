@@ -358,6 +358,9 @@ class HrRfidDoor(models.Model):
     def get_cards(self, access_groups=None, all=True):
         """
         Returns a list of tuples (card, time_schedule) for which the card potentially has access to this door
+
+        :param all: also the cards of members whose access has not started, has
+                    expired or has no visits left
         """
         if access_groups is None:
             acc_gr_rels = self.access_group_ids
@@ -366,16 +369,16 @@ class HrRfidDoor(models.Model):
                 ('id', 'in', self.access_group_ids.ids),
                 ('access_group_id', 'in', access_groups.ids),
             ])
-        # filter inactive relations
-        if not all:
-            acc_gr_rels = acc_gr_rels.filtered(lambda r: r.state)
         ret = []
         for rel in acc_gr_rels:
             ts_id = rel.time_schedule_id
             acc_gr = rel.access_group_id
             alarm_right = rel.alarm_rights
-            employees = acc_gr.mapped('all_employee_ids').mapped('employee_id')
-            contacts = acc_gr.mapped('all_contact_ids').mapped('contact_id')
+            employee_rels, contact_rels = acc_gr.all_employee_ids, acc_gr.all_contact_ids
+            if not all:
+                employee_rels, contact_rels = employee_rels._filter_active(), contact_rels._filter_active()
+            employees = employee_rels.mapped('employee_id')
+            contacts = contact_rels.mapped('contact_id')
             cards = employees.mapped('hr_rfid_card_ids') + contacts.mapped('hr_rfid_card_ids')
             for card in cards:
                 ret.append((card, ts_id, alarm_right))
@@ -773,7 +776,7 @@ class HrRfidCardDoorRel(models.Model):
         :param access_group: Which access groups to go through when searching for the cards. If None will
         go through all the access groups the door is in
         """
-        potential_cards = door_id.get_cards(access_group)
+        potential_cards = door_id.get_cards(access_group, all=False)
         for card, ts, alarm_right in potential_cards:
             self.check_relevance_fast(card, door_id, ts, alarm_right)
 

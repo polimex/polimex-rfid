@@ -207,6 +207,25 @@ class HrRfidCard(models.Model):
         door_rel_ids = access_groups.sudo().mapped('all_door_ids')
         return [(rel.door_id, rel.time_schedule_id, rel.alarm_rights) for rel in door_rel_ids]
 
+    def _take_the_doors_of_the_holder(self, old_pin):
+        """The card changed hands: it opens what the new holder may open now.
+
+        A door both may open is written again when the schedule or the alarm
+        rights differ - they are the holder's, not the card's. So is the PIN,
+        which the controller keeps with the card.
+
+        :param old_pin: the PIN of the holder before
+        """
+        self.ensure_one()
+        given = {}
+        for door, schedule, alarm_right in self.get_potential_access_doors():
+            given.setdefault(door, (schedule, alarm_right))
+        self.door_rel_ids.filtered(
+            lambda rel: given.get(rel.door_id) != (rel.time_schedule_id, rel.alarm_right)).unlink()
+        if (old_pin or '') != (self.sudo().pin_code or ''):
+            self.door_rel_ids.pin_code_changed()
+        self.env['hr.rfid.card.door.rel'].update_card_rels(self)
+
     def door_compatible(self, door_id):
         # door_id = self.env['hr.rfid.door'].sudo().browse(door_id.id)
         return self.card_type == door_id.card_type \
@@ -353,15 +372,12 @@ class HrRfidCard(models.Model):
 
         vals = self._note_why_it_stops(vals)
 
-        for card in self:
-            old_number = str(card.internal_number)[:]
-            old_owner = card.get_owner()
-            old_active = card.active
-            old_card_type_id = card.card_type
-            old_cloud = card.cloud_card
-
-            super().write(vals)
-
+        before = [(
+            card, str(card.internal_number), card.get_owner(), card.sudo().pin_code,
+            card.active, card.card_type, card.cloud_card,
+        ) for card in self]
+        super().write(vals)
+        for card, old_number, old_owner, old_pin, old_active, old_card_type_id, old_cloud in before:
             if len(card.employee_id) > 0 and len(card.contact_id) > 0:
                 raise exceptions.ValidationError(invalid_user_and_contact_msg)
 
@@ -373,13 +389,7 @@ class HrRfidCard(models.Model):
                 card.door_rel_ids.card_number_changed(old_number)
 
             if old_owner != card.get_owner() and old_owner:
-                old_owner_doors = old_owner.get_doors()
-                new_owner_doors = card.get_owner().get_doors()
-                removed_doors = old_owner_doors - new_owner_doors
-                added_doors = new_owner_doors - old_owner_doors
-                rel_env._remove_cards(card, removed_doors)
-                for door in added_doors:
-                    rel_env.check_relevance_fast(card, door)
+                card._take_the_doors_of_the_holder(old_pin)
 
             if old_active != card.active:
                 if card.active is False:

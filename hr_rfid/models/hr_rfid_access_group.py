@@ -405,8 +405,8 @@ class HrRfidAccessGroup(models.Model):
 
     def _create_add_door_commands(self, doors):
         card_rel_env = self.env['hr.rfid.card.door.rel']
-        employees = self.all_employee_ids.mapped('employee_id')
-        contacts = self.all_contact_ids.mapped('contact_id')
+        employees = self.all_employee_ids._filter_active().mapped('employee_id')
+        contacts = self.all_contact_ids._filter_active().mapped('contact_id')
         cards = employees.mapped('hr_rfid_card_ids') + contacts.mapped('hr_rfid_card_ids')
         for door in doors:
             for card in cards:
@@ -706,11 +706,13 @@ class HrRfidAccessGroupRelations(models.AbstractModel):
                 lambda agr: door_id in agr.access_group_id.door_ids.mapped('door_id'))
 
     def _filter_active(self, dt=None):
+        """The memberships that give access at a moment: started, not expired
+        and with visits left."""
         res = self.env[self._name]
         for_date = dt or fields.Datetime.now()
         for agcr in self:
             if agcr.activate_on <= for_date and (
-                    not agcr.expiration or agcr.expiration > for_date):
+                    not agcr.expiration or agcr.expiration > for_date) and agcr.active_for_visits():
                 res += agcr
         return res
 

@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-06-23 09:57+0000\n"
-"PO-Revision-Date: 2026-12-04 13:48\n"
+"PO-Revision-Date: 2026-12-24 15:06\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -1257,8 +1257,8 @@ msgstr "Икона за тип дейност"
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_add_card_action
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_sys_ev_wiz_action
-#: model:onboarding.onboarding.step,button_text:hr_rfid.onboarding_step_register_card
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_sys_ev_view_form
+#: model:onboarding.onboarding.step,button_text:hr_rfid.onboarding_step_register_card
 msgid "Add Card"
 msgstr "Добавяне на карта"
 
@@ -1274,8 +1274,8 @@ msgstr "Добавяне на врати"
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_webstack_manual_create_action
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_create_module_manual
-#: model:onboarding.onboarding.step,button_text:hr_rfid.onboarding_step_add_webstack
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
+#: model:onboarding.onboarding.step,button_text:hr_rfid.onboarding_step_add_webstack
 msgid "Add Module"
 msgstr "Добавяне на модул"
 
@@ -1744,12 +1744,6 @@ msgid "Are you sure to turn Emergency mode for the group"
 msgstr "Сигурни ли сте, че искате да включите авариен режим за групата"
 
 #. module: hr_rfid
-#. odoo-javascript
-#: code:addons/hr_rfid/static/src/components/onboarding/onboarding.js:0
-msgid "Are you sure you want to hide these configuration steps?"
-msgstr "Сигурни ли сте, че искате да скриете тези стъпки на конфигурацията?"
-
-#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_time_schedule_view_form
 msgid "Are you sure you want to reset the time schedule data?"
 msgstr "Сигурни ли сте, че искате да нулирате данните за графика?"
@@ -2002,10 +1996,12 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__inputs_mask
 msgid ""
 "Binary mask that defines the type of each input (NC/NO). Each bit represents"
-" one input: 1 = Normally Closed, 0 = Normally Open."
+" one input: 1 = active when closed (NO contact), 0 = active when open (NC "
+"contact)."
 msgstr ""
 "Двоична маска, която определя типа на всеки вход (NC/NO). Всеки бит "
-"представлява един вход: 1 = Нормално затворен, 0 = Нормално отворен."
+"представлява един вход: 1 = активен при затворен контакт (NO), 0 = активен "
+"при отворен контакт (NC)."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__rights_data
@@ -2104,57 +2100,57 @@ msgstr "Брой карти"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__2
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__2
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__2
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__2
 msgid "Card Denied"
 msgstr "Картата е отказана"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__4
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__4
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__4
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__4
 msgid "Card Denied APB"
 msgstr "Картата е отказана APB"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__8
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__8
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__8
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__8
 msgid "Card Denied Insert"
 msgstr "Картата е отказана при вмъкване"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__3
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__3
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__3
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__3
 msgid "Card Denied T/S"
 msgstr "Картата е отказана T/S"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__9
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__9
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__9
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__9
 msgid "Card Ejected"
 msgstr "Картата е извадена"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__1
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__1
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__1
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__1
 msgid "Card Granted"
 msgstr "Достъп разрешен"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__6
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__6
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__6
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__6
 msgid "Card Granted (no entry)"
 msgstr "Достъп разрешен (без влизане)"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__7
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__7
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__7
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__7
 msgid "Card Granted Insert"
 msgstr "Достъп разрешен при поставяне"
 
@@ -2398,6 +2394,15 @@ msgid "Change and Apply for Everyone"
 msgstr "Промяна и прилагане за всички"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_input_mask__waits_to_be_sent
+msgid ""
+"Changed before the controller had said how its inputs are set: sent as soon "
+"as it answers."
+msgstr ""
+"Променено, преди контролерът да е съобщил как са настроени входовете му: "
+"изпраща се веднага щом той отговори."
+
+#. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_access_group_check_doors_action
 msgid "Check Doors"
 msgstr "Проверка на врати"
@@ -2430,6 +2435,19 @@ msgstr ""
 "Отметнете това, за да премахнете всички текущи групи за достъп, преди да "
 "добавите новите. Използвайте внимателно - това ще отмени всички съществуващи"
 " права за достъп."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_input_mask__i_mask
+msgid ""
+"Checked (as from the factory): the input is active when its contact closes -"
+" for a normally open (NO) button or sensor. Unchecked: the input is active "
+"when its contact opens or nothing is connected - for a normally closed (NC) "
+"one."
+msgstr ""
+"С отметка (както е фабрично): входът е активен, когато контактът му се "
+"затвори - за нормално отворен (NO) бутон или датчик. Без отметка: входът е "
+"активен, когато контактът му се отвори или към него не е свързано нищо - за "
+"нормално затворен (NC)."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__child_ids
@@ -3137,13 +3155,6 @@ msgstr ""
 #: code:addons/hr_rfid/controllers/main.py:0
 msgid "Could not find the card"
 msgstr "Картата не е намерена"
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_card.py:0
-msgid "Could not generate a unique barcode card number after %d attempts."
-msgstr ""
-"Не можа да се генерира уникален номер на карта за баркод след %d опита."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_system__occurrences
@@ -3965,7 +3976,7 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_digest_digest
 msgid "Digest"
-msgstr "Обзорен бюлетин"
+msgstr "Публикация"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__http_link
@@ -4488,9 +4499,15 @@ msgid "Emergency Group"
 msgstr "Група за спешни случаи"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__emergency_input
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_io_table_row__event_number__19
 msgid "Emergency Input"
 msgstr "Вход за спешни случаи"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__emergency_input_when_open
+msgid "Emergency Input When Open"
+msgstr "Вход за спешни случаи при отворен контакт"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_form_view
@@ -5531,18 +5548,6 @@ msgstr ""
 "сканиране на баркод."
 
 #. module: hr_rfid
-#. odoo-javascript
-#: code:addons/hr_rfid/static/src/components/onboarding/onboarding.js:0
-msgid "Hide"
-msgstr "Скриване"
-
-#. module: hr_rfid
-#. odoo-javascript
-#: code:addons/hr_rfid/static/src/components/onboarding/onboarding.js:0
-msgid "Hide onboarding tips"
-msgstr "Скриване на съветите за въвеждане"
-
-#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__high_temperature
 msgid "High Temperature"
 msgstr "Висока температура"
@@ -5574,9 +5579,9 @@ msgstr "Почивeн ден"
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__12
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__12
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__12
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__12
 msgid "Hotel Button Pressed"
 msgstr "Натиснат бутон \"Хотел\""
 
@@ -6068,6 +6073,11 @@ msgid "Inheritors"
 msgstr "Наследници"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid "Input"
+msgstr "Вход"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__input_js
 msgid "Input JSON"
 msgstr "Входен JSON"
@@ -6098,17 +6108,6 @@ msgid "Input must be unique!"
 msgstr "Входът трябва да е уникален!"
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_input_mask__i_mask
-msgid ""
-"Input type configuration: Checked = Normally Closed (NC), Unchecked = "
-"Normally Open (NO). NC means the circuit is closed when inactive, NO means "
-"the circuit is open when inactive."
-msgstr ""
-"Конфигурация на типа вход: Отметка = Нормално затворен (НЗ), Без отметка = "
-"Нормално отворен (НО). НЗ означава, че веригата е затворена, когато е "
-"неактивна, НО означава, че веригата е отворена, когато е неактивна."
-
-#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__io_table
 msgid "Input/Output Table"
 msgstr "Таблица Вход/Изход"
@@ -6118,6 +6117,11 @@ msgstr "Таблица Вход/Изход"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_input_mask__input_count
 msgid "Inputs"
 msgstr "Входове"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__inputs_known
+msgid "Inputs Known"
+msgstr "Известни входове"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__inputs_mask
@@ -8730,12 +8734,6 @@ msgid "Refresh status"
 msgstr "Обнови статуса"
 
 #. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/onboarding_onboarding_step.py:0
-msgid "Register Card"
-msgstr "Регистриране на карта"
-
-#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_add_card_action
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_sys_ev_wiz_action
 msgid ""
@@ -8774,6 +8772,11 @@ msgstr "Връзка между групи за достъп и служител
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__relay_output_mask
 msgid "Relay Output Mask"
 msgstr "Маска на релеен изход"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__relay_output_mask_waits
+msgid "Relay Output Mask Waits"
+msgstr "Маската на релеен изход чака"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__relay_time_factor
@@ -8920,8 +8923,8 @@ msgstr "Заявка"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__64
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__64
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__64
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__64
 msgid "Request Instructions"
 msgstr "Инструкции за заявка"
 
@@ -10282,6 +10285,26 @@ msgid "The contacts whose access permissions you want to modify."
 msgstr "Контактите, чиито права за достъп искате да промените."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid ""
+"The controller has not said yet how its inputs are set. A change made here is\n"
+"                                        sent as soon as it answers."
+msgstr ""
+"Контролерът още не е съобщил как са настроени входовете му. Направената тук промяна се\n"
+"                                        изпраща веднага щом той отговори."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__inputs_known
+msgid ""
+"The controller has said how its inputs are set. Until then a change of an "
+"input waits for its answer: all inputs are written together, and one written"
+" without knowing it could open the doors."
+msgstr ""
+"Контролерът е съобщил как са настроени входовете му. Дотогава промяната на "
+"вход изчаква отговора му: всички входове се записват заедно и ако един бъде "
+"записан, без това да е известно, вратите може да се отворят."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The controller mode value is invalid. Please check it!"
@@ -10374,6 +10397,15 @@ msgid ""
 msgstr ""
 "Вратите, които ще бъдат отворени или затворени. Можете да изберете множество"
 " врати, за да ги контролирате едновременно."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__emergency_input_when_open
+msgid ""
+"The emergency input is set to be active when its contact opens: with nothing"
+" connected to it, the doors open and stay open."
+msgstr ""
+"Входът за спешни случаи е настроен да е активен при отваряне на контакта му:"
+" когато към него не е свързано нищо, вратите се отварят и остават отворени."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_employee_rel__employee_id
@@ -10548,6 +10580,16 @@ msgid "The number is not in range"
 msgstr "Числото не е в обхвата"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__emergency_input
+msgid ""
+"The number of the input the fire panel is connected to on this controller; 0"
+" when the model has none or its firmware does not turn that input over."
+msgstr ""
+"Номерът на входа на този контролер, към който е свързан пожароизвестителният"
+" панел; 0, когато моделът няма такъв вход или фърмуерът му не обръща този "
+"вход."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__controller_id
 msgid ""
 "The physical RFID controller device that manages card readers and access "
@@ -10644,6 +10686,15 @@ msgstr ""
 "Режимът на четеца беше променен оттук, преди контролерът да отчете "
 "настройката на графика на четеца. Режимът се изпраща веднага щом контролерът"
 " я отчете, така че графикът, зададен на контролера, да се запази."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__relay_output_mask_waits
+msgid ""
+"The relay output setting was changed before the controller had said how its "
+"inputs are set: sent as soon as it answers."
+msgstr ""
+"Настройката на релейния изход е променена, преди контролерът да е съобщил "
+"как са настроени входовете му: изпраща се веднага щом той отговори."
 
 #. module: hr_rfid
 #. odoo-python
@@ -11707,6 +11758,11 @@ msgstr ""
 "12-24V). Наблюдавайте за стабилност на захранването."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_input_mask__waits_to_be_sent
+msgid "Waits To Be Sent"
+msgstr "Чака изпращане"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
 msgid "Web"
 msgstr "Уеб"
@@ -12095,15 +12151,15 @@ msgstr "Зона"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__10
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__10
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__10
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__10
 msgid "Zone Arm"
 msgstr "Активиране на зона"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__5
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__5
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__5
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__5
 msgid "Zone Arm Denied"
 msgstr "Отказано активиране на зона"
 
@@ -12126,15 +12182,15 @@ msgstr "Брой зони"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__11
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__11
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__11
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__11
 msgid "Zone Disarm"
 msgstr "Деактивиране на зона"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__15
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__15
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__15
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__15
 msgid "Zone Disarm Denied"
 msgstr "Отказано деактивиране на зона"
 
@@ -12332,6 +12388,19 @@ msgid "in Zones"
 msgstr "в Зони"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid ""
+"is the emergency input, and\n"
+"                                        it is unchecked: with nothing connected to it, the doors open and stay open. Leave it\n"
+"                                        unchecked only when the fire panel is connected to it through a normally closed (NC)\n"
+"                                        contact."
+msgstr ""
+"е входът за спешни случаи и\n"
+"                                        е без отметка: когато към него не е свързано нищо, вратите се отварят и остават отворени. Оставете го\n"
+"                                        без отметка само когато пожароизвестителният панел е свързан към него чрез нормално затворен (NC)\n"
+"                                        контакт."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "or"
 msgstr "или"
@@ -12470,8 +12539,8 @@ msgid ""
 " of the controller."
 msgstr ""
 "В редовете \"Забавяне при включване\" и \"Забавяне при изключване\" се "
-"запазват само Изх1 - Изход4. Изх5 - Изход8 показват дали алармените линии "
-"са включени; превключвайте ги от алармените линии на контролера."
+"запазват само Изх1 - Изход4. Изх5 - Изход8 показват дали алармените линии са"
+" включени; превключвайте ги от алармените линии на контролера."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__alarm_delays_asked

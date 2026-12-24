@@ -24,3 +24,6 @@ from . import test_exit_buttons_of_two_doors
 from . import test_a_refusal_of_a_module_is_told
 from . import test_doors_opened_without_a_card
 from . import test_a_damaged_answer_drops_no_change
+from . import test_inputs_eight_and_up
+from . import test_a_card_opens_what_its_holder_may_now
+from . import test_vending_texts_are_in_the_catalog
