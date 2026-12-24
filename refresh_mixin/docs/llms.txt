@@ -7,7 +7,7 @@ audience:
 - user
 summary: Refresh Mixin for Odoo models
 last_updated: '2026-12-24'
-source_digest: sha256:6e6476f81d3703588486f8aa9e041b75d97e3e16cb3bffb74f3991de4eb6bb8f
+source_digest: sha256:13e4658dc948db4322bb48e00d6a3760f01fa18fcd275dc1ffd5c2df55488498
 companion_doc: llms-full.md
 ---
 
@@ -56,3 +56,6 @@ the search stay as they are when it reloads. A list reloads when one of the
 records it shows is changed, or when a new record is created in one of the
 companies you work in.
 Deleting a record does not refresh the open screens.
+
+Only employees who may read the records are told about a change. A portal user
+or a visitor of the website is not.

@@ -2,7 +2,7 @@
 id: refresh_mixin
 title: Polimex Refresh Mixin
 module: refresh_mixin
-module_version: 19.0.1.6.0
+module_version: 19.0.1.6.1
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Refresh Mixin for Odoo models
 last_updated: '2026-12-24'
-source_digest: sha256:6e6476f81d3703588486f8aa9e041b75d97e3e16cb3bffb74f3991de4eb6bb8f
+source_digest: sha256:13e4658dc948db4322bb48e00d6a3760f01fa18fcd275dc1ffd5c2df55488498
 depends:
 - web
 - bus
@@ -20,6 +20,7 @@ depends:
 entities:
   primary: refresh.mixin
   related:
+  - ir.websocket
   - res.company
 keywords:
 - company
@@ -28,6 +29,7 @@ keywords:
 - odoo
 - refresh
 - res
+- websocket
 license: LGPL-3
 author: Polimex Team <software@polimex.co>
 category: Technical
@@ -35,7 +37,7 @@ installable: true
 application: false
 auto_install: false
 counts:
-  models: 2
+  models: 3
   views: 1
   access_rules: 0
   record_rules: 0
@@ -60,7 +62,7 @@ chunking:
 ---
 
 
-# Polimex Refresh Mixin - `refresh_mixin` v19.0.1.6.0
+# Polimex Refresh Mixin - `refresh_mixin` v19.0.1.6.1
 
 Refresh Mixin for Odoo models
 
@@ -72,7 +74,7 @@ Refresh Mixin for Odoo models
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `refresh_mixin`
-- **Version**: `19.0.1.6.0`
+- **Version**: `19.0.1.6.1`
 - **Category**: Technical
 - **License**: LGPL-3
 - **Author**: Polimex Team <software@polimex.co>
@@ -119,6 +121,9 @@ records it shows is changed, or when a new record is created in one of the
 companies you work in.
 Deleting a record does not refresh the open screens.
 
+Only employees who may read the records are told about a change. A portal user
+or a visitor of the website is not.
+
 Developer notes
 ===============
 
@@ -130,7 +135,13 @@ Server side, the model inherits ``refresh.mixin``:
   announced, such as the time of the last contact with a device;
 * ``get_company_ids()`` is overridden when a record concerns several
   companies, or takes its company from another record;
-* ``_get_refresh_payload_extra()`` adds data to the notice.
+* ``_get_refresh_payload_extra()`` adds data to the notice. Every internal
+  user with read access to the model hears it, whatever the record rules and
+  the company say: add flags, never names or other values.
+
+The channel ``polimex.<model>`` is given only to an internal user with read
+access to the model (``ir.websocket``); a module that inherits the mixin needs
+no check of its own.
 
 Every notice is a row in the bus table, so a model written every few seconds
 announces its changes in batches, not one by one.
@@ -176,6 +187,9 @@ Installation requirements and configuration entry points. Use this section to an
 ## Models <a id='models'></a>
 Each model below is an atomic concept: one H3 per model. Inherited models (extending core) are marked explicitly.
 
+### `ir.websocket` <a id='model-ir-websocket'></a>
+Python class `IrWebsocket` in `models/ir_websocket.py:6`.  AbstractModel.  Inherits: `ir.websocket`.
+
 ### `refresh.mixin` <a id='model-refresh-mixin'></a>
 Python class `RefreshMixin` in `models/refresh_mixin.py:6`.  AbstractModel.  Description: *Model Refresh Mixin*.
 
@@ -209,7 +223,12 @@ Python class `Company` in `models/res_company.py:4`.  Model.  Inherits: `res.com
 
 ## Module Constants <a id='constants'></a>
 
-No module-level UPPER_CASE constants are declared by this module.
+UPPER_CASE module-level assignments - rates, mappings, priority tables, status maps. Answer 'what values does the module hard-code?' here.
+
+
+### `models/ir_websocket.py`
+
+- **`CHANNEL_PREFIX`** *(scalar)* = `'polimex.'`  - line 3
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -304,6 +323,6 @@ Commit `b44350f777` (2025-12-19): [FIX] refresh_mixin: Add missing res_company m
 ## Source provenance <a id='provenance'></a>
 
 - Module: `refresh_mixin`
-- Source digest: `sha256:6e6476f81d3703588486f8aa9e041b75d97e3e16cb3bffb74f3991de4eb6bb8f`
-- Generated at: `2026-12-24T10:54:26+00:00`
+- Source digest: `sha256:13e4658dc948db4322bb48e00d6a3760f01fa18fcd275dc1ffd5c2df55488498`
+- Generated at: `2026-12-24T20:32:29+00:00`
 - Generator: `polimex_module_knowledge`

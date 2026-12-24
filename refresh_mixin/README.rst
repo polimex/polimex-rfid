@@ -34,6 +34,9 @@ records it shows is changed, or when a new record is created in one of the
 companies you work in.
 Deleting a record does not refresh the open screens.
 
+Only employees who may read the records are told about a change. A portal user
+or a visitor of the website is not.
+
 Developer notes
 ===============
 
@@ -45,7 +48,13 @@ Server side, the model inherits ``refresh.mixin``:
   announced, such as the time of the last contact with a device;
 * ``get_company_ids()`` is overridden when a record concerns several
   companies, or takes its company from another record;
-* ``_get_refresh_payload_extra()`` adds data to the notice.
+* ``_get_refresh_payload_extra()`` adds data to the notice. Every internal
+  user with read access to the model hears it, whatever the record rules and
+  the company say: add flags, never names or other values.
+
+The channel ``polimex.<model>`` is given only to an internal user with read
+access to the model (``ir.websocket``); a module that inherits the mixin needs
+no check of its own.
 
 Every notice is a row in the bus table, so a model written every few seconds
 announces its changes in batches, not one by one.

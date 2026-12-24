@@ -1,0 +1,87 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* refresh_mixin
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 20:31+0000\n"
+"PO-Revision-Date: 2026-12-24 22:31\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: bg\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: refresh_mixin
+#: model:ir.model,name:refresh_mixin.model_res_company
+msgid "Companies"
+msgstr "Фирми"
+
+#. module: refresh_mixin
+#: model:ir.model.fields,field_description:refresh_mixin.field_ir_websocket__display_name
+#: model:ir.model.fields,field_description:refresh_mixin.field_refresh_mixin__display_name
+#: model:ir.model.fields,field_description:refresh_mixin.field_res_company__display_name
+msgid "Display Name"
+msgstr "Име за показване"
+
+#. module: refresh_mixin
+#: model:ir.model.fields,help:refresh_mixin.field_res_company__realtime_refresh
+msgid ""
+"Enable automatic refresh of views when data changes.\n"
+"\n"
+"• When enabled: Views automatically update when records change\n"
+"• Live updates: Users see changes immediately without manual page refresh\n"
+"• Performance: Uses browser notifications to update only when necessary\n"
+"• Use cases: Control rooms, monitoring, real-time dashboards\n"
+"\n"
+"Note: Requires modern browser with WebSocket support."
+msgstr ""
+"Включване на автоматичното опресняване на изгледите при промяна на данните.\n"
+"\n"
+"• Когато е включено: Изгледите се актуализират автоматично при промяна на записите\n"
+"• Актуализации на живо: Потребителите виждат промените веднага, без да опресняват страницата ръчно\n"
+"• Производителност: Използват се известия в браузъра, за да се актуализира само когато е необходимо\n"
+"• Приложения: Контролни зали, мониторинг, табла за управление в реално време\n"
+"\n"
+"Забележка: Необходим е съвременен браузър с поддръжка на WebSocket."
+
+#. module: refresh_mixin
+#: model:ir.model.fields,field_description:refresh_mixin.field_ir_websocket__id
+#: model:ir.model.fields,field_description:refresh_mixin.field_refresh_mixin__id
+#: model:ir.model.fields,field_description:refresh_mixin.field_res_company__id
+msgid "ID"
+msgstr "ID"
+
+#. module: refresh_mixin
+#: model:ir.model,name:refresh_mixin.model_refresh_mixin
+msgid "Model Refresh Mixin"
+msgstr "Миксин за опресняване на модели"
+
+#. module: refresh_mixin
+#: model_terms:ir.ui.view,arch_db:refresh_mixin.view_company_form_realtime_refresh
+msgid "Real-time Updates"
+msgstr "Актуализации в реално време"
+
+#. module: refresh_mixin
+#: model:ir.model.fields,field_description:refresh_mixin.field_res_company__realtime_refresh
+msgid "Real-time View Refresh"
+msgstr "Опресняване на изгледите в реално време"
+
+#. module: refresh_mixin
+#: model:ir.model,name:refresh_mixin.model_ir_websocket
+msgid "websocket message handling"
+msgstr "обработка на съобщения през websocket"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_refresh_mixin
+msgid "Polimex Refresh Mixin"
+msgstr "Polimex миксин за опресняване"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_refresh_mixin
+msgid "Refresh Mixin for Odoo models"
+msgstr "Миксин за опресняване за модели на Odoo"
