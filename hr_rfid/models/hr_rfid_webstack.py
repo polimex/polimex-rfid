@@ -989,9 +989,14 @@ class HrRfidWebstack(models.Model):
         if response['c'] == 'FB':
             input_masks = 0
             byte_data = bytes.fromhex(response['d'])
-            for i in range(4):
-                input_masks += byte_data[i] & 0x7F << (i * 8)
-            controller.process_input_masks(input_masks)
+            for i in range(polimex.INPUT_MASK_BYTES):
+                input_masks |= (byte_data[i] & 0x7F) << (i * polimex.INPUTS_IN_A_MASK_BYTE)
+            # Changed after the reading was asked: this is the state before it.
+            if not command_env.search([
+                ('controller_id', '=', controller.id), ('cmd', '=', 'DD'),
+                ('status', 'in', ('Wait', 'Process')), ('id', '>', command.id),
+            ], limit=1):
+                controller.process_input_masks(input_masks)
 
         if response['c'] == 'FC':
             apb_mode = response['d']
