@@ -17,3 +17,5 @@ from . import test_every_button_of_a_door_opens_its_list
 from . import test_exit_buttons_of_two_doors
 from . import test_a_refusal_of_a_module_is_told
 from . import test_doors_opened_without_a_card
+from . import test_a_mode_change_is_sent_once
+from . import test_a_damaged_answer_drops_no_change

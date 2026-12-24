@@ -241,7 +241,7 @@ class HrRfidZone(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        res = self
+        res = self.browse()
         for vals in vals_list:
             z = super().create(vals)
             if vals.get('anti_pass_back', False):

@@ -727,9 +727,31 @@ class HrRfidWebstack(models.Model):
         self.ensure_one()
         return self.get_ws_time(post_data).strftime('%Y-%m-%d %H:%M:%S')
 
-    def _retry_command(self, status_code, cmd, event=None):
+    def _close_undelivered(self, cmd, error=None):
+        """Give up a command whose attempts are used up, and say so.
+
+        A change of somebody's access that did not reach the controller must
+        not be found only by opening the list of commands. The clock and the
+        status are asked again by their schedule and get no line.
+
+        :param error: the code the module gave; None when it never answered
+        """
+        vals = {'status': 'Failure', 'ex_timestamp': fields.Datetime.now()}
+        if error:
+            vals['error'] = error
+        cmd.write(vals)
+        if cmd.cmd in ('D7', 'B3'):
+            return
+        names = dict(cmd._fields['cmd']._description_selection(self.env))
+        what = '%s %s' % (names.get(cmd.cmd, cmd.cmd), cmd.card_number or '')
+        cmd.controller_id.report_sys_ev(
+            _('No valid answer came to "%(command)s" after %(attempts)s attempts, so it may not have been '
+              'carried out. Check the module and the cable between it and the controller.',
+              command=what.strip(), attempts=cmd.retries + 1))
+
+    def _retry_command(self, status_code, cmd, event=None, error=None):
         if cmd.retries >= 5:
-            cmd.status = 'Failure'
+            self._close_undelivered(cmd, error)
             return self.check_for_unsent_cmd(status_code, event)
 
         cmd.retries = cmd.retries + 1
@@ -867,8 +889,11 @@ class HrRfidWebstack(models.Model):
 
         # controller not response!
         if response['e'] != 0:
-            if response['e'] == 20:  # controller not response!
-                return self._retry_command(200, command)
+            # 20: the controller did not answer. 22: its answer came damaged, so
+            # what it did is not known: sent again too, except for a door, which
+            # must not open a second time.
+            if response['e'] == 20 or (response['e'] == 22 and command.cmd not in ('DB', 'DB2')):
+                return self._retry_command(200, command, error=str(response['e']))
             command.write({
                 'status': 'Failure',
                 'error': str(response['e']),

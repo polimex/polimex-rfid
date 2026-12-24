@@ -8559,3 +8559,12 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__owner
 msgid "With its owner"
 msgstr ""
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#, python-format
+msgid ""
+"No valid answer came to \"%(command)s\" after %(attempts)s attempts, so it "
+"may not have been carried out. Check the module and the cable between it and"
+" the controller."
+msgstr ""
