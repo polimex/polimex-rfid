@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-06-13 16:35+0000\n"
-"PO-Revision-Date: 2025-06-13 19:43+0300\n"
+"PO-Revision-Date: 2026-12-24 14:15\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -26,11 +26,6 @@ msgstr ""
 #: model:ir.actions.report,print_report_name:rfid_service_zpl_labels.action_report_rfid_wristband
 msgid "'wristband_qr_' + (object.name or 'by_polimex')"
 msgstr "'гривна_' + (object.name or 'Полимекс')"
-
-#. module: rfid_service_zpl_labels
-#: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.res_config_settings_view_form_inherit_rfid_labels
-msgid "192.168.1.100"
-msgstr ""
 
 #. module: rfid_service_zpl_labels
 #: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.label_preview_template
@@ -54,8 +49,7 @@ msgid ""
 "                                    <span class=\"info-value\">Template Test (No Sale Data)</span>"
 msgstr ""
 "<span class=\"info-label\">Тип преглед:</span>\n"
-"                                    <span class=\"info-value\">Тест на шаблона (без данни за "
-"продажба)</span>"
+"                                    <span class=\"info-value\">Тест на шаблона (без данни за продажба)</span>"
 
 #. module: rfid_service_zpl_labels
 #: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.label_preview_template
@@ -95,7 +89,7 @@ msgstr "Затвори прегледа"
 #. module: rfid_service_zpl_labels
 #: model:ir.model,name:rfid_service_zpl_labels.model_res_company
 msgid "Companies"
-msgstr "Компании"
+msgstr "Фирми"
 
 #. module: rfid_service_zpl_labels
 #: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.label_preview_template
@@ -147,8 +141,11 @@ msgstr ""
 #. module: rfid_service_zpl_labels
 #. odoo-python
 #: code:addons/rfid_service_zpl_labels/models/rfid_service.py:0
-msgid "Could not connect to printer at %s:%s - Connection timed out after 5 seconds"
-msgstr "Не може да се свърже с принтера на %s:%s - Изтече времето за връзка след 5 секунди"
+msgid ""
+"Could not connect to printer at %s:%s - Connection timed out after 5 seconds"
+msgstr ""
+"Не може да се свърже с принтера на %s:%s - Изтече времето за връзка след 5 "
+"секунди"
 
 #. module: rfid_service_zpl_labels
 #. odoo-python
@@ -165,6 +162,24 @@ msgstr "Клиентска гривна - CODE-128 (ZPL)"
 #: model:ir.actions.report,name:rfid_service_zpl_labels.action_report_rfid_wristband
 msgid "Customer Wristband - QR Code (ZPL)"
 msgstr "Клиентска гривна - QR код (ZPL)"
+
+#. module: rfid_service_zpl_labels
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_res_company__display_name
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service__display_name
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service_sale__display_name
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service_sale_wiz__display_name
+msgid "Display Name"
+msgstr "Име за показване"
+
+#. module: rfid_service_zpl_labels
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_res_company__id
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_res_config_settings__id
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service__id
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service_sale__id
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service_sale_wiz__id
+msgid "ID"
+msgstr "ID"
 
 #. module: rfid_service_zpl_labels
 #: model:ir.model.fields,help:rfid_service_zpl_labels.field_res_company__rfid_label_printer_ip
@@ -309,25 +324,42 @@ msgid "RFID Service Sales"
 msgstr "Продажби на RFID услуги"
 
 #. module: rfid_service_zpl_labels
+#. odoo-python
+#: code:addons/rfid_service_zpl_labels/models/rfid_service.py:0
+msgid "Sample"
+msgstr "Примерен"
+
+#. module: rfid_service_zpl_labels
+#. odoo-python
+#: code:addons/rfid_service_zpl_labels/models/rfid_service.py:0
+msgid "Sample Customer"
+msgstr "Примерен клиент"
+
+#. module: rfid_service_zpl_labels
 #: model:ir.model.fields,help:rfid_service_zpl_labels.field_rfid_service__label_template_id
 msgid "Select the label template to use for printing labels/wristbands."
-msgstr "Изберете шаблона за етикет, който да се използва за печатане на етикети/гривни."
+msgstr ""
+"Изберете шаблона за етикет, който да се използва за печатане на "
+"етикети/гривни."
 
 #. module: rfid_service_zpl_labels
 #: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.view_rfid_service_form_inherit_new_group
 msgid ""
-"Send a test label to the configured printer to verify connectivity. Note: System parameters 'rfid."
-"label.printer.ip' and 'rfid.label.printer.port' must be configured first in Settings → Technical "
-"→ Parameters → System Parameters"
+"Send a test label to the configured printer to verify connectivity. Note: "
+"System parameters 'rfid.label.printer.ip' and 'rfid.label.printer.port' must"
+" be configured first in Settings → Technical → Parameters → System "
+"Parameters"
 msgstr ""
-"Изпратете тестов етикет до конфигурирания принтер за проверка на връзката. Забележка: Системните "
-"параметри 'rfid.label.printer.ip' и 'rfid.label.printer.port' трябва първо да бъдат конфигурирани "
-"в Настройки → Техническо → Параметри → Системни Параметри"
+"Изпратете тестов етикет до конфигурирания принтер за проверка на връзката. "
+"Забележка: Системните параметри 'rfid.label.printer.ip' и "
+"'rfid.label.printer.port' трябва първо да бъдат конфигурирани в Настройки → "
+"Техническо → Параметри → Системни Параметри"
 
 #. module: rfid_service_zpl_labels
 #: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.hr_rfid_service_sale_form_inherit_zpl_labels
 msgid "Send the wristband label directly to the configured ZPL printer"
-msgstr "Изпращане на етикета на гривната директно към конфигурирания ZPL принтер"
+msgstr ""
+"Изпращане на етикета на гривната директно към конфигурирания ZPL принтер"
 
 #. module: rfid_service_zpl_labels
 #: model:ir.ui.menu,name:rfid_service_zpl_labels.menu_rfid_label_printer_config_hr_rfid
@@ -373,6 +405,24 @@ msgid "Test label sent to printer at %s:%s"
 msgstr "Тестовият етикет е изпратен на принтера на %s:%s"
 
 #. module: rfid_service_zpl_labels
+#: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.label_preview_template
+msgid ""
+"The picture is drawn by an outside service, so it shows a sample customer, "
+"card number and dates. The wristband itself is printed with the real ones."
+msgstr ""
+"Изображението се изчертава от външна услуга, затова показва примерни клиент,"
+" номер на карта и дати. Самата гривна се отпечатва с действителните."
+
+#. module: rfid_service_zpl_labels
+#: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.label_preview_template
+msgid ""
+"This label template cannot be shown with sample data, so there is no picture"
+" of it. Printing is not affected."
+msgstr ""
+"Този шаблон за етикет не може да бъде показан с примерни данни, затова няма "
+"негово изображение. Печатът не е засегнат."
+
+#. module: rfid_service_zpl_labels
 #. odoo-python
 #: code:addons/rfid_service_zpl_labels/models/rfid_service.py:0
 msgid "Unexpected error: %s"
@@ -392,4 +442,14 @@ msgstr "Етикетът на гривната е изпратен успешн�
 #. module: rfid_service_zpl_labels
 #: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.label_preview_template
 msgid "ZPL Code"
-msgstr ""
+msgstr "ZPL код"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_rfid_service_zpl_labels
+msgid "Services ZPL Labels"
+msgstr "ZPL етикети за услуги"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_rfid_service_zpl_labels
+msgid "ZPL wristband printing for RFID services with direct network printing"
+msgstr "ZPL печат на гривни за RFID Услуги с директен мрежов печат"

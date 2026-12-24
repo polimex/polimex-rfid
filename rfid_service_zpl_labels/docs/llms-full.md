@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: "\n        ZPL wristband printing for RFID services with direct network printing\n    "
-last_updated: '2026-11-23'
-source_digest: sha256:bc880f336c2328864d784b109297d948256bb0dc81f68d61200099a7cf0abfc9
+last_updated: '2026-12-24'
+source_digest: sha256:63f9e21cc3f613249022ca903d212b0a0052418e9950c442951ccbaf46bf22cf
 depends:
 - rfid_service_base
 - hr_rfid
@@ -217,6 +217,12 @@ Navigate to **Settings → Technical → Parameters → System Parameters**:
 2. Open the desired service sale record
 3. Click **"Print Label"** button
 4. The wristband is sent directly to the configured printer
+
+###### Looking at a wristband before printing
+The **Preview Label** button opens a page with the picture of the label and its ZPL text.
+The picture is drawn by an outside service (labelary.com), so it always shows a sample
+customer, card number and dates: the name and card of a real visitor are not sent there.
+What is printed carries the real ones.
 
 ###### Batch Printing
 1. Go to **RFID Services → Service Sales**
@@ -489,7 +495,7 @@ Python class `ResConfigSettings` in `models/res_config_settings.py:4`.  Transien
 | `rfid_label_printer_port` | Integer | Label Printer Port |  | - | TCP port for the Zebra label printer connection (default: 9100) |
 
 ### `rfid.service` <a id='model-rfid-service'></a>
-Python class `BaseRFIDService` in `models/rfid_service.py:12`.  Model.  Inherits: `rfid.service`.
+Python class `BaseRFIDService` in `models/rfid_service.py:15`.  Model.  Inherits: `rfid.service`.
 
 #### Fields
 
@@ -503,7 +509,7 @@ Python class `BaseRFIDService` in `models/rfid_service.py:12`.  Model.  Inherits
   - Test the connection to the configured label printer. Uses the service's configured label template to generate test ZPL.
   - effects: `log_exception`, `log_info`
 - **`preview_label(self)`** - decorators: -
-  - Preview the label template configured for this service. Opens a new tab with the label preview without any sale data (uses failsafe values).
+  - Preview the label template configured for this service. Opens a new tab with the label filled with a made-up customer.
 
 ### `rfid.service.sale` <a id='model-rfid-service-sale'></a>
 Python class `RfidServiceSale` in `models/rfid_service_sale.py:12`.  Model.  Inherits: `rfid.service.sale`.
@@ -532,7 +538,12 @@ Python class `RfidServiceBaseSaleWiz` in `models/rfid_service_sale_wiz.py:11`.  
 
 ## Module Constants <a id='constants'></a>
 
-No module-level UPPER_CASE constants are declared by this module.
+UPPER_CASE module-level assignments - rates, mappings, priority tables, status maps. Answer 'what values does the module hard-code?' here.
+
+
+### `models/rfid_service.py`
+
+- **`SAMPLE_CARD_NUMBER`** *(scalar)* = `'1234512345'`  - line 12
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -542,12 +553,18 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 ### Public helpers
 
-- **`RfidLabelPreviewController.preview_label(self, sale_id, **kw)`** (`@http.route`) - `controllers/main.py:9`
+- **`RfidLabelPreviewController.preview_label(self, sale_id, **kw)`** (`@http.route`) - `controllers/main.py:32`
   - Render the label preview page with Labelary integration.
   - touches: `rfid.service.sale`
-- **`RfidLabelPreviewController.preview_service_label(self, service_id, **kw)`** (`@http.route`) - `controllers/main.py:46`
+- **`RfidLabelPreviewController.preview_service_label(self, service_id, **kw)`** (`@http.route`) - `controllers/main.py:65`
   - Render the label preview page for a service without sale data.
   - touches: `rfid.service`
+
+### Private helpers
+
+- **`RfidLabelPreviewController._sample_label(self, service)`** - `controllers/main.py:13`
+  - ZPL text of a sample label, and the address of its picture: a 1" x 11" wristband at 8dpmm.
+  - effects: `log_exception`
 
 
 ## Views & Inheritance <a id='views'></a>
@@ -601,7 +618,7 @@ XML records seeded at install and scheduled actions.
 
 ## UI & Frontend <a id='assets'></a>
 
-JavaScript, SCSS, OWL components and QWeb templates shipped by this module.
+Frontend files shipped by this module, by kind.
 
 
 **QWeb templates in XML data, rendered by the server** (3): `wristband_template_view`, `wristband_template_barcode_view`, `label_preview_template`
@@ -631,7 +648,7 @@ Visual assets shipped with the module.
 
 
 ## FAQ & Troubleshooting <a id='faq'></a>
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `git_log` (4)
 
@@ -655,6 +672,6 @@ Commit `74349691f3` (2025-06-13): Fix variable name in ZPL content rendering
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_service_zpl_labels`
-- Source digest: `sha256:bc880f336c2328864d784b109297d948256bb0dc81f68d61200099a7cf0abfc9`
-- Generated at: `2026-11-23T10:04:54+00:00`
+- Source digest: `sha256:63f9e21cc3f613249022ca903d212b0a0052418e9950c442951ccbaf46bf22cf`
+- Generated at: `2026-12-24T12:21:15+00:00`
 - Generator: `polimex_module_knowledge`

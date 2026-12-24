@@ -1,12 +1,15 @@
+import logging
+import socket
+from datetime import timedelta
 from random import randint
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
-import socket
-
-import logging
 
 _logger = logging.getLogger(__name__)
+
+# Of the made-up customer on the label preview.
+SAMPLE_CARD_NUMBER = '1234512345'
 
 
 class BaseRFIDService(models.Model):
@@ -107,10 +110,47 @@ class BaseRFIDService(models.Model):
                 }
             }
 
+    def _sample_label_zpl(self):
+        """The label of this service, filled with a made-up customer and card."""
+        self.ensure_one()
+        report = self.label_template_id or self.env.ref(
+            'rfid_service_zpl_labels.action_report_rfid_wristband')
+        now = fields.Datetime.now()
+        end = now + timedelta(days=1)
+        # Records in memory only: nothing is stored. They carry what a real
+        # sale does, for a template of the client's own.
+        customer = self.env['res.partner'].new({'name': self.env._('Sample Customer')})
+        card_type = self.card_type or self.env.ref('hr_rfid.hr_rfid_card_type_def')
+        sample = self.env['rfid.service.sale'].new({
+            'name': self.env._('Sample'),
+            'create_date': now,
+            'service_id': self.id,
+            'partner_id': customer,
+            'card_id': self.env['hr.rfid.card'].new({
+                'number': SAMPLE_CARD_NUMBER,
+                'card_input_type': 'w34',
+                'card_type': card_type.id,
+                'contact_id': customer,
+            }),
+            'access_group_contact_rel': self.env['hr.rfid.access.group.contact.rel'].new({
+                'access_group_id': self.access_group_id.id,
+                'contact_id': customer,
+                'activate_on': now,
+                'expiration': end,
+            }),
+            'start_date': now,
+            'end_date': end,
+            'state': 'registered',
+        })
+        values = report._get_rendering_context(report, [], {'report_type': 'text'})
+        values['docs'] = sample
+        zpl = report._render_template(report.report_name, values)
+        return zpl.decode('utf-8') if isinstance(zpl, bytes) else str(zpl)
+
     def preview_label(self):
         """
         Preview the label template configured for this service.
-        Opens a new tab with the label preview without any sale data (uses failsafe values).
+        Opens a new tab with the label filled with a made-up customer.
         """
         self.ensure_one()
         

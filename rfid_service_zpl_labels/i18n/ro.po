@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-06-13 16:35+0000\n"
-"PO-Revision-Date: 2026-03-06 19:33\n"
+"PO-Revision-Date: 2026-12-24 14:20\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -26,11 +26,6 @@ msgstr "'wristband_code128_' + (object.name or 'by_polimex')"
 #: model:ir.actions.report,print_report_name:rfid_service_zpl_labels.action_report_rfid_wristband
 msgid "'wristband_qr_' + (object.name or 'by_polimex')"
 msgstr "'wristband_qr_' + (object.name or 'by_polimex')"
-
-#. module: rfid_service_zpl_labels
-#: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.res_config_settings_view_form_inherit_rfid_labels
-msgid "192.168.1.100"
-msgstr "192.168.1.100"
 
 #. module: rfid_service_zpl_labels
 #: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.label_preview_template
@@ -84,7 +79,7 @@ msgstr "<span class=\"info-label\">Valabil până la:</span>"
 #. module: rfid_service_zpl_labels
 #: model:ir.model,name:rfid_service_zpl_labels.model_rfid_service_sale_wiz
 msgid "Base RFID Service Sale Wizard"
-msgstr "Expert de bază RFID pentru vânzare serviciu"
+msgstr "Expert vânzare serviciu RFID de bază"
 
 #. module: rfid_service_zpl_labels
 #: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.label_preview_template
@@ -104,7 +99,7 @@ msgstr "Logo companie"
 #. module: rfid_service_zpl_labels
 #: model:ir.model,name:rfid_service_zpl_labels.model_res_config_settings
 msgid "Config Settings"
-msgstr "Setări configurare"
+msgstr "Setări de configurare"
 
 #. module: rfid_service_zpl_labels
 #: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.res_config_settings_view_form_inherit_rfid_labels
@@ -167,6 +162,24 @@ msgstr "Brățară client - CODE-128 (ZPL)"
 #: model:ir.actions.report,name:rfid_service_zpl_labels.action_report_rfid_wristband
 msgid "Customer Wristband - QR Code (ZPL)"
 msgstr "Brățară client - QR Code (ZPL)"
+
+#. module: rfid_service_zpl_labels
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_res_company__display_name
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service__display_name
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service_sale__display_name
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service_sale_wiz__display_name
+msgid "Display Name"
+msgstr "Nume afișat"
+
+#. module: rfid_service_zpl_labels
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_res_company__id
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_res_config_settings__id
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service__id
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service_sale__id
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service_sale_wiz__id
+msgid "ID"
+msgstr "ID"
 
 #. module: rfid_service_zpl_labels
 #: model:ir.model.fields,help:rfid_service_zpl_labels.field_res_company__rfid_label_printer_ip
@@ -309,7 +322,19 @@ msgstr "Serviciu RFID"
 #. module: rfid_service_zpl_labels
 #: model:ir.model,name:rfid_service_zpl_labels.model_rfid_service_sale
 msgid "RFID Service Sales"
-msgstr "Vânzări servicii RFID"
+msgstr "Vânzări serviciu RFID"
+
+#. module: rfid_service_zpl_labels
+#. odoo-python
+#: code:addons/rfid_service_zpl_labels/models/rfid_service.py:0
+msgid "Sample"
+msgstr "Exemplu"
+
+#. module: rfid_service_zpl_labels
+#. odoo-python
+#: code:addons/rfid_service_zpl_labels/models/rfid_service.py:0
+msgid "Sample Customer"
+msgstr "Client exemplu"
 
 #. module: rfid_service_zpl_labels
 #: model:ir.model.fields,help:rfid_service_zpl_labels.field_rfid_service__label_template_id
@@ -381,6 +406,25 @@ msgid "Test label sent to printer at %s:%s"
 msgstr "Eticheta de test a fost trimisă la imprimanta de la adresa %s:%s"
 
 #. module: rfid_service_zpl_labels
+#: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.label_preview_template
+msgid ""
+"The picture is drawn by an outside service, so it shows a sample customer, "
+"card number and dates. The wristband itself is printed with the real ones."
+msgstr ""
+"Imaginea este generată de un serviciu extern, de aceea afișează un client, "
+"un număr de card și date cu titlu de exemplu. Brățara însăși se imprimă cu "
+"cele reale."
+
+#. module: rfid_service_zpl_labels
+#: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.label_preview_template
+msgid ""
+"This label template cannot be shown with sample data, so there is no picture"
+" of it. Printing is not affected."
+msgstr ""
+"Acest șablon etichetă nu poate fi afișat cu date de exemplu, de aceea nu "
+"există o imagine a lui. Imprimarea nu este afectată."
+
+#. module: rfid_service_zpl_labels
 #. odoo-python
 #: code:addons/rfid_service_zpl_labels/models/rfid_service.py:0
 msgid "Unexpected error: %s"
@@ -401,3 +445,14 @@ msgstr "Eticheta brățării a fost trimisă cu succes la imprimantă."
 #: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.label_preview_template
 msgid "ZPL Code"
 msgstr "Cod ZPL"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_rfid_service_zpl_labels
+msgid "Services ZPL Labels"
+msgstr "Etichete ZPL pentru servicii"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_rfid_service_zpl_labels
+msgid "ZPL wristband printing for RFID services with direct network printing"
+msgstr ""
+"Imprimare de brățări ZPL pentru servicii RFID, cu imprimare directă în rețea"

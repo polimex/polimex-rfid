@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-06-13 16:35+0000\n"
-"PO-Revision-Date: 2026-03-06 19:37\n"
+"PO-Revision-Date: 2026-12-24 14:19\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: \n"
 "Language: it\n"
@@ -25,11 +25,6 @@ msgstr ""
 #. module: rfid_service_zpl_labels
 #: model:ir.actions.report,print_report_name:rfid_service_zpl_labels.action_report_rfid_wristband
 msgid "'wristband_qr_' + (object.name or 'by_polimex')"
-msgstr ""
-
-#. module: rfid_service_zpl_labels
-#: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.res_config_settings_view_form_inherit_rfid_labels
-msgid "192.168.1.100"
 msgstr ""
 
 #. module: rfid_service_zpl_labels
@@ -84,7 +79,7 @@ msgstr "<span class=\"info-label\">Valido al:</span>"
 #. module: rfid_service_zpl_labels
 #: model:ir.model,name:rfid_service_zpl_labels.model_rfid_service_sale_wiz
 msgid "Base RFID Service Sale Wizard"
-msgstr "Procedura guidata base vendita servizio RFID"
+msgstr "Procedura guidata vendita servizio RFID base"
 
 #. module: rfid_service_zpl_labels
 #: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.label_preview_template
@@ -167,6 +162,24 @@ msgstr "Braccialetto cliente - CODE-128 (ZPL)"
 #: model:ir.actions.report,name:rfid_service_zpl_labels.action_report_rfid_wristband
 msgid "Customer Wristband - QR Code (ZPL)"
 msgstr "Braccialetto cliente - QR Code (ZPL)"
+
+#. module: rfid_service_zpl_labels
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_res_company__display_name
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service__display_name
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service_sale__display_name
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service_sale_wiz__display_name
+msgid "Display Name"
+msgstr "Nome visualizzato"
+
+#. module: rfid_service_zpl_labels
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_res_company__id
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_res_config_settings__id
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service__id
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service_sale__id
+#: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service_sale_wiz__id
+msgid "ID"
+msgstr "ID"
 
 #. module: rfid_service_zpl_labels
 #: model:ir.model.fields,help:rfid_service_zpl_labels.field_res_company__rfid_label_printer_ip
@@ -315,6 +328,18 @@ msgid "RFID Service Sales"
 msgstr "Vendite servizio RFID"
 
 #. module: rfid_service_zpl_labels
+#. odoo-python
+#: code:addons/rfid_service_zpl_labels/models/rfid_service.py:0
+msgid "Sample"
+msgstr "Esempio"
+
+#. module: rfid_service_zpl_labels
+#. odoo-python
+#: code:addons/rfid_service_zpl_labels/models/rfid_service.py:0
+msgid "Sample Customer"
+msgstr "Cliente di esempio"
+
+#. module: rfid_service_zpl_labels
 #: model:ir.model.fields,help:rfid_service_zpl_labels.field_rfid_service__label_template_id
 msgid "Select the label template to use for printing labels/wristbands."
 msgstr ""
@@ -386,6 +411,25 @@ msgid "Test label sent to printer at %s:%s"
 msgstr "Etichetta di test inviata alla stampante su %s:%s"
 
 #. module: rfid_service_zpl_labels
+#: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.label_preview_template
+msgid ""
+"The picture is drawn by an outside service, so it shows a sample customer, "
+"card number and dates. The wristband itself is printed with the real ones."
+msgstr ""
+"L'immagine è generata da un servizio esterno, quindi mostra un cliente, un "
+"numero tessera e date di esempio. Il braccialetto viene invece stampato con "
+"i dati reali."
+
+#. module: rfid_service_zpl_labels
+#: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.label_preview_template
+msgid ""
+"This label template cannot be shown with sample data, so there is no picture"
+" of it. Printing is not affected."
+msgstr ""
+"Questo modello etichetta non può essere mostrato con dati di esempio, quindi"
+" non ne è disponibile un'immagine. La stampa non è interessata."
+
+#. module: rfid_service_zpl_labels
 #. odoo-python
 #: code:addons/rfid_service_zpl_labels/models/rfid_service.py:0
 msgid "Unexpected error: %s"
@@ -406,3 +450,14 @@ msgstr "Etichetta braccialetto inviata correttamente alla stampante."
 #: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.label_preview_template
 msgid "ZPL Code"
 msgstr "Codice ZPL"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_rfid_service_zpl_labels
+msgid "Services ZPL Labels"
+msgstr "Etichette ZPL per servizi"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_rfid_service_zpl_labels
+msgid "ZPL wristband printing for RFID services with direct network printing"
+msgstr ""
+"Stampa di braccialetti ZPL per i Servizi RFID con stampa diretta di rete"

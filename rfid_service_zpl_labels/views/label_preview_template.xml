@@ -202,7 +202,9 @@
                     </div>
                     
                     <h2 class="section-title">Label Preview (1" x 11" Wristband)</h2>
-                    <div class="preview-container">
+                    <p t-if="not labelary_url">This label template cannot be shown with sample data, so there is no picture of it. Printing is not affected.</p>
+                    <p t-else="">The picture is drawn by an outside service, so it shows a sample customer, card number and dates. The wristband itself is printed with the real ones.</p>
+                    <div t-if="labelary_url" class="preview-container">
                         <img t-att-src="labelary_url" class="preview-image" alt="Label Preview" id="preview-image"/>
                         <div class="loading" id="loading-text" style="display: none;">Loading preview...</div>
                     </div>
@@ -218,7 +220,7 @@
                     </div>
                 </div>
                 
-                <script>
+                <script t-if="labelary_url">
                     // Handle image loading
                     document.getElementById('preview-image').addEventListener('error', function() {
                         this.style.display = 'none';

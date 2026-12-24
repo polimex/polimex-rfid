@@ -1,9 +1,32 @@
+import logging
+import urllib.parse
+
+import psycopg2
+
 from odoo import http
 from odoo.http import request
-import urllib.parse
+
+_logger = logging.getLogger(__name__)
 
 
 class RfidLabelPreviewController(http.Controller):
+    def _sample_label(self, service):
+        """ZPL text of a sample label, and the address of its picture: a 1" x 11" wristband at 8dpmm.
+
+        The picture is drawn by an outside service, and what it draws is in
+        the address: only a sample goes there, never the customer's name, card
+        number or dates. A template of the client's own that cannot be filled
+        with a sample gives no picture, and never the real label in its place.
+        """
+        try:
+            zpl_content = service._sample_label_zpl()
+        except psycopg2.Error:
+            raise
+        except Exception:
+            _logger.exception("The label template of service %s cannot show a sample", service.id)
+            return '', False
+        encoded_zpl = urllib.parse.quote(zpl_content)
+        return zpl_content, f"https://api.labelary.com/v1/printers/8dpmm/labels/1x11/0/{encoded_zpl}"
     
     @http.route('/rfid/label/preview/<int:sale_id>', type='http', auth='user', website=False)
     def preview_label(self, sale_id, **kw):
@@ -27,11 +50,7 @@ class RfidLabelPreviewController(http.Controller):
         if isinstance(zpl_content, bytes):
             zpl_content = zpl_content.decode('utf-8')
         
-        # URL encode for Labelary
-        encoded_zpl = urllib.parse.quote(zpl_content)
-        
-        # Labelary URL for 1" x 11" wristband at 8dpmm
-        labelary_url = f"https://api.labelary.com/v1/printers/8dpmm/labels/1x11/0/{encoded_zpl}"
+        _sample, labelary_url = self._sample_label(sale.service_id)
         
         # Render the preview template
         values = {
@@ -56,24 +75,7 @@ class RfidLabelPreviewController(http.Controller):
         except Exception:
             raise request.not_found()
         
-        # Get the service's configured template or default
-        if service.label_template_id:
-            report = service.label_template_id
-        else:
-            report = request.env.ref('rfid_service_zpl_labels.action_report_rfid_wristband')
-        
-        # Generate ZPL using the template with empty data (will use failsafe values)
-        zpl_content, _format = report._render_qweb_text(report.report_name, [])
-        
-        # Ensure content is string
-        if isinstance(zpl_content, bytes):
-            zpl_content = zpl_content.decode('utf-8')
-        
-        # URL encode for Labelary
-        encoded_zpl = urllib.parse.quote(zpl_content)
-        
-        # Labelary URL for 1" x 11" wristband at 8dpmm
-        labelary_url = f"https://api.labelary.com/v1/printers/8dpmm/labels/1x11/0/{encoded_zpl}"
+        zpl_content, labelary_url = self._sample_label(service)
         
         # Render the preview template with service info
         values = {

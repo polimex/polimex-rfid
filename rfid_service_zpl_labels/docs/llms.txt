@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: "\n        ZPL wristband printing for RFID services with direct network printing\n    "
-last_updated: '2026-11-23'
-source_digest: sha256:bc880f336c2328864d784b109297d948256bb0dc81f68d61200099a7cf0abfc9
+last_updated: '2026-12-24'
+source_digest: sha256:63f9e21cc3f613249022ca903d212b0a0052418e9950c442951ccbaf46bf22cf
 companion_doc: llms-full.md
 ---
 
@@ -117,6 +117,12 @@ Navigate to **Settings → Technical → Parameters → System Parameters**:
 2. Open the desired service sale record
 3. Click **"Print Label"** button
 4. The wristband is sent directly to the configured printer
+
+###### Looking at a wristband before printing
+The **Preview Label** button opens a page with the picture of the label and its ZPL text.
+The picture is drawn by an outside service (labelary.com), so it always shows a sample
+customer, card number and dates: the name and card of a real visitor are not sent there.
+What is printed carries the real ones.
 
 ###### Batch Printing
 1. Go to **RFID Services → Service Sales**
