@@ -10,6 +10,7 @@ And a card given to another person took doors from access of theirs that had
 expired, was used up or had not started: those doors are taken away."""
 
 import logging
+from collections import defaultdict
 
 from odoo import SUPERUSER_ID, api
 
@@ -25,25 +26,33 @@ def migrate(cr, version):
 
 
 def _ask_for_the_inputs_again(env):
-    read = (
+    controllers = (
         env["hr.rfid.ctrl"]
         .with_context(active_test=False, from_controller=True)
-        .search([("input_mask_ids", "!=", False)])
+        .search([])
     )
+    read = controllers.filtered("input_mask_ids")
     read_wrong = read.filtered(lambda c: c.inputs > 7 or c.is_relay_ctrl())
     (read - read_wrong).write({"inputs_known": True})
 
-    read_wrong._hold_back_inputs()
-    read_wrong.filtered("webstack_id.active").read_input_masks_cmd()
+    # One that never answered may have a change waiting too, made of zeros.
+    changed = (controllers - read + read_wrong)._hold_back_inputs()
+    (read_wrong | changed).filtered("webstack_id.active")._ask_for_the_inputs()
 
 
 def _take_away_doors_of_idle_access(env):
-    taken = env["hr.rfid.card.door.rel"]
+    Relation = env["hr.rfid.card.door.rel"]
+    ids = []
     for model, holder in (
         ("hr.rfid.access.group.employee.rel", "employee_id"),
         ("hr.rfid.access.group.contact.rel", "contact_id"),
     ):
         idle = env[model].search([])._filter_inactive()
+        # In one reading: the relations have no index on their card.
+        relations = Relation.search([(f"card_id.{holder}", "in", idle[holder].ids)])
+        of_person = defaultdict(list)
+        for rel in relations:
+            of_person[rel.card_id[holder]].append(rel)
         for person in idle.mapped(holder):
             memberships = idle.filtered(
                 lambda rel, person=person, holder=holder: rel[holder] == person
@@ -53,9 +62,8 @@ def _take_away_doors_of_idle_access(env):
                 memberships.access_group_id.all_door_ids.door_id
                 - active.access_group_id.all_door_ids.door_id
             )
-            taken |= taken.search(
-                [(f"card_id.{holder}", "=", person.id), ("door_id", "in", doors.ids)]
-            )
+            ids += [rel.id for rel in of_person[person] if rel.door_id in doors]
+    taken = Relation.browse(ids)
     if taken:
         _logger.info(
             "RFID: %s doors taken from cards whose holder has no access now", len(taken)

@@ -169,7 +169,7 @@
                                         <field name="webstack_id" readonly="1"/>
                                     </group>
                                 </group>
-                                <group col="4" attrs="{'invisible': [('inputs_known', '=', True)]}">
+                                <group col="4">
                                     <button name="read_input_masks_cmd" type="object" string="Read Input Masks"
                                             class="oe_highlight"/>
                                 </group>

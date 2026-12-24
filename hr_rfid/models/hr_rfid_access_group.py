@@ -689,13 +689,10 @@ class HrRfidAccessGroupRelations(models.AbstractModel):
     def _filter_active(self, dt=None):
         """The memberships that give access at a moment: started, not expired
         and with visits left."""
-        res = self.env[self._name]
         for_date = dt or fields.Datetime.now()
-        for agcr in self:
-            if agcr.activate_on <= for_date and (
-                    not agcr.expiration or agcr.expiration > for_date) and agcr.active_for_visits():
-                res += agcr
-        return res
+        return self.filtered(
+            lambda agcr: agcr.activate_on <= for_date
+            and (not agcr.expiration or agcr.expiration > for_date) and agcr.active_for_visits())
 
     def _filter_inactive(self):
         return self - self._filter_active()

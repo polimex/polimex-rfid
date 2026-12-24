@@ -291,15 +291,15 @@ class HrRfidZone(models.Model):
 
         Only a stay that a badge began and a badge ended: an end typed by
         hand or guessed for a forgotten exit stays, and so does an older stay
-        behind a typed one. Not looked up by in_zone_id: it is
+        behind a typed one, also one still open or ending later. Not looked up by in_zone_id: it is
         cleared when the stay closes, so a closed stay never matched. An exit
         8 hours after the end belongs to something else.
         """
         stay = self.env['hr.attendance'].search([
             ('employee_id', '=', person.id),
-            ('check_out', '<', moment),
-        ], order='check_out desc', limit=1)
-        if stay and moment - stay.check_out < timedelta(hours=8) and all(
+            ('check_in', '<=', moment),
+        ], order='check_in desc', limit=1)
+        if stay.check_out and stay.check_out < moment and moment - stay.check_out < timedelta(hours=8) and all(
                 self._passages_of(person, ('event_time', '=', at), limit=1)
                 for at in (stay.check_in, stay.check_out)):
             return stay

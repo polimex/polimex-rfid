@@ -571,6 +571,12 @@ def get_default_io_table(hw_version: int, mode: int, as_string=True):
                 return line[2]
 
 
+def input_masks_from_bytes(data):
+    """The first bytes of FB and DD as one number, input 1 in its lowest bit."""
+    return sum(
+        (byte & 0x7F) << (i * INPUTS_IN_A_MASK_BYTE) for i, byte in enumerate(data[:INPUT_MASK_BYTES]))
+
+
 def bytes_to_num(data: str, start: int, digits: int):
     digits = digits - 1
     res = 0

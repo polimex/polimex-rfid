@@ -1345,6 +1345,17 @@ class HrRfidController(models.Model):
     def read_input_masks_cmd(self):
         return self._base_command('FB')
 
+    def _ask_for_the_inputs(self):
+        """Read the inputs of the controllers not asked already."""
+        result = self.env['hr.rfid.command']
+        for c in self:
+            if not result.sudo().search([
+                ('webstack_id', '=', c.webstack_id.id), ('controller_id', '=', c.id),
+                ('cmd', '=', 'FB'), ('status', 'in', ('Wait', 'Process')),
+            ], limit=1):
+                result += c.read_input_masks_cmd()
+        return result
+
     def _input_masks_on_the_screen(self):
         """The mask as the rows of the inputs say it.
 
@@ -1369,37 +1380,62 @@ class HrRfidController(models.Model):
         result = self.env['hr.rfid.command']
         for c in self:
             if masks is None and not c.inputs_known:
-                if not self.env['hr.rfid.command'].sudo().search([
-                    ('webstack_id', '=', c.webstack_id.id), ('controller_id', '=', c.id),
-                    ('cmd', '=', 'FB'), ('status', 'in', ('Wait', 'Process')),
-                ], limit=1):
-                    result += c.read_input_masks_cmd()
+                result += c._ask_for_the_inputs()
                 continue
             m = c._input_masks_on_the_screen() if masks is None else masks
             cmd_masks = [int(m >> (i * polimex.INPUTS_IN_A_MASK_BYTE)) & 0x7F for i in range(polimex.INPUT_MASK_BYTES)]
             cmd_data = ''.join(['%02X' % d for d in cmd_masks])
             result += c._base_command('DD', cmd_data)
             c.inputs_mask = m
+            sent = c.with_context(from_controller=True)
+            sent.input_mask_ids.filtered('waits_to_be_sent').write({'waits_to_be_sent': False})
         return result
 
     def _hold_back_inputs(self):
         """What is not delivered yet about the inputs waits for the answer of
-        the controller: the command was made from inputs that are not its own."""
+        the controller: the command was made from inputs that are not its own.
+
+        :return: the controllers something was held back for
+        """
         undelivered = self.env['hr.rfid.command'].sudo().search([
             ('controller_id', 'in', self.ids), ('cmd', '=', 'DD'), ('status', 'in', ('Wait', 'Process')),
         ])
-        changed = undelivered.controller_id.with_context(from_controller=True)
-        # Above the seventh only a checked one goes out: unchecked is what an
-        # older reading left there, and it opens the doors on an emergency input.
-        changed.input_mask_ids.filtered(lambda i: i.i_number <= 7 or i.i_mask).write({'waits_to_be_sent': True})
+        changed = undelivered.controller_id
+        changed._inputs_wait_for_the_answer()
         undelivered.unlink()
+        return changed
+
+    def _inputs_wait_for_the_answer(self):
+        """The inputs as the screen has them go out once the controller answers.
+
+        Above the seventh only a checked one, unless the controller had
+        answered already: unchecked is what an older reading left there, and it
+        opens the doors on an emergency input.
+        """
+        changed = self.with_context(from_controller=True)
+        changed.input_mask_ids.filtered(
+            lambda i: i.i_number <= 7 or i.i_mask or i.controller_id.inputs_known).write({'waits_to_be_sent': True})
+
+    def _inputs_still_as_asked(self, cmd_data):
+        """Whether the inputs are still what a command that failed asked for.
+
+        One with every input above the seventh unchecked says nothing of them:
+        that is how they were always written before (_inputs_wait_for_the_answer).
+        """
+        self.ensure_one()
+        asked = polimex.input_masks_from_bytes(bytes.fromhex(cmd_data or ''))
+        now = self._input_masks_on_the_screen()
+        if asked <= 0x7F:
+            now &= 0x7F
+        return asked == now
 
     @api.model
     def _send_inputs_still_waiting(self):
         """Ask again the controllers that never answered how their inputs are
-        set, where somebody has changed them meanwhile."""
+        set, where somebody has changed them meanwhile - and send what was
+        changed at the very moment the answer was being read."""
         self.search([
-            ('webstack_id.active', '=', True), ('inputs_known', '=', False),
+            ('webstack_id.active', '=', True),
             ('input_mask_ids.waits_to_be_sent', '=', True),
         ]).write_input_masks_cmd()
 

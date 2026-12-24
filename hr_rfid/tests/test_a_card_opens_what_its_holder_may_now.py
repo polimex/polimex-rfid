@@ -177,7 +177,7 @@ class TestACardOpensWhatItsHolderMayNow(TransactionCase):
         spec = spec_from_file_location(
             "holder_migration",
             get_module_resource(
-                "hr_rfid", "migrations", "15.0.2.5.23", "post-migrate.py"
+                "hr_rfid", "migrations", "15.0.2.5.26", "post-migrate.py"
             ),
         )
         migration = module_from_spec(spec)

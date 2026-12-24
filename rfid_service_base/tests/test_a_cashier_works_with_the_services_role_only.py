@@ -64,6 +64,17 @@ class TestACashierWorksWithTheServicesRoleOnly(_WithACard):
                 partner_id=manager.partner_id.id, email="cashier@example.com"
             ).write_card()
 
+    def test_a_company_is_not_changed_from_the_till(self):
+        """NEGATIVE: the till sells to people."""
+        company = self.env["res.partner"].create(
+            {"name": "A supplier", "is_company": True, "email": "office@example.com"}
+        )
+
+        with self.assertRaises(AccessError):
+            self._wizard(
+                partner_id=company.id, email="cashier@example.com"
+            ).write_card()
+
     def test_prints_and_emails_from_the_till(self):
         action = self._wizard(
             mobile="0700 10 300", email="new@example.com"
