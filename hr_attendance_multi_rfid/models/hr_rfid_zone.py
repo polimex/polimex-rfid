@@ -1,8 +1,131 @@
 # -*- coding: utf-8 -*-
-from datetime import timedelta
+from datetime import datetime, timedelta
 
-from odoo import models, api, fields, _, exceptions
 from dateutil.relativedelta import relativedelta
+
+from odoo import _, fields, models
+
+# Hours a stay may last in a zone that does not say otherwise.
+MAX_TIME_IN_ZONE = 12
+# Passages read again, at most, around one that is told late.
+LATE_PASSAGES_READ = 200
+
+
+class LateReading:
+    """One person's passages around one that was told late, read again in order.
+
+    `visits` is the outcome: an entry, the exit that ended it, the stay it
+    already has and an end that no exit gave.
+    """
+
+    def __init__(self, person, moment, passages, known):
+        self.person = person
+        self.moment = moment
+        self.passages = passages
+        self.entries = passages.filtered(
+            lambda e: e.reader_id.reader_type == '0' and e.door_id.zone_ids._first_for(person))
+        self.exits = passages.filtered(lambda e: e.reader_id.reader_type != '0')
+        self.exit_times = self.exits.mapped('event_time')
+        entry_at = {}
+        for entry in self.entries:
+            entry_at.setdefault(entry.event_time, entry)
+        self.stays = {stay.check_in: stay for stay in known if stay.check_in in entry_at}
+        self.no_stay = known.browse()
+        self.typed = [
+            (stay.check_in, stay.check_out or datetime.max)
+            for stay in known if stay.check_in not in self.stays
+        ]
+        self.closes_itself = not ('no_autoclose' in person._fields and person.no_autoclose)
+        self.spans = [
+            (begin, stay.check_out or self._latest_end(entry_at[begin]))
+            for begin, stay in self.stays.items()
+        ]
+        self.visits = []
+        self.visit = None
+        self.end_left = False
+        self.repeated = self.entries.browse()
+
+    def _latest_end(self, entry):
+        """Until when the stay of this entry may last."""
+        if not self.closes_itself:
+            return datetime.max
+        zone = entry.door_id.zone_ids._first_for(self.person)
+        end = entry.event_time + timedelta(hours=zone.max_time_in_zone or MAX_TIME_IN_ZONE)
+        stay = self.stays.get(entry.event_time)
+        return max(end, stay.check_out) if stay and stay.check_out else end
+
+    def _given_end(self, stay):
+        """An end that no exit gave."""
+        return stay.check_out if stay.check_out not in self.exit_times else False
+
+    def _is_over(self, now):
+        """Has the visit being read ended by itself before this moment."""
+        entry, end = self.visit['entry'], self.visit['end']
+        if end:
+            over = end <= now
+        else:
+            over = self._latest_end(entry) < now
+        return over or any(entry.event_time < start <= now for start, _end in self.typed)
+
+    def read_again(self):
+        """:return: False when the outcome does not join the old one within the limit"""
+        for passage in self.passages:
+            now = passage.event_time
+            if self.visit and self._is_over(now):
+                self.visit = None
+            if (not self.visit and now > self.moment
+                    and not any(start < now <= end for start, end in self.spans)):
+                # Outside, as before: from here on nothing changes.
+                return True
+            if any(start <= now <= end for start, end in self.typed):
+                continue
+            if passage in self.entries:
+                self._enter(passage)
+            elif passage in self.exits:
+                self._leave(passage)
+        return len(self.passages) < LATE_PASSAGES_READ
+
+    def _enter(self, passage):
+        now = passage.event_time
+        stay = self.stays.get(now, self.no_stay)
+        if self.visit:
+            self.repeated |= passage
+            if not self.visit['stay']:
+                self.visit.update(stay=stay, end=self._given_end(stay))
+            return
+        end_left = self.end_left if self.end_left and self.end_left > now else False
+        self.visit = {
+            'entry': passage,
+            'exit': self.exits.browse(),
+            'stay': stay,
+            'end': self._given_end(stay) or end_left,
+        }
+        self.end_left = False
+        self.visits.append(self.visit)
+
+    def _leave(self, passage):
+        visit, now = self.visit, passage.event_time
+        if not visit:
+            self._move_the_end(passage)
+            return
+        if now <= visit['entry'].event_time or not visit['entry']._is_left_through(passage, self.person):
+            return
+        if visit['end']:
+            if not any(now < e.event_time < visit['end'] for e in self.entries):
+                return
+            # The person came back: that end is of the stay after this one.
+            self.end_left = visit['end']
+        visit.update(exit=passage, end=False)
+        self.visit = None
+
+    def _move_the_end(self, passage):
+        """A zone that takes the last exit had moved the end to this one; it stays there."""
+        last = self.visits[-1] if self.visits else None
+        if (last and last['exit']
+                and last['entry'].door_id.zone_ids._first_for(self.person).overwrite_check_out
+                and last['stay'].check_out and passage.event_time <= last['stay'].check_out
+                and last['entry']._is_left_through(passage, self.person)):
+            last['exit'] = passage
 
 
 class HrRfidZone(models.Model):
@@ -37,7 +160,7 @@ class HrRfidZone(models.Model):
         help="Maximum hours an employee can stay in the zone before attendance is automatically closed. "
              "This prevents forgotten check-outs from creating excessively long attendance records. "
              "Set to 0 to disable automatic closure. Example: 12 hours for a standard work day.",
-        default=12,
+        default=MAX_TIME_IN_ZONE,
         digits=(2, 2)
     )
     auto_close_time_for_zone = fields.Float(
@@ -57,11 +180,94 @@ class HrRfidZone(models.Model):
         digits=(2, 2)
     )
 
+    def _passages_of(self, person, *domain, **search):
+        """The person's accepted passages through doors that count as work, oldest first."""
+        return self.env['hr.rfid.event.user'].search([
+            ('employee_id', '=', person.id),
+            ('event_action', '=', '1'),
+            ('door_id.zone_ids.attendance', '=', True),
+            *domain,
+        ], order='event_time, id', **search)
+
+    def _first_for(self, person):
+        """The first of these zones that keeps this person's attendance."""
+        return self.filtered(
+            lambda z: z.attendance and z._check_employee_permit(person))[:1]
+
+    def _read_late_passage(self, person, event):
+        """Read a passage told after a later one as if it had been told in time.
+
+        A module does not always report the passages in the order they
+        happened, and one that was out of touch tells its own much later.
+        Read by what is known at that moment, an entry told late found no
+        stay that began before it and opened another over the one there, and
+        an exit told late ended the wrong one.
+
+        So the passages are read again in the order they happened, from the
+        stay this one falls in until the outcome is the same as before, and
+        only what differs is written. No stay is deleted. One that no entry
+        began was typed by hand and is not touched; an end without an exit (a
+        guess when nobody badged out, or a correction) stays as it is.
+
+        :return: True when the passage has found its place
+        """
+        moment = event.event_time
+        if (event.event_action != '1' or not self._first_for(person)
+                or not self._passages_of(person, ('event_time', '>', moment), limit=1)):
+            return False
+
+        Attendance = self.env['hr.attendance'].with_context(
+            from_event=True, no_validity_check=True)
+        begin = moment
+        around = Attendance.search([
+            ('employee_id', '=', person.id),
+            ('check_in', '<=', moment),
+            '|', ('check_out', '=', False), ('check_out', '>', moment),
+        ], order='check_in desc', limit=1)
+        if around:
+            if not self._passages_of(person, ('event_time', '=', around.check_in)).filtered(
+                    lambda e: e.reader_id.reader_type == '0'):
+                return bool(around.check_out)
+            begin = around.check_in
+        passages = self._passages_of(
+            person, ('event_time', '>=', begin), limit=LATE_PASSAGES_READ)
+        known = Attendance.search([('employee_id', '=', person.id), ('check_in', '>=', begin)])
+        reading = LateReading(person, moment, passages, known)
+        if not reading.read_again():
+            return False
+
+        for visit in reading.visits:
+            stay, entry, left = visit['stay'], visit['entry'], visit['exit']
+            if not stay and entry != event and not any(
+                    start <= entry.event_time <= end for start, end in reading.spans):
+                # It had no stay before (deleted by hand): not for us to make one.
+                continue
+            check_out = left.event_time or visit['end']
+            vals = {}
+            if stay.check_in != entry.event_time:
+                vals['check_in'] = entry.event_time
+            if stay.check_out != check_out:
+                # Without an end it is open again, and closed as a forgotten exit is.
+                vals['check_out'] = check_out
+            if vals and not check_out:
+                vals['in_zone_id'] = entry.door_id.zone_ids._first_for(person).id
+            if stay and vals:
+                stay.write(vals)
+            elif vals:
+                Attendance.create(dict(vals, employee_id=person.id))
+            entry.in_or_out = 'in'
+            left.write({'in_or_out': 'out'})
+        reading.repeated.write({'in_or_out': 'no_info'})
+        return True
+
     # TODO Need to added .with_context(no_validity_check=True) for attendance management!!!
     def person_entered(self, person, event):
         is_employee = isinstance(person, type(self.env['hr.employee']))
         if not is_employee:
             return super(HrRfidZone, self).person_entered(person, event)
+
+        if event and self._read_late_passage(person, event):
+            return super().person_entered(person, event)
 
         for zone in self.filtered(lambda z: z.attendance):
             if is_employee and not zone._check_employee_permit(person):
@@ -79,6 +285,12 @@ class HrRfidZone(models.Model):
                     check.with_context(no_validity_check=True).write({
                         'check_in': fields.Datetime.now()
                     })
+            if not check and event and self.env['hr.attendance'].search([
+                ('employee_id', '=', person.id),
+                ('check_in', '=', event.event_time),
+            ], limit=1):
+                # The door is of another zone too, and that one opened the stay.
+                continue
             if not check:
                 if event:
                     event.in_or_out = 'in'
@@ -105,6 +317,9 @@ class HrRfidZone(models.Model):
         if not is_employee:
             return super(HrRfidZone, self).person_left(person, event)
 
+        if event and self._read_late_passage(person, event):
+            return super().person_left(person, event)
+
         for zone in self.filtered(lambda z: z.attendance):
             if is_employee and not zone._check_employee_permit(person):
                 continue
@@ -120,6 +335,16 @@ class HrRfidZone(models.Model):
                     ('in_zone_id', '=', zone.id),
                 ], order='check_in desc', limit=1)
                 
+                if not attendance_to_close:
+                    # A door of two zones opens one stay, kept under the
+                    # first of them; it is left through either.
+                    open_stay = person._last_open_checkin(before_dt=event.event_time)
+                    if open_stay and zone._passages_of(
+                            person,
+                            ('event_time', '=', open_stay.check_in),
+                            ('door_id', 'in', zone.door_ids.ids)):
+                        attendance_to_close = open_stay
+
                 if attendance_to_close:
                     # Found an open attendance to close
                     event.in_or_out = 'out'

@@ -19,6 +19,11 @@ This field is automatically set when recalculating attendance from RFID events."
         default='no_info',
     )
 
+    def _is_left_through(self, passage, person):
+        """Does this exit end the stay this entry began: the doors share a zone that keeps attendance."""
+        self.ensure_one()
+        return bool((self.door_id.zone_ids & passage.door_id.zone_ids)._first_for(person))
+
     def button_show_employee_att_events(self):
         self.ensure_one()
         return {

@@ -12611,3 +12611,15 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__owner
 msgid "With its owner"
 msgstr "Заедно с притежателя"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid ""
+"No valid answer came to \"%(command)s\" after %(attempts)s attempts, so it "
+"may not have been carried out. Check the module and the cable between it and"
+" the controller."
+msgstr ""
+"Не е получен валиден отговор на „%(command)s“ след %(attempts)s опита, така "
+"че командата може да не е изпълнена. Проверете модула и кабела между него и "
+"контролера."

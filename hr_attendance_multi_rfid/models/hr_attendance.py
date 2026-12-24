@@ -56,7 +56,15 @@ class HrAttendance(models.Model):
         for att in self:
             # in_zone_ids = att.employee_id.in_zone_ids.filtered(lambda z: z.attendance)
             if vals.get('check_out', False) and not att.check_out and att.in_zone_id:
-                if self.env.context.get('from_event', None) is None:
+                # The end of an older stay, forgotten or told late, does not
+                # take out somebody who has entered the same zone again since:
+                # that would end the stay they are in now.
+                if self.env.context.get('from_event', None) is None and not self.search([
+                    ('employee_id', '=', att.employee_id.id),
+                    ('check_out', '=', False),
+                    ('check_in', '>', att.check_in),
+                    ('in_zone_id', '=', att.in_zone_id.id),
+                ], limit=1):
                     att.in_zone_id.person_left(att.employee_id)
                 vals['in_zone_id'] = False
         return super(HrAttendance, self).write(vals)

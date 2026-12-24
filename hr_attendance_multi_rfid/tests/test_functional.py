@@ -1,12 +1,14 @@
 # Copyright 2022 Polimex Holding Ltd..
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+import logging
+from datetime import timedelta
+
 from dateutil.relativedelta import relativedelta
 
-from odoo.addons.hr_rfid.tests.test_functional import RFIDTests
-from odoo.tests.common import HttpCase, tagged
 from odoo import fields
+from odoo.tests.common import HttpCase, tagged
 
-import logging
+from odoo.addons.hr_rfid.tests.test_functional import RFIDTests
 
 _logger = logging.getLogger(__name__)
 
@@ -70,13 +72,16 @@ class RFIDAttendanceTests(RFIDTests, HttpCase):
 
         # self._check_cmd_add_card_and_remove(self.c_130,count=1,rights=0, mask=96)
 
+        # The entries are a minute old: an exit in the same second ends no stay
+        entered = self.test_now - timedelta(minutes=1)
+        entry = {'date': entered.strftime('%d.%m.%y'), 'time': entered.strftime('%H:%M:%S')}
         # Make event with card on entrance on first door
-        response = self._make_event(self.c_130, card=self.test_card_employee.number, reader=1, event_code=3)
+        response = self._make_event(self.c_130, card=self.test_card_employee.number, reader=1, event_code=3, **entry)
         self.assertTrue(self.test_employee_id.hr_presence_state == 'present',
                         'Check correct present for Employee 1 after checkin')
         self.assertTrue(test_att_zone_1.employee_count == '1', 'Check correct employee count of the attendance zone 1')
 
-        response = self._make_event(self.c_130, card=self.test_card_employee_2.number, reader=1, event_code=3)
+        response = self._make_event(self.c_130, card=self.test_card_employee_2.number, reader=1, event_code=3, **entry)
         self.assertTrue(self.test_employee_id.hr_presence_state == 'present',
                         'Check correct present for Employee 2 after checkin')
         self.assertTrue(test_att_zone_2.employee_count == '1', 'Check correct employee count of the attendance zone 2')
