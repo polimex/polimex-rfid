@@ -301,6 +301,25 @@ class HrRfidZone(models.Model):
                                                                                                    zone.id)
         return super(HrRfidZone, self).person_entered(person, event)
 
+    def _stay_the_exit_moves(self, person, moment):
+        """The person's last stay, when an exit at this moment moves its end.
+
+        Only a stay that a badge began and a badge ended: an end typed by
+        hand or guessed for a forgotten exit stays, and so does an older stay
+        behind a typed one. Not looked up by in_zone_id: it is
+        cleared when the stay closes, so a closed stay never matched. An exit
+        8 hours after the end belongs to something else.
+        """
+        stay = self.env['hr.attendance'].search([
+            ('employee_id', '=', person.id),
+            ('check_out', '<', moment),
+        ], order='check_out desc', limit=1)
+        if stay and moment - stay.check_out < timedelta(hours=8) and all(
+                self._passages_of(person, ('event_time', '=', at), limit=1)
+                for at in (stay.check_in, stay.check_out)):
+            return stay
+        return stay.browse()
+
     def person_left(self, person, event=None):
         """Handle person leaving a zone with improved out-of-order event support.
         
@@ -363,29 +382,13 @@ class HrRfidZone(models.Model):
                         'check_out': check_out_time
                     })
                 elif zone.overwrite_check_out:
-                    # No open attendance found, but zone allows overwriting recent check-outs
-                    event.in_or_out = 'out'
-                    
-                    # Find the most recent closed attendance
-                    last_att_id = self.env['hr.attendance'].search([
-                        ('check_out', '<', event.event_time),
-                        ('employee_id', '=', person.id),
-                        ('in_zone_id', '=', zone.id),
-                    ], order='check_out desc', limit=1)
-                    
-                    # Only update if the event is within 8 hours of the last check-out
-                    # This prevents updating very old records with out-of-order events
-                    if last_att_id and (event.event_time - last_att_id.check_out) < timedelta(hours=8):
-                        # Ensure the new check_out is still after check_in
-                        if event.event_time > last_att_id.check_in:
-                            last_att_id.with_context(from_event=True, no_validity_check=True).write({
-                                'check_out': event.event_time
-                            })
-                        else:
-                            _logger.warning(
-                                'Cannot update check-out to %s as it would be before check-in %s',
-                                event.event_time, last_att_id.check_in
-                            )
+                    # No open attendance: the last exit moves the end of the last stay.
+                    last_stay = zone._stay_the_exit_moves(person, event.event_time)
+                    if last_stay:
+                        event.in_or_out = 'out'
+                        last_stay.with_context(from_event=True, no_validity_check=True).write({
+                            'check_out': event.event_time
+                        })
             else:
                 # Real-time event (no specific event time)
                 # Use the standard logic for finding open attendance
