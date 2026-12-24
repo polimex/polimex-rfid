@@ -282,9 +282,15 @@ class WebRfidController(http.Controller):
         # DELAY ZONE OFF (if out) Z4,Z3,Z2,Z1
         elif event_action in [28]:
             raise Exception('Not Implemented (DELAY ZONE OFF (if out) Z4,Z3,Z2,Z1)')
-        # External control
-        elif event_action in [29]:
-            controller_id.report_sys_ev('External control', post_data=post_data)
+        # External control: the doors or an output were opened without a card.
+        # iCON180 up to 7.48 and the temperature controller with outputs up to
+        # 7.44 send 29, the builds after them 32. Every 32 that means "arm or
+        # disarm denied" (iCON115 and iCON180 up to 7.41) names the card; those
+        # are read below.
+        elif event_action == 29 or (event_action == 32 and not is_card_event):
+            controller_id.report_sys_ev(
+                'External control', post_data=post_data, sys_ev_dict={'event_action': '29'}
+            )
             return webstack.check_for_unsent_cmd(200)
         # Power On controller
         elif event_action in [30]:
@@ -309,11 +315,8 @@ class WebRfidController(http.Controller):
             )
 
             return controller_id.read_status().send_command(200)
-        # Reserved
-        elif event_action in [32]:
-            raise Exception('Not Implemented(Reserved 32)')
-        # Zone Arm/Disarm Denied
-        elif event_action in [33]:
+        # Zone Arm/Disarm Denied (32 from iCON115 and iCON180 up to 7.41)
+        elif event_action in [32, 33]:
             if is_card_event and card_id:
                 line_id = controller_id.alarm_line_ids.filtered(lambda l: l.line_number == reader_num)
                 event_dict = {
@@ -340,8 +343,19 @@ class WebRfidController(http.Controller):
                 # card_id.get_owner(event_dict)
                 event = ev_env.create(event_dict)
                 return webstack.check_for_unsent_cmd(200)
-            else:
-                raise Exception('Wrong event. Non card event for Arm/Disarm denied!')
+            # Refused for a card nobody here knows, or with no card at all:
+            # still what the controller reported, and kept as that.
+            controller_id.report_sys_ev(
+                description=_('Could not find the card') if is_card_event else 'Arm/Disarm denied',
+                post_data=post_data,
+                sys_ev_dict={
+                    'door_id': door and door.id or False,
+                    'timestamp': webstack.get_ws_time_str(post_data=post_data['event']),
+                    'event_action': '33',
+                    'card_number': card_num if is_card_event else None,
+                },
+            )
+            return webstack.check_for_unsent_cmd(200)
         # Siren On/Off, Zone Alarm, Zone Arm/Disarm
         elif event_action in [20, 34, 35]:
             # reader_num = line_number

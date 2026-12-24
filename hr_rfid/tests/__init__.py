@@ -12,3 +12,4 @@ from . import test_a_relay_icon115_opens_by_the_reader
 from . import test_every_button_of_a_door_opens_its_list
 from . import test_exit_buttons_of_two_doors
 from . import test_a_refusal_of_a_module_is_told
+from . import test_doors_opened_without_a_card
