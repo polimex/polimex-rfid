@@ -1,5 +1,7 @@
 import math
 
+from psycopg2.extensions import TransactionRollbackError
+
 MAX_DIRECT_EXECUTE = 10  # command count for direct execute
 MAX_DIRECT_EXECUTE_TIME = 5  # last X seconds for counting executed cmds
 
@@ -46,6 +48,21 @@ OUTPUT_OFF_BEFORE_ON = '0001'
 # know DF and FF; in an iGas they write and read the two gas limits
 # (GAS_712_4.asm:2185, :2633), so a schedule sent there would change the alarm.
 NO_OUTPUT_SCHEDULES_HW_VERSIONS = ('16', '20', '21', '25')
+
+# Another transaction took the same records: Odoo runs the request again by
+# itself, so whoever catches errors lets these pass.
+# (The names of psycopg2.errors are missing in the oldest psycopg2 of Odoo 15.)
+RUN_AGAIN_ERRORS = (TransactionRollbackError,)
+
+# How many times an old module (10.3) is told "not delivered" for one event
+# whose handling failed here, before the event is accepted and written down as
+# failed. It takes an event as delivered only at "HTTP 200"; at anything else
+# it keeps the event and sends it again after about 10 seconds, with no limit
+# of its own, and delivers nothing else meanwhile. So a failure that passes
+# costs nothing, and one that does not holds the module for about a minute.
+FAILED_EVENT_REFUSALS_MAX = 5
+# The event with which a controller asks whether a card may pass.
+EVENT_ASKS_THE_SERVER = 64
 
 """Polimex Hardware version list"""
 HW_TYPES = [('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'),

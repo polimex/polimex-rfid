@@ -1,6 +1,8 @@
 import json
+from unittest.mock import patch
 
 from odoo.tests.common import HttpCase, tagged
+from odoo.tools import mute_logger
 
 from odoo.addons.hr_rfid.tests.controller import RFIDController
 
@@ -108,3 +110,47 @@ class TestVendingKeyAuth(RFIDController, HttpCase):
         self._ask_for_the_balance(key="DEAD", event=report)
         self.assertEqual(self._vending_events(), events)
         self.assertEqual(self._written_down(), before + 1)
+
+    @mute_logger(
+        "odoo.addons.hr_rfid_vending.controllers.main",
+        "odoo.addons.hr_rfid.controllers.main",
+    )
+    def test_a_sale_that_failed_is_undone_and_comes_again(self):
+        """Nothing is taken from the person until the sale is recorded whole."""
+        Employee = type(self.env["hr.employee"])
+        buys = Employee.hr_rfid_vending_purchase
+
+        def fails(employee, *args, **kwargs):
+            buys(employee, *args, **kwargs)
+            raise TypeError("it failed after the money was taken")
+
+        event = {
+            "bos": 1,
+            "tos": 1,
+            "card": self.test_card_employee.number,
+            "cmd": "FA",
+            "date": self.test_date_10_3,
+            "day": self.test_dow_10_3,
+            "dt": "00000000010000",
+            "time": self.test_time_10_3,
+            "err": 0,
+            "event_n": 47,
+            "id": self.c_vending.ctrl_id,
+            "reader": 1,
+        }
+        events = self._vending_events()
+        with patch.object(Employee, "hr_rfid_vending_purchase", fails):
+            self.assertEqual(self._ask_for_the_balance(event=event).status_code, 500)
+        self.employee_balance_is(0.15)
+        self.assertEqual(self._vending_events(), events)
+        self.assertEqual(self._ask_for_the_balance(event=event).status_code, 200)
+        self.assertEqual(self._vending_events(), events + 1)
+        self.employee_balance_is(0.10)
+
+    def employee_balance_is(self, balance):
+        self.assertAlmostEqual(
+            self.test_employee_id.read(["hr_rfid_vending_balance"])[0][
+                "hr_rfid_vending_balance"
+            ],
+            balance,
+        )
