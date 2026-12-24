@@ -203,6 +203,31 @@ class RfidServiceBaseSaleWiz(models.TransientModel):
             calc_end = self.start_date
         self.end_date = calc_end
 
+    def _still_serves_its_customer(self, card):
+        """Whether the holder of this card would lose something with it."""
+
+        def goes_on(access):
+            return access.filtered(
+                lambda rel: (not rel.expiration or rel.expiration > now) and rel.active_for_visits())
+
+        now = fields.Datetime.now()
+        sales = self.env['rfid.service.sale'].sudo().search([
+            ('card_id', '=', card.id),
+            ('partner_id', '=', card.contact_id.id),
+        ])
+        all_access = card.contact_id.sudo().hr_rfid_access_group_ids
+        if not card.active:
+            if card.stopped_by:
+                return False
+            # Off, and nobody stopped it: either its period is over, or it
+            # waits for a service or an access that begins later.
+            if card.activate_on and card.activate_on > now:
+                return not sales or bool(goes_on(all_access))
+            return bool(goes_on(sales.access_group_contact_rel))
+        # A bracelet has an end date and was sold with a service. Any other
+        # card that works is the holder's own.
+        return not card.deactivate_on or not sales or bool(goes_on(all_access))
+
     def _gen_partner(self, partner_id=None, start_date=None, end_date=None):
         transaction_name = self._get_service_sale_seq()
         access_group_contact_rel = self.env['hr.rfid.access.group.contact.rel']
@@ -254,13 +279,16 @@ class RfidServiceBaseSaleWiz(models.TransientModel):
             raise UserError(
                 _("The card %s is already used by employee %s") % (self.card_number, existing_card_id.employee_id.name)
             )
-        if existing_card_id and existing_card_id.contact_id != partner_id:
-            if existing_card_id.active:
+        handed_over = existing_card_id and existing_card_id.contact_id != partner_id
+        if handed_over:
+            if self._still_serves_its_customer(existing_card_id):
                 raise UserError(
                     _("The card %s is already used by partner %s") % (self.card_number, existing_card_id.contact_id.name)
                 )
-            else:
-                existing_card_id.contact_id = partner_id.id
+            # Off before it changes hands: a card that works takes over the doors
+            # of every access the next holder has, also of one that is over.
+            existing_card_id.active = False
+            existing_card_id.contact_id = partner_id.id
         if not existing_card_id:
             card_id = self.env['hr.rfid.card'].sudo().create({
                 'contact_id': partner_id.id,
@@ -274,20 +302,29 @@ class RfidServiceBaseSaleWiz(models.TransientModel):
                 'write_uid': self.env.user.id,
             })
         else:
-            existing_card_id.sudo().write({
+            # A card given to the customer now is valid for the service, as a
+            # new one is.
+            activate_on, deactivate_on = self.start_date, self.end_date
+            if not handed_over:
+                # The customer's own card is valid at least as long as the
+                # service. One with no end date does not expire, and stays
+                # that way.
+                activate_on = min(activate_on, existing_card_id.activate_on or activate_on)
+                deactivate_on = existing_card_id.deactivate_on and max(
+                    deactivate_on, existing_card_id.deactivate_on)
+            vals = {
                 'card_reference': '%s (%s)' % (partner_id.name, self.service_id.name),
                 'company_id': self.service_id.company_id.id,
-                # The card is valid at least as long as the service. A card
-                # with no end date does not expire, and stays that way.
-                'activate_on': min(
-                    self.start_date,
-                    existing_card_id.activate_on or self.start_date),
-                'deactivate_on': existing_card_id.deactivate_on and max(
-                    self.end_date, existing_card_id.deactivate_on),
+                'activate_on': activate_on,
+                'deactivate_on': deactivate_on,
                 'write_uid': self.env.user.id,
-            })
+            }
+            if not deactivate_on or activate_on <= fields.Datetime.now():
+                # The customer is at the door now. The scheduler comes once a
+                # minute, and never for a card with no end date.
+                vals['active'] = True
+            existing_card_id.sudo().write(vals)
             card_id = existing_card_id
-            # card_id.active = True
 
         return partner_id, access_group_contact_rel, card_id, transaction_name
 

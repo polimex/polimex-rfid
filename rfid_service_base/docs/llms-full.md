@@ -2,7 +2,7 @@
 id: rfid_service_base
 title: RFID Service system Base
 module: rfid_service_base
-module_version: 19.0.0.12.6
+module_version: 19.0.0.12.7
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: "\n        Base module for visitor management and temporary RFID access control\n    "
-last_updated: '2026-12-22'
-source_digest: sha256:0b7ea74d70b858d813bb2bac3d0ae165b7b29c5f92d8b72af539e531d8867037
+last_updated: '2026-12-24'
+source_digest: sha256:a0a4a161d8b875811495046c65b92cf8ec53e0a58660ff10b3720e9a56a9a195
 depends:
 - hr_rfid
 - onboarding
@@ -78,7 +78,7 @@ chunking:
 ---
 
 
-# RFID Service system Base - `rfid_service_base` v19.0.0.12.6
+# RFID Service system Base - `rfid_service_base` v19.0.0.12.7
 
 
         Base module for visitor management and temporary RFID access control
@@ -92,7 +92,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_service_base`
-- **Version**: `19.0.0.12.6`
+- **Version**: `19.0.0.12.7`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -277,6 +277,19 @@ Examples:
    - Create multiple cards
    - Same service, different visitors
    - Batch print/email
+
+###### Bracelets that are used many times
+
+Take the bracelet back and sell the next customer a service with the same
+number - there is nothing to clear by hand. It opens the doors at once.
+
+- The bracelet is free when the service sold with it was canceled, has ended or
+  has no visits left, and its holder has no other access.
+- A bracelet that still serves its holder, or is sold for a later date, is
+  refused with the name of the holder.
+- A working card with no "Deactivate on" date is the holder's own card and is
+  not sold to somebody else. To give it to another customer, switch it off
+  first.
 
 ##### 🔌 API Extension
 
@@ -844,6 +857,6 @@ Commit `9fe5aa23d7` (2023-09-26): fix demo data
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_service_base`
-- Source digest: `sha256:0b7ea74d70b858d813bb2bac3d0ae165b7b29c5f92d8b72af539e531d8867037`
-- Generated at: `2026-12-22T18:07:10+00:00`
+- Source digest: `sha256:a0a4a161d8b875811495046c65b92cf8ec53e0a58660ff10b3720e9a56a9a195`
+- Generated at: `2026-12-24T12:29:39+00:00`
 - Generator: `polimex_module_knowledge`

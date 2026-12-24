@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: "\n        Base module for visitor management and temporary RFID access control\n    "
-last_updated: '2026-12-22'
-source_digest: sha256:0b7ea74d70b858d813bb2bac3d0ae165b7b29c5f92d8b72af539e531d8867037
+last_updated: '2026-12-24'
+source_digest: sha256:a0a4a161d8b875811495046c65b92cf8ec53e0a58660ff10b3720e9a56a9a195
 companion_doc: llms-full.md
 ---
 
@@ -198,6 +198,19 @@ Examples:
    - Create multiple cards
    - Same service, different visitors
    - Batch print/email
+
+##### Bracelets that are used many times
+
+Take the bracelet back and sell the next customer a service with the same
+number - there is nothing to clear by hand. It opens the doors at once.
+
+- The bracelet is free when the service sold with it was canceled, has ended or
+  has no visits left, and its holder has no other access.
+- A bracelet that still serves its holder, or is sold for a later date, is
+  refused with the name of the holder.
+- A working card with no "Deactivate on" date is the holder's own card and is
+  not sold to somebody else. To give it to another customer, switch it off
+  first.
 
 #### 🔌 API Extension
 
