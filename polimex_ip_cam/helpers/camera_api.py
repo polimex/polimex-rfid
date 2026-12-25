@@ -501,7 +501,8 @@ class HikvisionCamera(BaseCamera):
                     'checkResponseEnabled': root.findtext('ns:checkResponseEnabled', namespaces=ns),
                     'enabled': root.findtext('ns:enabled', namespaces=ns)
                 }
-                _logger.debug("Hikvision get_http_host: Parsed response: %s", result)
+                # The names only: the address of the events ends with a secret.
+                _logger.debug("Hikvision get_http_host: answered with %s", ", ".join(result))
                 return {"status": "success", "response": result}
             else:
                 error_detail = self._extract_error(response.text)
@@ -604,13 +605,15 @@ class HikvisionCamera(BaseCamera):
                 timeout=self.timeout
             )
             if response.status_code == 200:
-                _logger.debug("Hikvision set_http_host: SUCCESS (heartbeat=%s). Response: %s",
-                              heartbeat, response.text.strip())
+                # Without the answer: a camera may repeat the address it was
+                # given, and that ends with a secret.
+                _logger.debug("Hikvision set_http_host: SUCCESS (heartbeat=%s).", heartbeat)
                 return {"status": "success", "response": response.text.strip()}
             else:
-                error_detail = self._extract_error(response.text)
-                _logger.error("Hikvision set_http_host: FAILED with status %s. Error: %s", response.status_code,
-                              error_detail)
+                error_detail = self._extract_error(response.text) or f"HTTP {response.status_code}"
+                # The reason may hold the secret; the caller, who knows it,
+                # logs the reason without it.
+                _logger.error("Hikvision set_http_host: FAILED with status %s.", response.status_code)
                 return {"status": "failed", "error": error_detail}
         except Exception as e:
             _logger.error("Hikvision set_http_host: Request error: %s", e)

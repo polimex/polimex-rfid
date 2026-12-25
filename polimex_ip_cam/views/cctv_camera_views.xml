@@ -95,6 +95,20 @@
                                class="d-block small text-muted mt-1"
                                invisible="not connection_error_detail"/>
                     </div>
+                    <div class="alert alert-warning" role="alert" name="old_address"
+                         groups="polimex_ip_cam.group_cctv_manager"
+                         invisible="event_address_key != 'serial'">
+                        <p class="mb-2">This camera still sends its plates to its old address, which can be guessed from the serial number on its label. Press the button to give it a secret one; this message goes away when the camera first uses it.</p>
+                        <button name="action_set_http_host" type="object" class="btn-primary"
+                                string="Set Push Server Information"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" name="refused_address"
+                         groups="polimex_ip_cam.group_cctv_manager"
+                         invisible="not old_address_refused_at">
+                        <p class="mb-2">Since <field name="old_address_refused_at" class="oe_inline"/> what arrives for this camera without its secret address is refused. If the camera was reset or its settings were restored, press the button to give it the address again.</p>
+                        <button name="action_set_http_host" type="object" class="btn-primary"
+                                string="Set Push Server Information"/>
+                    </div>
                     <div class="oe_button_box" name="button_box">
                         <!-- Smart button for Whitelist -->
                         <button class="oe_stat_button" name="%(action_cctv_camera_whitelist)d" type="action"

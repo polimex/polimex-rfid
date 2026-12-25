@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
-
-from odoo import api, fields, models, exceptions, _
-import fdb
+import contextlib
+import json
 import logging
 
-import json
+import fdb
+
+from odoo import _, api, exceptions, fields, models
 
 _logger = logging.getLogger(__name__)
 
@@ -17,7 +18,14 @@ USERS_SQL="""select
             where (u_id > 2) and (u_active = 1)"""
 AG_USER_SQL="""select users_u_id, access_groups_ag_id, agu_start_timestamp,
             agu_expire_timestamp, agu_active from AG_USERS
-            where agu_active=1 and USERS_U_ID=%d"""
+            where agu_active=1 and USERS_U_ID=?"""
+TAGS_SQL = """select tag_id, tag_active, tag_number
+            from USERS_TAGDATA
+            where users_u_id = ?"""
+AG_DOORS_SQL = """select CD_NAME
+            from CTRLS_DOORS
+            right join AG_DOORS AD on CTRLS_DOORS.CD_ID = AD.CTRLS_DOORS_CD_ID
+            where AD.ACCESS_GROUPS_AG_ID = ?"""
 
 # ir.model.data module every record created by this import is registered under.
 # '__import__' is what Odoo core itself writes for imported rows
@@ -151,6 +159,9 @@ class AndromedaImportWiz(models.TransientModel):
     _inherit = 'hr.rfid.andromeda.welcome.wiz'
     _description = 'Import'
 
+    # Typed in the first window and read from there, see _database_window.
+    db_user = fields.Char(required=False, default=False)
+
     company_list = fields.Selection(
         selection=lambda self: self.get_context_list('company_dict'),
         help='The companies found in the Andromeda database being imported.')
@@ -203,7 +214,8 @@ class AndromedaImportWiz(models.TransientModel):
         self.users_ids.write({'do_import': self.select_all})
 
     def go_back(self):
-        return self.env.ref('hr_rfid_andromeda_import.andromeda_welcome_wizard_action').read()[0]
+        return self.env['ir.actions.act_window']._for_xml_id(
+            'hr_rfid_andromeda_import.andromeda_welcome_wizard_action')
 
 
     @api.model
@@ -215,7 +227,7 @@ class AndromedaImportWiz(models.TransientModel):
 
         res = defs or res
         if 'users_ids' in fields_list:
-            users = self.do_fb_sql_context(USERS_SQL)
+            users = self._do_fb_sql_context(USERS_SQL)
             existing_user_ids = self._already_imported_user_ids()
             users = list(filter(lambda u: (u[0] not in existing_user_ids), users))
             user_ids = self.env['hr.rfid.andromeda.import.users'].create(
@@ -387,10 +399,7 @@ class AndromedaImportWiz(models.TransientModel):
         return employee
 
     def create_tags(self, user_id, employee_id= None, partner_id=None):
-        tags = self.do_fb_sql_context(
-            f'select tag_id, tag_active, tag_number \
-              from USERS_TAGDATA \
-              where users_u_id = {user_id.u_id}')
+        tags = self._do_fb_sql_context(TAGS_SQL, [user_id.u_id])
         for tag in tags:
             source_ref = f'{SRC_TAG}_{tag[0]}'
             card_id = self._find_imported('hr.rfid.card', source_ref)
@@ -483,7 +492,7 @@ class AndromedaImportWiz(models.TransientModel):
         if not employee_id and not partner_id:
             raise exceptions.ValidationError('Missing data: Partner AND Employee')
 
-        ag_users = self.do_fb_sql_context(AG_USER_SQL % user_id.u_id)
+        ag_users = self._do_fb_sql_context(AG_USER_SQL, [user_id.u_id])
         for ag in ag_users:
             access_group_id = self._find_imported(
                 'hr.rfid.access.group', f'{SRC_ACCESS_GROUP}_{ag[1]}',
@@ -549,11 +558,7 @@ class AndromedaImportWiz(models.TransientModel):
                     'name': ag[1]
                 }])
                 self._mark_imported(nag, source_ref)
-                doors = self.do_fb_sql_context(
-                    f'select CD_NAME \
-                        from CTRLS_DOORS \
-                        right join AG_DOORS AD on CTRLS_DOORS.CD_ID = AD.CTRLS_DOORS_CD_ID \
-                        where AD.ACCESS_GROUPS_AG_ID = {ag[0]}')
+                doors = self._do_fb_sql_context(AG_DOORS_SQL, [ag[0]])
                 doors = '; '.join([d[0] for d in doors])
                 nag.message_post(
                     subject=_('Imported from Andromeda Access Control System'),
@@ -610,10 +615,10 @@ class AndromedaImportWiz(models.TransientModel):
             if self.import_users:
                 final_message += self.import_u(selected)
         finally:
-            # self.env['hr.rfid.andromeda.import.users'].search([('do_import','=',True)]).unlink()
-            self.users_ids.search([('do_import','=',True)]).unlink()
+            self.users_ids.filtered('do_import').unlink()
 
-        do_import_action = self.env.ref('hr_rfid_andromeda_import.andromeda_import_wizard_action').read()[0]
+        do_import_action = self.env['ir.actions.act_window']._for_xml_id(
+            'hr_rfid_andromeda_import.andromeda_import_wizard_action')
         do_import_action['context'] = {"defs": self.env.context.get('defs', {})}
 
         return do_import_action
@@ -628,21 +633,28 @@ class AndromedaImportWiz(models.TransientModel):
 
 
     @api.model
-    def do_fb_sql_context(self, sql):
+    def _database_window(self):
+        """The first window, where the login of the Andromeda database was typed."""
+        window = self.env['hr.rfid.andromeda.welcome.wiz'].browse(
+            self.env.context.get('defs', {}).get('connection_id')).exists()
+        if not window:
+            raise exceptions.UserError(self.env._(
+                "The login of the Andromeda database is no longer kept. Press \"Go Back\" and enter the password again."))
+        return window
+
+    @api.model
+    def _do_fb_sql_context(self, sql, params=()):
+        """The rows of one of the queries above.
+
+        :param params: the values for its question marks; a value never becomes
+            a part of the query text.
+        """
+        window = self._database_window()
         # https://firebirdsql.org/file/documentation/drivers_documentation/python/fdb/getting-started.html
         try:
-            con = fdb.connect(
-                host=self.get_context_list('ip_address'),
-                database=self.get_context_list('database_path'),
-                user='sysdba',
-                password='masterkey',
-                charset='UTF8'
-            )
-            cur = con.cursor()
-            cur.execute(sql)
-            res = cur.fetchall()
-            con.close()
-            return res
+            with contextlib.closing(window._open_database()) as con:
+                cur = con.cursor()
+                cur.execute(sql, params)
+                return cur.fetchall()
         except fdb.DatabaseError as e:
-            _logger.warning(e)
-            raise exceptions.ValidationError(e)
+            raise window._database_error(e) from e

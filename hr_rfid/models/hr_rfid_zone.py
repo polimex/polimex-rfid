@@ -136,6 +136,7 @@ class HrRfidZone(models.Model):
             z.employee_count = len(z.employee_ids)
             z.contact_count = len(z.contact_ids)
 
+    @api.private
     def person_went_through(self, event):
         person = event.employee_id or event.contact_id
 
@@ -196,6 +197,7 @@ class HrRfidZone(models.Model):
                 newer.id, newer.event_time)
         return bool(newer)
 
+    @api.private
     def person_entered(self, person, event):
         is_employee = isinstance(person, type(self.env['hr.employee']))
 
@@ -216,6 +218,7 @@ class HrRfidZone(models.Model):
             else:
                 zone.contact_ids = zone.contact_ids + person
 
+    @api.private
     def person_left(self, person, event=None):
         is_employee = isinstance(person, type(self.env['hr.employee']))
 

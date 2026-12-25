@@ -1,6 +1,6 @@
 {
     'name': "IP Camera Management",
-    'version': '19.0.1.20.10',
+    'version': '19.0.1.20.11',
     'summary': "Module for managing IP cameras via manufacturers integration integration",
     'author': "Polimex Dev Team",
     'website': "https://polimex.co",
@@ -28,6 +28,7 @@
     'assets': {
         'web.assets_tests': [
             'polimex_ip_cam/static/tests/tours/ipcam_discovery_tour.js',
+            'polimex_ip_cam/static/tests/tours/ipcam_address_tours.js',
         ],
     },
 

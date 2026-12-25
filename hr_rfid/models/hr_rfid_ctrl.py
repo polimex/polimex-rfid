@@ -1,5 +1,6 @@
 from odoo import fields, models, api, exceptions, _, SUPERUSER_ID
 from odoo.addons.hr_rfid.controllers import polimex
+from .command_right_mixin import RIGHT_ARM_DISARM, RIGHT_EMERGENCY, RIGHT_OPEN_CLOSE
 
 import json
 import logging
@@ -142,7 +143,7 @@ class HrRfidCtrlInputMask(models.Model):
 
 class HrRfidController(models.Model):
     _name = 'hr.rfid.ctrl'
-    _inherit = ['mail.thread', 'balloon.mixin']
+    _inherit = ['mail.thread', 'balloon.mixin', 'hr.rfid.command.right.mixin']
     _description = 'Controller'
     # The AI connector may find controllers by their name.
     _mcp_search_by_name = True
@@ -731,6 +732,7 @@ class HrRfidController(models.Model):
                 c.emergency_state = 'off'
 
     def _inverse_emergency_state(self):
+        self._check_command_right(RIGHT_EMERGENCY)
         for c in self.with_user(SUPERUSER_ID):
             if c.emergency_state == 'hard':
                 continue
@@ -942,6 +944,8 @@ class HrRfidController(models.Model):
             c.siren_state = c._get_output_state(c._siren_output())
 
     def _set_siren_state(self):
+        if not self.env.context.get('no_output', False):
+            self._check_command_right(RIGHT_ARM_DISARM)
         for c in self:
             siren_out = c._siren_output()
             if not self.env.context.get('no_output', False):
@@ -980,6 +984,7 @@ class HrRfidController(models.Model):
             return res
         return False
 
+    @api.private
     @api.model
     def update_ctrl_alarm_lines(self):
         ctrl_ids = self.env['hr.rfid.ctrl'].sudo().search([('alarm_lines', '>', 0), ('alarm_line_ids', '=', False)])
@@ -988,6 +993,8 @@ class HrRfidController(models.Model):
         return True
 
     def button_reload_cards(self):
+        # Empties the controller, as the superuser: asked before it is sent.
+        self.check_access('write')
         for c in self:
             Rel = self.env['hr.rfid.card.door.rel']
             if c.cards_rewrite:
@@ -1187,6 +1194,7 @@ class HrRfidController(models.Model):
             raise ValidationError(_('Invalid IO line number'))
         self.change_io_table(''.join([f"{line[i]:02X}" for i in reversed(range(0, 8))]), line_number)
 
+    @api.private
     def change_io_table(self, new_io_table, line=0, no_command=False, alarm_lines=''):
         """
         :param alarm_lines: OUT8 of row 27, given only when the person changed
@@ -1383,6 +1391,7 @@ class HrRfidController(models.Model):
                 return m[1]
         return _('Unknown')
 
+    @api.private
     def re_read_ctrl_info(self):
         for ctrl in self:
             ctrl.read_controller_information_cmd(ctrl)
@@ -1785,6 +1794,28 @@ class HrRfidController(models.Model):
         return (0 < out_number < first_alarm_output
                 and self.hw_version in polimex.OUTPUT_KEEPS_COUNTING_HW_VERSIONS)
 
+    def _right_to_switch(self, cmd_data):
+        """The right a person needs for a DB command with this data.
+
+        An output that is not the emergency, the siren or an alarm line opens
+        something: a lock, a relay, a light of the hotel.
+        """
+        self.ensure_one()
+        # Every controller takes its emergency the same way, one with relays too.
+        if (cmd_data or '').startswith(polimex.EMERGENCY_COMMAND_START):
+            return RIGHT_EMERGENCY
+        if self.is_relay_ctrl():
+            return RIGHT_OPEN_CLOSE
+        try:
+            output = int((cmd_data or '')[:2], 16)
+        except ValueError:
+            return RIGHT_OPEN_CLOSE
+        alarm_outputs = self.alarm_line_ids.mapped('control_output')
+        if self.alarm_lines or alarm_outputs:
+            alarm_outputs.append(self._siren_output())
+        return RIGHT_ARM_DISARM if output in alarm_outputs else RIGHT_OPEN_CLOSE
+
+    @api.private
     def change_output_state(self, out_number: int, out_state: int, time: int = 0):
         """
         :param out_state: 1 opens the door (the output on), 0 closes it
@@ -1834,15 +1865,19 @@ class HrRfidController(models.Model):
     def read_status(self):
         return self._base_command('B3')
 
+    @api.private
     def read_alarm_lines_setup(self):
         return self._base_command('B0', '01')
 
+    @api.private
     def synchronize_clock_cmd(self):
         return self._base_command('D7')
 
+    @api.private
     def delete_all_cards_cmd(self):
         return self._base_command('DC', '0303')
 
+    @api.private
     def delete_all_events_cmd(self):
         return self._base_command('DC', '0404')
 
@@ -1968,6 +2003,7 @@ class HrRfidController(models.Model):
             # the screen must not show the lines as switched.
             self.write_io_table_cmd('%02X' % line + wanted)
 
+    @api.private
     def write_io_table_cmd(self, cmd_data, alarm_lines=''):
         if self._keeps_alarm_state_in_io_table() and int(cmd_data[:2], 16) in (0, *polimex.ALARM_STATE_IO_LINES):
             # In the order asked, never handed over at once: a row read or
@@ -1991,6 +2027,7 @@ class HrRfidController(models.Model):
         else:
             return self._base_command('D9', cmd_data)
 
+    @api.private
     def read_readers_mode_cmd(self):
         return self._base_command('F6')
 
@@ -2016,6 +2053,7 @@ class HrRfidController(models.Model):
             'cmd_data': ''.join(str(r.mode) + r.schedule_setting for r in readers),
         })
 
+    @api.private
     def read_anti_pass_back_mode_cmd(self):
         return self._base_command('FC')
 
@@ -2051,6 +2089,7 @@ class HrRfidController(models.Model):
             chosen |= im._bit() if im.i_mask else 0
         return chosen | (self.inputs_mask & ~shown)
 
+    @api.private
     def write_input_masks_cmd(self, masks: int = None):
         """Send how the inputs are set, all of them in one command (DD).
 
@@ -2126,6 +2165,7 @@ class HrRfidController(models.Model):
             '|', ('relay_output_mask_waits', '=', True), ('input_mask_ids.waits_to_be_sent', '=', True),
         ]).write_input_masks_cmd()
 
+    @api.private
     def write_alarm_line_setup(self):
         # _logger.info('Write Alarm Line Setup')
         result = self.env['hr.rfid.command']
@@ -2143,6 +2183,7 @@ class HrRfidController(models.Model):
             ctrl.read_b3_cmd = False
         return result
 
+    @api.private
     def process_input_masks(self, masks, output_relay_mask):
         """The controller said how its inputs are set. What was changed before
         it did (waits_to_be_sent) is kept, and sent now."""
@@ -2159,9 +2200,11 @@ class HrRfidController(models.Model):
             if send:
                 c.write_input_masks_cmd()
 
+    @api.private
     def read_outputs_ts_cmd(self):
         return self._base_command('FF')
 
+    @api.private
     def temp_range_cmd(self, high_temp=None, low_tempt=None, hyst=None):
         if high_temp is None:
             return self._base_command('B1', '01')
@@ -2172,6 +2215,7 @@ class HrRfidController(models.Model):
             # 00 0100 0090 0010       00 0001 5a00 0a00
             return self._base_command('B1', '00%s%s%s' % (''.join(ht), ''.join(lt), ''.join(h)))
 
+    @api.private
     def read_cards_cmd(self, position=0, count=0):
         if count == 0:
             return self._base_command(
@@ -2194,6 +2238,7 @@ class HrRfidController(models.Model):
             else:
                 pass
 
+    @api.private
     def create_d1_cmd(self, card_num, pin_code, ts_code, rights_data, rights_mask):
         commands = []
         for controller in self:
@@ -2232,6 +2277,7 @@ class HrRfidController(models.Model):
         else:
             return commands
 
+    @api.private
     def add_remove_card(self, card_number, pin_code, ts_code, rights_data, rights_mask):
         commands = []
         commands_env = self.env['hr.rfid.command'].with_user(SUPERUSER_ID)
@@ -2319,6 +2365,7 @@ class HrRfidController(models.Model):
         self.ensure_one()
         return self.hw_version in polimex.DUAL_PERSON_HW_VERSIONS
 
+    @api.private
     def write_controller_mode(self, new_mode: int = None, new_ext_db: bool = None, new_dual_person_mode: bool = None, new_relay_factor: int = None, new_interlocking_mode: bool = None):
         if new_mode is None:
             new_mode = self.mode
@@ -2341,6 +2388,7 @@ class HrRfidController(models.Model):
         self.read_controller_information_cmd()
         return cmd
 
+    @api.private
     def write_ts(self, ts_data: str):
         return self._base_command('D3', ts_data)
 
@@ -2401,6 +2449,7 @@ class HrRfidController(models.Model):
         controllers |= self.search([('holidays_written', '=', '?')])
         controllers.filtered('webstack_id.active')._write_holidays()
 
+    @api.private
     def write_ts_id(self, ts_id):
         if self.env.context.get('no_hardware_commands'):
             return
@@ -2423,10 +2472,12 @@ class HrRfidController(models.Model):
                 if not ts_used:
                     ts_id.sudo().write({'controller_ids': [(3, ctrl.id, 0)]})
 
+    @api.private
     def change_controller_mode(self, new_mode):
         for c in self:
             c.write_controller_mode(new_mode)
 
+    @api.private
     def write_output_ts(self):
         for ctrl in self.filtered(lambda c: c._keeps_output_schedules()):
             cmd_data = ''

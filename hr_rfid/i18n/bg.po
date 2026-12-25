@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-25 21:40\n"
+"PO-Revision-Date: 2026-12-25 21:37\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -1496,11 +1496,6 @@ msgid "Adds access group to employees in the department without any access group
 msgstr "Добавя група за достъп на служителите в отдела без никакви групи за достъп"
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__cards_rewrite
-msgid "After a change of the mode all cards are erased from the controller and then written again for the doors as they are now. \"Reload cards\" and the first reading of a new controller erase them too: when the controller does not confirm it, that is shown here. Empty when there is nothing to renew."
-msgstr "След промяна на режима всички карти се изтриват от контролера и после се записват отново за вратите такива, каквито са сега. „Презареди карти“ и първото прочитане на нов контролер също ги изтриват: когато контролерът не потвърди това, то се показва тук. Празно, когато няма какво да се подновява."
-
-#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_sys_ev_view_form
 msgid "Alarm"
 msgstr "Аларма"
@@ -1960,11 +1955,6 @@ msgid "Auto-generated system event description combining event type and location
 msgstr "Автоматично генерирано описание на системно събитие, комбиниращо тип на събитието и местоположение"
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__tz_offset
-msgid "Automatically calculated timezone offset from UTC (e.g., +0200 for UTC+2) as it is now. For information: times are converted by the timezone itself."
-msgstr "Автоматично изчислено отместване на часовата зона спрямо UTC (напр. +0200 за UTC+2), каквото е сега. За информация: часовете се преобразуват чрез самата часова зона."
-
-#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_webstack_discovery_action
 msgid ""
 "Automatically discover RFID modules on your network.\n"
@@ -2214,16 +2204,6 @@ msgid "Can Be Changed"
 msgstr "Може да бъде променен"
 
 #. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_emergency_group__can_switch_off
-msgid "Can Switch Off"
-msgstr "Може да изключва"
-
-#. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_emergency_group__can_switch_on
-msgid "Can Switch On"
-msgstr "Може да включва"
-
-#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_acc_grs_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_def_acc_gr_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_mass_acc_grs_wiz
@@ -2260,12 +2240,6 @@ msgstr "Не може да се изтриват времеви графици!"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__code_kind__2
 msgid "Card"
 msgstr "Карта"
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "Card %(card)s was not written to the controller, so it does not open its doors. Check the card and its access groups, then press \"Reload cards\" in the Actions menu of the controller."
-msgstr "Картата %(card)s не е записана в контролера, така че не отваря вратите му. Проверете картата и нейните групи за достъп, след което натиснете „Презареди карти“ в менюто Действия на контролера."
 
 #. module: hr_rfid
 #. odoo-python
@@ -2540,11 +2514,6 @@ msgstr "Брой карти"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__7
 msgid "Cards Overflow"
 msgstr "Препълване на карти"
-
-#. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__cards_written_to
-msgid "Cards Renewed To"
-msgstr "Картите са подновени до"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_partner_form_inherit_hr_rfid
@@ -2979,16 +2948,6 @@ msgstr "Пълен списък на външните контакти, коит
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_notification__name
 msgid "Computed display label combining the event type and notification channel (e.g. 'Door Forced Open (Email)')."
 msgstr "Изчислен етикет за показване, комбиниращ типа на събитието и канала за известяване (напр. „Насилствено отваряне на врата (Имейл)“)."
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_emergency_group__can_switch_off
-msgid "Computed from the controllers of the group: one is in emergency, or has not confirmed that it ended."
-msgstr "Изчислява се от контролерите на групата: някой е в авариен режим или не е потвърдил, че той е приключил."
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_emergency_group__can_switch_on
-msgid "Computed from the controllers of the group: one is not in emergency, or has not confirmed it yet."
-msgstr "Изчислява се от контролерите на групата: някой не е в авариен режим или още не го е потвърдил."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__controllers_that_did_not_take_it
@@ -3933,11 +3892,6 @@ msgid "Delay Between Events"
 msgstr "Забавяне между събитията"
 
 #. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__delay_told_at
-msgid "Delay Reported"
-msgstr "Съобщено забавяне"
-
-#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_view_kanban
@@ -4208,6 +4162,7 @@ msgstr "Изпълнението на съветника за разпознав
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_door_rel__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__display_name
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command_right_mixin__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__display_name
@@ -4595,11 +4550,6 @@ msgid "Emergency"
 msgstr "Спешно"
 
 #. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__emergency_asked_from
-msgid "Emergency Being Checked"
-msgstr "Аварийният режим се проверява"
-
-#. module: hr_rfid
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_emergency_groups
 msgid "Emergency Distribution Groups"
 msgstr "Групи за спешно разпределение"
@@ -4652,12 +4602,6 @@ msgstr "Група за аварийно разпределение"
 #: code:addons/hr_rfid/models/hr_rfid_webstack_hw_events.py:0
 msgid "Emergency from %s %s"
 msgstr "Авариен сигнал от %s %s"
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "Emergency from Hardware Deactivated"
-msgstr "Аварийният режим от хардуера е деактивиран"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__emergency_group_id
@@ -4889,11 +4833,6 @@ msgstr "Въведете адреса на вашия Odoo, последван �
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "Enter the port, when it is not the usual one"
 msgstr "Въведете порта, когато не е обичайният"
-
-#. module: hr_rfid
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__cards_rewrite__erasing
-msgid "Erasing the old ones"
-msgstr "Изтриване на старите"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__error
@@ -5486,11 +5425,6 @@ msgid "HR RFID: Barcode requests handled again"
 msgstr "HR RFID: Повторна обработка на баркод заявки"
 
 #. module: hr_rfid
-#: model:ir.actions.server,name:hr_rfid.hr_rfid_write_cards_cron_ir_actions_server
-msgid "HR RFID: Cards of a controller in a new mode"
-msgstr "HR RFID: Карти на контролер в нов режим"
-
-#. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_set_card_active_inactive_status_ir_actions_server
 msgid "HR RFID: Check card activation status"
 msgstr "HR RFID: Проверка дали някоя карта трябва да бъде активирана или деактивирана"
@@ -5861,6 +5795,7 @@ msgstr "I2C грешка"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_door_rel__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command_right_mixin__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__id
@@ -7424,18 +7359,6 @@ msgid "Not Use"
 msgstr "Не се използва"
 
 #. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
-msgid "Not all doors are closed"
-msgstr "Не всички врати са затворени"
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
-msgid "Not all doors are open"
-msgstr "Не всички врати са отворени"
-
-#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__state__unconfirmed
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_search
 msgid "Not confirmed"
@@ -7463,12 +7386,6 @@ msgstr "Не е посочено"
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "Not using TS"
 msgstr "Не използва TS"
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm_group.py:0
-msgid "Nothing was switched"
-msgstr "Нищо не е превключено"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__notification_type
@@ -8092,12 +8009,6 @@ msgstr "Настройка на изход №7 за това събитие (0-
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_io_table_row__out8
 msgid "Output #8 setting for this event (0-99). Bound to a relay / output by the controller's wiring."
 msgstr "Настройка на изход №8 за това събитие (0-99). Свързан с реле/изход чрез окабеляването на контролера."
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid "Output %(output)d of the controller works by time schedule number %(number)d, and there is none with this number in Odoo. Create it, or decide on another one, and choose it for the output in the form of the controller."
-msgstr "Изход %(output)d на контролера работи по времеви график номер %(number)d, а в Odoo няма график с този номер. Създайте го или изберете друг и го задайте за изхода във формата на контролера."
 
 #. module: hr_rfid
 #. odoo-python
@@ -9282,11 +9193,6 @@ msgstr ""
 "                    веднага след потвърждение."
 
 #. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__cards_rewrite
-msgid "Renewal of the Cards"
-msgstr "Подновяване на картите"
-
-#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_replace_wiz__replace_existing
 msgid "Replace Existing"
 msgstr "Замени съществуващи"
@@ -9377,6 +9283,11 @@ msgstr "Ограничете достъпа до зоната за служит�
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__permitted_department_ids
 msgid "Restrict zone access to specific departments. Only employees from selected departments will be tracked in this zone. Leave empty to allow all departments. This is useful for creating department-specific areas like 'IT Server Room' or 'HR Records Room'."
 msgstr "Ограничете достъпа до зоната за конкретни отдели. Само служители от избраните отдели ще бъдат проследявани в тази зона. Оставете празно, за да разрешите всички отдели. Това е полезно за създаване на зони, специфични за отдели, като 'Сървърно помещение на ИТ' или 'Архив на ЧР'."
+
+#. module: hr_rfid
+#: model:ir.model,name:hr_rfid.model_hr_rfid_command_right_mixin
+msgid "Right to command doors, alarm lines and emergencies"
+msgstr "Право за подаване на команди към врати, алармени линии и аварийни режими"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__rights_data
@@ -9811,11 +9722,6 @@ msgstr "Задава се, когато групата наследява дру
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__line_taken_until
 msgid "Set when the module says that the line to its controllers is in use: firmware is being written to a controller, or a program is connected to the controllers through the module. Until this moment changes of cards and settings wait; then the first of them is offered to the module again."
 msgstr "Задава се, когато модулът съобщи, че комуникационната линия към неговите контролери е заета: в контролер се записва фърмуер или чрез модула към контролерите е свързана програма. До този момент промените по карти и настройки изчакват, след което първата от тях се предлага отново на модула."
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__emergency_asked_from
-msgid "Set while the controller is being asked whether its hardware emergency still lasts: the number of the first status reading that can tell. 0 when there is nothing to ask."
-msgstr "Задава се, докато контролерът се пита дали режимът от аварийния му хардуер все още продължава: номерът на първото отчитане на състоянието, което може да покаже това. 0, когато няма какво да се пита."
 
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.action_hr_rfid_configuration
@@ -10632,15 +10538,6 @@ msgid "The card is ready for use. All is Done"
 msgstr "Картата е готова за употреба. Всичко е завършено"
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
-msgid ""
-"The cards of this controller are being written again. Until they are written, a card may\n"
-"                        not open."
-msgstr ""
-"Картите на този контролер се записват отново. Докато не бъдат записани, дадена карта може\n"
-"                        да не отваря."
-
-#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_barcode_scan.py:0
 msgid "The clock of the module is not set"
@@ -10738,24 +10635,6 @@ msgid "The contacts whose access permissions you want to modify."
 msgstr "Контактите, чиито права за достъп искате да промените."
 
 #. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "The controller cannot be switched to emergency from here: its firmware does not support it. Its doors stay as they are, open them on site."
-msgstr "Контролерът не може да бъде превключен в авариен режим оттук: фърмуерът му не поддържа това. Вратите му остават както са, отворете ги на място."
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_command.py:0
-msgid "The controller has not confirmed the emergency yet, so its doors may still be locked. Open them on site. The emergency is sent by itself as soon as the module takes commands."
-msgstr "Контролерът още не е потвърдил аварийния режим, така че вратите му може все още да са заключени. Отворете ги на място. Аварийният режим се изпраща автоматично веднага щом модулът започне да приема команди."
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_command.py:0
-msgid "The controller has not confirmed the end of the emergency yet, so its doors may still be open. It is sent by itself as soon as the module takes commands."
-msgstr "Контролерът още не е потвърдил края на аварийния режим, така че вратите му може все още да са отворени. Краят се изпраща автоматично веднага щом модулът започне да приема команди."
-
-#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
 "The controller has not said yet how its inputs are set. A change made here is\n"
@@ -10785,6 +10664,12 @@ msgstr "Номерът на контролера в неговия модул т
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__controllers_without_holidays
 msgid "The controllers of this schedule that do not keep the public holidays (iCON50): its hours on these days do not apply there."
 msgstr "Контролерите на този график, които не пазят официалните почивни дни (iCON50): часовете му за тези дни не се прилагат там."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "The data \"%(data)s\" of the command cannot be sent to a controller. Write it only with the digits 0-9 and the letters A-F, without spaces."
+msgstr "Данните „%(data)s“ на командата не могат да бъдат изпратени към контролер. Запишете ги само с цифрите 0-9 и буквите A-F, без интервали."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_contact_rel__activate_on
@@ -10916,35 +10801,6 @@ msgid "The emergency input is set to be active when its contact opens: with noth
 msgstr "Входът за спешни случаи е настроен да е активен, когато контактът му се отвори: ако към него не е свързано нищо, вратите се отварят и остават отворени."
 
 #. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack_hw_events.py:0
-msgid "The emergency signal changed. The controller is asked whether it ended; the doors stay open until it answers."
-msgstr "Аварийният сигнал се промени. Контролерът се пита дали аварийният режим е приключил; вратите остават отворени, докато не отговори."
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "The emergency was not switched off: the controller did not confirm it. Its doors may still be open. Check the connection and switch the emergency off again."
-msgstr "Аварийният режим не е изключен: контролерът не го потвърди. Вратите му може все още да са отворени. Проверете връзката и изключете аварийния режим отново."
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "The emergency was not switched off: the fire alarm connected to the controller was still on when it last reported, so its doors stay open. Once the alarm is over, switch the emergency off again."
-msgstr "Аварийният режим не е изключен: пожарната аларма, свързана към контролера, все още е била активна при последното му съобщение, затова вратите му остават отворени. След като алармата приключи, изключете аварийния режим отново."
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "The emergency was not switched on: the controller did not confirm it. Its doors may still be locked, open them on site. After that check the connection and switch the emergency on again."
-msgstr "Аварийният режим не е включен: контролерът не го потвърди. Вратите му може все още да са заключени, отворете ги на място. След това проверете връзката и включете аварийния режим отново."
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__emergency_not_confirmed
-msgid "The emergency was switched on or off from Odoo and the controller has not confirmed it yet. Until it does, its doors may be other than what is shown."
-msgstr "Аварийният режим е включен или изключен от Odoo и контролерът още не го е потвърдил. Дотогава състоянието на вратите му може да се различава от показаното."
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__employee_id
 msgid "The employee the code belongs to."
 msgstr "Служителят, на когото принадлежи кодът."
@@ -10995,12 +10851,6 @@ msgid "The external contact (visitor, contractor, supplier) who owns this card. 
 msgstr "Външен контакт (посетител, изпълнител, доставчик), който притежава тази карта. Всяка карта трябва да има или служител, или контакт като собственик, но не и двете. Картата ще наследи правата за достъп от групите за достъп на контакта."
 
 #. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
-msgid "The fire alarm at these controllers was still on when they last reported, so their doors stay open: %(names)s. They are asked again now. If the alarm is over and they are still in emergency in a minute, switch it off again."
-msgstr "Пожарната аларма при тези контролери все още е била активна при последното им съобщение, затова вратите им остават отворени: %(names)s. Сега те се питат отново. Ако алармата е приключила и след една минута още са в авариен режим, изключете го отново."
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__parent_id
 msgid "The group above this one: this group opens all of its doors and adds its own. Empty for a group that inherits nothing."
 msgstr "Групата над тази: тази група отваря всички нейни врати и добавя своите. Празно за група, която не наследява нищо."
@@ -11042,11 +10892,6 @@ msgstr "Вътрешният идентификационен номер, при
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "The intervals for day %d are overlapping"
 msgstr "Интервалите за ден %d се припокриват"
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__cards_written_to
-msgid "The last card written so far, while all cards are being written again."
-msgstr "Последната записана досега карта, докато всички карти се записват отново."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_cloud_use
@@ -11189,26 +11034,6 @@ msgstr "Числото е извън допустимия диапазон"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__emergency_input
 msgid "The number of the input the fire panel is connected to on this controller; 0 when the model has none or its firmware does not turn that input over."
 msgstr "Номерът на входа, към който е свързана пожароизвестителната централа на този контролер; 0, когато моделът няма такъв вход или фърмуерът му не обръща този вход."
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "The old cards were not erased from the controller, so they may still open its doors, also doors they have no access to. Check the connection and press \"Reload cards\" in the Actions menu of the controller."
-msgstr "Старите карти не са изтрити от контролера, така че може все още да отварят вратите му, включително врати, до които нямат достъп. Проверете връзката и натиснете „Презареди карти“ в менюто Действия на контролера."
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
-msgid ""
-"The old cards were not erased from this controller, so they may still open its doors, also\n"
-"                        doors they have no access to. Check the connection and press \"Reload cards\" in the Actions menu."
-msgstr ""
-"Старите карти не са изтрити от този контролер, така че може все още да отварят вратите му, включително\n"
-"                        врати, до които нямат достъп. Проверете връзката и натиснете „Презареди карти“ в менюто Действия."
-
-#. module: hr_rfid
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__cards_rewrite__not_erased
-msgid "The old ones were not erased"
-msgstr "Старите не са изтрити"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__pass_event_id
@@ -11531,21 +11356,9 @@ msgstr "Зоната, която модифицирате. Това поле е 
 
 #. module: hr_rfid
 #. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm_group.py:0
-msgid "There are no alarm lines in this group and in the groups under it. Add lines to it first."
-msgstr "В тази група и в групите под нея няма алармени линии. Първо добавете линии към нея."
-
-#. module: hr_rfid
-#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0
 msgid "There are no factory defaults for this type of controller."
 msgstr "Няма фабрични настройки по подразбиране за този тип контролер."
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
-msgid "These controllers cannot be switched to emergency from here: %(names)s. Open their doors on site."
-msgstr "Тези контролери не могат да бъдат превключени в авариен режим оттук: %(names)s. Отворете вратите им на място."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12377,11 +12190,6 @@ msgid "Waiting for Approval"
 msgstr "Чака разрешение"
 
 #. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__emergency_not_confirmed
-msgid "Waiting for an Answer"
-msgstr "Изчакване на отговор"
-
-#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__state__decided
 msgid "Waiting for the module"
 msgstr "Изчакване на модула"
@@ -12653,11 +12461,6 @@ msgid "When the system events last said that this turnstile does not report whet
 msgstr "Кога системните събития са съобщили за последно, че този турникет не отчита дали рамената му са се завъртели. Съобщава се най-много веднъж на ден."
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__delay_told_at
-msgid "When the system events of the controller said that this emergency has not been confirmed yet. It is said once each time the emergency is asked for."
-msgstr "Кога в системните събития на контролера е отбелязано, че този авариен режим още не е потвърден. Това се отбелязва веднъж при всяко заявяване на аварийния режим."
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__active
 msgid "When unchecked, this sensor will be hidden and stop recording data. You can reactivate it later without losing historical data."
 msgstr "Когато не е отметнато, този сензор ще бъде скрит и ще спре да записва данни. Можете да го активирате отново по-късно, без да загубите историческите данни."
@@ -12881,11 +12684,6 @@ msgid "Write Time Schedules"
 msgstr "Запис на времеви графици"
 
 #. module: hr_rfid
-#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__cards_rewrite__writing
-msgid "Writing them again"
-msgstr "Записват се отново"
-
-#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__4
 msgid "Wrong Value/Parameter"
 msgstr "Грешна стойност/параметър"
@@ -12925,6 +12723,12 @@ msgid ""
 msgstr ""
 "Текущата ви конфигурация не позволява тази операция. Трябва да я извършите ръчно.\n"
 " Моля, свържете се с вашия екип за поддръжка за повече информация!"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/command_right_mixin.py:0
+msgid "Your user may not send this command. Ask an administrator to tick \"%(right)s\" in your user."
+msgstr "Вашият потребител няма право да изпраща тази команда. Помолете администратор да отметне „%(right)s“ във Вашия потребител."
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_zone
@@ -13297,3 +13101,218 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid.field_hr_employee__hr_rfid_access_department_id
 msgid "The department the access groups of this employee were last matched to. When a change of department planned ahead takes effect, this one is still the old department until the access groups are changed, normally within a minute."
 msgstr "Отделът, с който групите за достъп на този служител са били съгласувани последно. Когато предварително планирана смяна на отдела влезе в сила, тук остава старият отдел, докато групите за достъп не бъдат променени - обикновено до една минута."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__cards_rewrite
+msgid "After a change of the mode all cards are erased from the controller and then written again for the doors as they are now. \"Reload cards\" and the first reading of a new controller erase them too: when the controller does not confirm it, that is shown here. Empty when there is nothing to renew."
+msgstr "След промяна на режима всички карти се изтриват от контролера и после се записват отново за вратите такива, каквито са сега. „Презареди карти“ и първото прочитане на нов контролер също ги изтриват: когато контролерът не потвърди това, то се показва тук. Празно, когато няма какво да се подновява."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__tz_offset
+msgid "Automatically calculated timezone offset from UTC (e.g., +0200 for UTC+2) as it is now. For information: times are converted by the timezone itself."
+msgstr "Автоматично изчислено отместване на часовата зона спрямо UTC (напр. +0200 за UTC+2), каквото е сега. За информация: часовете се преобразуват чрез самата часова зона."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_emergency_group__can_switch_off
+msgid "Can Switch Off"
+msgstr "Може да изключва"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_emergency_group__can_switch_on
+msgid "Can Switch On"
+msgstr "Може да включва"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Card %(card)s was not written to the controller, so it does not open its doors. Check the card and its access groups, then press \"Reload cards\" in the Actions menu of the controller."
+msgstr "Картата %(card)s не е записана в контролера, така че не отваря вратите му. Проверете картата и нейните групи за достъп, след което натиснете „Презареди карти“ в менюто Действия на контролера."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__cards_written_to
+msgid "Cards Renewed To"
+msgstr "Картите са подновени до"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_emergency_group__can_switch_off
+msgid "Computed from the controllers of the group: one is in emergency, or has not confirmed that it ended."
+msgstr "Изчислява се от контролерите на групата: някой е в авариен режим или не е потвърдил, че той е приключил."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_emergency_group__can_switch_on
+msgid "Computed from the controllers of the group: one is not in emergency, or has not confirmed it yet."
+msgstr "Изчислява се от контролерите на групата: някой не е в авариен режим или още не го е потвърдил."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__delay_told_at
+msgid "Delay Reported"
+msgstr "Съобщено забавяне"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__emergency_asked_from
+msgid "Emergency Being Checked"
+msgstr "Аварийният режим се проверява"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Emergency from Hardware Deactivated"
+msgstr "Аварийният режим от хардуера е деактивиран"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__cards_rewrite__erasing
+msgid "Erasing the old ones"
+msgstr "Изтриване на старите"
+
+#. module: hr_rfid
+#: model:ir.actions.server,name:hr_rfid.hr_rfid_write_cards_cron_ir_actions_server
+msgid "HR RFID: Cards of a controller in a new mode"
+msgstr "HR RFID: Карти на контролер в нов режим"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+msgid "Not all doors are closed"
+msgstr "Не всички врати са затворени"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+msgid "Not all doors are open"
+msgstr "Не всички врати са отворени"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm_group.py:0
+msgid "Nothing was switched"
+msgstr "Нищо не е превключено"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "Output %(output)d of the controller works by time schedule number %(number)d, and there is none with this number in Odoo. Create it, or decide on another one, and choose it for the output in the form of the controller."
+msgstr "Изход %(output)d на контролера работи по времеви график номер %(number)d, а в Odoo няма график с този номер. Създайте го или изберете друг и го задайте за изхода във формата на контролера."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__cards_rewrite
+msgid "Renewal of the Cards"
+msgstr "Подновяване на картите"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__emergency_asked_from
+msgid "Set while the controller is being asked whether its hardware emergency still lasts: the number of the first status reading that can tell. 0 when there is nothing to ask."
+msgstr "Задава се, докато контролерът се пита дали режимът от аварийния му хардуер все още продължава: номерът на първото отчитане на състоянието, което може да покаже това. 0, когато няма какво да се пита."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid ""
+"The cards of this controller are being written again. Until they are written, a card may\n"
+"                        not open."
+msgstr ""
+"Картите на този контролер се записват отново. Докато не бъдат записани, дадена карта може\n"
+"                        да не отваря."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The controller cannot be switched to emergency from here: its firmware does not support it. Its doors stay as they are, open them on site."
+msgstr "Контролерът не може да бъде превключен в авариен режим оттук: фърмуерът му не поддържа това. Вратите му остават както са, отворете ги на място."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "The controller has not confirmed the emergency yet, so its doors may still be locked. Open them on site. The emergency is sent by itself as soon as the module takes commands."
+msgstr "Контролерът още не е потвърдил аварийния режим, така че вратите му може все още да са заключени. Отворете ги на място. Аварийният режим се изпраща автоматично веднага щом модулът започне да приема команди."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "The controller has not confirmed the end of the emergency yet, so its doors may still be open. It is sent by itself as soon as the module takes commands."
+msgstr "Контролерът още не е потвърдил края на аварийния режим, така че вратите му може все още да са отворени. Краят се изпраща автоматично веднага щом модулът започне да приема команди."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_hw_events.py:0
+msgid "The emergency signal changed. The controller is asked whether it ended; the doors stay open until it answers."
+msgstr "Аварийният сигнал се промени. Контролерът се пита дали аварийният режим е приключил; вратите остават отворени, докато не отговори."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The emergency was not switched off: the controller did not confirm it. Its doors may still be open. Check the connection and switch the emergency off again."
+msgstr "Аварийният режим не е изключен: контролерът не го потвърди. Вратите му може все още да са отворени. Проверете връзката и изключете аварийния режим отново."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The emergency was not switched off: the fire alarm connected to the controller was still on when it last reported, so its doors stay open. Once the alarm is over, switch the emergency off again."
+msgstr "Аварийният режим не е изключен: пожарната аларма, свързана към контролера, все още е била активна при последното му съобщение, затова вратите му остават отворени. След като алармата приключи, изключете аварийния режим отново."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The emergency was not switched on: the controller did not confirm it. Its doors may still be locked, open them on site. After that check the connection and switch the emergency on again."
+msgstr "Аварийният режим не е включен: контролерът не го потвърди. Вратите му може все още да са заключени, отворете ги на място. След това проверете връзката и включете аварийния режим отново."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__emergency_not_confirmed
+msgid "The emergency was switched on or off from Odoo and the controller has not confirmed it yet. Until it does, its doors may be other than what is shown."
+msgstr "Аварийният режим е включен или изключен от Odoo и контролерът още не го е потвърдил. Дотогава състоянието на вратите му може да се различава от показаното."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+msgid "The fire alarm at these controllers was still on when they last reported, so their doors stay open: %(names)s. They are asked again now. If the alarm is over and they are still in emergency in a minute, switch it off again."
+msgstr "Пожарната аларма при тези контролери все още е била активна при последното им съобщение, затова вратите им остават отворени: %(names)s. Сега те се питат отново. Ако алармата е приключила и след една минута още са в авариен режим, изключете го отново."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__cards_written_to
+msgid "The last card written so far, while all cards are being written again."
+msgstr "Последната записана досега карта, докато всички карти се записват отново."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The old cards were not erased from the controller, so they may still open its doors, also doors they have no access to. Check the connection and press \"Reload cards\" in the Actions menu of the controller."
+msgstr "Старите карти не са изтрити от контролера, така че може все още да отварят вратите му, включително врати, до които нямат достъп. Проверете връзката и натиснете „Презареди карти“ в менюто Действия на контролера."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid ""
+"The old cards were not erased from this controller, so they may still open its doors, also\n"
+"                        doors they have no access to. Check the connection and press \"Reload cards\" in the Actions menu."
+msgstr ""
+"Старите карти не са изтрити от този контролер, така че може все още да отварят вратите му, включително\n"
+"                        врати, до които нямат достъп. Проверете връзката и натиснете „Презареди карти“ в менюто Действия."
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__cards_rewrite__not_erased
+msgid "The old ones were not erased"
+msgstr "Старите не са изтрити"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm_group.py:0
+msgid "There are no alarm lines in this group and in the groups under it. Add lines to it first."
+msgstr "В тази група и в групите под нея няма алармени линии. Първо добавете линии към нея."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+msgid "These controllers cannot be switched to emergency from here: %(names)s. Open their doors on site."
+msgstr "Тези контролери не могат да бъдат превключени в авариен режим оттук: %(names)s. Отворете вратите им на място."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__emergency_not_confirmed
+msgid "Waiting for an Answer"
+msgstr "Изчакване на отговор"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__delay_told_at
+msgid "When the system events of the controller said that this emergency has not been confirmed yet. It is said once each time the emergency is asked for."
+msgstr "Кога в системните събития на контролера е отбелязано, че този авариен режим още не е потвърден. Това се отбелязва веднъж при всяко заявяване на аварийния режим."
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__cards_rewrite__writing
+msgid "Writing them again"
+msgstr "Записват се отново"

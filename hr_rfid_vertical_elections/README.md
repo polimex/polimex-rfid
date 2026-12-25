@@ -247,6 +247,12 @@ mark by hand.
 Close it with the **X** (you are asked to confirm) and it is gone for good for
 everybody in the company. It has no effect on anything else.
 
+## Several companies
+
+The displays, voting items, participants, voting sessions and votes of a company
+are seen and changed only by users of that company. A vote belongs to the company
+of its session. A record without a company is shared by all of them.
+
 ## 🐛 Troubleshooting
 
 ### Common Issues

@@ -2,7 +2,7 @@
 id: hr_rfid_odoo_import
 title: RFID Odoo Data Import
 module: hr_rfid_odoo_import
-module_version: 19.0.3.1.18
+module_version: 19.0.3.1.20
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Import RFID access control data from older Odoo instances (v14-v18)
 last_updated: '2026-12-25'
-source_digest: sha256:046c009257ee797ce1a4c9834fcd420f4659fef5f55d3248817701b1d9fd7394
+source_digest: sha256:9f2a40a8ca36dfedf83268116627e4e42810147182e02cb7083125f497d8cb2f
 depends:
 - hr_rfid
 entities:
@@ -66,7 +66,7 @@ chunking:
 ---
 
 
-# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.18
+# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.20
 
 Import RFID access control data from older Odoo instances (v14-v18)
 
@@ -78,7 +78,7 @@ Import RFID access control data from older Odoo instances (v14-v18)
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_odoo_import`
-- **Version**: `19.0.3.1.18`
+- **Version**: `19.0.3.1.20`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -1490,14 +1490,14 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`VendingImporter._update_employee_vending_fields(self)`** - `models/importers/vending_importer.py:531`
   - Step 35: the vending money and rules of the people.
   - touches: `hr.employee`
-- **`VendingImporter._vending_value(self, name, value)`** - `models/importers/vending_importer.py:628`
+- **`VendingImporter._vending_value(self, name, value)`** - `models/importers/vending_importer.py:631`
   - A vending value as this system keeps it: nothing is a value too.
   - touches: `hr.employee`
-- **`VendingImporter._follows_the_other_system(self, employee, name, brought)`** - `models/importers/vending_importer.py:635`
+- **`VendingImporter._follows_the_other_system(self, employee, name, brought)`** - `models/importers/vending_importer.py:638`
   - Whether nobody has changed a value here since a transfer.
-- **`VendingImporter._vending_brought_before(self, source_ids)`** - `models/importers/vending_importer.py:645`
+- **`VendingImporter._vending_brought_before(self, source_ids)`** - `models/importers/vending_importer.py:648`
   - What the last transfer of this system brought to each person.
-- **`VendingImporter._kept_vending_note(self, money, rules)`** - `models/importers/vending_importer.py:666`
+- **`VendingImporter._kept_vending_note(self, money, rules)`** - `models/importers/vending_importer.py:669`
   - Who keeps what they have here, with both amounts where it is money.
 
 
@@ -2179,6 +2179,6 @@ Commit `b839ce5dc2` (2026-03-19): [FIX] hr_rfid_odoo_import: Improve data comple
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_odoo_import`
-- Source digest: `sha256:046c009257ee797ce1a4c9834fcd420f4659fef5f55d3248817701b1d9fd7394`
-- Generated at: `2026-12-25T19:13:43+00:00`
+- Source digest: `sha256:9f2a40a8ca36dfedf83268116627e4e42810147182e02cb7083125f497d8cb2f`
+- Generated at: `2026-12-25T21:19:26+00:00`
 - Generator: `polimex_module_knowledge`

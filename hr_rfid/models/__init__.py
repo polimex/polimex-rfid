@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from . import balloon_mixin
+from . import command_right_mixin
 from . import res_company
 from . import hr_department
 from . import hr_employee

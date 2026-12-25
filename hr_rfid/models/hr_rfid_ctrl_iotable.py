@@ -1,6 +1,8 @@
 from odoo.addons.hr_rfid.controllers import polimex
 from odoo import fields, models, api, _, exceptions
 
+from .command_right_mixin import RIGHT_ARM_DISARM
+
 
 class HrRfidCtrlIoTableRow(models.TransientModel):
     _name = 'hr.rfid.ctrl.io.table.row'
@@ -201,4 +203,6 @@ class HrRfidCtrlIoTableWiz(models.TransientModel):
                         'and 8 for line 4, added together.'))
                 alarm_lines = '%02X' % row.out8
 
+        if alarm_lines:
+            self.controller_id._check_command_right(RIGHT_ARM_DISARM)
         self.controller_id.change_io_table(new_io_table, alarm_lines=alarm_lines)

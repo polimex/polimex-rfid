@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-08-14 17:10\n"
+"PO-Revision-Date: 2026-12-25 21:16\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -194,12 +194,6 @@ msgstr "Служител"
 #: model:ir.model.fields.selection,name:hr_rfid_old_cloud_import.selection__hr_rfid_old_cloud_welcome_wiz__default_import_as__employee
 msgid "Employees"
 msgstr "Служители"
-
-#. module: hr_rfid_old_cloud_import
-#. odoo-python
-#: code:addons/hr_rfid_old_cloud_import/models/welcome_wizard.py:0
-msgid "Error response from %s. %s (%s)"
-msgstr "Грешка от отговора от %s. %s (%s)"
 
 #. module: hr_rfid_old_cloud_import
 #. odoo-python
@@ -590,6 +584,26 @@ msgstr ""
 #. module: hr_rfid_old_cloud_import
 #. odoo-python
 #: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid ""
+"The access token is no longer kept. Press \"Go Back\" and enter the access "
+"token again."
+msgstr ""
+"Токенът за достъп вече не се пази. Натиснете \"Назад\" и въведете токена за "
+"достъп отново."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/welcome_wizard.py:0
+msgid ""
+"The old cloud could not be read. Check the chosen cloud and the access "
+"token, then try again."
+msgstr ""
+"Данните от стария облак не можаха да бъдат прочетени. Проверете избрания "
+"облак и токена за достъп, след което опитайте отново."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
 msgid "The process finish successful! "
 msgstr "Процесът завърши успешно! "
 
@@ -710,3 +724,16 @@ msgstr "my.polimex.online"
 #: model:ir.model.fields.selection,name:hr_rfid_old_cloud_import.selection__hr_rfid_old_cloud_welcome_wiz__url_domain__ss
 msgid "schoolsafety.online"
 msgstr "schoolsafety.online"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_old_cloud_import
+msgid "RFID Polimex Old Cloud Import"
+msgstr "RFID Polimex Импорт от стара облачна система"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_old_cloud_import
+msgid ""
+"Import access control data from my.polimex.online and schoolsafety.online"
+msgstr ""
+"Импорт на данни за контрол на достъпа от my.polimex.online и schoolsafety."
+"online"

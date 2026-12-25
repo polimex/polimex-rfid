@@ -2,7 +2,7 @@
 id: rfid_pms_base
 title: RFID PMS Base
 module: rfid_pms_base
-module_version: 19.0.0.12.8
+module_version: 19.0.0.12.9
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: RFID PMS system Base structures
 last_updated: '2026-12-25'
-source_digest: sha256:d23d4ec3e9397eb6631ccc0b3211261b5c1a35e9f5455d58c5c40cf5bfbcaf46
+source_digest: sha256:1eba56d9202c5200245a2f830e27d93f30192a7dab8faa3c820a5cde7580730e
 depends:
 - hr_rfid
 - onboarding
@@ -67,7 +67,7 @@ chunking:
 ---
 
 
-# RFID PMS Base - `rfid_pms_base` v19.0.0.12.8
+# RFID PMS Base - `rfid_pms_base` v19.0.0.12.9
 
 RFID PMS system Base structures
 
@@ -79,7 +79,7 @@ RFID PMS system Base structures
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_pms_base`
-- **Version**: `19.0.0.12.8`
+- **Version**: `19.0.0.12.9`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -765,6 +765,6 @@ Commit `f387026209` (2021-09-03): [FIX] Reservation Time, User rights, User even
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_pms_base`
-- Source digest: `sha256:d23d4ec3e9397eb6631ccc0b3211261b5c1a35e9f5455d58c5c40cf5bfbcaf46`
-- Generated at: `2026-12-25T19:25:36+00:00`
+- Source digest: `sha256:1eba56d9202c5200245a2f830e27d93f30192a7dab8faa3c820a5cde7580730e`
+- Generated at: `2026-12-25T21:19:28+00:00`
 - Generator: `polimex_module_knowledge`

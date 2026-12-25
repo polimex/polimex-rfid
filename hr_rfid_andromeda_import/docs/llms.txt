@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Import access control data from Polimex Andromeda Database
-last_updated: '2026-12-14'
-source_digest: sha256:dbae4c89d5c0ea8f18746a62f23e74d6fecf97bd84640c2ad8a3476d962fa606
+last_updated: '2026-12-25'
+source_digest: sha256:3a053b708f17f8ef7ae830a3e884a0adf8809a9f7b42038971a1a425530aa509
 companion_doc: llms-full.md
 ---
 
@@ -47,13 +47,17 @@ Odoo, on the server that runs it:
 ### Usage
 
 1. Switch on the developer mode (the menu is shown only there).
-2. Open RFID System > Hardware Manager > Andromeda Import.
-3. Type the IP address of the Andromeda computer and the path of its database
-   file, choose what to import (people, access groups) and whether people come in
+2. As an administrator of the access control, open RFID System > Hardware Manager > Andromeda Import.
+3. Type the IP address of the Andromeda computer, the path of its database
+   file and the user name and password of that database, choose what to import (people, access groups) and whether people come in
    as employees or as contacts, then press "Check Connection & continue".
 4. In the next window choose the department or company for people that have none
    in Andromeda, tick the people to import (or "Select all") and press
    "Start Full Import".
+
+The password is used for this import only. It is cleaned from Odoo together with
+the window, about an hour after it was typed; after that the import asks for it
+again.
 
 ### Running the import again
 

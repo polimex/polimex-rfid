@@ -699,6 +699,7 @@ class HrRfidCard(models.Model):
             self.search(to_stop), lambda cards: cards.filtered_domain(to_stop),
             lambda card: card.write({'active': False, 'stopped_by': False}), told_on)
 
+    @api.private
     @api.model
     def do_cron_jobs(self):
         """What is due by time, every minute. A step that breaks does not stop

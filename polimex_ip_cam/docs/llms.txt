@@ -7,7 +7,7 @@ audience:
 - user
 summary: Module for managing IP cameras via manufacturers integration integration
 last_updated: '2026-12-25'
-source_digest: sha256:ce3e63676176c8c96cc8cf07af4f610e1bf8993f315c4eab81c3d59e5cb6de12
+source_digest: sha256:b9e56b72318558c3fa56bc9d43b46d6cf4d72132f4bc9838f7ada903976b16d7
 companion_doc: llms-full.md
 ---
 
@@ -50,7 +50,7 @@ Key features include:
 - **Camera Management:** Store and update camera details (IP, port, credentials, brand, etc.), check connection status, and retrieve snapshots. Connection check also records the model, serial number and the short *sub-serial* (the identifier the camera reports as ``deviceUUID`` in ANPR events).
 - **HTTP Host Configuration:** Configure and read the camera's HTTP host (event-notification) settings. The ``SubscribeEvent`` heartbeat is **clamped to the camera's advertised range** (read from the device capabilities) so an out-of-range value can no longer be rejected with *"Invalid XML Content"*; the host document is updated read-modify-write so fields the module does not manage (e.g. ``checkResponseEnabled``) are preserved.
 - **Plate List Management:** Add and remove license plates in the camera's two hardware lists - **Whitelist** (allow) and **Blacklist** (deny). The transport is **capability-detected**: legacy cameras use ``/ISAPI/ITC/Entrance/VCL``; TCG/7-series firmware that dropped VCL uses the LP-audit API (JSON record upsert + JSON delete). See *Hikvision ISAPI Compatibility* below.
-- **ANPR Event Handling:** The public webhook records plate detections as RFID events. Cameras are identified by their stored sub-serial (``deviceUUID``) with a trusted source-IP fallback that learns the sub-serial on first contact; the request source IP (honoured via ``proxy_mode`` behind a reverse proxy) is the authentication anchor.
+- **ANPR Event Handling:** The public webhook records plate detections as RFID events. A camera is known by the secret key its event address ends with, whatever address it sends from. A camera that has not used its key yet is known by its stored sub-serial (``deviceUUID``) or by its IP address, and the request source IP (honoured via ``proxy_mode`` behind a reverse proxy) is checked.
 - **Clock Sync:** Heartbeats drive an automatic time-sync; the camera time zone is sent using Hikvision's POSIX/inverted sign convention to avoid an endless ``set_time`` loop.
   A camera that refuses to have its clock set (a wrong password is the
   usual reason) is asked again an hour later, not on every heartbeat; the
@@ -175,17 +175,31 @@ firmware that returns *notSupport* for VCL):
 - Delete: ``PUT DelLicensePlateAuditData?format=json`` with
   ``{"deleteAllEnabled": false, "CompoundCond": {"plateColor": "", "licensePlate": "<plate>"}}``.
 
-**Camera identification (NAT-proof):** ``action_set_http_host`` embeds the
-camera's sub-serial (deviceUUID) in the callback URL -
-``/ipcam/anpr/event/<sub_serial>``. Every notification (ANPR event *and*
+**Camera identification (NAT-proof):** ``action_set_http_host`` ends the
+callback URL with a secret key made for the camera -
+``/ipcam/anpr/event/<key>``. Every notification (ANPR event *and*
 heartbeat, whose body carries no UUID) therefore arrives with the camera
 identity in the path, which is stable even when the camera is behind NAT and
 its source/body IPs do not match the stored address. The webhook resolves the
 camera by this URL token first; when so identified, the token is the
 authentication and the source-IP check (which cannot work behind NAT) is
-skipped. Note: the token is the camera sub-serial, not a secret - on an
-untrusted segment, prefer a per-camera random token. Body-reported IP is never
-used for identification (informational/debug only).
+skipped: a camera whose address changes goes on being accepted. Body-reported IP is never used for identification
+(informational/debug only).
+
+**Cameras set up before the keys** send to an address that ends with their
+serial number and go on working without any change. The form of such a camera
+says so to the manager, with the button *Set Push Server Information* that
+gives it its key; *Check Connection* does the same, and says so when the camera
+did not accept the address. Once the camera has sent
+anything to the address with the key, its serial number alone is no longer
+accepted: without the key a report counts only when it comes from the IP address
+of the camera, whatever ``polimex_ip_cam.anpr_verify_source_ip`` says. The first
+report refused for this reason is shown to the manager on the form of the camera,
+with the same button: a camera that was reset sends to its old address again. The
+message goes away when the camera uses its key. The key is
+readable by the CCTV manager only and is written as ``***`` in *Server Setup* and
+in the self-test report. The access log of the web server does contain the path
+of every request, the key included - keep that log private.
 
 **Travel direction:** read from ``<direction>`` inside the ``<ANPR>`` block
 (``forward`` / ``reverse``) - forward books the In reader, reverse the Out
@@ -196,7 +210,7 @@ event description for diagnosis.
 
 - Behind a reverse proxy, enable Odoo ``proxy_mode = True`` and forward
   ``X-Forwarded-For`` so the IP fallback (legacy, no-token) still sees the
-  camera's real source IP. With the URL token, identification no longer
+  camera's real source IP. With the key in the URL, identification no longer
   depends on the IP.
 - ``server_setup`` accepts ``param=value`` lines that override the HTTP-host
   defaults (e.g. ``SubscribeEvent.heartbeat=30``); values are still clamped to
@@ -221,7 +235,7 @@ Bugs are tracked on the GitHub Issues page:
 - **Readers**
 - **Check Connection** - When the camera brand is hikvision, instantiate the HikvisionCamera API class and use it. Update the record's connection_status and, if available, update the…
 - **Get Push Server Information** - Retrieve the camera's HTTP host configuration, store it in server_setup as param=value lines, and display a user-friendly balloon message with bullet points.
-- **Set Push Server Information** - Задава HTTP host конфигурация на камерата, като използва стойностите от server_setup. server_setup трябва да бъде във формат "param=value" на отделни редове.…
+- **Set Push Server Information**
 - **Get Entrance settings** - Извлича entrance параметрите от камерата и ги записва във rec.entrance_setup във формат 'param=value'. При това вложената структура се представя с точкова…
 - **Set Entrance settings** - Задава entrance параметрите на камерата чрез API, като прочита конфигурацията от rec.entrance_setup (форматирана като "param=value" на редове), възстановява…
 - **Take Snapshot** - Get a snapshot from the camera (base64 encoded) and store it in the snapshot field.

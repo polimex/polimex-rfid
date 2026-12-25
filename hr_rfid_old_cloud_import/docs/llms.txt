@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Import access control data from my.polimex.online and schoolsafety.online
-last_updated: '2026-11-23'
-source_digest: sha256:fe1f4b4cba2c05b127016658ea8bee28d3bfad698d411f62d6ef6b71c6af96ec
+last_updated: '2026-12-25'
+source_digest: sha256:9d7c5887ba61ca6263a7f1fc1f119ca39598a91f9761b8a402751883ef1d4d1c
 companion_doc: llms-full.md
 ---
 
@@ -39,6 +39,22 @@ https://schoolsafety.online
 * Import All Access Control Groups.
 * Import all Access Users Rights.
 * Import all User Events.
+
+### Usage
+
+1. Switch on the developer mode (the menu is shown only there).
+2. As an administrator of the access control, open RFID System > Hardware
+   Manager > Old Cloud Import.
+3. Choose the cloud, paste the access token from your account there and press
+   "Check Connection & continue".
+4. Tick the people to import and press "Start Full Import".
+
+The access token is used for this import only. It is cleaned from Odoo together
+with the window, about an hour after it was typed; after that the import asks
+for it again.
+
+When the old cloud cannot be read, the window says what to check. The exact
+reason is in the log of the server, without the access token.
 
 ### Running the import again
 

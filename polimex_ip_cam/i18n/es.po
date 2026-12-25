@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 16:33+0000\n"
-"PO-Revision-Date: 2026-12-14 14:50\n"
+"PO-Revision-Date: 2026-12-25 21:10\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: Polimex Team\n"
 "Language: es\n"
@@ -196,6 +196,11 @@ msgstr "Información adicional de la cámara"
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_discovery_line__ip_address
 msgid "Address the camera reported on the local segment."
 msgstr "Dirección que la cámara reportó en el segmento local."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__event_address_key__secret
+msgid "Address with a key"
+msgstr "Dirección con clave"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__tz__africa/abidjan
@@ -3287,6 +3292,11 @@ msgid "Europe/Zurich"
 msgstr "Europe/Zurich"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__event_secret
+msgid "Event Key"
+msgstr "Clave de evento"
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_diagnostic__report
 msgid ""
 "Every problem found first, then every detail the camera reported. Copy it if"
@@ -4099,6 +4109,11 @@ msgid "ONVIF (generic)"
 msgstr "ONVIF (genérico)"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__event_address_key__serial
+msgid "Old address"
+msgstr "Dirección antigua"
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__connection_status__connected
 msgid "Online"
 msgstr "Conectado"
@@ -4541,6 +4556,11 @@ msgid "Readers"
 msgstr "Lectores"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__old_address_refused_at
+msgid "Refused Since"
+msgstr "Rechazados desde"
+
+#. module: polimex_ip_cam
 #: model_terms:ir.actions.act_window,help:polimex_ip_cam.action_cctv_camera
 msgid "Register your first CCTV camera"
 msgstr "Registre su primera cámara CCTV"
@@ -4617,6 +4637,11 @@ msgid "Self-Test"
 msgstr "Autodiagnóstico"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__event_address_key
+msgid "Sends To"
+msgstr "Envía a"
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__serial_number
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_discovery_line__serial_number
 msgid "Serial Number"
@@ -4661,15 +4686,22 @@ msgstr "Configuración"
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__sub_serial_number
 msgid ""
 "Short device serial the camera reports as 'deviceUUID' in ANPR events (ISAPI"
-" subSerialNumber). Incoming plate events are matched to this camera by this "
-"value. Filled automatically on Check Connection, or learned from the first "
-"event received from the camera's IP."
+" subSerialNumber). A camera that has not used its own address yet is known "
+"by it; afterwards the key in the address says which camera sends. Filled "
+"automatically on Check Connection, or learned from the first event received "
+"from the camera's IP."
 msgstr ""
-"Número de serie corto que la cámara reporta como 'deviceUUID' en los eventos"
-" ANPR (ISAPI subSerialNumber). Los eventos de matrícula entrantes se asocian"
-" a esta cámara mediante este valor. Se rellena automáticamente al verificar "
-"la conexión, o se aprende del primer evento recibido desde la IP de la "
-"cámara."
+"Número de serie corto del dispositivo que la cámara indica como 'deviceUUID'"
+" en los eventos ANPR (ISAPI subSerialNumber). Una cámara que todavía no ha "
+"usado su propia dirección se reconoce por él; después, la clave de la "
+"dirección indica qué cámara envía. Se rellena automáticamente al usar "
+"Comprobar conexión, o se aprende del primer evento recibido desde la IP de "
+"la cámara."
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "Since"
+msgstr "Desde"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__tz__singapore
@@ -4795,15 +4827,15 @@ msgstr ""
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid ""
 "The camera correctly sends to this server (%(local)s), but the stored setup "
-"says %(cfg)s - pressing Set HTTP Host would aim it BACK at the old address. "
-"Fix the address in the camera's Server Setup first (or remove its ipAddress "
-"line to use this server's own)."
+"says %(cfg)s - pressing Set Push Server Information would aim it BACK at the"
+" old address. Fix the address in the camera's Server Setup first (or remove "
+"its ipAddress line to use this server's own)."
 msgstr ""
 "La cámara envía correctamente a este servidor (%(local)s), pero la "
-"configuración almacenada indica %(cfg)s - al pulsar Establecer host HTTP se "
-"apuntaría de nuevo a la dirección antigua. Corrija primero la dirección en "
-"la Configuración del servidor de la cámara (o elimine su línea ipAddress "
-"para usar la propia de este servidor)."
+"configuración guardada indica %(cfg)s: pulsar Establecer información del "
+"servidor push la volvería a dirigir a la dirección ANTIGUA. Corrija primero "
+"la dirección en la Configuración del servidor de la cámara (o elimine su "
+"línea ipAddress para usar la de este servidor)."
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -4832,6 +4864,18 @@ msgstr ""
 "La cámara tiene %(cam)s matrícula(s) mientras que este sistema registra "
 "%(odoo)s - actualice la lista de matrículas una vez que la vía de escritura "
 "funcione."
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
+"The camera is online but did not accept the address it sends its plates to: "
+"%(reason)s. Check that its user may change settings, then press \"Set Push "
+"Server Information\"."
+msgstr ""
+"La cámara está en línea, pero no aceptó la dirección a la que envía sus "
+"matrículas: %(reason)s. Compruebe que su usuario pueda modificar los ajustes"
+" y, a continuación, pulse \"Establecer información del servidor push\"."
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -4872,11 +4916,12 @@ msgstr ""
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid ""
 "The camera sends its events to %(got)s:%(got_port)s while this system "
-"expects %(want)s:%(want_port)s - run Set HTTP Host on the camera again."
+"expects %(want)s:%(want_port)s - press Set Push Server Information on the "
+"camera again."
 msgstr ""
 "La cámara envía sus eventos a %(got)s:%(got_port)s, mientras que este "
-"sistema espera %(want)s:%(want_port)s - ejecute de nuevo \"Configurar host "
-"HTTP\" en la cámara."
+"sistema espera %(want)s:%(want_port)s. Vuelva a pulsar Establecer "
+"información del servidor push en la cámara."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_diagnostic__camera_id
@@ -4922,14 +4967,13 @@ msgstr ""
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid ""
 "The event address is \"%(got)s\" while this system expects \"%(want)s\" (it "
-"carries the camera's own identity - without it the camera is recognised by "
-"address alone, which breaks behind NAT). Run Set HTTP Host on the camera "
-"again."
+"ends with the camera's own secret key, shown here as ***). Press Set Push "
+"Server Information on the camera again."
 msgstr ""
-"La dirección del evento es \"%(got)s\", mientras que este sistema espera "
-"\"%(want)s\" (esta contiene la identidad propia de la cámara; sin ella, la "
-"cámara se reconoce solo por dirección, lo cual falla detrás de NAT). Ejecute"
-" de nuevo \"Configurar host HTTP\" en la cámara."
+"La dirección de eventos es \"%(got)s\", mientras que este sistema espera "
+"\"%(want)s\" (termina con la clave secreta propia de la cámara, mostrada "
+"aquí como ***). Vuelva a pulsar Establecer información del servidor push en "
+"la cámara."
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -4949,6 +4993,15 @@ msgstr "La matrícula reconocida por la cámara"
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid "The plate list on the camera cannot be read: %(error)s"
 msgstr "No se puede leer la lista de matrículas de la cámara: %(error)s"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__event_secret
+msgid ""
+"The secret end of the address this camera sends its plates to. Made by the "
+"system, different for every camera."
+msgstr ""
+"El final secreto de la dirección a la que esta cámara envía sus matrículas. "
+"Lo genera el sistema y es distinto para cada cámara."
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -4979,12 +5032,12 @@ msgstr "La instantánea de la cámara"
 msgid ""
 "The stored setup points to %(cfg)s while this server runs on %(local)s - an "
 "address inherited from the old server. Fix the camera's Server Setup (or "
-"remove its ipAddress line) before running Set HTTP Host."
+"remove its ipAddress line) before pressing Set Push Server Information."
 msgstr ""
-"La configuración almacenada apunta a %(cfg)s mientras que este servidor "
-"funciona en %(local)s - una dirección heredada del servidor antiguo. Corrija"
-" la Configuración del servidor de la cámara (o elimine su línea ipAddress) "
-"antes de ejecutar Establecer host HTTP."
+"La configuración guardada apunta a %(cfg)s, mientras que este servidor "
+"funciona en %(local)s: una dirección heredada del servidor antiguo. Corrija "
+"la Configuración del servidor de la cámara (o elimine su línea ipAddress) "
+"antes de pulsar Establecer información del servidor push."
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -5010,6 +5063,18 @@ msgstr ""
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_rfid_rel__list_category
 msgid "The type of list this relation represents"
 msgstr "El tipo de lista que representa esta relación"
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid ""
+"This camera still sends its plates to its old address, which can be guessed "
+"from the serial number on its label. Press the button to give it a secret "
+"one; this message goes away when the camera first uses it."
+msgstr ""
+"Esta cámara todavía envía sus matrículas a su dirección antigua, que se "
+"puede adivinar a partir del número de serie de su etiqueta. Pulse el botón "
+"para asignarle una secreta; este mensaje desaparece cuando la cámara la use "
+"por primera vez."
 
 #. module: polimex_ip_cam
 #: model_terms:ir.actions.act_window,help:polimex_ip_cam.action_hr_rfid_card_cameras
@@ -5244,6 +5309,17 @@ msgstr ""
 "propia cámara."
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__old_address_refused_at
+msgid ""
+"When something sent with the serial number of this camera was first refused "
+"after the camera had used its address with a key. Cleared when the camera "
+"uses that address again."
+msgstr ""
+"Momento en que se rechazó por primera vez algo enviado con el número de "
+"serie de esta cámara después de que la cámara hubiera usado su dirección con"
+" clave. Se borra cuando la cámara vuelve a usar esa dirección."
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__last_seen
 msgid "When the camera last answered a connection check successfully."
 msgstr ""
@@ -5270,6 +5346,15 @@ msgstr ""
 "Indica si este dispositivo ya está registrado aquí. El escaneo reconoce las "
 "cámaras registradas por número de serie, por lo que la lista también sirve "
 "para comprobar que están activas en la red."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__event_address_key
+msgid ""
+"Which address the camera used last. Once it has used the one with a key, its"
+" serial number alone is no longer accepted."
+msgstr ""
+"La dirección que la cámara usó la última vez. Una vez que ha usado la "
+"dirección con clave, su número de serie por sí solo ya no se acepta."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_discovery_line__discovery_method
@@ -5554,6 +5639,17 @@ msgstr "no se pudo comparar la hora informada"
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid "this server runs on: %(local)s"
 msgstr "este servidor funciona en: %(local)s"
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid ""
+"what arrives for this camera without its secret address is refused. If the "
+"camera was reset or its settings were restored, press the button to give it "
+"the address again."
+msgstr ""
+"se rechaza lo que llega para esta cámara sin su dirección secreta. Si la "
+"cámara se restableció o se restauraron sus ajustes, pulse el botón para "
+"volver a asignarle la dirección."
 
 #. module: polimex_ip_cam
 #. odoo-python

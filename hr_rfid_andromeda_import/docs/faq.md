@@ -58,7 +58,7 @@ ID, and by the pair guard for memberships that predate it), the placeholder is
 reused, one badge stays one card, a door keeps exactly one way in, a visitor's
 badge is not handed out twice, and a card switched off in Andromeda is not
 reissued as a second working copy. The Firebird calls are patched out
-(`do_fb_sql_context`), so no server is needed - and none is needed for any of
+(`_do_fb_sql_context`), so no server is needed - and none is needed for any of
 this logic.
 
 ## What the constants of the import mean

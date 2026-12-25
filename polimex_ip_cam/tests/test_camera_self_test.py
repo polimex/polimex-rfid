@@ -567,10 +567,10 @@ class TestPushDestinationIsValidatedNotJustShown(TransactionCase):
         self.assertIn('192.168.0.190', report)
         self.assertIn('192.168.0.99', report,
                       'очакваната дестинация липсва от доклада')
-        self.assertIn('Set HTTP Host', report,
+        self.assertIn('Set Push Server Information', report,
                       'проблемът не казва какво да се направи')
-        self.assertIn('FA9951877', report,
-                      'очакваният път с идентичността на камерата липсва')
+        self.assertIn('/ipcam/anpr/event/***', report,
+                      'очакваният път с ключа на камерата липсва')
 
     def test_a_silent_reachable_camera_is_called_out(self):
         """Достижима камера без признак на живот от часове = известяването
@@ -581,28 +581,42 @@ class TestPushDestinationIsValidatedNotJustShown(TransactionCase):
         camera.last_seen = odoo_fields.Datetime.now() - timedelta(hours=3)
         report = self._report(camera, {
             'ipAddress': '192.168.0.99', 'portNo': '80',
-            'url': '/ipcam/anpr/event/FA9951877', 'protocolType': 'HTTP'})
+            'url': f'/ipcam/anpr/event/{camera.event_secret}', 'protocolType': 'HTTP'})
         self.assertIn('not arriving', report,
                       'мълчащата достижима камера не е обявена')
 
     def test_a_correct_destination_raises_nothing(self):
-        report = self._report(self._camera(name='ВХОД ок'), {
+        camera = self._camera(name='ВХОД ок')
+        report = self._report(camera, {
             'ipAddress': '192.168.0.99', 'portNo': '80',
-            'url': '/ipcam/anpr/event/FA9951877', 'protocolType': 'HTTP'})
-        self.assertNotIn('Set HTTP Host', report,
+            'url': f'/ipcam/anpr/event/{camera.event_secret}', 'protocolType': 'HTTP'})
+        self.assertNotIn('Set Push Server Information', report,
                          'вярната дестинация е обявена за грешна')
         self.assertIn('192.168.0.99', report)
+        self.assertNotIn(camera.event_secret, report,
+                         'ключът на камерата се чете в доклада')
+
+    def test_the_address_with_the_serial_number_is_named_as_the_old_one(self):
+        """Камера от преди ключовете работи, но докладът казва, че праща на
+        стария адрес - без да показва новия ѝ ключ."""
+        camera = self._camera(name='ВХОД със сериен номер')
+        report = self._report(camera, {
+            'ipAddress': '192.168.0.99', 'portNo': '80',
+            'url': '/ipcam/anpr/event/FA9951877', 'protocolType': 'HTTP'})
+        self.assertIn('secret key', report)
+        self.assertIn('/ipcam/anpr/event/FA9951877', report)
+        self.assertNotIn(camera.event_secret, report)
 
     def test_a_migrated_setup_that_would_revert_the_camera_is_called_out(self):
         """Най-опасният случай (собственикът: "камерата не е настроена към
         ИП от което я диагностицираме"): камерата ВЕЧЕ сочи този сървър, а
         наследената настройка пази стария адрес - едно добронамерено Set
-        HTTP Host би я върнало назад."""
+        Push Server Information би я върнало назад."""
         camera = self._camera(name='ВХОД мигрирал',
                               server_setup='ipAddress=192.168.0.190\nportNo=80')
         report = self._report(camera, {
             'ipAddress': '192.168.0.99', 'portNo': '80',
-            'url': '/ipcam/anpr/event/FA9951877', 'protocolType': 'HTTP'})
+            'url': f'/ipcam/anpr/event/{camera.event_secret}', 'protocolType': 'HTTP'})
         self.assertIn('BACK', report,
                       'опасността от връщане към стария адрес не е обявена')
         self.assertIn('192.168.0.190', report)
@@ -615,7 +629,7 @@ class TestPushDestinationIsValidatedNotJustShown(TransactionCase):
                               server_setup='ipAddress=192.168.0.190\nportNo=80')
         report = self._report(camera, {
             'ipAddress': '192.168.0.190', 'portNo': '80',
-            'url': '/ipcam/anpr/event/FA9951877', 'protocolType': 'HTTP'})
+            'url': f'/ipcam/anpr/event/{camera.event_secret}', 'protocolType': 'HTTP'})
         self.assertIn('inherited', report,
                       'наследеният стар адрес в настройката не е обявен')
         self.assertIn('this server runs on', report,

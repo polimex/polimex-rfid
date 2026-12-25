@@ -208,11 +208,13 @@
                         <t t-name="hierarchy-box">
                             <div t-attf-class="o_hierarchy_node_header d-flex justify-content-center align-items-center o_hierarchy_node_color_{{ record.color.raw_value }}">
                                 <button class="btn btn-link" name="disarm" type="object"
+                                        groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                         t-if="record.state.raw_value == 'arm'">
                                     <i class="fa fa-universal-access text-success ms-auto"
                                        title="Disarm the Group"/>
                                 </button>
                                 <button class="btn btn-link" name="arm" type="object"
+                                        groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                         t-if="record.state.raw_value == 'disarm'">
                                     <i class="fa fa-shield text-danger ms-auto"
                                        title="Arm the Group"/>

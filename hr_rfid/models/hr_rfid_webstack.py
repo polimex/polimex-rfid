@@ -985,6 +985,7 @@ class HrRfidWebstack(models.Model):
                 'input_js': input_json,
             })
 
+    @api.private
     @api.model
     def sync_all_clocks(self):
         for ws in self.env['hr.rfid.webstack'].search([('active', '=', True)]):
@@ -1056,6 +1057,7 @@ class HrRfidWebstack(models.Model):
         except (ValueError, KeyError, TypeError):
             return False
 
+    @api.private
     def direct_execute(self, cmd: dict, command_id: models.Model = None):
         """
         :param cmd: A dictionary that contains the command to be executed.
@@ -1069,6 +1071,9 @@ class HrRfidWebstack(models.Model):
         If no "command_id" is provided, the method will execute the command by calling the "_execute_direct_cmd" method of the current model instance, passing the command as a parameter. The method will then return the response from the command execution.
         """
         if command_id:
+            # Whoever queued it had the right; handing it over notes on it that
+            # it went out and what was answered.
+            command_id = command_id.sudo()
             cmd_response = None
             try:
                 cmd_response = command_id.webstack_id._execute_direct_cmd(
@@ -1263,6 +1268,7 @@ class HrRfidWebstack(models.Model):
             return self._hand_over(command, status_code)
         return self.check_for_unsent_cmd(status_code)
 
+    @api.private
     def check_for_unsent_cmd(self, status_code, event=None):
         """What goes back to a module that has just reported: a command, or nothing.
 
@@ -1378,6 +1384,7 @@ class HrRfidWebstack(models.Model):
         return sys_ev_env.create(sys_ev)
         # sys_ev_env.refresh_views()
 
+    @api.private
     def parse_heartbeat(self, post_data: dict):
         self.ensure_one()
         # Write the firmware version only when it actually changed. The value is
@@ -1473,6 +1480,7 @@ class HrRfidWebstack(models.Model):
                 continue
             known_ids.add(ctrl_id)
 
+    @api.private
     def parse_response(self, post_data: dict, direct_cmd=False, command=None):
         """
         :param post_data: A dictionary containing the response data received from a request.

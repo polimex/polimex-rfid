@@ -242,7 +242,8 @@ class CctvCameraCommand(models.Model):
                         result = cam_api.set_time_config(params)
                     else:
                         result = {"status": "success", "response": "Command executed."}
-                rec.response_data = str(result)
+                # A camera may repeat what it was sent, the key in it included.
+                rec.response_data = rec.camera_id._without_event_secret(result)
                 rec.state = "done" if result.get("status") == "success" else "error"
                 shape = result.get("shape_used") if isinstance(result, dict) else None
                 if shape and shape != rec.camera_id.lp_record_shape:

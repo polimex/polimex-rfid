@@ -94,11 +94,13 @@
                                 <field name="name"/>
                                 <field name="state" invisible="1"/>
                                 <button class="btn btn-link" name="disarm" type="object"
+                                        groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                         t-if="['arm', 'mixed'].includes(record.state.raw_value) or record.child_ids.raw_value.length">
                                     <i class="fa fa-universal-access text-success ms-auto"
                                        title="Disarm the Group"/>
                                 </button>
                                 <button class="btn btn-link" name="arm" type="object"
+                                        groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                         t-if="['disarm', 'mixed'].includes(record.state.raw_value) or record.child_ids.raw_value.length">
                                     <i class="fa fa-shield text-danger ms-auto"
                                        title="Arm the Group"/>
@@ -191,8 +193,10 @@
                         <!-- Menu template (optional) -->
                         <t t-name="menu" t-if="!selection_mode" groups="base.group_user">
                             <a role="menuitem" type="object" name="arm" class="dropdown-item"
+                               groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                t-if="['disarm', 'mixed'].includes(record.state.raw_value) or record.child_ids.raw_value.length">Arm Group</a>
                             <a role="menuitem" type="object" name="disarm" class="dropdown-item"
+                               groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                t-if="['arm', 'mixed'].includes(record.state.raw_value) or record.child_ids.raw_value.length">Disarm Group</a>
                             <a role="menuitem" type="object" name="create_child" class="dropdown-item">Create Sub-group</a>
                             <div role="separator" class="dropdown-divider"/>

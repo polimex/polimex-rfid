@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.10
+module_version: 19.0.2.38.11
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-25'
-source_digest: sha256:d08b6e42f887ff75274b2e99b1d04337b0edea642e275deec89e33cc58fbeac1
+source_digest: sha256:6c43acc7d76be8d0aa855587a1835e99b4b907b09c69db909ac7941605f37cd1
 depends:
 - hr
 - contacts
@@ -24,6 +24,7 @@ entities:
   primary: hr.rfid.ctrl
   related:
   - balloon.mixin
+  - hr.rfid.command.right.mixin
   - digest.digest
   - hr.department
   - hr.department.acc.grs
@@ -36,20 +37,19 @@ entities:
   - hr.rfid.access.group.rel
   - hr.rfid.access.group.employee.rel
   - hr.rfid.access.group.contact.rel
-  - hr.rfid.access.group.wizard
 keywords:
-- acc
 - access
 - balloon
+- command
 - control
 - ctrl
 - department
 - digest
 - employee
-- grs
 - manage
 - mixin
 - rfid
+- right
 license: AGPL-3
 author: Polimex Dev Team
 category: Human Resources
@@ -57,7 +57,7 @@ installable: true
 application: true
 auto_install: false
 counts:
-  models: 65
+  models: 66
   views: 109
   access_rules: 82
   record_rules: 44
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.10
+# RFID Access Control - `hr_rfid` v19.0.2.38.11
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.10`
+- **Version**: `19.0.2.38.11`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -174,6 +174,7 @@ HR RFID is the core module of the Polimex RFID Suite, offering enterprise-grade 
 - **Alarm Management**: Door forced, door open too long
 - **Audit Trail**: Complete event logging
 - **Roles**: A viewer watches, an officer gives access, a manager sets the hardware up. A viewer opens the events and, from them, the controllers and the doors, without the zones and the commands. When the outputs of a controller work is seen by all three and changed only by a manager of the company the module belongs to
+- **Commands**: To open or close a door, to arm or disarm an alarm line and to start or stop an emergency from Odoo a user needs the technical right that shows the buttons: "View the door open/close buttons", "View the door arm/disarm buttons", "View the Emergency On/Off buttons". Without it the command is refused, also when it comes from another program with the same login, when it is written straight into the list of commands, and when an old one is sent again. The hotel buttons "do not disturb" and "clean" of a door need the right to open and close it, and an I/O table that switches the alarm lines needs the right to arm. Setting an alarm line up, erasing or loading the cards of a controller and changing its hours need no such right, but only who may change the controller does them. What the hardware reports itself, a fire input for example, needs no right
 - **Multi-Company**: Data isolation between companies. The passage of a person of no company is seen by the company the door belongs to and by those its module is shared with (at a barcode reader: only by the company of the module). A user changes only the passages their own company may see; a company a module is only shared with does not change what an unknown card left at it
 
 ###### Integration
@@ -606,6 +607,11 @@ Python class `AliasMixin` in `models/balloon_mixin.py:4`.  AbstractModel.  Descr
 - **`balloon_danger_sticky(self, title, message, links=None)`** - decorators: `@api.model`
 - **`balloon(self, title, message, links=None, type='success', sticky=False)`** - decorators: `@api.model`
   - Return action for message in balloon. Required: title, message Optional: links like: [{'label': cmd_id.name, 'model': 'hr.rfid.command', 'res_id': cmd.id, 'action': 'hr_rfid.hr_rfid_command_action'…
+
+### `hr.rfid.command.right.mixin` <a id='model-hr-rfid-command-right-mixin'></a>
+Python class `CommandRightMixin` in `models/command_right_mixin.py:9`.  AbstractModel.  Description: *Right to command doors, alarm lines and emergencies*.
+
+> For the objects a person commands: doors, alarm lines, emergencies.
 
 ### `digest.digest` <a id='model-digest-digest'></a>
 Python class `Digest` in `models/digest.py:8`.  Model.  Inherits: `digest.digest`.
@@ -1180,7 +1186,7 @@ Python class `HrRfidCard` in `models/hr_rfid_card.py:21`.  Model.  Inherits: `ma
 - *6 more not listed*
 
 ### `hr.rfid.card.type` <a id='model-hr-rfid-card-type'></a>
-Python class `HrRfidCardType` in `models/hr_rfid_card.py:747`.  Model.  Inherits: `mail.thread`.  Description: *Card Type*.
+Python class `HrRfidCardType` in `models/hr_rfid_card.py:748`.  Model.  Inherits: `mail.thread`.  Description: *Card Type*.
 
 #### Fields
 
@@ -1197,7 +1203,7 @@ Python class `HrRfidCardType` in `models/hr_rfid_card.py:747`.  Model.  Inherits
 - **`list_cards_from_this_type(self)`** - decorators: -
 
 ### `hr.rfid.command` <a id='model-hr-rfid-command'></a>
-Python class `HrRfidCommands` in `models/hr_rfid_command.py:30`.  Model.  Inherits: `balloon.mixin`.  Description: *Command to controller*.  Default order: `create_date desc, id desc`.
+Python class `HrRfidCommands` in `models/hr_rfid_command.py:35`.  Model.  Inherits: `balloon.mixin`.  Description: *Command to controller*.  Default order: `create_date desc, id desc`.
 
 #### Fields
 
@@ -1233,38 +1239,38 @@ Python class `HrRfidCommands` in `models/hr_rfid_command.py:30`.  Model.  Inheri
 - **`_compute_cmd_name(self)`** - decorators: `@api.depends`
 - **`resend_action(self)`** - decorators: -
   - effects: `sudo`
-- **`read_controller_information_cmd(self, controller)`** - decorators: `@api.model`
-- **`read_cards_cmd(self, controller, position=0, count=0)`** - decorators: `@api.model`
-- **`read_readers_mode_cmd(self, controller)`** - decorators: `@api.model`
+- **`read_controller_information_cmd(self, controller)`** - decorators: `@api.private`, `@api.model`
+- **`read_cards_cmd(self, controller, position=0, count=0)`** - decorators: `@api.private`, `@api.model`
+- **`read_readers_mode_cmd(self, controller)`** - decorators: `@api.private`, `@api.model`
   - effects: `create`
-- **`read_anti_pass_back_mode_cmd(self, controller)`** - decorators: `@api.model`
+- **`read_anti_pass_back_mode_cmd(self, controller)`** - decorators: `@api.private`, `@api.model`
   - effects: `create`
 - **`_system_init(self, controller, data)`** - decorators: `@api.model`
   - Data = 1, 2, 3, 4 ..type of system event operation
   - effects: `create`
-- **`delete_all_cards_cmd(self, controller)`** - decorators: `@api.model`
-- **`delete_all_events_cmd(self, controller)`** - decorators: `@api.model`
-- **`create_d1_cmd(self, ws_id, ctrl_id, card_num, pin_code, ts_code, rights_data, rights_mask, alarm_right)`** - decorators: `@api.model`
+- **`delete_all_cards_cmd(self, controller)`** - decorators: `@api.private`, `@api.model`
+- **`delete_all_events_cmd(self, controller)`** - decorators: `@api.private`, `@api.model`
+- **`create_d1_cmd(self, ws_id, ctrl_id, card_num, pin_code, ts_code, rights_data, rights_mask, alarm_right)`** - decorators: `@api.private`, `@api.model`
   - effects: `create`
 - **`_create_d1_cmd_relay(self, ws_id, ctrl_id, card_num, rights_data, rights_mask)`** - decorators: `@api.model`
   - effects: `create`
-- **`add_remove_card(self, card_number, ctrl_id, pin_code, ts_code, rights_data, rights_mask, alarm_right)`** - decorators: `@api.model`
+- **`add_remove_card(self, card_number, ctrl_id, pin_code, ts_code, rights_data, rights_mask, alarm_right)`** - decorators: `@api.private`, `@api.model`
   - touches: `hr.rfid.ctrl`
 - **`_add_remove_card_relay(self, card_number, ctrl_id, rights_data, rights_mask)`** - decorators: `@api.model`
   - touches: `hr.rfid.ctrl`
 - **`_queue_card_change(self, ctrl, card_number, rights_data, rights_mask, alarm_right=False, pin_code=None, ts_code=None)`** - decorators: `@api.model`
   - Queue a change of what a card may do at a controller.
-- **`add_card(self, door_id, ts_id, pin_code, card_id, alarm_right)`** - decorators: `@api.model`
+- **`add_card(self, door_id, ts_id, pin_code, card_id, alarm_right)`** - decorators: `@api.private`, `@api.model`
   - touches: `hr.rfid.card`, `hr.rfid.door`, `hr.rfid.time.schedule`
 - **`_add_card_to_relay(self, door_id, card_id)`** - decorators: `@api.model`
   - effects: `raise:ValidationError`
   - touches: `hr.rfid.card`, `hr.rfid.door`
-- **`remove_card(self, door_id, pin_code, card_number=None, card_id=None)`** - decorators: `@api.model`
+- **`remove_card(self, door_id, pin_code, card_number=None, card_id=None)`** - decorators: `@api.private`, `@api.model`
   - touches: `hr.rfid.card`, `hr.rfid.door`
 - **`_remove_card_from_relay(self, door_id, card_number)`** - decorators: `@api.model`
   - effects: `raise:ValidationError`
   - touches: `hr.rfid.door`
-- **`change_apb_flag(self, door, card, can_exit=True)`** - decorators: `@api.model`
+- **`change_apb_flag(self, door, card, can_exit=True)`** - decorators: `@api.private`, `@api.model`
   - effects: `sudo`
   - touches: `hr.rfid.card.door.rel`
 - **`_next_waiting(self, webstack)`** - decorators: `@api.model`
@@ -1284,7 +1290,7 @@ Python class `HrRfidCommandWs` in `models/hr_rfid_command_ws.py:34`.  Model.  In
   - touches: `hr.rfid.webstack`
 
 ### `hr.rfid.ctrl.output.ts` <a id='model-hr-rfid-ctrl-output-ts'></a>
-Python class `HrRfidControllerOutputTS` in `models/hr_rfid_ctrl.py:19`.  Model.  Description: *Output TS for Controllers*.
+Python class `HrRfidControllerOutputTS` in `models/hr_rfid_ctrl.py:20`.  Model.  Description: *Output TS for Controllers*.
 
 #### Fields
 
@@ -1304,7 +1310,7 @@ Python class `HrRfidControllerOutputTS` in `models/hr_rfid_ctrl.py:19`.  Model. 
 - **`_compute_display_name(self)`** - decorators: `@api.depends`
 
 ### `hr.rfid.ctrl.input.mask` <a id='model-hr-rfid-ctrl-input-mask'></a>
-Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:78`.  Model.  Description: *Input Mask for Controllers*.  Default order: `i_number`.
+Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:79`.  Model.  Description: *Input Mask for Controllers*.  Default order: `i_number`.
 
 #### Fields
 
@@ -1325,7 +1331,7 @@ Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:78`.  Model.  Desc
   - effects: `with_context`
 
 ### `hr.rfid.ctrl` <a id='model-hr-rfid-ctrl'></a>
-Python class `HrRfidController` in `models/hr_rfid_ctrl.py:143`.  Model.  Inherits: `mail.thread`, `balloon.mixin`.  Description: *Controller*.  Default order: `webstack_id, ctrl_id`.
+Python class `HrRfidController` in `models/hr_rfid_ctrl.py:144`.  Model.  Inherits: `mail.thread`, `balloon.mixin`, `hr.rfid.command.right.mixin`.  Description: *Controller*.  Default order: `webstack_id, ctrl_id`.
 
 #### Fields
 
@@ -1433,7 +1439,7 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:143`.  Model.  Inheri
 - **`return_action_to_open(self)`** - decorators: -
   - This opens the xml view specified in xml_id for the current app
   - touches: `ir.actions.act_window`
-- **`update_ctrl_alarm_lines(self)`** - decorators: `@api.model`
+- **`update_ctrl_alarm_lines(self)`** - decorators: `@api.private`, `@api.model`
   - effects: `sudo`
   - touches: `hr.rfid.ctrl`
 - **`button_reload_cards(self)`** - decorators: -
@@ -1445,13 +1451,13 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:143`.  Model.  Inheri
   - Write the cards of the controllers that have erased them, in portions: each is kept as soon as it is ready.
   - effects: `log_info`, `sudo`
   - touches: `ir.cron`
-- **`change_io_table(self, new_io_table, line=0, no_command=False, alarm_lines='')`** - decorators: -
+- **`change_io_table(self, new_io_table, line=0, no_command=False, alarm_lines='')`** - decorators: `@api.private`
   - :param alarm_lines: OUT8 of row 27, given only when the person changed it on a controller whose alarm lines are switched there
   - effects: `raise:ValidationError`
 - *47 more not listed*
 
 ### `hr.rfid.ctrl.alarm` <a id='model-hr-rfid-ctrl-alarm'></a>
-Python class `HrRfidCtrlAlarm` in `models/hr_rfid_ctrl_alarm.py:6`.  Model.  Inherits: `mail.thread`, `balloon.mixin`.  Description: *Controller Alarm Lines*.  Default order: `controller_id, line_number`.
+Python class `HrRfidCtrlAlarm` in `models/hr_rfid_ctrl_alarm.py:7`.  Model.  Inherits: `mail.thread`, `balloon.mixin`, `hr.rfid.command.right.mixin`.  Description: *Controller Alarm Lines*.  Default order: `controller_id, line_number`.
 
 #### Fields
 
@@ -1486,7 +1492,7 @@ Python class `HrRfidCtrlAlarm` in `models/hr_rfid_ctrl_alarm.py:6`.  Model.  Inh
   - calls `super() `write``
 
 ### `hr.rfid.ctrl.alarm.group` <a id='model-hr-rfid-ctrl-alarm-group'></a>
-Python class `HrRfidCtrlAlarmGroup` in `models/hr_rfid_ctrl_alarm_group.py:4`.  Model.  Inherits: `mail.thread`, `balloon.mixin`.  Description: *Alarm system groups*.
+Python class `HrRfidCtrlAlarmGroup` in `models/hr_rfid_ctrl_alarm_group.py:5`.  Model.  Inherits: `mail.thread`, `balloon.mixin`, `hr.rfid.command.right.mixin`.  Description: *Alarm system groups*.
 
 #### Fields
 
@@ -1509,7 +1515,7 @@ Python class `HrRfidCtrlAlarmGroup` in `models/hr_rfid_ctrl_alarm_group.py:4`.  
 - **`arm(self)`** - decorators: -
 
 ### `hr.rfid.ctrl.emergency.group` <a id='model-hr-rfid-ctrl-emergency-group'></a>
-Python class `EmergencyGroup` in `models/hr_rfid_ctrl_emergency_group.py:4`.  Model.  Inherits: `mail.thread`, `balloon.mixin`.  Description: *Emergency signal distribution group*.
+Python class `EmergencyGroup` in `models/hr_rfid_ctrl_emergency_group.py:9`.  Model.  Inherits: `mail.thread`, `balloon.mixin`, `hr.rfid.command.right.mixin`.  Description: *Emergency signal distribution group*.
 
 #### Fields
 
@@ -1530,7 +1536,7 @@ Python class `EmergencyGroup` in `models/hr_rfid_ctrl_emergency_group.py:4`.  Mo
 - **`emergency_off(self)`** - decorators: -
 
 ### `hr.rfid.ctrl.io.table.row` <a id='model-hr-rfid-ctrl-io-table-row'></a>
-Python class `HrRfidCtrlIoTableRow` in `models/hr_rfid_ctrl_iotable.py:5`.  TransientModel (wizard).  Description: *Controller IO Table row*.
+Python class `HrRfidCtrlIoTableRow` in `models/hr_rfid_ctrl_iotable.py:7`.  TransientModel (wizard).  Description: *Controller IO Table row*.
 
 #### Fields
 
@@ -1547,7 +1553,7 @@ Python class `HrRfidCtrlIoTableRow` in `models/hr_rfid_ctrl_iotable.py:5`.  Tran
 | `out1` | Integer | Out1 | ✓ | ✓ | Output #1 setting for this event (0-99). |
 
 ### `hr.rfid.ctrl.io.table.wiz` <a id='model-hr-rfid-ctrl-io-table-wiz'></a>
-Python class `HrRfidCtrlIoTableWiz` in `models/hr_rfid_ctrl_iotable.py:83`.  TransientModel (wizard).  Description: *Controller IO Table Wizard*.
+Python class `HrRfidCtrlIoTableWiz` in `models/hr_rfid_ctrl_iotable.py:85`.  TransientModel (wizard).  Description: *Controller IO Table Wizard*.
 
 #### Fields
 
@@ -1632,7 +1638,8 @@ Python class `CtrlTemperatureAndHumidity` in `models/hr_rfid_ctrl_th.py:9`.  Mod
 
 - **`button_log(self)`** - decorators: -
   - effects: `i18n`
-- **`create_d1_temperature_cmd(self)`** - decorators: -
+  - touches: `ir.actions.act_window`
+- **`create_d1_temperature_cmd(self)`** - decorators: `@api.private`
   - touches: `hr.rfid.command`
 - **`write(self, vals)`** - decorators: -
   - super-split (super `write`): pre=`sudo` · post=-
@@ -1744,7 +1751,7 @@ Python class `HrRfidTimeScheduleWizWeek` in `models/hr_rfid_ctrl_time_schedule.p
   - effects: `sudo`
 
 ### `resource.calendar.leaves` <a id='model-resource-calendar-leaves'></a>
-Python class `ResourceCalendarLeaves` in `models/hr_rfid_ctrl_time_schedule.py:467`.  Model.  Inherits: `resource.calendar.leaves`.
+Python class `ResourceCalendarLeaves` in `models/hr_rfid_ctrl_time_schedule.py:469`.  Model.  Inherits: `resource.calendar.leaves`.
 
 #### Notable methods
 
@@ -1756,7 +1763,7 @@ Python class `ResourceCalendarLeaves` in `models/hr_rfid_ctrl_time_schedule.py:4
   - calls `super() `unlink``
 
 ### `hr.rfid.door` <a id='model-hr-rfid-door'></a>
-Python class `HrRfidDoor` in `models/hr_rfid_door.py:13`.  Model.  Inherits: `mail.thread`, `balloon.mixin`.  Description: *Door*.  Default order: `controller_id,number`.
+Python class `HrRfidDoor` in `models/hr_rfid_door.py:14`.  Model.  Inherits: `mail.thread`, `balloon.mixin`, `hr.rfid.command.right.mixin`.  Description: *Door*.  Default order: `controller_id,number`.
 
 #### Fields
 
@@ -1828,12 +1835,12 @@ Python class `HrRfidDoor` in `models/hr_rfid_door.py:13`.  Model.  Inherits: `ma
   - touches: `hr.rfid.reader`
 - **`button_act_window(self)`** - decorators: -
   - effects: `i18n`
-- **`change_apb_flag(self, card, can_exit=True)`** - decorators: -
+- **`change_apb_flag(self, card, can_exit=True)`** - decorators: `@api.private`
   - effects: `sudo`
   - touches: `hr.rfid.card.door.rel`, `hr.rfid.command`
 
 ### `hr.rfid.door.open.close.wiz` <a id='model-hr-rfid-door-open-close-wiz'></a>
-Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:689`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Open or close door*.
+Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:700`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Open or close door*.
 
 #### Fields
 
@@ -1850,7 +1857,7 @@ Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:689`.  Transien
   - effects: `with_context`
 
 ### `hr.rfid.card.door.rel` <a id='model-hr-rfid-card-door-rel'></a>
-Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:744`.  Model.  Description: *Card and door relation model*.
+Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:763`.  Model.  Description: *Card and door relation model*.
 
 #### Fields
 
@@ -1880,9 +1887,9 @@ Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:744`.  Model.  Descr
   - effects: `create`, `raise:ValidationError`
 - **`check_rel_relevance(self)`** - decorators: -
 - **`time_schedule_changed(self, new_ts)`** - decorators: -
-- **`pin_code_changed(self)`** - decorators: -
-- **`card_number_changed(self, old_number)`** - decorators: -
-- **`reload_add_card_command(self)`** - decorators: -
+- **`pin_code_changed(self)`** - decorators: `@api.private`
+- **`card_number_changed(self, old_number)`** - decorators: `@api.private`
+- **`reload_add_card_command(self)`** - decorators: `@api.private`
 - **`_check_compat_n_rdy(self, card_id, door_id)`** - decorators: `@api.model`
 - **`_door_constrains(self)`** - decorators: `@api.constrains`
   - effects: `raise:ValidationError`
@@ -2151,7 +2158,7 @@ Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:82`.  Model.  Inher
   - :param error_description: (str) Description of the error that occurred. :param input_json: (str) JSON input for the logs. :return: None
   - effects: `sudo`
   - touches: `hr.rfid.event.system`
-- **`sync_all_clocks(self)`** - decorators: `@api.model`
+- **`sync_all_clocks(self)`** - decorators: `@api.private`, `@api.model`
   - touches: `hr.rfid.webstack`
 - **`_says_the_line_is_taken(self, response)`** - decorators: `@api.model`
   - The module refused a direct command with 503 and the reason in it.
@@ -2336,11 +2343,11 @@ Python class `HrRfidZone` in `models/hr_rfid_zone.py:18`.  Model.  Inherits: `ma
 #### Notable methods
 
 - **`_compute_counts(self)`** - decorators: `@api.depends`
-- **`person_went_through(self, event)`** - decorators: -
+- **`person_went_through(self, event)`** - decorators: `@api.private`
   - touches: `hr.employee`
-- **`person_entered(self, person, event)`** - decorators: -
+- **`person_entered(self, person, event)`** - decorators: `@api.private`
   - touches: `hr.employee`
-- **`person_left(self, person, event=None)`** - decorators: -
+- **`person_left(self, person, event=None)`** - decorators: `@api.private`
   - touches: `hr.employee`
 - **`clear_employees(self)`** - decorators: -
   - touches: `hr.rfid.event.user`
@@ -2359,7 +2366,7 @@ Python class `HrRfidZone` in `models/hr_rfid_zone.py:18`.  Model.  Inherits: `ma
 - **`process_event(self, event)`** - decorators: -
 
 ### `hr.rfid.zone.doors.wiz` <a id='model-hr-rfid-zone-doors-wiz'></a>
-Python class `HrRfidZoneDoorsWizard` in `models/hr_rfid_zone.py:377`.  TransientModel (wizard).  Description: *Add or remove doors to the zone*.
+Python class `HrRfidZoneDoorsWizard` in `models/hr_rfid_zone.py:380`.  TransientModel (wizard).  Description: *Add or remove doors to the zone*.
 
 #### Fields
 
@@ -2595,6 +2602,12 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`_LOOK_AROUND`** *(collection)* = `('ASSERT', 'ASSERT_NOT')`  - line 46
 - **`_ONE_CHARACTER`** *(collection)* = `('LITERAL', 'NOT_LITERAL', 'IN', 'ANY', 'CATEGORY', 'RANGE')`  - line 47
 
+### `models/command_right_mixin.py`
+
+- **`RIGHT_OPEN_CLOSE`** *(scalar)* = `'hr_rfid.hr_rfid_view_door_open_close'`  - line 4
+- **`RIGHT_ARM_DISARM`** *(scalar)* = `'hr_rfid.hr_rfid_view_door_arm_disarm'`  - line 5
+- **`RIGHT_EMERGENCY`** *(scalar)* = `'hr_rfid.hr_rfid_view_emergency_on_off'`  - line 6
+
 ### `models/event_attachments.py`
 
 - **`ORPHANS_PER_BATCH`** *(scalar)* = `1000`  - line 25
@@ -2641,6 +2654,10 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`DENIED`** *(scalar)* = `'denied'`  - line 38
 - **`NOT_MINE`** *(scalar)* = `'not_mine'`  - line 39
 
+### `models/hr_rfid_command.py`
+
+- **`HEX_DATA`** *(expression)* = `re.compile('[0-9A-Fa-f]*')`  - line 18
+
 ### `models/hr_rfid_command_ws.py`
 
 - **`WS_CMD_REPUBLISH_TIMEOUT_S`** *(expression)* = `CMD_ANSWER_TIMEOUT_S`  - line 30
@@ -2648,7 +2665,11 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_ctrl.py`
 
-- **`TURNSTILE_NO_TURN_REPORT_HOURS`** *(scalar)* = `24`  - line 16
+- **`TURNSTILE_NO_TURN_REPORT_HOURS`** *(scalar)* = `24`  - line 17
+
+### `models/hr_rfid_ctrl_emergency_group.py`
+
+- **`SWITCHED_FROM_TO`** *(collection)* = `{'normal': ('soft', 'off'), 'emergency': ('off', 'soft')}`  - line 6
 
 ### `models/hr_rfid_ctrl_time_schedule.py`
 
@@ -3074,7 +3095,7 @@ Who can do what. Answer access-related questions from this section.
 
 | `access_hr_rfid_viewer_door` | `model_hr_rfid_door` | `hr_rfid.hr_rfid_group_viewer` | ✓ | ✓ |  |  |
 
-| `access_hr_rfid_viewer_door_open_close_wiz` | `model_hr_rfid_door_open_close_wiz` | `hr_rfid.hr_rfid_group_viewer` | ✓ | ✓ | ✓ | ✓ |
+| `access_hr_rfid_viewer_door_open_close_wiz` | `model_hr_rfid_door_open_close_wiz` | `hr_rfid.hr_rfid_view_door_open_close` | ✓ | ✓ | ✓ | ✓ |
 
 | `access_hr_rfid_manager_event_sys_wiz` | `model_hr_rfid_event_sys_wiz` | `hr_rfid.hr_rfid_group_officer` | ✓ | ✓ | ✓ | ✓ |
 
@@ -3269,10 +3290,10 @@ Who can do what. Answer access-related questions from this section.
 - **`ir_rule_hr_rfid_barcode_scan_multi_company_write`** on `model_hr_rfid_barcode_scan` - perms=`WCD`, groups=`global`, domain=`['|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]`
 - **`ir_rule_hr_rfid_barcode_validator_multi_company`** on `model_hr_rfid_barcode_validator` - perms=`R`, groups=`global`, domain=`[('company_id', 'in', company_ids + [False])]`
 - **`ir_rule_hr_rfid_barcode_validator_multi_company_write`** on `model_hr_rfid_barcode_validator` - perms=`WCD`, groups=`global`, domain=`[('company_id', 'in', company_ids + ([False] if user.has_group('base.group_system') else []))]`
-- **`hr_rfid_group_officer_department_cards_rule`** on `hr_rfid.model_hr_rfid_card` - perms=`RWCD`, groups=`hr_rfid_view_own_department`, domain=`[('employee_id.department_id.id','=',user.employee_ids.department_id.id)]`
-- **`hr_rfid_view_own_department_employees_rule`** on `hr.model_hr_employee` - perms=`RWCD`, groups=`hr_view_own_department`, domain=`[('department_id.id','=',user.employee_ids.department_id.id)]`
-- **`hr_rfid_view_own_department_department_rule`** on `hr.model_hr_department` - perms=`RWCD`, groups=`hr_view_own_department`, domain=`[('id','=',user.employee_ids.department_id.id)]`
-- **`hr_rfid_group_view_own_department_events_rule`** on `hr_rfid.model_hr_rfid_event_user` - perms=`RWCD`, groups=`hr_rfid_view_own_department`, domain=`[('employee_id.department_id.id','=',user.employee_ids.department_id.id)]`
+- **`hr_rfid_group_officer_department_cards_rule`** on `hr_rfid.model_hr_rfid_card` - perms=`RWCD`, groups=`hr_rfid_view_own_department`, domain=`[('employee_id.department_id', 'in', user.employee_ids.department_id.ids)]`
+- **`hr_rfid_view_own_department_employees_rule`** on `hr.model_hr_employee` - perms=`RWCD`, groups=`hr_view_own_department`, domain=`[('department_id', 'in', user.employee_ids.department_id.ids)]`
+- **`hr_rfid_view_own_department_department_rule`** on `hr.model_hr_department` - perms=`RWCD`, groups=`hr_view_own_department`, domain=`[('id', 'in', user.employee_ids.department_id.ids)]`
+- **`hr_rfid_group_view_own_department_events_rule`** on `hr_rfid.model_hr_rfid_event_user` - perms=`RWCD`, groups=`hr_rfid_view_own_department`, domain=`[('employee_id.department_id', 'in', user.employee_ids.department_id.ids)]`
 - **`hr_rfid_group_view_own_department_scans_rule`** on `hr_rfid.model_hr_rfid_barcode_scan` - perms=`RWCD`, groups=`hr_rfid_view_own_department`, domain=`[('employee_id', '!=', False), ('employee_id.department_id', 'in', user.employee_ids.department_id.ids)]`
 
 
@@ -3340,7 +3361,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.report_assets_common`, `web.report_assets_pdf`, `web.assets_unit_tests` (tests only), `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (15): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/public_holidays_tour.js`, `static/tests/tours/realtime_channel_tour.js`
+**Other static JS/SCSS loaded by these bundles** (16): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/public_holidays_tour.js`, `static/tests/tours/realtime_channel_tour.js`, `static/tests/tours/who_may_command_tours.js`
 
 
 
@@ -3824,13 +3845,13 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Why this is here?!
 
-**TODO** in `models/hr_rfid_command.py:718`
+**TODO** in `models/hr_rfid_command.py:783`
 
 > Why this is here?!
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:2308`
+**TODO** in `models/hr_rfid_ctrl.py:2354`
 
 > Check if result is usless and delete command as previos function
 
@@ -3842,7 +3863,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Store command in model as in execution
 
-**TODO** in `models/hr_rfid_webstack.py:1088`
+**TODO** in `models/hr_rfid_webstack.py:1093`
 
 > Store command in model as in execution
 
@@ -3890,7 +3911,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: delete buttons and move the actions
 
-**TODO** in `views/hr_rfid_door.xml:369`
+**TODO** in `views/hr_rfid_door.xml:371`
 
 > delete buttons and move the actions
 
@@ -4006,6 +4027,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:d08b6e42f887ff75274b2e99b1d04337b0edea642e275deec89e33cc58fbeac1`
-- Generated at: `2026-12-25T20:32:02+00:00`
+- Source digest: `sha256:6c43acc7d76be8d0aa855587a1835e99b4b907b09c69db909ac7941605f37cd1`
+- Generated at: `2026-12-25T21:19:26+00:00`
 - Generator: `polimex_module_knowledge`

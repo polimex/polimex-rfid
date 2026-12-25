@@ -121,6 +121,9 @@ class OldCloudImportWiz(models.TransientModel):
     _inherit = ['hr.rfid.old.cloud.welcome.wiz', 'balloon.mixin']
     _description = 'Import'
 
+    # Typed in the first window and read from there, see _cloud_window.
+    url_token = fields.Char(required=False)
+
     # company_list = fields.Selection(selection=lambda self: self.get_context_list('company_dict'))
     def _default_department(self):
         dep_id = self.env['hr.department'].with_company(self.env.company).search([], limit=1)
@@ -179,7 +182,8 @@ class OldCloudImportWiz(models.TransientModel):
         self.users_ids.write({'do_import': self.select_all})
 
     def go_back(self):
-        return self.env.ref('hr_rfid_old_cloud_import.old_cloud_welcome_wizard_action').read()[0]
+        return self.env['ir.actions.act_window']._for_xml_id(
+            'hr_rfid_old_cloud_import.old_cloud_welcome_wizard_action')
 
     @api.model
     def default_get(self, fields_list):
@@ -191,8 +195,8 @@ class OldCloudImportWiz(models.TransientModel):
 
         res.update(defs)
         if 'users_ids' in fields_list:
-            users = self._holders(domain=self.env.context.get('defs', {})['url_domain'],
-                                  token=self.env.context.get('defs', {})['url_token'])
+            window = self._cloud_window()
+            users = window._holders()
             res['default_user_data'] = json.dumps(users)
             existing_user_ids = self._already_imported_user_ids()
             users = list(filter(lambda u: (u['id'] not in existing_user_ids), users))
@@ -205,6 +209,16 @@ class OldCloudImportWiz(models.TransientModel):
 
             res['users_ids'] = users_lines
         return res
+
+    @api.model
+    def _cloud_window(self):
+        """The first window, where the access token was typed."""
+        window = self.env['hr.rfid.old.cloud.welcome.wiz'].browse(
+            self.env.context.get('defs', {}).get('connection_id')).exists()
+        if not window:
+            raise exceptions.UserError(self.env._(
+                "The access token is no longer kept. Press \"Go Back\" and enter the access token again."))
+        return window
 
     @api.model
     def get_context_list(self, field):
@@ -517,7 +531,7 @@ class OldCloudImportWiz(models.TransientModel):
         # return employee_id
 
     def import_ags(self):
-        ags = self._access_groups(self.get_context_list('url_domain'), self.get_context_list('url_token'))
+        ags = self._cloud_window()._access_groups()
         for ag in ags:
             source_ref = '%s_%s' % (SRC_ACCESS_GROUP, ag['id'])
             nag = self._find_imported('hr.rfid.access.group', source_ref)
@@ -581,9 +595,10 @@ class OldCloudImportWiz(models.TransientModel):
             if self.import_users:
                 final_message += self.import_u(selected)
         finally:
-            self.users_ids.search([('do_import', '=', True)]).unlink()
+            self.users_ids.filtered('do_import').unlink()
 
-        do_import_action = self.env.ref('hr_rfid_old_cloud_import.old_cloud_import_wizard_action').read()[0]
+        do_import_action = self.env['ir.actions.act_window']._for_xml_id(
+            'hr_rfid_old_cloud_import.old_cloud_import_wizard_action')
         do_import_action['context'] = {"defs": self.env.context.get('defs', {})}
         return do_import_action
         # if selected:

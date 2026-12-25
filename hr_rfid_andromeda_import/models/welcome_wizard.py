@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
+import contextlib
 import json
-
-from odoo import api, fields, models, exceptions, _
-import fdb
 import logging
+
+import fdb
+
+from odoo import exceptions, fields, models
 
 _logger = logging.getLogger(__name__)
 
@@ -23,6 +25,16 @@ class AndromedaWelcomeWiz(models.TransientModel):
         required=True,
         default=r'C:\Program Files (x86)\Polimex\Andromeda\Database\Andromeda.fdb',
         help="Absolute path to the Andromeda.fdb file as seen by the Firebird server (Windows path on a Windows host). Default points to a typical install.",
+    )
+    db_user = fields.Char(
+        string='User Name',
+        required=True,
+        default='sysdba',
+        help="The user name of the Andromeda database. On most installations it is the one proposed here.",
+    )
+    db_password = fields.Char(
+        string='Password',
+        help="The password of this user of the Andromeda database. Whoever installed or supports Andromeda knows it; it is kept only for this import.",
     )
 
     users_count = fields.Integer(
@@ -55,36 +67,47 @@ class AndromedaWelcomeWiz(models.TransientModel):
         help="Include Andromeda users (with cards) in the import. Disable to import only structure first.",
     )
 
+    def _open_database(self):
+        """A connection to the Andromeda database with what was typed here."""
+        self.ensure_one()
+        return fdb.connect(
+            host=self.ip_address,
+            database=self.database_path,
+            user=self.db_user,
+            password=self.db_password or '',
+            charset='UTF8',
+        )
+
+    def _database_error(self, error):
+        """What the person is told; what the database answered is in the log."""
+        _logger.warning("Andromeda: the database did not answer: %s", error)
+        return exceptions.UserError(self.env._(
+            "The Andromeda database could not be read. Check the IP address, the path to the "
+            "database file, the user name and the password, then try again."))
+
     def do_check_connection(self):
         try:
-            con = fdb.connect(
-                host=self.ip_address,
-                database=self.database_path,
-                user='sysdba',
-                password='masterkey',
-                charset='UTF8'
-            )
-            cur = con.cursor()
+            with contextlib.closing(self._open_database()) as con:
+                cur = con.cursor()
 
-            def get_count(table):
-                cur.execute(f"select count(*) from {table}")
-                res = cur.fetchall()
-                return res[0][0]
+                def get_users_count():
+                    cur.execute("select count(*) from USERS")
+                    return cur.fetchall()[0][0]
 
-            def get_companies():
-                cur.execute("select c_id,c_name from COMPANY")
-                return cur.fetchall()
-            def get_ags():
-                cur.execute("select ag_id, ag_name from ACCESS_GROUPS")
-                return cur.fetchall()
+                def get_companies():
+                    cur.execute("select c_id,c_name from COMPANY")
+                    return cur.fetchall()
 
+                def get_ags():
+                    cur.execute("select ag_id, ag_name from ACCESS_GROUPS")
+                    return cur.fetchall()
 
-            self.users_count = get_count('USERS')
-            self.company_dict = json.dumps(get_companies())
-            self.ag_dict = json.dumps(get_ags())
-            self.connection_checked = True
-            con.close()
+                self.users_count = get_users_count()
+                self.company_dict = json.dumps(get_companies())
+                self.ag_dict = json.dumps(get_ags())
+                self.connection_checked = True
             # curr_vals = self.read(list(set(self._fields)))[0]
+            # Goes through the browser: never the login of the database.
             curr_vals = self.read(['ip_address',
                                    'database_path',
                                    'users_count',
@@ -95,18 +118,13 @@ class AndromedaWelcomeWiz(models.TransientModel):
                                    'import_users',
                                    'default_import_as',
                                    ])[0]
-            curr_vals.pop('id')
-            do_import_action = self.env.ref('hr_rfid_andromeda_import.andromeda_import_wizard_action').read()[0]
+            curr_vals['connection_id'] = curr_vals.pop('id')
+            do_import_action = self.env['ir.actions.act_window']._for_xml_id(
+            'hr_rfid_andromeda_import.andromeda_import_wizard_action')
             do_import_action['context'] = {"defs": curr_vals}
             return do_import_action
         except fdb.DatabaseError as e:
-            _logger.warning(e)
-            raise exceptions.ValidationError(e)
-        if not con.closed:
-            try:
-                con.close()
-            except fdb.Error as e:
-                _logger.warning("Andromeda: the connection could not be closed: %s", e)
+            raise self._database_error(e) from e
 
         # return {
         #         'type': 'ir.actions.client',

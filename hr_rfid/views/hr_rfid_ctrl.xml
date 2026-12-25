@@ -253,7 +253,10 @@
                                         <field name="alarm_lines" readonly="1"/>
                                         <field name="alarm_line_states" readonly="1"/>
                                         <field name="alarm_lines_setup" readonly="1"/>
-                                        <field name="siren_state" widget="boolean_toggle"/>
+                                        <field name="siren_state" widget="boolean_toggle"
+                                               groups="hr_rfid.hr_rfid_view_door_arm_disarm"/>
+                                        <field name="siren_state" readonly="1"
+                                               groups="!hr_rfid.hr_rfid_view_door_arm_disarm"/>
                                         <field name="io_table_lines" readonly="1"/>
                                     </group>
                                 </group>
@@ -383,7 +386,8 @@
                                type="object">Refresh Setup
                             </a>
                             <a role="menuitem" class="dropdown-item" name="read_status" type="object">Refresh status</a>
-                            <a role="menuitem" class="dropdown-item" name="button_reload_cards" type="object">Reload
+                            <a role="menuitem" class="dropdown-item" name="button_reload_cards" type="object"
+                               groups="hr_rfid.hr_rfid_group_officer">Reload
                                 cards
                             </a>
                             <a role="menuitem" class="dropdown-item" name="hr_rfid_controller_io_table_action"
@@ -479,6 +483,7 @@
             <field name="type">ir.actions.server</field>
             <field name="state">code</field>
             <field name="code">record.button_reload_cards()</field>
+            <field name="group_ids" eval="[Command.set([ref('hr_rfid.hr_rfid_group_officer')])]"/>
             <field name="binding_model_id" ref="hr_rfid.model_hr_rfid_ctrl"/>
             <field name="binding_view_types">form</field>
         </record>

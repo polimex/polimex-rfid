@@ -1,21 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="group_room_manager" model="res.groups">
-        <field name="name">Manage Rooms</field>
-        <field name="category_id" ref="module_category_room"/>
-        <field name="implied_ids" eval="[Command.link(ref('base.group_user'))]"/>
-        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    <!-- A record of no company is shared, as everywhere in the access control. -->
+    <record id="voting_display_multi_company_rule" model="ir.rule">
+        <field name="name">Voting Displays: Multi Company</field>
+        <field name="model_id" ref="model_voting_display"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
     </record>
-
-    <record id="room_room_comp_rule" model="ir.rule">
-        <field name="name">Room Room MC Rule</field>
-        <field name="model_id" ref="model_room_room"/>
-        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    <record id="voting_item_multi_company_rule" model="ir.rule">
+        <field name="name">Voting Items: Multi Company</field>
+        <field name="model_id" ref="model_voting_item"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
     </record>
-
-    <record id="room_office_comp_rule" model="ir.rule">
-        <field name="name">Room Office MC Rule</field>
-        <field name="model_id" ref="model_room_office"/>
-        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    <record id="voting_participants_multi_company_rule" model="ir.rule">
+        <field name="name">Voting Participants: Multi Company</field>
+        <field name="model_id" ref="model_voting_participants"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="voting_session_multi_company_rule" model="ir.rule">
+        <field name="name">Voting Sessions: Multi Company</field>
+        <field name="model_id" ref="model_voting_session"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <!-- A vote is of the company of its session. -->
+    <record id="voting_vote_multi_company_rule" model="ir.rule">
+        <field name="name">Voting Votes: Multi Company</field>
+        <field name="model_id" ref="model_voting_vote"/>
+        <field name="domain_force">['|', ('voting_session_id.company_id', '=', False), ('voting_session_id.company_id', 'in', company_ids)]</field>
     </record>
 </odoo>

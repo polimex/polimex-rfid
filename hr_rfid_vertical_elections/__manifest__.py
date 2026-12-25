@@ -7,7 +7,7 @@
     'author': "Polimex Dev Team",
     'website': "https://polimex.co",
     'category': 'Human Resources',
-    'version': '19.0.1.8.6',
+    'version': '19.0.1.8.7',
     'license': 'AGPL-3',
     'depends': ['hr_rfid', 'bus', 'onboarding'],
     'data': [
@@ -21,6 +21,7 @@
         'views/voting_display_templates_frontend.xml',
         'reports/voting_session_reports.xml',
         'security/ir.model.access.csv',
+        'security/ir_rule.xml',
         'data/onboarding_data.xml',
     ],
     'demo': [

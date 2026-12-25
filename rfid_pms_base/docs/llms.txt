@@ -7,7 +7,7 @@ audience:
 - user
 summary: RFID PMS system Base structures
 last_updated: '2026-12-25'
-source_digest: sha256:d23d4ec3e9397eb6631ccc0b3211261b5c1a35e9f5455d58c5c40cf5bfbcaf46
+source_digest: sha256:1eba56d9202c5200245a2f830e27d93f30192a7dab8faa3c820a5cde7580730e
 companion_doc: llms-full.md
 ---
 

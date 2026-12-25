@@ -106,8 +106,10 @@ the reason. The errors of the machine itself are written there too.
 Access
 ======
 
-*Vending Customer* sees the balances. *Vending Operator* sets the prices, reverses
-purchases and collects the cash.
+*Vending Customer* sees the balances, the balance history and the vending events
+and changes nothing in them. *Vending Operator* changes the balance, the limits
+and the refill of an employee, sets the prices, reverses purchases and collects
+the cash.
 
 Credits
 =======

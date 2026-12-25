@@ -130,8 +130,10 @@
                         
                         <!-- Menu template (optional) -->
                         <t t-name="menu" t-if="!selection_mode" groups="base.group_user">
-                            <a role="menuitem" type="object" name="emergency_on" class="dropdown-item">Emergency On</a>
-                            <a role="menuitem" type="object" name="emergency_off" class="dropdown-item">Emergency Off</a>
+                            <a role="menuitem" type="object" name="emergency_on" class="dropdown-item"
+                               groups="hr_rfid.hr_rfid_view_emergency_on_off">Emergency On</a>
+                            <a role="menuitem" type="object" name="emergency_off" class="dropdown-item"
+                               groups="hr_rfid.hr_rfid_view_emergency_on_off">Emergency Off</a>
                             <div role="separator" class="dropdown-divider"/>
                             <a role="menuitem" type="edit" class="dropdown-item">Edit</a>
                             <a role="menuitem" type="delete" class="dropdown-item">Delete</a>

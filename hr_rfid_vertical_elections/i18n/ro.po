@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-08-14 17:23\n"
+"PO-Revision-Date: 2026-12-25 21:34\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -440,12 +440,13 @@ msgid ""
 "• Stop: Records the end of an action (returning from break, leaving work, "
 "etc.)"
 msgstr ""
-"Definește tipul de acțiune de urmărire a timpului pe care îl reprezintă "
-"acest cod de lucru:\n"
-"• Start: Înregistrează începutul unui schimb de lucru (pontare intrare)\n"
-"• Pauză: Înregistrează când un angajat intră în pauză (prânz, odihnă etc.)\n"
+"Definește ce tip de acțiune de urmărire a timpului reprezintă acest cod de "
+"lucru:\n"
+"• Început: Înregistrează începutul unui schimb de lucru (pontaj intrare)\n"
+"• Pauză: Înregistrează când un angajat pleacă în pauză (prânz, odihnă, "
+"etc.)\n"
 "• Stop: Înregistrează sfârșitul unei acțiuni (revenire din pauză, plecare de "
-"la lucru etc.)"
+"la muncă, etc.)"
 
 #. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_session__description
@@ -689,12 +690,12 @@ msgstr "Dacă este bifat, mesajele noi necesită atenția dumneavoastră."
 
 #. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_display__message_has_error
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_display__message_has_sms_error
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_item__message_has_error
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_item__message_has_sms_error
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_participants__message_has_error
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_participants__message_has_sms_error
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_session__message_has_error
+#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_display__message_has_sms_error
+#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_item__message_has_sms_error
+#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_participants__message_has_sms_error
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_session__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Dacă este bifat, unele mesaje au o eroare de livrare."
@@ -1148,7 +1149,7 @@ msgstr "Votare RFID"
 #. module: hr_rfid_vertical_elections
 #: model:ir.model,name:hr_rfid_vertical_elections.model_hr_rfid_workcode
 msgid "RFID Workcode for Time Tracking"
-msgstr "Cod de lucru RFID pentru urmărirea timpului"
+msgstr "Cod de lucru RFID pentru urmărire timp"
 
 #. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_participants__terminal_ids
@@ -1682,6 +1683,13 @@ msgid "Website communication history"
 msgstr "Istoricul comunicărilor pe website"
 
 #. module: hr_rfid_vertical_elections
+#: model_terms:voting.display,description:hr_rfid_vertical_elections.vote_display_boardroom
+msgid "Welcome to the 2026 Annual General Meeting. Tap your badge to vote."
+msgstr ""
+"Bine ați venit la Adunarea generală anuală din 2026. Apropiați cardul pentru "
+"a vota."
+
+#. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_session__vote_yes
 #: model:ir.model.fields.selection,name:hr_rfid_vertical_elections.selection__voting_session__final_vote__yes
 #: model:ir.model.fields.selection,name:hr_rfid_vertical_elections.selection__voting_vote__vote__yes
@@ -1700,3 +1708,13 @@ msgstr "Da:"
 #: model:ir.model.fields.selection,name:hr_rfid_vertical_elections.selection__voting_session__state__revoted
 msgid "re-Voted"
 msgstr "Re-votat"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_vertical_elections
+msgid "RFID Elections"
+msgstr "Alegeri RFID"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_vertical_elections
+msgid "HR RFID Vertical Elections"
+msgstr "HR RFID Vertical Alegeri"

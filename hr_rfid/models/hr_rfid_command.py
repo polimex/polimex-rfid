@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import timedelta
 
 from odoo.addons.hr_rfid.models.hr_rfid_door import HrRfidDoor
@@ -7,10 +8,14 @@ from odoo import fields, models, api, exceptions, _, SUPERUSER_ID
 from odoo.fields import Domain
 from enum import Enum
 
+from .command_right_mixin import RIGHT_ARM_DISARM
+
 import logging
 
 _logger = logging.getLogger(__name__)
 from odoo.addons.hr_rfid.controllers import polimex
+
+HEX_DATA = re.compile('[0-9A-Fa-f]*')
 
 
 class F0Parse(Enum):
@@ -461,7 +466,58 @@ class HrRfidCommands(models.Model):
         # If has_more is True, this method will be re-queued for another run
         return total_deleted, has_more
 
+    def _right_it_needs(self, again=False):
+        """The right a person needs to send this command, or None.
+
+        :param again: asked for the button that sends a command again. A row
+            with the delays of an alarm line then goes out with the state the
+            lines have now, so it needs the right only when it was to switch
+            them.
+
+        The commands that move something at the site: an output (a lock, the
+        siren, an alarm line, the emergency) and what switches alarm lines on
+        or off. Reading and setting up the controller need none of the three,
+        and B0 is that: its first byte says whether the set-up of the alarm
+        lines is read (01) or written (00); the firmware takes nothing else.
+        """
+        self.ensure_one()
+        # Two characters are what send_command puts on the wire: DB2 is a DB.
+        if (self.cmd or '')[:2] == 'DB':
+            return self.controller_id._right_to_switch(self.cmd_data)
+        delays = self.alarm_delays_asked or ''
+        if self._writes_over_alarm_state():
+            if not again or self.cmd_data[:2] == '00':
+                return RIGHT_ARM_DISARM
+            delays = self._alarm_delays_it_writes()
+        if len(delays) > 8:
+            return RIGHT_ARM_DISARM
+        return None
+
+    def _check_right_to_send(self, again=False):
+        """Refuse a person who puts in the queue what a button would refuse.
+
+        The buttons check the right themselves and queue as the superuser.
+        """
+        if self.env.su:
+            return
+        for command in self.sudo():
+            right = command._right_it_needs(again)
+            if right:
+                command.controller_id.with_env(self.env)._check_command_right(right)
+
+    def _check_data_can_be_read(self):
+        """Refuse a person whose data the controller could not read."""
+        if self.env.su:
+            return
+        for command in self.sudo():
+            if not HEX_DATA.fullmatch(command.cmd_data or ''):
+                raise exceptions.ValidationError(self.env._(
+                    'The data "%(data)s" of the command cannot be sent to a controller. '
+                    'Write it only with the digits 0-9 and the letters A-F, without spaces.',
+                    data=command.cmd_data))
+
     def resend_action(self):
+        self._check_right_to_send(again=True)
         over = self.filtered(lambda cmd: cmd.status in ['Failure', 'Process'])
         # An old "give" sent after the card was taken away would open the door.
         replaced = over.filtered(lambda cmd: (
@@ -495,6 +551,7 @@ class HrRfidCommands(models.Model):
         )
 
     # Command to controller
+    @api.private
     @api.model
     def read_controller_information_cmd(self, controller):
         return self.with_user(SUPERUSER_ID).create([{
@@ -503,6 +560,7 @@ class HrRfidCommands(models.Model):
             'cmd': 'F0',
         }])
 
+    @api.private
     @api.model
     def read_cards_cmd(self, controller, position=0, count=0):
         if count == 0:
@@ -527,6 +585,7 @@ class HrRfidCommands(models.Model):
             else:
                 pass
 
+    @api.private
     @api.model
     def read_readers_mode_cmd(self, controller):
         return self.create([{
@@ -535,6 +594,7 @@ class HrRfidCommands(models.Model):
             'cmd': 'F6',
         }])
 
+    @api.private
     @api.model
     def read_anti_pass_back_mode_cmd(self, controller):
         return self.create([{
@@ -555,14 +615,17 @@ class HrRfidCommands(models.Model):
             'cmd_data': '%.2d%.2d' % (data, data),
         }])
 
+    @api.private
     @api.model
     def delete_all_cards_cmd(self, controller):
         return self._system_init(controller, 3)
 
+    @api.private
     @api.model
     def delete_all_events_cmd(self, controller):
         return self._system_init(controller, 4)
 
+    @api.private
     @api.model
     def create_d1_cmd(self, ws_id, ctrl_id, card_num, pin_code, ts_code, rights_data, rights_mask, alarm_right):
         cmd_dict = {
@@ -589,6 +652,7 @@ class HrRfidCommands(models.Model):
             'rights_mask': rights_mask,
         }])
 
+    @api.private
     @api.model
     def add_remove_card(self, card_number, ctrl_id, pin_code, ts_code, rights_data, rights_mask, alarm_right):
         ctrl = self.env['hr.rfid.ctrl'].browse(ctrl_id)
@@ -678,6 +742,7 @@ class HrRfidCommands(models.Model):
         )
         settled.unlink()
 
+    @api.private
     @api.model
     def add_card(self, door_id, ts_id, pin_code, card_id, alarm_right):
         door = door_id and isinstance(door_id, HrRfidDoor) and door_id or self.env['hr.rfid.door'].browse(door_id)
@@ -728,6 +793,7 @@ class HrRfidCommands(models.Model):
 
         self._add_remove_card_relay(card.internal_number, ctrl.id, rdata, rmask)
 
+    @api.private
     @api.model
     def remove_card(self, door_id, pin_code, card_number=None, card_id=None):
         door = self.env['hr.rfid.door'].browse(door_id)
@@ -769,6 +835,7 @@ class HrRfidCommands(models.Model):
 
         self._add_remove_card_relay(card_number, ctrl.id, 0, rmask)
 
+    @api.private
     @api.model
     def change_apb_flag(self, door, card, can_exit=True):
         if door.number == 1:
@@ -1517,8 +1584,8 @@ class HrRfidCommands(models.Model):
     def _writes_over_alarm_state(self):
         """An I/O table, or a row of it, with the state the alarm lines had when
         it was asked: sent again it goes with the state they have now."""
-        return self.cmd == 'D9' and self.controller_id._keeps_alarm_state_in_io_table() \
-            and int(self.cmd_data[:2], 16) in (0, *polimex.ALARM_STATE_IO_LINES)
+        return self.cmd == 'D9' and bool(self.cmd_data) and self.controller_id._keeps_alarm_state_in_io_table() \
+            and self.cmd_data[:2].upper() in ['%02X' % line for line in (0, *polimex.ALARM_STATE_IO_LINES)]
 
     def _alarm_delays_it_writes(self):
         """What was asked of the row this command writes: the reading before it
@@ -1705,6 +1772,11 @@ class HrRfidCommands(models.Model):
     @api.model_create_multi
     def create(self, vals_list: list):
         records = self.env['hr.rfid.command']
+        if not self.env.su:
+            for vals in vals_list:
+                command = self.sudo().new(self._add_missing_default_values(vals)).with_env(self.env)
+                command._check_right_to_send()
+                command._check_data_can_be_read()
         for vals in vals_list:
             self._check_save_comms(vals)
 
@@ -1750,6 +1822,7 @@ class HrRfidCommands(models.Model):
         return records
 
     def write(self, vals):
+        self._check_right_to_send()
         self._check_save_comms(vals)
 
         if 'error' in vals and vals['error'] not in self.error_codes:
@@ -1760,6 +1833,9 @@ class HrRfidCommands(models.Model):
         ) if vals.get('status') == 'Failure' else self.browse()
         failing = self.filtered(lambda c: c.status != 'Failure') if vals.get('status') == 'Failure' else self.browse()
         res = super().write(vals)
+        # Turned into another command, or sent to another controller.
+        self._check_right_to_send()
+        self._check_data_can_be_read()
         if vals.get('status') == 'Failure':
             self._holidays_did_not_arrive()
         for command in failing.filtered(lambda c: c._its_failure_is_told_apart()).with_user(SUPERUSER_ID):
@@ -1787,6 +1863,7 @@ class HrRfidCommands(models.Model):
         controllers.filtered('holidays_written').holidays_written = '?'
 
     # Command Response Parsers
+    @api.private
     def log_cmd_error_and_return_next(self, description, error, status_code, post_data='{}'):
         self.ensure_one()
         self.write({
@@ -1854,6 +1931,7 @@ class HrRfidCommands(models.Model):
             module=twin.webstack_id.name))
         return True
 
+    @api.private
     def parse_f0_response(self, post_data: dict):
         self.ensure_one()
         ctrl_env = self.env['hr.rfid.ctrl'].with_user(SUPERUSER_ID)
@@ -2180,6 +2258,7 @@ class HrRfidCommands(models.Model):
             self.controller_id.read_anti_pass_back_mode_cmd()
 
     # Communication Helpers
+    @api.private
     def send_command(self, status_code, on_channel=False):
         """Hand the command over: mark it as out and build what goes on the wire.
 

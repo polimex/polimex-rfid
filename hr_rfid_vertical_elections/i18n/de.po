@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-08-14 17:21\n"
+"PO-Revision-Date: 2026-12-25 21:31\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -445,13 +445,13 @@ msgid ""
 "• Stop: Records the end of an action (returning from break, leaving work, "
 "etc.)"
 msgstr ""
-"Legt fest, welche Art von Zeiterfassungsvorgang dieser Arbeitscode "
-"repräsentiert:\n"
+"Definiert, welche Art von Zeiterfassungsaktion dieser Arbeitscode "
+"darstellt:\n"
 "• Start: Erfasst den Beginn einer Arbeitsschicht (Einstempeln)\n"
-"• Pause: Erfasst, wenn ein Mitarbeiter eine Pause macht (Mittagspause, "
+"• Pause: Erfasst, wenn ein Mitarbeiter eine Pause einlegt (Mittagessen, "
 "Erholung usw.)\n"
-"• Stop: Erfasst das Ende eines Vorgangs (Rückkehr von der Pause, Verlassen "
-"des Arbeitsplatzes usw.)"
+"• Stopp: Erfasst das Ende einer Aktion (Rückkehr von der Pause, Arbeitsende "
+"usw.)"
 
 #. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_session__description
@@ -696,12 +696,12 @@ msgstr "Wenn aktiviert, erfordern neue Nachrichten Ihre Aufmerksamkeit."
 
 #. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_display__message_has_error
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_display__message_has_sms_error
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_item__message_has_error
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_item__message_has_sms_error
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_participants__message_has_error
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_participants__message_has_sms_error
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_session__message_has_error
+#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_display__message_has_sms_error
+#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_item__message_has_sms_error
+#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_participants__message_has_sms_error
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_session__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Wenn aktiviert, weisen einige Nachrichten einen Zustellungsfehler auf."
@@ -1694,6 +1694,13 @@ msgid "Website communication history"
 msgstr "Website-Kommunikationsverlauf"
 
 #. module: hr_rfid_vertical_elections
+#: model_terms:voting.display,description:hr_rfid_vertical_elections.vote_display_boardroom
+msgid "Welcome to the 2026 Annual General Meeting. Tap your badge to vote."
+msgstr ""
+"Willkommen zur Jahreshauptversammlung 2026. Halten Sie zum Abstimmen Ihren "
+"Ausweis an den Leser."
+
+#. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_session__vote_yes
 #: model:ir.model.fields.selection,name:hr_rfid_vertical_elections.selection__voting_session__final_vote__yes
 #: model:ir.model.fields.selection,name:hr_rfid_vertical_elections.selection__voting_vote__vote__yes
@@ -1712,3 +1719,13 @@ msgstr "Ja:"
 #: model:ir.model.fields.selection,name:hr_rfid_vertical_elections.selection__voting_session__state__revoted
 msgid "re-Voted"
 msgstr "Erneut abgestimmt"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_vertical_elections
+msgid "RFID Elections"
+msgstr "RFID-Wahlen"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_vertical_elections
+msgid "HR RFID Vertical Elections"
+msgstr "HR RFID Vertical Wahlen"

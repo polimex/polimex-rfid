@@ -457,7 +457,9 @@ class HrRfidTimeScheduleWizWeek(models.TransientModel):
                     raise ValidationError(_("The intervals for day %d are overlapping" % day))
 
     def save_ts(self):
-        ts = self.sudo().ts_id
+        # Written and sent as the superuser: asked before it.
+        self.ts_id.check_access('write')
+        ts =self.sudo().ts_id
         ts.ts_data = '%02X' % ts.number + self.interval_ids.get_set_str() + ts._get_day()[polimex.TS_HOURS_LENGTH:]
         ts._send_to_controllers()
         act_id = self.env.ref('hr_rfid.hr_rfid_time_schedule_action').sudo().read()[0]

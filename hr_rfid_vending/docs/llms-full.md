@@ -2,7 +2,7 @@
 id: hr_rfid_vending
 title: RFID Vending Control
 module: hr_rfid_vending
-module_version: 19.0.1.8.6
+module_version: 19.0.1.8.7
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage EXECUTIVE based vending machines
 last_updated: '2026-12-25'
-source_digest: sha256:eae87b71a6a8e396520a9464a27262a0493aad0028bbb3db1cb3f093203d5913
+source_digest: sha256:5d54b8cb8ad539198deed701ff2543baaa01e912929c1a4d3cfeafbd66dd62e5
 depends:
 - hr_rfid
 - product
@@ -59,7 +59,7 @@ auto_install: false
 counts:
   models: 16
   views: 24
-  access_rules: 12
+  access_rules: 14
   record_rules: 7
   crons: 1
   images: 2
@@ -82,7 +82,7 @@ chunking:
 ---
 
 
-# RFID Vending Control - `hr_rfid_vending` v19.0.1.8.6
+# RFID Vending Control - `hr_rfid_vending` v19.0.1.8.7
 
 Manage EXECUTIVE based vending machines
 
@@ -94,7 +94,7 @@ Manage EXECUTIVE based vending machines
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_vending`
-- **Version**: `19.0.1.8.6`
+- **Version**: `19.0.1.8.7`
 - **Category**: Vending
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -213,8 +213,10 @@ the reason. The errors of the machine itself are written there too.
 Access
 ======
 
-*Vending Customer* sees the balances. *Vending Operator* sets the prices, reverses
-purchases and collects the cash.
+*Vending Customer* sees the balances, the balance history and the vending events
+and changes nothing in them. *Vending Operator* changes the balance, the limits
+and the refill of an employee, sets the prices, reverses purchases and collects
+the cash.
 
 Credits
 =======
@@ -341,7 +343,7 @@ Python class `Digest` in `models/digest.py:9`.  Model.  Inherits: `digest.digest
 | `kpi_hr_rfid_vending_sale_count_value` | Integer | Kpi Hr Rfid Vending Sale Count Value |  | - | Live count of individual vending purchases during the digest window. |
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_employee.py:9`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_employee.py:25`.  Model.  Inherits: `hr.employee`.
 
 #### Fields
 
@@ -365,6 +367,18 @@ Python class `HrEmployee` in `models/hr_employee.py:9`.  Model.  Inherits: `hr.e
 
 #### Notable methods
 
+- **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
+  - super-split (super `create`): pre=- · post=`with_company`
+  - effects: `with_company`
+- **`copy_data(self, default=None)`** - decorators: -
+  - The copy is a new person: only an operator gives them money, so for anybody else it starts with what every new employee gets.
+  - calls `super() `copy_data``
+- **`write(self, vals)`** - decorators: -
+  - calls `super() `write``
+- **`fields_get(self, allfields=None, attributes=None)`** - decorators: `@api.model`
+  - calls `super() `fields_get``
+- **`_may_change_vending_money(self)`** - decorators: `@api.model`
+  - The machines, the monthly refill and the other programs of the system work as the superuser; a person has to be an operator.
 - **`employee_vending_balance_history_action(self)`** - decorators: -
   - effects: `sudo`
 - **`_compute_current_balance(self)`** - decorators: `@api.depends`
@@ -556,6 +570,10 @@ Python class `VendingEventReverse` in `wizards/vending_event_reverse.py:5`.  Tra
 UPPER_CASE module-level assignments - rates, mappings, priority tables, status maps. Answer 'what values does the module hard-code?' here.
 
 
+### `models/hr_employee.py`
+
+- **`VENDING_MONEY_FIELDS`** *(collection)* = `('hr_rfid_vending_balance', 'hr_rfid_vending_recharge_balance', 'hr_rfid_vending_negative_balance', 'hr_rfid_vending_limit', 'hr_rfid_vending_daily_limit', 'daily_limit_type', 'hr_rfid_vending_auto_refill', 'hr_rfid_vending_refill_amount',   # ...truncated`  - line 11
+
 ### `models/hr_rfid_command.py`
 
 - **`WRITE_TABLE`** *(scalar)* = `'D9'`  - line 11
@@ -653,11 +671,15 @@ Who can do what. Answer access-related questions from this section.
 
 | `access_vending_balance_history_view_own_department_data` | `model_hr_rfid_vending_balance_history` | `hr_rfid.hr_rfid_view_own_department` | ✓ |  |  |  |
 
-| `access_vending_balance_history_group_customer` | `model_hr_rfid_vending_balance_history` | `hr_rfid_vending.group_customer` | ✓ | ✓ | ✓ | ✓ |
+| `access_vending_balance_history_group_customer` | `model_hr_rfid_vending_balance_history` | `hr_rfid_vending.group_customer` | ✓ |  |  |  |
+
+| `access_vending_balance_history_group_operator` | `model_hr_rfid_vending_balance_history` | `hr_rfid_vending.group_operator` | ✓ | ✓ | ✓ | ✓ |
 
 | `access_vending_event_view_own_department_data` | `model_hr_rfid_vending_event` | `hr_rfid.hr_rfid_view_own_department` | ✓ |  |  |  |
 
-| `access_vending_event_group_customer` | `model_hr_rfid_vending_event` | `hr_rfid_vending.group_customer` | ✓ | ✓ | ✓ | ✓ |
+| `access_vending_event_group_customer` | `model_hr_rfid_vending_event` | `hr_rfid_vending.group_customer` | ✓ |  |  |  |
+
+| `access_vending_event_group_operator` | `model_hr_rfid_vending_event` | `hr_rfid_vending.group_operator` | ✓ | ✓ | ✓ | ✓ |
 
 | `access_hr_rfid_vending_row` | `model_hr_rfid_ctrl_vending_row` | `hr_rfid_vending.group_operator` | ✓ | ✓ | ✓ | ✓ |
 
@@ -690,10 +712,10 @@ Who can do what. Answer access-related questions from this section.
             ]`
 - **`ir_rule_hr_rfid_vending_auto_refill_multi_company`** on `model_hr_rfid_vending_auto_refill` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
 - **`hr_rfid_vending_operator_department_vending_events_rule`** on `hr_rfid_vending.model_hr_rfid_vending_event` - perms=`RD`, groups=`hr_rfid.hr_rfid_view_own_department`, domain=`
-        [('employee_id.department_id.id','=',user.employee_ids.department_id.id)]
+        [('employee_id.department_id', 'in', user.employee_ids.department_id.ids)]
       `
 - **`hr_rfid_group_operator_vending_events_rule`** on `hr_rfid_vending.model_hr_rfid_vending_event` - perms=`RD`, groups=`hr_rfid_vending.group_operator`, domain=`[(1,'=',1)] `
-- **`hr_rfid_vending_department_vending_balance_history_rule`** on `hr_rfid_vending.model_hr_rfid_vending_balance_history` - perms=`RD`, groups=`hr_rfid.hr_rfid_view_own_department`, domain=`[('employee_id.department_id.id','=',user.employee_ids.department_id.id)]`
+- **`hr_rfid_vending_department_vending_balance_history_rule`** on `hr_rfid_vending.model_hr_rfid_vending_balance_history` - perms=`RD`, groups=`hr_rfid.hr_rfid_view_own_department`, domain=`[('employee_id.department_id', 'in', user.employee_ids.department_id.ids)]`
 
 
 ## Data & Automation <a id='data'></a>
@@ -733,7 +755,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (3): `static/tests/tours/vending_event_search_tour.js`, `static/tests/tours/vending_firmware_form_tour.js`, `static/tests/tours/vending_money_tour.js`
+**Other static JS/SCSS loaded by these bundles** (4): `static/tests/tours/vending_balance_tours.js`, `static/tests/tours/vending_event_search_tour.js`, `static/tests/tours/vending_firmware_form_tour.js`, `static/tests/tours/vending_money_tour.js`
 
 
 
@@ -992,6 +1014,6 @@ Commit `f96d2b4fc1` (2022-11-15): Fixes for Toni
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_vending`
-- Source digest: `sha256:eae87b71a6a8e396520a9464a27262a0493aad0028bbb3db1cb3f093203d5913`
-- Generated at: `2026-12-25T19:40:59+00:00`
+- Source digest: `sha256:5d54b8cb8ad539198deed701ff2543baaa01e912929c1a4d3cfeafbd66dd62e5`
+- Generated at: `2026-12-25T21:19:27+00:00`
 - Generator: `polimex_module_knowledge`

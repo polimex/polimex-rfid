@@ -92,3 +92,6 @@ from . import test_an_emergency_not_carried_out_is_told
 from . import test_an_emergency_that_waits_is_told
 from . import test_an_emergency_answered_at_once
 from . import test_two_things_about_a_controller_at_once
+from . import test_who_may_command_the_doors
+from . import test_own_department_of_a_person_with_two_jobs
+from . import test_every_way_to_a_command_is_decided

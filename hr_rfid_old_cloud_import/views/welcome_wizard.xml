@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <record id="old_cloud_welcome_wizard_form" model="ir.ui.view">
             <field name="name">old_cloud_welcome_form_wizard</field>
             <field name="model">hr.rfid.old.cloud.welcome.wiz</field>
@@ -20,7 +19,7 @@ From here you can import all important data from existing Old Cloud Access contr
                         <group>
                             <group>
                                 <field name="url_domain" />
-                                <field name="url_token"/>
+                                <field name="url_token" password="True"/>
                             </group>
                             <group>
                                 <p>
@@ -63,5 +62,4 @@ From here you can import all important data from existing Old Cloud Access contr
                   action="old_cloud_welcome_wizard_action"
                   groups="base.group_no_one"
                   sequence="8"/>
-    </data>
 </odoo>

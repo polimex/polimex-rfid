@@ -16,7 +16,7 @@
 се подменя.
 """
 
-from odoo.tests.common import TransactionCase, tagged
+from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 from ..models.importers.access_importer import AccessImporter
 from ..models.importers.core_importer import ZoneImporter
@@ -155,6 +155,32 @@ class TestALaterPassFinishesTheJob(TransactionCase):
             'в нов ход и не е намерила човека в паметта',
         )
         self.assertTrue(importer.results, 'липсва ред в протокола')
+
+    def test_a_balance_arrives_whoever_starts_the_transfer(self):
+        """The transfer is started by an administrator of the system, who need
+        not be an operator of the vending machines."""
+        if 'hr_rfid_vending_balance' not in self.env['hr.employee']._fields:
+            self.skipTest('vending is not part of this installation')
+        starter = new_test_user(
+            self.env, 'later_pass_starter',
+            'base.group_system,hr.group_hr_user,hr_rfid.hr_rfid_group_manager',
+            company_id=self.company.id, company_ids=[(6, 0, self.company.ids)])
+        self.assertFalse(starter.has_group('hr_rfid_vending.group_customer'))
+        employee = self.env['hr.employee'].create({
+            'name': 'Later Pass Person', 'company_id': self.company.id,
+        })
+        self._remember('hr.employee', 901, employee)
+        source = _FakeSource(
+            self.env(user=starter.id), dict(self.company_map),
+            {'import_vending': True},
+            {'hr.employee': [{'id': 901, 'hr_rfid_vending_balance': 12.5,
+                              'hr_rfid_vending_limit': 30}]})
+        # Brought by the pass before this one, without the vending.
+        source.brought('vending')['901'] = None
+        importer = VendingImporter(source)
+        importer._update_employee_vending_fields()
+        self.assertEqual(employee.hr_rfid_vending_balance, 12.5)
+        self.assertEqual(employee.hr_rfid_vending_limit, 30)
 
 
 @tagged('post_install', '-at_install', 'rfid_odoo_import', 'rfid_import_later_pass')

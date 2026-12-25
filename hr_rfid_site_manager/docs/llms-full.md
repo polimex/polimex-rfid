@@ -2,7 +2,7 @@
 id: hr_rfid_site_manager
 title: RFID Site Manager
 module: hr_rfid_site_manager
-module_version: 19.0.1.5.11
+module_version: 19.0.1.5.13
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: "\n        Add classification of the access control equipment\n    "
 last_updated: '2026-12-25'
-source_digest: sha256:b2b11ed4cffe475c110fbb26fadee7a4cccfe441a1b3e34da20a4c17fa8566dd
+source_digest: sha256:2ffe4b20218277405be824298df5685e0f7a6750148cc9fa4723917a1582677a
 depends:
 - hr_rfid
 - web_hierarchy
@@ -71,7 +71,7 @@ chunking:
 ---
 
 
-# RFID Site Manager - `hr_rfid_site_manager` v19.0.1.5.11
+# RFID Site Manager - `hr_rfid_site_manager` v19.0.1.5.13
 
 
         Add classification of the access control equipment
@@ -85,7 +85,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_site_manager`
-- **Version**: `19.0.1.5.11`
+- **Version**: `19.0.1.5.13`
 - **Category**: Administration
 - **License**: AGPL-3
 - **Author**: Polimex Team <software@polimex.co>
@@ -169,6 +169,10 @@ A site is found by any part of its full name, the path from the top of the
 tree: typing "North Building" in a site field offers the building and every
 site in it, and "North Building / Floor 2" offers that floor and its rooms,
 not floor 2 of another building. The AI assistant finds sites the same way.
+
+The alarm line groups of a site are armed and disarmed from its box in the
+tree. The two buttons are shown to who has *View the door arm/disarm buttons*
+in their user, and nobody else can send the command.
 
 Contributors
 ------------
@@ -530,6 +534,6 @@ Commit `50d27edfbb` (2025-11-03): [FIX] hr_rfid_site_manager: Fix XPath inherita
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_site_manager`
-- Source digest: `sha256:b2b11ed4cffe475c110fbb26fadee7a4cccfe441a1b3e34da20a4c17fa8566dd`
-- Generated at: `2026-12-25T20:32:02+00:00`
+- Source digest: `sha256:2ffe4b20218277405be824298df5685e0f7a6750148cc9fa4723917a1582677a`
+- Generated at: `2026-12-25T21:19:27+00:00`
 - Generator: `polimex_module_knowledge`

@@ -1,9 +1,14 @@
 from odoo import fields, models, api, _, SUPERUSER_ID
+from .command_right_mixin import RIGHT_EMERGENCY
+
+# What the controllers of a group are switched from, and to, for its state. A
+# controller in an emergency of its own ('hard') is left to its button.
+SWITCHED_FROM_TO = {'normal': ('soft', 'off'), 'emergency': ('off', 'soft')}
 
 
 class EmergencyGroup(models.Model):
     _name = 'hr.rfid.ctrl.emergency.group'
-    _inherit = ['mail.thread', 'balloon.mixin']
+    _inherit = ['mail.thread', 'balloon.mixin', 'hr.rfid.command.right.mixin']
     _description = 'Emergency signal distribution group'
     # The AI connector may find emergency groups by their name.
     _mcp_search_by_name = True
@@ -69,13 +74,15 @@ class EmergencyGroup(models.Model):
     def _inverse_state(self):
         for g in self:
             controllers = g.controller_ids.with_user(SUPERUSER_ID)
+            before, after = SWITCHED_FROM_TO.get(g.state, (None, None))
             # One that has not confirmed the last word may be either way.
-            if g.state == 'normal':
-                controllers.filtered(
-                    lambda c: c.emergency_state == 'soft' or c.emergency_not_confirmed).emergency_state = 'off'
-            if g.state == 'emergency':
-                controllers.filtered(
-                    lambda c: c.emergency_state == 'off' or c.emergency_not_confirmed).emergency_state = 'soft'
+            switched = controllers.filtered(
+                lambda c, before=before: c.emergency_state == before or (before and c.emergency_not_confirmed))
+            # A new group is saved with its state: with nothing to switch,
+            # setting it up asks for no right.
+            if switched:
+                g._check_command_right(RIGHT_EMERGENCY)
+                switched.emergency_state = after
         # What it is now is what its controllers are.
         self.invalidate_recordset(['state'])
 
@@ -90,6 +97,7 @@ class EmergencyGroup(models.Model):
                 g.emergency_off()
 
     def emergency_on(self):
+        self._check_command_right(RIGHT_EMERGENCY)
         for g in self:
             g.state = 'emergency'
         not_switched = self.controller_ids.with_user(SUPERUSER_ID).filtered(
@@ -107,6 +115,7 @@ class EmergencyGroup(models.Model):
         ))
 
     def emergency_off(self):
+        self._check_command_right(RIGHT_EMERGENCY)
         controllers = self.controller_ids.with_user(SUPERUSER_ID)
         told_to_close = controllers.filtered(
             lambda c: (c.emergency_state == 'soft' or c.emergency_not_confirmed) and not c._waits_for_its_fire_alarm())

@@ -42,7 +42,7 @@ access_hr_rfid_manager_ctrl_ts_week_wiz,access.hr.rfid.manager.ctrl.ts.week.wiz,
 access_hr_rfid_manager_ctrl_input_mask,access_hr_rfid_ctrl_input_mask,hr_rfid.model_hr_rfid_ctrl_input_mask,hr_rfid.hr_rfid_group_manager,1,1,0,0
 access_hr_rfid_office_ctrl_input_mask,access_hr_rfid_ctrl_input_mask,hr_rfid.model_hr_rfid_ctrl_input_mask,hr_rfid.hr_rfid_group_viewer,1,0,0,0
 access_hr_rfid_viewer_door,access.hr.rfid.viewer.door,model_hr_rfid_door,hr_rfid.hr_rfid_group_viewer,1,1,0,0
-access_hr_rfid_viewer_door_open_close_wiz,access.hr.rfid.viewer.door.open.close.wiz,model_hr_rfid_door_open_close_wiz,hr_rfid.hr_rfid_group_viewer,1,1,1,1
+access_hr_rfid_viewer_door_open_close_wiz,access.hr.rfid.viewer.door.open.close.wiz,model_hr_rfid_door_open_close_wiz,hr_rfid.hr_rfid_view_door_open_close,1,1,1,1
 access_hr_rfid_manager_event_sys_wiz,access.hr.rfid.manager.event.sys.wiz,model_hr_rfid_event_sys_wiz,hr_rfid.hr_rfid_group_officer,1,1,1,1
 access_hr_rfid_viewer_event_system,access.hr.rfid.viewer.event.system,model_hr_rfid_event_system,hr_rfid.hr_rfid_group_viewer,1,0,0,0
 access_hr_rfid_manager_event_system,access.hr.rfid.manager.event.system,model_hr_rfid_event_system,hr_rfid.hr_rfid_group_manager,1,1,1,0

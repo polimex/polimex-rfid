@@ -7,7 +7,7 @@ audience:
 - user
 summary: Manage EXECUTIVE based vending machines
 last_updated: '2026-12-25'
-source_digest: sha256:eae87b71a6a8e396520a9464a27262a0493aad0028bbb3db1cb3f093203d5913
+source_digest: sha256:5d54b8cb8ad539198deed701ff2543baaa01e912929c1a4d3cfeafbd66dd62e5
 companion_doc: llms-full.md
 ---
 
@@ -125,8 +125,10 @@ the reason. The errors of the machine itself are written there too.
 
 #### Access
 
-*Vending Customer* sees the balances. *Vending Operator* sets the prices, reverses
-purchases and collects the cash.
+*Vending Customer* sees the balances, the balance history and the vending events
+and changes nothing in them. *Vending Operator* changes the balance, the limits
+and the refill of an employee, sets the prices, reverses purchases and collects
+the cash.
 
 ##### Maintainer
 

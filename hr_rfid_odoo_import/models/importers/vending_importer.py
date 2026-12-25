@@ -553,7 +553,10 @@ class VendingImporter(PhaseImporter):
         """
         start = time.time()
         label = EMPLOYEE_VENDING_LINE
-        Employee = self.env['hr.employee']
+        # sudo: the transfer is started by an administrator of the system, who
+        # need not be an operator of the vending machines - and only an
+        # operator changes this money by hand.
+        Employee = self.env['hr.employee'].sudo()
         source_fields_info = self.b._get_source_fields('hr.employee')
         names = [f for f in EMPLOYEE_VENDING_FIELDS
                  if f in source_fields_info and f in Employee._fields]

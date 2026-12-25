@@ -7,6 +7,7 @@ from odoo import fields, models, api, _, exceptions, SUPERUSER_ID
 import http.client
 
 from ..controllers import polimex
+from .command_right_mixin import RIGHT_ARM_DISARM, RIGHT_OPEN_CLOSE
 from odoo.addons.hr_rfid.models.hr_rfid_card import HrRfidCard
 
 
@@ -15,7 +16,7 @@ class HrRfidDoor(models.Model):
     _description = 'Door'
     # The AI connector may find doors by their name.
     _mcp_search_by_name = True
-    _inherit = ['mail.thread', 'balloon.mixin']
+    _inherit = ['mail.thread', 'balloon.mixin', 'hr.rfid.command.right.mixin']
     _order = "controller_id,number"
 
     name = fields.Char(
@@ -264,6 +265,7 @@ class HrRfidDoor(models.Model):
                 [(d.controller_id.hotel_readers_card_presence & bits) == bits for bits in readers_bits])
 
     def _set_hb_dnd(self):
+        self._check_command_right(RIGHT_OPEN_CLOSE)
         for d in self.filtered(lambda door: door.controller_id._has_hotel_buttons()):
             d.controller_id.change_output_state(20, int(d.hb_dnd), 99)
             if d.hb_dnd:
@@ -272,6 +274,7 @@ class HrRfidDoor(models.Model):
                 d.controller_id.hotel_readers_buttons_pressed = d.controller_id.hotel_readers_buttons_pressed & ~1
 
     def _set_hb_clean(self):
+        self._check_command_right(RIGHT_OPEN_CLOSE)
         for d in self.filtered(lambda door: door.controller_id._has_hotel_buttons()):
             d.controller_id.change_output_state(21, int(d.hb_clean), 99)
             if d.hb_clean:
@@ -331,6 +334,7 @@ class HrRfidDoor(models.Model):
                 d.lock_state = False
 
     def _set_lock_state(self):
+        self._check_command_right(RIGHT_OPEN_CLOSE)
         for d in self.filtered('controller_id'):
             d.controller_id.change_output_state(d.lock_output, int(d.lock_state), 99)
 
@@ -441,6 +445,7 @@ class HrRfidDoor(models.Model):
 
     def open_door(self):
         self.ensure_one()
+        self._check_command_right(RIGHT_OPEN_CLOSE)
         if not self.controller_id:
             return self._no_controller_to_command(self.env._('Door open'))
         cmd_id = self._command_of(self.controller_id.with_context(rfid_output_once=True).change_output_state(
@@ -474,6 +479,7 @@ class HrRfidDoor(models.Model):
 
     def close_door(self):
         self.ensure_one()
+        self._check_command_right(RIGHT_OPEN_CLOSE)
         if not self.controller_id:
             return self._no_controller_to_command(self.env._('Door close'))
         cmd_id = self._command_of(self.controller_id.with_context(rfid_output_once=True).change_output_state(
@@ -504,16 +510,19 @@ class HrRfidDoor(models.Model):
         )
 
     def arm_door(self):
+        self._check_command_right(RIGHT_ARM_DISARM)
         if not self.controller_id:
             return self._no_controller_to_command(self.env._('Door Arm'))
         return self.with_user(SUPERUSER_ID).alarm_line_ids.arm()
 
     def disarm_door(self):
+        self._check_command_right(RIGHT_ARM_DISARM)
         if not self.controller_id:
             return self._no_controller_to_command(self.env._('Door Disarm'))
         return self.with_user(SUPERUSER_ID).alarm_line_ids.disarm()
 
     def siren_off(self):
+        self._check_command_right(RIGHT_ARM_DISARM)
         for s in self.with_user(SUPERUSER_ID):
             if not s.controller_id:
                 continue
@@ -524,6 +533,7 @@ class HrRfidDoor(models.Model):
         )
 
     def siren_on(self):
+        self._check_command_right(RIGHT_ARM_DISARM)
         for s in self.with_user(SUPERUSER_ID):
             if not s.controller_id:
                 continue
@@ -657,6 +667,7 @@ class HrRfidDoor(models.Model):
         ]).door_ids
         self.filtered(lambda door: door.id not in held.ids).apb_mode = False
 
+    @api.private
     def change_apb_flag(self, card, can_exit=True):
         for door in self:
             if not door.controller_id:
@@ -709,6 +720,14 @@ class HrRfidDoorOpenCloseWiz(models.TransientModel):
         required=True,
     )
 
+    def _doors_to_command(self):
+        """The chosen doors, for a person who may command every one of them."""
+        # Read as the person, a door of another company would only be missing
+        # and the answer would say that the doors were opened.
+        doors = self.sudo().doors.with_env(self.env)
+        doors._check_command_right(RIGHT_OPEN_CLOSE)
+        return doors
+
     def _left_as_they_are(self, title):
         """The warning about the chosen doors no controller drives; nothing when
         there are none."""
@@ -724,7 +743,7 @@ class HrRfidDoorOpenCloseWiz(models.TransientModel):
         )
 
     def open_doors(self):
-        for door in self.doors.filtered('controller_id'):
+        for door in self._doors_to_command().filtered('controller_id'):
             door.controller_id.with_context(rfid_output_once=True).change_output_state(
                 door.lock_output, 1, time=self.time)
         return self._left_as_they_are(self.env._('Some doors are not opened')) or self.balloon_success(
@@ -733,7 +752,7 @@ class HrRfidDoorOpenCloseWiz(models.TransientModel):
         )
 
     def close_doors(self):
-        for door in self.doors.filtered('controller_id'):
+        for door in self._doors_to_command().filtered('controller_id'):
             door.controller_id.with_context(rfid_output_once=True).change_output_state(
                 door.lock_output, 0, time=self.time)
         return self._left_as_they_are(self.env._('Some doors are not closed')) or self.balloon_success(
@@ -904,16 +923,19 @@ class HrRfidCardDoorRel(models.Model):
     def time_schedule_changed(self, new_ts):
         self.time_schedule_id = new_ts
 
+    @api.private
     def pin_code_changed(self):
         # Who may change cards need not write commands: queued as in create().
         self.with_user(SUPERUSER_ID)._create_add_card_command()
 
+    @api.private
     def card_number_changed(self, old_number):
         for rel in self.with_user(SUPERUSER_ID):
             if old_number != rel.card_id.internal_number:
                 rel._create_remove_card_command(old_number)
                 rel._create_add_card_command()
 
+    @api.private
     def reload_add_card_command(self):
         self._create_add_card_command()
 

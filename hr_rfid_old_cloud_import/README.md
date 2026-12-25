@@ -12,6 +12,22 @@ https://schoolsafety.online
 * Import all Access Users Rights.
 * Import all User Events.
 
+# Usage
+
+1. Switch on the developer mode (the menu is shown only there).
+2. As an administrator of the access control, open RFID System > Hardware
+   Manager > Old Cloud Import.
+3. Choose the cloud, paste the access token from your account there and press
+   "Check Connection & continue".
+4. Tick the people to import and press "Start Full Import".
+
+The access token is used for this import only. It is cleaned from Odoo together
+with the window, about an hour after it was typed; after that the import asks
+for it again.
+
+When the old cloud cannot be read, the window says what to check. The exact
+reason is in the log of the server, without the access token.
+
 # Running the import again
 
 The import can be run as often as you like. Everything it creates is marked

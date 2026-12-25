@@ -237,10 +237,10 @@ class TestHrRfidTours(HttpCase):
             "controller_id": controller.id, "output_number": 1, "time_schedule_id": schedule.id,
         })
 
-    def _role(self, role):
+    def _role(self, role, *rights):
         login = f"opentour_{role}"
         new_test_user(
-            self.env, login=login, groups=f"base.group_user,hr_rfid.hr_rfid_group_{role}",
+            self.env, login=login, groups=",".join(["base.group_user", f"hr_rfid.hr_rfid_group_{role}", *rights]),
             company_id=self.company.id, lang="en_US", tz="Europe/Sofia")
         return login
 
@@ -249,6 +249,57 @@ class TestHrRfidTours(HttpCase):
         self.start_tour(
             "/odoo/action-hr_rfid.hr_rfid_ctrl_action", "hr_rfid_officer_opens_a_controller_tour",
             login=self._role("officer"))
+
+    def _commanded_hardware(self):
+        """The door of the other tours, its alarm line and an emergency group."""
+        self._opened_hardware()
+        controller = self.env["hr.rfid.ctrl"].search([("name", "=", "OpenTour Controller")])
+        controller.write({"inputs": 14, "outputs": 12, "alarm_lines": 4, "alarm_line_states": "02" * 4})
+        self.env["hr.rfid.ctrl.alarm.group"].create({
+            "name": "OpenTour Alarm", "company_id": self.company.id,
+            "alarm_line_ids": [Command.create({
+                "name": "OpenTour Motion", "line_number": 1, "control_output": 11,
+                "controller_id": controller.id,
+            })],
+        })
+        self.env["hr.rfid.ctrl.emergency.group"].create({
+            "name": "OpenTour Fire", "company_id": self.company.id,
+            "controller_ids": [Command.set(controller.ids)],
+        })
+        return controller
+
+    def _outputs_asked(self, controller):
+        return self.env["hr.rfid.command"].search([
+            ("controller_id", "=", controller.id), ("cmd", "=", "DB"),
+        ], order="id").mapped("cmd_data")
+
+    def _command_tours(self, suffix, login):
+        for action, tour in (
+            ("hr_rfid_door_action", "doors"),
+            ("hr_rfid_ctrl_alarm_group_action", "alarm"),
+            ("emergency_group_act", "emergency"),
+            # The siren of a controller is on its page for the developer mode.
+            ("hr_rfid_ctrl_action?debug=1", "siren"),
+        ):
+            self.start_tour("/odoo/action-hr_rfid." + action, f"hr_rfid_{suffix}_{tour}_tour", login=login)
+
+    def test_a_doorman_commands_the_hardware_tour(self):
+        """Process: who has the rights opens a door from its card and from the
+        window, arms the alarm, switches the emergency and sounds the siren."""
+        controller = self._commanded_hardware()
+        login = self._role(
+            "officer", "hr_rfid.hr_rfid_view_door_open_close",
+            "hr_rfid.hr_rfid_view_door_arm_disarm", "hr_rfid.hr_rfid_view_emergency_on_off")
+        self._command_tours("commands", login)
+        self.assertEqual(self._outputs_asked(controller), [
+            "000163", "000107", "0b0163", "630163", "0a0163"])
+        self.assertTrue(controller.siren_state)
+
+    def test_an_officer_is_offered_no_command_tour(self):
+        """Process: without the rights the same screens offer none of it."""
+        controller = self._commanded_hardware()
+        self._command_tours("no_command", self._role("officer"))
+        self.assertFalse(self._outputs_asked(controller))
 
     def test_a_viewer_opens_a_door_tour(self):
         self._opened_hardware()

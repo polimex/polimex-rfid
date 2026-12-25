@@ -4430,6 +4430,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_door_rel__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__display_name
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command_right_mixin__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__display_name
@@ -6221,6 +6222,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_door_rel__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command_right_mixin__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__id
@@ -10042,6 +10044,11 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model,name:hr_rfid.model_hr_rfid_command_right_mixin
+msgid "Right to command doors, alarm lines and emergencies"
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__rights_data
 msgid "Rights Data (debug info)"
 msgstr ""
@@ -11709,6 +11716,14 @@ msgstr ""
 msgid ""
 "The controllers of this schedule that do not keep the public holidays "
 "(iCON50): its hours on these days do not apply there."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The data \"%(data)s\" of the command cannot be sent to a controller. Write "
+"it only with the digits 0-9 and the letters A-F, without spaces."
 msgstr ""
 
 #. module: hr_rfid
@@ -14170,6 +14185,14 @@ msgstr ""
 msgid ""
 "Your current setup not permit this operation. You need to do it manually.\n"
 " Please call your support team for more information!"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/command_right_mixin.py:0
+msgid ""
+"Your user may not send this command. Ask an administrator to tick "
+"\"%(right)s\" in your user."
 msgstr ""
 
 #. module: hr_rfid

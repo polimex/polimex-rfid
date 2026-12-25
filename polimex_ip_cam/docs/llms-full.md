@@ -2,7 +2,7 @@
 id: polimex_ip_cam
 title: IP Camera Management
 module: polimex_ip_cam
-module_version: 19.0.1.20.10
+module_version: 19.0.1.20.11
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Module for managing IP cameras via manufacturers integration integration
 last_updated: '2026-12-25'
-source_digest: sha256:ce3e63676176c8c96cc8cf07af4f610e1bf8993f315c4eab81c3d59e5cb6de12
+source_digest: sha256:b9e56b72318558c3fa56bc9d43b46d6cf4d72132f4bc9838f7ada903976b16d7
 depends:
 - hr_rfid
 entities:
@@ -76,7 +76,7 @@ chunking:
 ---
 
 
-# IP Camera Management - `polimex_ip_cam` v19.0.1.20.10
+# IP Camera Management - `polimex_ip_cam` v19.0.1.20.11
 
 Module for managing IP cameras via manufacturers integration integration
 
@@ -88,7 +88,7 @@ Module for managing IP cameras via manufacturers integration integration
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `polimex_ip_cam`
-- **Version**: `19.0.1.20.10`
+- **Version**: `19.0.1.20.11`
 - **Category**: Hidden/Tools
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -125,7 +125,7 @@ Key features include:
 - **Camera Management:** Store and update camera details (IP, port, credentials, brand, etc.), check connection status, and retrieve snapshots. Connection check also records the model, serial number and the short *sub-serial* (the identifier the camera reports as ``deviceUUID`` in ANPR events).
 - **HTTP Host Configuration:** Configure and read the camera's HTTP host (event-notification) settings. The ``SubscribeEvent`` heartbeat is **clamped to the camera's advertised range** (read from the device capabilities) so an out-of-range value can no longer be rejected with *"Invalid XML Content"*; the host document is updated read-modify-write so fields the module does not manage (e.g. ``checkResponseEnabled``) are preserved.
 - **Plate List Management:** Add and remove license plates in the camera's two hardware lists - **Whitelist** (allow) and **Blacklist** (deny). The transport is **capability-detected**: legacy cameras use ``/ISAPI/ITC/Entrance/VCL``; TCG/7-series firmware that dropped VCL uses the LP-audit API (JSON record upsert + JSON delete). See *Hikvision ISAPI Compatibility* below.
-- **ANPR Event Handling:** The public webhook records plate detections as RFID events. Cameras are identified by their stored sub-serial (``deviceUUID``) with a trusted source-IP fallback that learns the sub-serial on first contact; the request source IP (honoured via ``proxy_mode`` behind a reverse proxy) is the authentication anchor.
+- **ANPR Event Handling:** The public webhook records plate detections as RFID events. A camera is known by the secret key its event address ends with, whatever address it sends from. A camera that has not used its key yet is known by its stored sub-serial (``deviceUUID``) or by its IP address, and the request source IP (honoured via ``proxy_mode`` behind a reverse proxy) is checked.
 - **Clock Sync:** Heartbeats drive an automatic time-sync; the camera time zone is sent using Hikvision's POSIX/inverted sign convention to avoid an endless ``set_time`` loop.
   A camera that refuses to have its clock set (a wrong password is the
   usual reason) is asked again an hour later, not on every heartbeat; the
@@ -273,17 +273,31 @@ firmware that returns *notSupport* for VCL):
 - Delete: ``PUT DelLicensePlateAuditData?format=json`` with
   ``{"deleteAllEnabled": false, "CompoundCond": {"plateColor": "", "licensePlate": "<plate>"}}``.
 
-**Camera identification (NAT-proof):** ``action_set_http_host`` embeds the
-camera's sub-serial (deviceUUID) in the callback URL -
-``/ipcam/anpr/event/<sub_serial>``. Every notification (ANPR event *and*
+**Camera identification (NAT-proof):** ``action_set_http_host`` ends the
+callback URL with a secret key made for the camera -
+``/ipcam/anpr/event/<key>``. Every notification (ANPR event *and*
 heartbeat, whose body carries no UUID) therefore arrives with the camera
 identity in the path, which is stable even when the camera is behind NAT and
 its source/body IPs do not match the stored address. The webhook resolves the
 camera by this URL token first; when so identified, the token is the
 authentication and the source-IP check (which cannot work behind NAT) is
-skipped. Note: the token is the camera sub-serial, not a secret - on an
-untrusted segment, prefer a per-camera random token. Body-reported IP is never
-used for identification (informational/debug only).
+skipped: a camera whose address changes goes on being accepted. Body-reported IP is never used for identification
+(informational/debug only).
+
+**Cameras set up before the keys** send to an address that ends with their
+serial number and go on working without any change. The form of such a camera
+says so to the manager, with the button *Set Push Server Information* that
+gives it its key; *Check Connection* does the same, and says so when the camera
+did not accept the address. Once the camera has sent
+anything to the address with the key, its serial number alone is no longer
+accepted: without the key a report counts only when it comes from the IP address
+of the camera, whatever ``polimex_ip_cam.anpr_verify_source_ip`` says. The first
+report refused for this reason is shown to the manager on the form of the camera,
+with the same button: a camera that was reset sends to its old address again. The
+message goes away when the camera uses its key. The key is
+readable by the CCTV manager only and is written as ``***`` in *Server Setup* and
+in the self-test report. The access log of the web server does contain the path
+of every request, the key included - keep that log private.
 
 **Travel direction:** read from ``<direction>`` inside the ``<ANPR>`` block
 (``forward`` / ``reverse``) - forward books the In reader, reverse the Out
@@ -294,7 +308,7 @@ event description for diagnosis.
 
 - Behind a reverse proxy, enable Odoo ``proxy_mode = True`` and forward
   ``X-Forwarded-For`` so the IP fallback (legacy, no-token) still sees the
-  camera's real source IP. With the URL token, identification no longer
+  camera's real source IP. With the key in the URL, identification no longer
   depends on the IP.
 - ``server_setup`` accepts ``param=value`` lines that override the HTTP-host
   defaults (e.g. ``SubscribeEvent.heartbeat=30``); values are still clamped to
@@ -343,7 +357,7 @@ Installation requirements and configuration entry points. Use this section to an
 Each model below is an atomic concept: one H3 per model. Inherited models (extending core) are marked explicitly.
 
 ### `cctv.camera` <a id='model-cctv-camera'></a>
-Python class `CctvCamera` in `models/cctv_camera.py:41`.  Model.  Inherits: `mail.thread`, `mail.activity.mixin`, `balloon.mixin`.  Description: *CCTV Camera Management*.
+Python class `CctvCamera` in `models/cctv_camera.py:55`.  Model.  Inherits: `mail.thread`, `mail.activity.mixin`, `balloon.mixin`.  Description: *CCTV Camera Management*.
 
 #### Fields
 
@@ -362,7 +376,10 @@ Python class `CctvCamera` in `models/cctv_camera.py:41`.  Model.  Inherits: `mai
 | `brand` | Selection | Brand | ✓ | ✓ | Camera brand. 'ONVIF (generic)' is set by network discovery for a non-Hikvision device that answered ONVIF - it supports the standard ONVIF surface (video, device info) but not the Hikvision-specific ANPR/plate-list features. |
 | `model` | Char | Model |  | ✓ | Camera model (obtained via ISAPI) |
 | `serial_number` | Char | Serial Number |  | ✓ | Camera serial number |
-| `sub_serial_number` | Char | Sub-Serial (Device UUID) |  | ✓ | Short device serial the camera reports as 'deviceUUID' in ANPR events (ISAPI subSerialNumber). Incoming plate events are matched to this camera by this value. Filled automatically on Check Connection, or learned from the first event received from the camera's IP. |
+| `sub_serial_number` | Char | Sub-Serial (Device UUID) |  | ✓ | Short device serial the camera reports as 'deviceUUID' in ANPR events (ISAPI subSerialNumber). A camera that has not used its own address yet is known by it; afterwards the key in the address says which camera sends. Filled automatically on Check Connection, or learned from the first event received from the camera's IP. |
+| `event_secret` | Char | Event Key | ✓ | ✓ | The secret end of the address this camera sends its plates to. Made by the system, different for every camera. |
+| `event_address_key` | Selection | Sends To |  | ✓ | Which address the camera used last. Once it has used the one with a key, its serial number alone is no longer accepted. |
+| `old_address_refused_at` | Datetime | Refused Since |  | ✓ | When something sent with the serial number of this camera was first refused after the camera had used its address with a key. Cleared when the camera uses that address again. |
 | `firmware` | Char | Firmware |  | ✓ | Camera firmware version |
 | `description` | Text | Description |  | ✓ | Additional camera information |
 | `server_setup` | Text | Server Setup |  | ✓ | Camera server setup configuration (param=value per line) |
@@ -390,11 +407,15 @@ Python class `CctvCamera` in `models/cctv_camera.py:41`.  Model.  Inherits: `mai
 - **`_compute_list_counts(self)`** - decorators: `@api.depends`
 - **`_compute_display_name(self)`** - decorators: `@api.depends`
 - **`action_show_reader(self)`** - decorators: -
+  - touches: `ir.actions.act_window`
 - **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
   - calls `super() `create``
   - effects: `sudo`
   - touches: `cctv.camera`, `hr.rfid.door`, `hr.rfid.reader`
 - **`get_api(self)`** - decorators: -
+- **`_new_event_secret(self)`** - decorators: `@api.model`
+- **`_camera_of_event_address(self, key)`** - decorators: `@api.model`
+  - The camera whose address ends with ``key``, or an empty recordset.
 - **`_resolve_anpr_camera(self, device_uuid, src_ip, source_verify_on)`** - decorators: `@api.model`
   - Map an ANPR webhook event to its cctv.camera.
   - effects: `log_error`, `log_info`
@@ -404,7 +425,6 @@ Python class `CctvCamera` in `models/cctv_camera.py:41`.  Model.  Inherits: `mai
   - Retrieve the camera's HTTP host configuration, store it in server_setup as param=value lines, and display a user-friendly balloon message with bullet points.
   - effects: `message_post`
 - **`action_set_http_host(self)`** - decorators: -
-  - Задава HTTP host конфигурация на камерата, като използва стойностите от server_setup. server_setup трябва да бъде във формат "param=value" на отделни редове. Ключовете с точкова нотация се…
   - effects: `message_post`
 - **`action_get_entrance_param(self)`** - decorators: -
   - Извлича entrance параметрите от камерата и ги записва във rec.entrance_setup във формат 'param=value'. При това вложената структура се представя с точкова нотация.
@@ -422,14 +442,7 @@ Python class `CctvCamera` in `models/cctv_camera.py:41`.  Model.  Inherits: `mai
   - Change the type in the list for a given registration number.
 - **`notify_by_discuss(self, recipients, msg, attachments=None)`** - decorators: -
   - touches: `hr.rfid.notification`
-- **`parse_event(self, files_data)`** - decorators: -
-  - Parse the event data received from the camera. {'ANPR': {'ADRNo': 'unknown', 'CRIndex': '26', 'alarmDataType': '0', 'barrierGateCtrlType': '0', 'confidenceLevel': '100', 'country': '26', 'dangmark'…
-  - effects: `log_warn`, `sudo`, `with_context`
-  - touches: `hr.rfid.card`, `hr.rfid.event.system`, `hr.rfid.event.user`
-- **`add_plate_to_cam(self, plate_number, list_type)`** - decorators: -
-  - Add a plate number to the camera's list.
-  - effects: `message_post`
-- *5 more not listed*
+- *7 more not listed*
 
 ### `cctv.camera.command` <a id='model-cctv-camera-command'></a>
 Python class `CctvCameraCommand` in `models/cctv_camera_command.py:12`.  Model.  Inherits: `mail.thread`, `mail.activity.mixin`.  Description: *Camera Command for Execution*.  Default order: `create_date desc`.
@@ -656,8 +669,11 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/cctv_camera.py`
 
-- **`BARRIER_GATE_IN_LIST`** *(scalar)* = `'1'`  - line 25
-- **`PLATE_SYNC_BATCH`** *(scalar)* = `50`  - line 38
+- **`BARRIER_GATE_IN_LIST`** *(scalar)* = `'1'`  - line 32
+- **`EVENT_PATH`** *(scalar)* = `'/ipcam/anpr/event'`  - line 40
+- **`OWN_EVENT_ADDRESS`** *(expression)* = `re.compile(re.escape(EVENT_PATH) + '(?:/[^/?#]*)?(?=[?#]|$)')`  - line 43
+- **`KEY_NOT_SHOWN`** *(scalar)* = `'***'`  - line 44
+- **`PLATE_SYNC_BATCH`** *(scalar)* = `50`  - line 52
 
 ### `models/cctv_camera_rfid_rel.py`
 
@@ -677,9 +693,9 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 ### Public helpers
 
 - **`IpcamController.parse_xml_to_dict(self, element)`** - `controllers/anpr_controller.py:36`
-- **`IpcamController.validate_files(self, files)`** - `controllers/anpr_controller.py:71`
+- **`IpcamController.validate_files(self, files)`** - `controllers/anpr_controller.py:75`
   - effects: `log_error`
-- **`IpcamController.receive_anpr_event(self, camera_token=None, **kwargs)`** (`@route`) - `controllers/anpr_controller.py:84`
+- **`IpcamController.receive_anpr_event(self, camera_token=None, **kwargs)`** (`@route`) - `controllers/anpr_controller.py:88`
   - effects: `log_debug`, `log_error`, `log_info`, `log_warn`, `sudo`
   - touches: `cctv.camera`, `cctv.camera.command`
 - **`BaseCamera.check_connection(self)`** - `helpers/camera_api.py:335`
@@ -694,48 +710,48 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`HikvisionCamera.get_http_host(self)`** - `helpers/camera_api.py:457`
   - Извлича текущата HTTP host конфигурация от камерата.
   - effects: `http_get`, `log_debug`, `log_error`
-- **`HikvisionCamera.set_http_host(self, config)`** - `helpers/camera_api.py:515`
+- **`HikvisionCamera.set_http_host(self, config)`** - `helpers/camera_api.py:516`
   - Конфигурира HTTP host настройките на камерата.
   - effects: `http_put`, `log_debug`, `log_error`, `log_warn`
-- **`HikvisionCamera.get_http_host_capabilities(self)`** - `helpers/camera_api.py:677`
+- **`HikvisionCamera.get_http_host_capabilities(self)`** - `helpers/camera_api.py:680`
   - Read the allowed HTTP-host configuration ranges from the camera.
   - effects: `http_get`, `log_warn`
-- **`HikvisionCamera.add_plate_to_list(self, plate_entries)`** - `helpers/camera_api.py:762`
+- **`HikvisionCamera.add_plate_to_list(self, plate_entries)`** - `helpers/camera_api.py:765`
   - Add/update one or more plates on the camera's white/black list.
-- **`HikvisionCamera.delete_plate_from_list(self, plate_entries)`** - `helpers/camera_api.py:968`
+- **`HikvisionCamera.delete_plate_from_list(self, plate_entries)`** - `helpers/camera_api.py:971`
   - Remove one or more plates. Routes to the LP-audit JSON delete (DelLicensePlateAuditData) or the legacy VCL delete (VCLDelCond). Entry dict requires 'plateNum'.
-- **`HikvisionCamera.search_lp_audit(self, max_results=50, position=0, search_id='0')`** - `helpers/camera_api.py:1027`
+- **`HikvisionCamera.search_lp_audit(self, max_results=50, position=0, search_id='0')`** - `helpers/camera_api.py:1030`
   - Read the plates currently stored on the camera's LP-audit list.
   - effects: `http_post`, `log_debug`, `log_error`
-- **`HikvisionCamera.probe_vcl_capabilities(self)`** - `helpers/camera_api.py:1104`
+- **`HikvisionCamera.probe_vcl_capabilities(self)`** - `helpers/camera_api.py:1107`
   - SAFE read-only probe of the legacy VCL capabilities, kept verbatim.
   - effects: `http_get`
-- **`HikvisionCamera.export_lp_list_xml(self)`** - `helpers/camera_api.py:1121`
+- **`HikvisionCamera.export_lp_list_xml(self)`** - `helpers/camera_api.py:1124`
   - SAFE read-only export of the plate list as the camera's own XML.
   - effects: `http_get`
-- **`HikvisionCamera.barrier_gate_control(self, operation, gate_num)`** - `helpers/camera_api.py:1141`
+- **`HikvisionCamera.barrier_gate_control(self, operation, gate_num)`** - `helpers/camera_api.py:1144`
   - Управлява бариерната врата чрез изпращане на команда към камерата.
   - effects: `http_put`, `log_debug`, `log_error`
-- **`HikvisionCamera.get_snapshot(self)`** - `helpers/camera_api.py:1180`
+- **`HikvisionCamera.get_snapshot(self)`** - `helpers/camera_api.py:1183`
   - Извлича снимка от камерата.
   - effects: `http_get`, `log_debug`, `log_error`
-- **`HikvisionCamera.get_plate_list(self, list_type='whitelist')`** - `helpers/camera_api.py:1206`
-- **`HikvisionCamera.set_time_config(self, time_config)`** - `helpers/camera_api.py:1210`
+- **`HikvisionCamera.get_plate_list(self, list_type='whitelist')`** - `helpers/camera_api.py:1209`
+- **`HikvisionCamera.set_time_config(self, time_config)`** - `helpers/camera_api.py:1213`
   - Задава конфигурация на времето на камерата чрез /ISAPI/System/time.
   - effects: `http_put`, `log_debug`, `log_error`
-- **`HikvisionCamera.get_time_config(self)`** - `helpers/camera_api.py:1278`
+- **`HikvisionCamera.get_time_config(self)`** - `helpers/camera_api.py:1281`
   - Извлича конфигурацията на времето от камерата чрез /ISAPI/System/time.
   - effects: `http_get`, `log_error`
-- **`HikvisionCamera.get_dst_config(self)`** - `helpers/camera_api.py:1309`
+- **`HikvisionCamera.get_dst_config(self)`** - `helpers/camera_api.py:1312`
   - Прочита DST (Daylight Saving Time) настройките на камерата.
   - effects: `http_get`, `log_error`
-- **`HikvisionCamera.set_dst_config(self, enable=False, mode='Offset', offset_minutes=60, start_time='2025-03-31T02:00:00', end_time='2025-10-30T03:00:00')`** - `helpers/camera_api.py:1386`
+- **`HikvisionCamera.set_dst_config(self, enable=False, mode='Offset', offset_minutes=60, start_time='2025-03-31T02:00:00', end_time='2025-10-30T03:00:00')`** - `helpers/camera_api.py:1389`
   - Активира/деактивира DST (Daylight Saving Time) в камерата.
   - effects: `http_put`, `log_debug`, `log_error`
-- **`HikvisionCamera.get_entrance_param(self)`** - `helpers/camera_api.py:1454`
+- **`HikvisionCamera.get_entrance_param(self)`** - `helpers/camera_api.py:1457`
   - Извлича конфигурацията на Entrance параметрите. Използва GET заявка към: /ISAPI/ITC/Entrance/entranceParam Връща речник с парсирана информация.
   - effects: `http_get`, `log_error`
-- **`HikvisionCamera.set_entrance_param(self, config)`** - `helpers/camera_api.py:1554`
+- **`HikvisionCamera.set_entrance_param(self, config)`** - `helpers/camera_api.py:1557`
   - Задава Entrance параметрите. Параметър config трябва да е речник със структура, съответстваща на EntranceParamList. Използва PUT заявка към: /ISAPI/ITC/Entrance/entranceParam
   - effects: `http_put`, `log_error`
 - **`CameraDiscoverer.parse_sadp(cls, payload, src_ip=None)`** (`@classmethod`) - `helpers/ipcam_discovery.py:121`
@@ -769,39 +785,39 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`BaseCamera.__enter__(self)`** - `helpers/camera_api.py:327`
 - **`HikvisionCamera._extract_error(self, response_text)`** - `helpers/camera_api.py:363`
   - Опитва се да извлече детайлите за грешката от XML отговора на камерата. Ако успее, връща низ с информация за statusCode, statusString и subStatusCode. В противен случай, връща оригиналния текст.
-- **`HikvisionCamera._clamp_heartbeat(value, min_v, max_v)`** (`@staticmethod`) - `helpers/camera_api.py:620`
+- **`HikvisionCamera._clamp_heartbeat(value, min_v, max_v)`** (`@staticmethod`) - `helpers/camera_api.py:623`
   - Clamp a desired heartbeat (seconds) into the camera's [min, max].
-- **`HikvisionCamera._parse_heartbeat_capabilities(xml_text)`** (`@staticmethod`) - `helpers/camera_api.py:633`
+- **`HikvisionCamera._parse_heartbeat_capabilities(xml_text)`** (`@staticmethod`) - `helpers/camera_api.py:636`
   - Parse the httpHosts/capabilities document for the heartbeat range.
-- **`HikvisionCamera._set_child(parent, tag, text)`** (`@staticmethod`) - `helpers/camera_api.py:658`
+- **`HikvisionCamera._set_child(parent, tag, text)`** (`@staticmethod`) - `helpers/camera_api.py:661`
   - Upsert a ver20-namespaced child element under ``parent``.
-- **`HikvisionCamera._get_or_create_child(parent, tag)`** (`@staticmethod`) - `helpers/camera_api.py:669`
+- **`HikvisionCamera._get_or_create_child(parent, tag)`** (`@staticmethod`) - `helpers/camera_api.py:672`
   - Return the ver20-namespaced child ``tag``, creating it if absent.
-- **`HikvisionCamera._fetch_current_http_host_tree(self)`** - `helpers/camera_api.py:703`
+- **`HikvisionCamera._fetch_current_http_host_tree(self)`** - `helpers/camera_api.py:706`
   - Return the camera's current httpHosts/1 document as an Element.
   - effects: `http_get`, `log_warn`
-- **`HikvisionCamera._uses_lp_audit_api(self)`** - `helpers/camera_api.py:728`
+- **`HikvisionCamera._uses_lp_audit_api(self)`** - `helpers/camera_api.py:731`
   - True when this camera manages the plate list via the newer LP-audit API (Traffic channel) rather than the legacy VCL endpoint.
   - effects: `http_get`, `log_warn`
-- **`HikvisionCamera._lp_time(self, value)`** - `helpers/camera_api.py:774`
+- **`HikvisionCamera._lp_time(self, value)`** - `helpers/camera_api.py:777`
   - A validity moment in the camera's own wall clock, no zone suffix.
-- **`HikvisionCamera._lp_record_info(self, entry, shape='full')`** - `helpers/camera_api.py:799`
+- **`HikvisionCamera._lp_record_info(self, entry, shape='full')`** - `helpers/camera_api.py:802`
   - Build one LicensePlateInfoList element for the JSON record upsert, mirroring the field set the camera web UI sends. Optional fields are passed as empty strings (the firmware rejects a record with keys omitted); the…
-- **`HikvisionCamera._request_failed(operation, exc)`** (`@staticmethod`) - `helpers/camera_api.py:843`
+- **`HikvisionCamera._request_failed(operation, exc)`** (`@staticmethod`) - `helpers/camera_api.py:846`
   - The failure dict for a request that never got an answer.
   - effects: `log_error`, `log_warn`
-- **`HikvisionCamera._lp_audit_json_ok(response)`** (`@staticmethod`) - `helpers/camera_api.py:863`
+- **`HikvisionCamera._lp_audit_json_ok(response)`** (`@staticmethod`) - `helpers/camera_api.py:866`
   - An LP-audit JSON endpoint reports success as HTTP 200 + statusCode 1. Returns True only when both hold.
-- **`HikvisionCamera._lp_audit_add(self, plate_entries)`** - `helpers/camera_api.py:873`
+- **`HikvisionCamera._lp_audit_add(self, plate_entries)`** - `helpers/camera_api.py:876`
   - JSON record upsert, walking the shape ladder when refused.
   - effects: `http_put`, `log_debug`, `log_error`, `log_info`, `log_warn`
-- **`HikvisionCamera._vcl_add(self, plate_entries)`** - `helpers/camera_api.py:940`
+- **`HikvisionCamera._vcl_add(self, plate_entries)`** - `helpers/camera_api.py:943`
   - effects: `http_put`, `log_debug`, `log_error`
-- **`HikvisionCamera._lp_audit_delete(self, plate_entries)`** - `helpers/camera_api.py:976`
+- **`HikvisionCamera._lp_audit_delete(self, plate_entries)`** - `helpers/camera_api.py:979`
   - effects: `http_put`, `log_debug`, `log_error`
-- **`HikvisionCamera._vcl_delete(self, plate_entries)`** - `helpers/camera_api.py:1001`
+- **`HikvisionCamera._vcl_delete(self, plate_entries)`** - `helpers/camera_api.py:1004`
   - effects: `http_delete`, `log_debug`, `log_error`
-- **`HikvisionCamera._parse_lp_search(body)`** (`@staticmethod`) - `helpers/camera_api.py:1065`
+- **`HikvisionCamera._parse_lp_search(body)`** (`@staticmethod`) - `helpers/camera_api.py:1068`
   - Parse an LP-audit search response into (records, total_matches).
 - **`CameraDiscoverer.__init__(self, timeout=MULTICAST_LISTEN)`** - `helpers/ipcam_discovery.py:57`
 - **`CameraDiscoverer._record(ip, brand, model=None, serial=None, mac=None, http_port=None, onvif_url=None, activated=None, method=None)`** (`@staticmethod`) - `helpers/ipcam_discovery.py:64`
@@ -819,7 +835,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `log_warn`
 - **`_safe_parser()`** - `helpers/safe_xml.py:18`
   - Build a hardened lxml parser.
-- **`_tz_get(self)`** - `models/cctv_camera.py:29`
+- **`_tz_get(self)`** - `models/cctv_camera.py:36`
 
 
 ## Views & Inheritance <a id='views'></a>
@@ -1025,7 +1041,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (1): `static/tests/tours/ipcam_discovery_tour.js`
+**Other static JS/SCSS loaded by these bundles** (2): `static/tests/tours/ipcam_address_tours.js`, `static/tests/tours/ipcam_discovery_tour.js`
 
 
 
@@ -1132,7 +1148,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: - set a default image
 
-**TODO** in `models/cctv_camera.py:126`
+**TODO** in `models/cctv_camera.py:159`
 
 > - set a default image
 
@@ -1210,6 +1226,6 @@ Commit `5613cc9c06` (2025-03-28): Fix typo in method name for danger balloon not
 ## Source provenance <a id='provenance'></a>
 
 - Module: `polimex_ip_cam`
-- Source digest: `sha256:ce3e63676176c8c96cc8cf07af4f610e1bf8993f315c4eab81c3d59e5cb6de12`
-- Generated at: `2026-12-25T15:56:29+00:00`
+- Source digest: `sha256:b9e56b72318558c3fa56bc9d43b46d6cf4d72132f4bc9838f7ada903976b16d7`
+- Generated at: `2026-12-25T21:19:28+00:00`
 - Generator: `polimex_module_knowledge`

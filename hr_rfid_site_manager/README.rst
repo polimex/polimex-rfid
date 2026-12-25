@@ -72,6 +72,10 @@ tree: typing "North Building" in a site field offers the building and every
 site in it, and "North Building / Floor 2" offers that floor and its rooms,
 not floor 2 of another building. The AI assistant finds sites the same way.
 
+The alarm line groups of a site are armed and disarmed from its box in the
+tree. The two buttons are shown to who has *View the door arm/disarm buttons*
+in their user, and nobody else can send the command.
+
 Contributors
 ------------
 

@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 16:33+0000\n"
-"PO-Revision-Date: 2026-12-14 14:45\n"
+"PO-Revision-Date: 2026-12-25 21:10\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: Polimex Team\n"
 "Language: el_GR\n"
@@ -196,6 +196,11 @@ msgstr "Πρόσθετες πληροφορίες κάμερας"
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_discovery_line__ip_address
 msgid "Address the camera reported on the local segment."
 msgstr "Η διεύθυνση της κάμερας όπως αναφέρθηκε στο τοπικό τμήμα δικτύου."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__event_address_key__secret
+msgid "Address with a key"
+msgstr "Διεύθυνση με κλειδί"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__tz__africa/abidjan
@@ -3285,6 +3290,11 @@ msgid "Europe/Zurich"
 msgstr "Europe/Zurich"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__event_secret
+msgid "Event Key"
+msgstr "Κλειδί συμβάντων"
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_diagnostic__report
 msgid ""
 "Every problem found first, then every detail the camera reported. Copy it if"
@@ -4100,6 +4110,11 @@ msgid "ONVIF (generic)"
 msgstr "ONVIF (γενικό)"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__event_address_key__serial
+msgid "Old address"
+msgstr "Παλιά διεύθυνση"
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__connection_status__connected
 msgid "Online"
 msgstr "Συνδεδεμένο"
@@ -4543,6 +4558,11 @@ msgid "Readers"
 msgstr "Αναγνώστες"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__old_address_refused_at
+msgid "Refused Since"
+msgstr "Απορρίψεις από"
+
+#. module: polimex_ip_cam
 #: model_terms:ir.actions.act_window,help:polimex_ip_cam.action_cctv_camera
 msgid "Register your first CCTV camera"
 msgstr "Καταχωρήστε την πρώτη σας κάμερα CCTV"
@@ -4621,6 +4641,11 @@ msgid "Self-Test"
 msgstr "Αυτοδιάγνωση"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__event_address_key
+msgid "Sends To"
+msgstr "Αποστέλλει σε"
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__serial_number
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_discovery_line__serial_number
 msgid "Serial Number"
@@ -4665,15 +4690,22 @@ msgstr "Ρυθμίσεις"
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__sub_serial_number
 msgid ""
 "Short device serial the camera reports as 'deviceUUID' in ANPR events (ISAPI"
-" subSerialNumber). Incoming plate events are matched to this camera by this "
-"value. Filled automatically on Check Connection, or learned from the first "
-"event received from the camera's IP."
+" subSerialNumber). A camera that has not used its own address yet is known "
+"by it; afterwards the key in the address says which camera sends. Filled "
+"automatically on Check Connection, or learned from the first event received "
+"from the camera's IP."
 msgstr ""
-"Σύντομος σειριακός αριθμός συσκευής που η κάμερα αναφέρει ως 'deviceUUID' "
-"στα συμβάντα ANPR (ISAPI subSerialNumber). Τα εισερχόμενα συμβάντα πινακίδων"
-" αντιστοιχίζονται σε αυτή την κάμερα βάσει αυτής της τιμής. Συμπληρώνεται "
-"αυτόματα κατά τον Έλεγχο Σύνδεσης ή μαθαίνεται από το πρώτο συμβάν που "
-"λαμβάνεται από τη διεύθυνση IP της κάμερας."
+"Σύντομος σειριακός αριθμός συσκευής, τον οποίο η κάμερα αναφέρει ως "
+"«deviceUUID» στα συμβάντα ANPR (ISAPI subSerialNumber). Μια κάμερα που δεν "
+"έχει χρησιμοποιήσει ακόμη τη δική της διεύθυνση αναγνωρίζεται από αυτόν. Στη"
+" συνέχεια, το κλειδί στη διεύθυνση δηλώνει ποια κάμερα αποστέλλει. "
+"Συμπληρώνεται αυτόματα κατά τον «Έλεγχο σύνδεσης» ή λαμβάνεται από το πρώτο "
+"συμβάν που παραλαμβάνεται από την IP της κάμερας."
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "Since"
+msgstr "Από"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__tz__singapore
@@ -4799,15 +4831,15 @@ msgstr ""
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid ""
 "The camera correctly sends to this server (%(local)s), but the stored setup "
-"says %(cfg)s - pressing Set HTTP Host would aim it BACK at the old address. "
-"Fix the address in the camera's Server Setup first (or remove its ipAddress "
-"line to use this server's own)."
+"says %(cfg)s - pressing Set Push Server Information would aim it BACK at the"
+" old address. Fix the address in the camera's Server Setup first (or remove "
+"its ipAddress line to use this server's own)."
 msgstr ""
-"Η κάμερα στέλνει σωστά σε αυτόν τον διακομιστή (%(local)s), αλλά η "
-"αποθηκευμένη ρύθμιση αναφέρει %(cfg)s - πατώντας «Ορισμός HTTP Host» θα την "
-"στρέψετε ΞΑΝΑ στην παλιά διεύθυνση. Διορθώστε πρώτα τη διεύθυνση στο Server "
-"Setup της κάμερας (ή αφαιρέστε τη γραμμή ipAddress ώστε να χρησιμοποιηθεί η "
-"διεύθυνση αυτού του διακομιστή)."
+"Η κάμερα αποστέλλει σωστά σε αυτόν τον διακομιστή (%(local)s), αλλά η "
+"αποθηκευμένη ρύθμιση αναφέρει %(cfg)s - αν πατήσετε «Ορισμός πληροφοριών "
+"διακομιστή Push», η κάμερα θα στραφεί ΞΑΝΑ στην παλιά διεύθυνση. Διορθώστε "
+"πρώτα τη διεύθυνση στη «Ρύθμιση διακομιστή» της κάμερας (ή αφαιρέστε τη "
+"γραμμή ipAddress, ώστε να χρησιμοποιηθεί η διεύθυνση αυτού του διακομιστή)."
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -4835,6 +4867,19 @@ msgstr ""
 "Η κάμερα διατηρεί %(cam)s πινακίδα(ες) ενώ αυτό το σύστημα καταγράφει "
 "%(odoo)s - ανανεώστε τη λίστα πινακίδων μόλις λειτουργήσει η διαδρομή "
 "εγγραφής."
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
+"The camera is online but did not accept the address it sends its plates to: "
+"%(reason)s. Check that its user may change settings, then press \"Set Push "
+"Server Information\"."
+msgstr ""
+"Η κάμερα είναι σε σύνδεση, αλλά δεν δέχτηκε τη διεύθυνση στην οποία "
+"αποστέλλει τις πινακίδες της: %(reason)s. Ελέγξτε ότι ο χρήστης της έχει "
+"δικαίωμα αλλαγής ρυθμίσεων και, στη συνέχεια, πατήστε «Ορισμός πληροφοριών "
+"διακομιστή Push»."
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -4875,11 +4920,12 @@ msgstr ""
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid ""
 "The camera sends its events to %(got)s:%(got_port)s while this system "
-"expects %(want)s:%(want_port)s - run Set HTTP Host on the camera again."
+"expects %(want)s:%(want_port)s - press Set Push Server Information on the "
+"camera again."
 msgstr ""
-"Η κάμερα αποστέλλει τα συμβάντα της στο %(got)s:%(got_port)s ενώ αυτό το "
-"σύστημα αναμένει %(want)s:%(want_port)s - εκτελέστε ξανά την ενέργεια "
-"«Ορισμός HTTP Host» στην κάμερα."
+"Η κάμερα αποστέλλει τα συμβάντα της στο %(got)s:%(got_port)s, ενώ αυτό το "
+"σύστημα αναμένει %(want)s:%(want_port)s - πατήστε ξανά «Ορισμός πληροφοριών "
+"διακομιστή Push» στην κάμερα."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_diagnostic__camera_id
@@ -4924,14 +4970,13 @@ msgstr ""
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid ""
 "The event address is \"%(got)s\" while this system expects \"%(want)s\" (it "
-"carries the camera's own identity - without it the camera is recognised by "
-"address alone, which breaks behind NAT). Run Set HTTP Host on the camera "
-"again."
+"ends with the camera's own secret key, shown here as ***). Press Set Push "
+"Server Information on the camera again."
 msgstr ""
-"Η διεύθυνση συμβάντος είναι \"%(got)s\" ενώ αυτό το σύστημα αναμένει "
-"\"%(want)s\" (περιέχει τη μοναδική ταυτότητα της κάμερας - χωρίς αυτήν, η "
-"κάμερα αναγνωρίζεται μόνο βάσει διεύθυνσης, κάτι που αποτυγχάνει πίσω από "
-"NAT). Εκτελέστε ξανά την ενέργεια «Ορισμός HTTP Host» στην κάμερα."
+"Η διεύθυνση συμβάντων είναι «%(got)s», ενώ αυτό το σύστημα αναμένει "
+"«%(want)s» (τελειώνει με το μυστικό κλειδί της ίδιας της κάμερας, το οποίο "
+"εμφανίζεται εδώ ως ***). Πατήστε ξανά «Ορισμός πληροφοριών διακομιστή Push» "
+"στην κάμερα."
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -4951,6 +4996,16 @@ msgstr "Η πινακίδα κυκλοφορίας που αναγνωρίστη
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid "The plate list on the camera cannot be read: %(error)s"
 msgstr "Η λίστα πινακίδων στην κάμερα δεν μπορεί να διαβαστεί: %(error)s"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__event_secret
+msgid ""
+"The secret end of the address this camera sends its plates to. Made by the "
+"system, different for every camera."
+msgstr ""
+"Το μυστικό τελικό τμήμα της διεύθυνσης στην οποία αυτή η κάμερα αποστέλλει "
+"τις πινακίδες της. Δημιουργείται από το σύστημα και είναι διαφορετικό για "
+"κάθε κάμερα."
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -4981,12 +5036,13 @@ msgstr "Το στιγμιότυπο της κάμερας"
 msgid ""
 "The stored setup points to %(cfg)s while this server runs on %(local)s - an "
 "address inherited from the old server. Fix the camera's Server Setup (or "
-"remove its ipAddress line) before running Set HTTP Host."
+"remove its ipAddress line) before pressing Set Push Server Information."
 msgstr ""
-"Η αποθηκευμένη ρύθμιση δείχνει στο %(cfg)s ενώ αυτός ο διακομιστής "
-"λειτουργεί στο %(local)s - μια διεύθυνση κληρονομημένη από τον παλιό "
-"διακομιστή. Διορθώστε το Server Setup της κάμερας (ή αφαιρέστε τη γραμμή "
-"ipAddress) πριν εκτελέσετε το «Ορισμός HTTP Host»."
+"Η αποθηκευμένη ρύθμιση δείχνει στο %(cfg)s, ενώ αυτός ο διακομιστής "
+"εκτελείται στο %(local)s - πρόκειται για διεύθυνση που κληρονομήθηκε από τον"
+" παλιό διακομιστή. Διορθώστε τη «Ρύθμιση διακομιστή» της κάμερας (ή "
+"αφαιρέστε τη γραμμή ipAddress) πριν πατήσετε «Ορισμός πληροφοριών διακομιστή"
+" Push»."
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -5012,6 +5068,18 @@ msgstr ""
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_rfid_rel__list_category
 msgid "The type of list this relation represents"
 msgstr "Ο τύπος λίστας που αντιπροσωπεύει αυτή η σχέση"
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid ""
+"This camera still sends its plates to its old address, which can be guessed "
+"from the serial number on its label. Press the button to give it a secret "
+"one; this message goes away when the camera first uses it."
+msgstr ""
+"Αυτή η κάμερα εξακολουθεί να αποστέλλει τις πινακίδες της στην παλιά της "
+"διεύθυνση, η οποία μπορεί να μαντευτεί από τον σειριακό αριθμό στην ετικέτα "
+"της. Πατήστε το κουμπί για να της δώσετε μια μυστική διεύθυνση. Αυτό το "
+"μήνυμα εξαφανίζεται όταν η κάμερα τη χρησιμοποιήσει για πρώτη φορά."
 
 #. module: polimex_ip_cam
 #: model_terms:ir.actions.act_window,help:polimex_ip_cam.action_hr_rfid_card_cameras
@@ -5247,6 +5315,17 @@ msgstr ""
 "διατηρείται ενημερωμένη στην ίδια την κάμερα."
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__old_address_refused_at
+msgid ""
+"When something sent with the serial number of this camera was first refused "
+"after the camera had used its address with a key. Cleared when the camera "
+"uses that address again."
+msgstr ""
+"Πότε απορρίφθηκε για πρώτη φορά κάτι που στάλθηκε με τον σειριακό αριθμό "
+"αυτής της κάμερας, αφού η κάμερα είχε χρησιμοποιήσει τη διεύθυνσή της με "
+"κλειδί. Εκκαθαρίζεται όταν η κάμερα χρησιμοποιήσει ξανά αυτή τη διεύθυνση."
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__last_seen
 msgid "When the camera last answered a connection check successfully."
 msgstr "Πότε απάντησε η κάμερα τελευταία φορά επιτυχώς σε έλεγχο σύνδεσης."
@@ -5271,6 +5350,16 @@ msgstr ""
 "Αν αυτή η συσκευή είναι ήδη καταχωρημένη εδώ. Η σάρωση αναγνωρίζει τις "
 "καταχωρημένες κάμερες από τον σειριακό αριθμό, οπότε η λίστα λειτουργεί "
 "παράλληλα και ως έλεγχος ότι είναι ενεργές στο δίκτυο."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__event_address_key
+msgid ""
+"Which address the camera used last. Once it has used the one with a key, its"
+" serial number alone is no longer accepted."
+msgstr ""
+"Ποια διεύθυνση χρησιμοποίησε η κάμερα τελευταία. Από τη στιγμή που θα "
+"χρησιμοποιήσει τη διεύθυνση με κλειδί, ο σειριακός αριθμός της από μόνος του"
+" δεν γίνεται πλέον δεκτός."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_discovery_line__discovery_method
@@ -5552,6 +5641,17 @@ msgstr "δεν ήταν δυνατή η σύγκριση της αναφερόμ
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid "this server runs on: %(local)s"
 msgstr "αυτός ο διακομιστής λειτουργεί στο: %(local)s"
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid ""
+"what arrives for this camera without its secret address is refused. If the "
+"camera was reset or its settings were restored, press the button to give it "
+"the address again."
+msgstr ""
+"ό,τι φτάνει για αυτή την κάμερα χωρίς τη μυστική της διεύθυνση απορρίπτεται."
+" Αν έγινε επαναφορά της κάμερας ή των ρυθμίσεών της, πατήστε το κουμπί για "
+"να της δώσετε ξανά τη διεύθυνση."
 
 #. module: polimex_ip_cam
 #. odoo-python

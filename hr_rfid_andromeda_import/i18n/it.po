@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-12-14 14:56\n"
+"PO-Revision-Date: 2026-12-25 21:14\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: \n"
 "Language: it\n"
@@ -287,13 +287,13 @@ msgid ""
 "control\n"
 "                                    system.\n"
 "                                    To do it you have to provide the IP "
-"address and Database path of the system"
+"address, the Database path and the login of its database"
 msgstr ""
-"Da qui è possibile importare tutti i dati rilevanti dal sistema di Controllo "
-"Accessi Andromeda\n"
-"                                    esistente.\n"
-"                                    Per farlo è necessario fornire "
-"l'indirizzo IP e il percorso del Database del sistema"
+"Da qui puoi importare tutti i dati importanti dal sistema di Controllo "
+"Accessi\n"
+"                                    Andromeda esistente.\n"
+"                                    Per farlo devi indicare l'Indirizzo IP, "
+"il Percorso Database e le credenziali di accesso al relativo database"
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__id
@@ -505,6 +505,12 @@ msgstr ""
 "Impostato automaticamente quando il wizard recupera l'elenco utenti."
 
 #. module: hr_rfid_andromeda_import
+#: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__db_password
+#: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_welcome_wiz__db_password
+msgid "Password"
+msgstr "Password"
+
+#. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__u_sname
 msgid "Second Name"
 msgstr "Secondo Nome"
@@ -551,6 +557,16 @@ msgstr ""
 "un'anomalia. Verificare il log."
 
 #. module: hr_rfid_andromeda_import
+#. odoo-python
+#: code:addons/hr_rfid_andromeda_import/models/welcome_wizard.py:0
+msgid ""
+"The Andromeda database could not be read. Check the IP address, the path to "
+"the database file, the user name and the password, then try again."
+msgstr ""
+"Impossibile leggere il database di Andromeda. Controlla l'Indirizzo IP, il "
+"percorso del file del database, il nome utente e la password, quindi riprova."
+
+#. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__company_list
 msgid "The companies found in the Andromeda database being imported."
 msgstr "Le aziende trovate nel database di Andromeda in fase di importazione."
@@ -558,8 +574,39 @@ msgstr "Le aziende trovate nel database di Andromeda in fase di importazione."
 #. module: hr_rfid_andromeda_import
 #. odoo-python
 #: code:addons/hr_rfid_andromeda_import/models/import_wizard.py:0
+msgid ""
+"The login of the Andromeda database is no longer kept. Press \"Go Back\" and "
+"enter the password again."
+msgstr ""
+"Le credenziali di accesso al database di Andromeda non sono più conservate. "
+"Premi \"Indietro\" e inserisci di nuovo la password."
+
+#. module: hr_rfid_andromeda_import
+#: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__db_password
+#: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_welcome_wiz__db_password
+msgid ""
+"The password of this user of the Andromeda database. Whoever installed or "
+"supports Andromeda knows it; it is kept only for this import."
+msgstr ""
+"La password di questo utente del database di Andromeda. La conosce chi ha "
+"installato Andromeda o ne cura l'assistenza; viene conservata solo per "
+"questa importazione."
+
+#. module: hr_rfid_andromeda_import
+#. odoo-python
+#: code:addons/hr_rfid_andromeda_import/models/import_wizard.py:0
 msgid "The process finish successful! "
 msgstr "Il processo è terminato con successo! "
+
+#. module: hr_rfid_andromeda_import
+#: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__db_user
+#: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_welcome_wiz__db_user
+msgid ""
+"The user name of the Andromeda database. On most installations it is the one "
+"proposed here."
+msgstr ""
+"Il nome utente del database di Andromeda. Nella maggior parte delle "
+"installazioni è quello proposto qui."
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__connection_checked
@@ -606,6 +653,12 @@ msgstr "Utilizza questo reparto se il Dipendente non ha Azienda e Reparto"
 #: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__u_code
 msgid "User Code"
 msgstr "Codice Utente"
+
+#. module: hr_rfid_andromeda_import
+#: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__db_user
+#: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_welcome_wiz__db_user
+msgid "User Name"
+msgstr "Nome utente"
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__u_code

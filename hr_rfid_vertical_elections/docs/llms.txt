@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: HR RFID Vertical Elections
-last_updated: '2026-12-22'
-source_digest: sha256:151ed0a7d13dcb33ad4bbda392351eea079abf33c3a14c4cbe9a6438900ecb17
+last_updated: '2026-12-25'
+source_digest: sha256:8025815dcbdba301a70498b7c334ddaaeab5c50e80ee5054dbae8a92796e4be7
 companion_doc: llms-full.md
 ---
 
@@ -269,6 +269,12 @@ mark by hand.
 
 Close it with the **X** (you are asked to confirm) and it is gone for good for
 everybody in the company. It has no effect on anything else.
+
+#### Several companies
+
+The displays, voting items, participants, voting sessions and votes of a company
+are seen and changed only by users of that company. A vote belongs to the company
+of its session. A record without a company is shared by all of them.
 
 #### 🐛 Troubleshooting
 

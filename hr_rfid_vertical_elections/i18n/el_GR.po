@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-08-14 17:31\n"
+"PO-Revision-Date: 2026-12-25 21:31\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -447,13 +447,13 @@ msgid ""
 "• Stop: Records the end of an action (returning from break, leaving work, "
 "etc.)"
 msgstr ""
-"Καθορίζει τον τύπο ενέργειας παρακολούθησης χρόνου που αντιπροσωπεύει αυτός "
-"ο κωδικός εργασίας:\n"
+"Ορίζει τον τύπο ενέργειας παρακολούθησης χρόνου που αντιπροσωπεύει αυτός ο "
+"κωδικός εργασίας:\n"
 "• Έναρξη: Καταγράφει την αρχή μιας βάρδιας εργασίας (είσοδος)\n"
-"• Διάλειμμα: Καταγράφει πότε ένας υπάλληλος παίρνει διάλειμμα (μεσημεριανό, "
-"ανάπαυση κ.λπ.)\n"
-"• Διακοπή: Καταγράφει το τέλος μιας ενέργειας (επιστροφή από διάλειμμα, "
-"αποχώρηση από την εργασία κ.λπ.)"
+"• Διάλειμμα: Καταγράφει πότε ένας εργαζόμενος πάει σε διάλειμμα "
+"(μεσημεριανό, ανάπαυση κ.λπ.)\n"
+"• Λήξη: Καταγράφει το τέλος μιας ενέργειας (επιστροφή από διάλειμμα, "
+"αποχώρηση κ.λπ.)"
 
 #. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_session__description
@@ -492,7 +492,7 @@ msgstr "Εμφάνιση"
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_session__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_vote__display_name
 msgid "Display Name"
-msgstr "Εμφανιζόμενο Όνομα"
+msgstr "Εμφάνιση Ονόματος"
 
 #. module: hr_rfid_vertical_elections
 #: model:onboarding.onboarding.step,done_text:hr_rfid_vertical_elections.onboarding_step_voting_display
@@ -675,7 +675,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_session__id
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_vote__id
 msgid "ID"
-msgstr "ID"
+msgstr "Κωδικός"
 
 #. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_item__activity_exception_icon
@@ -699,12 +699,12 @@ msgstr "Εάν είναι επιλεγμένο, νέα μηνύματα απαι
 
 #. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_display__message_has_error
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_display__message_has_sms_error
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_item__message_has_error
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_item__message_has_sms_error
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_participants__message_has_error
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_participants__message_has_sms_error
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_session__message_has_error
+#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_display__message_has_sms_error
+#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_item__message_has_sms_error
+#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_participants__message_has_sms_error
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_session__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Εάν είναι επιλεγμένο, ορισμένα μηνύματα έχουν σφάλμα παράδοσης."
@@ -1463,7 +1463,7 @@ msgstr "Τύπος της δραστηριότητας εξαίρεσης στο
 #. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_hr_rfid_workcode__user_action
 msgid "User action"
-msgstr "Ενέργεια Χρήστη"
+msgstr "Ενέργεια χρήστη"
 
 #. module: hr_rfid_vertical_elections
 #: model:ir.module.category,description:hr_rfid_vertical_elections.hr_rfid_voting_category
@@ -1699,6 +1699,13 @@ msgid "Website communication history"
 msgstr "Ιστορικό Επικοινωνίας Ιστότοπου"
 
 #. module: hr_rfid_vertical_elections
+#: model_terms:voting.display,description:hr_rfid_vertical_elections.vote_display_boardroom
+msgid "Welcome to the 2026 Annual General Meeting. Tap your badge to vote."
+msgstr ""
+"Καλώς ήρθατε στην Ετήσια Γενική Συνέλευση 2026. Περάστε την κάρτα σας για να "
+"ψηφίσετε."
+
+#. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_session__vote_yes
 #: model:ir.model.fields.selection,name:hr_rfid_vertical_elections.selection__voting_session__final_vote__yes
 #: model:ir.model.fields.selection,name:hr_rfid_vertical_elections.selection__voting_vote__vote__yes
@@ -1717,3 +1724,13 @@ msgstr "Ναι:"
 #: model:ir.model.fields.selection,name:hr_rfid_vertical_elections.selection__voting_session__state__revoted
 msgid "re-Voted"
 msgstr "Επαναψηφίστηκε"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_vertical_elections
+msgid "RFID Elections"
+msgstr "Εκλογές RFID"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_vertical_elections
+msgid "HR RFID Vertical Elections"
+msgstr "HR RFID Vertical Εκλογές"

@@ -3,7 +3,23 @@ from datetime import timedelta, datetime, time
 
 from pytz import timezone, utc
 
-from odoo import api, fields, models
+from odoo import SUPERUSER_ID, api, fields, models
+from odoo.exceptions import AccessError
+
+# The money of an employee at the machines: what they have, how much they may
+# owe and spend, and what is added every month.
+VENDING_MONEY_FIELDS = (
+    'hr_rfid_vending_balance',
+    'hr_rfid_vending_recharge_balance',
+    'hr_rfid_vending_negative_balance',
+    'hr_rfid_vending_limit',
+    'hr_rfid_vending_daily_limit',
+    'daily_limit_type',
+    'hr_rfid_vending_auto_refill',
+    'hr_rfid_vending_refill_amount',
+    'hr_rfid_vending_refill_type',
+    'hr_rfid_vending_refill_max',
+)
 
 
 class HrEmployee(models.Model):
@@ -199,6 +215,75 @@ Prevents over-funding employee vending accounts.""",
              "manual adjustments, and auto-refills for this employee.",
         groups="hr_rfid_vending.group_customer",
     )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        employees = super().create(vals_list)
+        if not self._may_change_vending_money():
+            # The defaults everybody gets, without those of the person and of
+            # the screen they came from.
+            defaults = (
+                self.env(user=SUPERUSER_ID, context={})['hr.employee']
+                .with_company(self.env.company)
+                .default_get(list(VENDING_MONEY_FIELDS))
+            )
+            employees._check_vending_money_is(
+                {name: defaults.get(name, False) for name in VENDING_MONEY_FIELDS}
+            )
+        return employees
+
+    def copy_data(self, default=None):
+        """The copy is a new person: only an operator gives them money, so for
+        anybody else it starts with what every new employee gets."""
+        vals_list = super().copy_data(default)
+        if not self._may_change_vending_money():
+            copied = set(VENDING_MONEY_FIELDS) - set(default or ())
+            vals_list = [
+                vals and {name: value for name, value in vals.items() if name not in copied}
+                for vals in vals_list
+            ]
+        return vals_list
+
+    def write(self, vals):
+        if not self._may_change_vending_money():
+            self._check_vending_money_is(
+                {name: vals[name] for name in VENDING_MONEY_FIELDS if name in vals}
+            )
+        return super().write(vals)
+
+    @api.model
+    def fields_get(self, allfields=None, attributes=None):
+        described = super().fields_get(allfields, attributes)
+        if not self._may_change_vending_money():
+            for name in VENDING_MONEY_FIELDS:
+                if 'readonly' in described.get(name, ()):
+                    described[name]['readonly'] = True
+        return described
+
+    @api.model
+    def _may_change_vending_money(self):
+        """The machines, the monthly refill and the other programs of the
+        system work as the superuser; a person has to be an operator."""
+        return self.env.su or self.env.user.has_group('hr_rfid_vending.group_operator')
+
+    def _check_vending_money_is(self, money):
+        """Refuse when a value in `money` differs from the one on an employee.
+
+        A form that sends back what it was given is no change.
+        """
+        for employee in self.sudo():
+            for name, value in money.items():
+                field = employee._fields[name]
+                if field.convert_to_cache(value, employee) != field.convert_to_cache(
+                    employee[name], employee
+                ):
+                    raise AccessError(self.env._(
+                        "Only an operator of the vending machines changes the balance, "
+                        "the limits and the refill of an employee. Ask an operator "
+                        "to change \"%(field)s\" of %(employee)s.",
+                        field=field._description_string(self.env),
+                        employee=employee.name,
+                    ))
 
     def employee_vending_balance_history_action(self):
         self.ensure_one()

@@ -49,22 +49,26 @@ class IpcamController(Controller):
         """Authenticate the webhook: the request must originate from the
         camera's configured IP.
 
-        The /ipcam/anpr/event route is auth='public' with no shared secret, so
-        without this check anyone who can reach the host could forge ANPR /
-        heartbeat events (fake access & attendance, or trigger a credentialed
-        outbound time-sync). Gated by the system parameter
-        polimex_ip_cam.anpr_verify_source_ip (default ON); NAT'd deployments
-        where Odoo cannot see the camera's real source IP can set it to 0.
+        Only for a request whose address does not end with the key of a
+        camera; a correct key is enough from any address. The
+        /ipcam/anpr/event route is auth='public', so without this check anyone
+        who can reach the host could forge ANPR / heartbeat events (fake access
+        & attendance, or trigger a credentialed outbound time-sync). Gated by
+        the system parameter polimex_ip_cam.anpr_verify_source_ip (default ON);
+        NAT'd deployments where Odoo cannot see the camera's real source IP can
+        set it to 0. A camera that has used its own key is known by it behind
+        NAT too, so a report WITHOUT the key that names such a camera is always
+        checked.
         """
-        if not self._source_ip_verification_on():
+        if camera.event_address_key != 'secret' and not self._source_ip_verification_on():
             return True
         src = request.httprequest.remote_addr
         if src and camera.ip_address and src == camera.ip_address:
             return True
         _logger.warning(
             "Rejected ANPR webhook for camera %s: request from %s does not "
-            "match the configured camera IP %s. If this camera is behind NAT, "
-            "set system parameter polimex_ip_cam.anpr_verify_source_ip to 0.",
+            "match the configured camera IP %s. If this is the camera itself, "
+            "press Check Connection on it: that gives it its own address.",
             camera.name, src, camera.ip_address)
         return False
 
@@ -82,13 +86,12 @@ class IpcamController(Controller):
     @route(['/ipcam/anpr/event', '/ipcam/anpr/event/<camera_token>'],
            type='http', auth='public', methods=['POST'], csrf=False)
     def receive_anpr_event(self, camera_token=None, **kwargs):
-        # The camera posts to a URL that embeds its own identifier (sub-serial /
-        # deviceUUID), set by action_set_http_host. That token rides in EVERY
-        # request - including the heartbeat, whose body carries no UUID - and is
-        # stable behind NAT where the source and body IPs are not. It is the
-        # primary way to identify the camera; IP is only a legacy fallback.
-        token_camera = request.env['cctv.camera'].sudo().search(
-            [('sub_serial_number', '=', camera_token)], limit=1) if camera_token else request.env['cctv.camera'].sudo().browse()
+        # The camera posts to a URL that ends with its own key, set by
+        # action_set_http_host. The key rides in EVERY request - including the
+        # heartbeat, whose body carries no UUID - and is stable behind NAT where
+        # the source and body IPs are not. A camera set up before the keys sends
+        # its serial number there. IP is only a legacy fallback.
+        token_camera = request.env['cctv.camera']._camera_of_event_address(camera_token)
         files = request.httprequest.files
         if not files:
             _logger.error("No files uploaded.")
@@ -133,15 +136,18 @@ class IpcamController(Controller):
             camera_id = token_camera or request.env['cctv.camera'].sudo()._resolve_anpr_camera(
                 device_uuid, src_ip, self._source_ip_verification_on())
             if not camera_id:
-                _logger.error("ANPR event (token=%s, deviceUUID=%s) from %s matched no camera.",
-                              camera_token, device_uuid, src_ip)
+                _logger.error("ANPR event (%s, deviceUUID=%s) from %s matched no camera.",
+                              "unknown key in the address" if camera_token else "no key in the address",
+                              device_uuid, src_ip)
                 raise request.not_found()
             # SECURITY: when the camera is identified by its URL token the token
             # IS the authentication and works behind NAT, so the source-IP check
             # (which fails behind NAT) is skipped. Without a token, fall back to
             # verifying the request's source IP as before.
             if not token_camera and not self._verify_camera_source(camera_id):
-                raise request.not_found()
+                camera_id._note_old_address_refused()
+                # Not raised: that would undo the note on the camera.
+                return request.make_response("Not Found", status=404)
             # The body-reported IP is never trusted for identification or for
             # repointing outbound calls (SSRF guard). It frequently differs from
             # the real address (stale camera config / NAT) - log at debug only;
@@ -152,6 +158,7 @@ class IpcamController(Controller):
                     "ANPR event for camera %s carries body IP %s (stored %s); "
                     "body IP is informational only, not used for identification.",
                     camera_id.name, reported_ip, camera_id.ip_address)
+            camera_id._note_event_address(camera_token)
             camera_id.parse_event(files_data)
             _logger.info("ANPR event processed for camera %s.", camera_id.name)
         if 'heartBeat' in files_data:
@@ -168,8 +175,10 @@ class IpcamController(Controller):
                     [('ip_address', '=', src_ip)], limit=1)
             if not camera and not self._source_ip_verification_on():
                 camera = request.env['cctv.camera'].sudo().search(
-                    [('ip_address', '=', heartbeat_data.get('ipAddress'))], limit=1)
+                    [('ip_address', '=', heartbeat_data.get('ipAddress')),
+                     ('event_address_key', '!=', 'secret')], limit=1)
             if camera:
+                camera._note_event_address(camera_token)
                 # Актуализиране на last_heart_beat
                 camera.sudo().write({'last_heart_beat': fields.Datetime.now()})
                 # Опит за парсване на dateTime от heartbeat
@@ -230,7 +239,11 @@ class IpcamController(Controller):
                         request.env['cctv.camera.command'].sudo()._queue_time_sync(
                             camera, new_time_config)
             else:
-                _logger.warning("Heartbeat from %s did not match any configured camera IP.",
-                                request.httprequest.remote_addr)
+                _logger.warning(
+                    "Heartbeat from %s did not match any configured camera IP: %s in the address it was sent to.",
+                    request.httprequest.remote_addr, "an unknown key" if camera_token else "no key")
+                if camera_token:
+                    request.env['cctv.camera'].sudo().search(
+                        [('sub_serial_number', '=', camera_token)])._note_old_address_refused()
 
         return 'OK'

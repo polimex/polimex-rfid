@@ -189,8 +189,10 @@
                         <!-- Menu template (optional) -->
                         <t t-name="menu" t-if="!selection_mode" groups="base.group_user">
                             <a role="menuitem" type="object" name="arm" class="dropdown-item"
+                               groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                t-if="record.armed.raw_value == 'disarm'">Arm</a>
-                            <a role="menuitem" type="object" name="disarm" class="dropdown-item" 
+                            <a role="menuitem" type="object" name="disarm" class="dropdown-item"
+                               groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                t-if="record.armed.raw_value == 'arm'">Disarm</a>
                             <div role="separator" class="dropdown-divider"/>
                             <a role="menuitem" type="edit" class="dropdown-item">Edit</a>

@@ -256,6 +256,8 @@ class TestBarcodeReadersBesideCameras(TransactionCase):
 
     def test_the_buttons_of_a_camera_door_say_how_it_is_opened(self):
         camera = self.equipment[self.ours]["camera"]["said"].camera_id
+        self.manager.group_ids += self.env.ref("hr_rfid.hr_rfid_view_door_open_close")
+        self.manager.group_ids += self.env.ref("hr_rfid.hr_rfid_view_door_arm_disarm")
         door = camera.reader_ids.door_ids.with_user(self.manager)
         for button in ("open_door", "close_door", "arm_door", "disarm_door"):
             with self.subTest(button=button):

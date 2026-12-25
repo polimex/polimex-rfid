@@ -31,6 +31,7 @@
             <field name="view_mode">form</field>
             <field name="view_id" ref="hr_rfid_door_open_close_wiz_form"/>
             <field name="target">new</field>
+            <field name="group_ids" eval="[Command.set([ref('hr_rfid.hr_rfid_view_door_open_close')])]"/>
             <field name="help" type="html">
                 <p>
                     Remotely control door locks. You can temporarily unlock doors for a specified
@@ -343,6 +344,7 @@
                         <!-- Menu template (optional) -->
                         <t t-name="menu" t-if="!selection_mode" groups="base.group_user">
                             <a role="menuitem" class="dropdown-item" name="hr_rfid.hr_rfid_door_open_close_wiz_action"
+                               groups="hr_rfid.hr_rfid_view_door_open_close"
                                type="action">Open/close door
                             </a>
                             <div role="separator" class="dropdown-divider"/>
@@ -414,6 +416,7 @@
             <field name="res_model">hr.rfid.door.open.close.wiz</field>
             <field name="view_mode">form</field>
             <field name="target">new</field>
+            <field name="group_ids" eval="[Command.set([ref('hr_rfid.hr_rfid_view_door_open_close')])]"/>
             <field name="help" type="html">
                 <p>
                     Remotely control door locks. You can temporarily unlock doors for a specified

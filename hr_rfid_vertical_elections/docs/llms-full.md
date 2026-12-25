@@ -2,7 +2,7 @@
 id: hr_rfid_vertical_elections
 title: RFID Elections
 module: hr_rfid_vertical_elections
-module_version: 19.0.1.8.6
+module_version: 19.0.1.8.7
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: HR RFID Vertical Elections
-last_updated: '2026-12-22'
-source_digest: sha256:151ed0a7d13dcb33ad4bbda392351eea079abf33c3a14c4cbe9a6438900ecb17
+last_updated: '2026-12-25'
+source_digest: sha256:8025815dcbdba301a70498b7c334ddaaeab5c50e80ee5054dbae8a92796e4be7
 depends:
 - hr_rfid
 - bus
@@ -49,7 +49,7 @@ counts:
   models: 9
   views: 14
   access_rules: 5
-  record_rules: 2
+  record_rules: 5
   crons: 0
   images: 2
 images:
@@ -71,7 +71,7 @@ chunking:
 ---
 
 
-# RFID Elections - `hr_rfid_vertical_elections` v19.0.1.8.6
+# RFID Elections - `hr_rfid_vertical_elections` v19.0.1.8.7
 
 HR RFID Vertical Elections
 
@@ -83,7 +83,7 @@ HR RFID Vertical Elections
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_vertical_elections`
-- **Version**: `19.0.1.8.6`
+- **Version**: `19.0.1.8.7`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -342,6 +342,12 @@ mark by hand.
 
 Close it with the **X** (you are asked to confirm) and it is gone for good for
 everybody in the company. It has no effect on anything else.
+
+##### Several companies
+
+The displays, voting items, participants, voting sessions and votes of a company
+are seen and changed only by users of that company. A vote belongs to the company
+of its session. A record without a company is shared by all of them.
 
 ##### 🐛 Troubleshooting
 
@@ -661,7 +667,7 @@ List of `ir.ui.view` records created or extended by this module.
 Who can do what. Answer access-related questions from this section.
 
 
-**Groups defined**: `group_operator`, `group_manager`, `group_room_manager`
+**Groups defined**: `group_operator`, `group_manager`
 
 
 ### Access rights (ir.model.access; v20: ir.access rows with a group)
@@ -682,8 +688,11 @@ Who can do what. Answer access-related questions from this section.
 
 ### Record rules (ir.rule)
 
-- **`room_room_comp_rule`** on `model_room_room` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
-- **`room_office_comp_rule`** on `model_room_office` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
+- **`voting_display_multi_company_rule`** on `model_voting_display` - perms=`RWCD`, groups=`global`, domain=`['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]`
+- **`voting_item_multi_company_rule`** on `model_voting_item` - perms=`RWCD`, groups=`global`, domain=`['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]`
+- **`voting_participants_multi_company_rule`** on `model_voting_participants` - perms=`RWCD`, groups=`global`, domain=`['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]`
+- **`voting_session_multi_company_rule`** on `model_voting_session` - perms=`RWCD`, groups=`global`, domain=`['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]`
+- **`voting_vote_multi_company_rule`** on `model_voting_vote` - perms=`RWCD`, groups=`global`, domain=`['|', ('voting_session_id.company_id', '=', False), ('voting_session_id.company_id', 'in', company_ids)]`
 
 
 ## Data & Automation <a id='data'></a>
@@ -835,6 +844,6 @@ Commit `6e49a3ef0c` (2024-09-09): fix license
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_vertical_elections`
-- Source digest: `sha256:151ed0a7d13dcb33ad4bbda392351eea079abf33c3a14c4cbe9a6438900ecb17`
-- Generated at: `2026-12-22T20:09:51+00:00`
+- Source digest: `sha256:8025815dcbdba301a70498b7c334ddaaeab5c50e80ee5054dbae8a92796e4be7`
+- Generated at: `2026-12-25T21:19:27+00:00`
 - Generator: `polimex_module_knowledge`

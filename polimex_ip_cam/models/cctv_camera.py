@@ -1,15 +1,22 @@
+import hmac
+import json
+import logging
+import re
+import secrets
 from datetime import datetime, timezone
 
 import pytz
 
-from odoo import models, fields, api, _, Command
-import logging
-from odoo.addons.polimex_ip_cam.helpers.camera_api import HikvisionCamera  # import our Hikvision-specific class
-from odoo.addons.polimex_ip_cam.controllers.anpr_controller import (
+from odoo import Command, _, api, fields, models
+
+from odoo.addons.hr_rfid.models.hr_rfid_webstack import get_local_ip
+
+from ..controllers.anpr_controller import (
     HEARTBEAT_CLOCK_DRIFT_TOLERANCE,
 )
-from odoo.addons.hr_rfid.models.hr_rfid_webstack import get_local_ip
-import json
+from ..helpers.camera_api import (
+    HikvisionCamera,  # import our Hikvision-specific class
+)
 
 _logger = logging.getLogger(__name__)
 
@@ -28,6 +35,13 @@ BARRIER_GATE_IN_LIST = '1'
 _tzs = [(tz, tz) for tz in sorted(pytz.all_timezones, key=lambda tz: tz if not tz.startswith('Etc/') else '_')]
 def _tz_get(self):
     return _tzs
+
+
+EVENT_PATH = '/ipcam/anpr/event'
+# This system's own event address in any form it was ever given out: alone,
+# with the serial number of the camera, or with its key.
+OWN_EVENT_ADDRESS = re.compile(re.escape(EVENT_PATH) + r'(?:/[^/?#]*)?(?=[?#]|$)')
+KEY_NOT_SHOWN = '***'
 
 
 #: How many plates travel in ONE queued command during a list sync. The
@@ -108,10 +122,29 @@ class CctvCamera(models.Model):
     sub_serial_number = fields.Char(
         string='Sub-Serial (Device UUID)', tracking=True, index=True, readonly=True,
         help="Short device serial the camera reports as 'deviceUUID' in ANPR "
-             "events (ISAPI subSerialNumber). Incoming plate events are matched "
-             "to this camera by this value. Filled automatically on Check "
-             "Connection, or learned from the first event received from the "
-             "camera's IP.")
+             "events (ISAPI subSerialNumber). A camera that has not used its own "
+             "address yet is known by it; afterwards the key in the address says "
+             "which camera sends. Filled automatically on Check Connection, or "
+             "learned from the first event received from the camera's IP.")
+    event_secret = fields.Char(
+        string='Event Key', required=True, readonly=True, copy=False,
+        default=lambda self: self._new_event_secret(),
+        groups='polimex_ip_cam.group_cctv_manager',
+        help="The secret end of the address this camera sends its plates to. "
+             "Made by the system, different for every camera.")
+    event_address_key = fields.Selection(
+        selection=[
+            ('serial', "Old address"),
+            ('secret', "Address with a key"),
+        ],
+        string='Sends To', readonly=True, copy=False,
+        help="Which address the camera used last. Once it has used the one with "
+             "a key, its serial number alone is no longer accepted.")
+    old_address_refused_at = fields.Datetime(
+        string='Refused Since', readonly=True, copy=False,
+        help="When something sent with the serial number of this camera was "
+             "first refused after the camera had used its address with a key. "
+             "Cleared when the camera uses that address again.")
     firmware = fields.Char(string='Firmware', tracking=True,
                            help="Camera firmware version", readonly=True)
     description = fields.Text(string='Description',
@@ -253,7 +286,7 @@ class CctvCamera(models.Model):
             record.display_name = f"{record.name or ''} ({details})"
 
     def action_show_reader(self):
-        reader_action = self.env.ref('hr_rfid.hr_rfid_reader_action').read()[0]
+        reader_action = self.env['ir.actions.act_window']._for_xml_id('hr_rfid.hr_rfid_reader_action')
         reader_action['domain'] = [('camera_id', 'in', self.ids)]
         reader_action['context'] = {'create': False}
         reader_action['name'] = _('%s Readers', self.name)
@@ -316,6 +349,81 @@ class CctvCamera(models.Model):
         return HikvisionCamera(self.ip_address, self.port, self.username, self.password,
                                tz=self.tz, record_shape=self.lp_record_shape)
 
+    # ── The address a camera sends its events to ──────────────
+
+    @api.model
+    def _new_event_secret(self):
+        return secrets.token_urlsafe(16)
+
+    def _init_column(self, column_name):
+        """The cameras from before the update get a key each.
+
+        Odoo fills a new column with one value for all rows, and that would
+        be one key for all cameras.
+        """
+        if column_name != 'event_secret':
+            return super()._init_column(column_name)
+        self.env.cr.execute("SELECT id FROM cctv_camera WHERE event_secret IS NULL")
+        for (camera_id,) in self.env.cr.fetchall():
+            self.env.cr.execute(
+                "UPDATE cctv_camera SET event_secret = %s WHERE id = %s",
+                [self._new_event_secret(), camera_id])
+
+    def _event_address(self, setup_url=None):
+        """The address for this camera, with its key.
+
+        :param setup_url: the ``url`` of its Server Setup. An address of this
+            system in it, read back from the camera with the serial number, gets
+            the key; any other address is the administrator's own and stays.
+        """
+        self.ensure_one()
+        address = '%s/%s' % (EVENT_PATH, self.event_secret)
+        if not setup_url:
+            return address
+        return OWN_EVENT_ADDRESS.sub(lambda _found: address, setup_url)
+
+    def _without_event_secret(self, value):
+        """The text of ``value`` as it may be shown and stored."""
+        self.ensure_one()
+        return str(value).replace(self.event_secret, KEY_NOT_SHOWN)
+
+    @api.model
+    def _camera_of_event_address(self, key):
+        """The camera whose address ends with ``key``, or an empty recordset.
+
+        The serial number, printed on the camera, is accepted only until the
+        camera has used its own key once.
+        """
+        cameras = self.sudo()
+        if not key:
+            return cameras.browse()
+        # Compared here and not in the search: how long it takes says nothing
+        # about how much of a guessed key is right.
+        given = key.encode()
+        for camera in cameras.search([('event_secret', '!=', False)]):
+            if hmac.compare_digest(camera.event_secret.encode(), given):
+                return camera
+        return cameras.search([
+            ('sub_serial_number', '=', key), ('event_address_key', '!=', 'secret'),
+        ], limit=1)
+
+    def _note_event_address(self, key):
+        """Remember that the camera has sent something to the address with ``key``."""
+        self.ensure_one()
+        used = 'secret' if key and hmac.compare_digest(self.event_secret.encode(), key.encode()) else 'serial'
+        # Never back to the serial number: whoever knows it would undo the key.
+        if self.event_address_key not in (used, 'secret'):
+            self.event_address_key = used
+        if used == 'secret' and self.old_address_refused_at:
+            self.old_address_refused_at = False
+
+    def _note_old_address_refused(self):
+        """Something sent for this camera without its key was refused: the form
+        says so. Once, not for every plate, until the key is used again."""
+        for camera in self:
+            if camera.event_address_key == 'secret' and not camera.old_address_refused_at:
+                camera.old_address_refused_at = fields.Datetime.now()
+
     @api.model
     def _resolve_anpr_camera(self, device_uuid, src_ip, source_verify_on):
         """Map an ANPR webhook event to its cctv.camera.
@@ -373,6 +481,7 @@ class CctvCamera(models.Model):
         Update the record's connection_status and, if available, update the camera's model and serial number.
         Also, check the HTTP host configuration and time configuration.
         """
+        address_refused = ''
         for rec in self:
             if rec.brand == 'hikvision':
                 with HikvisionCamera(rec.ip_address, rec.port, rec.username, rec.password) as cam_api:
@@ -383,7 +492,7 @@ class CctvCamera(models.Model):
                     rec.serial_number = result.get("serial")
                     rec.sub_serial_number = result.get("subserial")
                     rec.firmware = result.get("firmware")
-                    rec.action_set_http_host()
+                    address_refused = rec._send_http_host()
                     rec.action_set_entrance_param()
                     rec.action_get_snapshot()
             else:
@@ -394,6 +503,14 @@ class CctvCamera(models.Model):
         # Feedback for the button click (single record): green when online,
         # otherwise the plain-language reason - never a raw stack/telemetry dump.
         if len(self) == 1:
+            if self.connection_status == 'connected' and address_refused:
+                return self.balloon_warning_sticky(
+                    title=self.env._("Connection check"),
+                    message=self.env._(
+                        "The camera is online but did not accept the address it sends its "
+                        "plates to: %(reason)s. Check that its user may change settings, then "
+                        "press \"Set Push Server Information\".",
+                        reason=address_refused))
             if self.connection_status == 'connected':
                 return self.balloon_success(
                     title=_("Camera online"), message=self.connection_message)
@@ -456,14 +573,14 @@ class CctvCamera(models.Model):
                         # 2) Convert flattened dict to param=value lines for server_setup
                         param_value_lines = []
                         for k, v in flattened.items():
-                            param_value_lines.append(f"{k}={v}")
+                            param_value_lines.append(f"{k}={rec._without_event_secret(v)}")
                         rec.server_setup = "\n".join(param_value_lines)
 
                         # 3) Build a user-friendly balloon message (bullet‐point style)
                         #    e.g. "• ipAddress: 192.168.48.2"
                         lines = [_("HTTP Host Configuration:")]
                         for k, v in flattened.items():
-                            lines.append(f"• {k}: {v}")
+                            lines.append(f"• {k}: {rec._without_event_secret(v)}")
                         balloon_msg = "\n".join(lines)
 
                         # 4) Return a success balloon with the formatted message
@@ -482,12 +599,15 @@ class CctvCamera(models.Model):
                 rec.message_post(body="HTTP host configuration read not implemented for brand " + rec.brand)
         return True
 
-    def action_set_http_host(self):
+    def _send_http_host(self):
         """
         Задава HTTP host конфигурация на камерата, като използва стойностите от server_setup.
         server_setup трябва да бъде във формат "param=value" на отделни редове.
         Ключовете с точкова нотация се преобразуват в вложени структури.
+
+        :return: why the camera did not accept it, without its key; empty when it did
         """
+        self.ensure_one()
 
         def parse_server_setup(setup_text):
             """
@@ -512,61 +632,63 @@ class CctvCamera(models.Model):
                         config[key] = value
             return config
 
+        # Парсиране на self.server_setup във вложен речников формат.
+        config = {}
+        if self.server_setup:
+            config = parse_server_setup(self.server_setup)
+
+        # Приложете дефолтни стойности за липсващи ключове.
+        config.setdefault('id', '1')
+        # The address ends with the camera's own key, so every
+        # notification - ANPR event AND heartbeat - says which camera
+        # sends it. This holds behind NAT, where the source and body IPs
+        # do not, and nobody else can guess it.
+        config['url'] = self._event_address(config.get('url'))
+        config.setdefault('protocolType', 'HTTP')
+        config.setdefault('parameterFormatType', 'XML')
+        config.setdefault('addressingFormatType', 'ipaddress')
+        config.setdefault('ipAddress', get_local_ip())
+        config.setdefault('portNo', '80')
+        config.setdefault('userName', '')
+        config.setdefault('httpAuthenticationMethod', 'none')
+
+        # Process nested ANPR block.
+        if not isinstance(config.get('ANPR'), dict):
+            config['ANPR'] = {}
+        config['ANPR'].setdefault('detectionUpLoadPicturesType', 'all')
+
+        # Process nested SubscribeEvent block.
+        if not isinstance(config.get('SubscribeEvent'), dict):
+            config['SubscribeEvent'] = {}
+        # Keep the default within typical ISAPI limits. The HTTP-host
+        # capabilities advertise a max (180 on the DS-TCG406-E); the API
+        # layer clamps this to the camera's real range before sending.
+        config['SubscribeEvent'].setdefault('heartbeat', '30')
+        config['SubscribeEvent'].setdefault('eventMode', 'all')
+
+        config.setdefault('enabled', 'true' if self.active else 'false')
+
+        with HikvisionCamera(self.ip_address, self.port, self.username, self.password) as cam_api:
+            result = cam_api.set_http_host(config)
+        if result.get("status") == "success":
+            return ''
+        reason = self._without_event_secret(result.get("error") or result.get("status"))
+        _logger.warning("Camera %s (id %s) did not accept the address for its events: %s", self.name, self.id, reason)
+        return reason
+
+    def action_set_http_host(self):
         for rec in self:
             if rec.brand == 'hikvision':
-                # Парсиране на rec.server_setup във вложен речников формат.
-                config = {}
-                if rec.server_setup:
-                    config = parse_server_setup(rec.server_setup)
-
-                # Приложете дефолтни стойности за липсващи ключове.
-                config.setdefault('id', '1')
-                # Embed the camera's sub-serial (deviceUUID) in the callback URL
-                # so every notification - ANPR event AND heartbeat - carries the
-                # camera's identity in the path. The webhook then identifies the
-                # camera by this token, which is stable behind NAT (where the
-                # source/body IPs are not). Falls back to the plain path until a
-                # Check Connection has populated sub_serial_number.
-                default_url = '/ipcam/anpr/event'
-                if rec.sub_serial_number:
-                    default_url = '/ipcam/anpr/event/%s' % rec.sub_serial_number
-                config.setdefault('url', default_url)
-                config.setdefault('protocolType', 'HTTP')
-                config.setdefault('parameterFormatType', 'XML')
-                config.setdefault('addressingFormatType', 'ipaddress')
-                config.setdefault('ipAddress', get_local_ip())
-                config.setdefault('portNo', '80')
-                config.setdefault('userName', '')
-                config.setdefault('httpAuthenticationMethod', 'none')
-
-                # Process nested ANPR block.
-                if not isinstance(config.get('ANPR'), dict):
-                    config['ANPR'] = {}
-                config['ANPR'].setdefault('detectionUpLoadPicturesType', 'all')
-
-                # Process nested SubscribeEvent block.
-                if not isinstance(config.get('SubscribeEvent'), dict):
-                    config['SubscribeEvent'] = {}
-                # Keep the default within typical ISAPI limits. The HTTP-host
-                # capabilities advertise a max (180 on the DS-TCG406-E); the API
-                # layer clamps this to the camera's real range before sending.
-                config['SubscribeEvent'].setdefault('heartbeat', '30')
-                config['SubscribeEvent'].setdefault('eventMode', 'all')
-
-                config.setdefault('enabled', 'true' if rec.active else 'false')
-
-                with HikvisionCamera(rec.ip_address, rec.port, rec.username, rec.password) as cam_api:
-                    result = cam_api.set_http_host(config)
-                    if result.get("status") == "success":
-                        return self.balloon_success(
-                            title=_("HTTP Host Configuration Set"),
-                            message=_("HTTP host configuration set successfully.")
-                        )
-                    else:
-                        return self.balloon_danger_sticky(
-                            title=_("HTTP Host Configuration Set Failed"),
-                            message=_("Failed to set HTTP host configuration: %s") % result.get("error")
-                        )
+                refused = rec._send_http_host()
+                if refused:
+                    return self.balloon_danger_sticky(
+                        title=self.env._("HTTP Host Configuration Set Failed"),
+                        message=self.env._("Failed to set HTTP host configuration: %s", refused)
+                    )
+                return self.balloon_success(
+                    title=self.env._("HTTP Host Configuration Set"),
+                    message=self.env._("HTTP host configuration set successfully.")
+                )
             else:
                 rec.message_post(body="HTTP host configuration not implemented for brand " + rec.brand)
         return True
@@ -1044,9 +1166,9 @@ class CctvCamera(models.Model):
     def _expected_push_target(self):
         """Where THIS system expects the camera to send its notifications.
 
-        Exactly what Set HTTP Host would write: the operator's server_setup
-        values with the module defaults on top - the identity-carrying URL
-        included once the sub-serial is known. The self-test compares the
+        Exactly what Set Push Server Information would write: the operator's server_setup
+        values with the module defaults on top, and the address with the key
+        of the camera. The self-test compares the
         camera's live configuration against this, so a stale destination
         (an old server, the legacy identity-less path) is a named problem
         instead of a quietly ageing heartbeat.
@@ -1057,13 +1179,10 @@ class CctvCamera(models.Model):
             if '=' in line:
                 key, value = line.split('=', 1)
                 values[key.strip()] = value.strip()
-        url = '/ipcam/anpr/event'
-        if self.sub_serial_number:
-            url = '/ipcam/anpr/event/%s' % self.sub_serial_number
         return {
             'ipAddress': values.get('ipAddress') or get_local_ip(),
             'portNo': values.get('portNo') or '80',
-            'url': values.get('url') or url,
+            'url': self._event_address(values.get('url')),
             # The address THIS server actually runs on - the third leg of
             # the check. A migrated server_setup faithfully carries the OLD
             # server's address, and a setup pressed in that state would aim
@@ -1422,7 +1541,7 @@ class CctvCamera(models.Model):
                 for key in ('ipAddress', 'hostName', 'portNo', 'url',
                             'protocolType', 'heartbeat'):
                     if host.get(key) not in (None, ''):
-                        details.append('  %s: %s' % (key, host.get(key)))
+                        details.append('  %s: %s' % (key, self._without_event_secret(host.get(key))))
                 got_host = host.get('ipAddress') or host.get('hostName')
                 if not got_host:
                     problems.append(self.env._(
@@ -1430,7 +1549,7 @@ class CctvCamera(models.Model):
                         "recognitions never reach this system. Run the camera "
                         "setup again."))
                     return
-                # VALIDATED against what Set HTTP Host would write, not just
+                # VALIDATED against what Set Push Server Information would write, not just
                 # displayed: on a live park one camera pointed at one old
                 # address, two at another, with the legacy identity-less
                 # path - and the only visible sign was a quietly ageing
@@ -1440,7 +1559,7 @@ class CctvCamera(models.Model):
                 details.append('  %s' % self.env._(
                     "expected by this system: %(host)s:%(port)s %(url)s",
                     host=expected['ipAddress'], port=expected['portNo'],
-                    url=expected['url']))
+                    url=self._without_event_secret(expected['url'])))
                 details.append('  %s' % self.env._(
                     "this server runs on: %(local)s", local=local_ip))
                 # Three-way check: the camera's live target, the stored
@@ -1454,7 +1573,7 @@ class CctvCamera(models.Model):
                         problems.append(self.env._(
                             "The camera correctly sends to this server "
                             "(%(local)s), but the stored setup says "
-                            "%(cfg)s - pressing Set HTTP Host would aim it "
+                            "%(cfg)s - pressing Set Push Server Information would aim it "
                             "BACK at the old address. Fix the address in "
                             "the camera's Server Setup first (or remove "
                             "its ipAddress line to use this server's own).",
@@ -1465,7 +1584,7 @@ class CctvCamera(models.Model):
                             "server runs on %(local)s - an address "
                             "inherited from the old server. Fix the "
                             "camera's Server Setup (or remove its "
-                            "ipAddress line) before running Set HTTP Host.",
+                            "ipAddress line) before pressing Set Push Server Information.",
                             cfg=expected['ipAddress'], local=local_ip))
                 if (got_host not in (expected['ipAddress'], local_ip)
                         or (got_host == expected['ipAddress']
@@ -1473,18 +1592,18 @@ class CctvCamera(models.Model):
                     problems.append(self.env._(
                         "The camera sends its events to %(got)s:%(got_port)s "
                         "while this system expects %(want)s:%(want_port)s - "
-                        "run Set HTTP Host on the camera again.",
+                        "press Set Push Server Information on the camera again.",
                         got=got_host, got_port=host.get('portNo') or '80',
                         want=expected['ipAddress'],
                         want_port=expected['portNo']))
                 if (host.get('url') or '') != expected['url']:
                     problems.append(self.env._(
                         "The event address is \"%(got)s\" while this system "
-                        "expects \"%(want)s\" (it carries the camera's own "
-                        "identity - without it the camera is recognised by "
-                        "address alone, which breaks behind NAT). Run Set "
-                        "HTTP Host on the camera again.",
-                        got=host.get('url') or '', want=expected['url']))
+                        "expects \"%(want)s\" (it ends with the camera's own "
+                        "secret key, shown here as ***). Press Set Push Server "
+                        "Information on the camera again.",
+                        got=self._without_event_secret(host.get('url') or ''),
+                        want=self._without_event_secret(expected['url'])))
                 if self.last_seen:
                     silent_for = (fields.Datetime.now()
                                   - self.last_seen).total_seconds()

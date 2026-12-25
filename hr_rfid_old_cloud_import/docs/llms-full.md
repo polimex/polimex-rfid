@@ -2,7 +2,7 @@
 id: hr_rfid_old_cloud_import
 title: RFID Polimex Old Cloud Import
 module: hr_rfid_old_cloud_import
-module_version: 19.0.1.3.0
+module_version: 19.0.1.3.1
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Import access control data from my.polimex.online and schoolsafety.online
-last_updated: '2026-11-23'
-source_digest: sha256:fe1f4b4cba2c05b127016658ea8bee28d3bfad698d411f62d6ef6b71c6af96ec
+last_updated: '2026-12-25'
+source_digest: sha256:9d7c5887ba61ca6263a7f1fc1f119ca39598a91f9761b8a402751883ef1d4d1c
 depends:
 - hr_rfid
 entities:
@@ -42,7 +42,7 @@ counts:
   models: 3
   views: 2
   access_rules: 3
-  record_rules: 0
+  record_rules: 3
   crons: 0
   images: 2
 images:
@@ -64,7 +64,7 @@ chunking:
 ---
 
 
-# RFID Polimex Old Cloud Import - `hr_rfid_old_cloud_import` v19.0.1.3.0
+# RFID Polimex Old Cloud Import - `hr_rfid_old_cloud_import` v19.0.1.3.1
 
 Import access control data from my.polimex.online and schoolsafety.online
 
@@ -76,7 +76,7 @@ Import access control data from my.polimex.online and schoolsafety.online
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_old_cloud_import`
-- **Version**: `19.0.1.3.0`
+- **Version**: `19.0.1.3.1`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex
@@ -100,6 +100,22 @@ https://schoolsafety.online
 * Import All Access Control Groups.
 * Import all Access Users Rights.
 * Import all User Events.
+
+#### Usage
+
+1. Switch on the developer mode (the menu is shown only there).
+2. As an administrator of the access control, open RFID System > Hardware
+   Manager > Old Cloud Import.
+3. Choose the cloud, paste the access token from your account there and press
+   "Check Connection & continue".
+4. Tick the people to import and press "Start Full Import".
+
+The access token is used for this import only. It is cleaned from Odoo together
+with the window, about an hour after it was typed; after that the import asks
+for it again.
+
+When the old cloud cannot be read, the window says what to check. The exact
+reason is in the log of the server, without the access token.
 
 #### Running the import again
 
@@ -160,20 +176,20 @@ Python class `OldCloudImportusers` in `models/import_wizard.py:38`.  TransientMo
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `do_import` | Boolean | Do Import |  | ✓ | Tick the user to include them in the import run. Auto-set to True when you chang |
-| `import_as` | Selection | Import As |  | ✓ | Whether this particular user becomes an hr.employee or a res.partner in Odoo. De |
+| `do_import` | Boolean | Do Import |  | ✓ | Tick the user to include them in the import run. Auto-set to True when you change Import As. |
+| `import_as` | Selection | Import As |  | ✓ | Whether this particular user becomes an hr.employee or a res.partner in Odoo. Defaults from the welcome wizard's Default Import As; override per row. |
 | `u_id` | Integer | Internal ID |  | ✓ | Numeric user ID in the source cloud. Used as the dedup key during import. |
-| `u_code` | Char | User code |  | ✓ | External / facility user code from the source cloud (often the RFID card number) |
-| `u_name` | Char | User name |  | ✓ | Display name as stored in the source cloud — used as Odoo record name when the s |
-| `u_fname` | Char | First Name |  | ✓ | First name field from the source cloud. Maps to res.partner.firstname / hr.emplo |
+| `u_code` | Char | User code |  | ✓ | External / facility user code from the source cloud (often the RFID card number). |
+| `u_name` | Char | User name |  | ✓ | Display name as stored in the source cloud — used as Odoo record name when the structured first/second/last name fields are empty. |
+| `u_fname` | Char | First Name |  | ✓ | First name field from the source cloud. Maps to res.partner.firstname / hr.employee personal name. |
 | `u_sname` | Char | Second Name |  | ✓ | Middle / second name field from the source cloud. |
 | `u_lname` | Char | Last Name |  | ✓ | Last name / surname field from the source cloud. |
-| `d_id` | Integer | Department ID |  | ✓ | Numeric department ID from the source cloud. Translated to a local hr.department |
-| `d_name` | Char | Department Name |  | ✓ | Department display name from the source cloud — shown here for human cross-check |
-| `c_id` | Integer | Company ID |  | ✓ | Numeric company ID from the source cloud. Translated to a local res.company via  |
+| `d_id` | Integer | Department ID |  | ✓ | Numeric department ID from the source cloud. Translated to a local hr.department via the welcome-wizard mapping. |
+| `d_name` | Char | Department Name |  | ✓ | Department display name from the source cloud — shown here for human cross-check. |
+| `c_id` | Integer | Company ID |  | ✓ | Numeric company ID from the source cloud. Translated to a local res.company via company_dict. |
 | `c_name` | Char | Company Name |  | ✓ | Company display name from the source cloud — shown here for human cross-check. |
-| `json_data` | Char | Json Data |  | ✓ | Full raw JSON record from the source cloud, kept for audit and for replay if the |
-| `import_id` | Many2one → \`hr.rfid.old.cloud.import.wiz\` | Import |  | ✓ | Parent import-run wizard this user row belongs to. Set automatically when the wi |
+| `json_data` | Char | Json Data |  | ✓ | Full raw JSON record from the source cloud, kept for audit and for replay if the import needs to be re-run after a mapping fix. |
+| `import_id` | Many2one → \`hr.rfid.old.cloud.import.wiz\` | Import |  | ✓ | Parent import-run wizard this user row belongs to. Set automatically when the wizard fetches the user list. |
 
 #### Notable methods
 
@@ -189,21 +205,27 @@ Python class `OldCloudImportWiz` in `models/import_wizard.py:119`.  TransientMod
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
+| `url_token` | Char | Url Token |  | ✓ |  |
 | `default_department` | Many2one → \`hr.department\` | Default Department |  | ✓ | Use this department if Employee have no Company and Department |
 | `force_default_department` | Boolean | Force Default Department |  | ✓ | Force use only this department for selected import |
 | `default_company` | Many2one → \`res.partner\` | Default Company |  | ✓ | Use this company if Contact have no Company and Department |
 | `force_default_company` | Boolean | Force Default Company |  | ✓ | Force use only this company for selected import |
-| `users_ids` | One2many → \`hr.rfid.old.cloud.import.users\` | Users |  | ✓ | Users discovered in the source cloud. Operator picks per-row which ones to impor |
-| `import_as` | Selection | Import As |  | ✓ | Bulk-applied default for the per-row Import As column. Changing this rewrites ev |
+| `users_ids` | One2many → \`hr.rfid.old.cloud.import.users\` | Users |  | ✓ | Users discovered in the source cloud. Operator picks per-row which ones to import and as what (contact vs employee). |
+| `import_as` | Selection | Import As |  | ✓ | Bulk-applied default for the per-row Import As column. Changing this rewrites every users_ids row. |
 | `select_all` | Boolean | Select All |  | ✓ | Master toggle that ticks/un-ticks the do_import flag on every users_ids row. |
-| `user_data` | Char | User Data |  | ✓ | Raw payload received from the source cloud's user list endpoint, kept for diagno |
+| `user_data` | Char | User Data |  | ✓ | Raw payload received from the source cloud's user list endpoint, kept for diagnostics if the row-level parse misbehaves. |
 
 #### Notable methods
 
 - **`go_back(self)`** - decorators: -
+  - touches: `ir.actions.act_window`
 - **`default_get(self, fields_list)`** - decorators: `@api.model`
   - calls `super() `default_get``
   - touches: `hr.rfid.old.cloud.import.users`
+- **`_cloud_window(self)`** - decorators: `@api.model`
+  - The first window, where the access token was typed.
+  - effects: `raise:UserError`
+  - touches: `hr.rfid.old.cloud.welcome.wiz`
 - **`get_context_list(self, field)`** - decorators: `@api.model`
 - **`get_user_data_as_dict(self, u_data, import_id, import_as)`** - decorators: `@api.model`
 - **`create_res_partner_company(self, user_id)`** - decorators: -
@@ -233,30 +255,31 @@ Python class `OldCloudImportWiz` in `models/import_wizard.py:119`.  TransientMod
 - **`import_u(self, selected=False)`** - decorators: -
   - effects: `log_info`
 - **`do_import(self)`** - decorators: -
+  - touches: `ir.actions.act_window`
 
 ### `hr.rfid.old.cloud.welcome.wiz` <a id='model-hr-rfid-old-cloud-welcome-wiz'></a>
-Python class `OldCloudWelcomeWiz` in `models/welcome_wizard.py:11`.  TransientModel (wizard).  Description: *Old Polimex Cloud Import Welcome*.
+Python class `OldCloudWelcomeWiz` in `models/welcome_wizard.py:12`.  TransientModel (wizard).  Description: *Old Polimex Cloud Import Welcome*.
 
 #### Fields
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `url_domain` | Selection | Url Domain |  | ✓ | Which legacy cloud to import from — the public Polimex cloud or the School Safet |
-| `url_token` | Char | Access token | ✓ | ✓ | Bearer token that authenticates this Odoo instance with the legacy cloud's REST  |
-| `users_count` | Integer | Users Count |  | ✓ | Number of users discovered in the source cloud after Test Connection — informati |
-| `company_dict` | Char | Company Dict |  | ✓ | Internal mapping JSON (source-cloud company ID → local res.company ID) cached af |
-| `ag_dict` | Char | Ag Dict |  | ✓ | Internal mapping JSON (source-cloud access-group ID → local hr.rfid.access.group |
-| `connection_checked` | Boolean | Connection Checked |  | ✓ | True after Test Connection succeeded and the mapping dictionaries are populated. |
-| `default_import_as` | Selection | Default Import As |  | ✓ | How users from the source cloud become Odoo records — Employees: imported into h |
+| `url_domain` | Selection | Url Domain |  | ✓ | Which legacy cloud to import from — the public Polimex cloud or the School Safety variant. Determines the API base URL used by the wizard. |
+| `url_token` | Char | Access token | ✓ | ✓ | Bearer token that authenticates this Odoo instance with the legacy cloud's REST API. Generate one from your account on the source cloud (My account → API Keys) and paste it here. |
+| `users_count` | Integer | Users Count |  | ✓ | Number of users discovered in the source cloud after Test Connection — informational, used to estimate import volume. |
+| `company_dict` | Char | Company Dict |  | ✓ | Internal mapping JSON (source-cloud company ID → local res.company ID) cached after Test Connection. Not user-editable. |
+| `ag_dict` | Char | Ag Dict |  | ✓ | Internal mapping JSON (source-cloud access-group ID → local hr.rfid.access.group ID) cached after Test Connection. Not user-editable. |
+| `connection_checked` | Boolean | Connection Checked |  | ✓ | True after Test Connection succeeded and the mapping dictionaries are populated. Gates the Import button. |
+| `default_import_as` | Selection | Default Import As |  | ✓ | How users from the source cloud become Odoo records — Employees: imported into hr.employee (full HR profile); Contacts: imported into res.partner (lighter, suitable for visitors). |
 | `import_hardware` | Boolean | Import Hardware |  | ✓ | Include webstacks, controllers, doors and readers in the import. |
 | `import_access_groups` | Boolean | Import Access Groups |  | ✓ | Include access groups and their door bindings in the import. |
-| `import_users` | Boolean | Import Users |  | ✓ | Include users (employees or contacts depending on Default Import As) and their c |
-| `import_events` | Boolean | Import Events |  | ✓ | Include the historical access-event log. May be large — disable for a faster fir |
+| `import_users` | Boolean | Import Users |  | ✓ | Include users (employees or contacts depending on Default Import As) and their card assignments. |
+| `import_events` | Boolean | Import Events |  | ✓ | Include the historical access-event log. May be large — disable for a faster first import and re-run separately later. |
 
 #### Notable methods
 
 - **`do_check_connection(self)`** - decorators: -
-  - effects: `log_warn`, `raise:ValidationError`
+  - touches: `ir.actions.act_window`
 
 
 ## Module Constants <a id='constants'></a>
@@ -303,11 +326,18 @@ Who can do what. Answer access-related questions from this section.
 | CSV id | Model | Group | R | W | C | D |
 |---|---|---|---|---|---|---|
 
-| `access_hr_rfid_old_cloud_welcome_wiz` | `model_hr_rfid_old_cloud_welcome_wiz` | `base.group_user` | ✓ | ✓ | ✓ | ✓ |
+| `access_hr_rfid_old_cloud_welcome_wiz` | `model_hr_rfid_old_cloud_welcome_wiz` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
 
-| `access_hr_rfid_old_cloud_import_wiz` | `model_hr_rfid_old_cloud_import_wiz` | `base.group_user` | ✓ | ✓ | ✓ | ✓ |
+| `access_hr_rfid_old_cloud_import_wiz` | `model_hr_rfid_old_cloud_import_wiz` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
 
-| `access_hr_rfid_old_cloud_import_users` | `model_hr_rfid_old_cloud_import_users` | `base.group_user` | ✓ | ✓ | ✓ | ✓ |
+| `access_hr_rfid_old_cloud_import_users` | `model_hr_rfid_old_cloud_import_users` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+
+
+### Record rules (ir.rule)
+
+- **`old_cloud_welcome_wiz_own_rule`** on `model_hr_rfid_old_cloud_welcome_wiz` - perms=`RWCD`, groups=`global`, domain=`[('create_uid', '=', user.id)]`
+- **`old_cloud_import_wiz_own_rule`** on `model_hr_rfid_old_cloud_import_wiz` - perms=`RWCD`, groups=`global`, domain=`[('create_uid', '=', user.id)]`
+- **`old_cloud_import_users_own_rule`** on `model_hr_rfid_old_cloud_import_users` - perms=`RWCD`, groups=`global`, domain=`[('create_uid', '=', user.id)]`
 
 
 ## Data & Automation <a id='data'></a>
@@ -322,7 +352,14 @@ XML records seeded at install and scheduled actions.
 
 ## UI & Frontend <a id='assets'></a>
 
-This module ships no frontend assets (no JavaScript, SCSS, OWL components or QWeb templates).
+Frontend files shipped by this module, by kind.
+
+
+**Asset bundles extended in the manifest**: `web.assets_tests` (tests only)
+
+
+**Other static JS/SCSS loaded by these bundles** (1): `static/tests/tours/old_cloud_import_tour.js`
+
 
 
 ## Diagrams & Screenshots <a id='images'></a>
@@ -422,7 +459,7 @@ patched out, so nothing goes to the network.
   = `'u'`/`'c'`/`'d'`/`'ag'`/`'tag'`/`'agu'`/`'placeholder'` - source TABLE
   tokens. Holders and customers both land in `res.partner`, so the reference has
   to say which of them an id came from.
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `git_log` (2)
 
@@ -438,6 +475,6 @@ Commit `f2078ff86c` (2026-05-14): [FIX] hr_rfid_old_cloud_import: smoke test mus
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_old_cloud_import`
-- Source digest: `sha256:fe1f4b4cba2c05b127016658ea8bee28d3bfad698d411f62d6ef6b71c6af96ec`
-- Generated at: `2026-11-23T10:04:46+00:00`
+- Source digest: `sha256:9d7c5887ba61ca6263a7f1fc1f119ca39598a91f9761b8a402751883ef1d4d1c`
+- Generated at: `2026-12-25T21:19:27+00:00`
 - Generator: `polimex_module_knowledge`

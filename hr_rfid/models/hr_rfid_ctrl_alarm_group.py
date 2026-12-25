@@ -1,4 +1,5 @@
 from odoo import fields, models, api
+from .command_right_mixin import RIGHT_ARM_DISARM
 
 
 class HrRfidCtrlAlarmGroup(models.Model):
@@ -6,7 +7,7 @@ class HrRfidCtrlAlarmGroup(models.Model):
     _description = 'Alarm system groups'
     # The AI connector may find alarm groups by their name.
     _mcp_search_by_name = True
-    _inherit = ['mail.thread', 'balloon.mixin']
+    _inherit = ['mail.thread', 'balloon.mixin', 'hr.rfid.command.right.mixin']
 
     name = fields.Char(
         required=True,
@@ -99,10 +100,12 @@ class HrRfidCtrlAlarmGroup(models.Model):
         return self.search([('id', 'child_of', self.ids)]).alarm_line_ids
 
     def disarm(self):
+        self._check_command_right(RIGHT_ARM_DISARM)
         lines = self._lines_of_all_levels()
         return lines.disarm() if lines else self._has_nothing_to_switch()
 
     def arm(self):
+        self._check_command_right(RIGHT_ARM_DISARM)
         lines = self._lines_of_all_levels()
         return lines.arm() if lines else self._has_nothing_to_switch()
 

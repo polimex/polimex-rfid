@@ -169,11 +169,18 @@ class SchEncoderRoom(models.Model):
 
     def toggle_hotel(self):
         self.ensure_one()
+        self.check_access('read')
         button = self.env.context.get('btn', '')
+        # On the door itself the buttons ask for the right to open and close it.
+        # The reception switches them from the room, with the rights it always
+        # needed for it, and opens no door with them.
+        self.door_id.check_access('write')
+        self.door_id.controller_id.check_access('write')
+        door = self.door_id.sudo()
         if button == 'dnd':
-            self.door_id.hb_dnd = not self.hb_dnd
+            door.hb_dnd = not self.hb_dnd
         elif button == 'clean':
-            self.door_id.hb_clean = not self.hb_clean
+            door.hb_clean = not self.hb_clean
         elif button == 'guests':
             pass
 

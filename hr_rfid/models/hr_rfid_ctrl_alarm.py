@@ -1,11 +1,12 @@
 from odoo import fields, models, api, _, SUPERUSER_ID
+from .command_right_mixin import RIGHT_ARM_DISARM
 import logging
 _logger = logging.getLogger(__name__)
 
 
 class HrRfidCtrlAlarm(models.Model):
     _name = 'hr.rfid.ctrl.alarm'
-    _inherit = ['mail.thread', 'balloon.mixin']
+    _inherit = ['mail.thread', 'balloon.mixin', 'hr.rfid.command.right.mixin']
     _description = 'Controller Alarm Lines'
     _order = 'controller_id, line_number'
 
@@ -179,6 +180,7 @@ class HrRfidCtrlAlarm(models.Model):
     # Commands to lines
 
     def disarm(self):
+        self._check_command_right(RIGHT_ARM_DISARM)
         for l in self:
             cmd_id = l.controller_id.change_output_state(l.control_output, 0, 99)
 
@@ -188,6 +190,7 @@ class HrRfidCtrlAlarm(models.Model):
         )
 
     def arm(self):
+        self._check_command_right(RIGHT_ARM_DISARM)
         for l in self:
             cmd_id = l.controller_id.change_output_state(l.control_output, 1, 99)
 
@@ -197,6 +200,7 @@ class HrRfidCtrlAlarm(models.Model):
         )
 
     def siren_off(self):
+        self._check_command_right(RIGHT_ARM_DISARM)
         for s in self:
             s.controller_id.with_user(SUPERUSER_ID).siren_state = False
         return self.balloon_success(
@@ -205,6 +209,7 @@ class HrRfidCtrlAlarm(models.Model):
         )
 
     def siren_on(self):
+        self._check_command_right(RIGHT_ARM_DISARM)
         for s in self:
             s.controller_id.with_user(SUPERUSER_ID).siren_state = True
         return self.balloon_success(

@@ -19,13 +19,17 @@ Odoo, on the server that runs it:
 # Usage
 
 1. Switch on the developer mode (the menu is shown only there).
-2. Open RFID System > Hardware Manager > Andromeda Import.
-3. Type the IP address of the Andromeda computer and the path of its database
-   file, choose what to import (people, access groups) and whether people come in
+2. As an administrator of the access control, open RFID System > Hardware Manager > Andromeda Import.
+3. Type the IP address of the Andromeda computer, the path of its database
+   file and the user name and password of that database, choose what to import (people, access groups) and whether people come in
    as employees or as contacts, then press "Check Connection & continue".
 4. In the next window choose the department or company for people that have none
    in Andromeda, tick the people to import (or "Select all") and press
    "Start Full Import".
+
+The password is used for this import only. It is cleaned from Odoo together with
+the window, about an hour after it was typed; after that the import asks for it
+again.
 
 # Running the import again
 
