@@ -124,7 +124,7 @@ class HrRfidWebstack(models.Model):
     tz_offset = fields.Char(
         string='Timezone offset',
         compute='_compute_tz_offset',
-        help='Automatically calculated timezone offset from UTC (e.g., +0200 for UTC+2). Used internally for time synchronization.',
+        help='Automatically calculated timezone offset from UTC (e.g., +0200 for UTC+2) as it is now. For information: times are converted by the timezone itself.',
     )
     time_format = fields.Char(
         compute='_compute_time_format',
@@ -567,17 +567,42 @@ class HrRfidWebstack(models.Model):
     def action_set_inactive(self):
         self.active = False
 
-    def _get_tz_offset(self):
-        self.ensure_one()
-        tz_h = int(self.tz_offset[:3], 10)
-        tz_m = int(self.tz_offset[3:], 10)
-        return timedelta(hours=tz_h, minutes=tz_m)
-
     def _local_now(self):
         """The time on the module's controllers now: the clock they are set
         to (D7) and the time their schedules are read against."""
         self.ensure_one()
-        return fields.Datetime.now() + self._get_tz_offset()
+        return self._clock_at(fields.Datetime.now())
+
+    def _clock_at(self, moment):
+        """What the module's controllers showed at ``moment`` (UTC)."""
+        self.ensure_one()
+        zone = pytz.timezone(self.tz or 'GMT')
+        return pytz.utc.localize(moment).astimezone(zone).replace(tzinfo=None)
+
+    def _utc_of_the_clock(self, local):
+        """The moment (UTC) at which the module's controllers showed ``local``.
+
+        A controller has no idea of summer time: its clock is moved when Odoo
+        next sets it (D7). So of the hour that comes twice in autumn the second
+        is meant only when it is what is on the clock now, up to five minutes
+        ahead of ours, the event being reported within an hour; an event kept
+        longer was kept by a controller out of touch, whose clock nobody had
+        moved back. For the same reason an hour that is skipped in spring was shown by a clock not yet moved.
+        """
+        self.ensure_one()
+        zone = pytz.timezone(self.tz or 'GMT')
+
+        def in_utc(summer):
+            return zone.localize(local, is_dst=summer).astimezone(pytz.utc).replace(tzinfo=None)
+
+        try:
+            return in_utc(None)
+        except pytz.NonExistentTimeError:
+            return in_utc(False)
+        except pytz.AmbiguousTimeError:
+            again = in_utc(False)
+            just_now = again - polimex.CLOCK_AHEAD <= fields.Datetime.now() <= again + timedelta(hours=1)
+            return again if just_now else in_utc(True)
 
     def action_set_webstack_settings(self):
         """
@@ -1155,7 +1180,7 @@ class HrRfidWebstack(models.Model):
         It ensures that there is only one record in the current model instance.
         The 'date' and 'time' values are combined into a string 't', with a format fix for the WiFi module.
         The 't' string is then converted into a datetime object 'ws_time' using the self.time_format specified in the model.
-        An offset is subtracted from 'ws_time' to adjust for the timezone.
+        It is turned into UTC by the clock of its own day, not of today (_utc_of_the_clock).
         If 't' cannot be converted into a datetime object, a BadTimeException is raised.
         The resulting 'ws_time' is returned.
         """
@@ -1165,7 +1190,7 @@ class HrRfidWebstack(models.Model):
         try:
             # _logger.info('------------------------t=%s, format=%s', t, self.time_format)
             ws_time = datetime.strptime(t, self.time_format)
-            ws_time -= self._get_tz_offset()
+            ws_time = self._utc_of_the_clock(ws_time)
             # _logger.info('------------------------ws_time=%s',ws_time)
         except ValueError:
             raise BadTimeException
@@ -1210,6 +1235,8 @@ class HrRfidWebstack(models.Model):
             return self.check_for_unsent_cmd(status_code, event)
 
         cmd.retries = cmd.retries + 1
+        if cmd._gives_way_to_an_emergency():
+            return self.check_for_unsent_cmd(status_code, event)
 
         if event is not None:
             event.command_id = cmd
@@ -1224,14 +1251,15 @@ class HrRfidWebstack(models.Model):
         still out, a second one handed over next to it could not be told apart
         when the answers come back (they are matched by controller and kind of
         command), and the first would be sent again in its place. So it then
-        waits its turn in the queue like any other.
+        waits its turn in the queue like any other, and behind an emergency.
 
         A command that is no longer waiting was already delivered straight to
         the module on the way here (hr.rfid.ctrl._base_command, for a module
         Odoo can reach) and must not go out a second time.
         """
         self.ensure_one()
-        if command.status == 'Wait' and not self.in_cmd_execution() and not command._held_by_the_line():
+        if command.status == 'Wait' and not self.in_cmd_execution() and not command._held_by_the_line() \
+                and not command.sudo()._next_about_an_emergency(self):
             return self._hand_over(command, status_code)
         return self.check_for_unsent_cmd(status_code)
 
@@ -1551,7 +1579,10 @@ class HrRfidWebstack(models.Model):
         })
 
         if response['c'] == 'F0':
+            # May remove the controller, and this command with it.
             command.parse_f0_response(post_data=post_data)
+        if response['c'] == 'DC' and command._erases_the_cards():
+            controller._cards_were_erased(command)
 
         if response['c'] == 'F2':
             if len(response['d']) == 10:  # card counter only
@@ -1670,39 +1701,58 @@ class HrRfidWebstack(models.Model):
                         and len(door.reader_ids) > 1
                         and bool(apb_flags[0] & door.number)
                     )
-        if response['c'] == 'FF': # Read time schedules for outputs
+        # Read time schedules for outputs. A change still on its way is newer.
+        if response['c'] == 'FF' and not command_env.search_count([
+            ('controller_id', '=', controller.id), ('cmd', '=', 'DF'),
+            ('status', 'in', ('Wait', 'Process')),
+        ], limit=1):
             byte_data = bytes.fromhex(response['d'])
-            ts_for_read = set()
+            company = self.company_id
+            rows = {row.output_number: row for row in controller.output_ts_ids}
             for out in range(controller.outputs if controller.outputs <= 8 else 8):
+                if not byte_data[out] & 0x0F and out + 1 in rows:
+                    # It goes by no schedule there.
+                    controller.with_context(from_controller=True).write({
+                        'output_ts_ids': [Command.delete(rows[out + 1].id)]})
                 if (byte_data[out] & 0x0F) > 0:
-                    ts_for_read.add(byte_data[out] & 0x0F)
-                    ts_id = self.env['hr.rfid.time.schedule'].with_company(controller.webstack_id.company_id).search(
-                        [('number', '=', byte_data[out] & 0x0F)]
-                    )
+                    # Every company has its own schedule with this number.
+                    ts_id = self.env['hr.rfid.time.schedule'].search([
+                        ('number', '=', byte_data[out] & 0x0F),
+                        ('company_id', 'in', (company.id, False)),
+                    ]).sorted(lambda ts: not ts.company_id)[:1]
                     if not ts_id:
-                        _logger.error(f'Time schedule with number {byte_data[out] & 0x0F} not found for company {controller.company_id.name}')
+                        _logger.error(
+                            'Time schedule with number %d not found for company %s',
+                            byte_data[out] & 0x0F, company.name)
+                        controller.report_sys_ev(self.env._(
+                            'Output %(output)d of the controller works by time schedule number %(number)d, and there '
+                            'is none with this number in Odoo. Create it, or decide on another one, and choose it for '
+                            'the output in the form of the controller.',
+                            output=out + 1, number=byte_data[out] & 0x0F))
                         continue
-                    controller.with_context({'from_controller':True}).write({
-                        'output_ts_ids': [Command.create({
-                            'output_number': out + 1,
-                            'time_schedule_id': ts_id.id,
-                            'controller_id': controller.id,
-                        })]
+                    row = rows.get(out + 1)
+                    values = {'output_number': out + 1, 'time_schedule_id': ts_id.id}
+                    controller.with_context(from_controller=True).write({
+                        'output_ts_ids': [
+                            Command.update(row.id, values) if row else Command.create(values)]
                     })
 
         if response['c'] == 'B0':
             # Read "cmd":{"id":31,"c":"B0","d":"01"}} - {"c":"B0","d":"01000000","e":0,"id":31}
             # Write "cmd":{"id":5,"c":"B0","d":"00010100"}} - {"c":"B0","d":"00","e":0,"id":5}
-            if int(response['d'][0:2]) == 1: # Read
-                controller.with_context(readed=True).write({
-                    'alarm_lines_setup': '%02x%02x%02x' % (
-                        int(response['d'][2:4], 16),
-                        int(response['d'][4:6], 16),
-                        int(response['d'][6:8], 16)),
-                    'alarm_sensor_events': bool(1 if (int(response['d'][6:8], 16) & (1 << 4)) == 1 else 0)
-                })
-            else: # Write
-                pass
+            # A change still on its way is newer than what was read.
+            if int(response['d'][0:2]) == 1 and not command_env.search_count([
+                ('controller_id', '=', controller.id), ('cmd', '=', 'B0'),
+                ('cmd_data', '!=', '01'), ('status', 'in', ('Wait', 'Process')),
+            ], limit=1):
+                setup = '%02x%02x%02x' % (
+                    int(response['d'][2:4], 16),
+                    int(response['d'][4:6], 16),
+                    int(response['d'][6:8], 16))
+                if setup == controller.alarm_lines_setup:
+                    controller.update_alarm_lines_setup()
+                else:
+                    controller.with_context(readed=True).write({'alarm_lines_setup': setup})
         if response['c'] == 'B1':
             if response['d'] != '00':
                 # '01 0400 0050 0010'
@@ -1779,8 +1829,17 @@ class HrRfidWebstack(models.Model):
                                     or controller.enabled_alarm_lines()),
             }
             telemetry = {'system_voltage': sys_voltage, 'input_voltage': input_voltage}
+            emergency_on_its_way = controller._emergency_on_its_way()
+            if emergency_on_its_way:
+                # Read before it is switched: shown is what was asked for.
+                bit = 1 << (polimex.EMERGENCY_FROM_ODOO_INPUT - 1)
+                state['input_states'] = input_states & ~bit | controller.input_states & bit
+            else:
+                state['emergency_not_confirmed'] = False
             changed = {name: value for name, value in state.items() if controller[name] != value}
             controller.write({**changed, **telemetry})
+            if not emergency_on_its_way:
+                controller._settle_the_emergency(command)
             if temperature != 0 or humidity != 0:
                 controller.update_th(sensor_number=0, data_dict={
                     't': temperature,
@@ -1797,18 +1856,19 @@ class HrRfidWebstack(models.Model):
                     controller.report_sys_ev(
                         _('Card count in controller and DB are different. Reload cards to solve the problem'),
                         post_data=post_data)
-        if response['c'] == 'DB':
+        # A relay controller's DB is not "output N to state S": it is 0x1F
+        # (reader and relay mask), 0x40, the answer to a card it asked about
+        # (event 64), or its emergency - and it answers with no data.
+        if response['c'] == 'DB' and command._is_emergency():
+            controller._emergency_was_switched(command)
+        elif response['c'] == 'DB' and not controller.is_relay_ctrl():
             # 00 00 00 00 01
             out_num = polimex.bytes_to_num(response['d'], 0, 1)
             out_state = polimex.bytes_to_num(response['d'], 2, 1)
             out_timer = len(response['d']) == 6
-            if out_num == 99:  # emergency control
-                controller._update_input_state(14, out_state)
-                # _logger.info('After DB Controller %s emergency state %s', controller.name, controller.emergency_state)
-            elif not out_timer and not controller.is_relay_ctrl():
-                # A relay controller's DB is not "output N to state S": it is
-                # 0x1F (reader and relay mask) or 0x40, the answer to a card
-                # it asked about (event 64).
+            if out_num == polimex.EMERGENCY_OUTPUT:
+                controller._update_input_state(polimex.EMERGENCY_FROM_ODOO_INPUT, out_state)
+            elif not out_timer:
                 controller._update_output_state(out_num, out_state)
 
         return not direct_cmd and self.check_for_unsent_cmd(200)

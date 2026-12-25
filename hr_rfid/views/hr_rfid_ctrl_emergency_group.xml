@@ -18,17 +18,17 @@
                                 <button name="emergency_on"
                                         type="object"
                                         groups="hr_rfid.hr_rfid_view_emergency_on_off"
-                                        invisible="state != 'normal'"
+                                        invisible="not can_switch_on"
                                         confirm="Are you sure to turn Emergency mode for the group"
-                                        class="oe_stat_button oe_read_only" icon="fa-free-code-camp">
+                                        class="oe_stat_button" icon="fa-free-code-camp">
                                     Turn Emergency Mode On
                                 </button>
                                 <button name="emergency_off"
                                         type="object"
                                         groups="hr_rfid.hr_rfid_view_emergency_on_off"
-                                        invisible="state != 'emergency'"
+                                        invisible="not can_switch_off"
                                         confirm="Are you sure to turn Emergency mode off for the group"
-                                        class="oe_stat_button oe_read_only" icon="fa-fire">
+                                        class="oe_stat_button" icon="fa-fire">
                                     Turn Emergency Mode Off
                                 </button>
                             </div>
@@ -42,12 +42,13 @@
                         <group class="oe_edit_only">
                             <field name="controller_ids" widget="many2many_tags"/>
                         </group>
-                        <group class="oe_read_only">
-                            <field name="controller_ids" >
+                        <group>
+                            <field name="controller_ids" readonly="1">
                                 <list edit="0" create="0">
                                     <field name="name"/>
-                                    <field name="webstack_id"/>
+                                    <field name="webstack_id" optional="show"/>
                                     <field name="emergency_state"/>
+                                    <field name="emergency_not_confirmed" optional="show"/>
                                 </list>
                             </field>
                         </group>

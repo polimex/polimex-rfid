@@ -82,3 +82,13 @@ from . import test_vending_texts_are_in_the_catalog
 from . import test_every_role_opens_what_it_is_shown
 from . import test_dates_of_access_tours
 from . import test_a_planned_change_of_department
+from . import test_the_emergency_of_a_relay_controller
+from . import test_reading_a_controller_changes_nothing_in_it
+from . import test_the_cards_follow_the_mode_of_the_controller
+from . import test_an_event_is_kept_with_its_own_time
+from . import test_a_guard_button_says_what_it_does
+from . import test_an_emergency_goes_before_everything
+from . import test_an_emergency_not_carried_out_is_told
+from . import test_an_emergency_that_waits_is_told
+from . import test_an_emergency_answered_at_once
+from . import test_two_things_about_a_controller_at_once

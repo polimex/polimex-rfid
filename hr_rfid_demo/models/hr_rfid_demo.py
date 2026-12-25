@@ -282,7 +282,7 @@ class HrRfidDemo(models.AbstractModel):
         """One report of the demo module, as the device sends it.
 
         The device speaks its own local time; the webstack turns it back into
-        UTC with the same offset (hr.rfid.webstack.get_ws_time).
+        UTC by the clock of that day (hr.rfid.webstack.get_ws_time).
 
         :param data: what the report says besides who and when - a vending
                      machine names the item and the price there
@@ -291,7 +291,7 @@ class HrRfidDemo(models.AbstractModel):
                       told from its repeat by the place and the time: two
                       sales of one second must not look like one sale
         """
-        local = moment + webstack._get_tz_offset()
+        local = webstack._clock_at(moment)
         date_format, time_format = webstack.time_format.split(" ")
         webstack.with_context(ws_skip_piggyback=True)._hw_parse_event(
             {

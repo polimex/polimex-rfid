@@ -6,6 +6,8 @@ import logging
 from datetime import timedelta
 
 from odoo.exceptions import ValidationError
+from odoo.fields import Domain
+from odoo.tools import SQL
 
 _logger = logging.getLogger(__name__)
 
@@ -318,6 +320,39 @@ class HrRfidController(models.Model):
         tracking=True,
         inverse='_inverse_emergency_state',
         help='Emergency mode status:\n- No Emergency: Normal operation\n- Group Emergency: Activated by software/group trigger, all doors unlock\n- Hardware Emergency: Activated by physical emergency button, cannot be overridden remotely')
+
+    emergency_asked_from = fields.Integer(
+        string='Emergency Being Checked',
+        readonly=True,
+        copy=False,
+        help='Set while the controller is being asked whether its hardware emergency still lasts: '
+             'the number of the first status reading that can tell. 0 when there is nothing to ask.'
+    )
+    emergency_not_confirmed = fields.Boolean(
+        string='Waiting for an Answer',
+        readonly=True,
+        copy=False,
+        help='The emergency was switched on or off from Odoo and the controller has not confirmed it yet. '
+             'Until it does, its doors may be other than what is shown.'
+    )
+    cards_rewrite = fields.Selection([
+        ('erasing', 'Erasing the old ones'),
+        ('writing', 'Writing them again'),
+        ('not_erased', 'The old ones were not erased'),
+    ], string='Renewal of the Cards',
+        readonly=True,
+        copy=False,
+        index='btree_not_null',
+        help='After a change of the mode all cards are erased from the controller and then written again for the '
+             'doors as they are now. "Reload cards" and the first reading of a new controller erase them too: '
+             'when the controller does not confirm it, that is shown here. Empty when there is nothing to renew.'
+    )
+    cards_written_to = fields.Integer(
+        string='Cards Renewed To',
+        readonly=True,
+        copy=False,
+        help='The last card written so far, while all cards are being written again.'
+    )
 
     mode = fields.Integer(
         string='Controller Mode',
@@ -685,21 +720,174 @@ class HrRfidController(models.Model):
             c.emergency_input_when_open = any(
                 im.i_number == number and not im.i_mask for im in c.input_mask_ids)
 
-    @api.depends('input_states')
+    @api.depends('input_states', 'inputs', 'hw_version')
     def _compute_emergency_state(self):
         for c in self:
             if c.inputs > 0:
-                soft = c._get_input_state(14)
-                hard = c._get_input_state(c.inputs)
+                soft = c._get_input_state(polimex.EMERGENCY_FROM_ODOO_INPUT)
+                hard = c._held_by_its_own_input()
                 c.emergency_state = (soft and 'soft') or (hard and 'hard') or 'off'
             else:
                 c.emergency_state = 'off'
 
     def _inverse_emergency_state(self):
         for c in self.with_user(SUPERUSER_ID):
-            if c.emergency_state != 'hard':
-                c.change_output_state(99, c.emergency_state == 'soft' and 1 or 0)
-                c._update_input_state(14, c.emergency_state == 'soft' and 1 or 0)
+            if c.emergency_state == 'hard':
+                continue
+            on = int(c.emergency_state == 'soft')
+            if not c._takes_emergency_from_odoo():
+                # Nothing is sent, so nothing is shown as open.
+                c._update_input_state(polimex.EMERGENCY_FROM_ODOO_INPUT, 0)
+                if on:
+                    c.report_sys_ev(self.env._(
+                        'The controller cannot be switched to emergency from here: its firmware does '
+                        'not support it. Its doors stay as they are, open them on site.'))
+            elif not on and c._waits_for_its_fire_alarm():
+                # Told to end it, every controller locks its doors for a moment
+                # before it looks at the input again
+                # (RL115_m123_747_1_DC.asm:8687, RF115_747_2.asm:9805).
+                c.report_sys_ev(self.env._(
+                    'The emergency was not switched off: the fire alarm connected to the controller was still on '
+                    'when it last reported, so its doors stay open. Once the alarm is over, switch the emergency '
+                    'off again.'))
+                c.read_status()
+            else:
+                c._switch_the_emergency(on)
+            c.invalidate_recordset(['emergency_state'])
+
+    def _switch_the_emergency(self, on):
+        """Shown at once, and as not confirmed until the controller answers."""
+        self.ensure_one()
+        asked_last = self._emergency_on_its_way()[-1:]
+        # Before it is sent: a module Odoo reaches answers at once.
+        self._emergency_is_asked_for(on)
+        if asked_last and int(asked_last.cmd_data[2:4], 16) == on:
+            return
+        if self.is_relay_ctrl():
+            self._base_command('DB', '%s%02X%s' % (
+                polimex.EMERGENCY_COMMAND_START, on, polimex.RELAY_EMERGENCY_UNUSED_BYTES))
+        else:
+            self.change_output_state(polimex.EMERGENCY_OUTPUT, on)
+        if not self._emergency_commands():
+            # Carried out in a way of its own, without the queue.
+            self.emergency_not_confirmed = False
+
+    def _emergency_is_asked_for(self, on):
+        self.ensure_one()
+        self.emergency_not_confirmed = True
+        self._update_input_state(polimex.EMERGENCY_FROM_ODOO_INPUT, on)
+
+    def _emergency_commands(self, *more):
+        self.ensure_one()
+        commands = self.env['hr.rfid.command'].sudo()
+        return commands.search(
+            commands._emergency_domain() & Domain([('controller_id', '=', self.id), *more]), order='id')
+
+    def _emergency_on_its_way(self):
+        """The emergency asked for and not answered yet, on or off."""
+        return self._emergency_commands(('status', 'in', ('Wait', 'Process')))
+
+    def _held_by_its_own_input(self):
+        """The fire alarm connected to the controller opens its doors."""
+        self.ensure_one()
+        return self.hw_version not in polimex.NO_EMERGENCY_HW_VERSIONS and self.inputs > 0 \
+            and self._get_input_state(self.inputs)
+
+    def _waits_for_its_fire_alarm(self):
+        """Its own fire alarm holds the doors, and it will say when that ends.
+
+        One that never says it is told to close instead: left to its alarm, its
+        doors would stay open for good. With the alarm still on it opens them
+        again at once and reports it (TURN131_747_1.asm:9508, 3073)."""
+        return self._held_by_its_own_input() \
+            and self._firmware_since(polimex.EMERGENCY_END_TOLD_SINCE_BY_HW_VERSION)
+
+    def _emergency_was_switched(self, command):
+        """The controller has carried the emergency out, on or off."""
+        self.ensure_one()
+        if command._newer_about_the_same():
+            return
+        self._update_input_state(polimex.EMERGENCY_FROM_ODOO_INPUT, command.cmd_data[2:4] == '01')
+        self.emergency_not_confirmed = False
+
+    def _emergency_was_not_switched(self, command):
+        """Refused, or no answer came. Shown is what was before it, until the
+        controller tells how it is."""
+        self.ensure_one()
+        on = command.cmd_data[2:4] == '01'
+        self.emergency_not_confirmed = True
+        self._update_input_state(polimex.EMERGENCY_FROM_ODOO_INPUT, not on)
+        command._note_in_the_controllers_log(self.env._(
+            'The emergency was not switched on: the controller did not confirm it. Its doors may still be '
+            'locked, open them on site. After that check the connection and switch the emergency on again.'
+        ) if on else self.env._(
+            'The emergency was not switched off: the controller did not confirm it. Its doors may still be open. '
+            'Check the connection and switch the emergency off again.'))
+        self.read_status()
+
+    def _firmware_since(self, versions):
+        """The firmware is not older than the one ``versions`` names for this
+        hardware. False for a hardware that is not in it."""
+        self.ensure_one()
+        since = versions.get(self.hw_version)
+        return bool(since) and int(self.sw_version or 0) >= since
+
+    def _takes_emergency_from_odoo(self):
+        self.ensure_one()
+        if self.is_relay_ctrl():
+            return self._firmware_since(polimex.RELAY_EMERGENCY_SINCE_BY_HW_VERSION)
+        return self.hw_version not in polimex.NO_EMERGENCY_HW_VERSIONS
+
+    def _emergency_in_event_19(self, number, software, dt):
+        """What a report of an emergency says.
+
+        :param number: the number in the reader byte, 0 at the end of an
+            emergency - on every controller but the relay one, which sends 3
+            whatever happened and tells in the second number of ``dt``: 3 on,
+            0 off, 64 more when Odoo asked for it
+        :return: (from Odoo, on, it may just as well be the end)
+        """
+        self.ensure_one()
+        if not self._firmware_since(polimex.RELAY_EMERGENCY_SINCE_BY_HW_VERSION):
+            return software, number > 0, False
+        digits = (dt or '')[6:12]
+        if len(digits) != 6 or not digits.isdigit():
+            return software, number > 0, False
+        told = int(digits[1::2])
+        software = bool(told & 64)
+        return (
+            software, bool(told & 7),
+            not software and self.mode == polimex.RELAY_MODE_EMERGENCY_END_LIKE_START,
+        )
+
+    def _ask_whether_the_emergency_lasts(self):
+        """Read the status; the answer is taken by _settle_the_emergency."""
+        for c in self.with_user(SUPERUSER_ID):
+            out = self.env['hr.rfid.command'].sudo().search([
+                ('controller_id', '=', c.id), ('cmd', '=', 'B3'), ('status', '=', 'Process'),
+            ], order='id desc', limit=1)
+            # Before the reading: a module Odoo reaches answers at once. One
+            # already out may have been answered before the report.
+            c.emergency_asked_from = out.id + 1
+            c.read_status()
+
+    def _settle_the_emergency(self, command):
+        """The controller told its inputs: if it was asked whether its hardware
+        emergency lasts, end the one of its group when it does not."""
+        self.ensure_one()
+        if not self.emergency_asked_from or command.id < self.emergency_asked_from:
+            return
+        if self._get_input_state(polimex.EMERGENCY_FROM_ODOO_INPUT):
+            # Opened from Odoo it does not show its own input
+            # (RL115_m123_747_1_DC.asm:10734): asked again later.
+            return
+        self.emergency_asked_from = 0
+        if self.emergency_state == 'hard':
+            return
+        self.report_sys_ev(self.env._('Emergency from Hardware Deactivated'), sys_ev_dict={
+            'timestamp': fields.Datetime.now(), 'event_action': '19',
+        })
+        self.emergency_group_id._end_with_the_last_one()
 
     @api.depends('mode')
     def _compute_controller_mode(self):
@@ -800,16 +988,150 @@ class HrRfidController(models.Model):
         return True
 
     def button_reload_cards(self):
-        cmd_env = self.env['hr.rfid.command'].with_user(SUPERUSER_ID)
-        self._base_command('DC', '0303')
-        self._base_command('DC', '0404')
-
-        for door in self.door_ids:
-            self.env['hr.rfid.card.door.rel'].reload_door_rels(door)
+        for c in self:
+            Rel = self.env['hr.rfid.card.door.rel']
+            if c.cards_rewrite:
+                # The rights are brought up to date, the cards go in portions.
+                Rel = Rel.with_context(no_hardware_commands=True)
+                for door in c.door_ids.with_env(Rel.env):
+                    Rel.reload_door_rels(door)
+                c._write_all_cards_again()
+            else:
+                # The cards only: 0404 would empty the events not yet reported.
+                c._base_command('DC', '0303')
+                for door in c.door_ids:
+                    Rel.reload_door_rels(door)
         return self.balloon_success(
             title=_("Controller cards reload"),
             message=_("This will take time. For more information check controller's commands")
         )
+
+    def _write_all_cards_again(self):
+        """Every card again, for the doors as the controller serves them now.
+
+        The controller keeps the rights of a card by reader (by relay on a
+        relay controller) and does not turn them over when its mode changes
+        (command D5, RF180_749_3_DC.asm:15010): they would open other doors.
+        So they are erased first; _cron_write_the_cards writes them after that.
+        """
+        for c in self.with_user(SUPERUSER_ID):
+            # What waits is for the doors as they were, and is erased anyway.
+            self.env['hr.rfid.command'].sudo().search([
+                ('controller_id', '=', c.id), ('status', '=', 'Wait'),
+                '|', '&', ('cmd', '=', 'D1'), ('rights_mask', '!=', False),
+                '&', ('cmd', '=', 'DC'), ('cmd_data', '=', '0303'),
+            ]).unlink()
+            c.write({'cards_rewrite': 'erasing', 'cards_written_to': 0})
+            c.with_context(rfid_only_queue=True).delete_all_cards_cmd()
+
+    def _cards_were_erased(self, command):
+        """The controller answered the erasing: now the cards can be written."""
+        self.ensure_one()
+        if self.cards_rewrite not in ('erasing', 'not_erased') or command._newer_erasing():
+            return
+        self.write({'cards_rewrite': 'writing', 'cards_written_to': 0})
+        self._wake_the_writing_of_the_cards()
+
+    def _keeps_cards_for_its_doors(self):
+        """Cards left in the controller may open a door.
+
+        Not where there is no door (a vending machine), nor where the controller
+        itself says that it holds no cards (T/RH, T_RH_io44_V2_746.asm:5688). A
+        temperature controller keeps its sensors in their place. How many cards
+        one holds is not known before it has described itself."""
+        self.ensure_one()
+        return bool(self.door_ids) and not self.is_temperature_ctrl() \
+            and not (self.last_f0_read and not self.max_cards_count)
+
+    def _cards_were_not_erased(self, command):
+        """The erasing asked for after a change of the mode, by "Reload cards"
+        or for a new controller was refused or not answered. After a change of
+        the mode nothing is written before it: the cards would only be added to
+        the old rights. With the other two the cards were queued behind it and
+        still go out."""
+        self.ensure_one()
+        self.cards_rewrite = 'not_erased'
+        command._note_in_the_controllers_log(self.env._(
+            'The old cards were not erased from the controller, so they may still open its doors, also doors they '
+            'have no access to. Check the connection and press "Reload cards" in the Actions menu of the controller.'))
+
+    @api.model
+    def _wake_the_writing_of_the_cards(self):
+        job = self.env.ref('hr_rfid.hr_rfid_write_cards_cron', raise_if_not_found=False)
+        if job:
+            job.sudo()._trigger()
+        else:
+            _logger.warning(
+                'The job hr_rfid.hr_rfid_write_cards_cron is missing: the cards are erased from a controller '
+                'and are not written again.')
+
+    def _wait_for_the_portion_being_written(self):
+        """A change of a card and a portion of the cards written at the same
+        moment do not see each other. Both touch the controller, so the later
+        one is run again and sees what the other did."""
+        for c in self:
+            if c.cards_rewrite:
+                c.flush_recordset(['cards_written_to'])
+                self.env.cr.execute(SQL(
+                    'UPDATE hr_rfid_ctrl SET cards_written_to = cards_written_to WHERE id = %s', c.id))
+
+    @api.model
+    def _cron_write_the_cards(self):
+        """Write the cards of the controllers that have erased them, in
+        portions: each is kept as soon as it is ready."""
+        cron = self.env['ir.cron']
+        controllers = self.sudo().search([('cards_rewrite', '=', 'writing')], order='id')
+        left = len(controllers)
+        cron._commit_progress(remaining=left)
+        for c in controllers:
+            while c.cards_rewrite == 'writing':
+                try:
+                    c._write_a_portion_of_cards()
+                    done = c.cards_rewrite != 'writing'
+                    left -= done
+                    in_time = cron._commit_progress(processed=int(done), remaining=left)
+                except polimex.RUN_AGAIN_ERRORS as error:
+                    self.env.cr.rollback()
+                    _logger.info(
+                        'The cards of controller %s are written at the next run: it was changed meanwhile (%s).',
+                        c.id, error)
+                    self._wake_the_writing_of_the_cards()
+                    break
+                if not in_time:
+                    # The scheduler runs the rest right after.
+                    return
+
+    def _write_a_portion_of_cards(self):
+        """The next cards of the controller, every one with all its doors."""
+        self.ensure_one()
+        Rel = self.env['hr.rfid.card.door.rel'].with_context(ws_no_publish=True)
+        of_this_one = [('door_id', 'in', self.door_ids.ids)]
+        # A many2one compared with 0 is compared with NULL and finds nothing.
+        after = [('card_id', '>', self.cards_written_to)] if self.cards_written_to else []
+        rels = Rel.search(
+            [*of_this_one, *after],
+            order='card_id.id, id', limit=polimex.CARDS_IN_A_PORTION)
+        last = rels[-1:].card_id
+        # First of all: from here on nobody changes a card of it beside us.
+        self.write({
+            'cards_written_to': last.id or 0,
+            'cards_rewrite': 'writing' if len(rels) == polimex.CARDS_IN_A_PORTION else False,
+        })
+        self.env.flush_all()
+        rels |= Rel.search([*of_this_one, ('card_id', '=', last.id)])
+        for card, its_rels in rels.grouped('card_id').items():
+            try:
+                with self.env.cr.savepoint():
+                    its_rels._create_add_card_command()
+            except polimex.RUN_AGAIN_ERRORS:
+                raise
+            except Exception:
+                _logger.exception('Card %s cannot be written to controller %s.', card.id, self.id)
+                self.report_sys_ev(self.env._(
+                    'Card %(card)s was not written to the controller, so it does not open its doors. Check the '
+                    'card and its access groups, then press "Reload cards" in the Actions menu of the controller.',
+                    card=card.internal_number))
+        self.webstack_id._ws_publish_next_command()
 
     def _get_alarm_line_state(self, zone_number):
         self.ensure_one()
@@ -1080,7 +1402,7 @@ class HrRfidController(models.Model):
             old_alarm_lines_setup = ctrl.alarm_lines_setup
             super(HrRfidController, ctrl).write(vals)
             new_ext_db = ctrl.external_db
-            if 'alarm_sensor_events' in vals.keys():
+            if not from_controller and 'alarm_sensor_events' in vals.keys():
                 ctrl.write_alarm_line_setup()
             if 'alarm_lines_setup' in vals.keys() and vals['alarm_lines_setup'] != old_alarm_lines_setup:
                 ctrl.update_alarm_lines_setup()
@@ -1366,8 +1688,8 @@ class HrRfidController(models.Model):
             ctrlB0 = []
             data = new_data or c.alarm_lines_setup
             if len(data) == 6:
-                c.alarm_sensor_events = bool(1 if (int(data[4:6], 16) & (1 << 4)) == 1 else 0)
-                for number in range(self.alarm_lines):
+                c.alarm_sensor_events = bool(int(data[4:6], 16) & 0x10)
+                for number in range(c.alarm_lines):
                     ctrlB0.append({
                         'enableAC': not bool(1 if (int(data[0:2], 16) & (1 << number)) == (1 << number) else 0),
                         'enableDC': not bool(1 if (int(data[2:4], 16) & (1 << number)) == (1 << number) else 0),

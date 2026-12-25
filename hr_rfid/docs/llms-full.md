@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.9
+module_version: 19.0.2.38.10
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-25'
-source_digest: sha256:0a304fca7a7828ca7d586a3b524586653e33f0e580839ee17c86958432c30353
+source_digest: sha256:d08b6e42f887ff75274b2e99b1d04337b0edea642e275deec89e33cc58fbeac1
 depends:
 - hr
 - contacts
@@ -61,7 +61,7 @@ counts:
   views: 109
   access_rules: 82
   record_rules: 44
-  crons: 8
+  crons: 9
   images: 8
 images:
 - path: static/description/icon.png
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.9
+# RFID Access Control - `hr_rfid` v19.0.2.38.10
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.9`
+- **Version**: `19.0.2.38.10`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -343,6 +343,9 @@ Public holidays are entered by an administrator or a Time Off officer.
    - RFID → Doors
    - View current door states
    - Remote open/close doors
+   - On an alarm line or an alarm group, **Disarm** and **Arm** do what they say.
+     A group switches its own lines and those of all groups under it; a group
+     that is partly armed, or has groups under it, offers both
 
 3. **Zone Notifications**
    - On a zone, the **Notifications** tab: each row picks an action (for
@@ -504,7 +507,7 @@ access_group.emergency_open()
 - **"The answers to "..." came damaged in N attempts"** in a controller's system events - the controller answers, but what arrives is spoiled on the way: a loose or too long cable, noise, a bad termination. The command is sent again by itself, up to five times, and only then closed as unsuccessful with the error "Bad CRC from Controller". Check the cable between the module and the controller, then send the command again from Events > Commands. A door opened or closed from the screen is not sent a second time; look at the door.
 - **"The module is writing firmware to one of its controllers..." or "A program is connected to the controllers through the module..."** in a controller's system events - the module uses its line to the controllers for something else and takes no commands meanwhile. Nothing is lost and there is nothing to do: changes of cards and settings stay "Command Waiting for Webstack Communication" and are offered to the module again about every minute until it takes them ("Commands Rest Until" of the module holds the moment). The line is written once for the whole time. A door opened or closed from the screen in that time is not carried out later; its line says so - press the button again once the line is free.
 - **"No answer came to "..."" for the clock or the status reading** in a controller's system events - the controller stopped answering its routine upkeep. The line is written once, when the silence starts, not at every clock setting after it.
-- **A command has been waiting for weeks** - a change made while a module is out of touch is not lost: a card taken away or a new schedule waits, however long, and goes to the controller when the module reports again. Until then the controller works with what it had. When the module is replaced with the wizard, the new one gets them. All other commands are removed after 14 days.
+- **A command has been waiting for weeks** - a change made while a module is out of touch is not lost: a card taken away or a new schedule waits, however long, and goes to the controller when the module reports again. Until then the controller works with what it had. When the module is replaced with the wizard, the new one gets them. An emergency switched on or off waits in the same way. All other commands are removed after 14 days.
 - **Saving the IO table of an iCON180 leaves its alarm lines as they are.** In the rows "On Delay" and "Off Delay" only Out1 - Out4, the delays to leave and to enter, are saved: the controller keeps the state of its alarm lines in Out5 - Out8. Odoo reads the two rows first; if the controller does not answer, they are not changed, its system events say so and the table shows the old delays - save it again. On a hotel RF189 only this table says which alarm lines the controller watches, with Out8 of the row "On Delay": add 1 for line 1, 2 for line 2, 4 for line 3 and 8 for line 4 (5 = lines 1 and 3, 0 = none). Left as it was when the table was opened, the lines stay as they are. A change starts to work after the power of the controller is switched off and on again. The table shows it once the controller has taken it; if it does not, its system events say "The alarm lines were not switched" - set Out8 again and save.
 - **A door can be opened for up to 255 seconds.** Open / close doors refuses a longer time: the controllers cannot count more. On iCON50, iCON110 and iCON111 98 and 99 seconds are given as 97: these two numbers mean something else to them.
 - **"Not sent again" when a command is sent again** - something newer was asked about the same card or setting (the card was taken away after it was given). Sending the old command would bring the old state back. If the newer command has failed, send that one again.
@@ -513,7 +516,16 @@ access_group.emergency_open()
 - **"A card was used at a controller that has not described itself yet"** in a controller's system events - the controller is known only by its number and has not answered what it is, so it has no readers yet. A 100.1 module keeps the passage and sends it again once the controller is described; the report is also kept in the event. If the controller never answers, its passages are noted and accepted so that the module's other reports are not held back; ask it again with "Reload Controller Information" in the Actions menu of the controller.
 - **"A vending machine asked how much credit a card has, and the vending add-on is not installed here"** - the site has a vending controller but not the vending add-on (`hr_rfid_vending`); the request is logged and the machine gets no credit. With the add-on installed, a machine is served over the classic connection and in real time alike.
 - **"The number "..." is longer than the 10 characters a card number holds. Nothing was saved."** or **"Card number must be exactly 10 digits"** - a card number has 10 digits (a 4-byte number, as "5 digits + 5 digits" or as one 10-digit number). A longer number, such as a 7-byte card number written as one decimal number, is refused when it is imported or sent through the API; it is never cut to fit. A number plate is checked after its spaces and dashes are dropped.
-- **Old passages arriving** - a module that was out of touch sends its stored passages when it is back, with their own dates. Each is recorded and counts for attendance on its own day. A passage that is more than 10 minutes old when it arrives, and comes after a newer one of the same person, does not change who is shown inside a zone, and does not change the anti-passback state of their card. A passage stamped later than the server's own time (a controller with its clock ahead) is not counted as the newer one.
+- **Old passages arriving** - a module that was out of touch sends its stored passages when it is back, with their own dates. Each is recorded and counts for attendance on its own day. A passage that is more than 10 minutes old when it arrives, and comes after a newer one of the same person, does not change who is shown inside a zone, and does not change the anti-passback state of their card. A passage stamped later than the server's own time (a controller with its clock ahead) is not counted as the newer one. The hour of a passage is read by the clock of its own day, also when the clocks changed since. Of the hour that comes twice in autumn the second is taken only for a passage reported within the hour (a clock of a controller up to 5 minutes ahead is allowed for); one reported later is taken for the first, as nobody had moved the clock of a controller that was out of touch.
+- **"The controller cannot be switched to emergency from here..."** in a controller's system events, and **"Not all doors are open"** when an emergency group is switched on - a relay controller takes an emergency from Odoo with firmware 7.47 or newer. An older one keeps its doors as they are: open them on site, or have its firmware updated. An iCON50 takes none with any firmware and has no input for a fire alarm: its door is always opened on site.
+- **"The emergency signal changed. The controller is asked whether it ended; the doors stay open until it answers."** in a controller's system events - a relay controller for two readers reports the end of an emergency in the same words as its start. Odoo reads its state and switches the group off only when the controller says that the signal is gone. While it does not answer, it is asked again every few minutes.
+- **The cards are written again after a change of the mode of a controller** - a controller keeps the rights of a card by reader, and in another mode the same reader belongs to another door. Once the controller confirms the new mode, its cards are erased and then written for its doors as they are now, a portion at a time; until they are written, a card may not open. A line above the form of the controller says so while it lasts. Another change of the mode meanwhile starts from the beginning. Neither this nor **Reload cards** erases the passages the controller still keeps.
+- **"The old cards were not erased from the controller, so they may still open its doors"** in a controller's system events - the controller did not confirm that its cards are gone. They are erased after a change of its mode, by **Reload cards**, and when a new controller is read for the first time. After a change of the mode the cards are not written over the old ones, because the old rights may open doors nobody was given; in the other two cases the cards already queued still go out and are added to them. Check the connection and press **Reload cards** in the Actions menu of the controller; the warning on its form goes away when the cards are erased.
+- **"The emergency was not switched on"** or **"The emergency was not switched off: the controller did not confirm it"** in a controller's system events - the controller refused the command or did not answer it. Go to its doors first: they may still be locked, or still be open. An emergency goes to the module before everything that waits for it, cards included, and is tried several times. Until the controller answers, "Waiting for an Answer" is shown on it and its group has both buttons, to switch the emergency on and off.
+- **"The controller has not confirmed the emergency yet"** or **"The controller has not confirmed the end of the emergency yet"** in a controller's system events - a minute has passed and the module has no connection, or its line to the controllers is in use by a program. Go to the doors: they may still be locked, or still be open. It is said once; the command keeps its place in the queue and goes out by itself, however late, so if the emergency is over by then, switch it off in Odoo too.
+- **"Not all doors are closed"** when an emergency group is switched off - the fire alarm connected to the listed controllers is still on, and it keeps their doors open. They are asked again at once. When the alarm on site is over and the group is still in emergency, switch it off again. The system events of such a controller say **"The emergency was not switched off: the fire alarm connected to the controller was still on..."**. A turnstile and older firmware never report that their fire alarm is over, so they are told to close with the group; if the alarm is still on, they open again by themselves.
+- **"Output ... of the controller works by time schedule number ..., and there is none with this number in Odoo"** in a controller's system events - the schedule was set before the controller came to Odoo, and what the form shows for this output is not what the controller does. Create the schedule and choose it for the output in the form of the controller, or choose another one: the choice is written to the controller.
+- **"Nothing was switched"** when an alarm group is armed or disarmed - there are no alarm lines in it and in the groups under it. Add lines to it first.
 - **"A controller with serial number ... answered on this module, and one of the same type and serial number is registered as ..."** in a module's system events - a controller turned up by itself on a module while the same type and serial number is on record under another module of the company. That is how a controller looks when its module was replaced, and setting it up as a new one would erase the cards in it, so it was not added. If this module replaces the other one, use **Get controllers from ...** in the Actions menu of this module. Two different controllers may carry one serial number - the system holds it unique only within a module - and both are kept when they come with their serial numbers on record, from a transfer or a survey of the hardware.
 - **A module that is not accepted keeps its passages** - a module is not accepted when nobody has registered it here, when it is switched off (archived), or when the key it shows is not the one on record. An older 10.3 module in that position is refused in a way it understands (the access log shows its reports answered with 403): it keeps every passage in the controller and offers it again about every ten seconds, so nothing is lost while the module waits to be registered or switched on - the passages come in as soon as it is accepted. A controller holds a limited number of events, so do not leave a working site unaccepted for long. A 100.1 module is told the same in its reply. A module nobody registered leaves only a line in the server log; a switched-off module and a wrong key are written in the module's system events.
 - **A passage that could not be processed** - when the system fails to process a passage a module reports, the module is told to keep it and send it again; a passing fault loses no passage. The failure is written in the module's system events with the report as it came. An older 10.3 module holds back the controller's other passages while it repeats one, so after five refusals the passage is accepted and stays only in that system event. A controller's question about a card (may it pass, how much credit it has) is never asked again later: its answer is for the person standing there.
@@ -1207,6 +1219,7 @@ Python class `HrRfidCommands` in `models/hr_rfid_command.py:30`.  Model.  Inheri
 | `asked_at` | Datetime | Asked At |  | ✓ | When the command was last asked for: when it was created, when the same button was pressed again while it was still waiting, or when it was marked to be sent again. A door opened or closed from the screen that has not gone out within a minute of this is closed and is not sent later. |
 | `sent_at` | Datetime | Sent At |  | ✓ | When the command was last handed to the module. A command that gets no answer shortly after that is handed over again, or closed as failed. |
 | `sent_on_channel` | Boolean | Sent in Real Time |  | ✓ | Set when the command was last handed to the module over its real-time connection. The module knows such a command by its number, so it can be handed over again right after a reconnect without being carried out twice. A command handed over in the reply to a report of the module has no number the module knows. |
+| `delay_told_at` | Datetime | Delay Reported |  | ✓ | When the system events of the controller said that this emergency has not been confirmed yet. It is said once each time the emergency is asked for. |
 | `alarm_delays_asked` | Char | Alarm Delays to Write |  | ✓ | Set on a command that reads the row "On Delay" or "Off Delay" of the IO table: the new delays, written once the controller has told which alarm lines are on. Empty when the row is only read. |
 | `single_attempt` | Boolean | Sent Once |  | ✓ | Set on a command that is handed to the module only once: an answer to something the controller asked at that moment (may this card open the door, how much credit does it have), a door opened or closed from the screen, or routine upkeep that its schedule repeats anyway. Left without an answer, it is closed as failed instead of being sent again later. |
 | `pin_code` | Char | Pin Code (debug info) |  | ✓ | PIN code associated with the card for this command. Used for debugging purposes. |
@@ -1219,6 +1232,7 @@ Python class `HrRfidCommands` in `models/hr_rfid_command.py:30`.  Model.  Inheri
 
 - **`_compute_cmd_name(self)`** - decorators: `@api.depends`
 - **`resend_action(self)`** - decorators: -
+  - effects: `sudo`
 - **`read_controller_information_cmd(self, controller)`** - decorators: `@api.model`
 - **`read_cards_cmd(self, controller, position=0, count=0)`** - decorators: `@api.model`
 - **`read_readers_mode_cmd(self, controller)`** - decorators: `@api.model`
@@ -1255,10 +1269,10 @@ Python class `HrRfidCommands` in `models/hr_rfid_command.py:30`.  Model.  Inheri
   - touches: `hr.rfid.card.door.rel`
 - **`_next_waiting(self, webstack)`** - decorators: `@api.model`
   - The next command to hand to this module: the oldest one that waits.
-- *17 more not listed*
+- *21 more not listed*
 
 ### `hr.rfid.command` <a id='model-hr-rfid-command'></a>
-Python class `HrRfidCommandWs` in `models/hr_rfid_command_ws.py:33`.  Model.  Inherits: `hr.rfid.command`.
+Python class `HrRfidCommandWs` in `models/hr_rfid_command_ws.py:34`.  Model.  Inherits: `hr.rfid.command`.
 
 #### Notable methods
 
@@ -1266,11 +1280,11 @@ Python class `HrRfidCommandWs` in `models/hr_rfid_command_ws.py:33`.  Model.  In
   - calls `super() `create``
 - **`_ws_republish_cron(self)`** - decorators: `@api.model`
   - Re-publish commands stuck in Process on real-time-online modules.
-  - effects: `log_info`, `log_warn`, `sudo`
+  - effects: `log_warn`, `sudo`
   - touches: `hr.rfid.webstack`
 
 ### `hr.rfid.ctrl.output.ts` <a id='model-hr-rfid-ctrl-output-ts'></a>
-Python class `HrRfidControllerOutputTS` in `models/hr_rfid_ctrl.py:17`.  Model.  Description: *Output TS for Controllers*.
+Python class `HrRfidControllerOutputTS` in `models/hr_rfid_ctrl.py:19`.  Model.  Description: *Output TS for Controllers*.
 
 #### Fields
 
@@ -1290,7 +1304,7 @@ Python class `HrRfidControllerOutputTS` in `models/hr_rfid_ctrl.py:17`.  Model. 
 - **`_compute_display_name(self)`** - decorators: `@api.depends`
 
 ### `hr.rfid.ctrl.input.mask` <a id='model-hr-rfid-ctrl-input-mask'></a>
-Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:76`.  Model.  Description: *Input Mask for Controllers*.  Default order: `i_number`.
+Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:78`.  Model.  Description: *Input Mask for Controllers*.  Default order: `i_number`.
 
 #### Fields
 
@@ -1311,7 +1325,7 @@ Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:76`.  Model.  Desc
   - effects: `with_context`
 
 ### `hr.rfid.ctrl` <a id='model-hr-rfid-ctrl'></a>
-Python class `HrRfidController` in `models/hr_rfid_ctrl.py:141`.  Model.  Inherits: `mail.thread`, `balloon.mixin`.  Description: *Controller*.  Default order: `webstack_id, ctrl_id`.
+Python class `HrRfidController` in `models/hr_rfid_ctrl.py:143`.  Model.  Inherits: `mail.thread`, `balloon.mixin`.  Description: *Controller*.  Default order: `webstack_id, ctrl_id`.
 
 #### Fields
 
@@ -1345,6 +1359,10 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:141`.  Model.  Inheri
 | `siren_state` | Boolean | Siren State |  | - | Current state of the alarm siren. True = Siren is active/sounding, False = Siren is silent. Automatically controlled by alarm triggers. |
 | `emergency_group_id` | Many2one → \`hr.rfid.ctrl.emergency.group\` | Emergency Group |  | ✓ | Emergency group this controller belongs to. When any controller in the group enters emergency mode, all controllers in the group will also activate emergency mode. |
 | `emergency_state` | Selection | Emergency State |  | - | Emergency mode status: - No Emergency: Normal operation - Group Emergency: Activated by software/group trigger, all doors unlock - Hardware Emergency: Activated by physical emergency button, cannot be overridden remotely |
+| `emergency_asked_from` | Integer | Emergency Being Checked |  | ✓ | Set while the controller is being asked whether its hardware emergency still lasts: the number of the first status reading that can tell. 0 when there is nothing to ask. |
+| `emergency_not_confirmed` | Boolean | Waiting for an Answer |  | ✓ | The emergency was switched on or off from Odoo and the controller has not confirmed it yet. Until it does, its doors may be other than what is shown. |
+| `cards_rewrite` | Selection | Renewal of the Cards |  | ✓ | After a change of the mode all cards are erased from the controller and then written again for the doors as they are now. "Reload cards" and the first reading of a new controller erase them too: when the controller does not confirm it, that is shown here. Empty when there is nothing to renew. |
+| `cards_written_to` | Integer | Cards Renewed To |  | ✓ | The last card written so far, while all cards are being written again. |
 | `mode` | Integer | Controller Mode |  | ✓ | Operating mode that defines how many doors/devices this controller manages and how they are configured. Different hardware models support different modes. |
 | `mode_selection` | Selection | Controller mode | ✓ | - | Door control mode for standard access controllers. One door mode uses all resources for a single door, two door mode splits resources between two doors. |
 | `mode_selection_4` | Selection | Doors mode | ✓ | - | Door control mode for advanced access controllers that support up to 4 doors. Each door can have independent access rules and schedules. |
@@ -1419,13 +1437,18 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:141`.  Model.  Inheri
   - effects: `sudo`
   - touches: `hr.rfid.ctrl`
 - **`button_reload_cards(self)`** - decorators: -
-  - touches: `hr.rfid.card.door.rel`, `hr.rfid.command`
+  - effects: `with_context`
+  - touches: `hr.rfid.card.door.rel`
+- **`_wake_the_writing_of_the_cards(self)`** - decorators: `@api.model`
+  - effects: `log_warn`, `sudo`
+- **`_cron_write_the_cards(self)`** - decorators: `@api.model`
+  - Write the cards of the controllers that have erased them, in portions: each is kept as soon as it is ready.
+  - effects: `log_info`, `sudo`
+  - touches: `ir.cron`
 - **`change_io_table(self, new_io_table, line=0, no_command=False, alarm_lines='')`** - decorators: -
   - :param alarm_lines: OUT8 of row 27, given only when the person changed it on a controller whose alarm lines are switched there
   - effects: `raise:ValidationError`
-- **`is_alarm_ctrl(self, hw_version=None)`** - decorators: -
-- **`is_relay_ctrl(self, hw_version=None)`** - decorators: -
-- *45 more not listed*
+- *47 more not listed*
 
 ### `hr.rfid.ctrl.alarm` <a id='model-hr-rfid-ctrl-alarm'></a>
 Python class `HrRfidCtrlAlarm` in `models/hr_rfid_ctrl_alarm.py:6`.  Model.  Inherits: `mail.thread`, `balloon.mixin`.  Description: *Controller Alarm Lines*.  Default order: `controller_id, line_number`.
@@ -1496,10 +1519,13 @@ Python class `EmergencyGroup` in `models/hr_rfid_ctrl_emergency_group.py:4`.  Mo
 | `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns this emergency group. Used to separate emergency groups between different companies in a multi-company setup. |
 | `controller_ids` | One2many → \`hr.rfid.ctrl\` | Controller |  | ✓ | List of controllers that belong to this emergency group. When emergency mode is activated, all controllers in this group will switch to emergency state together. |
 | `state` | Selection | State |  | - | Current state of the emergency group: • Normal: All controllers operating normally • Emergency: Emergency mode activated - doors may unlock or follow special rules |
+| `can_switch_on` | Boolean | Can Switch On |  | - | Computed from the controllers of the group: one is not in emergency, or has not confirmed it yet. |
+| `can_switch_off` | Boolean | Can Switch Off |  | - | Computed from the controllers of the group: one is in emergency, or has not confirmed that it ended. |
 
 #### Notable methods
 
 - **`_compute_state(self)`** - decorators: `@api.depends`
+- **`_compute_can_switch(self)`** - decorators: `@api.depends`
 - **`emergency_on(self)`** - decorators: -
 - **`emergency_off(self)`** - decorators: -
 
@@ -2062,7 +2088,7 @@ Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:82`.  Model.  Inher
 | `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Select which company this module belongs to. Controllers and access rights will be managed within this company context. |
 | `shared_company_ids` | Many2many → \`res.company\` | Shared With |  | ✓ | Other companies that use this module together with the owner company. They can see its controllers, doors and readers and grant access to their own people with their own access groups. Setting up the module and its hardware, and how long its events are kept, stay with the owner company. |
 | `tz` | Selection | Timezone |  | ✓ | Select the timezone where this module is physically located. This ensures accurate time synchronization between the module and Odoo for access logs and schedules. |
-| `tz_offset` | Char | Timezone offset |  | - | Automatically calculated timezone offset from UTC (e.g., +0200 for UTC+2). Used internally for time synchronization. |
+| `tz_offset` | Char | Timezone offset |  | - | Automatically calculated timezone offset from UTC (e.g., +0200 for UTC+2) as it is now. For information: times are converted by the timezone itself. |
 | `time_format` | Char | Time Format |  | - | Time format used by this module based on its hardware version. Automatically determined. |
 | `serial` | Char | Serial number |  | ✓ | Unique 6-digit serial number printed on the module hardware. This is automatically detected when the module connects to Odoo. Contact support if you need to register a new module. |
 | `active` | Boolean | Active |  | ✓ | Enable this to allow the module to communicate with Odoo. When disabled, the module will not be able to send events or receive commands. Useful for maintenance or troubleshooting. |
@@ -2487,65 +2513,76 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `controllers/polimex.py`
 
-- **`RUN_AGAIN_ERRORS`** *(collection)* = `(*PG_CONCURRENCY_EXCEPTIONS_TO_RETRY, ConcurrencyError)`  - line 9
-- **`MAX_DIRECT_EXECUTE`** *(scalar)* = `10`  - line 11
-- **`MAX_DIRECT_EXECUTE_TIME`** *(scalar)* = `5`  - line 12
-- **`CMD_ANSWER_TIMEOUT_S`** *(scalar)* = `15`  - line 19
-- **`CMD_MAX_RETRIES`** *(scalar)* = `5`  - line 21
-- **`MOMENT_COMMAND_WAIT_S`** *(scalar)* = `60`  - line 26
-- **`FAILED_EVENT_REFUSALS_MAX`** *(scalar)* = `5`  - line 38
-- **`OLD_CLOUD_EVENT_PATH`** *(scalar)* = `'/v11'`  - line 40
-- **`MODULE_NOT_ACCEPTED_HTTP_STATUS`** *(scalar)* = `403`  - line 45
-- **`MODULE_KEY`** *(expression)* = `re.compile('[0-9A-Fa-f]{4}')`  - line 50
-- **`UNPROVISIONED_MODULE_KEY`** *(scalar)* = `'0000'`  - line 51
-- **`EVENT_ASKS_THE_SERVER`** *(scalar)* = `64`  - line 55
-- **`ROUTINE_COMMANDS`** *(collection)* = `('D7', 'B3')`  - line 59
-- **`ERROR_NO_ANSWER`** *(scalar)* = `'30'`  - line 62
-- **`ERROR_NOT_SENT`** *(scalar)* = `'32'`  - line 65
-- **`ERROR_NOT_BUILT`** *(scalar)* = `'4'`  - line 68
-- **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 69
-- **`ERROR_ANSWER_DAMAGED`** *(scalar)* = `'22'`  - line 73
-- **`ERROR_LINE_WRITES_FIRMWARE`** *(scalar)* = `'15'`  - line 78
-- **`ERROR_LINE_IS_BRIDGED`** *(scalar)* = `'23'`  - line 79
-- **`ERRORS_LINE_TAKEN`** *(collection)* = `(ERROR_LINE_WRITES_FIRMWARE, ERROR_LINE_IS_BRIDGED)`  - line 80
-- **`ERROR_NO_ROOM`** *(scalar)* = `'24'`  - line 83
-- **`LINE_TAKEN_PAUSE_S`** *(scalar)* = `60`  - line 85
-- **`ERROR_ANSWER_NOT_KEPT`** *(scalar)* = `'95'`  - line 92
-- **`READS_THAT_BRING_DATA`** *(collection)* = `('F0', 'F2', 'F3', 'F4', 'F6', 'F9', 'FB', 'FF', 'B3')`  - line 95
-- **`OUTPUT_STAYS_ON_AT_99_HW_VERSIONS`** *(collection)* = `('6', '8', '12')`  - line 102
-- **`OUTPUT_STAYS_ON`** *(scalar)* = `99`  - line 103
-- **`OUTPUT_TURNS_OVER`** *(scalar)* = `98`  - line 104
-- **`OUTPUT_LONGEST`** *(scalar)* = `255`  - line 105
-- **`OUTPUT_KEEPS_COUNTING_HW_VERSIONS`** *(collection)* = `('10', '11', '14', '17')`  - line 109
-- **`TURNSTILE_HW_VERSION`** *(scalar)* = `'9'`  - line 112
-- **`EMERGENCY_INPUT_BY_HW_VERSION`** *(collection)* = `{'9': (9, 747), '10': (10, 747), '11': (5, 746), '17': (9, 746)}`  - line 116
-- **`INPUTS_IN_A_MASK_BYTE`** *(scalar)* = `7`  - line 119
-- **`INPUT_MASK_BYTES`** *(scalar)* = `2`  - line 120
-- **`TURNSTILE_COUNTING_OUTPUT`** *(scalar)* = `3`  - line 121
-- **`ALARM_STATE_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('10', '14')`  - line 125
-- **`ALARM_STATE_IO_LINES`** *(collection)* = `(27, 28)`  - line 126
-- **`ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('14',)`  - line 129
-- **`ALARM_LINES_IO_LINE`** *(scalar)* = `27`  - line 130
-- **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 133
-- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 136
-- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 153
-- **`NO_OUTPUT_SCHEDULES_HW_VERSIONS`** *(collection)* = `(*VENDING_HW_VERSIONS, '25')`  - line 157
-- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 164
-- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 173
-- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 180
-- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 191
-- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 192
-- **`TS_HOURS_LENGTH`** *(expression)* = `8 * 4 * 8`  - line 195
-- **`TS_HOLIDAY_ROW`** *(scalar)* = `7`  - line 196
-- **`HOLIDAY_LIST_NUMBER`** *(scalar)* = `8`  - line 201
-- **`HOLIDAYS_IN_A_LIST`** *(scalar)* = `32`  - line 202
-- **`NO_HOLIDAYS_HW_VERSIONS`** *(collection)* = `('12',)`  - line 204
-- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 213
-- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 214
-- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 215
-- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 219
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 220
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 713
+- **`RUN_AGAIN_ERRORS`** *(collection)* = `(*PG_CONCURRENCY_EXCEPTIONS_TO_RETRY, ConcurrencyError)`  - line 10
+- **`MAX_DIRECT_EXECUTE`** *(scalar)* = `10`  - line 12
+- **`MAX_DIRECT_EXECUTE_TIME`** *(scalar)* = `5`  - line 13
+- **`CLOCK_AHEAD`** *(expression)* = `timedelta(minutes=5)`  - line 17
+- **`CMD_ANSWER_TIMEOUT_S`** *(scalar)* = `15`  - line 24
+- **`CMD_MAX_RETRIES`** *(scalar)* = `5`  - line 26
+- **`MOMENT_COMMAND_WAIT_S`** *(scalar)* = `60`  - line 31
+- **`FAILED_EVENT_REFUSALS_MAX`** *(scalar)* = `5`  - line 43
+- **`OLD_CLOUD_EVENT_PATH`** *(scalar)* = `'/v11'`  - line 45
+- **`MODULE_NOT_ACCEPTED_HTTP_STATUS`** *(scalar)* = `403`  - line 50
+- **`MODULE_KEY`** *(expression)* = `re.compile('[0-9A-Fa-f]{4}')`  - line 55
+- **`UNPROVISIONED_MODULE_KEY`** *(scalar)* = `'0000'`  - line 56
+- **`EVENT_ASKS_THE_SERVER`** *(scalar)* = `64`  - line 60
+- **`ROUTINE_COMMANDS`** *(collection)* = `('D7', 'B3')`  - line 64
+- **`ERROR_NO_ANSWER`** *(scalar)* = `'30'`  - line 67
+- **`ERROR_NOT_SENT`** *(scalar)* = `'32'`  - line 70
+- **`ERROR_NOT_BUILT`** *(scalar)* = `'4'`  - line 73
+- **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 74
+- **`ERROR_ANSWER_DAMAGED`** *(scalar)* = `'22'`  - line 78
+- **`ERROR_LINE_WRITES_FIRMWARE`** *(scalar)* = `'15'`  - line 83
+- **`ERROR_LINE_IS_BRIDGED`** *(scalar)* = `'23'`  - line 84
+- **`ERRORS_LINE_TAKEN`** *(collection)* = `(ERROR_LINE_WRITES_FIRMWARE, ERROR_LINE_IS_BRIDGED)`  - line 85
+- **`ERROR_NO_ROOM`** *(scalar)* = `'24'`  - line 88
+- **`LINE_TAKEN_PAUSE_S`** *(scalar)* = `60`  - line 90
+- **`ERROR_ANSWER_NOT_KEPT`** *(scalar)* = `'95'`  - line 97
+- **`READS_THAT_BRING_DATA`** *(collection)* = `('F0', 'F2', 'F3', 'F4', 'F6', 'F9', 'FB', 'FF', 'B3')`  - line 100
+- **`OUTPUT_STAYS_ON_AT_99_HW_VERSIONS`** *(collection)* = `('6', '8', '12')`  - line 107
+- **`OUTPUT_STAYS_ON`** *(scalar)* = `99`  - line 108
+- **`OUTPUT_TURNS_OVER`** *(scalar)* = `98`  - line 109
+- **`OUTPUT_LONGEST`** *(scalar)* = `255`  - line 110
+- **`OUTPUT_KEEPS_COUNTING_HW_VERSIONS`** *(collection)* = `('10', '11', '14', '17')`  - line 114
+- **`TURNSTILE_HW_VERSION`** *(scalar)* = `'9'`  - line 117
+- **`EMERGENCY_INPUT_BY_HW_VERSION`** *(collection)* = `{'9': (9, 747), '10': (10, 747), '11': (5, 746), '17': (9, 746)}`  - line 121
+- **`EMERGENCY_OUTPUT`** *(scalar)* = `99`  - line 124
+- **`EMERGENCY_FROM_ODOO_INPUT`** *(scalar)* = `14`  - line 125
+- **`EMERGENCY_COMMAND_START`** *(expression)* = `'%02X' % EMERGENCY_OUTPUT`  - line 127
+- **`NO_EMERGENCY_HW_VERSIONS`** *(collection)* = `('12',)`  - line 131
+- **`EMERGENCY_WAITS_S`** *(scalar)* = `60`  - line 134
+- **`RELAY_EMERGENCY_SINCE_BY_HW_VERSION`** *(collection)* = `{'31': 747}`  - line 140
+- **`RELAY_EMERGENCY_UNUSED_BYTES`** *(expression)* = `'00' * 12`  - line 141
+- **`RELAY_MODE_EMERGENCY_END_LIKE_START`** *(scalar)* = `2`  - line 144
+- **`EMERGENCY_END_TOLD_SINCE_BY_HW_VERSION`** *(collection)* = `{'6': 741, '8': 741, '10': 742, '11': 742, '17': 742, '22': 744, '31': 747}`  - line 150
+- **`CARDS_IN_A_PORTION`** *(scalar)* = `200`  - line 154
+- **`INPUTS_IN_A_MASK_BYTE`** *(scalar)* = `7`  - line 157
+- **`INPUT_MASK_BYTES`** *(scalar)* = `2`  - line 158
+- **`TURNSTILE_COUNTING_OUTPUT`** *(scalar)* = `3`  - line 159
+- **`ALARM_STATE_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('10', '14')`  - line 163
+- **`ALARM_STATE_IO_LINES`** *(collection)* = `(27, 28)`  - line 164
+- **`ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('14',)`  - line 167
+- **`ALARM_LINES_IO_LINE`** *(scalar)* = `27`  - line 168
+- **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 171
+- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 174
+- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 191
+- **`NO_OUTPUT_SCHEDULES_HW_VERSIONS`** *(collection)* = `(*VENDING_HW_VERSIONS, '25')`  - line 195
+- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 202
+- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 211
+- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 218
+- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 229
+- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 230
+- **`TS_HOURS_LENGTH`** *(expression)* = `8 * 4 * 8`  - line 233
+- **`TS_HOLIDAY_ROW`** *(scalar)* = `7`  - line 234
+- **`HOLIDAY_LIST_NUMBER`** *(scalar)* = `8`  - line 239
+- **`HOLIDAYS_IN_A_LIST`** *(scalar)* = `32`  - line 240
+- **`NO_HOLIDAYS_HW_VERSIONS`** *(collection)* = `('12',)`  - line 242
+- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 251
+- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 252
+- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 253
+- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 257
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 258
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 751
 
 ### `models/barcode_pattern.py`
 
@@ -2606,12 +2643,12 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_command_ws.py`
 
-- **`WS_CMD_REPUBLISH_TIMEOUT_S`** *(expression)* = `CMD_ANSWER_TIMEOUT_S`  - line 29
-- **`WS_CMD_MAX_RETRIES`** *(expression)* = `CMD_MAX_RETRIES`  - line 30
+- **`WS_CMD_REPUBLISH_TIMEOUT_S`** *(expression)* = `CMD_ANSWER_TIMEOUT_S`  - line 30
+- **`WS_CMD_MAX_RETRIES`** *(expression)* = `CMD_MAX_RETRIES`  - line 31
 
 ### `models/hr_rfid_ctrl.py`
 
-- **`TURNSTILE_NO_TURN_REPORT_HOURS`** *(scalar)* = `24`  - line 14
+- **`TURNSTILE_NO_TURN_REPORT_HOURS`** *(scalar)* = `24`  - line 16
 
 ### `models/hr_rfid_ctrl_time_schedule.py`
 
@@ -2671,14 +2708,14 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
 - **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:741`
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:716`
-- **`input_masks_from_bytes(data)`** - `controllers/polimex.py:725`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:754`
+- **`input_masks_from_bytes(data)`** - `controllers/polimex.py:763`
   - The first bytes of FB and DD as one number, input 1 in its lowest bit.
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:731`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:741`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:743`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:746`
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:754`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:769`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:779`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:781`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:784`
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:792`
 - **`check_pattern(pattern)`** - `models/barcode_pattern.py:58`
   - Raise :class:`PatternTooSlow` for a pattern that may not finish.
 - **`_PatternWays.of_sequence(self, items, follow)`** - `models/barcode_pattern.py:195`
@@ -3254,6 +3291,7 @@ XML records seeded at install and scheduled actions.
 - **`hr_rfid_barcode_expire_cron`** (HR RFID: Barcode answers not confirmed) on `model_hr_rfid_barcode_scan`, runs every 1 minutes, active=True
 - **`hr_rfid_barcode_reprocess_cron`** (HR RFID: Barcode requests handled again) on `model_hr_rfid_barcode_exchange`, runs every 10 minutes, active=True
 - **`hr_rfid_write_holidays_cron`** (HR RFID: Public holidays in the controllers) on `model_hr_rfid_ctrl`, runs every 1 days, active=True
+- **`hr_rfid_write_cards_cron`** (HR RFID: Cards of a controller in a new mode) on `model_hr_rfid_ctrl`, runs every 1 hours, active=True
 
 ### Data records summary
 
@@ -3261,7 +3299,7 @@ XML records seeded at install and scheduled actions.
 - `hr.rfid.event.user`: 11 record(s)
 - `hr.rfid.card.type`: 10 record(s)
 - `ir.actions.server`: 10 record(s)
-- `ir.cron`: 8 record(s)
+- `ir.cron`: 9 record(s)
 - `hr.rfid.card`: 7 record(s)
 - `onboarding.onboarding.step`: 5 record(s)
 - `hr.rfid.access.group.employee.rel`: 5 record(s)
@@ -3302,7 +3340,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.report_assets_common`, `web.report_assets_pdf`, `web.assets_unit_tests` (tests only), `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (14): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/public_holidays_tour.js`, `static/tests/tours/realtime_channel_tour.js`
+**Other static JS/SCSS loaded by these bundles** (15): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/public_holidays_tour.js`, `static/tests/tours/realtime_channel_tour.js`
 
 
 
@@ -3786,13 +3824,13 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Why this is here?!
 
-**TODO** in `models/hr_rfid_command.py:704`
+**TODO** in `models/hr_rfid_command.py:718`
 
 > Why this is here?!
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:1986`
+**TODO** in `models/hr_rfid_ctrl.py:2308`
 
 > Check if result is usless and delete command as previos function
 
@@ -3804,7 +3842,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Store command in model as in execution
 
-**TODO** in `models/hr_rfid_webstack.py:1063`
+**TODO** in `models/hr_rfid_webstack.py:1088`
 
 > Store command in model as in execution
 
@@ -3816,13 +3854,13 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Debug and test relay controller with this event
 
-**TODO** in `models/hr_rfid_webstack_hw_events.py:227`
+**TODO** in `models/hr_rfid_webstack_hw_events.py:244`
 
 > Debug and test relay controller with this event
 
 #### TODO: Reader number in relay controller hold the door 1 or 2!!!!!
 
-**TODO** in `models/hr_rfid_webstack_hw_events.py:343`
+**TODO** in `models/hr_rfid_webstack_hw_events.py:365`
 
 > Reader number in relay controller hold the door 1 or 2!!!!!
 
@@ -3968,6 +4006,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:0a304fca7a7828ca7d586a3b524586653e33f0e580839ee17c86958432c30353`
-- Generated at: `2026-12-25T19:53:58+00:00`
+- Source digest: `sha256:d08b6e42f887ff75274b2e99b1d04337b0edea642e275deec89e33cc58fbeac1`
+- Generated at: `2026-12-25T20:32:02+00:00`
 - Generator: `polimex_module_knowledge`

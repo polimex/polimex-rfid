@@ -2,7 +2,7 @@
 id: hr_rfid_site_manager
 title: RFID Site Manager
 module: hr_rfid_site_manager
-module_version: 19.0.1.5.9
+module_version: 19.0.1.5.11
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: "\n        Add classification of the access control equipment\n    "
 last_updated: '2026-12-25'
-source_digest: sha256:586fffb8f4e94f01b131c42fb8da297a0d27aabceeab94cc45ef565c6634e1eb
+source_digest: sha256:b2b11ed4cffe475c110fbb26fadee7a4cccfe441a1b3e34da20a4c17fa8566dd
 depends:
 - hr_rfid
 - web_hierarchy
@@ -71,7 +71,7 @@ chunking:
 ---
 
 
-# RFID Site Manager - `hr_rfid_site_manager` v19.0.1.5.9
+# RFID Site Manager - `hr_rfid_site_manager` v19.0.1.5.11
 
 
         Add classification of the access control equipment
@@ -85,7 +85,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_site_manager`
-- **Version**: `19.0.1.5.9`
+- **Version**: `19.0.1.5.11`
 - **Category**: Administration
 - **License**: AGPL-3
 - **Author**: Polimex Team <software@polimex.co>
@@ -530,6 +530,6 @@ Commit `50d27edfbb` (2025-11-03): [FIX] hr_rfid_site_manager: Fix XPath inherita
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_site_manager`
-- Source digest: `sha256:586fffb8f4e94f01b131c42fb8da297a0d27aabceeab94cc45ef565c6634e1eb`
-- Generated at: `2026-12-25T16:58:12+00:00`
+- Source digest: `sha256:b2b11ed4cffe475c110fbb26fadee7a4cccfe441a1b3e34da20a4c17fa8566dd`
+- Generated at: `2026-12-25T20:32:02+00:00`
 - Generator: `polimex_module_knowledge`

@@ -1,3 +1,5 @@
+from lxml import etree
+
 from odoo.tests import common, tagged
 
 
@@ -78,3 +80,9 @@ class TestSiteActions(common.TransactionCase):
         self.assertIn(self.floor1, descendants)
         self.assertIn(self.floor2, descendants)
         self.assertIn(self.subroom, descendants)
+
+    def test_a_floor_is_added_from_the_form_that_is_always_open(self):
+        """oe_read_only hid the button from whoever may change the site."""
+        form = self.env.ref("hr_rfid_site_manager.hr_rfid_site_view_form")
+        (button,) = etree.fromstring(form.arch).xpath("//button[@name='create_child']")
+        self.assertNotIn("oe_read_only", button.get("class"))

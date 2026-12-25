@@ -7,7 +7,7 @@ audience:
 - user
 summary: "\n        Add classification of the access control equipment\n    "
 last_updated: '2026-12-25'
-source_digest: sha256:586fffb8f4e94f01b131c42fb8da297a0d27aabceeab94cc45ef565c6634e1eb
+source_digest: sha256:b2b11ed4cffe475c110fbb26fadee7a4cccfe441a1b3e34da20a4c17fa8566dd
 companion_doc: llms-full.md
 ---
 

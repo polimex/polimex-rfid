@@ -16,9 +16,63 @@ from odoo.tests.common import HttpCase, TransactionCase, tagged
 
 from odoo.addons.hr_attendance_multi_rfid.tests.common import set_public_holidays_aside
 
-from ..models.hr_rfid_demo import ALSO_SIMULATED_UNTIL, SIMULATED_UNTIL
+from ..models.hr_rfid_demo import ALSO_SIMULATED_UNTIL, GRANTED, SIMULATED_UNTIL
 
 DEMO_LOG = "odoo.addons.hr_rfid_demo.models.hr_rfid_demo"
+
+
+@tagged("post_install", "-at_install", "rfid_demo")
+class TestADemoPassageKeepsItsHour(TransactionCase):
+    def test_the_night_the_clock_goes_back(self):
+        """Whoever came in is shown at the hour they came: neither side of the
+        change is an hour off."""
+        module = self.env["hr.rfid.webstack"].create(
+            {"name": "Demo WS", "serial": "234815", "tz": "Europe/Sofia"}
+        )
+        ctrl = self.env["hr.rfid.ctrl"].create(
+            {
+                "name": "Demo controller",
+                "ctrl_id": 15,
+                "webstack_id": module.id,
+                "hw_version": "11",
+                "sw_version": "746",
+                "mode": 1,
+            }
+        )
+        door = self.env["hr.rfid.door"].create(
+            {"name": "Demo door", "number": 1, "controller_id": ctrl.id}
+        )
+        self.env["hr.rfid.reader"].create(
+            {
+                "name": "Demo reader",
+                "number": 1,
+                "reader_type": "0",
+                "controller_id": ctrl.id,
+                "door_ids": [(6, 0, door.ids)],
+            }
+        )
+        employee = self.env["hr.employee"].create({"name": "Night Worker"})
+        card = self.env["hr.rfid.card"].create(
+            {
+                "number": "0012347777",
+                "card_input_type": "w34",
+                "employee_id": employee.id,
+            }
+        )
+        moments = [
+            fields.Datetime.to_datetime("2025-10-25 23:30:10"),  # 02:30, summer
+            fields.Datetime.to_datetime("2025-10-26 02:00:10"),  # 04:00, winter
+        ]
+
+        for place, moment in enumerate(moments, start=1):
+            self.env["hr.rfid.demo"]._demo_report(
+                module, ctrl, 1, card, moment, GRANTED, place=place
+            )
+
+        kept = self.env["hr.rfid.event.user"].search(
+            [("employee_id", "=", employee.id)], order="event_time"
+        )
+        self.assertEqual(kept.mapped("event_time"), moments)
 
 
 @tagged("post_install", "-at_install", "rfid_demo")

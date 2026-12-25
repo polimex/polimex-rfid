@@ -1,5 +1,6 @@
 import math
 import re
+from datetime import timedelta
 
 from odoo.exceptions import ConcurrencyError
 from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
@@ -10,6 +11,10 @@ RUN_AGAIN_ERRORS = (*PG_CONCURRENCY_EXCEPTIONS_TO_RETRY, ConcurrencyError)
 
 MAX_DIRECT_EXECUTE = 10  # command count for direct execute
 MAX_DIRECT_EXECUTE_TIME = 5  # last X seconds for counting executed cmds
+
+# How far ahead of ours the clock of a controller may run and still be taken for
+# the time now (hr.rfid.webstack._utc_of_the_clock).
+CLOCK_AHEAD = timedelta(minutes=5)
 
 # The command queue (hr.rfid.command, hr.rfid.webstack.check_for_unsent_cmd).
 #: How long a command handed to a module may stay without an answer before it
@@ -114,6 +119,39 @@ TURNSTILE_HW_VERSION = '9'
 # which the inputs' mask turns it over too: set as "active when open" there, with
 # nothing connected to it, the doors open and stay open.
 EMERGENCY_INPUT_BY_HW_VERSION = {'9': (9, 747), '10': (10, 747), '11': (5, 746), '17': (9, 746)}
+# The output and the input by which every controller knows an emergency called
+# from Odoo.
+EMERGENCY_OUTPUT = 99
+EMERGENCY_FROM_ODOO_INPUT = 14
+# How the data of such a command (DB) begins.
+EMERGENCY_COMMAND_START = '%02X' % EMERGENCY_OUTPUT
+# iCON50 has no emergency at all: its only input is an ordinary one ("There not
+# emergency input", RFL50_741_3.asm:169) and it answers output 99 with an error
+# (RFL50_740_2.asm:5083, 741_3:5104).
+NO_EMERGENCY_HW_VERSIONS = ('12',)
+# An emergency not confirmed in this many seconds is told in the log of the
+# controller: a module in touch has taken it long before.
+EMERGENCY_WAITS_S = 60
+# A relay controller takes "emergency" (DB) as 14 bytes: 99, 1 or 0, and twelve
+# it reads and does not use. Builds before these answer it with an error (E4).
+# Read in command_db of the relay iCON115 (RL115_m123_746_1_DC.asm:8233,
+# 747_1:8676, 752_4:9005). iCON EL carries the same hardware code and stops at
+# 7.39. No firmware is kept for hardware 30 and 32, so nothing is sent there.
+RELAY_EMERGENCY_SINCE_BY_HW_VERSION = {'31': 747}
+RELAY_EMERGENCY_UNUSED_BYTES = '00' * 12
+# The mode in which the same relay controller reports the end of a hardware
+# emergency in the words of its start (747_1:2269, 752_4:2335).
+RELAY_MODE_EMERGENCY_END_LIKE_START = 2
+# The controllers that report the END of a hardware emergency too, by the first
+# firmware that surely does. The others report its start only: the turnstile ('9')
+# in every build (TURN131_741_3.asm:3036, 749_3:3152), the hotel RF189 ('14'),
+# iCON EL and the builds before these. iCON130 has two kinds of 7.41, and only one
+# of them does, so it counts from 7.42.
+EMERGENCY_END_TOLD_SINCE_BY_HW_VERSION = {
+    '6': 741, '8': 741, '10': 742, '11': 742, '17': 742, '22': 744, '31': 747}
+# The rights of cards written to a controller before what is done is saved, when
+# all of them are written after a change of its mode.
+CARDS_IN_A_PORTION = 200
 # FB and DD carry the inputs seven to a byte, two bytes; every input is "active
 # when closed" from the factory.
 INPUTS_IN_A_MASK_BYTE = 7

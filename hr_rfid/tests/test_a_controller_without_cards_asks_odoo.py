@@ -215,14 +215,14 @@ class TestAControllerWithoutCardsAsksOdoo(RFIDController, HttpCase):
 
         # A day ahead, so the card and its access have long started.
         day = (fields.Datetime.now() + timedelta(days=2)).date()
-        offset = self.ctrl.webstack_id._get_tz_offset()
+        module = self.ctrl.webstack_id
         for local, expected in [
             (time(7, 59), DENIED),
             (time(8, 0), GRANTED),
             (time(18, 0), GRANTED),
             (time(18, 1), DENIED),
         ]:
-            server_now = datetime.combine(day, local) - offset
+            server_now = module._utc_of_the_clock(datetime.combine(day, local))
             with patch.object(fields.Datetime, "now", return_value=server_now):
                 self.assertEqual(
                     self._asks(self.test_card_employee),

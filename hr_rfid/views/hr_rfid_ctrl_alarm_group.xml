@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <record id="hr_rfid_ctrl_alarm_group_list_view" model="ir.ui.view">
             <field name="name">hr.rfid.ctrl.alarm.group.list.view</field>
             <field name="model">hr.rfid.ctrl.alarm.group</field>
@@ -32,23 +31,23 @@
                     </header>
                     <sheet>
                         <div class="oe_button_box" name="button_box">
-                            <button name="disarm" type="object" class="oe_stat_button text-danger oe_read_only"
+                            <button name="disarm" type="object" class="oe_stat_button text-danger"
                                     icon="fa-shield"
                                     groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                     help="DISARM all alarm sensors in this group and its sub-groups. The sensors will stop monitoring until re-armed."
                                     confirm="Are you sure to Disarm all lines in the group?"
-                                    invisible="state in ['arm','mixed']">
+                                    invisible="state in ['disarm','no_alarm'] and not child_ids">
                                 Disarm
                             </button>
-                            <button name="arm" type="object" class="oe_stat_button text-success oe_read_only"
+                            <button name="arm" type="object" class="oe_stat_button text-success"
                                     icon="fa-shield"
                                     groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                     help="ARM all alarm sensors in this group and its sub-groups. All sensors will start actively monitoring for intrusions."
                                     confirm="Are you sure to Arm all lines in the group?"
-                                    invisible="state in ['disarm','disarm']">
+                                    invisible="state in ['arm','no_alarm'] and not child_ids">
                                 Arm
                             </button>
-                            <button name="create_child" type="object" class="oe_stat_button text-primary oe_read_only"
+                            <button name="create_child" type="object" class="oe_stat_button text-primary"
                                     icon="fa-plus"
                                     help="Create a sub-group under this group for hierarchical organization (e.g., Building > Floor > Room)">
                                 Create Child
@@ -88,18 +87,19 @@
                 <hierarchy child_field="child_ids" draggable="1">
                     <field name="name"/>
                     <field name="color"/>
+                    <field name="child_ids"/>
                     <templates>
                         <t t-name="hierarchy-box">
                             <div t-attf-class="o_hierarchy_node_header d-flex justify-content-center align-items-center o_hierarchy_node_color_{{ record.color.raw_value }}">
                                 <field name="name"/>
                                 <field name="state" invisible="1"/>
                                 <button class="btn btn-link" name="disarm" type="object"
-                                        t-if="record.state.raw_value == 'arm'">
+                                        t-if="['arm', 'mixed'].includes(record.state.raw_value) or record.child_ids.raw_value.length">
                                     <i class="fa fa-universal-access text-success ms-auto"
                                        title="Disarm the Group"/>
                                 </button>
                                 <button class="btn btn-link" name="arm" type="object"
-                                        t-if="record.state.raw_value == 'disarm'">
+                                        t-if="['disarm', 'mixed'].includes(record.state.raw_value) or record.child_ids.raw_value.length">
                                     <i class="fa fa-shield text-danger ms-auto"
                                        title="Arm the Group"/>
                                 </button>
@@ -171,11 +171,13 @@
                                     <div class="o_kanban_record_bottom">
                                         <div class="oe_kanban_bottom_left">
                                             <button name="arm" type="object" title="Arm the alarm group"
+                                                    t-if="['disarm', 'mixed'].includes(record.state.raw_value) or record.child_ids.raw_value.length"
                                                     groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                                     class="btn btn-link btn-sm ps-0 pe-1">
                                                 <i class="fa fa-shield text-danger"/>
                                             </button>
                                             <button name="disarm" type="object" title="Disarm the alarm group"
+                                                    t-if="['arm', 'mixed'].includes(record.state.raw_value) or record.child_ids.raw_value.length"
                                                     groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                                     class="btn btn-link btn-sm ps-0 pe-1">
                                                 <i class="fa fa-universal-access text-success"/>
@@ -188,8 +190,10 @@
                         
                         <!-- Menu template (optional) -->
                         <t t-name="menu" t-if="!selection_mode" groups="base.group_user">
-                            <a role="menuitem" type="object" name="arm" class="dropdown-item">Arm Group</a>
-                            <a role="menuitem" type="object" name="disarm" class="dropdown-item">Disarm Group</a>
+                            <a role="menuitem" type="object" name="arm" class="dropdown-item"
+                               t-if="['disarm', 'mixed'].includes(record.state.raw_value) or record.child_ids.raw_value.length">Arm Group</a>
+                            <a role="menuitem" type="object" name="disarm" class="dropdown-item"
+                               t-if="['arm', 'mixed'].includes(record.state.raw_value) or record.child_ids.raw_value.length">Disarm Group</a>
                             <a role="menuitem" type="object" name="create_child" class="dropdown-item">Create Sub-group</a>
                             <div role="separator" class="dropdown-divider"/>
                             <a role="menuitem" type="edit" class="dropdown-item">Edit</a>
@@ -261,5 +265,4 @@
             </field>
         </record>
 
-    </data>
 </odoo>

@@ -315,8 +315,12 @@ class HrRfidWebstackWs(models.Model):
             return
         # The command that was out when the connection dropped goes first (the
         # device recognises it by its id); otherwise the next one in the queue,
-        # in the order the classic delivery uses.
-        commands = resumable[:1] or Command._next_waiting(self)
+        # in the order the classic delivery uses. An emergency goes before one
+        # whose answer is not awaited any more.
+        first = resumable[:1]
+        if first and not first._is_still_awaited() and first._gives_way_to_an_emergency():
+            first = Command
+        commands = first or Command._next_waiting(self)
         for command in commands:
             # Per-command savepoint: one command with corrupt data (send_command
             # can raise on e.g. an empty pin/rights field) must not abort the

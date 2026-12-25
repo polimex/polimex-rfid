@@ -132,6 +132,23 @@ class HrRfidWebstackHwEvents(models.Model):
                 'attributed the event to card %s', number, self.name, cards.id)
         return cards
 
+    def _hw_keep_with_no_known_card(self, controller, post_data, card_num, about, description=None):
+        """Keep what a controller reported about a card nobody here knows.
+
+        :param about: the door and the alarm line it happened at
+        """
+        controller.report_sys_ev(
+            description=description or self.env._('Could not find the card'),
+            post_data=post_data,
+            sys_ev_dict={
+                **about,
+                'timestamp': self.get_ws_time_str(post_data=post_data['event']),
+                'event_action': str(post_data['event']['event_n']),
+                'card_number': card_num or None,
+                'input_js': card_num,
+            },
+        )
+
     def _hw_parse_event(self, post_data: dict):
         self.ensure_one()
         # Helpers
@@ -308,11 +325,14 @@ class HrRfidWebstackHwEvents(models.Model):
             return self.check_for_unsent_cmd(200)
         # Emergency open
         elif event_action in [19]:
-            software = reader_b6
-            state = reader_num > 0
+            software, state, may_be_the_end = controller_id._emergency_in_event_19(reader_num, reader_b6, dt)
             msg = _("Emergency from %s %s",
                     software and _("Software") or _("Hardware"),
                     state and _("Activated") or _("Deactivated"))
+            if may_be_the_end and controller_id.emergency_state == 'hard':
+                msg = self.env._(
+                    'The emergency signal changed. The controller is asked whether it ended; '
+                    'the doors stay open until it answers.')
 
             sys_event_dict = {
                 'timestamp': self.get_ws_time_str(post_data=post_data['event']),
@@ -334,7 +354,9 @@ class HrRfidWebstackHwEvents(models.Model):
                 if state:
                     controller_id.emergency_group_id.emergency_on()
                 else:
-                    controller_id.emergency_group_id.emergency_off()
+                    controller_id.emergency_group_id._end_with_the_last_one()
+            if may_be_the_end:
+                controller_id._ask_whether_the_emergency_lasts()
 
             return self.check_for_unsent_cmd(200)
         # Exit button Open Door(1234) from IN(1234
@@ -508,18 +530,10 @@ class HrRfidWebstackHwEvents(models.Model):
                 # as that. It used to raise, and an error tells the module
                 # to keep the report - so it would have sent this one for
                 # ever and nothing after it.
-                controller_id.report_sys_ev(
-                    description=self.env._('Could not find the card') if is_card_event
-                    else self.env._('Arming or disarming was refused, and the report names no card'),
-                    post_data=post_data,
-                    sys_ev_dict={
-                        'door_id': door and door.id or False,
-                        'timestamp': self.get_ws_time_str(post_data=post_data['event']),
-                        'event_action': str(event_action),
-                        'card_number': card_num or None,
-                        'input_js': card_num,
-                    },
-                )
+                self._hw_keep_with_no_known_card(
+                    controller_id, post_data, card_num, {'door_id': door and door.id or False},
+                    None if is_card_event
+                    else self.env._('Arming or disarming was refused, and the report names no card'))
                 return self.check_for_unsent_cmd(200)
         # Siren On/Off, Zone Alarm, Zone Arm/Disarm
         elif event_action in [20, 34, 35]:
@@ -543,10 +557,12 @@ class HrRfidWebstackHwEvents(models.Model):
                 'door_id': line_id and line_id.door_id and line_id.enableAC and line_id.door_id.id or None,
                 'alarm_line_id': line_id and line_id.id or None,
             }
-            if is_card_event:  # User event only for event 35
+            if is_card_event and not card_id:
+                self._hw_keep_with_no_known_card(controller_id, post_data, card_num, event_dict)
+            elif is_card_event:  # User event only for event 35
                 event_dict.update({
                     'ctrl_addr': controller_id.ctrl_id,
-                    'card_id': card_id and card_id.id or None,
+                    'card_id': card_id.id,
                     'reader_id': reader_id and reader_id.id or None,
                     'event_time': self.get_ws_time_str(post_data['event']),
                     'event_action': line_id.armed == 'arm' and '10' or '11'

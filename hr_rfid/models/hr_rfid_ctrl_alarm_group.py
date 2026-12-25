@@ -95,18 +95,20 @@ class HrRfidCtrlAlarmGroup(models.Model):
             else:
                 g.state = 'no_alarm'
 
+    def _lines_of_all_levels(self):
+        return self.search([('id', 'child_of', self.ids)]).alarm_line_ids
+
     def disarm(self):
-        res = None
-        for g in self:
-            res = g.alarm_line_ids.disarm()
-            g.child_ids.alarm_line_ids.disarm()
-        if res:
-            return res
+        lines = self._lines_of_all_levels()
+        return lines.disarm() if lines else self._has_nothing_to_switch()
 
     def arm(self):
-        res = None
-        for g in self:
-            res = g.alarm_line_ids.arm()
-            g.child_ids.alarm_line_ids.arm()
-        if res:
-            return res
+        lines = self._lines_of_all_levels()
+        return lines.arm() if lines else self._has_nothing_to_switch()
+
+    def _has_nothing_to_switch(self):
+        return self.balloon_warning(
+            title=self.env._('Nothing was switched'),
+            message=self.env._('There are no alarm lines in this group and in the groups under it. '
+                               'Add lines to it first.'),
+        )

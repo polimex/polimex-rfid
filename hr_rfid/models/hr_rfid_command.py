@@ -242,6 +242,14 @@ class HrRfidCommands(models.Model):
         copy=False,
     )
 
+    delay_told_at = fields.Datetime(
+        string='Delay Reported',
+        help='When the system events of the controller said that this emergency has not been confirmed yet. '
+             'It is said once each time the emergency is asked for.',
+        readonly=True,
+        copy=False,
+    )
+
     alarm_delays_asked = fields.Char(
         string='Alarm Delays to Write',
         help='Set on a command that reads the row "On Delay" or "Off Delay" of the IO table: the new delays, '
@@ -332,8 +340,9 @@ class HrRfidCommands(models.Model):
         its controller yet (a card taken away while the module was out of
         touch) is kept however long it waits: deleted, the controller would
         go on letting that card in once the module is back, with nothing left
-        here to say so (_KEPT_UNTIL_DELIVERED). Everything else goes: a door
-        must not open weeks later.
+        here to say so (_KEPT_UNTIL_DELIVERED). So is an emergency, on or off
+        (_emergency_domain): it goes out however late, as it was told in the
+        log. Everything else goes: a door must not open weeks later.
 
         This method follows Odoo core patterns from:
         - ir.autovacuum: commit after each cleanup function
@@ -375,12 +384,14 @@ class HrRfidCommands(models.Model):
                             WHERE create_date < %s
                               AND NOT (
                                   COALESCE(status, '') IN ('Wait', 'Process')
-                                  AND (cmd IN %s OR (cmd = 'DC' AND cmd_data = '0303'))
+                                  AND (cmd IN %s OR (cmd = 'DC' AND cmd_data = '0303')
+                                       OR (cmd = 'DB' AND cmd_data LIKE %s AND single_attempt IS NOT TRUE))
                               )
                             ORDER BY id
                             LIMIT %s
                         )
-                    """, (cutoff_date, self._KEPT_UNTIL_DELIVERED, batch_size))
+                    """, (cutoff_date, self._KEPT_UNTIL_DELIVERED,
+                          polimex.EMERGENCY_COMMAND_START + '%', batch_size))
 
                     deleted_count = self.env.cr.rowcount
 
@@ -459,6 +470,8 @@ class HrRfidCommands(models.Model):
             or (cmd._switches_alarm_lines() and cmd.controller_id._keeps_alarm_state_in_io_table())))
         outdated = replaced.filtered(lambda cmd: not cmd._ask_again_what_still_holds())
         for c in over - replaced:
+            if c._is_emergency():
+                c.sudo().controller_id._emergency_is_asked_for(c.cmd_data[2:4] == '01')
             c.write({
                 'status': 'Wait',
                 'retries': 0,
@@ -617,6 +630,7 @@ class HrRfidCommands(models.Model):
         if rights_mask == 0:
             return
         alarm_right = bool(alarm_right)
+        ctrl._wait_for_the_portion_being_written()
         commands = self.with_user(SUPERUSER_ID)
         # What waits ahead of an erasing of all cards is erased with them.
         erasing = commands.search([
@@ -783,13 +797,17 @@ class HrRfidCommands(models.Model):
         """The next command to hand to this module: the oldest one that waits.
 
         In the order they were asked for - the set-up of a controller is a
-        sequence, and so is what happens to one card. Only a door opened or
-        closed from the screen goes before the rest: somebody stands there,
+        sequence, and so is what happens to one card. Two go before the rest:
+        an emergency (_next_about_an_emergency), and then a door opened or
+        closed from the screen: somebody stands there,
         and behind the cards of a large change it would wait past its moment
         and be closed unsent. One rule for both deliveries: the answer to a
         module's report and the real-time channel ask it here.
         """
         self._close_past_their_moment(webstack)
+        urgent = self._next_about_an_emergency(webstack)
+        if urgent:
+            return urgent
         waiting = Domain([
             ('webstack_id', '=', webstack.id),
             ('status', '=', 'Wait'),
@@ -811,10 +829,94 @@ class HrRfidCommands(models.Model):
             webstack.sudo().line_taken_until = False
         return command
 
+    @api.model
+    def _next_about_an_emergency(self, webstack):
+        """The emergency that waits for this module, on or off, and then the
+        reading that tells whether one has ended.
+
+        One tried already goes after the others: a controller that does not
+        answer must not keep the doors of the rest shut.
+        """
+        waiting = Domain([('webstack_id', '=', webstack.id), ('status', '=', 'Wait')])
+        for command in self.search(waiting & self._emergency_domain(), order='retries asc, id asc'):
+            if not command._held_by_the_line() and not command._waits_behind_another():
+                return command
+        if webstack._line_rests():
+            return self.browse()
+        return self.search(waiting & Domain('cmd', '=', 'B3'), order='id asc').filtered(
+            lambda c: c._decides_an_emergency() and not c._waits_behind_another())[:1]
+
+    @api.model
+    def _emergency_domain(self):
+        """The emergency of a controller called or ended from Odoo: what
+        _is_emergency says of one command."""
+        return Domain([
+            ('cmd', '=', 'DB'), ('single_attempt', '=', False),
+            ('cmd_data', '=like', polimex.EMERGENCY_COMMAND_START + '%'),
+        ])
+
+    def _is_emergency(self):
+        """The emergency of a controller called or ended from Odoo."""
+        self.ensure_one()
+        return self.cmd == 'DB' and not self.single_attempt \
+            and (self.cmd_data or '').startswith(polimex.EMERGENCY_COMMAND_START)
+
+    @api.model
+    def _tell_of_emergencies_that_wait(self):
+        """Say once in the log of a controller that its emergency has not been
+        confirmed for a minute: the module is out of touch, or its line is
+        taken. The command stays in the queue. Called every minute.
+        """
+        since = fields.Datetime.now() - timedelta(seconds=polimex.EMERGENCY_WAITS_S)
+        waiting = self.sudo().search(
+            self._emergency_domain() & Domain('status', 'in', ('Wait', 'Process')) & (
+                Domain('asked_at', '<=', since)
+                | (Domain('asked_at', '=', False) & Domain('create_date', '<=', since))
+            ), order='id')
+        for command in waiting:
+            told = command.delay_told_at
+            if told and told >= (command.asked_at or command.create_date) or command._newer_about_the_same():
+                continue
+            try:
+                with self.env.cr.savepoint():
+                    command.delay_told_at = fields.Datetime.now()
+                    command.controller_id.report_sys_ev(self.env._(
+                        'The controller has not confirmed the emergency yet, so its doors may still be locked. '
+                        'Open them on site. The emergency is sent by itself as soon as the module takes commands.'
+                    ) if command.cmd_data[2:4] == '01' else self.env._(
+                        'The controller has not confirmed the end of the emergency yet, so its doors may still be '
+                        'open. It is sent by itself as soon as the module takes commands.'))
+            except Exception:
+                # Tried again at the next minute; the others are told now.
+                _logger.warning(
+                    'Controller %s has not confirmed its emergency, and the line for its log could not be written.',
+                    command.controller_id.id, exc_info=True)
+
+    def _decides_an_emergency(self):
+        """This reading of the status is waited for to know whether there is one."""
+        self.ensure_one()
+        ctrl = self.controller_id
+        return ctrl.emergency_not_confirmed or 0 < ctrl.emergency_asked_from <= self.id
+
+    def _gives_way_to_an_emergency(self):
+        """This one went without an answer. Before it is handed over again: an
+        emergency that waits goes first, and an emergency lets the others pass.
+
+        :return: whether it was put back to wait
+        """
+        self.ensure_one()
+        if not self._is_emergency() and not self._next_about_an_emergency(self.webstack_id):
+            return False
+        self.status = 'Wait'
+        return True
+
     def _held_by_the_line(self):
         """Not to be handed over now: the module's line is taken and this can wait."""
         self.ensure_one()
-        return self.webstack_id._line_rests() and not self._meant_for_the_moment()
+        if not self.webstack_id._line_rests() or self._meant_for_the_moment():
+            return False
+        # An emergency is tried all the same, but not again a moment later.
+        return not self._is_emergency() or self._is_still_awaited()
 
     def _finds_the_line_taken(self, error):
         """The module did not even try: its line to the controllers is in use.
@@ -1096,7 +1198,7 @@ class HrRfidCommands(models.Model):
                 'error': error,
                 'ex_timestamp': fields.Datetime.now(),
             })
-            if routine and not was_answering:
+            if (routine and not was_answering) or command._its_failure_is_told_apart():
                 continue
             attempts = command.retries + 1
             what = cmd_names.get(command.cmd, command.cmd)
@@ -1205,7 +1307,9 @@ class HrRfidCommands(models.Model):
 
     @api.model
     def _read_statuses(self):
-        self.env['hr.rfid.ctrl'].search([('read_b3_cmd', '=', True)]).read_status()
+        self.env['hr.rfid.ctrl'].search([
+            '|', '|', ('read_b3_cmd', '=', True), ('emergency_asked_from', '>', 0),
+            ('emergency_not_confirmed', '=', True)]).read_status()
 
     def _check_save_comms(self, vals):
         save_comms = self.env['ir.config_parameter'].sudo().get_param('hr_rfid.save_webstack_communications') in [
@@ -1229,7 +1333,8 @@ class HrRfidCommands(models.Model):
         """What a command sets, as the start of its data; None when nothing.
 
         An output opened for some seconds is not set, and the outputs of a
-        relay controller never are: only a state that is to last counts.
+        relay controller never are, only its emergency: a state that is to
+        last counts.
         """
         length = self._SETS_A_STATE.get(vals['cmd'])
         data = vals.get('cmd_data')
@@ -1237,10 +1342,16 @@ class HrRfidCommands(models.Model):
             return None
         if vals['cmd'] == 'DB' and (
             vals.get('single_attempt')
-            or self.env['hr.rfid.ctrl'].sudo().browse(vals['controller_id']).is_relay_ctrl()
+            or self._opens_relays(self.env['hr.rfid.ctrl'].sudo().browse(vals['controller_id']), data)
         ):
             return None
         return data[:length]
+
+    @api.model
+    def _opens_relays(self, ctrl, data):
+        """A DB of a relay controller that is not its emergency opens relays,
+        or answers for a card: it sets nothing that lasts."""
+        return ctrl.is_relay_ctrl() and not data.startswith(polimex.EMERGENCY_COMMAND_START)
 
     @api.model
     def _about_domain(self, cmd, about):
@@ -1253,7 +1364,7 @@ class HrRfidCommands(models.Model):
         """What waits about the output or the I/O table line of this command,
         a door opened for a moment included."""
         self.ensure_one()
-        if self.cmd not in ('DB', 'D9') or not self.cmd_data or self.controller_id.is_relay_ctrl():
+        if self.cmd not in ('DB', 'D9') or not self.cmd_data or self._opens_relays(self.controller_id, self.cmd_data):
             return self.browse()
         return self.sudo().search([
             ('webstack_id', '=', self.webstack_id.id),
@@ -1312,6 +1423,13 @@ class HrRfidCommands(models.Model):
                 ('cmd', '=', 'B0'),
                 ('cmd_data', '!=', '01'),
                 ('status', '=', 'Wait'),
+            ])) and not (
+            # What the controller is, is read after its mode is changed.
+            self.cmd == 'F0' and self.sudo().search_count([
+                ('id', '>', self.id),
+                ('controller_id', '=', self.controller_id.id),
+                ('cmd', '=', 'D5'),
+                ('status', '=', 'Wait'),
             ]))
 
     @api.model
@@ -1350,7 +1468,7 @@ class HrRfidCommands(models.Model):
                 ('card_number', '=', self.card_number),
                 ('rights_mask', '!=', False),
             ]).filtered(lambda c: int(c.rights_mask) & int(self.rights_mask))
-        if self.cmd == 'DC' and self.cmd_data == '0303':
+        if self._erases_the_cards():
             # Erasing now would take the cards written since with it.
             return self.sudo().search([
                 ('id', '>', self.id),
@@ -1359,6 +1477,28 @@ class HrRfidCommands(models.Model):
                 ('rights_mask', '!=', False),
             ])
         return self._setting_the_same(self._as_asked(), [('id', '>', self.id)])
+
+    def _erases_the_cards(self):
+        return self.cmd == 'DC' and self.cmd_data == '0303'
+
+    def _newer_erasing(self):
+        """The cards were to be erased once more after this command."""
+        self.ensure_one()
+        return self.sudo().search([
+            ('id', '>', self.id),
+            ('controller_id', '=', self.controller_id.id),
+            ('cmd', '=', 'DC'),
+            ('cmd_data', '=', '0303'),
+        ], limit=1)
+
+    def _its_failure_is_told_apart(self):
+        """An emergency not carried out, or cards not erased, the last asked
+        for: the log says what it means for the doors (write)."""
+        self.ensure_one()
+        if self._is_emergency():
+            return not self._newer_about_the_same()
+        return self._erases_the_cards() and self.controller_id._keeps_cards_for_its_doors() \
+            and not self._newer_erasing()
 
     def _pin_code_now(self):
         """The PIN the card was last given at this controller. A command writes
@@ -1505,7 +1645,7 @@ class HrRfidCommands(models.Model):
             ('status', 'in', ('Wait', 'Process')),
         ]).filtered(
             lambda c: c.cmd in self._KEPT_UNTIL_DELIVERED
-            or (c.cmd == 'DC' and c.cmd_data == '0303')
+            or c._erases_the_cards()
             or c._what_it_sets(c._as_asked()) is not None
             or c.alarm_delays_asked
             # What was changed on its inputs waits for this answer.
@@ -1618,9 +1758,15 @@ class HrRfidCommands(models.Model):
         unanswered = self.filtered(
             lambda c: c.status != 'Failure' and (c.alarm_delays_asked or c._writes_over_alarm_state())
         ) if vals.get('status') == 'Failure' else self.browse()
+        failing = self.filtered(lambda c: c.status != 'Failure') if vals.get('status') == 'Failure' else self.browse()
         res = super().write(vals)
         if vals.get('status') == 'Failure':
             self._holidays_did_not_arrive()
+        for command in failing.filtered(lambda c: c._its_failure_is_told_apart()).with_user(SUPERUSER_ID):
+            if command._is_emergency():
+                command.controller_id._emergency_was_not_switched(command)
+            else:
+                command.controller_id._cards_were_not_erased(command)
         for command in unanswered:
             if command._newer_alarm_delays():
                 continue
@@ -1776,6 +1922,8 @@ class HrRfidCommands(models.Model):
 
         old_reader_count = len(self.controller_id.reader_ids)
         old_door_count = len(self.controller_id.door_ids)
+        # Before the doors that are gone take their cards with them.
+        has_cards = bool(self.controller_id.door_ids.card_rel_ids)
         new_reader_count = 0
         new_door_count = 0
 
@@ -1991,6 +2139,10 @@ class HrRfidCommands(models.Model):
             new_io = polimex.get_default_io_table(int(hw_ver), ctrl_mode)
             if new_io:
                 self.controller_id.change_io_table(new_io)
+            # A temperature controller keeps its sensors where the others keep
+            # cards, and they are not doors to be given.
+            if (has_cards or self.controller_id.cards_rewrite) and not self.controller_id.is_temperature_ctrl():
+                self.controller_id._write_all_cards_again()
         else:
             self.controller_id.with_context({'from_controller': True}).write(ctrl_dict)
         if not self.controller_id.inputs_known:

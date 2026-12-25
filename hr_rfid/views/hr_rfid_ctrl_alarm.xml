@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <record id="hr_rfid_ctrl_alarm_list_view" model="ir.ui.view">
             <field name="name">hr.rfid.ctrl.alarm.list.view</field>
             <field name="model">hr.rfid.ctrl.alarm</field>
@@ -37,19 +36,19 @@
                         <widget name="web_ribbon" title="Disabled" bg_color="text-bg-danger"
                                 invisible="enabled"/>
                         <div class="oe_button_box" name="button_box">
-                            <button name="disarm" type="object" class="oe_stat_button oe_read_only text-danger"
+                            <button name="disarm" type="object" class="oe_stat_button text-danger"
                                     icon="fa-shield"
                                     help="This alarm is currently ARMED and monitoring for intrusions. Click to DISARM and temporarily disable monitoring."
                                     groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                     invisible="armed!='arm'">
-                                Arm
+                                Disarm
                             </button>
-                            <button name="arm" type="object" class="oe_stat_button oe_read_only text-success"
+                            <button name="arm" type="object" class="oe_stat_button text-success"
                                     icon="fa-shield"
                                     help="This alarm is currently DISARMED and not monitoring. Click to ARM and start monitoring for intrusions."
                                     groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                     invisible="armed!='disarm'">
-                                Disarm
+                                Arm
                             </button>
                             <button name="return_action_to_open" type="object" class="oe_stat_button" icon="fa-list"
                                     context="{'xml_id':'hr_rfid_event_system'}"
@@ -259,5 +258,4 @@
             </field>
         </record>
 
-    </data>
 </odoo>

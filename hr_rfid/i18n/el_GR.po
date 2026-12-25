@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-25 21:37\n"
+"PO-Revision-Date: 2026-12-25 22:11\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -1810,6 +1810,20 @@ msgstr ""
 "καμία ομάδα πρόσβασης"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__cards_rewrite
+msgid ""
+"After a change of the mode all cards are erased from the controller and then"
+" written again for the doors as they are now. \"Reload cards\" and the first"
+" reading of a new controller erase them too: when the controller does not "
+"confirm it, that is shown here. Empty when there is nothing to renew."
+msgstr ""
+"Μετά από αλλαγή της λειτουργίας, όλες οι κάρτες διαγράφονται από τον ελεγκτή"
+" και στη συνέχεια εγγράφονται ξανά για τις πόρτες όπως είναι τώρα. Η "
+"«Επαναφόρτωση καρτών» και η πρώτη ανάγνωση ενός νέου ελεγκτή τις διαγράφουν "
+"επίσης: όταν ο ελεγκτής δεν το επιβεβαιώνει, αυτό εμφανίζεται εδώ. Κενό όταν"
+" δεν υπάρχει τίποτα προς ανανέωση."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_sys_ev_view_form
 msgid "Alarm"
 msgstr "Συναγερμός"
@@ -2361,11 +2375,12 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__tz_offset
 msgid ""
-"Automatically calculated timezone offset from UTC (e.g., +0200 for UTC+2). "
-"Used internally for time synchronization."
+"Automatically calculated timezone offset from UTC (e.g., +0200 for UTC+2) as"
+" it is now. For information: times are converted by the timezone itself."
 msgstr ""
-"Αυτόματα υπολογιζόμενη απόκλιση ζώνης ώρας από UTC (π.χ., +0200 για UTC+2). "
-"Χρησιμοποιείται εσωτερικά για συγχρονισμό ώρας."
+"Αυτόματα υπολογισμένη μετατόπιση ζώνης ώρας από το UTC (π.χ. +0200 για "
+"UTC+2) όπως ισχύει τώρα. Ενημερωτικά: οι ώρες μετατρέπονται από την ίδια τη "
+"ζώνη ώρας."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_webstack_discovery_action
@@ -2661,6 +2676,16 @@ msgid "Can Be Changed"
 msgstr "Μπορεί να αλλάξει"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_emergency_group__can_switch_off
+msgid "Can Switch Off"
+msgstr "Δυνατότητα απενεργοποίησης"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_emergency_group__can_switch_on
+msgid "Can Switch On"
+msgstr "Δυνατότητα ενεργοποίησης"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_acc_grs_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_def_acc_gr_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_mass_acc_grs_wiz
@@ -2702,6 +2727,18 @@ msgstr "Δεν είναι δυνατή η διαγραφή χρονοδιαγρ�
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__code_kind__2
 msgid "Card"
 msgstr "Κάρτα"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid ""
+"Card %(card)s was not written to the controller, so it does not open its "
+"doors. Check the card and its access groups, then press \"Reload cards\" in "
+"the Actions menu of the controller."
+msgstr ""
+"Η κάρτα %(card)s δεν εγγράφηκε στον ελεγκτή, επομένως δεν ανοίγει τις πόρτες"
+" της. Ελέγξτε την κάρτα και τις ομάδες πρόσβασής της και στη συνέχεια "
+"πατήστε «Επαναφόρτωση καρτών» στο μενού «Ενέργειες» του ελεγκτή."
 
 #. module: hr_rfid
 #. odoo-python
@@ -2995,6 +3032,11 @@ msgstr "Πλήθος καρτών"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__7
 msgid "Cards Overflow"
 msgstr "Υπερχείλιση Καρτών"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__cards_written_to
+msgid "Cards Renewed To"
+msgstr "Κάρτες ανανεωμένες έως"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_partner_form_inherit_hr_rfid
@@ -3552,6 +3594,24 @@ msgid ""
 msgstr ""
 "Υπολογισμένη ετικέτα εμφάνισης που συνδυάζει τον τύπο συμβάντος και το "
 "κανάλι ειδοποίησης (π.χ. 'Door Forced Open (Email)')."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_emergency_group__can_switch_off
+msgid ""
+"Computed from the controllers of the group: one is in emergency, or has not "
+"confirmed that it ended."
+msgstr ""
+"Υπολογίζεται από τους ελεγκτές της ομάδας: κάποιος βρίσκεται σε έκτακτη "
+"ανάγκη ή δεν έχει επιβεβαιώσει ότι αυτή έληξε."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_emergency_group__can_switch_on
+msgid ""
+"Computed from the controllers of the group: one is not in emergency, or has "
+"not confirmed it yet."
+msgstr ""
+"Υπολογίζεται από τους ελεγκτές της ομάδας: κάποιος δεν βρίσκεται σε έκτακτη "
+"ανάγκη ή δεν την έχει επιβεβαιώσει ακόμη."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__controllers_that_did_not_take_it
@@ -4724,6 +4784,11 @@ msgid "Delay Between Events"
 msgstr "Καθυστέρηση μεταξύ συμβάντων"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__delay_told_at
+msgid "Delay Reported"
+msgstr "Αναφορά καθυστέρησης"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_view_kanban
@@ -5522,6 +5587,11 @@ msgid "Emergency"
 msgstr "Έκτακτη Ανάγκη"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__emergency_asked_from
+msgid "Emergency Being Checked"
+msgstr "Η έκτακτη ανάγκη ελέγχεται"
+
+#. module: hr_rfid
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_emergency_groups
 msgid "Emergency Distribution Groups"
 msgstr "Ομάδες Διανομής Έκτακτης Ανάγκης"
@@ -5574,6 +5644,12 @@ msgstr "Ομάδα διανομής έκτακτης ανάγκης"
 #: code:addons/hr_rfid/models/hr_rfid_webstack_hw_events.py:0
 msgid "Emergency from %s %s"
 msgstr "Έκτακτη ανάγκη από %s %s"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Emergency from Hardware Deactivated"
+msgstr "Η έκτακτη ανάγκη από το υλικό απενεργοποιήθηκε"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__emergency_group_id
@@ -5907,6 +5983,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "Enter the port, when it is not the usual one"
 msgstr "Εισαγάγετε τη θύρα, όταν δεν είναι η συνηθισμένη"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__cards_rewrite__erasing
+msgid "Erasing the old ones"
+msgstr "Διαγραφή των παλιών"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__error
@@ -6581,6 +6662,11 @@ msgstr "HR RFID: Μη επιβεβαιωμένες απαντήσεις barcode"
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_barcode_reprocess_cron_ir_actions_server
 msgid "HR RFID: Barcode requests handled again"
 msgstr "HR RFID: Αιτήματα barcode που υποβλήθηκαν ξανά σε επεξεργασία"
+
+#. module: hr_rfid
+#: model:ir.actions.server,name:hr_rfid.hr_rfid_write_cards_cron_ir_actions_server
+msgid "HR RFID: Cards of a controller in a new mode"
+msgstr "HR RFID: Κάρτες ελεγκτή σε νέα λειτουργία"
 
 #. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_set_card_active_inactive_status_ir_actions_server
@@ -8916,6 +9002,18 @@ msgid "Not Use"
 msgstr "Χωρίς Χρήση"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+msgid "Not all doors are closed"
+msgstr "Δεν είναι όλες οι πόρτες κλειστές"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+msgid "Not all doors are open"
+msgstr "Δεν είναι όλες οι πόρτες ανοιχτές"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__state__unconfirmed
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_search
 msgid "Not confirmed"
@@ -8950,6 +9048,12 @@ msgstr "Δεν δηλώθηκε"
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "Not using TS"
 msgstr "Δεν χρησιμοποιεί χρονοδιάγραμμα"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm_group.py:0
+msgid "Nothing was switched"
+msgstr "Δεν έγινε καμία μεταγωγή"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__notification_type
@@ -9808,6 +9912,19 @@ msgid ""
 msgstr ""
 "Ρύθμιση εξόδου #8 για αυτό το συμβάν (0-99). Συνδέεται με ρελέ / έξοδο μέσω "
 "της καλωδίωσης του ελεγκτή."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid ""
+"Output %(output)d of the controller works by time schedule number "
+"%(number)d, and there is none with this number in Odoo. Create it, or decide"
+" on another one, and choose it for the output in the form of the controller."
+msgstr ""
+"Η έξοδος %(output)d του ελεγκτή λειτουργεί βάσει του χρονοδιαγράμματος με "
+"αριθμό %(number)d και δεν υπάρχει χρονοδιάγραμμα με αυτόν τον αριθμό στο "
+"Odoo. Δημιουργήστε το ή αποφασίστε για κάποιο άλλο και επιλέξτε το για την "
+"έξοδο στη φόρμα του ελεγκτή."
 
 #. module: hr_rfid
 #. odoo-python
@@ -11201,6 +11318,11 @@ msgstr ""
 "                    αμέσως μετά την επιβεβαίωση."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__cards_rewrite
+msgid "Renewal of the Cards"
+msgstr "Ανανέωση των καρτών"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_replace_wiz__replace_existing
 msgid "Replace Existing"
 msgstr "Αντικατάσταση υπαρχόντων"
@@ -11952,6 +12074,17 @@ msgstr ""
 "είναι συνδεδεμένο με τους ελεγκτές μέσω της μονάδας. Έως αυτή τη στιγμή, οι "
 "αλλαγές σε κάρτες και ρυθμίσεις περιμένουν. Στη συνέχεια, η πρώτη από αυτές "
 "προσφέρεται ξανά στη μονάδα."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__emergency_asked_from
+msgid ""
+"Set while the controller is being asked whether its hardware emergency still"
+" lasts: the number of the first status reading that can tell. 0 when there "
+"is nothing to ask."
+msgstr ""
+"Ορίζεται όσο ο ελεγκτής ερωτάται αν η έκτακτη ανάγκη υλικού του εξακολουθεί "
+"να ισχύει: ο αριθμός της πρώτης ανάγνωσης κατάστασης που μπορεί να το "
+"δείξει. 0 όταν δεν υπάρχει τίποτα προς ερώτηση."
 
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.action_hr_rfid_configuration
@@ -13074,6 +13207,15 @@ msgid "The card is ready for use. All is Done"
 msgstr "Η κάρτα είναι έτοιμη για χρήση. Όλα ολοκληρώθηκαν."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid ""
+"The cards of this controller are being written again. Until they are written, a card may\n"
+"                        not open."
+msgstr ""
+"Οι κάρτες αυτού του ελεγκτή εγγράφονται ξανά. Μέχρι να εγγραφούν, μια κάρτα ενδέχεται\n"
+"                        να μην ανοίγει."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_barcode_scan.py:0
 msgid "The clock of the module is not set"
@@ -13212,6 +13354,41 @@ msgstr "Η επαφή στην οποία ανήκει ο κωδικός."
 #: model:ir.model.fields,help:hr_rfid.field_res_partner_mass_wiz__partner_ids
 msgid "The contacts whose access permissions you want to modify."
 msgstr "Οι επαφές των οποίων τα δικαιώματα πρόσβασης θέλετε να τροποποιήσετε."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid ""
+"The controller cannot be switched to emergency from here: its firmware does "
+"not support it. Its doors stay as they are, open them on site."
+msgstr ""
+"Ο ελεγκτής δεν μπορεί να τεθεί σε έκτακτη ανάγκη από εδώ: ο υλικολογισμικός "
+"του κώδικας δεν το υποστηρίζει. Οι πόρτες του παραμένουν ως έχουν, ανοίξτε "
+"τις επιτόπου."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The controller has not confirmed the emergency yet, so its doors may still "
+"be locked. Open them on site. The emergency is sent by itself as soon as the"
+" module takes commands."
+msgstr ""
+"Ο ελεγκτής δεν έχει επιβεβαιώσει ακόμη την έκτακτη ανάγκη, επομένως οι "
+"πόρτες του ενδέχεται να είναι ακόμη κλειδωμένες. Ανοίξτε τις επιτόπου. Η "
+"έκτακτη ανάγκη αποστέλλεται αυτόματα μόλις η μονάδα δεχτεί εντολές."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The controller has not confirmed the end of the emergency yet, so its doors "
+"may still be open. It is sent by itself as soon as the module takes "
+"commands."
+msgstr ""
+"Ο ελεγκτής δεν έχει επιβεβαιώσει ακόμη τη λήξη της έκτακτης ανάγκης, "
+"επομένως οι πόρτες του ενδέχεται να είναι ακόμη ανοιχτές. Αποστέλλεται "
+"αυτόματα μόλις η μονάδα δεχτεί εντολές."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
@@ -13517,6 +13694,63 @@ msgstr ""
 "και παραμένουν ανοιχτές."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_hw_events.py:0
+msgid ""
+"The emergency signal changed. The controller is asked whether it ended; the "
+"doors stay open until it answers."
+msgstr ""
+"Το σήμα έκτακτης ανάγκης άλλαξε. Ο ελεγκτής ερωτάται αν αυτή έληξε· οι "
+"πόρτες παραμένουν ανοιχτές μέχρι να απαντήσει."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid ""
+"The emergency was not switched off: the controller did not confirm it. Its "
+"doors may still be open. Check the connection and switch the emergency off "
+"again."
+msgstr ""
+"Η έκτακτη ανάγκη δεν απενεργοποιήθηκε: ο ελεγκτής δεν το επιβεβαίωσε. Οι "
+"πόρτες του ενδέχεται να είναι ακόμη ανοιχτές. Ελέγξτε τη σύνδεση και θέστε "
+"ξανά την έκτακτη ανάγκη ανενεργή."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid ""
+"The emergency was not switched off: the fire alarm connected to the "
+"controller was still on when it last reported, so its doors stay open. Once "
+"the alarm is over, switch the emergency off again."
+msgstr ""
+"Η έκτακτη ανάγκη δεν απενεργοποιήθηκε: ο συναγερμός πυρκαγιάς που είναι "
+"συνδεδεμένος στον ελεγκτή ήταν ακόμη ενεργός κατά την τελευταία αναφορά του,"
+" επομένως οι πόρτες του παραμένουν ανοιχτές. Μόλις λήξει ο συναγερμός, θέστε"
+" ξανά την έκτακτη ανάγκη ανενεργή."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid ""
+"The emergency was not switched on: the controller did not confirm it. Its "
+"doors may still be locked, open them on site. After that check the "
+"connection and switch the emergency on again."
+msgstr ""
+"Η έκτακτη ανάγκη δεν ενεργοποιήθηκε: ο ελεγκτής δεν το επιβεβαίωσε. Οι "
+"πόρτες του ενδέχεται να είναι ακόμη κλειδωμένες, ανοίξτε τις επιτόπου. Στη "
+"συνέχεια ελέγξτε τη σύνδεση και ενεργοποιήστε ξανά την έκτακτη ανάγκη."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__emergency_not_confirmed
+msgid ""
+"The emergency was switched on or off from Odoo and the controller has not "
+"confirmed it yet. Until it does, its doors may be other than what is shown."
+msgstr ""
+"Η έκτακτη ανάγκη ενεργοποιήθηκε ή απενεργοποιήθηκε από το Odoo και ο "
+"ελεγκτής δεν το έχει επιβεβαιώσει ακόμη. Μέχρι τότε, οι πόρτες του ενδέχεται"
+" να βρίσκονται σε διαφορετική κατάσταση από αυτή που εμφανίζεται."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__employee_id
 msgid "The employee the code belongs to."
 msgstr "Ο εργαζόμενος στον οποίο ανήκει ο κωδικός."
@@ -13618,6 +13852,19 @@ msgstr ""
 " από τις ομάδες πρόσβασης της επαφής."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+msgid ""
+"The fire alarm at these controllers was still on when they last reported, so"
+" their doors stay open: %(names)s. They are asked again now. If the alarm is"
+" over and they are still in emergency in a minute, switch it off again."
+msgstr ""
+"Ο συναγερμός πυρκαγιάς σε αυτούς τους ελεγκτές ήταν ακόμη ενεργός κατά την "
+"τελευταία αναφορά τους, επομένως οι πόρτες τους παραμένουν ανοιχτές: "
+"%(names)s. Ερωτώνται ξανά τώρα. Αν ο συναγερμός έχει λήξει και βρίσκονται "
+"ακόμη σε έκτακτη ανάγκη σε ένα λεπτό, απενεργοποιήστε την ξανά."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__parent_id
 msgid ""
 "The group above this one: this group opens all of its doors and adds its "
@@ -13676,6 +13923,13 @@ msgstr ""
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "The intervals for day %d are overlapping"
 msgstr "Τα χρονικά διαστήματα για την ημέρα %d αλληλεπικαλύπτονται"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__cards_written_to
+msgid "The last card written so far, while all cards are being written again."
+msgstr ""
+"Η τελευταία κάρτα που έχει εγγραφεί μέχρι στιγμής, ενώ όλες οι κάρτες "
+"εγγράφονται ξανά."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_cloud_use
@@ -13912,6 +14166,33 @@ msgstr ""
 "Ο αριθμός της εισόδου στην οποία είναι συνδεδεμένος ο πίνακας πυρανίχνευσης "
 "σε αυτόν τον ελεγκτή. Είναι 0 όταν το μοντέλο δεν διαθέτει τέτοια είσοδο ή "
 "το υλικολογισμικό του δεν αντιστρέφει αυτήν την είσοδο."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid ""
+"The old cards were not erased from the controller, so they may still open "
+"its doors, also doors they have no access to. Check the connection and press"
+" \"Reload cards\" in the Actions menu of the controller."
+msgstr ""
+"Οι παλιές κάρτες δεν διαγράφηκαν από τον ελεγκτή, επομένως ενδέχεται να "
+"ανοίγουν ακόμη τις πόρτες του, ακόμη και πόρτες στις οποίες δεν έχουν "
+"πρόσβαση. Ελέγξτε τη σύνδεση και πατήστε «Επαναφόρτωση καρτών» στο μενού "
+"«Ενέργειες» του ελεγκτή."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid ""
+"The old cards were not erased from this controller, so they may still open its doors, also\n"
+"                        doors they have no access to. Check the connection and press \"Reload cards\" in the Actions menu."
+msgstr ""
+"Οι παλιές κάρτες δεν διαγράφηκαν από αυτόν τον ελεγκτή, επομένως ενδέχεται να ανοίγουν ακόμη τις πόρτες του, ακόμη και\n"
+"                        πόρτες στις οποίες δεν έχουν πρόσβαση. Ελέγξτε τη σύνδεση και πατήστε «Επαναφόρτωση καρτών» στο μενού «Ενέργειες»."
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__cards_rewrite__not_erased
+msgid "The old ones were not erased"
+msgstr "Οι παλιές δεν διαγράφηκαν"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__pass_event_id
@@ -14410,9 +14691,29 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm_group.py:0
+msgid ""
+"There are no alarm lines in this group and in the groups under it. Add lines"
+" to it first."
+msgstr ""
+"Δεν υπάρχουν γραμμές συναγερμού σε αυτή την ομάδα και στις υποομάδες της. "
+"Προσθέστε πρώτα γραμμές σε αυτήν."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0
 msgid "There are no factory defaults for this type of controller."
 msgstr "Δεν υπάρχουν εργοστασιακές προεπιλογές για αυτόν τον τύπο ελεγκτή."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+msgid ""
+"These controllers cannot be switched to emergency from here: %(names)s. Open"
+" their doors on site."
+msgstr ""
+"Αυτοί οι ελεγκτές δεν μπορούν να τεθούν σε έκτακτη ανάγκη από εδώ: "
+"%(names)s. Ανοίξτε τις πόρτες τους επιτόπου."
 
 #. module: hr_rfid
 #. odoo-python
@@ -15461,6 +15762,11 @@ msgid "Waiting for Approval"
 msgstr "Αναμονή έγκρισης"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__emergency_not_confirmed
+msgid "Waiting for an Answer"
+msgstr "Αναμονή απάντησης"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__state__decided
 msgid "Waiting for the module"
 msgstr "Αναμονή της μονάδας"
@@ -15822,6 +16128,16 @@ msgstr ""
 "την ημέρα."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__delay_told_at
+msgid ""
+"When the system events of the controller said that this emergency has not "
+"been confirmed yet. It is said once each time the emergency is asked for."
+msgstr ""
+"Πότε τα συμβάντα συστήματος του ελεγκτή ανέφεραν ότι αυτή η έκτακτη ανάγκη "
+"δεν έχει επιβεβαιωθεί ακόμη. Αναφέρεται μία φορά κάθε φορά που ζητείται η "
+"έκτακτη ανάγκη."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__active
 msgid ""
 "When unchecked, this sensor will be hidden and stop recording data. You can "
@@ -16095,6 +16411,11 @@ msgstr "Εγγραφή Λειτουργίας Αναγνωστών"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__cmd__d3
 msgid "Write Time Schedules"
 msgstr "Εγγραφή Χρονοδιαγραμμάτων"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__cards_rewrite__writing
+msgid "Writing them again"
+msgstr "Νέα εγγραφή τους"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__4

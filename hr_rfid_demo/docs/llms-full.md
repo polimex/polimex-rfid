@@ -2,7 +2,7 @@
 id: hr_rfid_demo
 title: RFID Demo Data
 module: hr_rfid_demo
-module_version: 19.0.1.2.4
+module_version: 19.0.1.2.6
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -13,7 +13,7 @@ companion_doc: llms.txt
 summary: 'A demo company that keeps working: passages, attendance, lateness and overtime for the RFID
   set, day after day'
 last_updated: '2026-12-25'
-source_digest: sha256:50cef61cbab91f99861de5bcd3545fd26331ebd8a87985238bd5fccdfa03e354
+source_digest: sha256:cff2e8a621deeff2eee354c13b4abc709e0bc495e5a361d03ffe53306e14e3b6
 depends:
 - hr_rfid
 - hr_attendance_multi_rfid
@@ -60,7 +60,7 @@ chunking:
 ---
 
 
-# RFID Demo Data - `hr_rfid_demo` v19.0.1.2.4
+# RFID Demo Data - `hr_rfid_demo` v19.0.1.2.6
 
 A demo company that keeps working: passages, attendance, lateness and overtime for the RFID set, day after day
 
@@ -72,7 +72,7 @@ A demo company that keeps working: passages, attendance, lateness and overtime f
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_demo`
-- **Version**: `19.0.1.2.4`
+- **Version**: `19.0.1.2.6`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -269,10 +269,10 @@ Python class `HrRfidDemo` in `models/hr_rfid_demo.py:100`.  AbstractModel.  Desc
 - *11 more not listed*
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_rfid_demo.py:940`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_rfid_demo.py:942`.  Model.  Inherits: `hr.employee`.
 
 ### `hr.rfid.command` <a id='model-hr-rfid-command'></a>
-Python class `HrRfidCommand` in `models/hr_rfid_demo.py:987`.  Model.  Inherits: `hr.rfid.command`.
+Python class `HrRfidCommand` in `models/hr_rfid_demo.py:989`.  Model.  Inherits: `hr.rfid.command`.
 
 #### Notable methods
 
@@ -373,6 +373,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_demo`
-- Source digest: `sha256:50cef61cbab91f99861de5bcd3545fd26331ebd8a87985238bd5fccdfa03e354`
-- Generated at: `2026-12-25T18:06:06+00:00`
+- Source digest: `sha256:cff2e8a621deeff2eee354c13b4abc709e0bc495e5a361d03ffe53306e14e3b6`
+- Generated at: `2026-12-25T20:32:02+00:00`
 - Generator: `polimex_module_knowledge`

@@ -297,6 +297,30 @@ class TestWsCommands(RFIDAppCase):
         self.assertEqual(cmd.status, 'Failure')
         self.assertEqual(cmd.error, '30', 'closed for "no response from the module"')
 
+    def test_an_emergency_told_as_waiting_is_sent_again_in_the_same_minute(self):
+        """People stand at the doors: the line in the log must not delay it."""
+        ws = self._ws()
+        ctrl = self._go_online(ws)
+        with patch.object(type(self.env['bus.bus']), '_sendone'):
+            cmd = self._mk_cmd(ctrl, cmd='DB', cmd_data='630100')
+        self.assertEqual(cmd.status, 'Process')
+        long_ago = fields.Datetime.now() - timedelta(minutes=2)
+        self.env.flush_all()
+        self.env.cr.execute(
+            'UPDATE hr_rfid_command SET write_date=%s, asked_at=%s WHERE id=%s',
+            (long_ago, long_ago, cmd.id))
+        cmd.invalidate_recordset()
+
+        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
+            self.env['hr.rfid.command']._ws_republish_cron()
+
+        self.assertEqual(
+            len([c for c in sendone.call_args_list
+                 if c.args[1] == 'hr_rfid.cmd']), 1)
+        told = self.env['hr.rfid.event.system'].search(
+            [('controller_id', '=', ctrl.id)])
+        self.assertIn('has not confirmed the emergency', told.error_description)
+
     def test_a_command_given_up_over_real_time_lets_the_next_one_go(self):
         """A command nobody answers over the real-time connection must not hold the rest.
 

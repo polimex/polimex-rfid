@@ -244,6 +244,8 @@ class CardsAndTheClock(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # What is written in the history of a card is in the language of the company.
+        cls.env.company.partner_id.lang = 'en_US'
         # In another company's cards nothing is due while these tests run.
         cls.env['hr.rfid.card'].with_context(active_test=False).search([]).unlink()
         cls.now = fields.Datetime.now()

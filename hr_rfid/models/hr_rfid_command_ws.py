@@ -13,6 +13,7 @@ This file only adds the low-latency path:
   keeps flowing through ``check_for_unsent_cmd`` untouched.
 """
 import logging
+from contextlib import contextmanager
 from datetime import timedelta
 
 from odoo import api, fields, models
@@ -51,6 +52,16 @@ class HrRfidCommandWs(models.Model):
             webstack._ws_publish_next_command()
         return commands
 
+    @contextmanager
+    def _or_at_the_next_minute(self, webstack):
+        """What is done for one module, given up when the module itself writes
+        the same rows meanwhile: the others do not wait for it."""
+        try:
+            with self.env.cr.savepoint():
+                yield
+        except RUN_AGAIN_ERRORS:
+            _logger.info('The queue of module %s waits for the next minute.', webstack.serial)
+
     @api.model
     def _ws_republish_cron(self):
         """Re-publish commands stuck in Process on real-time-online modules.
@@ -84,19 +95,27 @@ class HrRfidCommandWs(models.Model):
                     'Real-time delivery of command %s (%s) to module %s '
                     'gave up after %d attempts; marked Failure.',
                     command.id, command.cmd, webstack.serial, command.retries)
-                command._close_unanswered()
-                # The slot is free again. Without this the commands queued
-                # behind it would wait for an answer that is never coming -
-                # only an answer, a new command or a reconnect starts the
-                # next one.
-                webstack._ws_publish_next_command()
+                with self._or_at_the_next_minute(webstack):
+                    command._close_unanswered()
+                    # The slot is free again. Without this the commands queued
+                    # behind it would wait for an answer that is never coming -
+                    # only an answer, a new command or a reconnect starts the
+                    # next one.
+                    webstack._ws_publish_next_command()
                 continue
             # Count the attempt OUTSIDE the publish savepoint so a command that
             # keeps failing still climbs toward the give-up limit (otherwise a
             # poison command rolls back its own retries and starves the whole
             # cron forever - F5). The publish + its status flip are atomic per
             # command; one failure never aborts the others.
-            command.retries += 1
+            to_be_sent = False
+            with self._or_at_the_next_minute(webstack):
+                command.retries += 1
+                to_be_sent = not command._gives_way_to_an_emergency()
+                if not to_be_sent:
+                    webstack._ws_publish_next_command()
+            if not to_be_sent:
+                continue
             try:
                 with self.env.cr.savepoint():
                     if not webstack._ws_publish_command(command):
@@ -114,9 +133,8 @@ class HrRfidCommandWs(models.Model):
             ('ws_enabled', '=', True),
             ('line_taken_until', '<=', fields.Datetime.now()),
         ]):
-            try:
-                with self.env.cr.savepoint():
-                    webstack._ws_publish_next_command()
-            except RUN_AGAIN_ERRORS:
-                # The module reported meanwhile; it is asked at the next minute.
-                _logger.info('The queue of module %s waits for the next minute.', webstack.serial)
+            with self._or_at_the_next_minute(webstack):
+                webstack._ws_publish_next_command()
+        # Last: noted before it, a command would not be taken for a stuck one
+        # above, and would be handed over again a minute later.
+        self._tell_of_emergencies_that_wait()

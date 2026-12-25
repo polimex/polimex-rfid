@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <record id="hr_rfid_site_action" model="ir.actions.act_window">
             <field name="name">Site Manager</field>
             <field name="type">ir.actions.act_window</field>
@@ -97,7 +96,7 @@
                                 <field name="child_count" widget="statinfo" string="Child records"/>
                             </button>
 
-                            <button name="create_child" type="object" class="oe_stat_button text-primary oe_read_only"
+                            <button name="create_child" type="object" class="oe_stat_button text-primary"
                                     icon="fa-plus"
                                     help="Create a new child site">
                                 Create Child
@@ -276,5 +275,4 @@
                 </p>
             </field>
         </record>
-    </data>
 </odoo>

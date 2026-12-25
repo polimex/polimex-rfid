@@ -112,7 +112,7 @@ class TestTheDateOfAReportIsReadAsWritten(ConversationCase):
         return events.mapped("event_time")
 
     def _as_kept(self, module, when):
-        return when - module._get_tz_offset()
+        return module._utc_of_the_clock(when)
 
     def _refused_dates(self, module):
         return self.SystemEvent.search(
