@@ -51,16 +51,23 @@ class TestPublicHolidaysHaveTheirOwnHours(RFIDController, HttpCase):
     def _holiday(self, begins, company=None, ends=None, **more):
         """The whole day in Sofia (+2 in winter), as the screen fills it."""
         company = company or self.company
-        leaves = self.env["resource.calendar.leaves"].with_company(company)
-        return leaves.create(
-            {
-                "name": "Holiday",
-                "company_id": company.id,
-                "date_from": f"{begins} 00:00:00",
-                "date_to": f"{ends or begins} 21:59:59",
-                **more,
-            }
+        holiday = (
+            self.env["resource.calendar.leaves"]
+            .with_company(company)
+            .create(
+                {
+                    "name": "Holiday",
+                    "company_id": company.id,
+                    "date_from": f"{begins} 00:00:00",
+                    "date_to": f"{ends or begins} 21:59:59",
+                    **more,
+                }
+            )
         )
+        # Without Time Off core works its company out again when it is saved,
+        # by the company one works in then: saved here, as a screen saves it.
+        holiday.flush_recordset()
+        return holiday
 
     def _sent(self, cmd):
         return self.commands.search(
@@ -399,13 +406,7 @@ class TestPublicHolidaysHaveTheirOwnHours(RFIDController, HttpCase):
             calendar_id=another.resource_calendar_id.id,
             company_id=another.id,
         )
-        self.env["resource.calendar.leaves"].with_company(another).create(
-            {
-                "name": "Everybody there",
-                "date_from": "2026-03-09 00:00:00",
-                "date_to": "2026-03-09 21:59:59",
-            }
-        )
+        self._holiday("2026-03-09", another)
 
         days = self.env["hr.rfid.time.schedule"]._public_holidays(self.company)
 

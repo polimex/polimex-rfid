@@ -2,7 +2,7 @@
 id: polimex_ip_cam
 title: IP Camera Management
 module: polimex_ip_cam
-module_version: 19.0.1.20.9
+module_version: 19.0.1.20.10
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Module for managing IP cameras via manufacturers integration integration
-last_updated: '2026-12-22'
-source_digest: sha256:44ce846adc08bd2c411e1f8deb9e22aeeb8ec410acdc52e8919173e157296872
+last_updated: '2026-12-25'
+source_digest: sha256:ce3e63676176c8c96cc8cf07af4f610e1bf8993f315c4eab81c3d59e5cb6de12
 depends:
 - hr_rfid
 entities:
@@ -76,7 +76,7 @@ chunking:
 ---
 
 
-# IP Camera Management - `polimex_ip_cam` v19.0.1.20.9
+# IP Camera Management - `polimex_ip_cam` v19.0.1.20.10
 
 Module for managing IP cameras via manufacturers integration integration
 
@@ -88,7 +88,7 @@ Module for managing IP cameras via manufacturers integration integration
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `polimex_ip_cam`
-- **Version**: `19.0.1.20.9`
+- **Version**: `19.0.1.20.10`
 - **Category**: Hidden/Tools
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -962,13 +962,9 @@ Who can do what. Answer access-related questions from this section.
                 '|', '|',
                 '|', ('employee_id.company_id', 'in', company_ids),
                 ('employee_id.company_id', '=', False),
-                '|', ('contact_id.company_id', 'in', company_ids),
-                '&', ('contact_id.company_id', '=', False),
-                '|', '|', ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
-                ('reader_id.barcode_webstack_id.company_id', '=', False),
-                '!', ('reader_id.barcode_webstack_id', '!=', False),
+                ('contact_id.company_id', 'in', company_ids),
                 '&', ('employee_id', '=', False),
-                '&', ('contact_id', '=', False),
+                '&', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False),
                 '|', '|', '|', '|', '|', '|', '|', '|', '|', '|',
                 ('camera_id.company_id', 'in', company_ids),
                 ('camera_id.company_id', '=', False),
@@ -1214,6 +1210,6 @@ Commit `5613cc9c06` (2025-03-28): Fix typo in method name for danger balloon not
 ## Source provenance <a id='provenance'></a>
 
 - Module: `polimex_ip_cam`
-- Source digest: `sha256:44ce846adc08bd2c411e1f8deb9e22aeeb8ec410acdc52e8919173e157296872`
-- Generated at: `2026-12-22T19:48:47+00:00`
+- Source digest: `sha256:ce3e63676176c8c96cc8cf07af4f610e1bf8993f315c4eab81c3d59e5cb6de12`
+- Generated at: `2026-12-25T15:56:29+00:00`
 - Generator: `polimex_module_knowledge`

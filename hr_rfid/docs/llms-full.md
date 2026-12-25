@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.1
+module_version: 19.0.2.38.3
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee access control
-last_updated: '2026-12-24'
-source_digest: sha256:f3e2ef0834d70d20d9da9ac445cd0c8334b89268fedd30d5761322c467e4008d
+last_updated: '2026-12-25'
+source_digest: sha256:5b10755d57c761ccff01c9e603bdc6b35a58189f65bdeba4381c644c7de46759
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.1
+# RFID Access Control - `hr_rfid` v19.0.2.38.3
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.1`
+- **Version**: `19.0.2.38.3`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -171,7 +171,7 @@ HR RFID is the core module of the Polimex RFID Suite, offering enterprise-grade 
 - **Duress PIN**: Silent alarm triggering
 - **Alarm Management**: Door forced, door open too long
 - **Audit Trail**: Complete event logging
-- **Multi-Company**: Data isolation between companies. A user changes only the passages their own company may see; a company a module is only shared with does not change what an unknown card left at it
+- **Multi-Company**: Data isolation between companies. The passage of a person of no company is seen by the company the door belongs to and by those its module is shared with (at a barcode reader: only by the company of the module). A user changes only the passages their own company may see; a company a module is only shared with does not change what an unknown card left at it
 
 ###### Integration
 - **HR Integration**: Link cards to employees
@@ -2488,49 +2488,50 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`ROUTINE_COMMANDS`** *(collection)* = `('D7', 'B3')`  - line 59
 - **`ERROR_NO_ANSWER`** *(scalar)* = `'30'`  - line 62
 - **`ERROR_NOT_SENT`** *(scalar)* = `'32'`  - line 65
-- **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 66
-- **`ERROR_ANSWER_DAMAGED`** *(scalar)* = `'22'`  - line 70
-- **`ERROR_LINE_WRITES_FIRMWARE`** *(scalar)* = `'15'`  - line 75
-- **`ERROR_LINE_IS_BRIDGED`** *(scalar)* = `'23'`  - line 76
-- **`ERRORS_LINE_TAKEN`** *(collection)* = `(ERROR_LINE_WRITES_FIRMWARE, ERROR_LINE_IS_BRIDGED)`  - line 77
-- **`ERROR_NO_ROOM`** *(scalar)* = `'24'`  - line 80
-- **`LINE_TAKEN_PAUSE_S`** *(scalar)* = `60`  - line 82
-- **`ERROR_ANSWER_NOT_KEPT`** *(scalar)* = `'95'`  - line 89
-- **`READS_THAT_BRING_DATA`** *(collection)* = `('F0', 'F2', 'F3', 'F4', 'F6', 'F9', 'FB', 'FF', 'B3')`  - line 92
-- **`OUTPUT_STAYS_ON_AT_99_HW_VERSIONS`** *(collection)* = `('6', '8', '12')`  - line 99
-- **`OUTPUT_STAYS_ON`** *(scalar)* = `99`  - line 100
-- **`OUTPUT_TURNS_OVER`** *(scalar)* = `98`  - line 101
-- **`OUTPUT_LONGEST`** *(scalar)* = `255`  - line 102
-- **`OUTPUT_KEEPS_COUNTING_HW_VERSIONS`** *(collection)* = `('10', '11', '14', '17')`  - line 106
-- **`TURNSTILE_HW_VERSION`** *(scalar)* = `'9'`  - line 109
-- **`EMERGENCY_INPUT_BY_HW_VERSION`** *(collection)* = `{'9': (9, 747), '10': (10, 747), '11': (5, 746), '17': (9, 746)}`  - line 113
-- **`INPUTS_IN_A_MASK_BYTE`** *(scalar)* = `7`  - line 116
-- **`INPUT_MASK_BYTES`** *(scalar)* = `2`  - line 117
-- **`TURNSTILE_COUNTING_OUTPUT`** *(scalar)* = `3`  - line 118
-- **`ALARM_STATE_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('10', '14')`  - line 122
-- **`ALARM_STATE_IO_LINES`** *(collection)* = `(27, 28)`  - line 123
-- **`ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('14',)`  - line 126
-- **`ALARM_LINES_IO_LINE`** *(scalar)* = `27`  - line 127
-- **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 130
-- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 133
-- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 150
-- **`NO_OUTPUT_SCHEDULES_HW_VERSIONS`** *(collection)* = `(*VENDING_HW_VERSIONS, '25')`  - line 154
-- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 161
-- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 170
-- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 177
-- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 188
-- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 189
-- **`TS_HOURS_LENGTH`** *(expression)* = `8 * 4 * 8`  - line 192
-- **`TS_HOLIDAY_ROW`** *(scalar)* = `7`  - line 193
-- **`HOLIDAY_LIST_NUMBER`** *(scalar)* = `8`  - line 198
-- **`HOLIDAYS_IN_A_LIST`** *(scalar)* = `32`  - line 199
-- **`NO_HOLIDAYS_HW_VERSIONS`** *(collection)* = `('12',)`  - line 201
-- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 210
-- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 211
-- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 212
-- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 216
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 217
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 710
+- **`ERROR_NOT_BUILT`** *(scalar)* = `'4'`  - line 68
+- **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 69
+- **`ERROR_ANSWER_DAMAGED`** *(scalar)* = `'22'`  - line 73
+- **`ERROR_LINE_WRITES_FIRMWARE`** *(scalar)* = `'15'`  - line 78
+- **`ERROR_LINE_IS_BRIDGED`** *(scalar)* = `'23'`  - line 79
+- **`ERRORS_LINE_TAKEN`** *(collection)* = `(ERROR_LINE_WRITES_FIRMWARE, ERROR_LINE_IS_BRIDGED)`  - line 80
+- **`ERROR_NO_ROOM`** *(scalar)* = `'24'`  - line 83
+- **`LINE_TAKEN_PAUSE_S`** *(scalar)* = `60`  - line 85
+- **`ERROR_ANSWER_NOT_KEPT`** *(scalar)* = `'95'`  - line 92
+- **`READS_THAT_BRING_DATA`** *(collection)* = `('F0', 'F2', 'F3', 'F4', 'F6', 'F9', 'FB', 'FF', 'B3')`  - line 95
+- **`OUTPUT_STAYS_ON_AT_99_HW_VERSIONS`** *(collection)* = `('6', '8', '12')`  - line 102
+- **`OUTPUT_STAYS_ON`** *(scalar)* = `99`  - line 103
+- **`OUTPUT_TURNS_OVER`** *(scalar)* = `98`  - line 104
+- **`OUTPUT_LONGEST`** *(scalar)* = `255`  - line 105
+- **`OUTPUT_KEEPS_COUNTING_HW_VERSIONS`** *(collection)* = `('10', '11', '14', '17')`  - line 109
+- **`TURNSTILE_HW_VERSION`** *(scalar)* = `'9'`  - line 112
+- **`EMERGENCY_INPUT_BY_HW_VERSION`** *(collection)* = `{'9': (9, 747), '10': (10, 747), '11': (5, 746), '17': (9, 746)}`  - line 116
+- **`INPUTS_IN_A_MASK_BYTE`** *(scalar)* = `7`  - line 119
+- **`INPUT_MASK_BYTES`** *(scalar)* = `2`  - line 120
+- **`TURNSTILE_COUNTING_OUTPUT`** *(scalar)* = `3`  - line 121
+- **`ALARM_STATE_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('10', '14')`  - line 125
+- **`ALARM_STATE_IO_LINES`** *(collection)* = `(27, 28)`  - line 126
+- **`ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('14',)`  - line 129
+- **`ALARM_LINES_IO_LINE`** *(scalar)* = `27`  - line 130
+- **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 133
+- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 136
+- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 153
+- **`NO_OUTPUT_SCHEDULES_HW_VERSIONS`** *(collection)* = `(*VENDING_HW_VERSIONS, '25')`  - line 157
+- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 164
+- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 173
+- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 180
+- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 191
+- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 192
+- **`TS_HOURS_LENGTH`** *(expression)* = `8 * 4 * 8`  - line 195
+- **`TS_HOLIDAY_ROW`** *(scalar)* = `7`  - line 196
+- **`HOLIDAY_LIST_NUMBER`** *(scalar)* = `8`  - line 201
+- **`HOLIDAYS_IN_A_LIST`** *(scalar)* = `32`  - line 202
+- **`NO_HOLIDAYS_HW_VERSIONS`** *(collection)* = `('12',)`  - line 204
+- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 213
+- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 214
+- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 215
+- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 219
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 220
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 713
 
 ### `models/barcode_pattern.py`
 
@@ -2656,14 +2657,14 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
 - **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:741`
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:713`
-- **`input_masks_from_bytes(data)`** - `controllers/polimex.py:722`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:716`
+- **`input_masks_from_bytes(data)`** - `controllers/polimex.py:725`
   - The first bytes of FB and DD as one number, input 1 in its lowest bit.
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:728`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:738`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:740`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:743`
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:751`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:731`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:741`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:743`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:746`
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:754`
 - **`check_pattern(pattern)`** - `models/barcode_pattern.py:58`
   - Raise :class:`PatternTooSlow` for a pattern that may not finish.
 - **`_PatternWays.of_sequence(self, items, follow)`** - `models/barcode_pattern.py:195`
@@ -3130,13 +3131,9 @@ Who can do what. Answer access-related questions from this section.
                 '|', '|',
                 '|', ('employee_id.company_id', 'in', company_ids),
                 ('employee_id.company_id', '=', False),
-                '|', ('contact_id.company_id', 'in', company_ids),
-                '&', ('contact_id.company_id', '=', False),
-                '|', '|', ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
-                ('reader_id.barcode_webstack_id.company_id', '=', False),
-                '!', ('reader_id.barcode_webstack_id', '!=', False),
+                ('contact_id.company_id', 'in', company_ids),
                 '&', ('employee_id', '=', False),
-                '&', ('contact_id', '=', False),
+                '&', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False),
                 '|', '|', '|', '|', '|', '|',
                 ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
                 ('reader_id.controller_id.webstack_id.shared_company_ids', 'in', company_ids),
@@ -3921,6 +3918,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:f3e2ef0834d70d20d9da9ac445cd0c8334b89268fedd30d5761322c467e4008d`
-- Generated at: `2026-12-24T16:26:35+00:00`
+- Source digest: `sha256:5b10755d57c761ccff01c9e603bdc6b35a58189f65bdeba4381c644c7de46759`
+- Generated at: `2026-12-25T15:56:29+00:00`
 - Generator: `polimex_module_knowledge`

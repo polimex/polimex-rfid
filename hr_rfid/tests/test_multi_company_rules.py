@@ -421,6 +421,18 @@ class TestOrphanUserEventVisibility(RFIDAppCase):
             'event_time': fields.Datetime.now(),
         })
 
+        # A guest of no company: a person every company may let in.
+        cls.guest = cls.env['res.partner'].create({
+            'name': 'Orphan Rule Guest', 'company_id': False})
+
+    def _guest_at(self, reader):
+        return self.env['hr.rfid.event.user'].create({
+            'reader_id': reader.id,
+            'contact_id': self.guest.id,
+            'event_action': '1',
+            'event_time': fields.Datetime.now(),
+        })
+
     def _sees(self, user, event):
         return bool(self.env['hr.rfid.event.user'].with_user(user).search(
             [('id', '=', event.id)]))
@@ -513,6 +525,31 @@ class TestOrphanUserEventVisibility(RFIDAppCase):
                 'orphan event on a %s must remain visible to company B' %
                 label,
             )
+
+    # ------------------------------------------------------------------
+    # (f) a guest of no company: the door says whose the pass is
+    # ------------------------------------------------------------------
+    def test_guest_of_no_company_belongs_to_the_door_owner(self):
+        """Who passed and when at a company's door is that company's own
+        business, also when the person belongs to no company here."""
+        self.assertFalse(self.guest.company_id)
+        at_a, at_b = self._guest_at(self.reader_a), self._guest_at(self.reader_b)
+        self.assertTrue(self._sees(self.user_a, at_a))
+        self.assertTrue(self._sees(self.user_b, at_b))
+        self.assertFalse(self._sees(self.user_b, at_a))
+        self.assertFalse(self._sees(self.user_a, at_b))
+
+    def test_guest_on_a_shared_module_is_seen_by_the_sharing_company(self):
+        shared = self._guest_at(self.reader_shared)
+        self.assertTrue(self._sees(self.user_a, shared))
+        self.assertTrue(self._sees(self.user_b, shared))
+
+    def test_guest_where_nobody_owns_the_door_is_not_lost(self):
+        for reader in (self.reader_nocomp, self.reader_broken):
+            with self.subTest(reader=reader.name):
+                passed = self._guest_at(reader)
+                self.assertTrue(self._sees(self.user_a, passed))
+                self.assertTrue(self._sees(self.user_b, passed))
 
     # ------------------------------------------------------------------
     # (d) NEGATIVE: an identified event never rides the orphan branch

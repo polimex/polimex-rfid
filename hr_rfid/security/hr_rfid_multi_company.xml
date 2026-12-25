@@ -264,23 +264,21 @@
                  reader_id and reader.controller_id can be NULL and a dotted
                  "= False" never matches a NULL intermediate; ctrl.webstack_id
                  is required, so it needs none.
+                 The pass of a CONTACT OF NO COMPANY goes the same way: every
+                 company may let that person in, but who passed and when at a
+                 door is the business of the company the door belongs to.
                  A pass of nobody at a BARCODE reader (a fiscal receipt) is for
                  the module's company alone: it carries the code itself, like
-                 the scan it comes from (see the rule of the scans below). So is
-                 the pass of a person of no company there.
+                 the scan it comes from (see the rule of the scans below).
                  polimex_ip_cam replaces this rule and the ones of the readers
                  and of the system events: change them there too. -->
             <field name="domain_force">[
                 '|', '|',
                 '|', ('employee_id.company_id', 'in', company_ids),
                 ('employee_id.company_id', '=', False),
-                '|', ('contact_id.company_id', 'in', company_ids),
-                '&amp;', ('contact_id.company_id', '=', False),
-                '|', '|', ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
-                ('reader_id.barcode_webstack_id.company_id', '=', False),
-                '!', ('reader_id.barcode_webstack_id', '!=', False),
+                ('contact_id.company_id', 'in', company_ids),
                 '&amp;', ('employee_id', '=', False),
-                '&amp;', ('contact_id', '=', False),
+                '&amp;', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False),
                 '|', '|', '|', '|', '|', '|',
                 ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
                 ('reader_id.controller_id.webstack_id.shared_company_ids', 'in', company_ids),

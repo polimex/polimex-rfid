@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Manage employee access control
-last_updated: '2026-12-24'
-source_digest: sha256:f3e2ef0834d70d20d9da9ac445cd0c8334b89268fedd30d5761322c467e4008d
+last_updated: '2026-12-25'
+source_digest: sha256:5b10755d57c761ccff01c9e603bdc6b35a58189f65bdeba4381c644c7de46759
 companion_doc: llms-full.md
 ---
 
@@ -77,7 +77,7 @@ HR RFID is the core module of the Polimex RFID Suite, offering enterprise-grade 
 - **Duress PIN**: Silent alarm triggering
 - **Alarm Management**: Door forced, door open too long
 - **Audit Trail**: Complete event logging
-- **Multi-Company**: Data isolation between companies. A user changes only the passages their own company may see; a company a module is only shared with does not change what an unknown card left at it
+- **Multi-Company**: Data isolation between companies. The passage of a person of no company is seen by the company the door belongs to and by those its module is shared with (at a barcode reader: only by the company of the module). A user changes only the passages their own company may see; a company a module is only shared with does not change what an unknown card left at it
 
 ##### Integration
 - **HR Integration**: Link cards to employees

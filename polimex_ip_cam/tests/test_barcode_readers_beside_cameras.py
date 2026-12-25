@@ -73,7 +73,10 @@ class TestBarcodeReadersBesideCameras(TransactionCase):
                 "said": cls._said(barcode_reader.door_ids, module),
                 "nobody": cls._nobody_at(barcode_reader, barcode_reader.door_ids),
             },
-            "camera": {"said": camera_event},
+            "camera": {
+                "said": camera_event,
+                "nobody": cls._nobody_at_a_camera(camera),
+            },
             "controller": {
                 "reader": reader,
                 "door": door,
@@ -113,6 +116,15 @@ class TestBarcodeReadersBesideCameras(TransactionCase):
             }
         )
 
+    @classmethod
+    def _nobody_at_a_camera(cls, camera):
+        """As the camera records a plate: with the camera itself."""
+        passed = cls._nobody_at(
+            camera.reader_ids[:1], camera.reader_ids[:1].door_ids[:1]
+        )
+        passed.camera_id = camera
+        return passed
+
     def _sees(self, records, right="read"):
         # The records come from the environment they were made in.
         seen = self.env[records._name].with_user(self.manager).browse(records.ids)
@@ -132,17 +144,34 @@ class TestBarcodeReadersBesideCameras(TransactionCase):
                     if what in ("said", "nobody"):
                         self.assertFalse(self._sees(record, "write"))
 
-    def test_a_guest_of_no_company_is_everybodys_except_at_a_barcode_reader(self):
+    def test_a_guest_of_no_company_is_seen_where_the_equipment_is_ours(self):
         guest = self.env["res.partner"].create({"name": "Guest", "company_id": False})
         for company, kind, seen in (
             (self.ours, "barcode", True),
             (self.theirs, "barcode", False),
-            (self.theirs, "controller", True),
+            (self.ours, "controller", True),
+            (self.theirs, "controller", False),
+            (self.ours, "camera", True),
+            (self.theirs, "camera", False),
         ):
             passed = self.equipment[company][kind]["nobody"]
             passed.contact_id = guest
             with self.subTest(kind=kind, company=company.name):
                 self.assertEqual(bool(self._sees(passed)), seen)
+
+    def test_a_guest_is_seen_by_who_shares_the_module_and_where_nobody_owns_it(self):
+        guest = self.env["res.partner"].create({"name": "Guest", "company_id": False})
+        theirs = self.equipment[self.theirs]
+        at_the_door = theirs["controller"]["nobody"]
+        at_the_camera = theirs["camera"]["nobody"]
+        (at_the_door | at_the_camera).contact_id = guest
+        self.assertFalse(self._sees(at_the_door | at_the_camera))
+
+        at_the_door.reader_id.controller_id.webstack_id.shared_company_ids = self.ours
+        at_the_camera.camera_id.company_id = False
+
+        self.assertTrue(self._sees(at_the_door))
+        self.assertTrue(self._sees(at_the_camera))
 
     def test_what_a_plain_module_says_is_for_its_company(self):
         """The rule of hr_rfid, carried by the one that takes its place."""
