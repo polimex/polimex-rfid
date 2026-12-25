@@ -4,6 +4,7 @@ import json
 import logging
 
 import fdb
+from psycopg2 import IntegrityError
 
 from odoo import _, api, exceptions, fields, models
 
@@ -19,9 +20,14 @@ USERS_SQL="""select
 AG_USER_SQL="""select users_u_id, access_groups_ag_id, agu_start_timestamp,
             agu_expire_timestamp, agu_active from AG_USERS
             where agu_active=1 and USERS_U_ID=?"""
+# A card switched off for one person and given to another is on both. Only the
+# one that works comes, whoever of the two is brought first.
 TAGS_SQL = """select tag_id, tag_active, tag_number
-            from USERS_TAGDATA
-            where users_u_id = ?"""
+            from USERS_TAGDATA t
+            where (tag_active = 1 or not exists (
+                select 1 from USERS_TAGDATA w
+                where w.tag_number = t.tag_number and w.tag_active = 1))
+            and users_u_id = ?"""
 AG_DOORS_SQL = """select CD_NAME
             from CTRLS_DOORS
             right join AG_DOORS AD on CTRLS_DOORS.CD_ID = AD.CTRLS_DOORS_CD_ID
@@ -48,6 +54,9 @@ SRC_ACCESS_GROUP = 'ag'
 SRC_TAG = 'tag'
 SRC_AG_USER = 'agu'
 SRC_PLACEHOLDER_AG = 'placeholder'
+
+# How many of the cards that were left out the result names.
+NAMED_CARDS = 10
 
 
 class AndromedaImportusers(models.TransientModel):
@@ -131,6 +140,18 @@ class AndromedaImportusers(models.TransientModel):
         string='Company Name',
         help="Company display name from Andromeda - shown for human cross-check.",
     )
+    already_here = fields.Boolean(
+        readonly=True,
+        help="Imported before. Importing the person again adds only the cards and access groups they have in the old system and not in Odoo.",
+    )
+    cards_left_out = fields.Text(
+        readonly=True,
+        help="Cards of the person that did not come, and why.",
+    )
+    access_left_out = fields.Boolean(
+        readonly=True,
+        help="The person has access in the old system through a group that is not in Odoo.",
+    )
     import_id = fields.Many2one(
         comodel_name='hr.rfid.andromeda.import.wiz',
         help="Parent import-run wizard this user row belongs to. Set automatically when the wizard fetches the user list.",
@@ -149,6 +170,11 @@ class AndromedaImportusers(models.TransientModel):
         self.ensure_one()
         return (f"User Code: {self.u_code or ''} User Name:{self.u_name or ''} Department:{self.d_name or ''} Company:{self.c_name or ''}").strip()
 
+    def _leave_card_out(self, number, reason):
+        self.ensure_one()
+        line = self.env._("%(number)s (%(reason)s)", number=number or '?', reason=reason)
+        self.cards_left_out = '\n'.join(filter(None, (self.cards_left_out, line)))
+
     def import_row(self):
         for row in self:
             _logger.debug('Andromeda import row selected: %s', row.u_fname)
@@ -156,7 +182,7 @@ class AndromedaImportusers(models.TransientModel):
 
 class AndromedaImportWiz(models.TransientModel):
     _name = 'hr.rfid.andromeda.import.wiz'
-    _inherit = 'hr.rfid.andromeda.welcome.wiz'
+    _inherit = ['hr.rfid.andromeda.welcome.wiz', 'balloon.mixin']
     _description = 'Import'
 
     # Typed in the first window and read from there, see _database_window.
@@ -167,7 +193,8 @@ class AndromedaImportWiz(models.TransientModel):
         help='The companies found in the Andromeda database being imported.')
     default_department = fields.Many2one(
         comodel_name='hr.department',
-        default=lambda self: self.env['hr.department'].search([])[0].id,
+        default=lambda self: self.env['hr.department'].search(
+            self.env['hr.department']._check_company_domain(self.env.company), limit=1),
         help='Use this department if Employee have no Company and Department',
     )
     force_default_department = fields.Boolean(
@@ -177,13 +204,23 @@ class AndromedaImportWiz(models.TransientModel):
 
     default_company = fields.Many2one(
         comodel_name='res.partner',
-        default=lambda self: self.env['res.partner'].search([('is_company', '=', True)])[0].id,
+        default=lambda self: self.env['res.partner'].search([('is_company', '=', True)], limit=1),
         domain=[('is_company', '=', True)],
         help='Use this company if Contact have no Company and Department',
     )
     force_default_company = fields.Boolean(
         default=False,
         help='Force use only this company for selected import',
+    )
+
+    already_here_count = fields.Integer(
+        readonly=True,
+        help="People of the other system who were imported before and are not in the list.",
+    )
+    not_offered_count = fields.Integer(
+        readonly=True,
+        help="People of the other system who were imported before and are not in the list, "
+             "because they are archived in Odoo or in a company that is not selected.",
     )
 
     users_ids = fields.One2many(
@@ -205,8 +242,8 @@ class AndromedaImportWiz(models.TransientModel):
 
     @api.onchange('import_as')
     def _import_as_on_change(self):
-        # self.users_ids.import_as = self.import_as
-        self.users_ids.write({'import_as': self.import_as})
+        # Somebody who is here already stays what they are.
+        self.users_ids.filtered(lambda u: not u.already_here).write({'import_as': self.import_as})
 
     @api.onchange('select_all')
     def _select_all_on_change(self):
@@ -225,14 +262,23 @@ class AndromedaImportWiz(models.TransientModel):
         default_import_as = defs['default_import_as']
         defs = {k: v for k, v in defs.items() if k in fields_list}
 
-        res = defs or res
+        res.update(defs)
+        if 'import_as' in fields_list:
+            res['import_as'] = default_import_as
         if 'users_ids' in fields_list:
             users = self._do_fb_sql_context(USERS_SQL)
-            existing_user_ids = self._already_imported_user_ids()
-            users = list(filter(lambda u: (u[0] not in existing_user_ids), users))
-            user_ids = self.env['hr.rfid.andromeda.import.users'].create(
-                [self.get_user_data_as_dict(user, self.id, default_import_as) for user in users]
-            )
+            people = {model: self._imported_people(model) for model in ('res.partner', 'hr.employee')}
+            offered = self.env.context['defs'].get('offer_imported')
+            again = self._imported_kinds(people) if offered else {}
+            left_out = {source_id for ids in people.values() for source_id in ids} - set(again)
+            res['not_offered_count' if offered else 'already_here_count'] = len(
+                [u for u in users if u[0] in left_out])
+            users = [u for u in users if u[0] not in left_out]
+            user_ids = self.env['hr.rfid.andromeda.import.users'].create([
+                dict(self.get_user_data_as_dict(user, self.id, again.get(user[0], default_import_as)),
+                     already_here=user[0] in again)
+                for user in users
+            ])
             # users_lines =user_ids.mapped('id')
             users_lines =[(6, 0, user_ids.mapped('id'))]
             # users_lines = [(5,0,0)] + [(0,0,self.get_user_data_as_dict(user, self.id)) for user in users]
@@ -275,8 +321,13 @@ class AndromedaImportWiz(models.TransientModel):
             self._xml_id(model, source_ref), raise_if_not_found=False,
         )
 
+    def _in_a_selected_company(self, record):
+        """Whether the operator sees it now, as far as the company goes."""
+        company = record.sudo().company_id
+        return not company or company in self.env.companies
+
     def _mark_imported(self, record, source_ref):
-        """Register a freshly created record against its source record."""
+        """Register a record against the source record it stands for."""
         self.sudo().env['ir.model.data'].create({
             'model': record._name,
             'res_id': record.id,
@@ -285,31 +336,33 @@ class AndromedaImportWiz(models.TransientModel):
         })
         return record
 
-    def _already_imported_user_ids(self):
-        """Andromeda user ids that a previous run already brought in.
+    def _imported_people(self, model):
+        """Whom earlier runs brought into a model: {id there: id here}.
 
-        A user can have landed either as an employee or as a contact, so both
-        target models are looked up. Companies also live in res.partner - the
-        source table token in the reference keeps them out.
+        Companies also live in res.partner - the source table token in the
+        reference keeps them out.
         """
-        prefixes = [
-            self._xml_id_name(model, '%s_' % SRC_USER)
-            for model in ('hr.employee', 'res.partner')
-        ]
-        domain = ['|'] * (len(prefixes) - 1)
-        domain += [('name', '=like', '%s%%' % prefix) for prefix in prefixes]
-        imported = self.sudo().env['ir.model.data'].search(
-            [('module', '=', LEDGER_MODULE)] + domain,
-        )
-        user_ids = set()
-        for name in imported.mapped('name'):
-            for prefix in prefixes:
-                if name.startswith(prefix):
-                    source_id = name[len(prefix):]
-                    if source_id.isdigit():
-                        user_ids.add(int(source_id))
-                    break
-        return user_ids
+        prefix = self._xml_id_name(model, '%s_' % SRC_USER)
+        ledger = self.sudo().env['ir.model.data'].search([
+            ('module', '=', LEDGER_MODULE), ('model', '=', model),
+            ('name', '=like', '%s%%' % prefix)])
+        return {
+            int(line.name[len(prefix):]): line.res_id for line in ledger
+            if line.name[len(prefix):].isdigit()}
+
+    def _imported_kinds(self, people):
+        """What the people who may be imported again are here: {id there: kind}.
+
+        :param people: {model: {id there: id here}}
+
+        Somebody archived here has left, and is not brought back.
+        """
+        kinds = {}
+        for kind, model in (('contact', 'res.partner'), ('employee', 'hr.employee')):
+            here = set(self.env[model].search([('id', 'in', list(people[model].values()))]).ids)
+            kinds.update({source_id: kind for source_id, res_id in people[model].items()
+                          if res_id in here})
+        return kinds
 
     @api.model
     def get_user_data_as_dict(self, u_data, import_id, import_as):
@@ -345,7 +398,7 @@ class AndromedaImportWiz(models.TransientModel):
     def create_res_partner(self, user_id):
         if self.force_default_company:
             parent_id = self.default_company
-        elif user_id.c_id or user_id.d_id:
+        elif user_id.c_id:
             parent_id = self.create_res_partner_company(user_id)
         else:
             parent_id = self.default_company
@@ -369,8 +422,10 @@ class AndromedaImportWiz(models.TransientModel):
             self.create_user_ag_relation(user_id=user_id, partner_id=partner_id)
         return partner_id
 
-    def create_department(self, d_id, d_name):
-        source_ref = f'{SRC_DEPARTMENT}_{d_id}'
+    def create_department(self, d_id, d_name, c_id=0):
+        # People of a company without a department all have the number 0: each
+        # company gets a department of its own for them.
+        source_ref = f'{SRC_DEPARTMENT}_{d_id}' if d_id else f'{SRC_DEPARTMENT}_0_{SRC_COMPANY}_{c_id}'
         department_id = self._find_imported('hr.department', source_ref)
         if not department_id:
             department_id = self.env['hr.department'].with_context({'mail_create_nolog': True}).create([{
@@ -396,13 +451,48 @@ class AndromedaImportWiz(models.TransientModel):
                 body=_('Imported from Andromeda Access Control System \n'
                        'Data from Andromeda: ToDo')
             )
+        elif department_id and not employee.department_id:
+            employee.department_id = department_id
         return employee
+
+    def _cards_here(self, numbers):
+        """The cards of the company with these numbers: {number there: card}.
+
+        With full rights and archived ones too: a card hidden from the operator
+        still keeps its number from being given to another one.
+        """
+        Card = self.env['hr.rfid.card'].sudo().with_context(active_test=False)
+        kept = {}
+        for number in numbers:
+            try:
+                kept[number] = Card._number_as_kept(
+                    number, self.env.ref('hr_rfid.hr_rfid_card_type_def'))
+            except exceptions.UserError:
+                # No card has it. Its own creation is refused, and that is said.
+                continue
+        cards = {card.number: card for card in Card.search([
+            ('number', 'in', list(kept.values())),
+            ('company_id', '=', self.env.company.id)])}
+        return {number: cards[own] for number, own in kept.items() if own in cards}
 
     def create_tags(self, user_id, employee_id= None, partner_id=None):
         tags = self._do_fb_sql_context(TAGS_SQL, [user_id.u_id])
+        here = self._cards_here([tag[2] for tag in tags])
         for tag in tags:
             source_ref = f'{SRC_TAG}_{tag[0]}'
             card_id = self._find_imported('hr.rfid.card', source_ref)
+            # sudo: it may be in a company that is not selected now.
+            found = (card_id or here.get(tag[2], self.env['hr.rfid.card'])).sudo()
+            if found:
+                if found.active and (found.employee_id or found.contact_id) == (employee_id or partner_id):
+                    if not card_id:
+                        self._mark_imported(found, source_ref)
+                elif tag[1] == 1:
+                    user_id._leave_card_out(
+                        tag[2], self.env._("given to somebody else or archived here")
+                        if self._in_a_selected_company(found)
+                        else self.env._("in a company that is not selected"))
+                card_id = found
             if not card_id:
                 card_dict = {
                     'number': tag[2],
@@ -415,7 +505,19 @@ class AndromedaImportWiz(models.TransientModel):
                     card_dict.update({'contact_id': partner_id.id})
                 else:
                     raise exceptions.ValidationError(_('Tag have no employee or contact. Something is wrong with data. Check the log'))
-                card_id = self.env['hr.rfid.card'].with_context({'mail_create_nolog': True}).create([card_dict])
+                try:
+                    with self.env.cr.savepoint():
+                        card_id = self.env['hr.rfid.card'].with_context(mail_create_nolog=True).create([card_dict])
+                except exceptions.AccessError:
+                    raise
+                except exceptions.UserError as refusal:
+                    user_id._leave_card_out(tag[2], ' '.join(str(refusal).split()))
+                    continue
+                except IntegrityError:
+                    _logger.warning('Card %s of user %s was not created', tag[0], user_id.u_id, exc_info=True)
+                    user_id._leave_card_out(tag[2], self.env._("cannot be saved with this number"))
+                    continue
+                here[tag[2]] = card_id
                 self._mark_imported(card_id, source_ref)
                 card_id.message_post(
                     body=_('Imported from Andromeda Access Control System')
@@ -497,10 +599,18 @@ class AndromedaImportWiz(models.TransientModel):
             access_group_id = self._find_imported(
                 'hr.rfid.access.group', f'{SRC_ACCESS_GROUP}_{ag[1]}',
             )
-            if not access_group_id:
+            if not access_group_id or not self._in_a_selected_company(access_group_id):
                 _logger.info(f'Ignoring andromeda access group {ag[1]}')
+                user_id.access_left_out = True
                 continue
+            membership_vals = {
+                'activate_on': ag[2] or fields.Datetime.now(),
+                'expiration': ag[3],
+            }
             if employee_id:
+                if not employee_id.department_id:
+                    # Access is given through the department. Said at the end.
+                    continue
                 if not employee_id.department_id.hr_rfid_default_access_group:
                     dummy_ag_id = self._get_placeholder_access_group(ag[1])
                     employee_id.department_id.write({
@@ -513,21 +623,25 @@ class AndromedaImportWiz(models.TransientModel):
                     })
                 self._add_ag_membership(
                     user_id, ag[1], access_group_id,
-                    {'expiration': ag[3]},
+                    membership_vals,
                     employee_id=employee_id,
                 )
             elif partner_id:
                 self._add_ag_membership(
                     user_id, ag[1], access_group_id,
-                    {'expiration': ag[3]},
+                    membership_vals,
                     partner_id=partner_id,
                 )
 
     def do_import_user_as_employee(self, user_id):
-        if self.force_default_department:
+        here = self._find_imported('hr.employee', f'{SRC_USER}_{user_id.u_id}')
+        if here and here.department_id:
+            department_id = here.department_id
+        elif self.force_default_department:
             department_id = self.default_department
         elif (user_id.c_id or user_id.d_id):
-            department_id = self.create_department(user_id.d_id, f'{user_id.c_name}/{user_id.d_name}')
+            department_id = self.create_department(
+                user_id.d_id, '/'.join(filter(None, (user_id.c_name, user_id.d_name))), user_id.c_id)
         else:
             department_id = self.default_department
         employee_name = user_id.get_full_name()
@@ -550,6 +664,7 @@ class AndromedaImportWiz(models.TransientModel):
 
     def import_ags(self):
         ags = self.get_context_list('ag_dict')
+        new = 0
         for ag in ags:
             source_ref = f'{SRC_ACCESS_GROUP}_{ag[0]}'
             nag = self._find_imported('hr.rfid.access.group', source_ref)
@@ -558,13 +673,14 @@ class AndromedaImportWiz(models.TransientModel):
                     'name': ag[1]
                 }])
                 self._mark_imported(nag, source_ref)
+                new += 1
                 doors = self._do_fb_sql_context(AG_DOORS_SQL, [ag[0]])
                 doors = '; '.join([d[0] for d in doors])
                 nag.message_post(
                     subject=_('Imported from Andromeda Access Control System'),
                     body=_("Existing doors in Andromeda: %s", doors)
                 )
-        return _('Imported %d Access groups from Andromeda. ',len(ags))
+        return self.env._("%(count)s access groups imported.", count=new)
 
     def import_u(self, selected = False):
         imported_user_count = 0
@@ -604,16 +720,53 @@ class AndromedaImportWiz(models.TransientModel):
                 if user.import_as == 'employee':  # Import users without defined company as Employees without Department
                     self.do_import_user_as_employee(user)
                     imported_user_count += 1
-        return _('Imported %d from %d users from Andromeda. ') % (imported_user_count, len(self.users_ids))
+        return self._said_of_people(user_ids, imported_user_count)
+
+    def _said_of_people(self, user_ids, imported_user_count):
+        """What the operator reads about the people of this run."""
+        again = len(user_ids.filtered('already_here'))
+        said = [self.env._("%(count)s people imported.", count=imported_user_count - again)]
+        if again:
+            said.append(self.env._(
+                "%(count)s people were already here: only missing cards and access groups were added.",
+                count=again))
+        employees = [
+            self._find_imported('hr.employee', f'{SRC_USER}_{user.u_id}')
+            for user in user_ids if user.import_as == 'employee']
+        outside = len([employee for employee in employees if not employee.department_id])
+        if outside:
+            said.append(self.env._(
+                "%(count)s people have no department and came without access. "
+                "Choose a department for them and import them again with "
+                "\"List people already imported\" ticked.", count=outside))
+        no_group = len(user_ids.filtered('access_left_out'))
+        if no_group:
+            said.append(self.env._(
+                "%(count)s people came without some of their access, because its "
+                "access groups are not in Odoo or are in a company that is not selected. "
+                "Import the access groups or select their company, then "
+                "import these people again with \"List people already imported\" "
+                "ticked.", count=no_group))
+        cards = [card for user in user_ids for card in (user.cards_left_out or '').splitlines()]
+        if cards:
+            named = '; '.join(cards[:NAMED_CARDS])
+            if len(cards) > NAMED_CARDS:
+                named = self.env._(
+                    "%(cards)s and %(more)s more", cards=named, more=len(cards) - NAMED_CARDS)
+            said.append(self.env._(
+                "%(count)s cards were left out: %(cards)s. To bring them, give them "
+                "back to the person, restore or delete them in Odoo, select their company, or correct their numbers. "
+                "Then import these people again with \"List people already imported\" ticked.", count=len(cards), cards=named))
+        return ' '.join(said)
 
     def do_import(self):
-        final_message = _('The process finish successful! ')
+        said = []
         selected = self.env.context.get('selected', False)
         try:
             if self.import_access_groups:
-                final_message += self.import_ags()
+                said.append(self.import_ags())
             if self.import_users:
-                final_message += self.import_u(selected)
+                said.append(self.import_u(selected))
         finally:
             self.users_ids.filtered('do_import').unlink()
 
@@ -621,15 +774,9 @@ class AndromedaImportWiz(models.TransientModel):
             'hr_rfid_andromeda_import.andromeda_import_wizard_action')
         do_import_action['context'] = {"defs": self.env.context.get('defs', {})}
 
-        return do_import_action
-        # return {
-        #     'type': 'ir.actions.client',
-        #     'tag': 'display_notification',
-        #     'params': {
-        #         'title': _('The Import from Andromeda Finish'),
-        #         'message': final_message,
-        #         'sticky': True,
-        #     }}
+        result = self.balloon_success_sticky(self.env._("Import finished"), ' '.join(said))
+        result['params']['next'] = do_import_action
+        return result
 
 
     @api.model

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'RFID Andromeda Data Import',
-    'version': '19.0.1.4.3',
+    'version': '19.0.1.4.4',
     'category': 'HR',
     'summary': 'Import access control data from Polimex Andromeda Database',
     'author': 'Polimex',
@@ -24,15 +24,15 @@
 
     'demo': [ ],
 
+    'assets': {
+        'web.assets_tests': [
+            'hr_rfid_andromeda_import/static/tests/tours/*.js',
+        ],
+    },
+
     "images": [
         'static/images/main_screenshot.png',
     ],
-
-    'assets': {
-        'web.assets_tests': [
-            'hr_rfid_andromeda_import/static/tests/tours/andromeda_import_tour.js',
-        ],
-    },
 
     'installable': True,
     'application': False,

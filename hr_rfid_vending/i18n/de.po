@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-05 16:24+0000\n"
-"PO-Revision-Date: 2026-12-25 21:21\n"
+"PO-Revision-Date: 2026-12-26 00:41\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -18,6 +18,18 @@ msgstr ""
 #: code:addons/hr_rfid_vending/models/hr_rfid_webstack.py:0
 msgid "%(employee)s is not checked in, and gets vending credit only after a check-in."
 msgstr "%(employee)s ist nicht eingecheckt und erhält erst nach dem Einchecken Verkaufsautomaten-Guthaben."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl_settings.py:0
+msgid ""
+"%(problem)s\n"
+"\n"
+"Until then no new price is sent for these items."
+msgstr ""
+"%(problem)s\n"
+"\n"
+"Bis dahin wird für diese Artikel kein neuer Preis gesendet."
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
@@ -438,6 +450,7 @@ msgstr "Unternehmen"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__company_id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_auto_refill__company_id
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__company_id
 msgid "Company"
 msgstr "Unternehmen"
 
@@ -537,19 +550,9 @@ msgid "Currency"
 msgstr "Währung"
 
 #. module: hr_rfid_vending
-#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_employee__daily_limit_type__day
-msgid "Current Calendar day"
-msgstr "Aktueller Kalendertag"
-
-#. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
 msgid "Current state"
 msgstr "Aktueller Status"
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee__daily_limit_type
-msgid "Daily Limit Type"
-msgstr "Tageslimittyp"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee__hr_rfid_vending_daily_limit
@@ -570,6 +573,11 @@ msgstr "Tage"
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_event_form
 msgid "Debug Information"
 msgstr "Debug-Informationen"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__is_denied
+msgid "Denied"
+msgstr "Abgelehnt"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__department_id
@@ -612,6 +620,8 @@ msgstr "Übersicht"
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event_reverse__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_webstack__display_name
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_product_pricelist__display_name
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_product_pricelist_item__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_product_template__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_res_company__display_name
 msgid "Display Name"
@@ -762,6 +772,11 @@ msgid "HR RFID Vending: Employees Auto Refill"
 msgstr "HR RFID Вендинг: Автоматично презареждане на служители"
 
 #. module: hr_rfid_vending
+#: model:ir.actions.server,name:hr_rfid_vending.hr_rfid_vending_send_due_prices_ir_actions_server
+msgid "HR RFID Vending: Send New Prices to the Machines"
+msgstr "HR RFID Vending: Neue Preise an die Verkaufsautomaten senden"
+
+#. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__has_message
 msgid "Has Message"
 msgstr "Hat Nachricht"
@@ -780,23 +795,6 @@ msgstr "Колко е бил балансът след промяната"
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__balance_change
 msgid "How much was deposited/withdrawn from the employee's balance"
 msgstr "Колко е внесено/изтеглено от баланса на служителя"
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__daily_limit_type
-msgid ""
-"How to calculate the daily spending period.\n"
-"        \n"
-"• Last 24 hours: Rolling 24-hour window from current time\n"
-"• Current Calendar day: From midnight to midnight (calendar day)\n"
-"        \n"
-"Choose based on your organization's preferred spending control method."
-msgstr ""
-"Berechnung des täglichen Ausgabenzeitraums.\n"
-"        \n"
-"• Letzte 24 Stunden: Gleitendes 24-Stunden-Fenster ab dem aktuellen Zeitpunkt\n"
-"• Aktueller Kalendertag: Von Mitternacht bis Mitternacht (Kalendertag)\n"
-"        \n"
-"Wählen Sie entsprechend der bevorzugten Ausgabenkontrollmethode Ihres Unternehmens."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__action_string
@@ -823,6 +821,8 @@ msgstr "Lesbare Bezeichnung – der Bediener, der die Änderung vorgenommen hat,
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event_reverse__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_webstack__id
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_product_pricelist__id
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_product_pricelist_item__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_product_template__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_res_company__id
 msgid "ID"
@@ -969,6 +969,11 @@ msgid "Last Updated on"
 msgstr "Zuletzt aktualisiert am"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee__daily_limit_type
+msgid "Limit Counts Purchases"
+msgstr "Im Limit gezählte Käufe"
+
+#. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_digest_digest__kpi_hr_rfid_vending_sale_count_value
 msgid "Live count of individual vending purchases during the digest window."
 msgstr "Aktuelle Anzahl der einzelnen Automatenkäufe im Übersichtszeitraum."
@@ -994,22 +999,22 @@ msgid ""
 "Maximum amount employee can spend per day on vending purchases.\n"
 "        \n"
 "• Purpose: Control daily expenditure and prevent excessive spending\n"
-"• Calculation: Based on 'Daily Limit Type' setting (24h or calendar day)\n"
+"• Calculation: 'Limit Counts Purchases' says which purchases count: since midnight, or in the last 24 hours\n"
 "• Enforcement: Purchases blocked when daily limit is reached\n"
 "• Reset: Automatically resets according to the selected time period\n"
 "• No limit: Set to 0 to disable daily spending restrictions\n"
 "        \n"
 "Helps manage employee spending habits and company vending costs."
 msgstr ""
-"Maximalbetrag, den ein Mitarbeiter täglich für Einkäufe am Verkaufsautomaten ausgeben kann.\n"
+"Maximaler Betrag, den ein Mitarbeiter pro Tag für Käufe am Verkaufsautomaten ausgeben kann.\n"
 "        \n"
-"• Zweck: Tagesausgaben kontrollieren und übermäßige Ausgaben verhindern\n"
-"• Berechnung: Basiert auf der Einstellung 'Tageslimittyp' (24 Std. oder Kalendertag)\n"
-"• Durchsetzung: Einkäufe werden gesperrt, wenn das Tageslimit erreicht ist\n"
-"• Zurücksetzen: Wird automatisch gemäß dem gewählten Zeitraum zurückgesetzt\n"
-"• Kein Limit: Auf 0 setzen, um Tageslimitbeschränkungen zu deaktivieren\n"
+"• Zweck: Tägliche Ausgaben kontrollieren und übermäßige Ausgaben verhindern\n"
+"• Berechnung: „Im Limit gezählte Käufe“ legt fest, welche Käufe zählen: seit Mitternacht oder in den letzten 24 Stunden\n"
+"• Durchsetzung: Käufe werden gesperrt, wenn das Tageslimit erreicht ist\n"
+"• Zurücksetzen: Erfolgt automatisch entsprechend dem gewählten Zeitraum\n"
+"• Kein Limit: Auf 0 setzen, um die tägliche Ausgabenbeschränkung zu deaktivieren\n"
 "        \n"
-"Hilft bei der Verwaltung der Ausgabengewohnheiten der Mitarbeiter und der Verkaufsautomatenkosten des Unternehmens."
+"Hilft, das Ausgabeverhalten der Mitarbeiter und die Verkaufsautomatenkosten des Unternehmens zu verwalten."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_refill_max
@@ -1258,6 +1263,11 @@ msgstr "Preisanzeige-Timeout"
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl__scale_factor
 msgid "Price Scale Factor"
 msgstr "Preisskalierungsfaktor"
+
+#. module: hr_rfid_vending
+#: model:ir.model,name:hr_rfid_vending.model_product_pricelist_item
+msgid "Pricelist Rule"
+msgstr "Preislistenregel"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl__pricelist_id
@@ -1657,6 +1667,11 @@ msgid "Show employee history balance"
 msgstr "Guthabenhistorie des Mitarbeiters anzeigen"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_employee__daily_limit_type__day
+msgid "Since midnight"
+msgstr "Seit Mitternacht"
+
+#. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_row__item_number1
 msgid "Slot 1 Number"
 msgstr "Nummer von Fach 1"
@@ -1761,6 +1776,11 @@ msgid "The card is archived or belongs to no employee, so it gets no vending cre
 msgstr "Die Karte ist archiviert oder gehört zu keinem Mitarbeiter und erhält daher kein Verkaufsautomaten-Guthaben."
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__company_id
+msgid "The company of the person. For a card nobody has, and for a contact of no company, the one that owns the door."
+msgstr "Das Unternehmen der Person. Bei einer Karte, die niemandem gehört, und bei einem Kontakt ohne Unternehmen das Unternehmen, dem die Tür gehört."
+
+#. module: hr_rfid_vending
 #. odoo-python
 #: code:addons/hr_rfid_vending/models/hr_rfid_ctrl.py:0
 msgid "The connection to the vending machine is back."
@@ -1781,6 +1801,17 @@ msgstr "Der Mitarbeiter, der dieses Zugriffsereignis ausgelöst hat. Wird automa
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__contact_id
 msgid "The external contact (visitor, contractor) who triggered this access event. Used for non-employee access tracking."
 msgstr "Der externe Kontakt (Besucher, Auftragnehmer), der dieses Zugriffsereignis ausgelöst hat. Wird für die Zugangsverfolgung von Nicht-Mitarbeitern verwendet."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl.py:0
+msgid "The new prices could not be sent to %(machine)s, and it sells at the old ones. Open its Prices and press Save: the message says what to correct."
+msgstr "Die neuen Preise konnten nicht an %(machine)s gesendet werden, und der Automat verkauft zu den alten Preisen. Öffnen Sie dessen Preise und klicken Sie auf „Speichern“: Die Meldung gibt an, was zu korrigieren ist."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__is_denied
+msgid "The person was refused: the door did not open, or the zone was not armed or disarmed."
+msgstr "Die Person wurde abgewiesen: Die Tür wurde nicht geöffnet, oder die Zone wurde nicht scharf- bzw. unscharfgeschaltet."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__card_number
@@ -2205,6 +2236,17 @@ msgid "Where"
 msgstr "Wo"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__daily_limit_type
+msgid ""
+"Which purchases count towards the Daily Spending Limit.\n"
+"• Since midnight: today's purchases, in the employee's time zone. The whole limit is back at midnight\n"
+"• Last 24 hours: every purchase counts for 24 hours after it is made"
+msgstr ""
+"Welche Käufe auf das Tägliche Ausgabenlimit angerechnet werden.\n"
+"• Seit Mitternacht: die heutigen Käufe in der Zeitzone des Mitarbeiters. Um Mitternacht steht wieder das gesamte Limit zur Verfügung\n"
+"• Letzte 24 Stunden: Jeder Kauf zählt für 24 Stunden, nachdem er getätigt wurde"
+
+#. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_event_form
 msgid "Who"
 msgstr "Wer"
@@ -2526,7 +2568,9 @@ msgid "Personal balance changed by hand from %(old)s to %(new)s"
 msgstr "Persönlicher Saldo manuell von %(old)s auf %(new)s geändert"
 
 #. module: hr_rfid_vending
+#: model:ir.model,name:hr_rfid_vending.model_product_pricelist
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__pricelist_id
+#: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_ctrl_view_form_inherit_hr_rfid_vending
 msgid "Pricelist"
 msgstr "Preisliste"
 

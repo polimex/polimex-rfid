@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-12-25 21:18\n"
+"PO-Revision-Date: 2026-12-26 00:23\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -17,9 +17,89 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "%(cards)s and %(more)s more"
+msgstr "%(cards)s e altre %(more)s"
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "%(count)s access groups imported."
+msgstr "%(count)s gruppi di accesso importati."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid ""
+"%(count)s cards were left out: %(cards)s. To bring them, give them back to "
+"the person, restore or delete them in Odoo, select their company, or correct "
+"their numbers. Then import these people again with \"List people already "
+"imported\" ticked."
+msgstr ""
+"%(count)s tessere sono state escluse: %(cards)s. Per importarle, "
+"riassegnarle alla persona, ripristinarle o eliminarle in Odoo, selezionare "
+"la loro azienda o correggerne i numeri. Quindi importare di nuovo queste "
+"persone con \"Elenca le persone già importate\" selezionato."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid ""
+"%(count)s people came without some of their access, because its access "
+"groups are not in Odoo or are in a company that is not selected. Import the "
+"access groups or select their company, then import these people again with "
+"\"List people already imported\" ticked."
+msgstr ""
+"%(count)s persone sono state importate senza alcuni dei loro accessi, perché "
+"i relativi gruppi di accesso non sono in Odoo o appartengono a un'azienda "
+"non selezionata. Importare i gruppi di accesso o selezionare la loro "
+"azienda, quindi importare di nuovo queste persone con \"Elenca le persone "
+"già importate\" selezionato."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid ""
+"%(count)s people have no department and came without access. Choose a "
+"department for them and import them again with \"List people already "
+"imported\" ticked."
+msgstr ""
+"%(count)s persone non hanno un dipartimento e sono state importate senza "
+"accessi. Scegliere un dipartimento per queste persone e importarle di nuovo "
+"con \"Elenca le persone già importate\" selezionato."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "%(count)s people imported."
+msgstr "%(count)s persone importate."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid ""
+"%(count)s people were already here: only missing cards and access groups "
+"were added."
+msgstr ""
+"%(count)s persone erano già presenti: sono stati aggiunti solo le tessere e "
+"i gruppi di accesso mancanti."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "%(number)s (%(reason)s)"
+msgstr "%(number)s (%(reason)s)"
+
+#. module: hr_rfid_old_cloud_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_old_cloud_import.old_cloud_import_wizard_form
 msgid "< Go Back"
 msgstr "< Indietro"
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__access_left_out
+msgid "Access Left Out"
+msgstr "Accessi esclusi"
 
 #. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__url_token
@@ -32,6 +112,16 @@ msgstr "Token di accesso"
 #: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_welcome_wiz__ag_dict
 msgid "Ag Dict"
 msgstr "Dizionario Ag"
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__already_here
+msgid "Already Here"
+msgstr "Già presente"
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__already_here_count
+msgid "Already Here Count"
+msgstr "Numero di già presenti"
 
 #. module: hr_rfid_old_cloud_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_old_cloud_import.old_cloud_import_wizard_form
@@ -65,6 +155,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid_old_cloud_import.old_cloud_welcome_wizard_form
 msgid "Cancel"
 msgstr "Annulla"
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__cards_left_out
+msgid "Cards Left Out"
+msgstr "Tessere escluse"
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__cards_left_out
+msgid "Cards of the person that did not come, and why."
+msgstr "Tessere della persona che non sono state importate, con il motivo."
 
 #. module: hr_rfid_old_cloud_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_old_cloud_import.old_cloud_welcome_wizard_form
@@ -349,14 +449,17 @@ msgstr "Importa Utenti"
 #. module: hr_rfid_old_cloud_import
 #. odoo-python
 #: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
-msgid "Imported %d Access groups from %s "
-msgstr "Importati %d Gruppi di accesso da %s "
+msgid "Import finished"
+msgstr "Importazione completata"
 
 #. module: hr_rfid_old_cloud_import
-#. odoo-python
-#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
-msgid "Imported %d from %d users from %s. "
-msgstr "Importati %d su %d utenti da %s. "
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__already_here
+msgid ""
+"Imported before. Importing the person again adds only the cards and access "
+"groups they have in the old system and not in Odoo."
+msgstr ""
+"Importata in precedenza. Importando di nuovo la persona si aggiungono solo "
+"le tessere e i gruppi di accesso che ha nel vecchio sistema e non in Odoo."
 
 #. module: hr_rfid_old_cloud_import
 #. odoo-python
@@ -462,6 +565,12 @@ msgid "Last name / surname field from the source cloud."
 msgstr "Campo cognome dal cloud sorgente."
 
 #. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__offer_imported
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_welcome_wiz__offer_imported
+msgid "List people already imported"
+msgstr "Elenca le persone già importate"
+
+#. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__select_all
 msgid ""
 "Master toggle that ticks/un-ticks the do_import flag on every users_ids row."
@@ -479,6 +588,11 @@ msgstr "Campo secondo nome dal cloud sorgente."
 #: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
 msgid "Missing data: Partner AND Employee"
 msgstr "Dati mancanti: Partner E Dipendente"
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__not_offered_count
+msgid "Not Offered Count"
+msgstr "Numero di non proposti"
 
 #. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__users_count
@@ -552,6 +666,35 @@ msgstr ""
 "Impostato automaticamente quando il wizard recupera l'elenco utenti."
 
 #. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__offer_imported
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_welcome_wiz__offer_imported
+msgid ""
+"People imported before are listed too. Importing them again gives them every "
+"card and access group the old system still has for them, also those taken "
+"away in Odoo. Nothing else about them is changed."
+msgstr ""
+"Sono elencate anche le persone importate in precedenza. Importandole di "
+"nuovo vengono assegnati tutte le tessere e i gruppi di accesso che il "
+"vecchio sistema ha ancora per loro, compresi quelli revocati in Odoo. Nessun "
+"altro dato viene modificato."
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__not_offered_count
+msgid ""
+"People of the other system who were imported before and are not in the list, "
+"because they are archived in Odoo or in a company that is not selected."
+msgstr ""
+"Persone dell'altro sistema importate in precedenza che non sono nell'elenco, "
+"perché archiviate in Odoo o appartenenti a un'azienda non selezionata."
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__already_here_count
+msgid ""
+"People of the other system who were imported before and are not in the list."
+msgstr ""
+"Persone dell'altro sistema importate in precedenza che non sono nell'elenco."
+
+#. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__user_data
 msgid ""
 "Raw payload received from the source cloud's user list endpoint, kept for "
@@ -606,10 +749,12 @@ msgstr ""
 "di accesso, quindi riprovare."
 
 #. module: hr_rfid_old_cloud_import
-#. odoo-python
-#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
-msgid "The process finish successful! "
-msgstr "Il processo è terminato con successo! "
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__access_left_out
+msgid ""
+"The person has access in the old system through a group that is not in Odoo."
+msgstr ""
+"Nel vecchio sistema la persona ha accesso tramite un gruppo che non è in "
+"Odoo."
 
 #. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__do_import
@@ -719,10 +864,59 @@ msgstr ""
 "School Safety. Determina l'URL base API usato dal wizard."
 
 #. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "cannot be saved with this number"
+msgstr "non può essere salvata con questo numero"
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "given to somebody else or archived here"
+msgstr "assegnata a qualcun altro o archiviata qui"
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "in a company that is not selected"
+msgstr "in un'azienda non selezionata"
+
+#. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields.selection,name:hr_rfid_old_cloud_import.selection__hr_rfid_old_cloud_import_wiz__url_domain__pc
 #: model:ir.model.fields.selection,name:hr_rfid_old_cloud_import.selection__hr_rfid_old_cloud_welcome_wiz__url_domain__pc
 msgid "my.polimex.online"
 msgstr "my.polimex.online"
+
+#. module: hr_rfid_old_cloud_import
+#: model_terms:ir.ui.view,arch_db:hr_rfid_old_cloud_import.old_cloud_import_wizard_form
+msgid ""
+"people were imported before and are not listed. To add\n"
+"                            their new cards and access groups, go back and "
+"tick\n"
+"                            \"List people already imported\"."
+msgstr ""
+"persone sono state importate in precedenza e non sono elencate. Per "
+"aggiungere\n"
+"                            le loro nuove tessere e i nuovi gruppi di "
+"accesso, tornare indietro e selezionare\n"
+"                            \"Elenca le persone già importate\"."
+
+#. module: hr_rfid_old_cloud_import
+#: model_terms:ir.ui.view,arch_db:hr_rfid_old_cloud_import.old_cloud_import_wizard_form
+msgid ""
+"people were imported before and are not listed: they are\n"
+"                            archived in Odoo, or are in a company that is "
+"not selected.\n"
+"                            To import them again, restore them or select "
+"their company,\n"
+"                            then open the import anew."
+msgstr ""
+"persone sono state importate in precedenza e non sono elencate: sono\n"
+"                            archiviate in Odoo o appartengono a un'azienda "
+"non selezionata.\n"
+"                            Per importarle di nuovo, ripristinarle o "
+"selezionare la loro azienda,\n"
+"                            quindi aprire di nuovo l'importazione."
 
 #. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields.selection,name:hr_rfid_old_cloud_import.selection__hr_rfid_old_cloud_import_wiz__url_domain__ss

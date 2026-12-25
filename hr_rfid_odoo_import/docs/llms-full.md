@@ -2,7 +2,7 @@
 id: hr_rfid_odoo_import
 title: RFID Odoo Data Import
 module: hr_rfid_odoo_import
-module_version: 19.0.3.1.21
+module_version: 19.0.3.1.22
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Import RFID access control data from older Odoo instances (v14-v18)
 last_updated: '2026-12-25'
-source_digest: sha256:aae49d6f8a1447254b93089fb97064a04aa7cc7e9da2f74c88c3ace10e2695d3
+source_digest: sha256:0da508f5dbe37cc2641bf888d3e610f35e6f21541bd494834d4e68f1cb70b35d
 depends:
 - hr_rfid
 entities:
@@ -66,7 +66,7 @@ chunking:
 ---
 
 
-# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.21
+# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.22
 
 Import RFID access control data from older Odoo instances (v14-v18)
 
@@ -78,7 +78,7 @@ Import RFID access control data from older Odoo instances (v14-v18)
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_odoo_import`
-- **Version**: `19.0.3.1.21`
+- **Version**: `19.0.3.1.22`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -223,7 +223,11 @@ What it brings across
   readers and doors, and their plate lists
 - History: card events, system events, recognised plates, temperature logs
 - Vending: the machines with the products in them, the sales with what was
-  bought, the balances of the people
+  bought, the balances of the people and their history: what was a purchase, a
+  reversal, a refill or a change by hand, and whose money it was. An older
+  system does not keep this, so it is told from its sales and refills; what
+  cannot be told stays empty. Price lists do not come: the protocol names the
+  machines that sell by one there, so that theirs is chosen here
 - Attendance, with the department the person worked in at the time
 - Visitor services as they are sold there - period, visits, hours - with their
   sales. An archived service stays archived
@@ -325,7 +329,8 @@ top-up or a correction here it stays, and the line of the step names the people
 with both amounts. The same holds for their own money, the limits and the
 automatic top-up, one by one - also when somebody here set them to zero. When
 an earlier transfer brought the person without the vending, only what nobody
-has set here yet is filled in.
+has set here yet is filled in. The history lines an older version of this module
+brought without their kind get it from the next transfer; no amount changes.
 
 Each transfer remembers what it brought. If you delete an earlier transfer from
 the list, the next one can no longer tell whether a value, a site or a door of
@@ -763,14 +768,20 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/importers/vending_importer.py`
 
-- **`EMPLOYEE_VENDING_FIELDS`** *(collection)* = `['hr_rfid_vending_in_attendance', 'hr_rfid_vending_limit', 'hr_rfid_vending_balance', 'hr_rfid_vending_auto_refill', 'hr_rfid_vending_refill_amount', 'hr_rfid_vending_refill_type', 'hr_rfid_vending_refill_max', 'hr_rfid_vending_negative_bal  # ...truncated`  - line 22
-- **`EMPLOYEE_VENDING_BALANCE`** *(scalar)* = `'hr_rfid_vending_balance'`  - line 31
-- **`EMPLOYEE_VENDING_PRIVATE`** *(scalar)* = `'hr_rfid_vending_recharge_balance'`  - line 32
-- **`EMPLOYEE_VENDING_MONEY`** *(collection)* = `(EMPLOYEE_VENDING_BALANCE, EMPLOYEE_VENDING_PRIVATE)`  - line 33
-- **`EMPLOYEE_VENDING_LINE`** *(scalar)* = `'hr.employee (vending fields)'`  - line 37
-- **`VENDING_BROUGHT`** *(scalar)* = `'vending'`  - line 41
-- **`AUTO_REFILL_OPTIONAL_FIELDS`** *(collection)* = `['auto_refill_total', 'create_date']`  - line 47
-- **`ROW_PRODUCTS`** *(collection)* = `('item1', 'item2', 'item3', 'item4')`  - line 51
+- **`EMPLOYEE_VENDING_FIELDS`** *(collection)* = `['hr_rfid_vending_in_attendance', 'hr_rfid_vending_limit', 'hr_rfid_vending_balance', 'hr_rfid_vending_auto_refill', 'hr_rfid_vending_refill_amount', 'hr_rfid_vending_refill_type', 'hr_rfid_vending_refill_max', 'hr_rfid_vending_negative_bal  # ...truncated`  - line 23
+- **`EMPLOYEE_VENDING_BALANCE`** *(scalar)* = `'hr_rfid_vending_balance'`  - line 33
+- **`EMPLOYEE_VENDING_PRIVATE`** *(scalar)* = `'hr_rfid_vending_recharge_balance'`  - line 34
+- **`EMPLOYEE_VENDING_MONEY`** *(collection)* = `(EMPLOYEE_VENDING_BALANCE, EMPLOYEE_VENDING_PRIVATE)`  - line 35
+- **`EMPLOYEE_VENDING_BROUGHT_LATER`** *(collection)* = `('daily_limit_type',)`  - line 39
+- **`EMPLOYEE_VENDING_LINE`** *(scalar)* = `'hr.employee (vending fields)'`  - line 43
+- **`VENDING_BROUGHT`** *(scalar)* = `'vending'`  - line 47
+- **`AUTO_REFILL_OPTIONAL_FIELDS`** *(collection)* = `['auto_refill_total', 'create_date']`  - line 53
+- **`HISTORY`** *(scalar)* = `'hr.rfid.vending.balance.history'`  - line 56
+- **`HISTORY_FIELDS`** *(collection)* = `('balance_change', 'balance_result', 'vending_event_id', 'auto_refill_id', 'item_id', 'department_id', 'person_responsible', 'create_date')`  - line 59
+- **`HISTORY_PARTS`** *(collection)* = `('recharge_balance_change', 'recharge_balance_result', 'balance_parts_known')`  - line 65
+- **`HISTORY_LINKS`** *(collection)* = `{'vending_event_id': 'hr.rfid.vending.event', 'auto_refill_id': 'hr.rfid.vending.auto.refill', 'item_id': 'product.template', 'department_id': 'hr.department', 'person_responsible': 'res.users'}`  - line 69
+- **`IDS_AT_ONCE`** *(scalar)* = `1000`  - line 78
+- **`ROW_PRODUCTS`** *(collection)* = `('item1', 'item2', 'item3', 'item4')`  - line 81
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -933,7 +944,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`Linked.total(self)`** (`@property`) - `models/importers/site_importer.py:69`
 - **`SiteImporter.run(self, wizard)`** - `models/importers/site_importer.py:226`
 - **`SiteGroupImporter.run(self, wizard)`** - `models/importers/site_importer.py:422`
-- **`VendingImporter.run(self, wizard)`** - `models/importers/vending_importer.py:69`
+- **`VendingImporter.run(self, wizard)`** - `models/importers/vending_importer.py:99`
   - Execute Phase 6a: Vending.
 
 ### Private helpers
@@ -1475,32 +1486,46 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - {source id of a site: the groups it made there, by their id here}.
 - **`SiteGroupImporter._what_a_person_does(self, problems, stays_off)`** - `models/importers/site_importer.py:521`
   - What the line says: which sites, and how to go on with them.
-- **`VendingImporter._import_products(self)`** - `models/importers/vending_importer.py:80`
+- **`VendingImporter._import_products(self)`** - `models/importers/vending_importer.py:110`
   - Step 29: product.template - match by default_code, fallback name.
-- **`VendingImporter._import_vending_rows(self)`** - `models/importers/vending_importer.py:156`
+- **`VendingImporter._import_vending_rows(self)`** - `models/importers/vending_importer.py:186`
   - Step 30: hr.rfid.ctrl.vending.row - depends on ctrl + product.
   - effects: `sudo`
-- **`VendingImporter._import_vending_settings(self)`** - `models/importers/vending_importer.py:225`
+- **`VendingImporter._import_vending_settings(self)`** - `models/importers/vending_importer.py:255`
   - Step 31: hr.rfid.ctrl.vending.settings - depends on ctrl.
-- **`VendingImporter._import_auto_refill(self)`** - `models/importers/vending_importer.py:268`
+- **`VendingImporter._price_lists_left_behind(self)`** - `models/importers/vending_importer.py:299`
+  - Which machines sell by a price list there. Price lists do not come.
+- **`VendingImporter._import_auto_refill(self)`** - `models/importers/vending_importer.py:317`
   - Step 32: hr.rfid.vending.auto.refill - company-level.
-- **`VendingImporter._import_vending_events(self)`** - `models/importers/vending_importer.py:330`
+- **`VendingImporter._import_vending_events(self)`** - `models/importers/vending_importer.py:379`
   - Step 33: hr.rfid.vending.event - Direct SQL batch (separate table).
   - effects: `log_error`
-- **`VendingImporter._import_balance_history(self)`** - `models/importers/vending_importer.py:432`
+- **`VendingImporter._import_balance_history(self)`** - `models/importers/vending_importer.py:481`
   - Step 34: hr.rfid.vending.balance.history - Direct SQL batch.
   - effects: `log_error`
-- **`VendingImporter._update_employee_vending_fields(self)`** - `models/importers/vending_importer.py:531`
+- **`VendingImporter._history_value(self, col, rec)`** - `models/importers/vending_importer.py:561`
+  - One value of a line, as its column here takes it.
+- **`VendingImporter._kind_of_line(self, rec)`** - `models/importers/vending_importer.py:577`
+  - What a line of a system that does not keep the kind was.
+- **`VendingImporter._complete_history_lines(self, columns, rows, source_ids)`** - `models/importers/vending_importer.py:591`
+  - Lines an earlier transfer brought without their kind or whose money they moved get it now. What is known here stays, and so do the amounts.
+  - effects: `sql`
+- **`VendingImporter._link_reversals(self, source_records, kept_there)`** - `models/importers/vending_importer.py:628`
+  - Which purchase each reversal gave back.
+  - effects: `sql`
+- **`VendingImporter._purchases_given_back(self, reversals)`** - `models/importers/vending_importer.py:661`
+  - {reversal: purchase} of an older system, in its own ids. It is asked again, because the purchase may have come with an earlier pass.
+- **`VendingImporter._update_employee_vending_fields(self)`** - `models/importers/vending_importer.py:683`
   - Step 35: the vending money and rules of the people.
   - touches: `hr.employee`
-- **`VendingImporter._vending_value(self, name, value)`** - `models/importers/vending_importer.py:631`
+- **`VendingImporter._vending_value(self, name, value)`** - `models/importers/vending_importer.py:786`
   - A vending value as this system keeps it: nothing is a value too.
   - touches: `hr.employee`
-- **`VendingImporter._follows_the_other_system(self, employee, name, brought)`** - `models/importers/vending_importer.py:638`
+- **`VendingImporter._follows_the_other_system(self, employee, name, brought)`** - `models/importers/vending_importer.py:793`
   - Whether nobody has changed a value here since a transfer.
-- **`VendingImporter._vending_brought_before(self, source_ids)`** - `models/importers/vending_importer.py:648`
+- **`VendingImporter._vending_brought_before(self, source_ids)`** - `models/importers/vending_importer.py:805`
   - What the last transfer of this system brought to each person.
-- **`VendingImporter._kept_vending_note(self, money, rules)`** - `models/importers/vending_importer.py:669`
+- **`VendingImporter._kept_vending_note(self, money, rules)`** - `models/importers/vending_importer.py:826`
   - Who keeps what they have here, with both amounts where it is money.
 
 
@@ -2182,6 +2207,6 @@ Commit `b839ce5dc2` (2026-03-19): [FIX] hr_rfid_odoo_import: Improve data comple
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_odoo_import`
-- Source digest: `sha256:aae49d6f8a1447254b93089fb97064a04aa7cc7e9da2f74c88c3ace10e2695d3`
-- Generated at: `2026-12-25T22:28:55+00:00`
+- Source digest: `sha256:0da508f5dbe37cc2641bf888d3e610f35e6f21541bd494834d4e68f1cb70b35d`
+- Generated at: `2026-12-25T23:18:43+00:00`
 - Generator: `polimex_module_knowledge`

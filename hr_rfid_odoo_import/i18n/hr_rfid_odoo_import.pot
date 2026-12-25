@@ -184,6 +184,15 @@ msgstr ""
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/vending_importer.py:0
+msgid ""
+"%(count)s machine(s) sell by a price list in the other system: %(which)s. "
+"Price lists are not brought over - create them here and choose them in the "
+"Prices of each machine."
+msgstr ""
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "%(count)s more refused row(s) were not examined one by one"
 msgstr ""

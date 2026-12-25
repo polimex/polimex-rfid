@@ -95,6 +95,17 @@ class TestABalanceChangeKeepsItsKind(VendingMoneyCase):
             self._lines().mapped("name"), ["Coffee", "Lunch", "Reversal: Lunch"]
         )
 
+    def test_the_digest_counts_only_what_was_sold(self):
+        """Of 1.00 and 3.00 sold the second was given back, and 2.00 were taken
+        by hand: 1.00 is sold, in one sale."""
+        _coffee, lunch = self._bought()
+        self._give_back(lunch)
+        self.buyer.hr_rfid_vending_add_to_balance(-2)
+
+        _refilled, sold, count = self._digest()
+
+        self.assertEqual((sold, count), (1, 1))
+
     def test_the_operator_finds_the_lines_of_a_kind(self):
         """Under Vending Balance History, after the cleaning too."""
         coffee, lunch = self._bought()

@@ -2,6 +2,7 @@
 from . import hr_employee
 from . import hr_employee_wizards
 from . import product_template
+from . import product_pricelist
 from . import hr_rfid_ctrl
 from . import hr_rfid_command
 from . import hr_rfid_ctrl_settings

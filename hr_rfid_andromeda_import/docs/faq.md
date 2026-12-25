@@ -24,8 +24,14 @@ have to be recognised separately.
 | `_source_slug()` | The source identity (`SOURCE_SLUG`). Override it if an installation ever needs to keep two Andromeda sources apart. |
 | `_xml_id_name(model, source_ref)` / `_xml_id(model, source_ref)` | The name, and the full external ID. |
 | `_find_imported(model, source_ref)` | The record an earlier run created for this source record, or an empty recordset. `env.ref(..., raise_if_not_found=False)`. |
-| `_mark_imported(record, source_ref)` | Registers a freshly created record. Called on EVERY create path: company, contact, department, employee, card, placeholder access group, access-group membership. |
-| `_already_imported_user_ids()` | The Andromeda user ids an earlier run brought in, so they are not offered for import again. Looks under both `hr.employee` and `res.partner` prefixes; the `SRC_USER` token keeps companies (also `res.partner`) out. |
+| `_mark_imported(record, source_ref)` | Registers a record. Called on EVERY create path: company, contact, department, employee, card, placeholder access group, access-group membership; and for a card the same person already has here under that number. |
+| `_imported_people(model)` | `{Andromeda user id: id here}` of the people earlier runs brought into `hr.employee` or `res.partner`; the `SRC_USER` token keeps companies (also `res.partner`) out. |
+| `_already_imported_user_ids()` | The user ids of both, so they are not offered for import again. |
+| `_cards_here(numbers)` | `{number there: card here}`, archived cards too, in one query. A card of somebody else or an archived one is not taken: `cards_left_out` of the row says so, and the result of the run names it. |
+| `_imported_kinds()` | Which of those people are here now, and as what (`employee` or `contact`). With "List people already imported" ticked (`offer_imported`) they are offered again, as what they already are; somebody archived here is not. |
+
+The people of a company who have no department there (number 0) get one
+department per company, under the reference `d_0_c_<company number>`.
 
 ### Memberships have TWO guards
 

@@ -64,6 +64,12 @@ class OldCloudWelcomeWiz(models.TransientModel):
         help="Include the historical access-event log. May be large — disable for a faster first import and re-run separately later.",
     )
 
+    offer_imported = fields.Boolean(
+        string='List people already imported',
+        help="People imported before are listed too. Importing them again gives them every card and access group "
+             "the old system still has for them, also those taken away in Odoo. Nothing else about them is changed.",
+    )
+
     def _cloud_url(self):
         if self.url_domain == 'pc':
             return 'https://api.polimex.online'
@@ -134,6 +140,7 @@ class OldCloudWelcomeWiz(models.TransientModel):
                                'import_events',
                                'import_users',
                                'default_import_as',
+                               'offer_imported',
                                ])[0]
         curr_vals['connection_id'] = curr_vals.pop('id')
         do_import_action = self.env['ir.actions.act_window']._for_xml_id(

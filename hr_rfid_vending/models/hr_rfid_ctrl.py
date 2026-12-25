@@ -1,4 +1,12 @@
+import logging
+from contextlib import contextmanager
+from datetime import timedelta
+
 from odoo import api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools import clean_context
+
+_logger = logging.getLogger(__name__)
 
 # Vending firmwares that keep the price table Odoo writes and report the price
 # of every sale: 16 and 20. The MDB firmware (21) keeps its prices in the
@@ -18,6 +26,14 @@ EMPTY_SLOT = 0xFF
 # How many of the last contents of a row are remembered. A machine reports the
 # sales it made out of touch within days; prices change less often than that.
 ROW_CONTENTS_KEPT = 10
+
+# Context key: what is being saved holds several changes of prices, and whoever
+# saves it sends them to the machines together.
+PRICES_FOLLOWED = 'vending_prices_followed'
+
+# What the job could not send is met again at every run. The operator is told
+# anew this long after it was first said.
+TOLD_AGAIN_AFTER = timedelta(days=1)
 
 
 class HrRfidControllerVending(models.Model):
@@ -141,6 +157,21 @@ Leave empty to use default product prices."""
         """A row (from 1) of the table last sent to the machine, or read from it."""
         self.ensure_one()
         return (self.io_table or "")[(row - 1) * ROW_LENGTH : row * ROW_LENGTH].upper()
+
+    def _vending_slot_kept(self, row, place):
+        """A slot as it goes back to the machine when its price is not sent.
+
+        One without a price stays without one: 0000 that Odoo never sent, or a
+        table nobody has read yet. Sent as 0000 it would be a free item from
+        then on (_vending_charge).
+        """
+        sent_row = self._vending_row_sent(row)
+        symbols = sent_row[place * 4 : place * 4 + 4]
+        held = self._vending_row_held(row)
+        free = held and (held[1] or held[0] != sent_row)
+        if len(symbols) == 4 and (self._vending_number(symbols) or free):
+            return symbols
+        return self._vending_symbols(EMPTY_SLOT)
 
     # ------------------------------------------------------------------
     # The prices the machine has confirmed
@@ -311,11 +342,17 @@ Leave empty to use default product prices."""
         return self._vending_charge(item_number, item)[0]
 
     def _vending_item_price(self, item):
-        """What this product costs on this machine by the prices in Odoo now:
-        the price the Prices window sends.
+        """What this product costs on this machine by the prices in Odoo now."""
+        return self._vending_item_prices(item)[item]
+
+    def _vending_item_prices(self, items):
+        """What these products cost on this machine by the prices in Odoo now:
+        the prices the Prices window sends.
 
         The machine's price list decides, and the sales price without one. In
         the currency of the machine's company, rounded as money is paid.
+
+        :return: {product: price}
         """
         self.ensure_one()
         company = self._vending_company()
@@ -324,8 +361,117 @@ Leave empty to use default product prices."""
         # Asked in the price list's own currency and converted here: core
         # returns a fixed price as it is written, whatever currency is asked.
         # An empty price list gives the sales price, in the company's currency.
-        price = prices._get_product_price(item.with_company(company), 1)
-        return (prices.currency_id or currency)._convert(price, currency, company)
+        found = prices._get_products_price(items.with_company(company), 1)
+        return {
+            item: (prices.currency_id or currency)._convert(found[item.id], currency, company)
+            for item in items
+        }
+
+    # ------------------------------------------------------------------
+    # New prices are sent to the machine by themselves
+    # ------------------------------------------------------------------
+
+    @contextmanager
+    def _vending_following_prices(self):
+        """What is saved inside may change the prices of these machines: they
+        are sent the new ones after it."""
+        old_prices = self._vending_prices_now()
+        yield
+        self._vending_send_changed_prices(old_prices)
+
+    def _vending_prices_now(self):
+        """
+        :return: {machine: {product in it: price}}; nothing while whoever saves
+            several changes together does this for all of them
+        """
+        if self.env.context.get(PRICES_FOLLOWED):
+            return {}
+        # The rows stay when another firmware makes a machine keep its own
+        # prices: it is sent none, so no price can be refused for it.
+        return {
+            machine: machine._vending_item_prices(machine._vending_items())
+            for machine in self.sudo().filtered(lambda ctrl: ctrl._vending_has_price_table())
+        }
+
+    def _vending_items(self):
+        """The products in the slots of the machine."""
+        self.ensure_one()
+        rows = self.env['hr.rfid.ctrl.vending.row'].search([('controller_id', '=', self.id)])
+        return rows.item1 | rows.item2 | rows.item3 | rows.item4
+
+    @api.model
+    def _vending_send_changed_prices(self, old_prices):
+        """Send its prices to every machine that sells something at another price
+        now, all of them in one command.
+
+        :param old_prices: _vending_prices_now() from before the change
+        :raise ValidationError: a machine cannot show a price that changed
+        """
+        for machine, before in old_prices.items():
+            now = machine._vending_item_prices(machine._vending_items())
+            changed = machine.env['product.template'].union(
+                *(item for item, price in before.items() if now.get(item) != price))
+            if changed:
+                machine._vending_prices_window()._write_price_table(changed=changed)
+
+    def _vending_prices_window(self):
+        """The Prices window of this machine as it is, with nothing changed."""
+        self.ensure_one()
+        # The defaults of the screen where a price was changed are not for the
+        # machine: default_pricelist_id would give it another price list.
+        window = self.env['hr.rfid.ctrl.vending.settings'].with_context(
+            clean_context(self.env.context), active_ids=self.ids)
+        # Without a Scale Factor nothing was ever sent to the machine, and the
+        # window offers its own values. With one, 0 seconds is a setting too.
+        return window.create(
+            {'show_price_timeout': self.show_price_timeout} if self.scale_factor else {})
+
+    @api.model
+    def _vending_send_due_prices(self):
+        """Send the prices that changed without anybody saving a price list: a
+        rule started or ended, a currency has a new rate, a cost is another.
+
+        Nobody waits for the answer here. A price the machine cannot show keeps
+        only its own slot as it is, and the operator reads it on the machine.
+        """
+        # A machine without a price table has never been set from Odoo.
+        machines = self.sudo().search([('pricelist_id', '!=', False)]).filtered(
+            lambda ctrl: ctrl._vending_has_price_table() and ctrl.scale_factor)
+        for machine in machines:
+            company = machine._vending_company()
+            machine = machine.with_context(lang=company.partner_id.lang)
+            try:
+                with self.env.cr.savepoint():
+                    machine._vending_prices_window()._send_what_fits()
+            except UserError:
+                # The other machines are sent their prices, and this one is
+                # tried again at the next run.
+                _logger.warning(
+                    "%s (id=%s): its new prices could not be sent",
+                    machine.name, machine.id, exc_info=True,
+                )
+                machine._vending_tell_once(self.env._(
+                    "The new prices could not be sent to %(machine)s, and it sells at the old ones. "
+                    "Open its Prices and press Save: the message says what to correct.",
+                    machine=machine.name,
+                ))
+
+    def _vending_tell_once(self, description):
+        """A system event on the machine, once a day while the problem lasts.
+        Said again at every run of the job, it is counted on the event of that
+        day, as the core counts what repeats within minutes
+        (hr.rfid.event.system._check_duplicate_sys_ev)."""
+        self.ensure_one()
+        now = fields.Datetime.now()
+        said = self.env['hr.rfid.event.system'].search([
+            ('controller_id', '=', self.id),
+            ('error_description', '=', description),
+            ('timestamp', '>', now - TOLD_AGAIN_AFTER),
+        ], limit=1)
+        if said:
+            said.write({'last_occurrence': now, 'occurrences': said.occurrences + 1})
+        else:
+            self.report_sys_ev(description)
 
     def _vending_problem_text(self, event_n, data):
         """What a vending machine's event 48 or 49 means, in words.

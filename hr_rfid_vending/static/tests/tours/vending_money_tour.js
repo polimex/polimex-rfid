@@ -122,6 +122,15 @@ registry.category("web_tour.tours").add("hr_rfid_vending_price_list_tour", {
             content: "The window closed: the prices are sent",
             trigger: "body:not(:has(.modal))",
         },
+        {
+            content: "Look at the page of the machine",
+            trigger: ".o_form_view .nav-link[name='vending']",
+            run: "click",
+        },
+        {
+            content: "The price list is there too",
+            trigger: ".o_form_view .tab-pane div[name='pricelist_id']:contains(MoneyTour Staff)",
+        },
         ...openPrices,
         {
             content: "The machine has the price list",
@@ -233,6 +242,52 @@ registry.category("web_tour.tours").add("hr_rfid_vending_price_refused_tour", {
 });
 
 /**
+ * Process: the operator limits what a person spends in a day to 4.00 and
+ * chooses that every purchase counts for 24 hours. Without a limit there is
+ * nothing to choose.
+ */
+registry.category("web_tour.tours").add("hr_rfid_vending_daily_limit_tour", {
+    steps: () => [
+        {
+            content: "Open the Vending page",
+            trigger: ".o_form_view .nav-link[name='vending']",
+            run: "click",
+        },
+        {
+            content: "There is no limit, so nothing to choose; write a limit",
+            trigger:
+                ".tab-pane:not(:has(div[name='daily_limit_type'])) " +
+                "div[name='hr_rfid_vending_daily_limit'] input",
+            run: "edit 4 && press Tab",
+        },
+        {
+            content: "It counts since midnight until somebody chooses otherwise",
+            trigger: "div[name='daily_limit_type'] input:value(Since midnight)",
+            run: "click",
+        },
+        {
+            content: "Choose the last 24 hours",
+            trigger: ".o_select_menu_item:contains(Last 24 hours)",
+            run: "click",
+        },
+        {
+            content: "It is chosen",
+            trigger: "div[name='daily_limit_type'] input:value(Last 24 hours)",
+        },
+        {
+            content: "Save",
+            trigger: ".o_form_button_save",
+            run: "click",
+        },
+        {
+            content: "Saved, and still there",
+            trigger:
+                ".o_form_saved:has(div[name='daily_limit_type'] input:value(Last 24 hours))",
+        },
+    ],
+});
+
+/**
  * Process: the operator sets the balance of a person. The window starts from
  * the present balance, and the history then says what changed.
  */
@@ -313,5 +368,92 @@ registry.category("web_tour.tours").add("hr_rfid_vending_reverse_tour", {
                 ":has(td[name='balance_change']:contains(/^-3.00$/))" +
                 ":has(td[name='recharge_balance_change']:contains(/^-2.00$/))",
         },
+    ],
+});
+
+// A rule of a price list is edited in a window of its own, on the page of the
+// price list and on the page of the product alike.
+const changeRule = (rules, field, value) => [
+    {
+        content: "Open the rule",
+        trigger: `.o_form_view div[name='${rules}'] :is(.o_data_row td[name='price'], .o_kanban_record)`,
+        run: "click",
+    },
+    {
+        content: `Write ${value}`,
+        trigger: `.modal div[name='${field}'] input`,
+        run: `edit ${value} && press Tab`,
+    },
+    {
+        content: "Keep the rule",
+        trigger: ".modal .o_form_button_save",
+        run: "click",
+    },
+    {
+        content: "Save",
+        trigger: "body:not(:has(.modal)) .o_form_button_save",
+        run: "click",
+    },
+];
+
+const savedStep = {
+    content: "It is saved",
+    trigger: "body:not(:has(.modal)) .o_form_saved",
+};
+
+const readTheRefusal = {
+    content: "Read which price which machine cannot show, and close the message",
+    trigger:
+        ".modal:contains(Machine 558801 cannot show):contains(MoneyTour Coffee):contains(1.12) " +
+        ".modal-footer button",
+    run: "click",
+};
+
+const openProductPrices = {
+    content: "Open the prices of the product",
+    trigger: ".o_form_view .nav-link[name='sales_price']",
+    run: "click",
+};
+
+/**
+ * Process: whoever keeps the prices, and has no rights for the machines,
+ * changes a rule on the page of the price list and saves it.
+ */
+registry.category("web_tour.tours").add("hr_rfid_vending_rule_of_price_list_tour", {
+    steps: () => [...changeRule("item_ids", "percent_price", 25), savedStep],
+});
+
+/**
+ * Process: the same person writes a discount that makes the coffee 1.12. The
+ * message names the machine, the item and the price; another discount goes
+ * through.
+ */
+registry.category("web_tour.tours").add("hr_rfid_vending_rule_of_price_list_refused_tour", {
+    steps: () => [
+        ...changeRule("item_ids", "percent_price", 7),
+        readTheRefusal,
+        ...changeRule("item_ids", "percent_price", 25),
+        savedStep,
+    ],
+});
+
+/**
+ * Process: the same person changes the price of the rule on the page of the
+ * product and saves it.
+ */
+registry.category("web_tour.tours").add("hr_rfid_vending_rule_of_product_tour", {
+    steps: () => [openProductPrices, ...changeRule("pricelist_rule_ids", "fixed_price", "0.90"), savedStep],
+});
+
+/**
+ * Process: the same, but the machine cannot show the first price written.
+ */
+registry.category("web_tour.tours").add("hr_rfid_vending_rule_of_product_refused_tour", {
+    steps: () => [
+        openProductPrices,
+        ...changeRule("pricelist_rule_ids", "fixed_price", "1.12"),
+        readTheRefusal,
+        ...changeRule("pricelist_rule_ids", "fixed_price", "0.90"),
+        savedStep,
     ],
 });

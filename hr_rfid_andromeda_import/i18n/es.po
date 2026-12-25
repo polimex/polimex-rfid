@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-12-25 21:14\n"
+"PO-Revision-Date: 2026-12-26 00:18\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: \n"
 "Language: es\n"
@@ -15,6 +15,81 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: hr_rfid_andromeda_import
+#. odoo-python
+#: code:addons/hr_rfid_andromeda_import/models/import_wizard.py:0
+msgid "%(cards)s and %(more)s more"
+msgstr "%(cards)s y %(more)s más"
+
+#. module: hr_rfid_andromeda_import
+#. odoo-python
+#: code:addons/hr_rfid_andromeda_import/models/import_wizard.py:0
+msgid "%(count)s access groups imported."
+msgstr "%(count)s grupos de acceso importados."
+
+#. module: hr_rfid_andromeda_import
+#. odoo-python
+#: code:addons/hr_rfid_andromeda_import/models/import_wizard.py:0
+msgid ""
+"%(count)s cards were left out: %(cards)s. To bring them, give them back to "
+"the person, restore or delete them in Odoo, select their company, or correct "
+"their numbers. Then import these people again with \"List people already "
+"imported\" ticked."
+msgstr ""
+"Se omitieron %(count)s tarjetas: %(cards)s. Para traerlas, devuélvalas a la "
+"persona, restáurelas o elimínelas en Odoo, seleccione su empresa o corrija "
+"sus números. Después, importe de nuevo a estas personas con \"Listar "
+"personas ya importadas\" marcado."
+
+#. module: hr_rfid_andromeda_import
+#. odoo-python
+#: code:addons/hr_rfid_andromeda_import/models/import_wizard.py:0
+msgid ""
+"%(count)s people came without some of their access, because its access "
+"groups are not in Odoo or are in a company that is not selected. Import the "
+"access groups or select their company, then import these people again with "
+"\"List people already imported\" ticked."
+msgstr ""
+"%(count)s personas se importaron sin parte de sus permisos de acceso, porque "
+"sus grupos de acceso no están en Odoo o están en una empresa que no está "
+"seleccionada. Importe los grupos de acceso o seleccione su empresa y, "
+"después, importe de nuevo a estas personas con \"Listar personas ya "
+"importadas\" marcado."
+
+#. module: hr_rfid_andromeda_import
+#. odoo-python
+#: code:addons/hr_rfid_andromeda_import/models/import_wizard.py:0
+msgid ""
+"%(count)s people have no department and came without access. Choose a "
+"department for them and import them again with \"List people already "
+"imported\" ticked."
+msgstr ""
+"%(count)s personas no tienen departamento y se importaron sin permisos de "
+"acceso. Elija un departamento para ellas e impórtelas de nuevo con \"Listar "
+"personas ya importadas\" marcado."
+
+#. module: hr_rfid_andromeda_import
+#. odoo-python
+#: code:addons/hr_rfid_andromeda_import/models/import_wizard.py:0
+msgid "%(count)s people imported."
+msgstr "%(count)s personas importadas."
+
+#. module: hr_rfid_andromeda_import
+#. odoo-python
+#: code:addons/hr_rfid_andromeda_import/models/import_wizard.py:0
+msgid ""
+"%(count)s people were already here: only missing cards and access groups "
+"were added."
+msgstr ""
+"%(count)s personas ya estaban aquí: solo se añadieron las tarjetas y los "
+"grupos de acceso que faltaban."
+
+#. module: hr_rfid_andromeda_import
+#. odoo-python
+#: code:addons/hr_rfid_andromeda_import/models/import_wizard.py:0
+msgid "%(number)s (%(reason)s)"
+msgstr "%(number)s (%(reason)s)"
 
 #. module: hr_rfid_andromeda_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_andromeda_import.andromeda_import_wizard_form
@@ -33,10 +108,25 @@ msgstr ""
 "instalación típica."
 
 #. module: hr_rfid_andromeda_import
+#: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__access_left_out
+msgid "Access Left Out"
+msgstr "Permisos de acceso omitidos"
+
+#. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__ag_dict
 #: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_welcome_wiz__ag_dict
 msgid "Ag Dict"
 msgstr "Ag Dict"
+
+#. module: hr_rfid_andromeda_import
+#: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__already_here
+msgid "Already Here"
+msgstr "Ya existente"
+
+#. module: hr_rfid_andromeda_import
+#: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__already_here_count
+msgid "Already Here Count"
+msgstr "Número de ya existentes"
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.actions.act_window,name:hr_rfid_andromeda_import.andromeda_import_wizard_action
@@ -84,6 +174,16 @@ msgstr "C:\\Program Files (x86)\\Polimex\\Andromeda\\Database\\Andromeda.fdb"
 #: model_terms:ir.ui.view,arch_db:hr_rfid_andromeda_import.andromeda_welcome_wizard_form
 msgid "Cancel"
 msgstr "Cancelar"
+
+#. module: hr_rfid_andromeda_import
+#: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__cards_left_out
+msgid "Cards Left Out"
+msgstr "Tarjetas omitidas"
+
+#. module: hr_rfid_andromeda_import
+#: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__cards_left_out
+msgid "Cards of the person that did not come, and why."
+msgstr "Tarjetas de la persona que no se importaron y el motivo."
 
 #. module: hr_rfid_andromeda_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_andromeda_import.andromeda_welcome_wizard_form
@@ -359,14 +459,18 @@ msgstr "Importar usuarios"
 #. module: hr_rfid_andromeda_import
 #. odoo-python
 #: code:addons/hr_rfid_andromeda_import/models/import_wizard.py:0
-msgid "Imported %d Access groups from Andromeda. "
-msgstr "Se importaron %d grupos de acceso de Andromeda. "
+msgid "Import finished"
+msgstr "Importación finalizada"
 
 #. module: hr_rfid_andromeda_import
-#. odoo-python
-#: code:addons/hr_rfid_andromeda_import/models/import_wizard.py:0
-msgid "Imported %d from %d users from Andromeda. "
-msgstr "Se importaron %d de %d usuarios de Andromeda. "
+#: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__already_here
+msgid ""
+"Imported before. Importing the person again adds only the cards and access "
+"groups they have in the old system and not in Odoo."
+msgstr ""
+"Importada anteriormente. Al importar de nuevo a la persona, solo se añaden "
+"las tarjetas y los grupos de acceso que tiene en el sistema antiguo y no en "
+"Odoo."
 
 #. module: hr_rfid_andromeda_import
 #. odoo-python
@@ -452,6 +556,12 @@ msgid "Last name from the Andromeda DB."
 msgstr "Apellido desde la base de datos de Andromeda."
 
 #. module: hr_rfid_andromeda_import
+#: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__offer_imported
+#: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_welcome_wiz__offer_imported
+msgid "List people already imported"
+msgstr "Listar personas ya importadas"
+
+#. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__select_all
 msgid ""
 "Master toggle that ticks/un-ticks the do_import flag on every users_ids row."
@@ -463,6 +573,11 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__u_sname
 msgid "Middle / second name from the Andromeda DB."
 msgstr "Segundo nombre desde la base de datos de Andromeda."
+
+#. module: hr_rfid_andromeda_import
+#: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__not_offered_count
+msgid "Not Offered Count"
+msgstr "Número de no ofrecidas"
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__users_count
@@ -511,6 +626,37 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_welcome_wiz__db_password
 msgid "Password"
 msgstr "Contraseña"
+
+#. module: hr_rfid_andromeda_import
+#: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__offer_imported
+#: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_welcome_wiz__offer_imported
+msgid ""
+"People imported before are listed too. Importing them again gives them every "
+"card and access group the old system still has for them, also those taken "
+"away in Odoo. Nothing else about them is changed."
+msgstr ""
+"También se muestran las personas importadas anteriormente. Al importarlas de "
+"nuevo, reciben todas las tarjetas y todos los grupos de acceso que el "
+"sistema antiguo aún tiene para ellas, incluidos los que se les retiraron en "
+"Odoo. No se modifica nada más de ellas."
+
+#. module: hr_rfid_andromeda_import
+#: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__not_offered_count
+msgid ""
+"People of the other system who were imported before and are not in the list, "
+"because they are archived in Odoo or in a company that is not selected."
+msgstr ""
+"Personas del otro sistema que se importaron anteriormente y no están en la "
+"lista porque están archivadas en Odoo o en una empresa que no está "
+"seleccionada."
+
+#. module: hr_rfid_andromeda_import
+#: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__already_here_count
+msgid ""
+"People of the other system who were imported before and are not in the list."
+msgstr ""
+"Personas del otro sistema que se importaron anteriormente y no están en la "
+"lista."
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,field_description:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__u_sname
@@ -598,10 +744,12 @@ msgstr ""
 "importación."
 
 #. module: hr_rfid_andromeda_import
-#. odoo-python
-#: code:addons/hr_rfid_andromeda_import/models/import_wizard.py:0
-msgid "The process finish successful! "
-msgstr "¡El proceso finalizó correctamente! "
+#: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_users__access_left_out
+msgid ""
+"The person has access in the old system through a group that is not in Odoo."
+msgstr ""
+"La persona tiene acceso en el sistema antiguo mediante un grupo que no está "
+"en Odoo."
 
 #. module: hr_rfid_andromeda_import
 #: model:ir.model.fields,help:hr_rfid_andromeda_import.field_hr_rfid_andromeda_import_wiz__db_user
@@ -767,3 +915,51 @@ msgid "Import access control data from Polimex Andromeda Database"
 msgstr ""
 "Importar datos de control de acceso desde la base de datos de Andromeda de "
 "Polimex"
+
+#. module: hr_rfid_andromeda_import
+#. odoo-python
+#: code:addons/hr_rfid_andromeda_import/models/import_wizard.py:0
+msgid "cannot be saved with this number"
+msgstr "no se puede guardar con este número"
+
+#. module: hr_rfid_andromeda_import
+#. odoo-python
+#: code:addons/hr_rfid_andromeda_import/models/import_wizard.py:0
+msgid "given to somebody else or archived here"
+msgstr "asignada a otra persona o archivada aquí"
+
+#. module: hr_rfid_andromeda_import
+#. odoo-python
+#: code:addons/hr_rfid_andromeda_import/models/import_wizard.py:0
+msgid "in a company that is not selected"
+msgstr "en una empresa que no está seleccionada"
+
+#. module: hr_rfid_andromeda_import
+#: model_terms:ir.ui.view,arch_db:hr_rfid_andromeda_import.andromeda_import_wizard_form
+msgid ""
+"people were imported before and are not listed. To add\n"
+"                            their new cards and access groups, go back and "
+"tick\n"
+"                            \"List people already imported\"."
+msgstr ""
+"personas se importaron anteriormente y no se muestran. Para añadir\n"
+"                            sus nuevas tarjetas y grupos de acceso, vuelva "
+"atrás y marque\n"
+"                            \"Listar personas ya importadas\"."
+
+#. module: hr_rfid_andromeda_import
+#: model_terms:ir.ui.view,arch_db:hr_rfid_andromeda_import.andromeda_import_wizard_form
+msgid ""
+"people were imported before and are not listed: they are\n"
+"                            archived in Odoo, or are in a company that is "
+"not selected.\n"
+"                            To import them again, restore them or select "
+"their company,\n"
+"                            then open the import anew."
+msgstr ""
+"personas se importaron anteriormente y no se muestran: están\n"
+"                            archivadas en Odoo o en una empresa que no está "
+"seleccionada.\n"
+"                            Para importarlas de nuevo, restáurelas o "
+"seleccione su empresa\n"
+"                            y, después, vuelva a abrir la importación."

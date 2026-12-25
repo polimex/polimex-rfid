@@ -132,7 +132,11 @@ What it brings across
   readers and doors, and their plate lists
 - History: card events, system events, recognised plates, temperature logs
 - Vending: the machines with the products in them, the sales with what was
-  bought, the balances of the people
+  bought, the balances of the people and their history: what was a purchase, a
+  reversal, a refill or a change by hand, and whose money it was. An older
+  system does not keep this, so it is told from its sales and refills; what
+  cannot be told stays empty. Price lists do not come: the protocol names the
+  machines that sell by one there, so that theirs is chosen here
 - Attendance, with the department the person worked in at the time
 - Visitor services as they are sold there - period, visits, hours - with their
   sales. An archived service stays archived
@@ -234,7 +238,8 @@ top-up or a correction here it stays, and the line of the step names the people
 with both amounts. The same holds for their own money, the limits and the
 automatic top-up, one by one - also when somebody here set them to zero. When
 an earlier transfer brought the person without the vending, only what nobody
-has set here yet is filled in.
+has set here yet is filled in. The history lines an older version of this module
+brought without their kind get it from the next transfer; no amount changes.
 
 Each transfer remembers what it brought. If you delete an earlier transfer from
 the list, the next one can no longer tell whether a value, a site or a door of

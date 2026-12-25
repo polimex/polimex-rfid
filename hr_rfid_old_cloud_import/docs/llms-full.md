@@ -2,7 +2,7 @@
 id: hr_rfid_old_cloud_import
 title: RFID Polimex Old Cloud Import
 module: hr_rfid_old_cloud_import
-module_version: 19.0.1.3.1
+module_version: 19.0.1.3.2
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Import access control data from my.polimex.online and schoolsafety.online
 last_updated: '2026-12-25'
-source_digest: sha256:9d7c5887ba61ca6263a7f1fc1f119ca39598a91f9761b8a402751883ef1d4d1c
+source_digest: sha256:2886ff8545422de4a64643b83bd27ff4548f72af2226acb94bb9eeed40822e94
 depends:
 - hr_rfid
 entities:
@@ -64,7 +64,7 @@ chunking:
 ---
 
 
-# RFID Polimex Old Cloud Import - `hr_rfid_old_cloud_import` v19.0.1.3.1
+# RFID Polimex Old Cloud Import - `hr_rfid_old_cloud_import` v19.0.1.3.2
 
 Import access control data from my.polimex.online and schoolsafety.online
 
@@ -76,7 +76,7 @@ Import access control data from my.polimex.online and schoolsafety.online
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_old_cloud_import`
-- **Version**: `19.0.1.3.1`
+- **Version**: `19.0.1.3.2`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex
@@ -95,11 +95,16 @@ https://my.polimex.online
 https://schoolsafety.online
 
 #### Features
-* Import all Controllers and modules.
 * Import all Users and cards.
 * Import All Access Control Groups.
 * Import all Access Users Rights.
-* Import all User Events.
+
+Controllers, modules and user events are not imported.
+
+People of a customer who are in no department there get a department with the name
+of the customer. An employee with no department at all comes with the cards but
+without access. After every import a message says how many people were imported
+and how many came without access.
 
 #### Usage
 
@@ -123,10 +128,20 @@ The import can be run as often as you like. Everything it creates is marked
 with the cloud record it came from, so a later run finds that work instead of
 doing it a second time:
 
-- Somebody already imported is not offered in the list again.
+- Somebody already imported is not offered in the list again; the window says how
+  many there are. With "List people already imported" ticked in the first window
+  they are listed too, and importing them gives them the cards and access groups
+  they have in the old cloud and not in Odoo. That includes a card deleted or
+  access taken away in Odoo while the old cloud still has it, so take it away
+  there as well. Somebody archived in Odoo is not offered.
 - A customer, a department, a person or a card that is already here is used as
   it is - no second copy is made.
 - An access group somebody already has is not given to them again.
+- A card entered in Odoo by hand is recognised by its number when the same person
+  has it. When somebody else has the number, or the card is archived, it is left
+  out and the message names it. The other cards still come.
+- Access through a group that is not in Odoo yet is left out, and the message says
+  for how many people. Import the access groups and then these people again.
 
 The two clouds are kept apart, so the same record number on
 my.polimex.online and on schoolsafety.online is never taken for the same
@@ -170,7 +185,7 @@ Installation requirements and configuration entry points. Use this section to an
 Each model below is an atomic concept: one H3 per model. Inherited models (extending core) are marked explicitly.
 
 ### `hr.rfid.old.cloud.import.users` <a id='model-hr-rfid-old-cloud-import-users'></a>
-Python class `OldCloudImportusers` in `models/import_wizard.py:38`.  TransientModel (wizard).  Description: *Old Cloud Import Users*.
+Python class `OldCloudImportusers` in `models/import_wizard.py:42`.  TransientModel (wizard).  Description: *Old Cloud Import Users*.
 
 #### Fields
 
@@ -189,6 +204,9 @@ Python class `OldCloudImportusers` in `models/import_wizard.py:38`.  TransientMo
 | `c_id` | Integer | Company ID |  | ✓ | Numeric company ID from the source cloud. Translated to a local res.company via company_dict. |
 | `c_name` | Char | Company Name |  | ✓ | Company display name from the source cloud — shown here for human cross-check. |
 | `json_data` | Char | Json Data |  | ✓ | Full raw JSON record from the source cloud, kept for audit and for replay if the import needs to be re-run after a mapping fix. |
+| `already_here` | Boolean | Already Here |  | ✓ | Imported before. Importing the person again adds only the cards and access groups they have in the old system and not in Odoo. |
+| `cards_left_out` | Text | Cards Left Out |  | ✓ | Cards of the person that did not come, and why. |
+| `access_left_out` | Boolean | Access Left Out |  | ✓ | The person has access in the old system through a group that is not in Odoo. |
 | `import_id` | Many2one → \`hr.rfid.old.cloud.import.wiz\` | Import |  | ✓ | Parent import-run wizard this user row belongs to. Set automatically when the wizard fetches the user list. |
 
 #### Notable methods
@@ -199,7 +217,7 @@ Python class `OldCloudImportusers` in `models/import_wizard.py:38`.  TransientMo
   - effects: `log_debug`
 
 ### `hr.rfid.old.cloud.import.wiz` <a id='model-hr-rfid-old-cloud-import-wiz'></a>
-Python class `OldCloudImportWiz` in `models/import_wizard.py:119`.  TransientModel (wizard).  Inherits: `hr.rfid.old.cloud.welcome.wiz`, `balloon.mixin`.  Description: *Import*.
+Python class `OldCloudImportWiz` in `models/import_wizard.py:140`.  TransientModel (wizard).  Inherits: `hr.rfid.old.cloud.welcome.wiz`, `balloon.mixin`.  Description: *Import*.
 
 #### Fields
 
@@ -210,6 +228,8 @@ Python class `OldCloudImportWiz` in `models/import_wizard.py:119`.  TransientMod
 | `force_default_department` | Boolean | Force Default Department |  | ✓ | Force use only this department for selected import |
 | `default_company` | Many2one → \`res.partner\` | Default Company |  | ✓ | Use this company if Contact have no Company and Department |
 | `force_default_company` | Boolean | Force Default Company |  | ✓ | Force use only this company for selected import |
+| `already_here_count` | Integer | Already Here Count |  | ✓ | People of the other system who were imported before and are not in the list. |
+| `not_offered_count` | Integer | Not Offered Count |  | ✓ | People of the other system who were imported before and are not in the list, because they are archived in Odoo or in a company that is not selected. |
 | `users_ids` | One2many → \`hr.rfid.old.cloud.import.users\` | Users |  | ✓ | Users discovered in the source cloud. Operator picks per-row which ones to import and as what (contact vs employee). |
 | `import_as` | Selection | Import As |  | ✓ | Bulk-applied default for the per-row Import As column. Changing this rewrites every users_ids row. |
 | `select_all` | Boolean | Select All |  | ✓ | Master toggle that ticks/un-ticks the do_import flag on every users_ids row. |
@@ -234,14 +254,14 @@ Python class `OldCloudImportWiz` in `models/import_wizard.py:119`.  TransientMod
 - **`create_res_partner(self, user_id)`** - decorators: -
   - effects: `create`, `message_post`, `with_context`
   - touches: `res.partner`
-- **`create_department(self, d_id, d_name)`** - decorators: -
+- **`create_department(self, d_id, d_name, c_id=0)`** - decorators: -
   - effects: `message_post`, `with_context`
   - touches: `hr.department`
 - **`create_employee(self, user_id, department_id)`** - decorators: -
   - effects: `message_post`, `with_context`
   - touches: `hr.employee`
 - **`create_tags(self, user_id, employee_id=None, partner_id=None)`** - decorators: -
-  - effects: `message_post`, `raise:ValidationError`, `with_context`
+  - effects: `log_warn`, `message_post`, `raise:ValidationError`, `with_context`
   - touches: `hr.rfid.card`
 - **`create_user_ag_relation(self, user_id, employee_id=None, partner_id=None)`** - decorators: -
   - effects: `log_info`, `raise:ValidationError`
@@ -275,6 +295,7 @@ Python class `OldCloudWelcomeWiz` in `models/welcome_wizard.py:12`.  TransientMo
 | `import_access_groups` | Boolean | Import Access Groups |  | ✓ | Include access groups and their door bindings in the import. |
 | `import_users` | Boolean | Import Users |  | ✓ | Include users (employees or contacts depending on Default Import As) and their card assignments. |
 | `import_events` | Boolean | Import Events |  | ✓ | Include the historical access-event log. May be large — disable for a faster first import and re-run separately later. |
+| `offer_imported` | Boolean | List people already imported |  | ✓ | People imported before are listed too. Importing them again gives them every card and access group the old system still has for them, also those taken away in Odoo. Nothing else about them is changed. |
 
 #### Notable methods
 
@@ -289,16 +310,17 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/import_wizard.py`
 
-- **`LEDGER_MODULE`** *(scalar)* = `'__import__'`  - line 16
-- **`SOURCE_SLUG_BY_DOMAIN`** *(collection)* = `{'pc': 'old_cloud_pc', 'ss': 'old_cloud_ss'}`  - line 21
-- **`DEFAULT_SOURCE_DOMAIN`** *(scalar)* = `'pc'`  - line 25
-- **`SRC_USER`** *(scalar)* = `'u'`  - line 29
-- **`SRC_COMPANY`** *(scalar)* = `'c'`  - line 30
-- **`SRC_DEPARTMENT`** *(scalar)* = `'d'`  - line 31
-- **`SRC_ACCESS_GROUP`** *(scalar)* = `'ag'`  - line 32
-- **`SRC_TAG`** *(scalar)* = `'tag'`  - line 33
-- **`SRC_AG_USER`** *(scalar)* = `'agu'`  - line 34
-- **`SRC_PLACEHOLDER_AG`** *(scalar)* = `'placeholder'`  - line 35
+- **`LEDGER_MODULE`** *(scalar)* = `'__import__'`  - line 17
+- **`SOURCE_SLUG_BY_DOMAIN`** *(collection)* = `{'pc': 'old_cloud_pc', 'ss': 'old_cloud_ss'}`  - line 22
+- **`DEFAULT_SOURCE_DOMAIN`** *(scalar)* = `'pc'`  - line 26
+- **`SRC_USER`** *(scalar)* = `'u'`  - line 30
+- **`SRC_COMPANY`** *(scalar)* = `'c'`  - line 31
+- **`SRC_DEPARTMENT`** *(scalar)* = `'d'`  - line 32
+- **`SRC_ACCESS_GROUP`** *(scalar)* = `'ag'`  - line 33
+- **`SRC_TAG`** *(scalar)* = `'tag'`  - line 34
+- **`SRC_AG_USER`** *(scalar)* = `'agu'`  - line 35
+- **`SRC_PLACEHOLDER_AG`** *(scalar)* = `'placeholder'`  - line 36
+- **`NAMED_CARDS`** *(scalar)* = `10`  - line 39
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -358,7 +380,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (1): `static/tests/tours/old_cloud_import_tour.js`
+**Other static JS/SCSS loaded by these bundles** (2): `static/tests/tours/old_cloud_import_result_tour.js`, `static/tests/tours/old_cloud_import_tour.js`
 
 
 
@@ -415,8 +437,14 @@ pins exactly that.
 | `_source_slug()` | The identity of the cloud this run reads, from `url_domain` through `SOURCE_SLUG_BY_DOMAIN`. |
 | `_xml_id_name(model, source_ref)` / `_xml_id(model, source_ref)` | The name, and the full external ID. |
 | `_find_imported(model, source_ref)` | The record an earlier run created for this source record, or an empty recordset. `env.ref(..., raise_if_not_found=False)` - which is NOT filtered by `active`, so an archived record is still recognised. |
-| `_mark_imported(record, source_ref)` | Registers a freshly created record. Called on EVERY create path: customer, contact, department, employee, card, placeholder access group, access-group membership. |
-| `_already_imported_user_ids()` | The cloud user ids an earlier run brought in, so they are not offered for import again. Looks under both `hr.employee` and `res.partner` prefixes; the `SRC_USER` token keeps customers (also `res.partner`) out. |
+| `_mark_imported(record, source_ref)` | Registers a record. Called on EVERY create path: customer, contact, department, employee, card, placeholder access group, access-group membership; and for a card the same person already has here under that number. |
+| `_imported_people(model)` | `{cloud user id: id here}` of the people earlier runs brought into `hr.employee` or `res.partner`; the `SRC_USER` token keeps customers (also `res.partner`) out. |
+| `_already_imported_user_ids()` | The user ids of both, so they are not offered for import again. |
+| `_cards_here(numbers)` | `{number there: card here}`, archived cards too, in one query. A card of somebody else or an archived one is not taken: `cards_left_out` of the row says so, and the result of the run names it. |
+| `_imported_kinds()` | Which of those people are here now, and as what (`employee` or `contact`). With "List people already imported" ticked (`offer_imported`) they are offered again, as what they already are; somebody archived here is not. |
+
+The people of a customer who have no department there (number 0) get one
+department per customer, under the reference `d_0_c_<customer number>`.
 
 ###### Memberships have TWO guards
 
@@ -475,6 +503,6 @@ Commit `f2078ff86c` (2026-05-14): [FIX] hr_rfid_old_cloud_import: smoke test mus
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_old_cloud_import`
-- Source digest: `sha256:9d7c5887ba61ca6263a7f1fc1f119ca39598a91f9761b8a402751883ef1d4d1c`
-- Generated at: `2026-12-25T21:19:27+00:00`
+- Source digest: `sha256:2886ff8545422de4a64643b83bd27ff4548f72af2226acb94bb9eeed40822e94`
+- Generated at: `2026-12-25T22:44:27+00:00`
 - Generator: `polimex_module_knowledge`

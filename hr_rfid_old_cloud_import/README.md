@@ -6,11 +6,16 @@ https://my.polimex.online
 https://schoolsafety.online
 
 # Features
-* Import all Controllers and modules.
 * Import all Users and cards.
 * Import All Access Control Groups.
 * Import all Access Users Rights.
-* Import all User Events.
+
+Controllers, modules and user events are not imported.
+
+People of a customer who are in no department there get a department with the name
+of the customer. An employee with no department at all comes with the cards but
+without access. After every import a message says how many people were imported
+and how many came without access.
 
 # Usage
 
@@ -34,10 +39,20 @@ The import can be run as often as you like. Everything it creates is marked
 with the cloud record it came from, so a later run finds that work instead of
 doing it a second time:
 
-- Somebody already imported is not offered in the list again.
+- Somebody already imported is not offered in the list again; the window says how
+  many there are. With "List people already imported" ticked in the first window
+  they are listed too, and importing them gives them the cards and access groups
+  they have in the old cloud and not in Odoo. That includes a card deleted or
+  access taken away in Odoo while the old cloud still has it, so take it away
+  there as well. Somebody archived in Odoo is not offered.
 - A customer, a department, a person or a card that is already here is used as
   it is - no second copy is made.
 - An access group somebody already has is not given to them again.
+- A card entered in Odoo by hand is recognised by its number when the same person
+  has it. When somebody else has the number, or the card is archived, it is left
+  out and the message names it. The other cards still come.
+- Access through a group that is not in Odoo yet is left out, and the message says
+  for how many people. Import the access groups and then these people again.
 
 The two clouds are kept apart, so the same record number on
 my.polimex.online and on schoolsafety.online is never taken for the same

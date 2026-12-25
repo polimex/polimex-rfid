@@ -16,6 +16,7 @@ from . import test_money_is_of_its_company
 from . import test_the_balances_add_up
 from . import test_the_price_shown_is_the_price_paid
 from . import test_the_price_the_machine_holds
+from . import test_a_price_list_reaches_the_machine
 from . import test_a_balance_change_keeps_its_kind
 from . import test_the_operator_counts_the_money
 from . import test_the_money_on_the_screen

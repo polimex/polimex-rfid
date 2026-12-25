@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-05 16:53+0000\n"
-"PO-Revision-Date: 2026-12-25 21:22\n"
+"PO-Revision-Date: 2026-12-26 00:41\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -18,6 +18,18 @@ msgstr ""
 #: code:addons/hr_rfid_vending/models/hr_rfid_webstack.py:0
 msgid "%(employee)s is not checked in, and gets vending credit only after a check-in."
 msgstr "Ο/Η %(employee)s δεν έχει κάνει check-in και λαμβάνει πίστωση αυτόματου πωλητή μόνο μετά από check-in."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl_settings.py:0
+msgid ""
+"%(problem)s\n"
+"\n"
+"Until then no new price is sent for these items."
+msgstr ""
+"%(problem)s\n"
+"\n"
+"Μέχρι τότε δεν αποστέλλεται νέα τιμή για αυτά τα είδη."
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
@@ -438,6 +450,7 @@ msgstr "Εταιρίες"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__company_id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_auto_refill__company_id
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__company_id
 msgid "Company"
 msgstr "Εταιρεία"
 
@@ -537,19 +550,9 @@ msgid "Currency"
 msgstr "Νόμισμα"
 
 #. module: hr_rfid_vending
-#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_employee__daily_limit_type__day
-msgid "Current Calendar day"
-msgstr "Τρέχουσα Ημερολογιακή Ημέρα"
-
-#. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
 msgid "Current state"
 msgstr "Τρέχουσα κατάσταση"
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee__daily_limit_type
-msgid "Daily Limit Type"
-msgstr "Τύπος Ημερήσιου Ορίου"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee__hr_rfid_vending_daily_limit
@@ -570,6 +573,11 @@ msgstr "Ημέρες"
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_event_form
 msgid "Debug Information"
 msgstr "Πληροφορίες Αποσφαλμάτωσης"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__is_denied
+msgid "Denied"
+msgstr "Απορρίφθηκε"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__department_id
@@ -612,6 +620,8 @@ msgstr "Περίληψη"
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event_reverse__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_webstack__display_name
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_product_pricelist__display_name
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_product_pricelist_item__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_product_template__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_res_company__display_name
 msgid "Display Name"
@@ -762,6 +772,11 @@ msgid "HR RFID Vending: Employees Auto Refill"
 msgstr "HR RFID Вендинг: Автоматично попълване на служители"
 
 #. module: hr_rfid_vending
+#: model:ir.actions.server,name:hr_rfid_vending.hr_rfid_vending_send_due_prices_ir_actions_server
+msgid "HR RFID Vending: Send New Prices to the Machines"
+msgstr "HR RFID Vending: Αποστολή νέων τιμών στους αυτόματους πωλητές"
+
+#. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__has_message
 msgid "Has Message"
 msgstr "Έχει Μήνυμα"
@@ -780,23 +795,6 @@ msgstr "Какъв е бил балансът след промяната"
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__balance_change
 msgid "How much was deposited/withdrawn from the employee's balance"
 msgstr "Колко е внесено/изтеглено от баланса на служителя"
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__daily_limit_type
-msgid ""
-"How to calculate the daily spending period.\n"
-"        \n"
-"• Last 24 hours: Rolling 24-hour window from current time\n"
-"• Current Calendar day: From midnight to midnight (calendar day)\n"
-"        \n"
-"Choose based on your organization's preferred spending control method."
-msgstr ""
-"Τρόπος υπολογισμού της ημερήσιας περιόδου δαπανών.\n"
-"        \n"
-"• Τελευταίες 24 ώρες: Κυλιόμενο παράθυρο 24 ωρών από την τρέχουσα ώρα\n"
-"• Τρέχουσα Ημερολογιακή Ημέρα: Από τα μεσάνυχτα έως τα μεσάνυχτα (ημερολογιακή ημέρα)\n"
-"        \n"
-"Επιλέξτε βάσει της προτιμώμενης μεθόδου ελέγχου δαπανών της οργάνωσής σας."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__action_string
@@ -823,6 +821,8 @@ msgstr "Αναγνώσιμη ετικέτα — ο χειριστής που έ�
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event_reverse__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_webstack__id
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_product_pricelist__id
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_product_pricelist_item__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_product_template__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_res_company__id
 msgid "ID"
@@ -969,6 +969,11 @@ msgid "Last Updated on"
 msgstr "Τελευταία ενημέρωση στις"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee__daily_limit_type
+msgid "Limit Counts Purchases"
+msgstr "Το όριο μετρά τις αγορές"
+
+#. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_digest_digest__kpi_hr_rfid_vending_sale_count_value
 msgid "Live count of individual vending purchases during the digest window."
 msgstr "Τρέχον πλήθος επιμέρους αγορών αυτόματης πώλησης κατά το χρονικό παράθυρο της σύνοψης."
@@ -994,22 +999,22 @@ msgid ""
 "Maximum amount employee can spend per day on vending purchases.\n"
 "        \n"
 "• Purpose: Control daily expenditure and prevent excessive spending\n"
-"• Calculation: Based on 'Daily Limit Type' setting (24h or calendar day)\n"
+"• Calculation: 'Limit Counts Purchases' says which purchases count: since midnight, or in the last 24 hours\n"
 "• Enforcement: Purchases blocked when daily limit is reached\n"
 "• Reset: Automatically resets according to the selected time period\n"
 "• No limit: Set to 0 to disable daily spending restrictions\n"
 "        \n"
 "Helps manage employee spending habits and company vending costs."
 msgstr ""
-"Μέγιστο ποσό που μπορεί να δαπανήσει ο υπάλληλος ημερησίως για αγορές από μηχάνημα αυτόματης πώλησης.\n"
+"Μέγιστο ποσό που μπορεί να ξοδέψει ο εργαζόμενος ανά ημέρα σε αγορές από αυτόματους πωλητές.\n"
 "        \n"
-"• Σκοπός: Έλεγχος ημερήσιων δαπανών και αποτροπή υπερβολικών εξόδων\n"
-"• Υπολογισμός: Βασίζεται στη ρύθμιση «Τύπος Ημερήσιου Ορίου» (24ωρο ή ημερολογιακή ημέρα)\n"
-"• Επιβολή: Οι αγορές αποκλείονται όταν επιτευχθεί το ημερήσιο όριο\n"
-"• Επαναφορά: Επαναφέρεται αυτόματα σύμφωνα με την επιλεγμένη χρονική περίοδο\n"
-"• Χωρίς όριο: Ορίστε σε 0 για απενεργοποίηση ημερήσιων περιορισμών δαπανών\n"
+"• Σκοπός: Έλεγχος των ημερήσιων δαπανών και αποτροπή της υπερβολικής κατανάλωσης\n"
+"• Υπολογισμός: Το «Το όριο μετρά τις αγορές» καθορίζει ποιες αγορές υπολογίζονται: από τα μεσάνυχτα ή κατά τις τελευταίες 24 ώρες\n"
+"• Εφαρμογή: Οι αγορές αποκλείονται όταν συμπληρωθεί το ημερήσιο όριο\n"
+"• Επαναφορά: Γίνεται αυτόματα σύμφωνα με την επιλεγμένη χρονική περίοδο\n"
+"• Χωρίς όριο: Ορίστε την τιμή 0 για να απενεργοποιήσετε τους ημερήσιους περιορισμούς δαπανών\n"
 "        \n"
-"Βοηθά στη διαχείριση των δαπανών υπαλλήλων και των εταιρικών κοστών μηχανημάτων αυτόματης πώλησης."
+"Βοηθά στη διαχείριση των καταναλωτικών συνηθειών των εργαζομένων και του κόστους αυτόματων πωλήσεων της εταιρείας."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_refill_max
@@ -1657,6 +1662,11 @@ msgid "Show employee history balance"
 msgstr "Εμφάνιση ιστορικού υπολοίπου υπαλλήλου"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_employee__daily_limit_type__day
+msgid "Since midnight"
+msgstr "Από τα μεσάνυχτα"
+
+#. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_row__item_number1
 msgid "Slot 1 Number"
 msgstr "Αριθμός θέσης 1"
@@ -1761,6 +1771,11 @@ msgid "The card is archived or belongs to no employee, so it gets no vending cre
 msgstr "Η κάρτα είναι αρχειοθετημένη ή δεν ανήκει σε κανέναν εργαζόμενο, επομένως δεν λαμβάνει πίστωση αυτόματου πωλητή."
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__company_id
+msgid "The company of the person. For a card nobody has, and for a contact of no company, the one that owns the door."
+msgstr "Η εταιρεία του προσώπου. Για κάρτα που δεν ανήκει σε κανέναν, καθώς και για επαφή χωρίς εταιρεία, η εταιρεία στην οποία ανήκει η πόρτα."
+
+#. module: hr_rfid_vending
 #. odoo-python
 #: code:addons/hr_rfid_vending/models/hr_rfid_ctrl.py:0
 msgid "The connection to the vending machine is back."
@@ -1781,6 +1796,17 @@ msgstr "Ο υπάλληλος που ενεργοποίησε αυτό το συ
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__contact_id
 msgid "The external contact (visitor, contractor) who triggered this access event. Used for non-employee access tracking."
 msgstr "Η εξωτερική επαφή (επισκέπτης, ανάδοχος) που ενεργοποίησε αυτό το συμβάν πρόσβασης. Χρησιμοποιείται για παρακολούθηση πρόσβασης μη-υπαλλήλων."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl.py:0
+msgid "The new prices could not be sent to %(machine)s, and it sells at the old ones. Open its Prices and press Save: the message says what to correct."
+msgstr "Δεν ήταν δυνατή η αποστολή των νέων τιμών στον αυτόματο πωλητή %(machine)s, ο οποίος πουλά με τις παλιές. Ανοίξτε τις τιμές του και πατήστε Αποθήκευση: το μήνυμα αναφέρει τι πρέπει να διορθωθεί."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__is_denied
+msgid "The person was refused: the door did not open, or the zone was not armed or disarmed."
+msgstr "Το πρόσωπο απορρίφθηκε: η πόρτα δεν άνοιξε ή η ζώνη δεν οπλίστηκε ούτε αφοπλίστηκε."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__card_number
@@ -2205,6 +2231,17 @@ msgid "Where"
 msgstr "Πού"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__daily_limit_type
+msgid ""
+"Which purchases count towards the Daily Spending Limit.\n"
+"• Since midnight: today's purchases, in the employee's time zone. The whole limit is back at midnight\n"
+"• Last 24 hours: every purchase counts for 24 hours after it is made"
+msgstr ""
+"Ποιες αγορές υπολογίζονται στο Ημερήσιο Όριο Δαπανών.\n"
+"• Από τα μεσάνυχτα: οι σημερινές αγορές, στη ζώνη ώρας του εργαζομένου. Ολόκληρο το όριο είναι ξανά διαθέσιμο τα μεσάνυχτα\n"
+"• Τελευταίες 24 ώρες: κάθε αγορά υπολογίζεται για 24 ώρες από τη στιγμή που πραγματοποιείται"
+
+#. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_event_form
 msgid "Who"
 msgstr "Ποιος"
@@ -2526,7 +2563,9 @@ msgid "Personal balance changed by hand from %(old)s to %(new)s"
 msgstr "Το προσωπικό υπόλοιπο άλλαξε χειροκίνητα από %(old)s σε %(new)s"
 
 #. module: hr_rfid_vending
+#: model:ir.model,name:hr_rfid_vending.model_product_pricelist
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__pricelist_id
+#: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_ctrl_view_form_inherit_hr_rfid_vending
 msgid "Pricelist"
 msgstr "Τιμοκατάλογος"
 

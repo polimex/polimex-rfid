@@ -106,6 +106,8 @@
                             </group>
                             <group string="Balance Limits">
                                 <field name="hr_rfid_vending_daily_limit"/>
+                                <field name="daily_limit_type"
+                                       invisible="not hr_rfid_vending_daily_limit"/>
                                 <field name="hr_rfid_vending_in_attendance"/>
                             </group>
                             <group string="Balance Autorefill options">

@@ -78,6 +78,8 @@
                             Read-only firmware counters reported by the vending controller. The scale factor maps card-balance units to physical currency; cash contained is the running tally the controller has yet to deposit.
                         </p>
                         <group>
+                            <field name="pricelist_id" string="Pricelist" readonly="1"
+                                   invisible="not has_vending_price_table or not pricelist_id"/>
                             <field name="show_price_timeout" readonly="1"/>
                             <field name="scale_factor" readonly="1"/>
                             <field name="cash_contained" readonly="1"/>

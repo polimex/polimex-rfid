@@ -181,17 +181,22 @@ class TestThePriceShownIsThePricePaid(VendingMoneyCase):
         self.assertAlmostEqual(sale.transaction_price, price, 2)
         self.assertFalse(self._difference(), "both sides say the same")
 
-    def test_a_price_list_changed_without_save_does_not_change_what_is_paid(self):
-        """The machine shows 1.00 until the Prices window is saved, so 1.00 is
-        paid, though the price list already says 0.50."""
+    def test_a_changed_price_list_is_paid_once_the_machine_shows_it(self):
+        """The new 0.50 is sent by itself. The machine shows 1.00 until it has
+        taken it, so 1.00 is paid until then."""
         prices = self._price_list(compute_price="fixed", fixed_price=1)
         self.machine.pricelist_id = prices
         self._on_sale(self._a_product("Coffee", 1.20))
 
         prices.item_ids.fixed_price = 0.50
-        self._assert_charged_as_shown(slot=1, units=20, price=1)
+        self._balances(5, 0)
+        self._buy(slot=1, units=20)
+        self._assert_balances(4, 0)
+        told = self._difference()
+        self.assertIn("0.50 sent from Odoo has not reached it", told.error_description)
+        told.unlink()
 
-        self._settings().save_settings()
+        self._machine_answers()
         self._assert_charged_as_shown(slot=1, units=10, price=0.50)
 
     def test_a_price_whose_date_has_passed_is_paid_while_it_is_shown(self):
@@ -492,6 +497,10 @@ class TestThePriceShownIsThePricePaid(VendingMoneyCase):
         put right by itself: the other one stays on the machine as it was."""
         coffee, tea = self._a_product("Coffee", 1.12), self._a_product("Tea", 1.13)
         self._slots(coffee, tea)
+        # Both are on the machine at 1.10, as they were rounded then.
+        self.machine.with_context(from_controller=True).io_table = (
+            "0F0F0F0F01060106" + self.machine.io_table[16:]
+        )
 
         coffee.with_user(self.operator).list_price = 1.10
         self.assertEqual([self._units(1), self._units(2)], [22, 22])
@@ -545,7 +554,8 @@ class TestThePriceShownIsThePricePaid(VendingMoneyCase):
         self.machine.pricelist_id = prices
         coffee = self._a_product("Coffee", 2)
         self._on_sale(coffee)
-        prices.item_ids.fixed_price = 1.13
+        # As a rule that has just started by its date: nobody saved it.
+        prices.item_ids.with_context(vending_prices_followed=True).fixed_price = 1.13
 
         coffee.with_user(self._a_person_for_the_prices()).list_price = 3
 

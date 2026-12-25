@@ -11,6 +11,8 @@ value only where nobody has touched it here since:
 - a person whose vending never came gets all of it, whenever they arrived.
 """
 
+import json
+
 from odoo.tests.common import tagged
 
 from .common import TransferCase
@@ -31,6 +33,7 @@ NOTHING = {
     "hr_rfid_vending_refill_max": 0.0,
     "hr_rfid_vending_negative_balance": False,
     "hr_rfid_vending_daily_limit": 0.0,
+    "daily_limit_type": "day",
 }
 MONEY = {BALANCE: 20.0, PRIVATE: 5.0}
 
@@ -256,6 +259,52 @@ class TestVendingFollowsOnlyWhatItBrought(TransferCase):
         self._transfer(**{BALANCE: 6.0, PRIVATE: 2.0})
 
         self.assertEqual((self._person()[BALANCE], self._person()[PRIVATE]), (20, 5))
+
+    def _forget_that_it_brought(self, name):
+        """As if the last transfer did not say it brought that value."""
+        run = self.env["hr.rfid.odoo.import.run"].search([], limit=1, order="id desc")
+        brought = json.loads(run.brought_json)
+        del brought["vending"][str(PERSON)][name]
+        run.brought_json = json.dumps(brought)
+
+    def test_a_rule_an_older_version_did_not_know_comes_with_the_next(self):
+        """Over there the limit is for the last 24 hours, and nobody has chosen
+        a period here."""
+        self._transfer(**MONEY, hr_rfid_vending_daily_limit=9.0)
+        self._forget_that_it_brought("daily_limit_type")
+
+        line = self._transfer(
+            **MONEY, hr_rfid_vending_daily_limit=9.0, daily_limit_type="last_24"
+        )
+
+        self.assertEqual(self._person().daily_limit_type, "last_24")
+        self.assertEqual(line["error"], "")
+
+    def test_a_rule_chosen_here_stays_after_an_older_version(self):
+        self._transfer(**MONEY)
+        self._forget_that_it_brought("daily_limit_type")
+        self._person().daily_limit_type = "last_24"
+
+        for _run in range(2):
+            line = self._transfer(**MONEY)
+
+            self.assertEqual(self._person().daily_limit_type, "last_24")
+            self.assertIn("keep the vending rules", line["error"])
+
+        # To choose what a new person starts with is a choice too.
+        self._person().daily_limit_type = "day"
+        self._transfer(**MONEY, daily_limit_type="last_24")
+        self.assertEqual(self._person().daily_limit_type, "day")
+
+    def test_money_the_last_transfer_did_not_bring_is_not_overwritten(self):
+        """NEGATIVE: it did not bring it because it was decided here."""
+        self._transfer(**MONEY)
+        self._forget_that_it_brought(PRIVATE)
+        self._person()[PRIVATE] = 0.0
+
+        self._transfer(**MONEY)
+
+        self.assertEqual(self._person()[PRIVATE], 0.0)
 
     def test_another_system_is_not_asked_about_this_one(self):
         """NEGATIVE: a transfer from elsewhere says nothing about these people."""

@@ -33,6 +33,7 @@ From here you can import all important data from existing Old Cloud Access contr
 <!--                                <field name="import_hardware"/>-->
                                 <field name="import_users"/>
                                 <field name="default_import_as"/>
+                                <field name="offer_imported"/>
                                 <field name="import_access_groups"/>
 <!--                                <field name="import_events"/>-->
                             </group>

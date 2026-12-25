@@ -42,3 +42,4 @@ from . import test_accounts_of_earlier_transfers
 from . import test_what_did_not_come_is_said
 from . import test_unticked_boxes_are_respected
 from . import test_a_record_comes_with_its_settings
+from . import test_the_vending_history_comes_whole

@@ -67,6 +67,12 @@ class AndromedaWelcomeWiz(models.TransientModel):
         help="Include Andromeda users (with cards) in the import. Disable to import only structure first.",
     )
 
+    offer_imported = fields.Boolean(
+        string='List people already imported',
+        help="People imported before are listed too. Importing them again gives them every card and access group "
+             "the old system still has for them, also those taken away in Odoo. Nothing else about them is changed.",
+    )
+
     def _open_database(self):
         """A connection to the Andromeda database with what was typed here."""
         self.ensure_one()
@@ -117,6 +123,7 @@ class AndromedaWelcomeWiz(models.TransientModel):
                                    'import_access_groups',
                                    'import_users',
                                    'default_import_as',
+                                   'offer_imported',
                                    ])[0]
             curr_vals['connection_id'] = curr_vals.pop('id')
             do_import_action = self.env['ir.actions.act_window']._for_xml_id(

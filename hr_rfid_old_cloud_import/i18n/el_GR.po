@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-12-25 21:17\n"
+"PO-Revision-Date: 2026-12-26 00:22\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -17,9 +17,90 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "%(cards)s and %(more)s more"
+msgstr "%(cards)s και %(more)s ακόμη"
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "%(count)s access groups imported."
+msgstr "Εισήχθησαν %(count)s ομάδες πρόσβασης."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid ""
+"%(count)s cards were left out: %(cards)s. To bring them, give them back to "
+"the person, restore or delete them in Odoo, select their company, or correct "
+"their numbers. Then import these people again with \"List people already "
+"imported\" ticked."
+msgstr ""
+"Παραλείφθηκαν %(count)s κάρτες: %(cards)s. Για να εισαχθούν, αποδώστε τες "
+"ξανά στο άτομο, επαναφέρετέ τες ή διαγράψτε τες στο Odoo, επιλέξτε την "
+"εταιρεία τους ή διορθώστε τους αριθμούς τους. Στη συνέχεια, εισάγετε ξανά "
+"αυτά τα άτομα με ενεργοποιημένη την επιλογή «Εμφάνιση ατόμων που έχουν ήδη "
+"εισαχθεί»."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid ""
+"%(count)s people came without some of their access, because its access "
+"groups are not in Odoo or are in a company that is not selected. Import the "
+"access groups or select their company, then import these people again with "
+"\"List people already imported\" ticked."
+msgstr ""
+"%(count)s άτομα εισήχθησαν χωρίς μέρος της πρόσβασής τους, επειδή οι "
+"αντίστοιχες ομάδες πρόσβασης δεν υπάρχουν στο Odoo ή ανήκουν σε εταιρεία που "
+"δεν έχει επιλεγεί. Εισάγετε τις ομάδες πρόσβασης ή επιλέξτε την εταιρεία "
+"τους και, στη συνέχεια, εισάγετε ξανά αυτά τα άτομα με ενεργοποιημένη την "
+"επιλογή «Εμφάνιση ατόμων που έχουν ήδη εισαχθεί»."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid ""
+"%(count)s people have no department and came without access. Choose a "
+"department for them and import them again with \"List people already "
+"imported\" ticked."
+msgstr ""
+"%(count)s άτομα δεν έχουν τμήμα και εισήχθησαν χωρίς πρόσβαση. Επιλέξτε "
+"τμήμα για αυτά και εισάγετέ τα ξανά με ενεργοποιημένη την επιλογή «Εμφάνιση "
+"ατόμων που έχουν ήδη εισαχθεί»."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "%(count)s people imported."
+msgstr "Εισήχθησαν %(count)s άτομα."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid ""
+"%(count)s people were already here: only missing cards and access groups "
+"were added."
+msgstr ""
+"%(count)s άτομα υπήρχαν ήδη: προστέθηκαν μόνο οι κάρτες και οι ομάδες "
+"πρόσβασης που έλειπαν."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "%(number)s (%(reason)s)"
+msgstr "%(number)s (%(reason)s)"
+
+#. module: hr_rfid_old_cloud_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_old_cloud_import.old_cloud_import_wizard_form
 msgid "< Go Back"
 msgstr "< Επιστροφή"
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__access_left_out
+msgid "Access Left Out"
+msgstr "Πρόσβαση που παραλείφθηκε"
 
 #. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__url_token
@@ -32,6 +113,16 @@ msgstr "Access token"
 #: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_welcome_wiz__ag_dict
 msgid "Ag Dict"
 msgstr "Ag Λεξικό"
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__already_here
+msgid "Already Here"
+msgstr "Υπάρχει ήδη"
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__already_here_count
+msgid "Already Here Count"
+msgstr "Πλήθος ήδη υπαρχόντων"
 
 #. module: hr_rfid_old_cloud_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_old_cloud_import.old_cloud_import_wizard_form
@@ -66,6 +157,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid_old_cloud_import.old_cloud_welcome_wizard_form
 msgid "Cancel"
 msgstr "Ακύρωση"
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__cards_left_out
+msgid "Cards Left Out"
+msgstr "Κάρτες που παραλείφθηκαν"
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__cards_left_out
+msgid "Cards of the person that did not come, and why."
+msgstr "Κάρτες του ατόμου που δεν εισήχθησαν και ο λόγος."
 
 #. module: hr_rfid_old_cloud_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_old_cloud_import.old_cloud_welcome_wizard_form
@@ -351,14 +452,17 @@ msgstr "Εισαγωγή Χρηστών"
 #. module: hr_rfid_old_cloud_import
 #. odoo-python
 #: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
-msgid "Imported %d Access groups from %s "
-msgstr "Εισήχθησαν %d Ομάδες Πρόσβασης από %s "
+msgid "Import finished"
+msgstr "Η εισαγωγή ολοκληρώθηκε"
 
 #. module: hr_rfid_old_cloud_import
-#. odoo-python
-#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
-msgid "Imported %d from %d users from %s. "
-msgstr "Εισήχθησαν %d από %d χρήστες από %s. "
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__already_here
+msgid ""
+"Imported before. Importing the person again adds only the cards and access "
+"groups they have in the old system and not in Odoo."
+msgstr ""
+"Έχει εισαχθεί προηγουμένως. Η νέα εισαγωγή του ατόμου προσθέτει μόνο τις "
+"κάρτες και τις ομάδες πρόσβασης που έχει στο παλιό σύστημα και όχι στο Odoo."
 
 #. module: hr_rfid_old_cloud_import
 #. odoo-python
@@ -464,6 +568,12 @@ msgid "Last name / surname field from the source cloud."
 msgstr "Πεδίο επωνύμου από το σύστημα προέλευσης."
 
 #. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__offer_imported
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_welcome_wiz__offer_imported
+msgid "List people already imported"
+msgstr "Εμφάνιση ατόμων που έχουν ήδη εισαχθεί"
+
+#. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__select_all
 msgid ""
 "Master toggle that ticks/un-ticks the do_import flag on every users_ids row."
@@ -481,6 +591,11 @@ msgstr "Πεδίο δεύτερου/μεσαίου ονόματος από το 
 #: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
 msgid "Missing data: Partner AND Employee"
 msgstr "Λείπουν δεδομένα: Συνεργάτης ΚΑΙ Υπάλληλος"
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__not_offered_count
+msgid "Not Offered Count"
+msgstr "Πλήθος μη προσφερόμενων"
 
 #. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__users_count
@@ -554,6 +669,37 @@ msgstr ""
 "αυτόματα όταν ο οδηγός ανακτά τη λίστα χρηστών."
 
 #. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__offer_imported
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_welcome_wiz__offer_imported
+msgid ""
+"People imported before are listed too. Importing them again gives them every "
+"card and access group the old system still has for them, also those taken "
+"away in Odoo. Nothing else about them is changed."
+msgstr ""
+"Στη λίστα εμφανίζονται και τα άτομα που έχουν εισαχθεί προηγουμένως. Η νέα "
+"εισαγωγή τους τούς αποδίδει κάθε κάρτα και ομάδα πρόσβασης που εξακολουθεί "
+"να έχει για αυτά το παλιό σύστημα, ακόμη και όσες έχουν αφαιρεθεί στο Odoo. "
+"Τίποτε άλλο σε αυτά δεν αλλάζει."
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__not_offered_count
+msgid ""
+"People of the other system who were imported before and are not in the list, "
+"because they are archived in Odoo or in a company that is not selected."
+msgstr ""
+"Άτομα του άλλου συστήματος που έχουν εισαχθεί προηγουμένως και δεν "
+"εμφανίζονται στη λίστα, επειδή είναι αρχειοθετημένα στο Odoo ή ανήκουν σε "
+"εταιρεία που δεν έχει επιλεγεί."
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__already_here_count
+msgid ""
+"People of the other system who were imported before and are not in the list."
+msgstr ""
+"Άτομα του άλλου συστήματος που έχουν εισαχθεί προηγουμένως και δεν "
+"εμφανίζονται στη λίστα."
+
+#. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__user_data
 msgid ""
 "Raw payload received from the source cloud's user list endpoint, kept for "
@@ -608,10 +754,12 @@ msgstr ""
 "και το διακριτικό πρόσβασης και, στη συνέχεια, δοκιμάστε ξανά."
 
 #. module: hr_rfid_old_cloud_import
-#. odoo-python
-#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
-msgid "The process finish successful! "
-msgstr "Η διαδικασία ολοκληρώθηκε επιτυχώς! "
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__access_left_out
+msgid ""
+"The person has access in the old system through a group that is not in Odoo."
+msgstr ""
+"Το άτομο έχει πρόσβαση στο παλιό σύστημα μέσω ομάδας που δεν υπάρχει στο "
+"Odoo."
 
 #. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__do_import
@@ -723,10 +871,59 @@ msgstr ""
 "χρησιμοποιεί ο οδηγός."
 
 #. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "cannot be saved with this number"
+msgstr "δεν μπορεί να αποθηκευτεί με αυτόν τον αριθμό"
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "given to somebody else or archived here"
+msgstr "έχει δοθεί σε άλλον ή έχει αρχειοθετηθεί εδώ"
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "in a company that is not selected"
+msgstr "σε εταιρεία που δεν έχει επιλεγεί"
+
+#. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields.selection,name:hr_rfid_old_cloud_import.selection__hr_rfid_old_cloud_import_wiz__url_domain__pc
 #: model:ir.model.fields.selection,name:hr_rfid_old_cloud_import.selection__hr_rfid_old_cloud_welcome_wiz__url_domain__pc
 msgid "my.polimex.online"
 msgstr "my.polimex.online"
+
+#. module: hr_rfid_old_cloud_import
+#: model_terms:ir.ui.view,arch_db:hr_rfid_old_cloud_import.old_cloud_import_wizard_form
+msgid ""
+"people were imported before and are not listed. To add\n"
+"                            their new cards and access groups, go back and "
+"tick\n"
+"                            \"List people already imported\"."
+msgstr ""
+"άτομα έχουν εισαχθεί προηγουμένως και δεν εμφανίζονται. Για να προσθέσετε\n"
+"                            τις νέες κάρτες και ομάδες πρόσβασής τους, "
+"επιστρέψτε και ενεργοποιήστε\n"
+"                            την επιλογή «Εμφάνιση ατόμων που έχουν ήδη "
+"εισαχθεί»."
+
+#. module: hr_rfid_old_cloud_import
+#: model_terms:ir.ui.view,arch_db:hr_rfid_old_cloud_import.old_cloud_import_wizard_form
+msgid ""
+"people were imported before and are not listed: they are\n"
+"                            archived in Odoo, or are in a company that is "
+"not selected.\n"
+"                            To import them again, restore them or select "
+"their company,\n"
+"                            then open the import anew."
+msgstr ""
+"άτομα έχουν εισαχθεί προηγουμένως και δεν εμφανίζονται: είναι\n"
+"                            αρχειοθετημένα στο Odoo ή ανήκουν σε εταιρεία "
+"που δεν έχει επιλεγεί.\n"
+"                            Για να τα εισαγάγετε ξανά, επαναφέρετέ τα ή "
+"επιλέξτε την εταιρεία τους\n"
+"                            και, στη συνέχεια, ανοίξτε εκ νέου την εισαγωγή."
 
 #. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields.selection,name:hr_rfid_old_cloud_import.selection__hr_rfid_old_cloud_import_wiz__url_domain__ss

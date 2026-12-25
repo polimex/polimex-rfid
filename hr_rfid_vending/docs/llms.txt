@@ -7,7 +7,7 @@ audience:
 - user
 summary: Manage EXECUTIVE based vending machines
 last_updated: '2026-12-25'
-source_digest: sha256:a32d8accd80b70b95dbf07f5f7ffb3a5d634419dad9f5d483f080a339878d471
+source_digest: sha256:1fc803315f12fa9656f971081e8bbcdb25e82822ac07bf5b7aea785df04825c0
 companion_doc: llms-full.md
 ---
 
@@ -49,9 +49,13 @@ slot and press *Save*: the prices are sent to the machine.
   a whole number of steps, or is too high, is not saved. The message names every
   such item, so change its price or the Scale Factor. Until then the machine and
   its items stay as they were.
-* A new *Sales Price* is sent to the machines that sell the product. After a
-  change in a price list, in its dates or in a currency rate, open *Prices* and
-  press *Save*. Until then the machine shows and charges the old price.
+* A new *Sales Price* or a change in a price list is sent to the machines that use
+  it as soon as it is saved. Whoever changes it needs no rights for the machines.
+* A price that starts or ends on a date, or follows a currency rate or the cost of
+  the product, is sent within the hour. A price the machine cannot show is not
+  sent: the item keeps its old price, and a system event on the controller says so
+  once a day until it is corrected.
+* The price list of a machine is shown on its *Vending info* page.
 
 A machine with MDB firmware keeps its own prices and has no *Prices* button.
 Card payments on it are refused for now, because it does not report the price
@@ -73,9 +77,10 @@ down to the *Credit Limit*. Without it the limit is not used.
 When the personal balance is below zero, money added to the employee first covers
 that debt. The automatic refill does the same, *Fixed* too.
 
-*Daily Spending Limit* restricts the company money. *Spent Today* is the sum of
-the purchases since midnight in the employee's time zone. A reversed purchase and
-a balance changed by hand are not counted.
+*Daily Spending Limit* restricts the company money. *Limit Counts Purchases* says
+which purchases count: *Since midnight* in the employee's time zone, or in the
+*Last 24 hours*. *Spent Today* is their sum. A reversed purchase and a balance
+changed by hand are not counted.
 
 #### Automatic refill
 

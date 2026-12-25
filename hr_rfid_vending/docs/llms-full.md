@@ -2,7 +2,7 @@
 id: hr_rfid_vending
 title: RFID Vending Control
 module: hr_rfid_vending
-module_version: 19.0.1.8.8
+module_version: 19.0.1.8.9
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage EXECUTIVE based vending machines
 last_updated: '2026-12-25'
-source_digest: sha256:a32d8accd80b70b95dbf07f5f7ffb3a5d634419dad9f5d483f080a339878d471
+source_digest: sha256:1fc803315f12fa9656f971081e8bbcdb25e82822ac07bf5b7aea785df04825c0
 depends:
 - hr_rfid
 - product
@@ -32,8 +32,8 @@ entities:
   - hr.rfid.ctrl.vending.row
   - hr.rfid.vending.event
   - hr.rfid.webstack
-  - product.template
-  - res.company
+  - product.pricelist
+  - product.pricelist.item
 keywords:
 - auto
 - balance
@@ -57,11 +57,11 @@ installable: true
 application: false
 auto_install: false
 counts:
-  models: 16
+  models: 18
   views: 24
   access_rules: 14
   record_rules: 7
-  crons: 1
+  crons: 2
   images: 2
 images:
 - path: static/description/icon.png
@@ -82,7 +82,7 @@ chunking:
 ---
 
 
-# RFID Vending Control - `hr_rfid_vending` v19.0.1.8.8
+# RFID Vending Control - `hr_rfid_vending` v19.0.1.8.9
 
 Manage EXECUTIVE based vending machines
 
@@ -94,7 +94,7 @@ Manage EXECUTIVE based vending machines
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_vending`
-- **Version**: `19.0.1.8.8`
+- **Version**: `19.0.1.8.9`
 - **Category**: Vending
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -131,9 +131,13 @@ slot and press *Save*: the prices are sent to the machine.
   a whole number of steps, or is too high, is not saved. The message names every
   such item, so change its price or the Scale Factor. Until then the machine and
   its items stay as they were.
-* A new *Sales Price* is sent to the machines that sell the product. After a
-  change in a price list, in its dates or in a currency rate, open *Prices* and
-  press *Save*. Until then the machine shows and charges the old price.
+* A new *Sales Price* or a change in a price list is sent to the machines that use
+  it as soon as it is saved. Whoever changes it needs no rights for the machines.
+* A price that starts or ends on a date, or follows a currency rate or the cost of
+  the product, is sent within the hour. A price the machine cannot show is not
+  sent: the item keeps its old price, and a system event on the controller says so
+  once a day until it is corrected.
+* The price list of a machine is shown on its *Vending info* page.
 
 A machine with MDB firmware keeps its own prices and has no *Prices* button.
 Card payments on it are refused for now, because it does not report the price
@@ -156,9 +160,10 @@ down to the *Credit Limit*. Without it the limit is not used.
 When the personal balance is below zero, money added to the employee first covers
 that debt. The automatic refill does the same, *Fixed* too.
 
-*Daily Spending Limit* restricts the company money. *Spent Today* is the sum of
-the purchases since midnight in the employee's time zone. A reversed purchase and
-a balance changed by hand are not counted.
+*Daily Spending Limit* restricts the company money. *Limit Counts Purchases* says
+which purchases count: *Since midnight* in the employee's time zone, or in the
+*Last 24 hours*. *Spent Today* is their sum. A reversed purchase and a balance
+changed by hand are not counted.
 
 Automatic refill
 ================
@@ -356,8 +361,8 @@ Python class `HrEmployee` in `models/hr_employee.py:25`.  Model.  Inherits: `hr.
 | `hr_rfid_vending_negative_balance` | Boolean | Allow Negative Balance |  | ✓ | Allow employee to spend more than their current balance (credit system). • When enabled: Employee can make purchases even with insufficient balance • Credit limit: Set maximum debt amount in the 'Limit' field below • Use cases: Trust-based system, salary deduction arrangements • When disabled: Purchases blocked when balance reaches zero Useful for employees with payment arrangements or trusted staff members. |
 | `hr_rfid_vending_limit` | Float | Credit Limit |  | ✓ | Maximum debt amount when negative balance is allowed. • Purpose: Set maximum amount employee can owe when using credit system • Example: If set to 50, employee can spend up to 50 units below zero balance • Control: Prevents unlimited debt accumulation • Only active: When 'Allow Negative Balance' is enabled above 0 means no credit: the company balance does not go below zero. |
 | `hr_rfid_vending_in_attendance` | Boolean | Require Active Attendance |  | ✓ | Restrict vending purchases to work hours only. • When enabled: Employee can only buy items while checked in for attendance • When disabled: Purchases allowed regardless of attendance status • Use cases: Ensure refreshments are work-related, control after-hours access • Integration: Works with RFID attendance tracking system Useful for companies that want to limit vending access to working hours. |
-| `hr_rfid_vending_daily_limit` | Float | Daily Spending Limit |  | ✓ | Maximum amount employee can spend per day on vending purchases. • Purpose: Control daily expenditure and prevent excessive spending • Calculation: Based on 'Daily Limit Type' setting (24h or calendar day) • Enforcement: Purchases blocked when daily limit is reached • Reset: Automatically resets according to the selected time period • No limit: Set to 0 to disable daily spending restrictions Helps manage employee spending habits and company vending costs. |
-| `daily_limit_type` | Selection | Daily Limit Type |  | ✓ | How to calculate the daily spending period. • Last 24 hours: Rolling 24-hour window from current time • Current Calendar day: From midnight to midnight (calendar day) Choose based on your organization's preferred spending control method. |
+| `hr_rfid_vending_daily_limit` | Float | Daily Spending Limit |  | ✓ | Maximum amount employee can spend per day on vending purchases. • Purpose: Control daily expenditure and prevent excessive spending • Calculation: 'Limit Counts Purchases' says which purchases count: since midnight, or in the last 24 hours • Enforcement: Purchases blocked when daily limit is reached • Reset: Automatically resets according to the selected time period • No limit: Set to 0 to disable daily spending restrictions Helps manage employee spending habits and company vending costs. |
+| `daily_limit_type` | Selection | Limit Counts Purchases |  | ✓ | Which purchases count towards the Daily Spending Limit. • Since midnight: today's purchases, in the employee's time zone. The whole limit is back at midnight • Last 24 hours: every purchase counts for 24 hours after it is made |
 | `hr_rfid_vending_spent_today` | Monetary | Spent Today |  | - | Purchases since midnight in the employee's time zone, or in the last 24 hours, as the daily limit is set. A reversed purchase and a balance changed by hand do not count. |
 | `hr_rfid_vending_current_balance` | Monetary | Available Balance |  | - | Total amount currently available for vending purchases. Combines company balance, personal balance, credit limits, and daily spending restrictions. |
 | `currency_id` | Many2one | Company Currency |  | - |  |
@@ -422,7 +427,7 @@ Python class `HrRfidCommand` in `models/hr_rfid_command.py:15`.  Model.  Inherit
   - calls `super() `write``
 
 ### `hr.rfid.ctrl` <a id='model-hr-rfid-ctrl'></a>
-Python class `HrRfidControllerVending` in `models/hr_rfid_ctrl.py:23`.  Model.  Inherits: `hr.rfid.ctrl`.
+Python class `HrRfidControllerVending` in `models/hr_rfid_ctrl.py:39`.  Model.  Inherits: `hr.rfid.ctrl`.
 
 #### Fields
 
@@ -445,6 +450,12 @@ Python class `HrRfidControllerVending` in `models/hr_rfid_ctrl.py:23`.  Model.  
   - The number in 4 symbols of the machine, None when they are not 4.
 - **`_vending_money(self, units, scale)`** - decorators: `@api.model`
   - So many steps of the machine in money; the step is in cents.
+- **`_vending_send_changed_prices(self, old_prices)`** - decorators: `@api.model`
+  - Send its prices to every machine that sells something at another price now, all of them in one command.
+  - touches: `product.template`
+- **`_vending_send_due_prices(self)`** - decorators: `@api.model`
+  - Send the prices that changed without anybody saving a price list: a rule started or ended, a currency has a new rate, a cost is another.
+  - effects: `log_warn`, `sudo`, `with_context`
 - **`_convert_balance_to_ctrl(self, balance)`** - decorators: `@api.model`
 - **`_compute_show_price_timeout(self)`** - decorators: `@api.depends`
 - **`_compute_scale_factor(self)`** - decorators: `@api.depends`
@@ -523,15 +534,38 @@ Python class `VendingEvents` in `models/hr_rfid_vending_event.py:7`.  Model.  In
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
 Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:40`.  Model.  Inherits: `hr.rfid.webstack`.
 
-### `product.template` <a id='model-product-template'></a>
-Python class `ProductTemplate` in `models/product_template.py:4`.  Model.  Inherits: `product.template`.
+### `product.pricelist` <a id='model-product-pricelist'></a>
+Python class `ProductPricelist` in `models/product_pricelist.py:15`.  Model.  Inherits: `product.pricelist`.
 
 #### Notable methods
 
 - **`write(self, vals)`** - decorators: -
+  - super-split (super `write`): pre=`with_context` · post=-
+  - effects: `with_context`
+- **`unlink(self)`** - decorators: -
+  - calls `super() `unlink``
+
+### `product.pricelist.item` <a id='model-product-pricelist-item'></a>
+Python class `ProductPricelistItem` in `models/product_pricelist.py:47`.  Model.  Inherits: `product.pricelist.item`.
+
+#### Notable methods
+
+- **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
+  - calls `super() `create``
+  - touches: `product.pricelist`
+- **`write(self, vals)`** - decorators: -
   - calls `super() `write``
-  - effects: `sudo`, `with_context`
-  - touches: `hr.rfid.ctrl.vending.row`, `hr.rfid.ctrl.vending.settings`
+- **`unlink(self)`** - decorators: -
+  - calls `super() `unlink``
+
+### `product.template` <a id='model-product-template'></a>
+Python class `ProductTemplate` in `models/product_template.py:6`.  Model.  Inherits: `product.template`.
+
+#### Notable methods
+
+- **`write(self, vals)`** - decorators: -
+  - super-split (super `write`): pre=- · post=`with_context`
+  - effects: `with_context`
 
 ### `res.company` <a id='model-res-company'></a>
 Python class `ResCompany` in `models/res_company.py:5`.  Model.  Inherits: `res.company`.
@@ -583,13 +617,15 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_ctrl.py`
 
-- **`PRICE_TABLE_HW_VERSIONS`** *(collection)* = `('16', '20')`  - line 7
-- **`ITEMS_PER_ROW`** *(scalar)* = `4`  - line 12
-- **`ROW_LENGTH`** *(expression)* = `ITEMS_PER_ROW * 4`  - line 13
-- **`SHOW_PRICE_TIMEOUT_ROW`** *(scalar)* = `19`  - line 14
-- **`SCALE_FACTOR_ROW`** *(scalar)* = `20`  - line 15
-- **`EMPTY_SLOT`** *(scalar)* = `255`  - line 16
-- **`ROW_CONTENTS_KEPT`** *(scalar)* = `10`  - line 20
+- **`PRICE_TABLE_HW_VERSIONS`** *(collection)* = `('16', '20')`  - line 15
+- **`ITEMS_PER_ROW`** *(scalar)* = `4`  - line 20
+- **`ROW_LENGTH`** *(expression)* = `ITEMS_PER_ROW * 4`  - line 21
+- **`SHOW_PRICE_TIMEOUT_ROW`** *(scalar)* = `19`  - line 22
+- **`SCALE_FACTOR_ROW`** *(scalar)* = `20`  - line 23
+- **`EMPTY_SLOT`** *(scalar)* = `255`  - line 24
+- **`ROW_CONTENTS_KEPT`** *(scalar)* = `10`  - line 28
+- **`PRICES_FOLLOWED`** *(scalar)* = `'vending_prices_followed'`  - line 32
+- **`TOLD_AGAIN_AFTER`** *(expression)* = `timedelta(days=1)`  - line 36
 
 ### `models/hr_rfid_webstack.py`
 
@@ -728,6 +764,7 @@ XML records seeded at install and scheduled actions.
 ### Cron jobs
 
 - **`hr_rfid_vending_employees_auto_refill`** (HR RFID Vending: Employees Auto Refill) on `model_hr_rfid_vending_auto_refill`, runs every 10 minutes, active=True
+- **`hr_rfid_vending_send_due_prices`** (HR RFID Vending: Send New Prices to the Machines) on `hr_rfid.model_hr_rfid_ctrl`, runs every 1 hours, active=True
 
 ### Data records summary
 
@@ -736,9 +773,9 @@ XML records seeded at install and scheduled actions.
 - `product.template`: 4 record(s)
 - `hr.rfid.vending.balance.history`: 4 record(s)
 - `hr.employee`: 3 record(s)
+- `ir.cron`: 2 record(s)
 - `ir.sequence`: 2 record(s)
 - `hr.rfid.ctrl.vending.row`: 2 record(s)
-- `ir.cron`: 1 record(s)
 - `product.pricelist`: 1 record(s)
 - `hr.rfid.ctrl`: 1 record(s)
 - `hr.rfid.reader`: 1 record(s)
@@ -1016,6 +1053,6 @@ Commit `f96d2b4fc1` (2022-11-15): Fixes for Toni
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_vending`
-- Source digest: `sha256:a32d8accd80b70b95dbf07f5f7ffb3a5d634419dad9f5d483f080a339878d471`
-- Generated at: `2026-12-25T22:28:54+00:00`
+- Source digest: `sha256:1fc803315f12fa9656f971081e8bbcdb25e82822ac07bf5b7aea785df04825c0`
+- Generated at: `2026-12-25T23:18:44+00:00`
 - Generator: `polimex_module_knowledge`

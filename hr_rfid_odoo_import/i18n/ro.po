@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-25 21:02\n"
+"PO-Revision-Date: 2026-12-26 00:34\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -231,6 +231,18 @@ msgid ""
 msgstr ""
 "%(count)s omise prin decizia operatorului și, odată cu ele, tot ce depinde "
 "de ele - %(modules)s."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/vending_importer.py:0
+msgid ""
+"%(count)s machine(s) sell by a price list in the other system: %(which)s. "
+"Price lists are not brought over - create them here and choose them in the "
+"Prices of each machine."
+msgstr ""
+"%(count)s automat(e) vinde/vând după o listă de prețuri în celălalt sistem: "
+"%(which)s. Listele de prețuri nu sunt preluate - vă rugăm să le creați în "
+"acest sistem și să le selectați în secțiunea Prețuri a fiecărui automat."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python

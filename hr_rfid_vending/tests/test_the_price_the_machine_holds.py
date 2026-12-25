@@ -357,7 +357,8 @@ class TestThePriceTheMachineHolds(VendingMoneyCase):
         self.machine.pricelist_id = prices
         self._on_sale(self.coffee)
         self._balances(20, 0)
-        prices.item_ids.fixed_price = 10
+        # As a rule that has just started by its date: nobody saved it.
+        prices.item_ids.with_context(vending_prices_followed=True).fixed_price = 10
 
         self._buy(slot=1, units=255)
 
@@ -376,6 +377,35 @@ class TestThePriceTheMachineHolds(VendingMoneyCase):
 
         self._assert_balances(4.20, 0)
         self.assertIn("charged at 0.80", self._told().error_description)
+
+    def test_a_slot_nobody_priced_is_not_made_free_by_another_price(self):
+        """The coffee has no price in the machine and one it cannot show. The
+        price of the tea is sent, and the coffee must not go with 0000."""
+        tea = self._a_product("Tea", 1.15)
+        self._slots(self.coffee, tea)
+        self._balances(5, 0)
+        self._the_machine_says("0000" * 4 + IO_TABLE_SCALE_FACTOR_5[16:])
+        self.env.cr.execute(
+            "UPDATE product_template SET list_price = 1.12 WHERE id = %s",
+            [self.coffee.id],
+        )
+        self.env.invalidate_all()
+
+        tea.list_price = 1.20
+        self._machine_answers()
+
+        self.assertEqual(self.machine._vending_row_sent(1), "0F0F0F0F01080F0F")
+        self._buy(slot=1, units=0)
+        self._assert_balances(3.88, 0)
+
+    def test_a_price_is_changed_before_the_machine_was_ever_read(self):
+        """Brought from another system: the products are there, the table not."""
+        self._slots(self.coffee)
+        self.machine.with_context(from_controller=True).io_table = False
+
+        self.coffee.list_price = 1.20
+
+        self.assertEqual(self.machine._vending_row_sent(1), "0F0F0F0F0F0F0108")
 
     def _free_coffee(self):
         self.coffee.list_price = 0

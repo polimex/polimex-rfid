@@ -103,7 +103,7 @@ Useful for companies that want to limit vending access to working hours.""",
         help="""Maximum amount employee can spend per day on vending purchases.
         
 • Purpose: Control daily expenditure and prevent excessive spending
-• Calculation: Based on 'Daily Limit Type' setting (24h or calendar day)
+• Calculation: 'Limit Counts Purchases' says which purchases count: since midnight, or in the last 24 hours
 • Enforcement: Purchases blocked when daily limit is reached
 • Reset: Automatically resets according to the selected time period
 • No limit: Set to 0 to disable daily spending restrictions
@@ -116,15 +116,12 @@ Helps manage employee spending habits and company vending costs.""",
     daily_limit_type = fields.Selection(
         selection=[
             ('last_24', 'Last 24 hours'),
-            ('day', 'Current Calendar day'),
+            ('day', 'Since midnight'),
         ],
-        string='Daily Limit Type',
-        help="""How to calculate the daily spending period.
-        
-• Last 24 hours: Rolling 24-hour window from current time
-• Current Calendar day: From midnight to midnight (calendar day)
-        
-Choose based on your organization's preferred spending control method.""",
+        string='Limit Counts Purchases',
+        help="Which purchases count towards the Daily Spending Limit.\n"
+             "• Since midnight: today's purchases, in the employee's time zone. The whole limit is back at midnight\n"
+             "• Last 24 hours: every purchase counts for 24 hours after it is made",
         default='day',
         groups="hr_rfid_vending.group_customer",
     )

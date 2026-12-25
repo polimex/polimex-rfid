@@ -355,6 +355,25 @@ class TestARecordComesWithItsSettings(TransferCase):
                 self.assertEqual(record[product], sold_out)
                 self.assertEqual(record.department_id, then)
 
+    def test_a_machine_with_a_price_list_there_is_named(self):
+        """Price lists do not come, and the machine would sell at the list
+        prices without anybody knowing."""
+        self._needs("hr.rfid.vending.event")
+        plain = self._site()["hr.rfid.ctrl"][0]
+        settings = "hr.rfid.ctrl.vending.settings"
+
+        def said(machine):
+            data = {"hr.rfid.ctrl": [machine], settings: []}
+            return self._machine(**data)[settings]["error"]
+
+        told = said(dict(plain, pricelist_id=[70, "Staff"]))
+        self.assertIn("1 machine(s) sell by a price list", told)
+        self.assertIn("in the other system: Machine.", told)
+        self.assertIn("choose them in the Prices of each machine", told)
+
+        self.assertEqual(said(dict(plain, pricelist_id=False)), "")
+        self.assertEqual(said(plain), "", "an older system has no such field")
+
     def test_the_rows_a_machine_has_made_here_are_filled_in(self):
         """A machine that answered before its rows came has its own empty ones;
         with two rows of one number every purchase from it stops."""

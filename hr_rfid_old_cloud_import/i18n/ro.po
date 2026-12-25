@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-12-25 21:19\n"
+"PO-Revision-Date: 2026-12-26 00:24\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -17,9 +17,89 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "%(cards)s and %(more)s more"
+msgstr "%(cards)s și încă %(more)s"
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "%(count)s access groups imported."
+msgstr "Grupuri de acces importate: %(count)s."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid ""
+"%(count)s cards were left out: %(cards)s. To bring them, give them back to "
+"the person, restore or delete them in Odoo, select their company, or correct "
+"their numbers. Then import these people again with \"List people already "
+"imported\" ticked."
+msgstr ""
+"Carduri omise: %(count)s: %(cards)s. Pentru a le aduce, atribuiți-le din nou "
+"persoanei, restaurați-le sau ștergeți-le în Odoo, selectați compania lor ori "
+"corectați numerele acestora. Apoi importați din nou aceste persoane, cu "
+"opțiunea „Afișează persoanele deja importate” bifată."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid ""
+"%(count)s people came without some of their access, because its access "
+"groups are not in Odoo or are in a company that is not selected. Import the "
+"access groups or select their company, then import these people again with "
+"\"List people already imported\" ticked."
+msgstr ""
+"Persoane aduse fără o parte din accesul lor: %(count)s, deoarece grupurile "
+"de acces respective nu există în Odoo sau sunt într-o companie care nu este "
+"selectată. Importați grupurile de acces sau selectați compania lor, apoi "
+"importați din nou aceste persoane, cu opțiunea „Afișează persoanele deja "
+"importate” bifată."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid ""
+"%(count)s people have no department and came without access. Choose a "
+"department for them and import them again with \"List people already "
+"imported\" ticked."
+msgstr ""
+"Persoane fără departament, aduse fără acces: %(count)s. Alegeți un "
+"departament pentru ele și importați-le din nou, cu opțiunea „Afișează "
+"persoanele deja importate” bifată."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "%(count)s people imported."
+msgstr "Persoane importate: %(count)s."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid ""
+"%(count)s people were already here: only missing cards and access groups "
+"were added."
+msgstr ""
+"Persoane care existau deja: %(count)s. S-au adăugat doar cardurile și "
+"grupurile de acces lipsă."
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "%(number)s (%(reason)s)"
+msgstr "%(number)s (%(reason)s)"
+
+#. module: hr_rfid_old_cloud_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_old_cloud_import.old_cloud_import_wizard_form
 msgid "< Go Back"
 msgstr "< Înapoi"
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__access_left_out
+msgid "Access Left Out"
+msgstr "Acces omis"
 
 #. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__url_token
@@ -32,6 +112,16 @@ msgstr "Token de acces"
 #: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_welcome_wiz__ag_dict
 msgid "Ag Dict"
 msgstr "Ag Dict"
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__already_here
+msgid "Already Here"
+msgstr "Deja existent"
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__already_here_count
+msgid "Already Here Count"
+msgstr "Număr de persoane deja existente"
 
 #. module: hr_rfid_old_cloud_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_old_cloud_import.old_cloud_import_wizard_form
@@ -64,6 +154,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid_old_cloud_import.old_cloud_welcome_wizard_form
 msgid "Cancel"
 msgstr "Anulați"
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__cards_left_out
+msgid "Cards Left Out"
+msgstr "Carduri omise"
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__cards_left_out
+msgid "Cards of the person that did not come, and why."
+msgstr "Cardurile persoanei care nu au fost aduse și motivul."
 
 #. module: hr_rfid_old_cloud_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_old_cloud_import.old_cloud_welcome_wizard_form
@@ -350,14 +450,17 @@ msgstr "Importați utilizatori"
 #. module: hr_rfid_old_cloud_import
 #. odoo-python
 #: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
-msgid "Imported %d Access groups from %s "
-msgstr "Au fost importate %d grupuri de acces din %s "
+msgid "Import finished"
+msgstr "Import finalizat"
 
 #. module: hr_rfid_old_cloud_import
-#. odoo-python
-#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
-msgid "Imported %d from %d users from %s. "
-msgstr "Au fost importați %d din %d utilizatori din %s. "
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__already_here
+msgid ""
+"Imported before. Importing the person again adds only the cards and access "
+"groups they have in the old system and not in Odoo."
+msgstr ""
+"Importat anterior. La un nou import al persoanei se adaugă doar cardurile și "
+"grupurile de acces pe care le are în vechiul sistem și nu le are în Odoo."
 
 #. module: hr_rfid_old_cloud_import
 #. odoo-python
@@ -460,6 +563,12 @@ msgid "Last name / surname field from the source cloud."
 msgstr "Câmpul nume de familie din cloud-ul sursă."
 
 #. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__offer_imported
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_welcome_wiz__offer_imported
+msgid "List people already imported"
+msgstr "Afișează persoanele deja importate"
+
+#. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__select_all
 msgid ""
 "Master toggle that ticks/un-ticks the do_import flag on every users_ids row."
@@ -477,6 +586,11 @@ msgstr "Câmpul nume mijlociu din cloud-ul sursă."
 #: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
 msgid "Missing data: Partner AND Employee"
 msgstr "Date lipsă: Partener ȘI Angajat"
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,field_description:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__not_offered_count
+msgid "Not Offered Count"
+msgstr "Număr de persoane neafișate"
 
 #. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__users_count
@@ -550,6 +664,37 @@ msgstr ""
 "utilizator. Setat automat când wizard-ul preia lista de utilizatori."
 
 #. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__offer_imported
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_welcome_wiz__offer_imported
+msgid ""
+"People imported before are listed too. Importing them again gives them every "
+"card and access group the old system still has for them, also those taken "
+"away in Odoo. Nothing else about them is changed."
+msgstr ""
+"Sunt afișate și persoanele importate anterior. Un nou import le atribuie "
+"toate cardurile și grupurile de acces pe care vechiul sistem le mai are "
+"pentru ele, inclusiv pe cele retrase în Odoo. Nimic altceva nu se modifică "
+"la aceste persoane."
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__not_offered_count
+msgid ""
+"People of the other system who were imported before and are not in the list, "
+"because they are archived in Odoo or in a company that is not selected."
+msgstr ""
+"Persoane din celălalt sistem care au fost importate anterior și nu sunt în "
+"listă, deoarece sunt arhivate în Odoo sau sunt într-o companie care nu este "
+"selectată."
+
+#. module: hr_rfid_old_cloud_import
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__already_here_count
+msgid ""
+"People of the other system who were imported before and are not in the list."
+msgstr ""
+"Persoane din celălalt sistem care au fost importate anterior și nu sunt în "
+"listă."
+
+#. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_wiz__user_data
 msgid ""
 "Raw payload received from the source cloud's user list endpoint, kept for "
@@ -604,10 +749,11 @@ msgstr ""
 "acces, apoi încercați din nou."
 
 #. module: hr_rfid_old_cloud_import
-#. odoo-python
-#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
-msgid "The process finish successful! "
-msgstr "Procesul s-a finalizat cu succes! "
+#: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__access_left_out
+msgid ""
+"The person has access in the old system through a group that is not in Odoo."
+msgstr ""
+"Persoana are acces în vechiul sistem printr-un grup care nu există în Odoo."
 
 #. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields,help:hr_rfid_old_cloud_import.field_hr_rfid_old_cloud_import_users__do_import
@@ -718,10 +864,58 @@ msgstr ""
 "School Safety. Determină URL-ul de bază al API-ului folosit de wizard."
 
 #. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "cannot be saved with this number"
+msgstr "nu poate fi salvat cu acest număr"
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "given to somebody else or archived here"
+msgstr "atribuit altcuiva sau arhivat aici"
+
+#. module: hr_rfid_old_cloud_import
+#. odoo-python
+#: code:addons/hr_rfid_old_cloud_import/models/import_wizard.py:0
+msgid "in a company that is not selected"
+msgstr "într-o companie care nu este selectată"
+
+#. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields.selection,name:hr_rfid_old_cloud_import.selection__hr_rfid_old_cloud_import_wiz__url_domain__pc
 #: model:ir.model.fields.selection,name:hr_rfid_old_cloud_import.selection__hr_rfid_old_cloud_welcome_wiz__url_domain__pc
 msgid "my.polimex.online"
 msgstr "my.polimex.online"
+
+#. module: hr_rfid_old_cloud_import
+#: model_terms:ir.ui.view,arch_db:hr_rfid_old_cloud_import.old_cloud_import_wizard_form
+msgid ""
+"people were imported before and are not listed. To add\n"
+"                            their new cards and access groups, go back and "
+"tick\n"
+"                            \"List people already imported\"."
+msgstr ""
+"persoane au fost importate anterior și nu sunt afișate. Pentru a le adăuga\n"
+"                            cardurile și grupurile de acces noi, mergeți "
+"înapoi și bifați\n"
+"                            „Afișează persoanele deja importate”."
+
+#. module: hr_rfid_old_cloud_import
+#: model_terms:ir.ui.view,arch_db:hr_rfid_old_cloud_import.old_cloud_import_wizard_form
+msgid ""
+"people were imported before and are not listed: they are\n"
+"                            archived in Odoo, or are in a company that is "
+"not selected.\n"
+"                            To import them again, restore them or select "
+"their company,\n"
+"                            then open the import anew."
+msgstr ""
+"persoane au fost importate anterior și nu sunt afișate: sunt\n"
+"                            arhivate în Odoo sau sunt într-o companie care "
+"nu este selectată.\n"
+"                            Pentru a le importa din nou, restaurați-le sau "
+"selectați compania lor,\n"
+"                            apoi deschideți din nou importul."
 
 #. module: hr_rfid_old_cloud_import
 #: model:ir.model.fields.selection,name:hr_rfid_old_cloud_import.selection__hr_rfid_old_cloud_import_wiz__url_domain__ss

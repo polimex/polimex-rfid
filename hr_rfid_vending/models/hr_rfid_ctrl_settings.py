@@ -1,7 +1,7 @@
 from odoo import exceptions, fields, models
 from odoo.tools import format_amount
 
-from .hr_rfid_ctrl import EMPTY_SLOT
+from .hr_rfid_ctrl import EMPTY_SLOT, ROW_LENGTH
 
 
 class HrRfidVendingSettingsWiz(models.TransientModel):
@@ -87,9 +87,41 @@ class HrRfidVendingSettingsWiz(models.TransientModel):
         """The prices as the machine keeps them, or a refusal that names all it
         cannot show.
 
-        :param changed: the only products whose price has to be a whole number
-            of steps, when just their price is being changed; the rest are
-            already in the machine, rounded down since before this was refused
+        :param changed: the products whose price is being changed, when nobody
+            looks at the window: only they can be refused. Another one that
+            cannot be shown stays in the machine as it was sent.
+        """
+        table, refused = self._fill_price_table(keep_empty=changed is not None)
+        if changed is not None:
+            refused = {item: price for item, price in refused.items() if item in changed}
+        if refused:
+            raise exceptions.ValidationError(self._cannot_show(refused))
+        return table
+
+    def _send_what_fits(self):
+        """Send the prices the machine can show, when one of them is not in it.
+
+        The slots whose price the machine cannot show, or without a product,
+        stay as they are.
+        The operator reads which prices were not sent.
+        """
+        self.ensure_one()
+        machine = self.controller_id
+        table, refused = self._fill_price_table(keep_empty=True)
+        prices = slice(0, len(self.vending_row_ids) * ROW_LENGTH)
+        if table[prices] != machine.io_table[prices].upper():
+            machine.change_io_table(table)
+        if refused:
+            machine._vending_tell_once(self.env._(
+                "%(problem)s\n\nUntil then no new price is sent for these items.",
+                problem=self._cannot_show(refused),
+            ))
+
+    def _fill_price_table(self, keep_empty=False):
+        """
+        :param keep_empty: a slot without a product stays as it is in the machine
+        :return: the table, and {product: price} of those the machine cannot
+            show; their slots are as they are in the machine
         """
         self.ensure_one()
 
@@ -113,38 +145,43 @@ class HrRfidVendingSettingsWiz(models.TransientModel):
             ))
 
         machine = self.controller_id
+        item_prices = machine._vending_item_prices(
+            vend_rows.item1 | vend_rows.item2 | vend_rows.item3 | vend_rows.item4)
         new_io_table = ''
         refused = {}
 
-        for row in vend_rows:
+        for number, row in enumerate(vend_rows, start=1):
             items = [ row.item4, row.item3, row.item2, row.item1 ]
-            for item in items:
+            for place, item in enumerate(items):
                 if len(item) == 0:
-                    new_io_table += machine._vending_symbols(EMPTY_SLOT)
+                    new_io_table += (machine._vending_slot_kept(number, place) if keep_empty
+                                     else machine._vending_symbols(EMPTY_SLOT))
                     continue
 
                 # Whole cents first: in floats 1.15 * 100 / 5 is 22.999...
-                price = machine._vending_item_price(item)
+                price = item_prices[item]
                 units, rest = divmod(round(price * 100), self.scale_factor)
-                if units < 0 or units > 255 or (rest and (changed is None or item in changed)):
+                if units < 0 or units > 255 or rest:
                     refused[item] = price
-                new_io_table += machine._vending_symbols(units)
-
-        if refused:
-            self._refuse_prices(refused)
+                    new_io_table += machine._vending_slot_kept(number, place)
+                else:
+                    new_io_table += machine._vending_symbols(units)
 
         for setting in (self.show_price_timeout, self.scale_factor):
             new_io_table += '000000000000' + machine._vending_symbols(setting)
-        return new_io_table
+        return new_io_table, refused
 
-    def _refuse_prices(self, refused):
-        """:param refused: the price of each product the machine cannot show"""
+    def _cannot_show(self, refused):
+        """What the operator reads about prices the machine cannot show.
+
+        :param refused: {product: price}
+        """
         currency = self.controller_id._vending_currency()
 
         def amount(cents):
             return format_amount(self.env, self.controller_id._vending_money(1, cents), currency)
 
-        raise exceptions.ValidationError(self.env._(
+        return self.env._(
             "%(machine)s cannot show these prices:\n%(prices)s\n\n"
             "With Scale Factor %(scale)s it shows prices in steps of %(step)s, up to %(highest)s. "
             "Change the price of the item, or the Scale Factor.",
@@ -156,4 +193,4 @@ class HrRfidVendingSettingsWiz(models.TransientModel):
             scale=self.scale_factor,
             step=amount(self.scale_factor),
             highest=amount(255 * self.scale_factor),
-        ))
+        )
