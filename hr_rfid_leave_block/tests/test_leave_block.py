@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Part of Polimex Modules. See LICENSE file for full copyright and licensing details.
 """The cards of a person on time off stop while the time off goes on.
 
@@ -15,7 +14,7 @@ from freezegun import freeze_time
 
 from odoo import fields
 from odoo.tests import tagged
-from odoo.tests.common import TransactionCase
+from odoo.tests.common import Form, TransactionCase
 
 from odoo.addons.hr_rfid.tests.hardware import one_door, run_post_migration
 
@@ -167,6 +166,26 @@ class TestRfidLeaveBlock(TransactionCase):
 
     def test_the_first_card_of_a_person_on_leave_waits_too(self):
         self._begins_during_the_leave()
+
+    def test_a_start_taken_away_during_the_leave_does_not_start_the_card(self):
+        with freeze_time(NOW):
+            leave = self._leave()
+            card = self._card(
+                "0000000047",
+                active=False,
+                activate_on=leave.date_to + timedelta(days=9),
+            )
+            self._approve(leave)
+            with Form(card) as form:
+                form.activate_on = False
+            self.Card.do_cron_jobs()
+            self.assertFalse(card.active, "The person is away")
+            self.assertFalse(card.stopped_by)
+
+        with freeze_time(leave.date_to + timedelta(minutes=10)):
+            self.Block._cron_follow_the_leaves()
+            self.Card.do_cron_jobs()
+        self.assertTrue(card.active)
 
     def test_a_card_already_on_gets_its_doors_after_the_leave(self):
         """Entered from a list during the leave: on, to begin in the middle of it."""

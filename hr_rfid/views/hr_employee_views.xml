@@ -65,7 +65,7 @@
 
                             <page string="Access Groups" name="employee_access_groups" help="Define which access groups this employee belongs to for door permissions">
                                 <p class="text-muted">
-                                    Groups grant doors and schedules to this employee. Membership can be time-limited (set Expiration) or temporarily disabled via the state toggle.
+                                    Groups grant doors and schedules to this employee. Membership can be time-limited with Activate on and Expiration. Active shows whether it works now.
                                 </p>
                                 <field name="hr_rfid_access_group_ids" widget="one2many_list">
                                     <list editable="bottom" help="Access groups control door permissions and time schedules. Groups are filtered by department.">
@@ -74,7 +74,7 @@
                                                help="Select an access group available for the employee's department"/>
                                         <field name="activate_on" help="Date when this access group membership becomes active"/>
                                         <field name="expiration" help="Date when this access group membership expires (leave empty for permanent access)"/>
-                                        <field name="state" widget="boolean_toggle" help="Enable/disable this access group membership temporarily"/>
+                                        <field name="state"/>
                                     </list>
                                 </field>
                             </page>

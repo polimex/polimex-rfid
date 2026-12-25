@@ -85,4 +85,7 @@ Any other view calls the hook in the ``setup()`` of its controller:
   promise it returns must settle; when it calls ``model.load()``, it does so
   before any ``await``.
 * ``minInterval`` is the least time in milliseconds between the starts of two
-  reloads. A change that comes earlier waits and is not lost.
+  reloads. A change that comes earlier waits and is not lost. Without it a
+  screen reloads at most once in two seconds and waits up to one second more
+  before each reload, a different time on every screen: many open screens hear
+  the same change at once and must not all ask the server at once.

@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-26 00:07\n"
+"PO-Revision-Date: 2026-12-26 00:36\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -2214,6 +2214,7 @@ msgstr "Poate fi modificat"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_acc_grs_wiz
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_def_acc_gr_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_def_acc_gr_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_mass_acc_grs_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_add_doors_wiz
@@ -2902,6 +2903,7 @@ msgstr "Companii"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_emergency_group__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__company_id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__company_id
@@ -3914,6 +3916,11 @@ msgid "Delete Last Event"
 msgstr "Ștergeți ultimul eveniment"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__is_denied
+msgid "Denied"
+msgstr "Refuzat"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_digest_digest__kpi_hr_rfid_denied
 msgid "Denied Events"
 msgstr "Evenimente refuzate"
@@ -3969,11 +3976,6 @@ msgstr "Departamente"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid "Departments (default)"
 msgstr "Departamente (implicit)"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_view_form
-msgid "Departments and employee tags that are allowed inside this zone. The anti-passback engine rejects card swipes from anyone outside these lists."
-msgstr "Departamentele și etichetele de angajați permise în această zonă. Motorul anti-passback respinge trecerile de card ale oricui nu se află în aceste liste."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -4751,11 +4753,6 @@ msgid "Enable visit counting to limit the number of times this access can be use
 msgstr "Activați numărarea vizitelor pentru a limita de câte ori poate fi utilizat acest acces. Util pentru permise de unică folosință, vizite de servicii limitate sau scenarii cu plată per intrare."
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
-msgid "Enable/disable this access group membership temporarily"
-msgstr "Activați/dezactivați temporar apartenența la acest grup de acces"
-
-#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__enabled
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_th_form_view
 msgid "Enabled"
@@ -5399,8 +5396,8 @@ msgstr "Grupuri cu moștenire"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
-msgid "Groups grant doors and schedules to this employee. Membership can be time-limited (set Expiration) or temporarily disabled via the state toggle."
-msgstr "Grupurile oferă acestui angajat acces la uși și programe orare. Apartenența poate fi limitată în timp (setați Expirare) sau dezactivată temporar prin comutatorul de stare."
+msgid "Groups grant doors and schedules to this employee. Membership can be time-limited with Activate on and Expiration. Active shows whether it works now."
+msgstr "Grupurile acordă acestui angajat uși și programe orare. Apartenența poate fi limitată în timp prin „Activare la” și „Expirare”. Câmpul „Activ” arată dacă apartenența este valabilă în prezent."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -7145,6 +7142,11 @@ msgstr "Cheie nouă"
 #: model:ir.model.fields,help:hr_rfid.field_hr_department__hr_rfid_default_access_group
 msgid "New employees in this department will automatically receive this access group. This ensures they have the basic door access needed for their work area from day one."
 msgstr "Angajații noi din acest departament vor primi automat acest grup de acces. Aceasta asigură că au accesul de bază la ușă necesar pentru zona lor de lucru încă din prima zi."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_def_acc_gr_wiz
+msgid "New employees of this department will receive this access group. Its employees who have no access group yet receive it now."
+msgstr "Angajații noi ai acestui departament vor primi acest grup de acces. Angajații săi care nu au încă un grup de acces îl primesc acum."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_replace_wiz__destination_webstack_id
@@ -9288,16 +9290,6 @@ msgid "Responsible User"
 msgstr "Utilizator responsabil"
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__permitted_employee_category_ids
-msgid "Restrict zone access to employees with specific tags/categories. Only employees with at least one of the selected tags will be tracked. Leave empty to allow all employees. Useful for access control based on roles (e.g., 'Manager', 'Contractor', 'Visitor')."
-msgstr "Restricționați accesul în zonă angajaților cu etichete/categorii specifice. Vor fi urmăriți doar angajații care au cel puțin una dintre etichetele selectate. Lăsați gol pentru a permite tuturor angajaților. Util pentru control acces bazat pe roluri (ex., 'Manager', 'Contractor', 'Vizitator')."
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__permitted_department_ids
-msgid "Restrict zone access to specific departments. Only employees from selected departments will be tracked in this zone. Leave empty to allow all departments. This is useful for creating department-specific areas like 'IT Server Room' or 'HR Records Room'."
-msgstr "Restricționați accesul în zonă la departamente specifice. Vor fi urmăriți în această zonă doar angajații din departamentele selectate. Lăsați gol pentru a permite toate departamentele. Util pentru crearea de zone specifice departamentului, cum ar fi 'Sala servere IT' sau 'Sala dosare HR'."
-
-#. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_command_right_mixin
 msgid "Right to command doors, alarm lines and emergencies"
 msgstr "Drept de a comanda uși, linii de alarmă și situații de urgență"
@@ -9647,6 +9639,12 @@ msgid "Serial number reported by the discovered module - used as the unique key 
 msgstr "Numărul de serie raportat de modulul descoperit - folosit ca cheie unică la preluarea modulului în lista celor înregistrate."
 
 #. module: hr_rfid
+#: model:ir.actions.act_window,name:hr_rfid.hr_rfid_department_add_default_access_group_action
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_def_acc_gr_wiz
+msgid "Set Default Access Group"
+msgstr "Setați grupul de acces implicit"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_department_form_inherit_hr_rfid
 msgid "Set Default Access group"
 msgstr "Setați grupul de acces implicit"
@@ -9660,6 +9658,11 @@ msgstr "Setați grupul de acces implicit al departamentului"
 #: model:ir.model.fields,help:hr_rfid.field_hr_department_mass_wiz__expiration
 msgid "Set an expiration date for these access rights (optional). Perfect for temporary projects, visitor access, or time-limited assignments. Leave empty for permanent access."
 msgstr "Setați o dată de expirare pentru aceste drepturi de acces (opțional). Ideal pentru proiecte temporare, acces vizitatori sau atribuiri limitate în timp. Lăsați gol pentru acces permanent."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_def_acc_gr_wiz
+msgid "Set as Default"
+msgstr "Setează ca implicit"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_form_view
@@ -9678,8 +9681,8 @@ msgstr "Setat pe o comandă care citește rândul \"Întârziere pornire\" sau \
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__waits_for_start
-msgid "Set on the form while the chosen start is ahead. It tells a card that waits for its start from one that somebody stopped, also when the start comes before the form is saved."
-msgstr "Setat în formular cât timp începutul ales este în viitor. Deosebește un card care își așteaptă începutul de unul pe care l-a oprit cineva, inclusiv atunci când începutul survine înainte de salvarea formularului."
+msgid "Set on the form while the card has to wait: its start is ahead, or its holder may not use it yet. It tells such a card from one that somebody stopped, also when the start comes before the form is saved."
+msgstr "Setat în formular cât timp cardul trebuie să aștepte: data de început este în viitor sau titularul nu îl poate folosi încă. Diferențiază un astfel de card de unul pe care l-a oprit cineva, inclusiv atunci când data de început sosește înainte de salvarea formularului."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_department_change_default_access_group_action
@@ -10572,6 +10575,12 @@ msgstr "Cardul este pregătit pentru utilizare. Totul este finalizat."
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "The card was off without a start date and without a note of who stopped it. It is noted as stopped by hand and stays off. If the person uses it, switch it on."
+msgstr "Cardul era dezactivat, fără dată de început și fără o notă despre cine l-a oprit. Este notat ca oprit manual și rămâne dezactivat. Dacă persoana îl folosește, activați-l."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_barcode_scan.py:0
 msgid "The clock of the module is not set"
 msgstr "Ceasul modulului nu este setat"
@@ -10610,6 +10619,11 @@ msgstr "Comanda este marcată pentru executare din nou."
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__webstack_id
 msgid "The communication module (webstack) that connects to the physical controller. This module acts as a bridge between the system and the RFID hardware."
 msgstr "Modulul de comunicare (webstack) care se conectează la controlerul fizic. Acest modul acționează ca o punte între sistem și hardware-ul RFID."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__company_id
+msgid "The company of the person. For a card nobody has, and for a contact of no company, the one that owns the door."
+msgstr "Compania persoanei. Pentru un card pe care nu îl deține nimeni și pentru un contact fără companie, compania care deține ușa."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__company_id
@@ -11085,6 +11099,11 @@ msgid "The pass written when the module confirmed that the door opened. This is 
 msgstr "Trecerea înregistrată atunci când modulul a confirmat că ușa s-a deschis. Aceasta este cea luată în calcul la prezență și la vizite."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__is_denied
+msgid "The person was refused: the door did not open, or the zone was not armed or disarmed."
+msgstr "Persoana a fost refuzată: ușa nu s-a deschis sau zona nu a fost armată ori dezarmată."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__controller_id
 msgid "The physical RFID controller device that manages card readers and access control. This is the hardware unit installed at doors or access points."
 msgstr "Dispozitivul controler RFID fizic care gestionează cititorii de carduri și controlul accesului. Acesta este unitatea hardware instalată la uși sau puncte de acces."
@@ -11387,6 +11406,21 @@ msgstr "Validatoarele sunt încercate în această ordine; primul care recunoaș
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__webstack_id
 msgid "The webstack module that connects this door's controller to the system. This manages the network communication with the physical hardware."
 msgstr "Modulul webstack care conectează controlerul acestei uși la sistem. Acesta gestionează comunicarea în rețea cu hardware-ul fizic."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_view_form
+msgid "The zone follows only employees of these departments who have one of these tags. An empty list sets no limit. Doors still open for everyone whose access groups allow it."
+msgstr "Zona urmărește doar angajații din aceste departamente care au una dintre aceste etichete. O listă goală nu impune nicio limită. Ușile se deschid în continuare pentru toți cei cărora grupurile de acces le permit acest lucru."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__permitted_department_ids
+msgid "The zone follows only employees of these departments. Leave empty to follow all departments. The doors still open for everyone whose access groups allow it."
+msgstr "Zona urmărește doar angajații din aceste departamente. Lăsați necompletat pentru a urmări toate departamentele. Ușile se deschid în continuare pentru toți cei cărora grupurile de acces le permit acest lucru."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__permitted_employee_category_ids
+msgid "The zone follows only employees with at least one of these tags. Leave empty to follow all employees. The doors still open for everyone whose access groups allow it."
+msgstr "Zona urmărește doar angajații care au cel puțin una dintre aceste etichete. Lăsați necompletat pentru a urmări toți angajații. Ușile se deschid în continuare pentru toți cei cărora grupurile de acces le permit acest lucru."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_notification__zone_id

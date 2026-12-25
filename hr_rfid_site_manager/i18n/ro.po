@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-05 16:24+0000\n"
-"PO-Revision-Date: 2026-12-25 18:56\n"
+"PO-Revision-Date: 2026-12-26 00:41\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -15,6 +15,18 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: hr_rfid_site_manager
+#. odoo-python
+#: code:addons/hr_rfid_site_manager/models/hr_rfid_site.py:0
+msgid ""
+"%(groups)s belongs to the site and follows its doors. Switch off Make access"
+" group to delete it, or open the group and empty its Site to keep it as a "
+"group of your own."
+msgstr ""
+"%(groups)s aparține amplasamentului și urmează ușile acestuia. Dezactivați "
+"opțiunea Creează grup de acces pentru a-l șterge sau deschideți grupul și "
+"goliți câmpul Amplasament pentru a-l păstra ca grup propriu."
 
 #. module: hr_rfid_site_manager
 #. odoo-python
@@ -71,10 +83,11 @@ msgstr "Grupuri de acces"
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
 msgid ""
 "Access groups assigned to this site. Only groups not yet attached to another"
-" site are listed below."
+" site can be added. A group taken off the site stays with its people."
 msgstr ""
-"Grupuri de acces atribuite acestui amplasament. Mai jos sunt listate doar "
-"grupurile care nu sunt încă atașate la un alt amplasament."
+"Grupuri de acces atribuite acestui amplasament. Pot fi adăugate doar "
+"grupurile care nu sunt încă atașate la un alt amplasament. Un grup scos din "
+"amplasament își păstrează persoanele."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__access_group_ids
@@ -330,6 +343,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_ctrl__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_ctrl_alarm_group__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_door__display_name
+#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_system__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_user__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_webstack__display_name
@@ -384,6 +398,7 @@ msgstr "Are mesaj"
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_ctrl__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_ctrl_alarm_group__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_door__id
+#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_system__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_user__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_webstack__id
@@ -541,20 +556,26 @@ msgstr "Număr de acțiuni"
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__webstack_count
-msgid "Number of RFID communication modules (webstacks) at this site."
+msgid ""
+"Number of RFID communication modules (webstacks) at this site and the sites "
+"below it."
 msgstr ""
-"Numărul de module de comunicare RFID (webstack-uri) de la acest amplasament."
+"Numărul de module de comunicație RFID (webstack-uri) din acest amplasament "
+"și din subamplasamentele sale."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__controller_count
-msgid "Number of RFID controllers at this site."
-msgstr "Numărul de controlere RFID de la acest amplasament."
+msgid "Number of RFID controllers at this site and the sites below it."
+msgstr ""
+"Numărul de controlere RFID din acest amplasament și din subamplasamentele "
+"sale."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__access_group_count
-msgid "Number of access control groups created for this site."
+msgid "Number of access groups linked to this site and the sites below it."
 msgstr ""
-"Numărul de grupuri de control al accesului create pentru acest amplasament."
+"Numărul de grupuri de acces asociate acestui amplasament și "
+"subamplasamentelor sale."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__child_count
@@ -565,8 +586,10 @@ msgstr ""
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__door_count
-msgid "Number of doors and access points at this site."
-msgstr "Numărul de uși și puncte de acces de la acest amplasament."
+msgid "Number of doors and access points at this site and the sites below it."
+msgstr ""
+"Număr de uși și puncte de acces din acest amplasament și din "
+"subamplasamentele sale."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__message_has_error_counter
@@ -585,10 +608,12 @@ msgstr "Număr de mesaje cu eroare de livrare"
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__alarm_line_group_count
-msgid "Number of security alarm groups configured for this site."
+msgid ""
+"Number of security alarm groups configured for this site and the sites below"
+" it."
 msgstr ""
 "Numărul de grupuri de alarmă de securitate configurate pentru acest "
-"amplasament."
+"amplasament și subamplasamentele sale."
 
 #. module: hr_rfid_site_manager
 #: model:res.groups,name:hr_rfid_site_manager.group_own_sites
@@ -670,6 +695,11 @@ msgid "RFID Site"
 msgstr "Amplasament RFID"
 
 #. module: hr_rfid_site_manager
+#: model:ir.model,name:hr_rfid_site_manager.model_hr_rfid_event_system
+msgid "RFID System Event"
+msgstr "Eveniment sistem RFID"
+
+#. module: hr_rfid_site_manager
 #: model:ir.model,name:hr_rfid_site_manager.model_hr_rfid_event_user
 msgid "RFID User Event"
 msgstr "Eveniment utilizator RFID"
@@ -736,6 +766,7 @@ msgstr "Afișează uși"
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_ctrl__site_id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_ctrl_alarm_group__site_id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_door__site_id
+#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_system__site_id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_user__site_id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_webstack__site_id
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.view_site_filter
@@ -1057,6 +1088,15 @@ msgid ""
 msgstr ""
 "Module de rețea Webstack (hub-urile care comunică cu controlerele) situate "
 "la acest amplasament."
+
+#. module: hr_rfid_site_manager
+#: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_event_system__site_id
+msgid ""
+"Where it happened: the site of the door, else of the controller, else of the"
+" module."
+msgstr ""
+"Unde s-a întâmplat: amplasamentul ușii, altfel al controlerului, altfel al "
+"modulului."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model,name:hr_rfid_site_manager.model_hr_rfid_webstack_replace_wiz

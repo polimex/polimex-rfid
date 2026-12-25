@@ -191,39 +191,32 @@ class HrRfidDoor(models.Model):
         help='Hotel mode indicator showing if a card is currently inserted in the room\'s energy-saving card reader. Often used to control room electricity.'
     )
 
-    access_group_count = fields.Char(
+    access_group_count = fields.Integer(
         compute='_compute_counts',
-        string='Access Group Count',
         help='Number of access groups that include this door. Click to see all access groups.'
     )
-    reader_count = fields.Char(
+    reader_count = fields.Integer(
         compute='_compute_counts',
-        string='Reader Count', 
         help='Number of card readers connected to this door. Typically 2 (one for entry, one for exit).'
     )
-    card_count = fields.Char(
+    card_count = fields.Integer(
         compute='_compute_counts',
-        string='Card Count',
         help='Total number of RFID cards that have access to this door. Click to see all authorized cards.'
     )
-    zone_count = fields.Char(
+    zone_count = fields.Integer(
         compute='_compute_counts',
-        string='Zone Count',
         help='Number of security zones this door belongs to. Click to see all zones.'
     )
-    alarm_lines_count = fields.Char(
+    alarm_lines_count = fields.Integer(
         compute='_compute_counts',
-        string='Alarm Lines Count',
         help='Number of alarm sensors connected to this door. Click to view alarm configuration.'
     )
-    user_event_count = fields.Char(
+    user_event_count = fields.Integer(
         compute='_compute_counts',
-        string='User Event Count',
         help='Total number of user access events (card swipes, entries, exits) for this door. Click to view event history.'
     )
-    system_event_count = fields.Char(
+    system_event_count = fields.Integer(
         compute='_compute_counts',
-        string='System Event Count',
         help='Total number of system events (alarms, errors, configuration changes) for this door. Click to view system logs.'
     )
 

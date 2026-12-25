@@ -2,7 +2,7 @@
 id: hr_rfid_leave_block
 title: RFID Access Block on Leave
 module: hr_rfid_leave_block
-module_version: 19.0.1.0.5
+module_version: 19.0.1.0.6
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Suspend RFID cards while an employee is on approved leave
 last_updated: '2026-12-25'
-source_digest: sha256:3731f603c318c635f020bdf1739759ddba71d6bd0dc4ee0097005530355e328e
+source_digest: sha256:39d099452b0caecadd7ec0b0a95658680eb86dd9ba7ca070ba17ed994b475b84
 depends:
 - hr_rfid
 - hr_holidays
@@ -53,7 +53,7 @@ chunking:
 ---
 
 
-# RFID Access Block on Leave - `hr_rfid_leave_block` v19.0.1.0.5
+# RFID Access Block on Leave - `hr_rfid_leave_block` v19.0.1.0.6
 
 Suspend RFID cards while an employee is on approved leave
 
@@ -65,7 +65,7 @@ Suspend RFID cards while an employee is on approved leave
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_leave_block`
-- **Version**: `19.0.1.0.5`
+- **Version**: `19.0.1.0.6`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -281,6 +281,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_leave_block`
-- Source digest: `sha256:3731f603c318c635f020bdf1739759ddba71d6bd0dc4ee0097005530355e328e`
-- Generated at: `2026-12-25T17:28:54+00:00`
+- Source digest: `sha256:39d099452b0caecadd7ec0b0a95658680eb86dd9ba7ca070ba17ed994b475b84`
+- Generated at: `2026-12-25T22:54:08+00:00`
 - Generator: `polimex_module_knowledge`

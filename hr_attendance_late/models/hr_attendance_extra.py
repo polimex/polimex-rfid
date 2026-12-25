@@ -185,13 +185,12 @@ class HrAttendanceExtra(models.Model):
         
         Note: Helps track shift patterns and identify shift-specific attendance issues.""")
 
-    attendance_count = fields.Char(
+    attendance_count = fields.Integer(
         string='Attendance Records',
         compute='_compute_counts',
         help="""Number of check-in/check-out records for this date.
         
         • Computation: Automatically calculated from hr.attendance records
-        • Format: Text showing count (e.g., "4 records")
         • Purpose: Quick overview of attendance activity
         
         Note: Multiple records indicate breaks, lunch periods, or multiple shifts.""")

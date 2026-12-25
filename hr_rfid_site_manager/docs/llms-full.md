@@ -2,7 +2,7 @@
 id: hr_rfid_site_manager
 title: RFID Site Manager
 module: hr_rfid_site_manager
-module_version: 19.0.1.5.13
+module_version: 19.0.1.5.14
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: "\n        Add classification of the access control equipment\n    "
 last_updated: '2026-12-25'
-source_digest: sha256:2ffe4b20218277405be824298df5685e0f7a6750148cc9fa4723917a1582677a
+source_digest: sha256:a6d8611336fbf712de557166124adf8bb55f9773ba8b7cbf1e1346aa82071870
 depends:
 - hr_rfid
 - web_hierarchy
@@ -23,6 +23,7 @@ entities:
   - hr.rfid.ctrl
   - hr.rfid.ctrl.alarm.group
   - hr.rfid.door
+  - hr.rfid.event.system
   - hr.rfid.event.user
   - hr.rfid.webstack
   - res.partner
@@ -46,7 +47,7 @@ installable: true
 application: false
 auto_install: false
 counts:
-  models: 9
+  models: 10
   views: 18
   access_rules: 1
   record_rules: 1
@@ -71,7 +72,7 @@ chunking:
 ---
 
 
-# RFID Site Manager - `hr_rfid_site_manager` v19.0.1.5.13
+# RFID Site Manager - `hr_rfid_site_manager` v19.0.1.5.14
 
 
         Add classification of the access control equipment
@@ -85,7 +86,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_site_manager`
-- **Version**: `19.0.1.5.13`
+- **Version**: `19.0.1.5.14`
 - **Category**: Administration
 - **License**: AGPL-3
 - **Author**: Polimex Team <software@polimex.co>
@@ -164,6 +165,16 @@ own state.
 
 Sites nest: a child site's doors are counted on its parent as well, so the
 top of the tree answers "how much equipment does this building hold".
+
+The pages of the site form add what is already in the system and is at no site
+yet: doors, controllers, modules, access groups and alarm line groups. An access
+group taken off the site there is not deleted and stays with its people. The
+group the site made itself cannot be taken off there: switch off *Make access
+group* to delete it, or empty its *Site* to keep it as a group of your own.
+
+A contact with sites is offered the access groups of those sites and of the
+sites below them, and the groups that belong to no site. A contact without
+sites is offered every group.
 
 A site is found by any part of its full name, the path from the top of the
 tree: typing "North Building" in a site field offers the building and every
@@ -253,6 +264,19 @@ Python class `HrRFIDDoor` in `models/hr_rfid_door.py:4`.  Model.  Inherits: `hr.
 - **`unlink(self)`** - decorators: -
   - calls `super() `unlink``
 
+### `hr.rfid.event.system` <a id='model-hr-rfid-event-system'></a>
+Python class `HrRfidSystemEvent` in `models/hr_rfid_event_system.py:7`.  Model.  Inherits: `hr.rfid.event.system`.
+
+#### Fields
+
+| Name | Type | Label | Required | Store | Help |
+|---|---|---|---|---|---|
+| `site_id` | Many2one → \`hr.rfid.site\` | Site |  | - | Where it happened: the site of the door, else of the controller, else of the module. |
+
+#### Notable methods
+
+- **`_compute_site_id(self)`** - decorators: `@api.depends`
+
 ### `hr.rfid.event.user` <a id='model-hr-rfid-event-user'></a>
 Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:4`.  Model.  Inherits: `hr.rfid.event.user`.  Description: *RFID User Event*.
 
@@ -267,7 +291,7 @@ Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:4`.  Model.  Inh
 - **`_compute_site_id(self)`** - decorators: `@api.depends`
 
 ### `hr.rfid.site` <a id='model-hr-rfid-site'></a>
-Python class `HrRFIDSite` in `models/hr_rfid_site.py:8`.  Model.  Inherits: `mail.thread`, `avatar.mixin`.  Description: *Building manager site classification*.
+Python class `HrRFIDSite` in `models/hr_rfid_site.py:15`.  Model.  Inherits: `mail.thread`, `avatar.mixin`.  Description: *Building manager site classification*.
 
 #### Fields
 
@@ -290,11 +314,11 @@ Python class `HrRFIDSite` in `models/hr_rfid_site.py:8`.  Model.  Inherits: `mai
 | `alarm_line_group_ids` | One2many → \`hr.rfid.ctrl.alarm.group\` | Alarm Groups |  | ✓ | Security alarm groups configured for this site. Used for arming/disarming security systems and managing intrusion detection across the site. |
 | `state` | Selection | Alarm Group State |  | - | Current security state of alarm groups at this site. Shows whether security systems are armed or disarmed. Changes automatically when alarm state changes. |
 | `child_count` | Integer | Child Count |  | - | Number of child sites under this site in the hierarchy. |
-| `webstack_count` | Integer | Module Count |  | - | Number of RFID communication modules (webstacks) at this site. |
-| `controller_count` | Integer | Controller Count |  | - | Number of RFID controllers at this site. |
-| `door_count` | Integer | Door Count |  | - | Number of doors and access points at this site. |
-| `access_group_count` | Integer | Access Group Count |  | - | Number of access control groups created for this site. |
-| `alarm_line_group_count` | Integer | Alarm Line Group Count |  | - | Number of security alarm groups configured for this site. |
+| `webstack_count` | Integer | Module Count |  | - | Number of RFID communication modules (webstacks) at this site and the sites below it. |
+| `controller_count` | Integer | Controller Count |  | - | Number of RFID controllers at this site and the sites below it. |
+| `door_count` | Integer | Door Count |  | - | Number of doors and access points at this site and the sites below it. |
+| `access_group_count` | Integer | Access Group Count |  | - | Number of access groups linked to this site and the sites below it. |
+| `alarm_line_group_count` | Integer | Alarm Line Group Count |  | - | Number of security alarm groups configured for this site and the sites below it. |
 
 #### Notable methods
 
@@ -358,7 +382,6 @@ Python class `ResPartner` in `models/res_partner.py:4`.  Model.  Inherits: `res.
   - Contacts are made by people who do not work with sites as well: they have none to pass on, and even an empty list would be refused to them.
   - calls `super() `default_get``
   - touches: `hr.rfid.site`
-- **`onchange_site_ids(self)`** - decorators: `@api.onchange`
 
 ### `hr.rfid.webstack.replace.wiz` <a id='model-hr-rfid-webstack-replace-wiz'></a>
 Python class `HrRfidWebstackReplaceWiz` in `wizards/hr_rfid_webstack_replace_wiz.py:5`.  TransientModel (wizard).  Inherits: `hr.rfid.webstack.replace.wiz`.
@@ -377,6 +400,7 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 ### `models/hr_rfid_site.py`
 
 - **`STRUCTURE_FIELDS`** *(collection)* = `{'make_access_group', 'parent_id', 'active'}`  - line 5
+- **`COUNTED_WITH_THOSE_BELOW`** *(collection)* = `{'webstack_count': 'webstack_ids', 'controller_count': 'controller_ids', 'door_count': 'door_ids', 'access_group_count': 'access_group_ids', 'alarm_line_group_count': 'alarm_line_group_ids'}`  - line 6
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -483,7 +507,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.assets_unit_tests` (tests only), `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (3): `static/tests/site_chart.test.js`, `static/tests/tours/group_of_a_building_tour.js`, `static/tests/tours/site_chart_navigation_tour.js`
+**Other static JS/SCSS loaded by these bundles** (4): `static/tests/site_chart.test.js`, `static/tests/tours/group_of_a_building_tour.js`, `static/tests/tours/new_site_is_filled_tour.js`, `static/tests/tours/site_chart_navigation_tour.js`
 
 
 
@@ -534,6 +558,6 @@ Commit `50d27edfbb` (2025-11-03): [FIX] hr_rfid_site_manager: Fix XPath inherita
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_site_manager`
-- Source digest: `sha256:2ffe4b20218277405be824298df5685e0f7a6750148cc9fa4723917a1582677a`
-- Generated at: `2026-12-25T21:19:27+00:00`
+- Source digest: `sha256:a6d8611336fbf712de557166124adf8bb55f9773ba8b7cbf1e1346aa82071870`
+- Generated at: `2026-12-25T22:54:07+00:00`
 - Generator: `polimex_module_knowledge`

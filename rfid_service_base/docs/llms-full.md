@@ -2,7 +2,7 @@
 id: rfid_service_base
 title: RFID Service system Base
 module: rfid_service_base
-module_version: 19.0.0.12.13
+module_version: 19.0.0.12.14
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: "\n        Base module for visitor management and temporary RFID access control\n    "
 last_updated: '2026-12-25'
-source_digest: sha256:128c788edd724e43bf8394925daff2e914d5a55b3bb62d88f142eb3560f70baa
+source_digest: sha256:fce33d75807f403fa01e935da8b17f50884c13b9353b0ca475b58de0dded134c
 depends:
 - hr_rfid
 - onboarding
@@ -78,7 +78,7 @@ chunking:
 ---
 
 
-# RFID Service system Base - `rfid_service_base` v19.0.0.12.13
+# RFID Service system Base - `rfid_service_base` v19.0.0.12.14
 
 
         Base module for visitor management and temporary RFID access control
@@ -92,7 +92,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_service_base`
-- **Version**: `19.0.0.12.13`
+- **Version**: `19.0.0.12.14`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -558,7 +558,7 @@ Python class `ResPartner` in `models/res_partner.py:7`.  Model.  Inherits: `res.
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `partner_rfid_sales_count` | Char | Partner Rfid Sales Count |  | - | Number of visitor service sales registered against this contact across all services. Used by the smart button to drive the user to the sales history. |
+| `partner_rfid_sales_count` | Integer | Partner Rfid Sales Count |  | - | Number of visitor service sales registered against this contact across all services. Used by the smart button to drive the user to the sales history. |
 
 #### Notable methods
 
@@ -925,6 +925,6 @@ Commit `9fe5aa23d7` (2023-09-26): fix demo data
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_service_base`
-- Source digest: `sha256:128c788edd724e43bf8394925daff2e914d5a55b3bb62d88f142eb3560f70baa`
-- Generated at: `2026-12-25T19:25:00+00:00`
+- Source digest: `sha256:fce33d75807f403fa01e935da8b17f50884c13b9353b0ca475b58de0dded134c`
+- Generated at: `2026-12-25T22:54:08+00:00`
 - Generator: `polimex_module_knowledge`

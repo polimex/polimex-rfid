@@ -80,14 +80,14 @@ class HrEmployee(models.Model):
         groups="hr_rfid.hr_rfid_group_officer"
     )
 
-    employee_event_count = fields.Char(
+    employee_event_count = fields.Integer(
         compute='_compute_employee_event_count',
         string='Event Count',
         help="Total number of RFID events recorded for this employee. "
              "Click to view detailed event history.",
         groups="hr_rfid.hr_rfid_group_officer"
     )
-    employee_doors_count = fields.Char(
+    employee_doors_count = fields.Integer(
         compute='_compute_employee_event_count',
         string='Accessible Doors Count',
         help="Number of doors this employee can access based on their assigned access groups. "

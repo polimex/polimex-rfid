@@ -7,7 +7,7 @@ audience:
 - user
 summary: Manage employee attendance
 last_updated: '2026-12-25'
-source_digest: sha256:6e707ad96b015147a83e9a5ce1aa11390159e428bdffba470062147d62ab583e
+source_digest: sha256:ed60a8f82209c2155942fe278791d916eb65c8456cae009894a1788c930a1c72
 companion_doc: llms-full.md
 ---
 

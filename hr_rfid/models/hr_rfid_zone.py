@@ -68,17 +68,15 @@ class HrRfidZone(models.Model):
     permitted_department_ids = fields.Many2many(
         'hr.department',
         string='Departments',
-        help="Restrict zone access to specific departments. Only employees from selected departments "
-             "will be tracked in this zone. Leave empty to allow all departments. This is useful for "
-             "creating department-specific areas like 'IT Server Room' or 'HR Records Room'.",
+        help="The zone follows only employees of these departments. Leave empty to follow all departments. "
+             "The doors still open for everyone whose access groups allow it.",
         tracking=True,
     )
     permitted_employee_category_ids = fields.Many2many(
         'hr.employee.category',
         string='Tags',
-        help="Restrict zone access to employees with specific tags/categories. Only employees with at least "
-             "one of the selected tags will be tracked. Leave empty to allow all employees. Useful for "
-             "access control based on roles (e.g., 'Manager', 'Contractor', 'Visitor').",
+        help="The zone follows only employees with at least one of these tags. Leave empty to follow all employees. "
+             "The doors still open for everyone whose access groups allow it.",
         tracking=True,
     )
 
@@ -109,11 +107,11 @@ class HrRfidZone(models.Model):
              "or email to the followers of the zone and to the people you add."
     )
 
-    employee_count = fields.Char(
+    employee_count = fields.Integer(
         compute='_compute_counts',
         help="Current number of employees in this zone. Automatically calculated based on entry/exit events."
     )
-    contact_count = fields.Char(
+    contact_count = fields.Integer(
         compute='_compute_counts',
         help="Current number of external contacts (visitors) in this zone. Automatically calculated."
     )

@@ -669,32 +669,32 @@ class HrRfidController(models.Model):
         help='Date and time when the controller\'s system information (hardware details, capabilities, firmware version) was last retrieved. Updates when F0 command is executed.'
     )
 
-    commands_count = fields.Char(
+    commands_count = fields.Integer(
         string='Commands count', 
         compute='_compute_counts',
         help='Total number of commands (pending and executed) for this controller. High numbers may indicate communication issues if commands are not being processed.'
     )
-    system_event_count = fields.Char(
+    system_event_count = fields.Integer(
         string='System Events count', 
         compute='_compute_counts',
         help='Number of system events (errors, status changes, communication issues) logged by this controller. Review these events to monitor controller health.'
     )
-    user_event_count = fields.Char(
+    user_event_count = fields.Integer(
         string='User events count', 
         compute='_compute_counts',
         help='Number of user access events (card swipes, access granted/denied, door forced) recorded by this controller\'s readers. Shows access activity level.'
     )
-    readers_count = fields.Char(
+    readers_count = fields.Integer(
         string='Readers count', 
         compute='_compute_counts',
         help='Number of card readers configured for this controller. Typically matches the number of doors multiplied by 2 (one reader per side of each door).'
     )
-    doors_count = fields.Char(
+    doors_count = fields.Integer(
         string='Doors count', 
         compute='_compute_counts',
         help='Number of doors managed by this controller. Depends on the controller mode: single door, two doors, or up to four doors for advanced models.'
     )
-    alarm_line_count = fields.Char(
+    alarm_line_count = fields.Integer(
         string='Alarm line count', 
         compute='_compute_counts',
         help='Number of alarm zones configured for this controller. Each zone can monitor different security sensors and trigger specific responses.'

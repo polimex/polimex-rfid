@@ -2,7 +2,7 @@
 id: hr_rfid_portal
 title: RFID Portal Access
 module: hr_rfid_portal
-module_version: 19.0.0.1.4
+module_version: 19.0.0.1.5
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: "\n        RFID System Portal plugin\n    "
 last_updated: '2026-12-25'
-source_digest: sha256:735d412e43f7d858d3ef86997689c647b5aa1b3ab927d5a8f7724536125f983f
+source_digest: sha256:f27bc6a6653673ce45e9e861114a5da236971d427129ac7b97c2dcb9bc591293
 depends:
 - hr_rfid
 - portal
@@ -60,7 +60,7 @@ chunking:
 ---
 
 
-# RFID Portal Access - `hr_rfid_portal` v19.0.0.1.4
+# RFID Portal Access - `hr_rfid_portal` v19.0.0.1.5
 
 
         RFID System Portal plugin
@@ -74,7 +74,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_portal`
-- **Version**: `19.0.0.1.4`
+- **Version**: `19.0.0.1.5`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -416,23 +416,25 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 ### Public helpers
 
-- **`RFIDCustomerPortal.portal_my_webcards(self, **kw)`** (`@http.route`) - `controllers/portal.py:49`
+- **`RFIDCustomerPortal.portal_my_webcards(self, **kw)`** (`@http.route`) - `controllers/portal.py:58`
   - effects: `sudo`
   - touches: `hr.rfid.card`
-- **`RFIDCustomerPortal.portal_my_webcard(self, card_id, access_token=None, **kw)`** (`@http.route`) - `controllers/portal.py:66`
+- **`RFIDCustomerPortal.portal_my_webcard(self, card_id, access_token=None, **kw)`** (`@http.route`) - `controllers/portal.py:74`
   - effects: `sudo`, `with_context`
   - touches: `ir.actions.report`
-- **`RFIDCustomerPortal.portal_my_events(self, page=1, **kw)`** (`@http.route`) - `controllers/portal.py:104`
+- **`RFIDCustomerPortal.portal_my_events(self, page=1, **kw)`** (`@http.route`) - `controllers/portal.py:112`
   - effects: `sudo`
   - touches: `hr.rfid.event.user`
 
 ### Private helpers
 
-- **`RFIDCustomerPortal._prepare_home_portal_values(self, counters)`** - `controllers/portal.py:15`
+- **`RFIDCustomerPortal._rfid_own_domain(self)`** - `controllers/portal.py:15`
+  - The cards and the events of the visitor: kept with the employee when they are one, otherwise with their contact. The tiles count by it and the pages list by it.
+- **`RFIDCustomerPortal._prepare_home_portal_values(self, counters)`** - `controllers/portal.py:24`
   - super-split (super): pre=- · post=`sudo`
   - effects: `sudo`
   - touches: `hr.rfid.card`, `hr.rfid.event.user`
-- **`RFIDCustomerPortal._card_get_page_view_values(self, card, access_token, **kwargs)`** - `controllers/portal.py:33`
+- **`RFIDCustomerPortal._card_get_page_view_values(self, card, access_token, **kwargs)`** - `controllers/portal.py:41`
 
 
 ## Views & Inheritance <a id='views'></a>
@@ -474,6 +476,12 @@ Frontend files shipped by this module, by kind.
 
 
 **QWeb templates in XML data, rendered by the server** (5): `portal_layout`, `portal_my_home_hr_rfid`, `portal_barcode_table`, `portal_my_barcode`, `portal_user_event_table`
+
+
+**Asset bundles extended in the manifest**: `web.assets_tests` (tests only)
+
+
+**Other static JS/SCSS loaded by these bundles** (1): `static/tests/tours/employee_tiles_tour.js`
 
 
 
@@ -520,6 +528,6 @@ Commit `0456b88c40` (2024-10-07): fix portal views for 18.0
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_portal`
-- Source digest: `sha256:735d412e43f7d858d3ef86997689c647b5aa1b3ab927d5a8f7724536125f983f`
-- Generated at: `2026-12-25T18:06:07+00:00`
+- Source digest: `sha256:f27bc6a6653673ce45e9e861114a5da236971d427129ac7b97c2dcb9bc591293`
+- Generated at: `2026-12-25T22:54:08+00:00`
 - Generator: `polimex_module_knowledge`

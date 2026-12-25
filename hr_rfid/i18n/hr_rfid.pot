@@ -2305,6 +2305,7 @@ msgstr ""
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_acc_grs_wiz
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_def_acc_gr_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_def_acc_gr_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_mass_acc_grs_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_add_doors_wiz
@@ -3041,6 +3042,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_emergency_group__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__company_id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__company_id
@@ -4150,6 +4152,11 @@ msgid "Delete Last Event"
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__is_denied
+msgid "Denied"
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_digest_digest__kpi_hr_rfid_denied
 msgid "Denied Events"
 msgstr ""
@@ -4208,13 +4215,6 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid "Departments (default)"
-msgstr ""
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_view_form
-msgid ""
-"Departments and employee tags that are allowed inside this zone. The anti-"
-"passback engine rejects card swipes from anyone outside these lists."
 msgstr ""
 
 #. module: hr_rfid
@@ -5069,11 +5069,6 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
-msgid "Enable/disable this access group membership temporarily"
-msgstr ""
-
-#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__enabled
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_th_form_view
 msgid "Enabled"
@@ -5764,7 +5759,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
 msgid ""
 "Groups grant doors and schedules to this employee. Membership can be time-"
-"limited (set Expiration) or temporarily disabled via the state toggle."
+"limited with Activate on and Expiration. Active shows whether it works now."
 msgstr ""
 
 #. module: hr_rfid
@@ -7649,6 +7644,13 @@ msgid ""
 "New employees in this department will automatically receive this access "
 "group. This ensures they have the basic door access needed for their work "
 "area from day one."
+msgstr ""
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_def_acc_gr_wiz
+msgid ""
+"New employees of this department will receive this access group. Its "
+"employees who have no access group yet receive it now."
 msgstr ""
 
 #. module: hr_rfid
@@ -10025,24 +10027,6 @@ msgid "Responsible User"
 msgstr ""
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__permitted_employee_category_ids
-msgid ""
-"Restrict zone access to employees with specific tags/categories. Only "
-"employees with at least one of the selected tags will be tracked. Leave "
-"empty to allow all employees. Useful for access control based on roles "
-"(e.g., 'Manager', 'Contractor', 'Visitor')."
-msgstr ""
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__permitted_department_ids
-msgid ""
-"Restrict zone access to specific departments. Only employees from selected "
-"departments will be tracked in this zone. Leave empty to allow all "
-"departments. This is useful for creating department-specific areas like 'IT "
-"Server Room' or 'HR Records Room'."
-msgstr ""
-
-#. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_command_right_mixin
 msgid "Right to command doors, alarm lines and emergencies"
 msgstr ""
@@ -10451,6 +10435,12 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.actions.act_window,name:hr_rfid.hr_rfid_department_add_default_access_group_action
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_def_acc_gr_wiz
+msgid "Set Default Access Group"
+msgstr ""
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_department_form_inherit_hr_rfid
 msgid "Set Default Access group"
 msgstr ""
@@ -10466,6 +10456,11 @@ msgid ""
 "Set an expiration date for these access rights (optional). Perfect for "
 "temporary projects, visitor access, or time-limited assignments. Leave empty"
 " for permanent access."
+msgstr ""
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_def_acc_gr_wiz
+msgid "Set as Default"
 msgstr ""
 
 #. module: hr_rfid
@@ -10494,9 +10489,9 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__waits_for_start
 msgid ""
-"Set on the form while the chosen start is ahead. It tells a card that waits "
-"for its start from one that somebody stopped, also when the start comes "
-"before the form is saved."
+"Set on the form while the card has to wait: its start is ahead, or its "
+"holder may not use it yet. It tells such a card from one that somebody "
+"stopped, also when the start comes before the form is saved."
 msgstr ""
 
 #. module: hr_rfid
@@ -11531,6 +11526,15 @@ msgid "The card is ready for use. All is Done"
 msgstr ""
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid ""
+"The card was off without a start date and without a note of who stopped it. "
+"It is noted as stopped by hand and stays off. If the person uses it, switch "
+"it on."
+msgstr ""
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
 "The cards of this controller are being written again. Until they are written, a card may\n"
@@ -11582,6 +11586,13 @@ msgid ""
 "The communication module (webstack) that connects to the physical "
 "controller. This module acts as a bridge between the system and the RFID "
 "hardware."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__company_id
+msgid ""
+"The company of the person. For a card nobody has, and for a contact of no "
+"company, the one that owns the door."
 msgstr ""
 
 #. module: hr_rfid
@@ -12314,6 +12325,13 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__is_denied
+msgid ""
+"The person was refused: the door did not open, or the zone was not armed or "
+"disarmed."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__controller_id
 msgid ""
 "The physical RFID controller device that manages card readers and access "
@@ -12670,6 +12688,30 @@ msgstr ""
 msgid ""
 "The webstack module that connects this door's controller to the system. This"
 " manages the network communication with the physical hardware."
+msgstr ""
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_view_form
+msgid ""
+"The zone follows only employees of these departments who have one of these "
+"tags. An empty list sets no limit. Doors still open for everyone whose "
+"access groups allow it."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__permitted_department_ids
+msgid ""
+"The zone follows only employees of these departments. Leave empty to follow "
+"all departments. The doors still open for everyone whose access groups allow"
+" it."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__permitted_employee_category_ids
+msgid ""
+"The zone follows only employees with at least one of these tags. Leave empty"
+" to follow all employees. The doors still open for everyone whose access "
+"groups allow it."
 msgstr ""
 
 #. module: hr_rfid

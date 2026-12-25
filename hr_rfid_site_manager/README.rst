@@ -67,6 +67,16 @@ own state.
 Sites nest: a child site's doors are counted on its parent as well, so the
 top of the tree answers "how much equipment does this building hold".
 
+The pages of the site form add what is already in the system and is at no site
+yet: doors, controllers, modules, access groups and alarm line groups. An access
+group taken off the site there is not deleted and stays with its people. The
+group the site made itself cannot be taken off there: switch off *Make access
+group* to delete it, or empty its *Site* to keep it as a group of your own.
+
+A contact with sites is offered the access groups of those sites and of the
+sites below them, and the groups that belong to no site. A contact without
+sites is offered every group.
+
 A site is found by any part of its full name, the path from the top of the
 tree: typing "North Building" in a site field offers the building and every
 site in it, and "North Building / Floor 2" offers that floor and its rooms,

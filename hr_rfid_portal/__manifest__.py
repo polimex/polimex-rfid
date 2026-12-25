@@ -10,7 +10,7 @@
     'license': 'AGPL-3',
 
     'category': "Generic Modules/Property Management System",
-    'version': '19.0.0.1.4',
+    'version': '19.0.0.1.5',
 
     'depends': ['hr_rfid', 'portal'],
 
@@ -21,6 +21,11 @@
     'demo': [
         'demo/hr_rfid_portal_demo_showcase.xml',
     ],
+    'assets': {
+        'web.assets_tests': [
+            'hr_rfid_portal/static/tests/tours/*.js',
+        ],
+    },
     # 'images': ['static/images/main_screenshot.png'],
     'application': False,
     'auto_install': True,

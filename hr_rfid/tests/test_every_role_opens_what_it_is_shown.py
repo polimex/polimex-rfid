@@ -228,7 +228,7 @@ class TestEveryRoleOpensWhatItIsShown(SharedModuleCase):
             self.entrance.with_user(self.viewer),
             self.controller.with_user(self.viewer),
         )
-        self.assertEqual((entrance.zone_count, controller.commands_count), ("0", "0"))
+        self.assertEqual((entrance.zone_count, controller.commands_count), (0, 0))
         self.assertNotIn("hr.rfid.zone", entrance.get_view(view_type="form")["arch"])
         self.assertNotIn(
             "hr_rfid_command_action", controller.get_view(view_type="form")["arch"]
@@ -239,8 +239,8 @@ class TestEveryRoleOpensWhatItIsShown(SharedModuleCase):
             self.entrance.with_user(self.officer),
             self.controller.with_user(self.officer),
         )
-        self.assertEqual(entrance.zone_count, "1")
-        self.assertGreater(int(controller.commands_count), 0)
+        self.assertEqual(entrance.zone_count, 1)
+        self.assertGreater(controller.commands_count, 0)
         self.assertIn("hr.rfid.zone", entrance.get_view(view_type="form")["arch"])
         self.assertIn(
             "hr_rfid_command_action", controller.get_view(view_type="form")["arch"]

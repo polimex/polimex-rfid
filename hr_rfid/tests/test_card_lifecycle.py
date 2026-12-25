@@ -363,6 +363,47 @@ class TestACardOnItsForm(CardsAndTheClock):
 
         self._works(card)
 
+    def test_a_new_card_without_a_start_works_at_once(self):
+        """As the hint of the field says: leave empty for immediate activation."""
+        card = self._new_on_the_form(False).save()
+
+        self.assertFalse(card.stopped_by)
+        self._works(card)
+        self._minute(self.now + timedelta(minutes=1))
+        self._works(card)
+
+    def test_the_start_taken_away_from_a_card(self):
+        """Working goes on working, waiting begins at once; stopped by hand and
+        over stay as they are."""
+        works = self._card(1)
+        waits = self._waiting_card(2, self.now + timedelta(days=1))
+        lost = self._card(3)
+        lost.active = False
+        over = self._card(4, deactivate_on=self.now - timedelta(hours=1))
+        self._minute()
+        self.assertFalse(over.active)
+        for card in works | waits | lost | over:
+            with Form(card) as form:
+                form.activate_on = False
+            self.assertFalse(card.activate_on)
+
+        self.assertFalse((works | waits | over).filtered('stopped_by'))
+        self._works(works)
+        self._works(waits)
+        self.assertEqual(lost.stopped_by, 'hand')
+        self._does_not_work(lost)
+        self._does_not_work(over)
+
+    def test_a_card_says_why_it_was_stopped(self):
+        card = self._card(1)
+        with Form(card) as form:
+            self.assertTrue(form._get_modifier('stopped_by', 'invisible'))
+        card.active = False
+        with Form(card) as form:
+            self.assertFalse(form._get_modifier('stopped_by', 'invisible'))
+            self.assertTrue(form._get_modifier('stopped_by', 'readonly'))
+            self.assertEqual(form.stopped_by, 'hand')
+
     def test_the_number_corrected_does_not_switch_a_card_on(self):
         lost = self._card(1)
         lost.active = False
@@ -399,6 +440,215 @@ class TestACardOnItsForm(CardsAndTheClock):
         self._minute()
 
         self._works(card)
+
+    def test_a_card_without_a_start_is_prolonged_too(self):
+        """An empty start has always come, as the hint of the field says."""
+        end = self.now - timedelta(hours=1)
+        over, over_too, lost = (
+            self._card(number, activate_on=False, deactivate_on=end) for number in (1, 2, 3))
+        lost.active = False
+        self._minute()
+        for card in over | over_too | lost:
+            self._does_not_work(card)
+
+        self._prolonged_on_the_form(over)
+        over_too.deactivate_on = self.now + timedelta(days=5)
+        self._minute()
+
+        self._works(over)
+        self._works(over_too)
+        self._does_not_work(lost)
+
+    def test_a_start_taken_away_does_not_hurry_a_card_that_must_wait(self):
+        """Another module may know why it waits: its holder is on leave."""
+        Card = type(self.env['hr.rfid.card'])
+        for number, start in enumerate((False, self.now - timedelta(hours=1)), 1):
+            with self.subTest(start=start):
+                card = self._waiting_card(number, self.now + timedelta(days=1))
+                with patch.object(Card, '_that_may_begin', lambda cards: cards.browse()):
+                    with Form(card) as form:
+                        form.activate_on = start
+                    self.assertFalse(card.stopped_by)
+                    self._does_not_work(card)
+                    self._minute()
+                    self._does_not_work(card)
+
+                self._minute()
+
+                self._works(card)
+
+    def test_a_card_whose_time_is_over_does_not_begin_by_emptied_dates(self):
+        """Whichever of the two is emptied first."""
+        for number, order in enumerate(
+                (('activate_on', 'deactivate_on'), ('deactivate_on', 'activate_on')), 1):
+            with self.subTest(order=order):
+                card = self._card(
+                    number, activate_on=self.now - timedelta(days=5),
+                    deactivate_on=self.now - timedelta(hours=1))
+                self._minute()
+                self._does_not_work(card)
+                with Form(card) as form:
+                    for name in order:
+                        form[name] = False
+                self._minute()
+                self._does_not_work(card)
+
+    def test_a_card_switched_off_stays_off_when_its_start_is_emptied_too(self):
+        """In the list of cards of the visitor, where both can be changed."""
+        card = self._card(1, activate_on=self.now - timedelta(days=5))
+        self._minute()
+        self._works(card)
+        with Form(card.contact_id) as form, form.hr_rfid_card_ids.edit(0) as line:
+            line.active = False
+            line.activate_on = False
+        self._minute()
+        self._does_not_work(card)
+        self.assertEqual(card.stopped_by, 'hand')
+
+    def test_a_card_switched_off_stays_off_whatever_past_start_it_gets(self):
+        """Also with the start put back, and on a new row of the list."""
+        start = self.now - timedelta(days=5)
+        for number, starts in enumerate((
+                [self.now - timedelta(days=1)], [self.now - timedelta(days=1), start]), 1):
+            with self.subTest(starts=starts):
+                guest = self.env['res.partner'].create({'name': 'Guest %d' % number})
+                card = self._card(number, contact_id=guest.id, activate_on=start)
+                self._minute()
+                self.assertTrue(card.active)
+                with Form(guest) as form, form.hr_rfid_card_ids.edit(0) as line:
+                    line.active = False
+                    for new_start in starts:
+                        line.activate_on = new_start
+                self._minute()
+                self._does_not_work(card)
+                self.assertEqual(card.stopped_by, 'hand')
+
+        contact = card.contact_id
+        with Form(contact) as form, form.hr_rfid_card_ids.new() as line:
+            line.number = '5589000009'
+            line.active = False
+            line.activate_on = False
+        lost = contact.with_context(active_test=False).hr_rfid_card_ids.filtered(
+            lambda card: card.number == '5589000009')
+        self._minute()
+        self._does_not_work(lost)
+        self.assertEqual(lost.stopped_by, 'hand')
+
+    def test_the_card_of_who_has_left_is_given_to_another_with_a_new_start(self):
+        for number, start_first in enumerate((False, True), 1):
+            with self.subTest(start_first=start_first):
+                gone = self.env['res.partner'].create({'name': 'Has left'})
+                card = self._card(number, contact_id=gone.id, activate_on=self.now - timedelta(days=5))
+                gone.active = False
+                self.assertEqual(card.stopped_by, 'owner')
+                other = self.visitor
+                with Form(card) as form:
+                    if start_first:
+                        form.activate_on = self.now - timedelta(minutes=5)
+                    form.contact_id = other
+                    if not start_first:
+                        form.activate_on = self.now - timedelta(minutes=5)
+                self.assertFalse(card.stopped_by)
+                self._minute()
+                self._works(card)
+
+    def _of_who_has_left(self, number):
+        gone = self.env['res.partner'].create({'name': 'Has left'})
+        card = self._card(number, contact_id=gone.id, activate_on=self.now - timedelta(days=5))
+        gone.active = False
+        self.assertEqual(card.stopped_by, 'owner')
+        return card
+
+    def test_the_card_of_who_has_left_waits_for_the_start_of_the_next(self):
+        card = self._of_who_has_left(1)
+        with Form(card) as form:
+            form.contact_id = self.visitor
+            form.activate_on = self.now + timedelta(days=2)
+        self.assertFalse(card.stopped_by)
+        self.assertTrue(card._is_needed_by_its_contact(False, self.env['hr.rfid.access.group.contact.rel']))
+        self._minute()
+        self._does_not_work(card)
+        self._minute(self.now + timedelta(days=3))
+        self._works(card)
+
+    def test_a_card_written_off_and_given_to_another_stays_off(self):
+        """An import of the whole list of cards writes both."""
+        card = self._of_who_has_left(1)
+        card.write({'active': False, 'contact_id': self.visitor.id})
+        self.assertEqual(card.stopped_by, 'hand')
+        self._minute()
+        self._does_not_work(card)
+        # The same person written again is no other person.
+        theirs = self._of_who_has_left(2)
+        theirs.write({'contact_id': theirs.contact_id.id})
+        self.assertEqual(theirs.stopped_by, 'owner')
+
+    def test_a_card_given_to_another_begins_when_the_next_may(self):
+        """The one who has it next is on leave, the one before was not and is
+        still here. Whichever is chosen first, the person or the start."""
+        Card = type(self.env['hr.rfid.card'])
+        start = self.now - timedelta(minutes=5)
+        for number, choices in enumerate((
+                [('contact_id', self.visitor), ('activate_on', start)],
+                [('activate_on', start), ('contact_id', self.visitor)],
+                [('contact_id', False), ('activate_on', start), ('contact_id', self.visitor)],
+                [('activate_on', start), ('contact_id', self.visitor),
+                 ('activate_on', start - timedelta(hours=1))]), 1):
+            with self.subTest(choices=[name for name, _value in choices]):
+                before = self.env['res.partner'].create({'name': 'Before %d' % number})
+                card = self._card(number, contact_id=before.id, activate_on=self.now - timedelta(days=5))
+                card.active = False
+                with patch.object(Card, '_that_may_begin', lambda cards: cards.filtered(
+                        lambda one: one.contact_id != self.visitor)):
+                    with Form(card) as form:
+                        for name, value in choices:
+                            form[name] = value or self.env['res.partner']
+                    self.assertEqual(card.contact_id, self.visitor)
+                    self._does_not_work(card)
+                    self._minute()
+                    self._does_not_work(card)
+                self._minute()
+                self._works(card)
+
+    def test_a_waiting_card_given_to_another_without_a_start_begins(self):
+        before = self.env['res.partner'].create({'name': 'Before'})
+        card = self._waiting_card(1, self.now + timedelta(days=1), contact_id=before.id)
+        with Form(card) as form:
+            form.activate_on = self.now - timedelta(minutes=5)
+            form.contact_id = self.visitor
+            form.activate_on = False
+        self.assertFalse(card.stopped_by)
+        self._minute()
+        self._works(card)
+
+    def test_a_card_switched_off_stays_off_after_a_start_ahead_put_back(self):
+        start = self.now - timedelta(days=5)
+        for number, back in enumerate((start, self.now - timedelta(days=1)), 1):
+            with self.subTest(back=back):
+                guest = self.env['res.partner'].create({'name': 'Guest %d' % number})
+                card = self._card(number, contact_id=guest.id, activate_on=start)
+                self._minute()
+                with Form(guest) as form, form.hr_rfid_card_ids.edit(0) as line:
+                    line.active = False
+                    line.activate_on = self.now + timedelta(days=1)
+                    line.activate_on = back
+                self._minute()
+                self._does_not_work(card)
+                self.assertEqual(card.stopped_by, 'hand')
+
+    def test_the_card_of_an_archived_person_waits_for_them(self):
+        for number, start in enumerate((False, self.now - timedelta(hours=1)), 1):
+            with self.subTest(start=start):
+                card = self._waiting_card(number, self.now + timedelta(days=1))
+                owner = card.get_owner()
+                owner.active = False
+                with Form(card) as form:
+                    form.activate_on = start
+                self._minute()
+                self._does_not_work(card)
+                owner.active = True
+                self._minute()
+                self._works(card)
 
     def test_a_lost_card_written_as_off_stays_off_whatever_its_end(self):
         """The list of all cards is imported again, with the column for on and off."""
@@ -494,6 +744,12 @@ class TestACardWorksFromItsStart(CardsAndTheClock):
         self.assertFalse(card.door_rel_ids)
 
         self._minute(start)
+        self._works(card)
+
+    def test_a_card_without_a_start_that_lost_its_doors_gets_them(self):
+        card = self._card(1, activate_on=False)
+        card.door_rel_ids.unlink()
+        self._minute()
         self._works(card)
 
     def test_the_doors_are_given_however_long_the_server_was_away(self):
@@ -694,6 +950,31 @@ class TestAStoppedCardIsNotStartedByTheClock(CardsAndTheClock):
         self._minute(start)
         self._works(waiting)
         self._works(working)
+
+    def test_the_update_starts_no_card_without_a_start(self):
+        """The clock looks at them from now on. One stopped long ago, with an
+        end still ahead, may be a lost card: it stays off until its dates
+        change or somebody switches it on."""
+        ahead = self.now + timedelta(days=30)
+        lost = self._card(1, activate_on=False, deactivate_on=ahead)
+        over = self._card(2, activate_on=False, deactivate_on=self.now - timedelta(hours=1))
+        waits = self._card(3, activate_on=self.now + timedelta(days=1), deactivate_on=ahead)
+        works = self._card(4, activate_on=False, deactivate_on=ahead)
+        self._as_before(lost | over | waits)
+
+        with self.assertLogs('hr_rfid_post_migration', 'INFO') as log:
+            run_post_migration(self.env, '19.0.2.38.13', '19.0.2.38.12')
+        self._minute()
+
+        self.assertIn(str(lost.ids), log.output[0])
+        self.assertEqual(lost.stopped_by, 'hand')
+        self._does_not_work(lost)
+        self.assertFalse((over | waits | works).filtered('stopped_by'))
+        self._works(works)
+        (lost | over).deactivate_on = ahead + timedelta(days=1)
+        self._minute()
+        self._works(lost)
+        self._works(over)
 
     def _as_before(self, cards):
         """Stopped before the system noted who stopped a card."""

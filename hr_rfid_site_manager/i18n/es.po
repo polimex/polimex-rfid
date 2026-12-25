@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-06 13:24+0000\n"
-"PO-Revision-Date: 2026-12-25 18:55\n"
+"PO-Revision-Date: 2026-12-26 00:53\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -15,6 +15,18 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: hr_rfid_site_manager
+#. odoo-python
+#: code:addons/hr_rfid_site_manager/models/hr_rfid_site.py:0
+msgid ""
+"%(groups)s belongs to the site and follows its doors. Switch off Make access"
+" group to delete it, or open the group and empty its Site to keep it as a "
+"group of your own."
+msgstr ""
+"%(groups)s pertenece al sitio y sigue a sus puertas. Desactive Crear grupo "
+"de acceso para eliminarlo, o abra el grupo y vacíe su Sitio para conservarlo"
+" como un grupo propio."
 
 #. module: hr_rfid_site_manager
 #. odoo-python
@@ -71,10 +83,11 @@ msgstr "Grupos de acceso"
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
 msgid ""
 "Access groups assigned to this site. Only groups not yet attached to another"
-" site are listed below."
+" site can be added. A group taken off the site stays with its people."
 msgstr ""
-"Grupos de acceso asignados a este sitio. A continuación solo se listan los "
-"grupos que aún no están vinculados a otro sitio."
+"Grupos de acceso asignados a este sitio. Solo se pueden añadir grupos que "
+"aún no estén vinculados a otro sitio. Un grupo retirado del sitio se "
+"mantiene con sus personas."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__access_group_ids
@@ -328,6 +341,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_ctrl__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_ctrl_alarm_group__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_door__display_name
+#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_system__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_user__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_webstack__display_name
@@ -382,6 +396,7 @@ msgstr "Tiene Mensaje"
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_ctrl__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_ctrl_alarm_group__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_door__id
+#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_system__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_user__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_webstack__id
@@ -539,18 +554,25 @@ msgstr "Número de Acciones"
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__webstack_count
-msgid "Number of RFID communication modules (webstacks) at this site."
-msgstr "Número de módulos de comunicación RFID (webstacks) en este sitio."
+msgid ""
+"Number of RFID communication modules (webstacks) at this site and the sites "
+"below it."
+msgstr ""
+"Número de módulos de comunicación RFID (webstacks) en este sitio y en los "
+"sitios inferiores."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__controller_count
-msgid "Number of RFID controllers at this site."
-msgstr "Número de controladores RFID en este sitio."
+msgid "Number of RFID controllers at this site and the sites below it."
+msgstr ""
+"Número de controladores RFID en este sitio y en los sitios inferiores."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__access_group_count
-msgid "Number of access control groups created for this site."
-msgstr "Número de grupos de acceso creados para este sitio."
+msgid "Number of access groups linked to this site and the sites below it."
+msgstr ""
+"Número de grupos de acceso vinculados a este sitio y a los sitios "
+"inferiores."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__child_count
@@ -559,8 +581,10 @@ msgstr "Número de sitios dependientes bajo este sitio en la jerarquía."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__door_count
-msgid "Number of doors and access points at this site."
-msgstr "Número de puertas y puntos de acceso en este sitio."
+msgid "Number of doors and access points at this site and the sites below it."
+msgstr ""
+"Número de puertas y puntos de acceso en este sitio y en los sitios "
+"inferiores."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__message_has_error_counter
@@ -579,8 +603,12 @@ msgstr "Número de mensajes con error de entrega"
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__alarm_line_group_count
-msgid "Number of security alarm groups configured for this site."
-msgstr "Número de grupos de alarma de seguridad configurados para este sitio."
+msgid ""
+"Number of security alarm groups configured for this site and the sites below"
+" it."
+msgstr ""
+"Número de grupos de alarma de seguridad configurados para este sitio y los "
+"sitios inferiores."
 
 #. module: hr_rfid_site_manager
 #: model:res.groups,name:hr_rfid_site_manager.group_own_sites
@@ -662,6 +690,11 @@ msgid "RFID Site"
 msgstr "Sitio RFID"
 
 #. module: hr_rfid_site_manager
+#: model:ir.model,name:hr_rfid_site_manager.model_hr_rfid_event_system
+msgid "RFID System Event"
+msgstr "Evento del Sistema RFID"
+
+#. module: hr_rfid_site_manager
 #: model:ir.model,name:hr_rfid_site_manager.model_hr_rfid_event_user
 msgid "RFID User Event"
 msgstr "Evento de Usuario RFID"
@@ -727,6 +760,7 @@ msgstr "Mostrar puertas"
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_ctrl__site_id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_ctrl_alarm_group__site_id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_door__site_id
+#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_system__site_id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_user__site_id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_webstack__site_id
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.view_site_filter
@@ -1047,6 +1081,15 @@ msgid ""
 msgstr ""
 "Módulos de red Webstack (los concentradores que se comunican con los "
 "controladores) ubicados en este sitio."
+
+#. module: hr_rfid_site_manager
+#: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_event_system__site_id
+msgid ""
+"Where it happened: the site of the door, else of the controller, else of the"
+" module."
+msgstr ""
+"Dónde ocurrió: el sitio de la puerta; en su defecto, el del controlador; en "
+"su defecto, el del módulo."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model,name:hr_rfid_site_manager.model_hr_rfid_webstack_replace_wiz

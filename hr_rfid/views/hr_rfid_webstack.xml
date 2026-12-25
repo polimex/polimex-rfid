@@ -50,13 +50,13 @@
                             <button name="return_action_to_open" type="object" class="oe_stat_button" icon="fa-list"
                                     context="{'xml_id':'hr_rfid_command_action'}"
                                     help="List Commands"
-                                    invisible="commands_count &gt; 0">
+                                    invisible="commands_count == 0">
                                 <field name="commands_count" widget="statinfo" string="Commands"/>
                             </button>
                             <button name="return_action_to_open" type="object" class="oe_stat_button" icon="fa-list"
                                     context="{'xml_id':'hr_rfid_event_system_action'}"
                                     help="List System Events"
-                                    invisible="system_event_count &gt; 0">
+                                    invisible="system_event_count == 0">
                                 <field name="system_event_count" widget="statinfo" string="System Events"/>
                             </button>
                             <button name="reboot_cmd" type="object"
@@ -275,7 +275,7 @@
                                                 <i class="fa fa-fw fa-building" title="Shared with other companies"/>
                                                 Shared
                                             </span>
-                                            <span t-if="record.controllers_count.value > 0"
+                                            <span t-if="record.controllers_count.raw_value > 0"
                                                   class="badge rounded-pill me-1">
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_ctrl_action'}"
@@ -284,7 +284,7 @@
                                                     <t t-esc="record.controllers_count.value"/>
                                                 </a>
                                             </span>
-                                            <span t-if="record.system_event_count.value > 0"
+                                            <span t-if="record.system_event_count.raw_value > 0"
                                                   class="badge rounded-pill me-1">
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_event_system_action'}" class="text-reset text-decoration-none">
@@ -292,7 +292,7 @@
                                                     <t t-esc="record.system_event_count.value"/>
                                                 </a>
                                             </span>
-                                            <span t-if="record.commands_count.value > 0"
+                                            <span t-if="record.commands_count.raw_value > 0"
                                                   class="badge rounded-pill me-1">
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_command_action'}" class="text-reset text-decoration-none">

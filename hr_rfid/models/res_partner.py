@@ -84,13 +84,13 @@ class ResPartner(models.Model):
         compute='_compute_is_employee',
         help='Set when the contact is linked to at least one employee.')
 
-    partner_event_count = fields.Char(
+    partner_event_count = fields.Integer(
         string='Total Events',
         help='Total number of access events recorded for this contact.',
         compute='_compute_partner_event_count',
         groups="hr_rfid.hr_rfid_group_officer"
     )
-    partner_doors_count = fields.Char(
+    partner_doors_count = fields.Integer(
         string='Accessible Doors',
         help='Number of doors this contact can currently access based on their access groups.',
         compute='_compute_partner_event_count',

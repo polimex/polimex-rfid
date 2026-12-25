@@ -87,6 +87,7 @@
                                 <field name="waits_for_start" invisible="1"/>
                                 <field name="card_type"/>
                                 <field name="cloud_card"/>
+                                <field name="stopped_by" invisible="not stopped_by"/>
                             </group>
                             <group string="Start date">
                                 <field name="activate_on"/>

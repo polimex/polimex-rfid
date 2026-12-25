@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-25 23:52\n"
+"PO-Revision-Date: 2026-12-26 00:29\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -2209,6 +2209,7 @@ msgstr "Μπορεί να αλλάξει"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_acc_grs_wiz
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_def_acc_gr_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_def_acc_gr_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_mass_acc_grs_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_add_doors_wiz
@@ -2897,6 +2898,7 @@ msgstr "Εταιρίες"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_emergency_group__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__company_id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__company_id
@@ -3909,6 +3911,11 @@ msgid "Delete Last Event"
 msgstr "Διαγραφή Τελευταίου Συμβάντος"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__is_denied
+msgid "Denied"
+msgstr "Απορρίπτεται"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_digest_digest__kpi_hr_rfid_denied
 msgid "Denied Events"
 msgstr "Απορριφθέντα Συμβάντα"
@@ -3964,11 +3971,6 @@ msgstr "Τμήματα"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid "Departments (default)"
 msgstr "Τμήματα (προεπιλογή)"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_view_form
-msgid "Departments and employee tags that are allowed inside this zone. The anti-passback engine rejects card swipes from anyone outside these lists."
-msgstr "Τμήματα και ετικέτες εργαζομένων που επιτρέπονται εντός αυτής της ζώνης. Ο μηχανισμός Anti-passback (APB) απορρίπτει περάσματα κάρτας από οποιονδήποτε δεν βρίσκεται σε αυτές τις λίστες."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -4746,11 +4748,6 @@ msgid "Enable visit counting to limit the number of times this access can be use
 msgstr "Ενεργοποιήστε τη μέτρηση επισκέψεων για περιορισμό του αριθμού χρήσεων αυτής της πρόσβασης. Χρήσιμο για κάρτες μιας χρήσης, περιορισμένες επισκέψεις υπηρεσίας ή σενάρια πληρωμής ανά είσοδο."
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
-msgid "Enable/disable this access group membership temporarily"
-msgstr "Προσωρινή ενεργοποίηση/απενεργοποίηση αυτής της συμμετοχής σε ομάδα πρόσβασης"
-
-#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__enabled
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_th_form_view
 msgid "Enabled"
@@ -5394,8 +5391,8 @@ msgstr "Ομάδες με κληρονομικότητα"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
-msgid "Groups grant doors and schedules to this employee. Membership can be time-limited (set Expiration) or temporarily disabled via the state toggle."
-msgstr "Οι ομάδες παρέχουν πόρτες και προγράμματα σε αυτόν τον εργαζόμενο. Η συμμετοχή μπορεί να έχει χρονικό περιορισμό (ορίστε Λήξη) ή να απενεργοποιηθεί προσωρινά μέσω του διακόπτη κατάστασης."
+msgid "Groups grant doors and schedules to this employee. Membership can be time-limited with Activate on and Expiration. Active shows whether it works now."
+msgstr "Οι ομάδες παραχωρούν πόρτες και χρονοπρογράμματα σε αυτόν τον εργαζόμενο. Η συμμετοχή μπορεί να περιοριστεί χρονικά με τα πεδία «Ενεργοποίηση στις» και «Λήξη». Το πεδίο «Ενεργό» δείχνει αν ισχύει τώρα."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -7140,6 +7137,11 @@ msgstr "Νέο κλειδί"
 #: model:ir.model.fields,help:hr_rfid.field_hr_department__hr_rfid_default_access_group
 msgid "New employees in this department will automatically receive this access group. This ensures they have the basic door access needed for their work area from day one."
 msgstr "Νέοι εργαζόμενοι σε αυτό το τμήμα θα λαμβάνουν αυτόματα αυτήν την ομάδα πρόσβασης. Αυτό διασφαλίζει ότι έχουν την βασική πρόσβαση στις πόρτες που χρειάζονται για την περιοχή εργασίας τους από την πρώτη μέρα."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_def_acc_gr_wiz
+msgid "New employees of this department will receive this access group. Its employees who have no access group yet receive it now."
+msgstr "Οι νέοι εργαζόμενοι αυτού του τμήματος θα λαμβάνουν αυτή την ομάδα πρόσβασης. Όσοι εργαζόμενοί του δεν έχουν ακόμη ομάδα πρόσβασης τη λαμβάνουν τώρα."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_replace_wiz__destination_webstack_id
@@ -9273,16 +9275,6 @@ msgid "Responsible User"
 msgstr "Υπεύθυνος Χρήστης"
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__permitted_employee_category_ids
-msgid "Restrict zone access to employees with specific tags/categories. Only employees with at least one of the selected tags will be tracked. Leave empty to allow all employees. Useful for access control based on roles (e.g., 'Manager', 'Contractor', 'Visitor')."
-msgstr "Μόνο υπάλληλοι που διαθέτουν όλες τις ετικέτες που ορίζονται παρακάτω θα αποκτούν πρόσβαση στις πόρτες της ζώνης"
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__permitted_department_ids
-msgid "Restrict zone access to specific departments. Only employees from selected departments will be tracked in this zone. Leave empty to allow all departments. This is useful for creating department-specific areas like 'IT Server Room' or 'HR Records Room'."
-msgstr "Μόνο υπάλληλοι που ανήκουν σε τουλάχιστον ένα από τα τμήματα που ορίζονται παρακάτω θα αποκτούν πρόσβαση στις πόρτες της ζώνης"
-
-#. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_command_right_mixin
 msgid "Right to command doors, alarm lines and emergencies"
 msgstr "Δικαίωμα αποστολής εντολών σε πόρτες, γραμμές συναγερμού και καταστάσεις έκτακτης ανάγκης"
@@ -9633,6 +9625,12 @@ msgid "Serial number reported by the discovered module - used as the unique key 
 msgstr "Σειριακός αριθμός που αναφέρεται από τη μονάδα που εντοπίστηκε - χρησιμοποιείται ως μοναδικό κλειδί κατά την προσθήκη της μονάδας στη λίστα καταχωρισμένων."
 
 #. module: hr_rfid
+#: model:ir.actions.act_window,name:hr_rfid.hr_rfid_department_add_default_access_group_action
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_def_acc_gr_wiz
+msgid "Set Default Access Group"
+msgstr "Ορισμός Προεπιλεγμένης Ομάδας Πρόσβασης"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_department_form_inherit_hr_rfid
 msgid "Set Default Access group"
 msgstr "Ορισμός Προεπιλεγμένης Ομάδας Πρόσβασης"
@@ -9646,6 +9644,11 @@ msgstr "Ορισμός Προεπιλεγμένης Ομάδας Πρόσβασ�
 #: model:ir.model.fields,help:hr_rfid.field_hr_department_mass_wiz__expiration
 msgid "Set an expiration date for these access rights (optional). Perfect for temporary projects, visitor access, or time-limited assignments. Leave empty for permanent access."
 msgstr "Ορίστε ημερομηνία λήξης για αυτά τα δικαιώματα πρόσβασης (προαιρετικό). Ιδανικό για προσωρινά έργα, πρόσβαση επισκεπτών ή αναθέσεις περιορισμένου χρόνου. Αφήστε κενό για μόνιμη πρόσβαση."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_def_acc_gr_wiz
+msgid "Set as Default"
+msgstr "Ορισμός ως προεπιλογής"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_form_view
@@ -9664,8 +9667,8 @@ msgstr "Ορίζεται σε εντολή που διαβάζει τη γραμ
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__waits_for_start
-msgid "Set on the form while the chosen start is ahead. It tells a card that waits for its start from one that somebody stopped, also when the start comes before the form is saved."
-msgstr "Ορίζεται στη φόρμα όσο η επιλεγμένη έναρξη βρίσκεται στο μέλλον. Διακρίνει μια κάρτα που αναμένει την έναρξή της από μια κάρτα που κάποιος σταμάτησε, ακόμη και όταν η έναρξη επέλθει πριν από την αποθήκευση της φόρμας."
+msgid "Set on the form while the card has to wait: its start is ahead, or its holder may not use it yet. It tells such a card from one that somebody stopped, also when the start comes before the form is saved."
+msgstr "Ορίζεται στη φόρμα όσο η κάρτα πρέπει να περιμένει: η έναρξή της είναι μελλοντική ή ο κάτοχός της δεν μπορεί ακόμη να τη χρησιμοποιήσει. Διακρίνει μια τέτοια κάρτα από μια κάρτα που διέκοψε κάποιος, ακόμη και όταν η έναρξη επέλθει πριν αποθηκευτεί η φόρμα."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_department_change_default_access_group_action
@@ -10538,6 +10541,12 @@ msgstr "Η κάρτα είναι έτοιμη για χρήση. Όλα ολοκ
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "The card was off without a start date and without a note of who stopped it. It is noted as stopped by hand and stays off. If the person uses it, switch it on."
+msgstr "Η κάρτα ήταν ανενεργή χωρίς ημερομηνία έναρξης και χωρίς σημείωση για το ποιος τη διέκοψε. Σημειώνεται ως διακομμένη χειροκίνητα και παραμένει ανενεργή. Αν το άτομο τη χρησιμοποιεί, ενεργοποιήστε την."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_barcode_scan.py:0
 msgid "The clock of the module is not set"
 msgstr "Το ρολόι της μονάδας δεν έχει ρυθμιστεί"
@@ -10576,6 +10585,11 @@ msgstr "Η εντολή σημειώθηκε για εκ νέου εκτέλεσ
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__webstack_id
 msgid "The communication module (webstack) that connects to the physical controller. This module acts as a bridge between the system and the RFID hardware."
 msgstr "Η μονάδα επικοινωνίας (Webstack) που συνδέεται με τον φυσικό ελεγκτή. Αυτή η μονάδα λειτουργεί ως γέφυρα μεταξύ του συστήματος και του υλικού RFID."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__company_id
+msgid "The company of the person. For a card nobody has, and for a contact of no company, the one that owns the door."
+msgstr "Η εταιρεία του ατόμου. Για κάρτα που δεν έχει κανείς και για επαφή χωρίς εταιρεία, η εταιρεία στην οποία ανήκει η πόρτα."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__company_id
@@ -11046,6 +11060,11 @@ msgid "The pass written when the module confirmed that the door opened. This is 
 msgstr "Η διέλευση που γράφτηκε όταν η μονάδα επιβεβαίωσε ότι η πόρτα άνοιξε. Αυτή υπολογίζεται στις παρουσίες και στις επισκέψεις."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__is_denied
+msgid "The person was refused: the door did not open, or the zone was not armed or disarmed."
+msgstr "Το άτομο απορρίφθηκε: η πόρτα δεν άνοιξε ή η ζώνη δεν οπλίστηκε ούτε αφοπλίστηκε."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__controller_id
 msgid "The physical RFID controller device that manages card readers and access control. This is the hardware unit installed at doors or access points."
 msgstr "Η φυσική συσκευή ελεγκτή RFID που διαχειρίζεται αναγνώστες καρτών και έλεγχο πρόσβασης. Αυτή είναι η μονάδα υλικού που εγκαθίσταται σε πόρτες ή σημεία πρόσβασης."
@@ -11348,6 +11367,21 @@ msgstr "Οι επικυρωτές δοκιμάζονται με αυτή τη σ
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__webstack_id
 msgid "The webstack module that connects this door's controller to the system. This manages the network communication with the physical hardware."
 msgstr "Η μονάδα Webstack που συνδέει τον ελεγκτή αυτής της πόρτας με το σύστημα. Αυτή διαχειρίζεται την επικοινωνία δικτύου με το φυσικό υλικό."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_view_form
+msgid "The zone follows only employees of these departments who have one of these tags. An empty list sets no limit. Doors still open for everyone whose access groups allow it."
+msgstr "Η ζώνη παρακολουθεί μόνο εργαζομένους αυτών των τμημάτων που έχουν μία από αυτές τις ετικέτες. Μια κενή λίστα δεν θέτει κανέναν περιορισμό. Οι πόρτες εξακολουθούν να ανοίγουν για όλους όσους το επιτρέπουν οι ομάδες πρόσβασής τους."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__permitted_department_ids
+msgid "The zone follows only employees of these departments. Leave empty to follow all departments. The doors still open for everyone whose access groups allow it."
+msgstr "Η ζώνη παρακολουθεί μόνο εργαζομένους αυτών των τμημάτων. Αφήστε το κενό για να παρακολουθούνται όλα τα τμήματα. Οι πόρτες εξακολουθούν να ανοίγουν για όλους όσους το επιτρέπουν οι ομάδες πρόσβασής τους."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__permitted_employee_category_ids
+msgid "The zone follows only employees with at least one of these tags. Leave empty to follow all employees. The doors still open for everyone whose access groups allow it."
+msgstr "Η ζώνη παρακολουθεί μόνο εργαζομένους με τουλάχιστον μία από αυτές τις ετικέτες. Αφήστε το κενό για να παρακολουθούνται όλοι οι εργαζόμενοι. Οι πόρτες εξακολουθούν να ανοίγουν για όλους όσους το επιτρέπουν οι ομάδες πρόσβασής τους."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_notification__zone_id

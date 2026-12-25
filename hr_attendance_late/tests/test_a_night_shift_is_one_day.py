@@ -113,7 +113,7 @@ class TestANightShiftIsOneDay(TransactionCase):
             self.assertAlmostEqual(row.actual_work_time, 8.0, 2)
             self.assertAlmostEqual(row.theoretical_work_time, 8.0, 2)
             self.assertEqual(row.overtime, 0)
-            self.assertEqual(row.attendance_count, "1")
+            self.assertEqual(row.attendance_count, 1)
 
     def test_a_missed_night_is_one_absence(self):
         """NEGATIVE: Wednesday's night is missing; Thursday morning adds no second row."""
@@ -258,7 +258,7 @@ class TestANightShiftIsOneDay(TransactionCase):
         row = self._mondays_row()
 
         self.assertAlmostEqual(row.theoretical_work_time, 4.0, 2)
-        self.assertEqual(row.attendance_count, "0")
+        self.assertEqual(row.attendance_count, 0)
         self.assertFalse(
             self.env["hr.attendance"].search(row.open_attendance_logs()["domain"])
         )
@@ -401,7 +401,7 @@ class TestANightShiftIsOneDay(TransactionCase):
 
         self.assertAlmostEqual(week[0].actual_work_time, 7.5, 2)
         self.assertEqual(week[0].overtime, 0)
-        self.assertEqual(week[0].attendance_count, "2")
+        self.assertEqual(week[0].attendance_count, 2)
         self.assertAlmostEqual(week[1].actual_work_time, 8.0, 2)
         self.assertEqual(week[1].early_come_time, 0)
 
@@ -417,9 +417,9 @@ class TestANightShiftIsOneDay(TransactionCase):
         stay.check_out = self._at(1, 5, 58)
         self._stay(self._at(1, 6, 5), self._at(1, 14))
         monday, tuesday = (self._week()[day] for day in (0, 1))
-        self.assertEqual(monday.attendance_count, "1")
+        self.assertEqual(monday.attendance_count, 1)
         self.assertAlmostEqual(monday.actual_work_time, 8.0, 2)
-        self.assertEqual(tuesday.attendance_count, "2")
+        self.assertEqual(tuesday.attendance_count, 2)
         self.assertAlmostEqual(tuesday.early_come_time, 10 / 60, 2)
         self.assertAlmostEqual(tuesday.actual_work_time, 7 + 55 / 60, 2)
 
@@ -430,7 +430,7 @@ class TestANightShiftIsOneDay(TransactionCase):
 
         week = self._week()
 
-        self.assertEqual(week[1].attendance_count, "2")
+        self.assertEqual(week[1].attendance_count, 2)
         self.assertAlmostEqual(week[1].actual_work_time, 8.0, 2)
         self.assertNotIn(0, [day for day, row in week.items() if row.actual_work_time])
 
@@ -441,7 +441,7 @@ class TestANightShiftIsOneDay(TransactionCase):
 
         week = self._week()
 
-        self.assertEqual(week[0].attendance_count, "2")
+        self.assertEqual(week[0].attendance_count, 2)
         self.assertAlmostEqual(week[0].overtime, 1.0, 2)
         self.assertNotIn(1, [day for day, row in week.items() if row.actual_work_time])
 

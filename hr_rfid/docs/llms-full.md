@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.12
+module_version: 19.0.2.38.13
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-25'
-source_digest: sha256:43fbb0c4fa07aafa9746e7549d3ccab9275311598505c4e0da4516c607a1a2c8
+source_digest: sha256:e40d7c480adb641e22eaf1a2c479b15da38ca628318b7077e8dfd138fcdec1a1
 depends:
 - hr
 - contacts
@@ -58,7 +58,7 @@ application: true
 auto_install: false
 counts:
   models: 66
-  views: 109
+  views: 110
   access_rules: 82
   record_rules: 44
   crons: 9
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.12
+# RFID Access Control - `hr_rfid` v19.0.2.38.13
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.12`
+- **Version**: `19.0.2.38.13`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -621,7 +621,7 @@ Python class `CommandRightMixin` in `models/command_right_mixin.py:9`.  Abstract
 > For the objects a person commands: doors, alarm lines, emergencies.
 
 ### `digest.digest` <a id='model-digest-digest'></a>
-Python class `Digest` in `models/digest.py:8`.  Model.  Inherits: `digest.digest`.
+Python class `Digest` in `models/digest.py:10`.  Model.  Inherits: `digest.digest`.
 
 #### Fields
 
@@ -659,7 +659,7 @@ Python class `HrDepartment` in `models/hr_department.py:9`.  Model.  Inherits: `
   - calls `super() `unlink``
 
 ### `hr.department.acc.grs` <a id='model-hr-department-acc-grs'></a>
-Python class `HrDepartmentAccGrWizard` in `models/hr_department.py:92`.  TransientModel (wizard).  Description: *Department Access Group Configuration*.
+Python class `HrDepartmentAccGrWizard` in `models/hr_department.py:97`.  TransientModel (wizard).  Description: *Department Access Group Configuration*.
 
 #### Fields
 
@@ -673,7 +673,7 @@ Python class `HrDepartmentAccGrWizard` in `models/hr_department.py:92`.  Transie
 - **`add_acc_grs(self)`** - decorators: -
 
 ### `hr.department.def.acc.gr` <a id='model-hr-department-def-acc-gr'></a>
-Python class `HrDepartmentDefAccGrWizard` in `models/hr_department.py:131`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Set Department Default Access Group*.
+Python class `HrDepartmentDefAccGrWizard` in `models/hr_department.py:128`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Set Department Default Access Group*.
 
 #### Fields
 
@@ -688,7 +688,7 @@ Python class `HrDepartmentDefAccGrWizard` in `models/hr_department.py:131`.  Tra
 - **`change_and_apply_def_acc_gr(self)`** - decorators: -
 
 ### `hr.department.mass.wiz` <a id='model-hr-department-mass-wiz'></a>
-Python class `HrDepartmentMassAccGrsWiz` in `models/hr_department.py:188`.  TransientModel (wizard).  Description: *Bulk Access Group Management for Department*.
+Python class `HrDepartmentMassAccGrsWiz` in `models/hr_department.py:182`.  TransientModel (wizard).  Description: *Bulk Access Group Management for Department*.
 
 #### Fields
 
@@ -705,7 +705,7 @@ Python class `HrDepartmentMassAccGrsWiz` in `models/hr_department.py:188`.  Tran
 - **`remove_acc_grs(self)`** - decorators: -
 
 ### `hr.department.add.def.acc.grs` <a id='model-hr-department-add-def-acc-grs'></a>
-Python class `HrDepartmentAddDefAccGrWizard` in `models/hr_department.py:246`.  TransientModel (wizard).  Description: *Add and Set Default Access Group*.
+Python class `HrDepartmentAddDefAccGrWizard` in `models/hr_department.py:240`.  TransientModel (wizard).  Description: *Add and Set Default Access Group*.
 
 #### Fields
 
@@ -713,6 +713,10 @@ Python class `HrDepartmentAddDefAccGrWizard` in `models/hr_department.py:246`.  
 |---|---|---|---|---|---|
 | `dep_id` | Many2one → \`hr.department\` | Department | ✓ | ✓ | Department this wizard run targets. Set automatically from the selected record(s); read-only for the user. |
 | `acc_gr` | Many2one → \`hr.rfid.access.group\` | New Access Group | ✓ | ✓ | This access group will be added to the department's available groups AND set as the default for new employees. Existing employees without access groups will also receive this group. |
+
+#### Notable methods
+
+- **`add_and_set_default_access_group(self)`** - decorators: -
 
 ### `hr.employee` <a id='model-hr-employee'></a>
 Python class `HrEmployee` in `models/hr_employee.py:12`.  Model.  Inherits: `hr.employee`.
@@ -727,8 +731,8 @@ Python class `HrEmployee` in `models/hr_employee.py:12`.  Model.  Inherits: `hr.
 | `hr_rfid_card_ids` | One2many → \`hr.rfid.card\` | RFID Card |  | ✓ | RFID cards assigned to this employee for access control. Multiple cards can be assigned (e.g., main card, backup card, temporary card). Cards can be activated/deactivated, have expiration dates, and support different card types (RFID, Barcode). Inactive cards are shown but won't grant access. |
 | `hr_rfid_event_ids` | One2many → \`hr.rfid.event.user\` | RFID Events |  | ✓ | Access events log for this employee including door entries/exits, access denials, and system events. Shows complete history of RFID card usage with timestamps, door information, and event status. Useful for security auditing and troubleshooting access issues. |
 | `in_zone_ids` | Many2many → \`hr.rfid.zone\` | Current Zones |  | - | Security zones where this employee is currently present. Automatically updated based on entry/exit events through RFID controlled doors. Used for tracking employee location and zone-based access control. |
-| `employee_event_count` | Char | Event Count |  | - | Total number of RFID events recorded for this employee. Click to view detailed event history. |
-| `employee_doors_count` | Char | Accessible Doors Count |  | - | Number of doors this employee can access based on their assigned access groups. Click to view the complete list of accessible doors. |
+| `employee_event_count` | Integer | Event Count |  | - | Total number of RFID events recorded for this employee. Click to view detailed event history. |
+| `employee_doors_count` | Integer | Accessible Doors Count |  | - | Number of doors this employee can access based on their assigned access groups. Click to view the complete list of accessible doors. |
 
 #### Notable methods
 
@@ -1142,11 +1146,11 @@ Python class `HrRfidCard` in `models/hr_rfid_card.py:21`.  Model.  Inherits: `ma
 | `deactivate_on` | Datetime | Deactivate on |  | ✓ | The date and time when this card will automatically expire and stop working. Useful for temporary visitors, contractors with end dates, or trial periods. Leave empty for cards that should not expire. |
 | `active` | Boolean | Active |  | ✓ | Controls whether this card is currently enabled. Inactive cards will not open any doors, even if they have access rights. Use this to temporarily disable a card without deleting it (e.g., during employee leave). |
 | `stopped_by` | Selection | Stopped By |  | ✓ | Why a card that was working no longer works. By hand: somebody stopped it, for example a lost card, and it works again only when switched on or given new dates. With its owner: the person was archived, and it works again when the person is restored. Empty when the card works or waits for its dates. |
-| `waits_for_start` | Boolean | Waits For Start |  | - | Set on the form while the chosen start is ahead. It tells a card that waits for its start from one that somebody stopped, also when the start comes before the form is saved. |
+| `waits_for_start` | Boolean | Waits For Start |  | - | Set on the form while the card has to wait: its start is ahead, or its holder may not use it yet. It tells such a card from one that somebody stopped, also when the start comes before the form is saved. |
 | `cloud_card` | Boolean | Cloud Card | ✓ | ✓ | Cloud cards are managed centrally by the system and work with online controllers. Non-cloud cards are for offline/standalone controllers with their own database. Most cards should be cloud cards unless you have specific offline requirements. |
 | `door_rel_ids` | One2many → \`hr.rfid.card.door.rel\` | Door list |  | ✓ | Technical field linking this card to doors. The actual door access is determined by the card owner's access groups, not by direct card-to-door relationships. |
 | `door_ids` | Many2many → \`hr.rfid.door\` | Doors |  | - | List of all doors this card currently has access to, based on the owner's access groups and the card's active status. This is automatically calculated. |
-| `door_count` | Char | Door Count |  | - | Total number of doors this card can open. Shown as a statistic on the card form. |
+| `door_count` | Integer | Door Count |  | - | Total number of doors this card can open. Shown as a statistic on the card form. |
 | `pin_code` | Char | Pin Code |  | - | The PIN code associated with this card's owner. Used for doors that require both card and PIN for extra security. |
 | `barcode_number` | Char | Barcode Number |  | - | Hexadecimal representation of the card number, used for barcode printing and scanning. |
 | `is_barcode` | Boolean | Is Barcode |  | - | Indicates if this card is configured as a barcode card type. |
@@ -1182,8 +1186,6 @@ Python class `HrRfidCard` in `models/hr_rfid_card.py:21`.  Model.  Inherits: `ma
   - calls `super() `create``
   - effects: `raise:ValidationError`
   - touches: `hr.rfid.card`, `hr.rfid.card.door.rel`, `hr.rfid.card.type`
-- **`_on_when_saved(self, vals)`** - decorators: `@api.model`
-  - The form switched the card off because its start was ahead. It is on when the start has come by the time the form is saved.
 - **`action_archive(self)`** - decorators: -
   - Core archives the cards that are on. One that waits for its start is off already, and without this it would begin to open at its start.
   - calls `super() `action_archive``
@@ -1193,10 +1195,11 @@ Python class `HrRfidCard` in `models/hr_rfid_card.py:21`.  Model.  Inherits: `ma
   - touches: `hr.rfid.card.door.rel`, `hr.rfid.card.type`
 - **`unlink(self)`** - decorators: -
   - calls `super() `unlink``
-- *6 more not listed*
+- **`hex_to_w34(self, bc)`** - decorators: `@api.model`
+- *5 more not listed*
 
 ### `hr.rfid.card.type` <a id='model-hr-rfid-card-type'></a>
-Python class `HrRfidCardType` in `models/hr_rfid_card.py:748`.  Model.  Inherits: `mail.thread`.  Description: *Card Type*.
+Python class `HrRfidCardType` in `models/hr_rfid_card.py:805`.  Model.  Inherits: `mail.thread`.  Description: *Card Type*.
 
 #### Fields
 
@@ -1414,12 +1417,12 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:144`.  Model.  Inheri
 | `input_voltage` | Float | Input Voltage |  | ✓ | Voltage level supplied to the controller from the external power source in VDC. Should match the controller's specifications (usually 12-24V). Monitor for power stability. |
 | `holidays_written` | Char | Holidays Written |  | ✓ | The public holidays as last sent to this controller; empty when none were ever sent, '?' when they or a time schedule did not reach it: the daily job sends them again. |
 | `last_f0_read` | Datetime | Last System Information Update |  | ✓ | Date and time when the controller's system information (hardware details, capabilities, firmware version) was last retrieved. Updates when F0 command is executed. |
-| `commands_count` | Char | Commands count |  | - | Total number of commands (pending and executed) for this controller. High numbers may indicate communication issues if commands are not being processed. |
-| `system_event_count` | Char | System Events count |  | - | Number of system events (errors, status changes, communication issues) logged by this controller. Review these events to monitor controller health. |
-| `user_event_count` | Char | User events count |  | - | Number of user access events (card swipes, access granted/denied, door forced) recorded by this controller's readers. Shows access activity level. |
-| `readers_count` | Char | Readers count |  | - | Number of card readers configured for this controller. Typically matches the number of doors multiplied by 2 (one reader per side of each door). |
-| `doors_count` | Char | Doors count |  | - | Number of doors managed by this controller. Depends on the controller mode: single door, two doors, or up to four doors for advanced models. |
-| `alarm_line_count` | Char | Alarm line count |  | - | Number of alarm zones configured for this controller. Each zone can monitor different security sensors and trigger specific responses. |
+| `commands_count` | Integer | Commands count |  | - | Total number of commands (pending and executed) for this controller. High numbers may indicate communication issues if commands are not being processed. |
+| `system_event_count` | Integer | System Events count |  | - | Number of system events (errors, status changes, communication issues) logged by this controller. Review these events to monitor controller health. |
+| `user_event_count` | Integer | User events count |  | - | Number of user access events (card swipes, access granted/denied, door forced) recorded by this controller's readers. Shows access activity level. |
+| `readers_count` | Integer | Readers count |  | - | Number of card readers configured for this controller. Typically matches the number of doors multiplied by 2 (one reader per side of each door). |
+| `doors_count` | Integer | Doors count |  | - | Number of doors managed by this controller. Depends on the controller mode: single door, two doors, or up to four doors for advanced models. |
+| `alarm_line_count` | Integer | Alarm line count |  | - | Number of alarm zones configured for this controller. Each zone can monitor different security sensors and trigger specific responses. |
 | `default_io_table` | Char | Default Io Table |  | - | Factory default I/O table configuration for this controller model and mode. Used as a template when resetting or initializing the I/O logic table. |
 
 #### Notable methods
@@ -1603,8 +1606,8 @@ Python class `HrRfidReader` in `models/hr_rfid_ctrl_reader.py:6`.  Model.  Inher
 | `user_event_ids` | One2many → \`hr.rfid.event.user\` | Events |  | ✓ | History of all access events (card scans, entries, exits) that occurred at this reader. Useful for auditing and troubleshooting. |
 | `door_ids` | Many2many → \`hr.rfid.door\` | Doors |  | ✓ | Select which doors this reader can control. When access is granted, these doors will be unlocked. A reader can control multiple doors (e.g., main door + emergency exit). |
 | `door_id` | Many2one → \`hr.rfid.door\` | Door |  | - | The primary door controlled by this reader. This field is shown when the reader controls exactly one door. |
-| `door_count` | Char | Door Count |  | - | Number of doors controlled by this reader. |
-| `user_event_count` | Char | Event Count |  | - | Total number of access events recorded by this reader. |
+| `door_count` | Integer | Door Count |  | - | Number of doors controlled by this reader. |
+| `user_event_count` | Integer | Event Count |  | - | Total number of access events recorded by this reader. |
 
 #### Notable methods
 
@@ -1804,13 +1807,13 @@ Python class `HrRfidDoor` in `models/hr_rfid_door.py:14`.  Model.  Inherits: `ma
 | `hb_dnd` | Boolean | DND button pressed |  | - | Do Not Disturb status for hotel mode. When checked, indicates the room occupant does not want to be disturbed. Staff cards may override this setting. |
 | `hb_clean` | Boolean | Clean button pressed |  | - | Room cleaning request for hotel mode. When checked, indicates the room occupant has requested cleaning service. |
 | `hb_card_present` | Boolean | Present card in reader |  | - | Hotel mode indicator showing if a card is currently inserted in the room's energy-saving card reader. Often used to control room electricity. |
-| `access_group_count` | Char | Access Group Count |  | - | Number of access groups that include this door. Click to see all access groups. |
-| `reader_count` | Char | Reader Count |  | - | Number of card readers connected to this door. Typically 2 (one for entry, one for exit). |
-| `card_count` | Char | Card Count |  | - | Total number of RFID cards that have access to this door. Click to see all authorized cards. |
-| `zone_count` | Char | Zone Count |  | - | Number of security zones this door belongs to. Click to see all zones. |
-| `alarm_lines_count` | Char | Alarm Lines Count |  | - | Number of alarm sensors connected to this door. Click to view alarm configuration. |
-| `user_event_count` | Char | User Event Count |  | - | Total number of user access events (card swipes, entries, exits) for this door. Click to view event history. |
-| `system_event_count` | Char | System Event Count |  | - | Total number of system events (alarms, errors, configuration changes) for this door. Click to view system logs. |
+| `access_group_count` | Integer | Access Group Count |  | - | Number of access groups that include this door. Click to see all access groups. |
+| `reader_count` | Integer | Reader Count |  | - | Number of card readers connected to this door. Typically 2 (one for entry, one for exit). |
+| `card_count` | Integer | Card Count |  | - | Total number of RFID cards that have access to this door. Click to see all authorized cards. |
+| `zone_count` | Integer | Zone Count |  | - | Number of security zones this door belongs to. Click to see all zones. |
+| `alarm_lines_count` | Integer | Alarm Lines Count |  | - | Number of alarm sensors connected to this door. Click to view alarm configuration. |
+| `user_event_count` | Integer | User Event Count |  | - | Total number of user access events (card swipes, entries, exits) for this door. Click to view event history. |
+| `system_event_count` | Integer | System Event Count |  | - | Total number of system events (alarms, errors, configuration changes) for this door. Click to view system logs. |
 
 #### Notable methods
 
@@ -1850,7 +1853,7 @@ Python class `HrRfidDoor` in `models/hr_rfid_door.py:14`.  Model.  Inherits: `ma
   - touches: `hr.rfid.card.door.rel`, `hr.rfid.command`
 
 ### `hr.rfid.door.open.close.wiz` <a id='model-hr-rfid-door-open-close-wiz'></a>
-Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:700`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Open or close door*.
+Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:693`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Open or close door*.
 
 #### Fields
 
@@ -1867,7 +1870,7 @@ Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:700`.  Transien
   - effects: `with_context`
 
 ### `hr.rfid.card.door.rel` <a id='model-hr-rfid-card-door-rel'></a>
-Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:763`.  Model.  Description: *Card and door relation model*.
+Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:756`.  Model.  Description: *Card and door relation model*.
 
 #### Fields
 
@@ -1981,7 +1984,7 @@ Python class `HrRfidSystemEventWizard` in `models/hr_rfid_event_system.py:363`. 
   - touches: `hr.rfid.card`
 
 ### `hr.rfid.event.user` <a id='model-hr-rfid-event-user'></a>
-Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:41`.  Model.  Inherits: `hr.rfid.event`, `mail.thread`.  Description: *RFID User Event*.  Default order: `event_time desc`.
+Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:43`.  Model.  Inherits: `hr.rfid.event`, `mail.thread`.  Description: *RFID User Event*.  Default order: `event_time desc`.
 
 #### Fields
 
@@ -2002,6 +2005,8 @@ Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:41`.  Model.  In
 | `command_id` | Many2one → \`hr.rfid.command\` | Response |  | ✓ | System command sent in response to this event (e.g., open door, deny access). Used for audit trail. |
 | `event_time` | Datetime | Timestamp | ✓ | ✓ | Exact date and time when the access event occurred at the reader. Used for attendance tracking and security logs. |
 | `event_action` | Selection | Action | ✓ | ✓ | The type of access event: • Card Granted: Access allowed • Card Denied: Access blocked (invalid rights) • Card Denied T/S: Access blocked (outside time schedule) • Card Denied APB: Anti-passback violation • Zone Arm/Disarm: Security zone control • Card Insert/Eject: Card reader operations • Request Instructions: Cloud card verification |
+| `company_id` | Many2one → \`res.company\` | Company |  | - | The company of the person. For a card nobody has, and for a contact of no company, the one that owns the door. |
+| `is_denied` | Boolean | Denied |  | - | The person was refused: the door did not open, or the zone was not armed or disarmed. |
 | `action_string` | Char | Action String |  | - | Human-readable description of the event action for display purposes. |
 | `more_json` | Char | More info about event in JSON |  | ✓ | Additional technical details about the event in JSON format. Used for debugging and advanced analysis. |
 
@@ -2014,6 +2019,10 @@ Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:41`.  Model.  In
   - Who the name starts with: the person, else the contact, else the door.
 - **`_search_name_actions(self, operator, value)`** - decorators: `@api.model`
   - The actions whose label contains ``value``.
+- **`_compute_company_id(self)`** - decorators: `@api.depends`
+- **`_search_company_id(self, operator, value)`** - decorators: `@api.model`
+- **`_compute_is_denied(self)`** - decorators: `@api.depends`
+- **`_search_is_denied(self, operator, value)`** - decorators: `@api.model`
 - **`_compute_user_ev_action_str(self)`** - decorators: `@api.depends`
   - effects: `i18n`
 - **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
@@ -2124,9 +2133,9 @@ Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:82`.  Model.  Inher
 | `available` | Selection | Available? |  | ✓ | Connection status indicator: • Available (green): Module is online and responding • Unavailable (red): Module is offline or not responding Updated when using "Test module connection" button. |
 | `presence_misses` | Integer | Missed presence checks |  | ✓ | How many presence scans in a row found this module silent. Reset by the next contact; the module is reported as dark only once the count reaches its limit. |
 | `last_update` | Boolean | Contacted recently |  | ✓ | Whether the module is currently reachable. Set when it checks in and cleared by the presence scan once it has been silent for too long - a module that goes dark cannot report it itself. |
-| `commands_count` | Char | Commands count |  | - | Total number of commands sent to this module. Includes pending, successful, and failed commands. |
-| `system_event_count` | Char | System Events count |  | - | Total number of system events logged by this module. Includes errors, warnings, and diagnostic information. |
-| `controllers_count` | Char | Controllers count |  | - | Number of controllers currently connected to this module. Each controller manages doors and readers. |
+| `commands_count` | Integer | Commands count |  | - | Total number of commands sent to this module. Includes pending, successful, and failed commands. |
+| `system_event_count` | Integer | System Events count |  | - | Total number of system events logged by this module. Includes errors, warnings, and diagnostic information. |
+| `controllers_count` | Integer | Controllers count |  | - | Number of controllers currently connected to this module. Each controller manages doors and readers. |
 
 #### Notable methods
 
@@ -2344,13 +2353,13 @@ Python class `HrRfidZone` in `models/hr_rfid_zone.py:19`.  Model.  Inherits: `ma
 | `anti_pass_back` | Boolean | Anti-Pass Back |  | ✓ | Security feature that prevents tailgating and ensures accurate tracking. When enabled: • People can only enter if they're currently outside the zone • People can only exit if they're currently inside the zone • Prevents using the same card twice to enter without exiting first This helps maintain accurate occupancy counts and prevents unauthorized access. |
 | `log_out_on_exit` | Boolean | Logout on Exit |  | ✓ | Automatically log out employees from the system when they exit this zone. Useful for high-security areas where you want to ensure users are logged out when they physically leave the zone. |
 | `door_ids` | Many2many → \`hr.rfid.door\` | Doors |  | ✓ | Select all doors that define the boundaries of this zone. These are the entry/exit points that will track when people enter or leave the zone. The zone will monitor access events from all selected doors to maintain accurate occupancy. |
-| `permitted_department_ids` | Many2many → \`hr.department\` | Departments |  | ✓ | Restrict zone access to specific departments. Only employees from selected departments will be tracked in this zone. Leave empty to allow all departments. This is useful for creating department-specific areas like 'IT Server Room' or 'HR Records Room'. |
-| `permitted_employee_category_ids` | Many2many → \`hr.employee.category\` | Tags |  | ✓ | Restrict zone access to employees with specific tags/categories. Only employees with at least one of the selected tags will be tracked. Leave empty to allow all employees. Useful for access control based on roles (e.g., 'Manager', 'Contractor', 'Visitor'). |
+| `permitted_department_ids` | Many2many → \`hr.department\` | Departments |  | ✓ | The zone follows only employees of these departments. Leave empty to follow all departments. The doors still open for everyone whose access groups allow it. |
+| `permitted_employee_category_ids` | Many2many → \`hr.employee.category\` | Tags |  | ✓ | The zone follows only employees with at least one of these tags. Leave empty to follow all employees. The doors still open for everyone whose access groups allow it. |
 | `employee_ids` | Many2many → \`hr.employee\` | Employees |  | ✓ | Real-time list of employees currently present in this zone. This field is automatically updated when employees enter or exit through the zone's doors. Use this to monitor current occupancy and locate employees. |
 | `contact_ids` | Many2many → \`res.partner\` | Contacts |  | ✓ | Real-time list of external contacts (visitors, contractors, vendors) currently in this zone. Automatically updated as contacts enter/exit. Useful for visitor tracking and emergency evacuation lists. |
 | `notification_ids` | One2many → \`hr.rfid.notification\` | Notifications |  | ✓ | Messages sent automatically when a chosen event happens at a door of this zone: an access event of a person (for example access granted or denied) or a system event (for example a door forced open or a controller offline). Each message goes by system chat or email to the followers of the zone and to the people you add. |
-| `employee_count` | Char | Employee Count |  | - | Current number of employees in this zone. Automatically calculated based on entry/exit events. |
-| `contact_count` | Char | Contact Count |  | - | Current number of external contacts (visitors) in this zone. Automatically calculated. |
+| `employee_count` | Integer | Employee Count |  | - | Current number of employees in this zone. Automatically calculated based on entry/exit events. |
+| `contact_count` | Integer | Contact Count |  | - | Current number of external contacts (visitors) in this zone. Automatically calculated. |
 
 #### Notable methods
 
@@ -2378,7 +2387,7 @@ Python class `HrRfidZone` in `models/hr_rfid_zone.py:19`.  Model.  Inherits: `ma
 - **`process_event(self, event)`** - decorators: -
 
 ### `hr.rfid.zone.doors.wiz` <a id='model-hr-rfid-zone-doors-wiz'></a>
-Python class `HrRfidZoneDoorsWizard` in `models/hr_rfid_zone.py:418`.  TransientModel (wizard).  Description: *Add or remove doors to the zone*.
+Python class `HrRfidZoneDoorsWizard` in `models/hr_rfid_zone.py:416`.  TransientModel (wizard).  Description: *Add or remove doors to the zone*.
 
 #### Fields
 
@@ -2456,8 +2465,8 @@ Python class `ResPartner` in `models/res_partner.py:27`.  Model.  Inherits: `res
 | `hr_rfid_card_ids` | One2many → \`hr.rfid.card\` | RFID Cards |  | ✓ | All RFID cards assigned to this contact. A person can have multiple cards (e.g., main card, backup card, temporary card). Inactive cards are also shown for history. |
 | `hr_rfid_event_ids` | One2many → \`hr.rfid.event.user\` | Access History |  | ✓ | Complete history of door access attempts by this contact. Includes successful entries, denied access, and the reasons why. |
 | `is_employee` | Boolean | Is Employee |  | - | Set when the contact is linked to at least one employee. |
-| `partner_event_count` | Char | Total Events |  | - | Total number of access events recorded for this contact. |
-| `partner_doors_count` | Char | Accessible Doors |  | - | Number of doors this contact can currently access based on their access groups. |
+| `partner_event_count` | Integer | Total Events |  | - | Total number of access events recorded for this contact. |
+| `partner_doors_count` | Integer | Accessible Doors |  | - | Number of doors this contact can currently access based on their access groups. |
 
 #### Notable methods
 
@@ -2704,7 +2713,8 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 ### `models/hr_rfid_event_user.py`
 
 - **`ANONYMOUS_EVENT_ACTIONS`** *(collection)* = `('47', '-1')`  - line 19
-- **`WORKCODE_MEMORY_HOURS`** *(scalar)* = `12`  - line 21
+- **`DENIED_EVENT_ACTIONS`** *(collection)* = `('2', '3', '4', '5', '8', '15')`  - line 21
+- **`WORKCODE_MEMORY_HOURS`** *(scalar)* = `12`  - line 23
 
 ### `models/hr_rfid_webstack.py`
 
@@ -2909,6 +2919,7 @@ List of `ir.ui.view` records created or extended by this module.
 | `hr_department_add_acc_grs_wiz` | `hr.department.acc.grs` | - |  | `views/hr_department_views.xml` |
 | `hr_department_def_acc_gr_wiz` | `hr.department.def.acc.gr` | - |  | `views/hr_department_views.xml` |
 | `hr_department_mass_acc_grs_wiz` | `hr.department.mass.wiz` | - |  | `views/hr_department_views.xml` |
+| `hr_department_add_def_acc_gr_wiz` | `hr.department.add.def.acc.grs` | - |  | `views/hr_department_views.xml` |
 | `hr_view_department_form_inherit_hr_rfid` | `hr.department` | - | hr.view_department_form | `views/hr_department_views.xml` |
 | `hr_department_view_kanban_inherit_hr_rfid` | `hr.department` | - | hr.hr_department_view_kanban | `views/hr_department_views.xml` |
 | `hr_view_employee_form_inherit_hr_rfid` | `hr.employee` | - | hr.view_employee_form | `views/hr_employee_views.xml` |
@@ -3355,7 +3366,7 @@ XML records seeded at install and scheduled actions.
 
 ### Data records summary
 
-- `ir.actions.act_window`: 47 record(s)
+- `ir.actions.act_window`: 48 record(s)
 - `hr.rfid.event.user`: 11 record(s)
 - `hr.rfid.card.type`: 10 record(s)
 - `ir.actions.server`: 10 record(s)
@@ -3400,7 +3411,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.report_assets_common`, `web.report_assets_pdf`, `web.assets_unit_tests` (tests only), `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (17): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/public_holidays_tour.js`, `static/tests/tours/realtime_channel_tour.js`, `static/tests/tours/who_may_command_tours.js`
+**Other static JS/SCSS loaded by these bundles** (20): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/department_default_group_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/lists_open_from_hardware_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/module_is_replaced_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/public_holidays_tour.js`, `static/tests/tours/realtime_channel_tour.js`, `static/tests/tours/who_may_command_tours.js`
 
 
 
@@ -3944,7 +3955,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: move view to actions
 
-**TODO** in `views/hr_rfid_card.xml:197`
+**TODO** in `views/hr_rfid_card.xml:198`
 
 > move view to actions
 
@@ -3956,11 +3967,11 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: remove buttons and move actions
 
-**TODO** in `views/hr_rfid_zone.xml:162`
+**TODO** in `views/hr_rfid_zone.xml:161`
 
 > remove buttons and move actions
 
-### From `git_log` (32)
+### From `git_log` (31)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -4066,6 +4077,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:43fbb0c4fa07aafa9746e7549d3ccab9275311598505c4e0da4516c607a1a2c8`
-- Generated at: `2026-12-25T22:28:52+00:00`
+- Source digest: `sha256:e40d7c480adb641e22eaf1a2c479b15da38ca628318b7077e8dfd138fcdec1a1`
+- Generated at: `2026-12-25T23:16:16+00:00`
 - Generator: `polimex_module_knowledge`

@@ -7,7 +7,7 @@ audience:
 - user
 summary: Suspend RFID cards while an employee is on approved leave
 last_updated: '2026-12-25'
-source_digest: sha256:3731f603c318c635f020bdf1739759ddba71d6bd0dc4ee0097005530355e328e
+source_digest: sha256:39d099452b0caecadd7ec0b0a95658680eb86dd9ba7ca070ba17ed994b475b84
 companion_doc: llms-full.md
 ---
 

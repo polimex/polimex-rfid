@@ -101,3 +101,8 @@ from . import test_a_work_code_belongs_to_its_company
 from . import test_an_event_keeps_its_department
 from . import test_the_check_of_every_minute
 from . import test_events_kept_for_ever
+from . import test_screens_say_what_they_mean
+from . import test_lists_open_from_hardware_tour
+from . import test_a_department_gives_its_group
+from . import test_a_refusal_is_a_refusal
+from . import test_a_module_is_replaced_tour

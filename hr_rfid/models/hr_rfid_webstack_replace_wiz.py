@@ -43,21 +43,9 @@ class HrRfidWebstackReplaceWiz(models.TransientModel):
         default=True,
     )
 
-    @api.onchange('destination_webstack_id')
-    def _onchange_destination_webstack_id(self):
-        if self.destination_webstack_id:
-            return {'domain': {'source_webstack_id': [('id', '!=', self.destination_webstack_id.id)]}}
-        else:
-            return {'domain': {'source_webstack_id': []}}
-
     @api.onchange('source_webstack_id')
     def _onchange_source_webstack_id(self):
-        if self.source_webstack_id:
-            self.source_controller_ids = [(6, 0, self.source_webstack_id.controllers.ids)]
-            return {'domain': {'destination_webstack_id': [('id', '!=', self.source_webstack_id.id)]}}
-        else:
-            self.source_controller_ids = [(6, 0, [])]
-            return {'domain': {'destination_webstack_id': []}}
+        self.source_controller_ids = self.source_webstack_id.controllers
 
     def confirm_transfer(self):
         if not self.source_webstack_id or not self.destination_webstack_id:

@@ -73,6 +73,10 @@ registry.category("web_tour.tours").add("hr_rfid_lost_card_number_tour", {
             trigger: ".o_form_view .ribbon:contains(Archived)",
         },
         {
+            content: "Somebody stopped it, and the card says so",
+            trigger: ".o_field_widget[name='stopped_by']:contains(By hand)",
+        },
+        {
             content: "Its number was wrong",
             trigger: ".o_field_widget[name='number'] input",
             run: "edit 0717300012 && press Tab",

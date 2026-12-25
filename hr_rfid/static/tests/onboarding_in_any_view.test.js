@@ -2,6 +2,7 @@
 
 import {expect, test, beforeEach} from "@odoo/hoot";
 import {animationFrame} from "@odoo/hoot-mock";
+import {defineMailModels} from "@mail/../tests/mail_test_helpers";
 import {
     defineModels,
     fields,
@@ -63,8 +64,10 @@ const PANEL = `<div class="o_onboarding_main">
     </div>
  </div>`;
 
+defineMailModels();
+defineModels([HrRfidWebstack, OnboardingOnboarding]);
+
 beforeEach(() => {
-    defineModels([HrRfidWebstack, OnboardingOnboarding]);
     // Stands in for any module that claims the view class for its own purpose -
     // hr_rfid_refresh_views does exactly this to keep the list up to date.
     registry.category("views").add(

@@ -112,6 +112,19 @@ class TestCleanedEventsTakeTheirFiles(RFIDController, HttpCase):
             recent_file.exists(), "the file of an event that stays was removed"
         )
 
+    def _messages_of_events_long_gone(self, count):
+        return self.env["mail.message"].create(
+            [
+                {
+                    "model": "hr.rfid.event.user",
+                    "res_id": 2_000_000_000 + number,
+                    # Else it is looked for in the company of the event.
+                    "reply_to": "guard@example.com",
+                }
+                for number in range(count)
+            ]
+        )
+
     def test_old_system_events_take_their_files(self):
         self._cleaned("hr.rfid.event.system", "_gc_events_life")
 
@@ -180,11 +193,8 @@ class TestCleanedEventsTakeTheirFiles(RFIDController, HttpCase):
                 self.assertTrue(records.exists(), records._name)
 
     def test_the_sweep_of_messages_goes_on_where_it_stopped(self):
-        Message = self.env["mail.message"]
         name = "hr.rfid.event.user"
-        left = Message.create(
-            [{"model": name, "res_id": 2_000_000_000 + n} for n in range(3)]
-        )
+        left = self._messages_of_events_long_gone(3)
         self.env.flush_all()
         cleanup = "odoo.addons.hr_rfid.models.event_attachments."
         sweep = self.env[name]._gc_mail_of_deleted_events
@@ -201,9 +211,7 @@ class TestCleanedEventsTakeTheirFiles(RFIDController, HttpCase):
         met again and again in one night."""
         name = "hr.rfid.event.user"
         partner = self.env.ref("base.partner_admin")
-        first, bad, last = self.env["mail.message"].create(
-            [{"model": name, "res_id": 2_000_000_000 + n} for n in range(3)]
-        )
+        first, bad, last = self._messages_of_events_long_gone(3)
         follower = self.env["mail.followers"].create(
             {
                 "res_model": name,
@@ -240,9 +248,7 @@ class TestCleanedEventsTakeTheirFiles(RFIDController, HttpCase):
 
     def test_the_sweep_saves_every_batch(self):
         name = "hr.rfid.event.user"
-        self.env["mail.message"].create(
-            [{"model": name, "res_id": 2_000_000_000 + n} for n in range(3)]
-        )
+        self._messages_of_events_long_gone(3)
         self.env.flush_all()
         saved = []
         with (
@@ -280,7 +286,7 @@ class TestCleanedEventsTakeTheirFiles(RFIDController, HttpCase):
         ):
             unlink_correspondence_of(self.env, event._name, event.ids)
 
-        self.env["mail.message"].create({"model": event._name, "res_id": 2_000_000_000})
+        self._messages_of_events_long_gone(1)
         with (
             patch.object(
                 type(self.env["mail.message"]),

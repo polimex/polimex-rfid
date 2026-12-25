@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-23 11:19+0000\n"
-"PO-Revision-Date: 2026-03-23 13:20\n"
+"PO-Revision-Date: 2026-12-26 00:37\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -130,7 +130,7 @@ msgstr "Референция"
 #. module: hr_rfid_portal
 #: model:ir.model,name:hr_rfid_portal.model_ir_actions_report
 msgid "Report Action"
-msgstr "Докладване на действие"
+msgstr "Действие за отчет"
 
 #. module: hr_rfid_portal
 #: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_my_home_hr_rfid
@@ -223,3 +223,13 @@ msgstr "Не можете да %s %s полета в картата."
 #: code:addons/hr_rfid_portal/models/hr_rfid_card.py:0
 msgid "You have not write access of %s field."
 msgstr "Нямате право на запис за поле %s."
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_portal
+msgid "RFID Portal Access"
+msgstr "Портал за RFID достъп"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_portal
+msgid "RFID System Portal plugin"
+msgstr "Портален плъгин за RFID система"

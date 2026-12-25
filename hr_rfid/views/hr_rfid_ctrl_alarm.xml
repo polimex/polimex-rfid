@@ -164,7 +164,7 @@
                                                     class="btn btn-link btn-sm ps-0 pe-1">
                                                 <i class="fa fa-universal-access text-success"/>
                                             </button>
-                                            <span t-if="record.user_event_count.value > 0"
+                                            <span t-if="record.user_event_count.raw_value > 0"
                                                   class="badge rounded-pill me-1">
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_event_user'}" class="text-reset text-decoration-none">
@@ -172,7 +172,7 @@
                                                     <t t-esc="record.user_event_count.value"/>
                                                 </a>
                                             </span>
-                                            <span t-if="record.system_event_count.value > 0"
+                                            <span t-if="record.system_event_count.raw_value > 0"
                                                   class="badge rounded-pill me-1">
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_event_system'}" class="text-reset text-decoration-none">

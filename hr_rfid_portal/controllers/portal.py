@@ -12,22 +12,30 @@ from odoo.addons.portal.controllers.portal import CustomerPortal, pager as porta
 
 class RFIDCustomerPortal(CustomerPortal):
 
+    def _rfid_own_domain(self):
+        """The cards and the events of the visitor: kept with the employee when
+        they are one, otherwise with their contact. The tiles count by it and
+        the pages list by it."""
+        partner = request.env.user.partner_id
+        if partner.is_employee:
+            return [('employee_id', '=', partner.employee_ids[0].id)]
+        return [('contact_id', '=', partner.id)]
+
     def _prepare_home_portal_values(self, counters):
         values = super()._prepare_home_portal_values(counters)
         if 'barcode_count' in counters:
             values['barcode_count'] = request.env['hr.rfid.card'].sudo().search_count([
                 ('card_type', '=', request.env.ref('hr_rfid.hr_rfid_card_type_barcode').id),
-                ('contact_id', '=', request.env.user.partner_id.id)
+                *self._rfid_own_domain(),
             ])
         if 'card_count' in counters:
             values['card_count'] = request.env['hr.rfid.card'].sudo().search_count([
                 ('card_type', '!=', request.env.ref('hr_rfid.hr_rfid_card_type_barcode').id),
-                ('contact_id', '=', request.env.user.partner_id.id)
+                *self._rfid_own_domain(),
             ])
         if 'event_count' in counters:
-            values['event_count'] = request.env['hr.rfid.event.user'].sudo().search_count([
-                ('contact_id', '=', request.env.user.partner_id.id)
-            ])
+            values['event_count'] = request.env['hr.rfid.event.user'].sudo().search_count(
+                self._rfid_own_domain())
         return values
 
     def _card_get_page_view_values(self, card, access_token, **kwargs):
@@ -41,7 +49,8 @@ class RFIDCustomerPortal(CustomerPortal):
             'owner': card.get_owner(),
             'user': request.env.user,
             'card_accessible': card_accessible,
-            'company': request.env.company,
+            # Whoever issued the card, not whose site it is opened from.
+            'company': card.company_id or request.env.company,
         }
         return values
 
@@ -50,11 +59,10 @@ class RFIDCustomerPortal(CustomerPortal):
         user_id = request.env.user
         if not user_id:
             return request.redirect('/my')
-        domain = [('card_type', '=', request.env.ref('hr_rfid.hr_rfid_card_type_barcode').id)]
-        if user_id.partner_id.is_employee:
-            domain.append(('employee_id', '=', user_id.partner_id.employee_ids[0].id))
-        else:
-            domain.append(('contact_id', '=', user_id.partner_id.id))
+        domain = [
+            ('card_type', '=', request.env.ref('hr_rfid.hr_rfid_card_type_barcode').id),
+            *self._rfid_own_domain(),
+        ]
         user_barcode_cards = request.env['hr.rfid.card'].sudo().search(domain)
         values = {
             'page_name': 'webcards',
@@ -105,11 +113,7 @@ class RFIDCustomerPortal(CustomerPortal):
         user_id = request.env.user
         if not user_id:
             return request.redirect('/my')
-        domain = []
-        if user_id.partner_id.is_employee:
-            domain.append(('employee_id', '=', user_id.partner_id.employee_ids[0].id))
-        else:
-            domain.append(('contact_id', '=', user_id.partner_id.id))
+        domain = self._rfid_own_domain()
         event_count = request.env['hr.rfid.event.user'].sudo().search_count(domain)
         pager_values = portal_pager(
             url='/my/events',

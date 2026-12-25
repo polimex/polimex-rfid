@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import {expect, test} from "@odoo/hoot";
+import {describe, expect, test} from "@odoo/hoot";
 import {advanceTime, animationFrame} from "@odoo/hoot-mock";
 import {Deferred, KeepLast} from "@web/core/utils/concurrency";
 import {Component, useState, xml} from "@odoo/owl";
@@ -13,6 +13,8 @@ import {
 } from "@web/../tests/web_test_helpers";
 import {user} from "@web/core/user";
 import {useBusRefresh} from "@refresh_mixin/js/use_bus_refresh";
+
+describe.current.tags("desktop", "refresh_mixin");
 
 class FakeModel {
     constructor() {
@@ -28,6 +30,8 @@ class FakeModel {
 class HostComponent extends Component {
     static template = xml`<div class="host"/>`;
     static props = ["resModel", "model", "reloadOnAnyChange?", "minInterval?", "reload?"];
+    // At once, unless a test is about the waiting itself.
+    static defaultProps = {minInterval: 0};
     setup() {
         this.state = useState({});
         useBusRefresh({
@@ -461,4 +465,92 @@ test("a change during the first load is read after it", async () => {
     await model.answerAll();
     expect(model.loadCount).toBe(2);
     await model.answerAll();
+});
+
+/**
+ * A screen that chose no interval of its own, as the lists and cards do.
+ * `random` stands for the part of the spread this screen drew.
+ */
+async function mountWithDefaults(random) {
+    mockBusService();
+    patchWithCleanup(Math, {random: () => random});
+    class DefaultsComponent extends HostComponent {
+        static defaultProps = {};
+    }
+    const {env} = await mountWithCleanup(DefaultsComponent, {
+        props: {
+            resModel: "hr.rfid.door",
+            model: new FakeModel(),
+            reload: async (recordIds) => asyncStep(JSON.stringify(recordIds)),
+        },
+    });
+    return (...ids) =>
+        env.services.bus_service._dispatch("polimex.hr.rfid.door.record_changed", {
+            record_ids: ids,
+        });
+}
+
+test("screens that hear the same notice do not all reload at once", async () => {
+    const notify = await mountWithDefaults(0.4);
+    notify(1);
+    await advanceTime(300);
+    await waitForSteps([]);
+    await advanceTime(200);
+    await waitForSteps(["[1]"]);
+});
+
+test("a stream of notices reloads a screen no more than once in two seconds", async () => {
+    const notify = await mountWithDefaults(0.5);
+    notify(1);
+    await advanceTime(500);
+    await waitForSteps(["[1]"]);
+
+    // A notice every fifth of a second, for almost two seconds.
+    for (let id = 2; id < 11; id++) {
+        notify(id);
+        await advanceTime(200);
+    }
+    await waitForSteps([]);
+    await advanceTime(100);
+    await waitForSteps([]);
+    await advanceTime(200);
+    // 2000 after the first one started, and this screen's own 500.
+    await waitForSteps(["[2,3,4,5,6,7,8,9,10]"]);
+});
+
+test("the last change of a stream is shown, also when nothing follows it", async () => {
+    const notify = await mountWithDefaults(0);
+    notify(1);
+    await advanceTime(0);
+    await waitForSteps(["[1]"]);
+    notify(2);
+    await advanceTime(1800);
+    await waitForSteps([]);
+    await advanceTime(200);
+    await waitForSteps(["[2]"]);
+    await advanceTime(20000);
+    await waitForSteps([]);
+});
+
+test("a view that chose its own interval gets nothing added to it", async () => {
+    mockBusService();
+    patchWithCleanup(Math, {random: () => 0.9});
+    const {env} = await mountWithCleanup(HostComponent, {
+        props: {
+            resModel: "fleet.vehicle",
+            model: new FakeModel(),
+            minInterval: 1000,
+            reload: async (recordIds) => asyncStep(JSON.stringify(recordIds)),
+        },
+    });
+    const notify = (...ids) =>
+        env.services.bus_service._dispatch("polimex.fleet.vehicle.record_changed", {
+            record_ids: ids,
+        });
+
+    notify(1);
+    await waitForSteps(["[1]"]);
+    notify(2);
+    await advanceTime(1000);
+    await waitForSteps(["[2]"]);
 });

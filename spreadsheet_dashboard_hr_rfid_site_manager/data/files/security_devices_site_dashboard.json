@@ -220,7 +220,7 @@
         "type": "many2one"
        },
        "0128f9f7-8c81-5fdb-be26-d24b16d616fe": {
-        "chain": "door_id.site_id",
+        "chain": "site_id",
         "type": "many2one"
        }
       },
@@ -292,7 +292,7 @@
         "type": "many2one"
        },
        "0128f9f7-8c81-5fdb-be26-d24b16d616fe": {
-        "chain": "door_id.site_id",
+        "chain": "site_id",
         "type": "many2one"
        }
       },
@@ -363,7 +363,7 @@
         "type": "many2one"
        },
        "0128f9f7-8c81-5fdb-be26-d24b16d616fe": {
-        "chain": "door_id.site_id",
+        "chain": "site_id",
         "type": "many2one"
        }
       },
@@ -489,7 +489,7 @@
      "type": "many2one"
     },
     "0128f9f7-8c81-5fdb-be26-d24b16d616fe": {
-     "chain": "door_id.site_id",
+     "chain": "site_id",
      "type": "many2one"
     }
    }
@@ -536,7 +536,7 @@
      "type": "many2one"
     },
     "0128f9f7-8c81-5fdb-be26-d24b16d616fe": {
-     "chain": "door_id.site_id",
+     "chain": "site_id",
      "type": "many2one"
     }
    }
@@ -583,7 +583,7 @@
      "type": "many2one"
     },
     "0128f9f7-8c81-5fdb-be26-d24b16d616fe": {
-     "chain": "door_id.site_id",
+     "chain": "site_id",
      "type": "many2one"
     }
    }
@@ -630,7 +630,7 @@
      "type": "many2one"
     },
     "0128f9f7-8c81-5fdb-be26-d24b16d616fe": {
-     "chain": "door_id.site_id",
+     "chain": "site_id",
      "type": "many2one"
     }
    }
@@ -681,7 +681,7 @@
      "type": "many2one"
     },
     "0128f9f7-8c81-5fdb-be26-d24b16d616fe": {
-     "chain": "door_id.site_id",
+     "chain": "site_id",
      "type": "many2one"
     }
    }
@@ -732,7 +732,7 @@
      "type": "many2one"
     },
     "0128f9f7-8c81-5fdb-be26-d24b16d616fe": {
-     "chain": "door_id.site_id",
+     "chain": "site_id",
      "type": "many2one"
     }
    }
@@ -782,7 +782,7 @@
      "type": "many2one"
     },
     "0128f9f7-8c81-5fdb-be26-d24b16d616fe": {
-     "chain": "door_id.site_id",
+     "chain": "site_id",
      "type": "many2one"
     }
    }
@@ -832,7 +832,7 @@
      "type": "many2one"
     },
     "0128f9f7-8c81-5fdb-be26-d24b16d616fe": {
-     "chain": "door_id.site_id",
+     "chain": "site_id",
      "type": "many2one"
     }
    }

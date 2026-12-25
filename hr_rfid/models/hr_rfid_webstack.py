@@ -246,17 +246,17 @@ class HrRfidWebstack(models.Model):
              'long - a module that goes dark cannot report it itself.',
     )
 
-    commands_count = fields.Char(
+    commands_count = fields.Integer(
         string='Commands count',
         compute='_compute_counts',
         help='Total number of commands sent to this module. Includes pending, successful, and failed commands.',
     )
-    system_event_count = fields.Char(
+    system_event_count = fields.Integer(
         string='System Events count',
         compute='_compute_counts',
         help='Total number of system events logged by this module. Includes errors, warnings, and diagnostic information.',
     )
-    controllers_count = fields.Char(
+    controllers_count = fields.Integer(
         string='Controllers count',
         compute='_compute_counts',
         help='Number of controllers currently connected to this module. Each controller manages doors and readers.',

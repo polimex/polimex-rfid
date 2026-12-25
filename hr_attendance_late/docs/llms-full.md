@@ -2,7 +2,7 @@
 id: hr_attendance_late
 title: Late Attendance
 module: hr_attendance_late
-module_version: 19.0.2.4.7
+module_version: 19.0.2.4.8
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Enhances employee attendance tracking with additional work time calculations
 last_updated: '2026-12-25'
-source_digest: sha256:7e6dbc240fec69aaf0c88dcb72ed6000480be8a34c6b67dd343e820409779a93
+source_digest: sha256:a82445195cdb0cc71879340852eefb27dcd87d701d1994561bcd6a380b7af793
 depends:
 - hr_attendance
 - digest
@@ -74,7 +74,7 @@ chunking:
 ---
 
 
-# Late Attendance - `hr_attendance_late` v19.0.2.4.7
+# Late Attendance - `hr_attendance_late` v19.0.2.4.8
 
 Enhances employee attendance tracking with additional work time calculations
 
@@ -86,7 +86,7 @@ Enhances employee attendance tracking with additional work time calculations
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendance_late`
-- **Version**: `19.0.2.4.7`
+- **Version**: `19.0.2.4.8`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -560,7 +560,7 @@ Python class `HrAttendanceExtra` in `models/hr_attendance_extra.py:6`.  Model.  
 | `extra_time` | Float | Extra Time |  | ✓ | All hours worked on a day the work schedule has no working time (for example a weekend or a holiday). • On such a day: Actual Work Time, Early Arrival Time and Overtime Hours stay 0 - the whole presence is here • Night part: Extra Night Time is included in this value • Compensation: May have different pay rate than regular overtime Note: Classification depends on labor agreements and local regulations. |
 | `extra_night` | Float | Extra Night Time |  | ✓ | Extra work time performed during night shift hours - the night part of Extra Time, not added to it. • Period: Night hours (typically 22:00-06:00) on a non-working day • Premium: May include both extra time and night shift bonuses • Format: Hours in decimal format Note: Used for weekend night work, holiday night shifts, or emergency calls. |
 | `shift_number` | Integer | Shift Number |  | ✓ | Identifier for the work shift on this date. • Purpose: Distinguishes between multiple shifts in a day • Aggregation: Counts distinct shifts for reporting • Usage: Useful for companies with multiple daily shifts Note: Helps track shift patterns and identify shift-specific attendance issues. |
-| `attendance_count` | Char | Attendance Records |  | - | Number of check-in/check-out records for this date. • Computation: Automatically calculated from hr.attendance records • Format: Text showing count (e.g., "4 records") • Purpose: Quick overview of attendance activity Note: Multiple records indicate breaks, lunch periods, or multiple shifts. |
+| `attendance_count` | Integer | Attendance Records |  | - | Number of check-in/check-out records for this date. • Computation: Automatically calculated from hr.attendance records • Purpose: Quick overview of attendance activity Note: Multiple records indicate breaks, lunch periods, or multiple shifts. |
 
 #### Notable methods
 
@@ -952,6 +952,6 @@ Commit `8a074b5388` (2022-05-12): fix from 14.0
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendance_late`
-- Source digest: `sha256:7e6dbc240fec69aaf0c88dcb72ed6000480be8a34c6b67dd343e820409779a93`
-- Generated at: `2026-12-25T18:06:06+00:00`
+- Source digest: `sha256:a82445195cdb0cc71879340852eefb27dcd87d701d1994561bcd6a380b7af793`
+- Generated at: `2026-12-25T22:54:07+00:00`
 - Generator: `polimex_module_knowledge`

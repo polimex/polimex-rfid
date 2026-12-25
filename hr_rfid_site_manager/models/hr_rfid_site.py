@@ -1,8 +1,15 @@
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 # What decides which doors the access group of a site opens, besides the doors.
 STRUCTURE_FIELDS = {'make_access_group', 'parent_id', 'active'}
+COUNTED_WITH_THOSE_BELOW = {
+    'webstack_count': 'webstack_ids',
+    'controller_count': 'controller_ids',
+    'door_count': 'door_ids',
+    'access_group_count': 'access_group_ids',
+    'alarm_line_group_count': 'alarm_line_group_ids',
+}
 
 
 class HrRFIDSite(models.Model):
@@ -132,29 +139,34 @@ Useful for: Building access, department access, or hierarchical permissions."""
         help="Number of child sites under this site in the hierarchy."
     )
     webstack_count = fields.Integer(
-        compute='_compute_count', 
+        compute='_compute_count',
+        recursive=True,
         string="Module Count",
-        help="Number of RFID communication modules (webstacks) at this site."
+        help="Number of RFID communication modules (webstacks) at this site and the sites below it."
     )
     controller_count = fields.Integer(
-        compute='_compute_count', 
+        compute='_compute_count',
+        recursive=True,
         string="Controller Count",
-        help="Number of RFID controllers at this site."
+        help="Number of RFID controllers at this site and the sites below it."
     )
     door_count = fields.Integer(
-        compute='_compute_count', 
+        compute='_compute_count',
+        recursive=True,
         string="Door Count",
-        help="Number of doors and access points at this site."
+        help="Number of doors and access points at this site and the sites below it."
     )
     access_group_count = fields.Integer(
-        compute='_compute_count', 
+        compute='_compute_count',
+        recursive=True,
         string="Access Group Count",
-        help="Number of access control groups created for this site."
+        help="Number of access groups linked to this site and the sites below it."
     )
     alarm_line_group_count = fields.Integer(
-        compute='_compute_count', 
+        compute='_compute_count',
+        recursive=True,
         string="Alarm Line Group Count",
-        help="Number of security alarm groups configured for this site."
+        help="Number of security alarm groups configured for this site and the sites below it."
     )
 
     _no_loop = models.Constraint(
@@ -166,15 +178,26 @@ Useful for: Building access, department access, or hierarchical permissions."""
         'The site name must be unique.',
     )
 
-    @api.depends('child_ids', 'webstack_ids', 'controller_ids', 'door_ids', 'access_group_ids', 'alarm_line_group_ids')
+    def _at_this_site_domain(self):
+        """What is at the site or at any site below it: the lists that its
+        buttons open show it, and the numbers on them count it."""
+        self.ensure_one()
+        return [('site_id', 'child_of', self.id)]
+
+    @api.depends(
+        'child_ids',
+        'webstack_ids', 'child_ids.webstack_count',
+        'controller_ids', 'child_ids.controller_count',
+        'door_ids', 'child_ids.door_count',
+        'access_group_ids', 'child_ids.access_group_count',
+        'alarm_line_group_ids', 'child_ids.alarm_line_group_count',
+    )
     def _compute_count(self):
         for site in self:
             site.child_count = len(site.child_ids)
-            site.webstack_count = len(site.webstack_ids)
-            site.controller_count = len(site.controller_ids)
-            site.door_count = len(site.door_ids)
-            site.access_group_count = len(site.access_group_ids)
-            site.alarm_line_group_count = len(site.alarm_line_group_ids)
+            saved = site._origin
+            for count, equipment in COUNTED_WITH_THOSE_BELOW.items():
+                site[count] = site[equipment].search_count(saved._at_this_site_domain()) if saved else 0
 
     @api.depends('name', 'parent_id.complete_name')
     def _compute_complete_name(self):
@@ -377,6 +400,44 @@ Useful for: Building access, department access, or hierarchical permissions."""
                 "access group and save, change the company, then switch the option on again.",
                 sites=', '.join(groups.made_by_site_id.mapped('complete_name'))))
 
+    def _keep_groups_taken_off(self, value, option_stays):
+        """The new value of the access groups of these sites, so that a group
+        that falls out leaves the site and stays with its people. The ORM would
+        delete it, as it is deleted together with its site.
+
+        :param value: anything the ORM takes for the field
+        :param option_stays: False when Make access group is switched off in
+            the same save: the own group is then deleted with the option
+        :return: list of commands
+        """
+        if not isinstance(value, list) or (value and not isinstance(value[0], (list, tuple))):
+            value = [Command.set(list(getattr(value, 'ids', value) or []))]
+        groups = self.with_context(active_test=False).access_group_ids
+        staying = set(groups.ids)
+        commands = []
+        for command in value:
+            operation = command[0]
+            if operation in (Command.CLEAR, Command.SET):
+                staying = set(command[2]) if operation == Command.SET else set()
+                commands += [Command.link(group_id) for group_id in staying]
+            elif operation == Command.UNLINK:
+                staying.discard(command[1])
+            else:
+                if operation == Command.LINK:
+                    staying.add(command[1])
+                commands.append(command)
+        taken_off = groups.filtered(lambda group: group.id not in staying)
+        own = taken_off.filtered(lambda group: group.made_by_site_id in self)
+        if own and option_stays:
+            raise UserError(self.env._(
+                "%(groups)s belongs to the site and follows its doors. Switch off Make access group to "
+                "delete it, or open the group and empty its Site to keep it as a group of your own.",
+                groups=', '.join(own.mapped('name'))))
+        return [Command.update(group.id, {'site_id': False}) for group in taken_off - own] + [
+            command for command in commands
+            if command[0] != Command.LINK or command[1] in staying
+        ]
+
     @api.model_create_multi
     def create(self, vals_list):
         sites = super().create(vals_list)
@@ -386,6 +447,9 @@ Useful for: Building access, department access, or hierarchical permissions."""
     def write(self, vals):
         if 'company_id' in vals and vals.get('make_access_group', True):
             self._check_company_of_own_groups(vals['company_id'])
+        if 'access_group_ids' in vals:
+            vals = dict(vals, access_group_ids=self._keep_groups_taken_off(
+                vals['access_group_ids'], vals.get('make_access_group', True)))
         old_parents = self.parent_id
         switched_off = self.browse()
         if not vals.get('make_access_group', True):
@@ -445,31 +509,31 @@ Useful for: Building access, department access, or hierarchical permissions."""
     def open_door_list_action(self):
         self.ensure_one()
         action = self.env['ir.actions.act_window']._for_xml_id('hr_rfid.hr_rfid_door_action')
-        action['domain'] = [('site_id', 'child_of', self.id)]
+        action['domain'] = self._at_this_site_domain()
         return action
 
     def open_controller_list_action(self):
         self.ensure_one()
         action = self.env['ir.actions.act_window']._for_xml_id('hr_rfid.hr_rfid_ctrl_action')
-        action['domain'] = [('site_id', 'child_of', self.id)]
+        action['domain'] = self._at_this_site_domain()
         return action
 
     def open_webstack_list_action(self):
         self.ensure_one()
         action = self.env['ir.actions.act_window']._for_xml_id('hr_rfid.hr_rfid_webstack_action')
-        action['domain'] = [('site_id', 'child_of', self.id)]
+        action['domain'] = self._at_this_site_domain()
         return action
 
     def open_access_group_list_action(self):
         self.ensure_one()
         action = self.env['ir.actions.act_window']._for_xml_id('hr_rfid.hr_rfid_access_group_action')
-        action['domain'] = [('site_id', 'child_of', self.id)]
+        action['domain'] = self._at_this_site_domain()
         return action
 
     def open_alarm_line_group_list_action(self):
         self.ensure_one()
         action = self.env['ir.actions.act_window']._for_xml_id('hr_rfid.hr_rfid_ctrl_alarm_group_action')
-        action['domain'] = [('site_id', 'child_of', self.id)]
+        action['domain'] = self._at_this_site_domain()
         return action
 
     def arm(self):

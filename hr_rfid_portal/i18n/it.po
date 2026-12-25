@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-23 11:19+0000\n"
-"PO-Revision-Date: 2026-03-23 20:54\n"
+"PO-Revision-Date: 2026-12-26 00:42\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -59,7 +59,7 @@ msgstr "URL Portale Cliente"
 #: model:ir.model.fields,field_description:hr_rfid_portal.field_hr_rfid_card__display_name
 #: model:ir.model.fields,field_description:hr_rfid_portal.field_ir_actions_report__display_name
 msgid "Display Name"
-msgstr "Nome Visualizzato"
+msgstr "Nome visualizzato"
 
 #. module: hr_rfid_portal
 #: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_user_event_table
@@ -223,3 +223,13 @@ msgstr "Non è possibile %s %s campi nella scheda."
 #: code:addons/hr_rfid_portal/models/hr_rfid_card.py:0
 msgid "You have not write access of %s field."
 msgstr "Non hai accesso in scrittura al campo %s."
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_portal
+msgid "RFID Portal Access"
+msgstr "Accesso al portale RFID"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_portal
+msgid "RFID System Portal plugin"
+msgstr "Plugin del portale per il sistema RFID"

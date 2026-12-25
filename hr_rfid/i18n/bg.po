@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-25 23:44\n"
+"PO-Revision-Date: 2026-12-26 00:13\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -2205,6 +2205,7 @@ msgstr "Може да бъде променен"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_acc_grs_wiz
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_def_acc_gr_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_def_acc_gr_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_mass_acc_grs_wiz
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_add_doors_wiz
@@ -2893,6 +2894,7 @@ msgstr "Фирми"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_emergency_group__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__company_id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__company_id
@@ -3905,6 +3907,11 @@ msgid "Delete Last Event"
 msgstr "Изтриване на последното събитие"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__is_denied
+msgid "Denied"
+msgstr "Отказан"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_digest_digest__kpi_hr_rfid_denied
 msgid "Denied Events"
 msgstr "Отхвърлени събития"
@@ -3960,11 +3967,6 @@ msgstr "Отдели"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid "Departments (default)"
 msgstr "Отдели (по подразбиране)"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_view_form
-msgid "Departments and employee tags that are allowed inside this zone. The anti-passback engine rejects card swipes from anyone outside these lists."
-msgstr "Отделите и таговете на служителите, разрешени в тази зона. Механизмът за анти-пасбек отхвърля преминаванията с карти на всеки, който не е включен в тези списъци."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -4738,11 +4740,6 @@ msgid "Enable visit counting to limit the number of times this access can be use
 msgstr "Активирайте броенето на посещенията, за да ограничите броя пъти, когато този достъп може да се използва. Полезно за еднократни пропуска, посещения с ограничена услуга или сценарии за плащане на влизане."
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
-msgid "Enable/disable this access group membership temporarily"
-msgstr "Временно активирайте/деактивирайте членството в тази група за достъп"
-
-#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__enabled
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_th_form_view
 msgid "Enabled"
@@ -5386,8 +5383,8 @@ msgstr "Групи с наследяване"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
-msgid "Groups grant doors and schedules to this employee. Membership can be time-limited (set Expiration) or temporarily disabled via the state toggle."
-msgstr "Групите предоставят врати и времеви графици на този служител. Членството може да бъде ограничено по время (задайте Изтичане) или временно деактивирано чрез превключвателя на състоянието."
+msgid "Groups grant doors and schedules to this employee. Membership can be time-limited with Activate on and Expiration. Active shows whether it works now."
+msgstr "Групите дават на този служител врати и времеви графици. Членството може да бъде ограничено във времето чрез „Активиране на“ и „Изтичане“. „Активен“ показва дали то действа в момента."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -7132,6 +7129,11 @@ msgstr "Нов ключ"
 #: model:ir.model.fields,help:hr_rfid.field_hr_department__hr_rfid_default_access_group
 msgid "New employees in this department will automatically receive this access group. This ensures they have the basic door access needed for their work area from day one."
 msgstr "Новите служители в този отдел автоматично ще получат тази група достъп. Това гарантира, че те ще имат основния достъп до вратите, необходим за работната им зона от първия ден."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_def_acc_gr_wiz
+msgid "New employees of this department will receive this access group. Its employees who have no access group yet receive it now."
+msgstr "Новите служители в този отдел ще получават тази група за достъп. Служителите в отдела, които все още нямат група за достъп, я получават сега."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_replace_wiz__destination_webstack_id
@@ -9275,16 +9277,6 @@ msgid "Responsible User"
 msgstr "Отговорен потребител"
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__permitted_employee_category_ids
-msgid "Restrict zone access to employees with specific tags/categories. Only employees with at least one of the selected tags will be tracked. Leave empty to allow all employees. Useful for access control based on roles (e.g., 'Manager', 'Contractor', 'Visitor')."
-msgstr "Ограничете достъпа до зоната за служители със специфични етикети/категории. Само служители с поне един от избраните етикети ще бъдат проследявани. Оставете празно, за да разрешите на всички служители. Полезно за контрол на достъпа въз основа на роли (напр. 'Мениджър', 'Изпълнител', 'Посетител')."
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__permitted_department_ids
-msgid "Restrict zone access to specific departments. Only employees from selected departments will be tracked in this zone. Leave empty to allow all departments. This is useful for creating department-specific areas like 'IT Server Room' or 'HR Records Room'."
-msgstr "Ограничете достъпа до зоната за конкретни отдели. Само служители от избраните отдели ще бъдат проследявани в тази зона. Оставете празно, за да разрешите всички отдели. Това е полезно за създаване на зони, специфични за отдели, като 'Сървърно помещение на ИТ' или 'Архив на ЧР'."
-
-#. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_command_right_mixin
 msgid "Right to command doors, alarm lines and emergencies"
 msgstr "Право за подаване на команди към врати, алармени линии и аварийни режими"
@@ -9634,6 +9626,12 @@ msgid "Serial number reported by the discovered module - used as the unique key 
 msgstr "Сериен номер, отчетен от открития модул - използва се като уникален ключ при добавянето на модула към списъка с регистрирани модули."
 
 #. module: hr_rfid
+#: model:ir.actions.act_window,name:hr_rfid.hr_rfid_department_add_default_access_group_action
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_def_acc_gr_wiz
+msgid "Set Default Access Group"
+msgstr "Задаване на група за достъп по подразбиране"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_department_form_inherit_hr_rfid
 msgid "Set Default Access group"
 msgstr "Задаване на група за достъп по подразбиране"
@@ -9647,6 +9645,11 @@ msgstr "Задаване на група за достъп по подразби
 #: model:ir.model.fields,help:hr_rfid.field_hr_department_mass_wiz__expiration
 msgid "Set an expiration date for these access rights (optional). Perfect for temporary projects, visitor access, or time-limited assignments. Leave empty for permanent access."
 msgstr "Задайте дата на изтичане за тези права за достъп (по избор). Идеално за временни проекти, достъп на посетители или задачи с ограничен срок. Оставете празно за постоянен достъп."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_add_def_acc_gr_wiz
+msgid "Set as Default"
+msgstr "Задаване по подразбиране"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_form_view
@@ -9665,8 +9668,8 @@ msgstr "Задава се при команда, която чете реда \"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__waits_for_start
-msgid "Set on the form while the chosen start is ahead. It tells a card that waits for its start from one that somebody stopped, also when the start comes before the form is saved."
-msgstr "Задава се във формуляра, докато избраното начало предстои. Отличава карта, която чака своето начало, от карта, която някой е спрял, включително когато началото настъпи преди запазването на формуляра."
+msgid "Set on the form while the card has to wait: its start is ahead, or its holder may not use it yet. It tells such a card from one that somebody stopped, also when the start comes before the form is saved."
+msgstr "Задава се във формуляра, докато картата трябва да изчака: началото ѝ предстои или притежателят ѝ все още няма право да я използва. Така тази карта се отличава от карта, която някой е спрял, включително когато началото настъпи преди запазването на формуляра."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_department_change_default_access_group_action
@@ -10539,6 +10542,12 @@ msgstr "Картата е готова за употреба. Всичко е з
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "The card was off without a start date and without a note of who stopped it. It is noted as stopped by hand and stays off. If the person uses it, switch it on."
+msgstr "Картата беше изключена без начална дата и без отбелязано кой я е спрял. Тя е отбелязана като спряна ръчно и остава изключена. Ако лицето я използва, включете я."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_barcode_scan.py:0
 msgid "The clock of the module is not set"
 msgstr "Часовникът на модула не е сверен"
@@ -10577,6 +10586,11 @@ msgstr "Командата е маркирана за повторно изпъ�
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__webstack_id
 msgid "The communication module (webstack) that connects to the physical controller. This module acts as a bridge between the system and the RFID hardware."
 msgstr "Комуникационният модул (webstack), който се свързва с физическия контролер. Този модул действа като мост между системата и RFID хардуера."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__company_id
+msgid "The company of the person. For a card nobody has, and for a contact of no company, the one that owns the door."
+msgstr "Фирмата на лицето. За карта, която никой не притежава, и за контакт без фирма - фирмата, на която принадлежи вратата."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__company_id
@@ -11047,6 +11061,11 @@ msgid "The pass written when the module confirmed that the door opened. This is 
 msgstr "Преминаването, записано, когато модулът е потвърдил, че вратата се е отворила. Именно то се отчита за присъствията и посещенията."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__is_denied
+msgid "The person was refused: the door did not open, or the zone was not armed or disarmed."
+msgstr "На лицето беше отказано: вратата не се отвори или зоната не беше поставена под охрана, съответно свалена от охрана."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__controller_id
 msgid "The physical RFID controller device that manages card readers and access control. This is the hardware unit installed at doors or access points."
 msgstr "Физическото RFID контролно устройство, което управлява четците за карти и контрола на достъпа. Това е хардуерният модул, инсталиран на вратите или точките за достъп."
@@ -11349,6 +11368,21 @@ msgstr "Валидаторите се изпробват в този ред; р�
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__webstack_id
 msgid "The webstack module that connects this door's controller to the system. This manages the network communication with the physical hardware."
 msgstr "Уебстек модулът, който свързва контролера на тази врата със системата. Той управлява мрежовата комуникация с физическия хардуер."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_view_form
+msgid "The zone follows only employees of these departments who have one of these tags. An empty list sets no limit. Doors still open for everyone whose access groups allow it."
+msgstr "Зоната следи само служителите от тези отдели, които имат някой от тези етикети. Празен списък не поставя ограничение. Вратите продължават да се отварят за всички, чиито групи за достъп го позволяват."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__permitted_department_ids
+msgid "The zone follows only employees of these departments. Leave empty to follow all departments. The doors still open for everyone whose access groups allow it."
+msgstr "Зоната следи само служителите от тези отдели. Оставете празно, за да се следят всички отдели. Вратите продължават да се отварят за всички, чиито групи за достъп го позволяват."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__permitted_employee_category_ids
+msgid "The zone follows only employees with at least one of these tags. Leave empty to follow all employees. The doors still open for everyone whose access groups allow it."
+msgstr "Зоната следи само служителите с поне един от тези етикети. Оставете празно, за да се следят всички служители. Вратите продължават да се отварят за всички, чиито групи за достъп го позволяват."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_notification__zone_id

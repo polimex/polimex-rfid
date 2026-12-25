@@ -11,7 +11,7 @@
 
     # for the full list
     'category': 'Administration',
-    'version': '19.0.1.5.13',
+    'version': '19.0.1.5.14',
     'license': 'AGPL-3',
 
     # any module necessary for this one to work correctly

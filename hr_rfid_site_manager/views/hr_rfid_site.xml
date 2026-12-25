@@ -124,39 +124,39 @@
                             </div>
                         </group>
                         <notebook>
-                            <page name="access_group_list" string="Access Groups" invisible="not access_group_ids">
+                            <page name="access_group_list" string="Access Groups">
                                 <p class="text-muted">
-                                    Access groups assigned to this site. Only groups not yet attached to another site are listed below.
+                                    Access groups assigned to this site. Only groups not yet attached to another site can be added. A group taken off the site stays with its people.
                                 </p>
-                                <field name="access_group_ids" nolabel="1"
+                                <field name="access_group_ids" nolabel="1" widget="many2many"
                                        domain="[('site_id','=',False)]"/>
                             </page>
-                            <page name="door_list" string="Doors" invisible="not door_ids">
+                            <page name="door_list" string="Doors">
                                 <p class="text-muted">
                                     Physical doors that belong to this site. A door can be on at most one site at a time.
                                 </p>
                                 <field name="door_ids" nolabel="1" widget="many2many_tags"
                                        domain="[('site_id','=',False)]"/>
                             </page>
-                            <page name="ctrl_list" string="Controllers" invisible="not controller_ids">
+                            <page name="ctrl_list" string="Controllers">
                                 <p class="text-muted">
                                     RFID controllers (iCON boards) classified under this site. The controller's webstack typically stays in the same site as its controllers.
                                 </p>
-                                <field name="controller_ids" nolabel="1"
+                                <field name="controller_ids" nolabel="1" widget="many2many"
                                        domain="[('site_id','=',False)]"/>
                             </page>
-                            <page name="module_list" string="Modules" invisible="not webstack_ids">
+                            <page name="module_list" string="Modules">
                                 <p class="text-muted">
                                     Webstack network modules (the hubs that talk to the controllers) located at this site.
                                 </p>
-                                <field name="webstack_ids" nolabel="1"
+                                <field name="webstack_ids" nolabel="1" widget="many2many"
                                        domain="[('site_id','=',False)]"/>
                             </page>
-                            <page name="alarm_group_list" string="Alarm Line Groups" invisible="not alarm_line_group_ids">
+                            <page name="alarm_group_list" string="Alarm Line Groups">
                                 <p class="text-muted">
                                     Alarm line groups (zones) wired to controllers on this site. Useful for filtering security events by location.
                                 </p>
-                                <field name="alarm_line_group_ids" nolabel="1"
+                                <field name="alarm_line_group_ids" nolabel="1" widget="many2many"
                                        domain="[('site_id','=',False)]"/>
                             </page>
                         </notebook>

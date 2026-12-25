@@ -1,8 +1,9 @@
 /** @odoo-module **/
 
-import {expect, test, beforeEach} from "@odoo/hoot";
+import {expect, test} from "@odoo/hoot";
 import {click, queryAllTexts} from "@odoo/hoot-dom";
 import {animationFrame} from "@odoo/hoot-mock";
+import {defineMailModels} from "@mail/../tests/mail_test_helpers";
 import {
     asyncStep,
     defineModels,
@@ -32,9 +33,8 @@ class HrRfidSite extends models.Model {
     };
 }
 
-beforeEach(() => {
-    defineModels([HrRfidSite]);
-});
+defineMailModels();
+defineModels([HrRfidSite]);
 
 test("site_chart widget loads and renders the hierarchy", async () => {
     onRpc("hr.rfid.site", "get_site_hierarchy", () => ({
@@ -60,7 +60,10 @@ test("site_chart parent block appears when parent is set", async () => {
         children: [],
     }));
 
-    HrRfidSite._records = [{id: 2, name: "Floor 1", parent_id: 1}];
+    HrRfidSite._records = [
+        {id: 1, name: "Main Building", parent_id: false},
+        {id: 2, name: "Floor 1", parent_id: 1},
+    ];
 
     await mountView({type: "form", resModel: "hr.rfid.site", resId: 2});
     await animationFrame();

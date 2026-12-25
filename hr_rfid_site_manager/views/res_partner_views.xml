@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <!-- Inherit Form View to Modify it -->
         <record id="hr_view_partner_form_inherit_rfid_site" model="ir.ui.view">
             <field name="name">hr.view.partner.form.inherit.rfid.site</field>
@@ -19,11 +18,20 @@
                         <field name="site_ids" widget="many2many_tags"/>
                     </page>
                 </notebook>
+                <!-- The groups of other sites are not offered. Two fields, because
+                     only who works with sites has the sites on the form. -->
+                <xpath expr="//field[@name='hr_rfid_access_group_ids']/list/field[@name='access_group_id']" position="after">
+                    <field name="access_group_id"
+                           groups="hr_rfid_site_manager.group_guard"
+                           domain="parent.site_ids and ['|', ('site_id', '=', False), ('site_id', 'child_of', parent.site_ids)] or []"/>
+                </xpath>
+                <xpath expr="//field[@name='hr_rfid_access_group_ids']/list/field[@name='access_group_id'][1]" position="attributes">
+                    <attribute name="groups">!hr_rfid_site_manager.group_guard</attribute>
+                </xpath>
                 <xpath expr="//page[@name='rfid_main_page']" position="attributes">
                     <attribute name="groups">hr_rfid.hr_rfid_group_officer,hr_rfid_site_manager.group_own_sites</attribute>
                 </xpath>
             </field>
         </record>
 
-    </data>
 </odoo>

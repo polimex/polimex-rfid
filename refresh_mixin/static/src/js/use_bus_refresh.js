@@ -7,6 +7,9 @@ import {Deferred} from "@web/core/utils/concurrency";
 import {useService} from "@web/core/utils/hooks";
 import {user} from "@web/core/user";
 
+const DEFAULT_INTERVAL = 2000;
+const DEFAULT_SPREAD = 1000;
+
 /**
  * Subscribe a view controller to the `polimex.<resModel>` bus channel and reload
  * its model when records change or are created. Returns nothing — meant to be
@@ -23,7 +26,10 @@ import {user} from "@web/core/user";
  *
  * Options for a view that is not a list of records (a map, a dashboard):
  *  - minInterval: milliseconds between the starts of two reloads. What arrives
- *    earlier is held back and reloaded once, when the time is up.
+ *    earlier is held back and reloaded once, when the time is up. Without it a
+ *    screen waits DEFAULT_INTERVAL between two reloads, and before each one up
+ *    to DEFAULT_SPREAD more, different for every screen: all of them hear the
+ *    same notice at once and must not all ask the server at once.
  *  - reload(recordIds): called instead of `model.load()` with the ids of all
  *    records changed since the last call, visible or not. `null` means "read
  *    everything": a record was created, or the previous reload failed. Its
@@ -34,9 +40,12 @@ export function useBusRefresh({
     resModel,
     model,
     reloadOnAnyChange = false,
-    minInterval = 0,
+    minInterval,
     reload = null,
 }) {
+    const interval = minInterval ?? DEFAULT_INTERVAL;
+    // Who chose an interval decided how often: nothing is added to it.
+    const spread = minInterval === undefined ? DEFAULT_SPREAD : 0;
     const component = useComponent();
     const busService = useService("bus_service");
     const channelName = `polimex.${resModel}`;
@@ -45,6 +54,7 @@ export function useBusRefresh({
     let wanted = null;
     let running = false;
     let holdBack = null;
+    let spreadIsOver = false;
     let previousFailed = false;
 
     const isAlive = () => status(component) !== "destroyed";
@@ -92,10 +102,23 @@ export function useBusRefresh({
     const isReplaced = ({replaced}, reloaded) =>
         Promise.race([Promise.resolve(reloaded).then(() => false), replaced]);
 
+    const runAfter = (delay) => {
+        holdBack = browser.setTimeout(() => {
+            holdBack = null;
+            run();
+        }, delay);
+    };
+
     const run = async () => {
         if (running || holdBack || !wanted) {
             return;
         }
+        if (spread && !spreadIsOver) {
+            spreadIsOver = true;
+            runAfter(Math.random() * spread);
+            return;
+        }
+        spreadIsOver = false;
         running = true;
         try {
             // Whatever is already on its way lands first, so the reload
@@ -110,11 +133,8 @@ export function useBusRefresh({
             const recordIds =
                 wanted.everything || previousFailed ? null : [...wanted.ids];
             wanted = null;
-            if (minInterval) {
-                holdBack = browser.setTimeout(() => {
-                    holdBack = null;
-                    run();
-                }, minInterval);
+            if (interval) {
+                runAfter(interval);
             }
             previousFailed = true;
             const before = lastRead;

@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-05 16:53+0000\n"
-"PO-Revision-Date: 2026-12-25 18:54\n"
+"PO-Revision-Date: 2026-12-26 00:53\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -15,6 +15,19 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: hr_rfid_site_manager
+#. odoo-python
+#: code:addons/hr_rfid_site_manager/models/hr_rfid_site.py:0
+msgid ""
+"%(groups)s belongs to the site and follows its doors. Switch off Make access"
+" group to delete it, or open the group and empty its Site to keep it as a "
+"group of your own."
+msgstr ""
+"Η ομάδα %(groups)s ανήκει στον χώρο και ακολουθεί τις πόρτες του. "
+"Απενεργοποιήστε τη «Δημιουργία ομάδας πρόσβασης» για να τη διαγράψετε ή "
+"ανοίξτε την ομάδα και αδειάστε το πεδίο «Χώρος» για να τη διατηρήσετε ως "
+"δική σας ομάδα."
 
 #. module: hr_rfid_site_manager
 #. odoo-python
@@ -71,10 +84,11 @@ msgstr "Ομάδες πρόσβασης"
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
 msgid ""
 "Access groups assigned to this site. Only groups not yet attached to another"
-" site are listed below."
+" site can be added. A group taken off the site stays with its people."
 msgstr ""
-"Ομάδες πρόσβασης που έχουν ανατεθεί σε αυτόν τον χώρο. Παρακάτω εμφανίζονται"
-" μόνο οι ομάδες που δεν είναι ακόμη συνδεδεμένες με άλλο χώρο."
+"Ομάδες πρόσβασης που έχουν ανατεθεί σε αυτόν τον χώρο. Μπορούν να προστεθούν"
+" μόνο ομάδες που δεν έχουν συνδεθεί ακόμη με άλλο χώρο. Μια ομάδα που "
+"αφαιρείται από τον χώρο παραμένει στα άτομα που ανήκουν σε αυτήν."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__access_group_ids
@@ -333,6 +347,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_ctrl__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_ctrl_alarm_group__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_door__display_name
+#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_system__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_user__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_webstack__display_name
@@ -387,6 +402,7 @@ msgstr "Έχει Μήνυμα"
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_ctrl__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_ctrl_alarm_group__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_door__id
+#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_system__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_user__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_webstack__id
@@ -545,21 +561,25 @@ msgstr "Αριθμός Ενεργειών"
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__webstack_count
-msgid "Number of RFID communication modules (webstacks) at this site."
+msgid ""
+"Number of RFID communication modules (webstacks) at this site and the sites "
+"below it."
 msgstr ""
-"Αριθμός αρθρωμάτων επικοινωνίας RFID (webstacks) σε αυτή την εγκατάσταση."
+"Αριθμός μονάδων επικοινωνίας RFID (webstacks) σε αυτόν τον χώρο και στους "
+"χώρους κάτω από αυτόν."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__controller_count
-msgid "Number of RFID controllers at this site."
-msgstr "Αριθμός ελεγκτών RFID σε αυτή την εγκατάσταση."
+msgid "Number of RFID controllers at this site and the sites below it."
+msgstr ""
+"Αριθμός ελεγκτών RFID σε αυτόν τον χώρο και στους χώρους κάτω από αυτόν."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__access_group_count
-msgid "Number of access control groups created for this site."
+msgid "Number of access groups linked to this site and the sites below it."
 msgstr ""
-"Αριθμός ομάδων ελέγχου πρόσβασης που έχουν δημιουργηθεί για αυτή την "
-"εγκατάσταση."
+"Αριθμός ομάδων πρόσβασης που είναι συνδεδεμένες με αυτόν τον χώρο και τους "
+"χώρους κάτω από αυτόν."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__child_count
@@ -568,8 +588,10 @@ msgstr "Αριθμός υποεγκαταστάσεων κάτω από αυτή
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__door_count
-msgid "Number of doors and access points at this site."
-msgstr "Αριθμός πορτών και σημείων πρόσβασης σε αυτή την εγκατάσταση."
+msgid "Number of doors and access points at this site and the sites below it."
+msgstr ""
+"Αριθμός πορτών και σημείων πρόσβασης σε αυτόν τον χώρο και στους χώρους κάτω"
+" από αυτόν."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__message_has_error_counter
@@ -588,10 +610,12 @@ msgstr "Αριθμός μηνυμάτων με σφάλμα παράδοσης"
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__alarm_line_group_count
-msgid "Number of security alarm groups configured for this site."
+msgid ""
+"Number of security alarm groups configured for this site and the sites below"
+" it."
 msgstr ""
-"Αριθμός ομάδων συναγερμού ασφαλείας που έχουν διαμορφωθεί για αυτή την "
-"εγκατάσταση."
+"Αριθμός ομάδων συναγερμού ασφαλείας που έχουν διαμορφωθεί για αυτόν τον χώρο"
+" και τους χώρους κάτω από αυτόν."
 
 #. module: hr_rfid_site_manager
 #: model:res.groups,name:hr_rfid_site_manager.group_own_sites
@@ -673,6 +697,11 @@ msgid "RFID Site"
 msgstr "Εγκατάσταση RFID"
 
 #. module: hr_rfid_site_manager
+#: model:ir.model,name:hr_rfid_site_manager.model_hr_rfid_event_system
+msgid "RFID System Event"
+msgstr "Συμβάν Συστήματος RFID"
+
+#. module: hr_rfid_site_manager
 #: model:ir.model,name:hr_rfid_site_manager.model_hr_rfid_event_user
 msgid "RFID User Event"
 msgstr "Συμβάν Χρήστη RFID"
@@ -738,6 +767,7 @@ msgstr "Εμφάνιση πορτών"
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_ctrl__site_id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_ctrl_alarm_group__site_id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_door__site_id
+#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_system__site_id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_user__site_id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_webstack__site_id
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.view_site_filter
@@ -1061,6 +1091,15 @@ msgid ""
 msgstr ""
 "Μονάδες δικτύου Webstack (οι κόμβοι που επικοινωνούν με τους ελεγκτές) που "
 "βρίσκονται σε αυτόν τον χώρο."
+
+#. module: hr_rfid_site_manager
+#: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_event_system__site_id
+msgid ""
+"Where it happened: the site of the door, else of the controller, else of the"
+" module."
+msgstr ""
+"Πού συνέβη: ο χώρος της πόρτας, διαφορετικά του ελεγκτή, διαφορετικά της "
+"μονάδας."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model,name:hr_rfid_site_manager.model_hr_rfid_webstack_replace_wiz

@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
-import {expect, test} from "@odoo/hoot";
-import {animationFrame} from "@odoo/hoot-mock";
+import {describe, expect, test} from "@odoo/hoot";
+import {advanceTime, animationFrame} from "@odoo/hoot-mock";
 import {
     MockServer,
     contains,
@@ -12,6 +12,8 @@ import {
     mountView,
 } from "@web/../tests/web_test_helpers";
 import "@refresh_mixin/js/hierarchy_refresh_view";
+
+describe.current.tags("desktop", "refresh_mixin");
 
 class Zone extends models.Model {
     _name = "x.zone";
@@ -59,6 +61,7 @@ test("a branch the user opened stays open when the hierarchy refreshes", async (
 
     MockServer.env["x.zone"].write([4], {name: "Meeting room"});
     handlers["polimex.x.zone.record_changed"]({record_ids: [4]});
+    await advanceTime(1000); // within a second of the change
     await animationFrame();
     await animationFrame();
     expect(".o_hierarchy_node").toHaveCount(4);

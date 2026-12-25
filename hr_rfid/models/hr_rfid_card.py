@@ -125,8 +125,8 @@ class HrRfidCard(models.Model):
 
     waits_for_start = fields.Boolean(
         store=False,
-        help='Set on the form while the chosen start is ahead. It tells a card that waits for its start from one '
-             'that somebody stopped, also when the start comes before the form is saved.',
+        help='Set on the form while the card has to wait: its start is ahead, or its holder may not use it yet. '
+             'It tells such a card from one that somebody stopped, also when the start comes before the form is saved.',
     )
 
     cloud_card = fields.Boolean(
@@ -151,7 +151,7 @@ class HrRfidCard(models.Model):
         help='List of all doors this card currently has access to, based on the owner\'s access groups and the card\'s active status. This is automatically calculated.',
     )
 
-    door_count = fields.Char('Door Count', compute='_compute_door_ids', help='Total number of doors this card can open. Shown as a statistic on the card form.')
+    door_count = fields.Integer(compute='_compute_door_ids', help='Total number of doors this card can open. Shown as a statistic on the card form.')
 
     pin_code = fields.Char(compute='_compute_pin_code', groups='hr_rfid.hr_rfid_group_officer', help='The PIN code associated with this card\'s owner. Used for doors that require both card and PIN for extra security.')
 
@@ -350,13 +350,59 @@ class HrRfidCard(models.Model):
     def _check_activate_on(self):
         now = fields.Datetime.now()
         for c in self:
+            if (c._origin.active or not c._origin) and not (c.active or c.waits_for_start):
+                # Switched off by hand in this form, not by a start ahead. No
+                # start switches it on here; saved with one that is ahead, it
+                # waits for it.
+                continue
             if c._origin and c.activate_on == c._origin.activate_on:
                 # Put back as it was: so is the card, stopped or not.
                 c.active = c._origin.active
                 c.waits_for_start = False
                 continue
-            c.active = c.activate_on and c.activate_on <= now
-            c.waits_for_start = c.activate_on and c.activate_on > now
+            if not c.activate_on:
+                # No start: the card works at once. One that somebody stopped,
+                # or whose period is over, does not begin again by that - also
+                # when the end is taken away in the same form.
+                end = c.deactivate_on or c._origin.deactivate_on
+                over = end and end <= now
+                works = c._origin.active or not (c._origin.stopped_by or over)
+                c.active = works and c._begins_now()
+                c.waits_for_start = works and not c.active
+                continue
+            c.active = c.activate_on <= now and c._begins_now()
+            c.waits_for_start = not c.active
+
+    def _begins_now(self):
+        """Switched on in its form, a card that must wait stays off, as does
+        the card of an archived person and one that is given to another: the
+        check of every minute starts it when it may, and knows whose it is."""
+        self.ensure_one()
+        card = self._origin
+        if not card or card.active:
+            return True
+        return not self._goes_to_another() and card.sudo().get_owner().active and bool(card._that_may_begin())
+
+    def _goes_to_another(self):
+        """Another person is chosen in the form, or none yet."""
+        return self.employee_id._origin != self._origin.employee_id or self.contact_id._origin != self._origin.contact_id
+
+    @api.onchange('employee_id', 'contact_id')
+    def _check_the_next_holder(self):
+        for c in self:
+            if c._origin and not c._origin.active and c.active and c._goes_to_another():
+                # The new start was chosen before the person.
+                c.active = False
+                c.waits_for_start = True
+
+    def _told_stopped_at_the_update(self):
+        """Say in the history of each card why it reads "By hand"."""
+        for company, cards in self.grouped('company_id').items():
+            # Read by the people of the company; an update has no language.
+            cards = cards.with_context(lang=(company or self.env.company).partner_id.lang)
+            cards._message_log_batch(bodies=dict.fromkeys(cards.ids, cards.env._(
+                'The card was off without a start date and without a note of who stopped it. '
+                'It is noted as stopped by hand and stays off. If the person uses it, switch it on.')))
 
     @api.depends('employee_id.hr_rfid_pin_code', 'contact_id.hr_rfid_pin_code')
     def _compute_pin_code(self):
@@ -485,16 +531,22 @@ class HrRfidCard(models.Model):
         else:
             self.filtered('active').write({'active': False, 'stopped_by': 'owner'})
 
-    @api.model
     def _on_when_saved(self, vals):
-        """The form switched the card off because its start was ahead. It is on
-        when the start has come by the time the form is saved."""
+        """The form switched the card off because it has to wait: for a start
+        ahead, or for the check of every minute. When the start has come by the
+        time the form is saved, a new card is on, and one that was here is left
+        to that check, which knows whether it may begin."""
         if 'waits_for_start' not in vals:
             return vals
         vals = dict(vals)
         start = fields.Datetime.to_datetime(vals.get('activate_on'))
-        if vals.pop('waits_for_start') and start:
-            vals['active'] = start <= fields.Datetime.now()
+        if vals.pop('waits_for_start'):
+            if start and start > fields.Datetime.now():
+                vals['active'] = False
+            elif self:
+                vals.pop('active', None)
+            elif start:
+                vals['active'] = True
         return vals
 
     def _note_made_stopped(self):
@@ -529,6 +581,12 @@ class HrRfidCard(models.Model):
         # taken away, says nothing about using the card.
         new_start = self.filtered(lambda card: start and card.activate_on != start)
         new_end = self.filtered(lambda card: end and card.deactivate_on != end)
+        # Given to another person, it does not follow the one before; it stays
+        # stopped until somebody switches it on or gives it new dates.
+        of_the_one_before = self.filtered(
+            lambda card: card.stopped_by == 'owner'
+            and any(name in vals and card[name].id != (vals[name] or False)
+                    for name in ('employee_id', 'contact_id')))
         if 'active' in vals:
             # Saved to begin later it is not stopped, it waits for its date;
             # also when it waited for that date already.
@@ -539,8 +597,9 @@ class HrRfidCard(models.Model):
             # Not so a card stopped by hand: written as off, it stays lost.
             waits |= new_end.filtered(
                 lambda card: end > now and not card.active and not card.stopped_by)
-            note(waits.filtered(lambda card: card.stopped_by == 'hand'), False)
-            note((self - waits).filtered(lambda card: card.active or not card.stopped_by), 'hand')
+            note(waits.filtered(lambda card: card.stopped_by == 'hand' or card in of_the_one_before), False)
+            note((self - waits).filtered(
+                lambda card: card.active or not card.stopped_by or card in of_the_one_before), 'hand')
             return vals
         # New dates for a card stopped by hand: it is to be used again.
         note((new_start | new_end).filtered(lambda card: card.stopped_by == 'hand'), False)
@@ -550,10 +609,8 @@ class HrRfidCard(models.Model):
                 lambda card: not card.active and not card.stopped_by
                 and card.deactivate_on and card.deactivate_on <= now
                 and (card.activate_on or now) <= now), 'hand')
-        if vals.keys() & {'employee_id', 'contact_id'}:
-            # Given to another person, it does not follow the one before; it
-            # stays stopped until somebody switches it on.
-            note(self.filtered(lambda card: card.stopped_by == 'owner'), 'hand')
+        note(of_the_one_before & (new_start | new_end), False)
+        note(of_the_one_before - (new_start | new_end), 'hand')
         return vals
 
     def write(self, vals):
@@ -649,7 +706,7 @@ class HrRfidCard(models.Model):
         now = fields.Datetime.now()
         # The same moment as in card_ready().
         in_their_time = Domain([
-            ('activate_on', '<=', now),
+            '|', ('activate_on', '=', False), ('activate_on', '<=', now),
             '|', ('deactivate_on', '=', False), ('deactivate_on', '>', now),
             # The cards of an archived person wait for the person.
             '|', ('employee_id', '=', False), ('employee_id.active', '=', True),

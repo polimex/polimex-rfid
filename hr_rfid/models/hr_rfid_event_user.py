@@ -17,6 +17,8 @@ _logger = logging.getLogger(__name__)
 # cash, and card data it could not read. Both are ordinary operation, so an
 # event of these kinds is not missing a person - it never had one.
 ANONYMOUS_EVENT_ACTIONS = ('47', '-1')
+# The controller let nobody through, or did not arm or disarm for the person.
+DENIED_EVENT_ACTIONS = ('2', '3', '4', '5', '8', '15')
 # How far back an "End last action" work code looks for what it ends.
 WORKCODE_MEMORY_HOURS = 12
 
@@ -154,6 +156,23 @@ class HrRfidUserEvent(models.Model):
         string='Action',
         help="The type of access event:\n• Card Granted: Access allowed\n• Card Denied: Access blocked (invalid rights)\n• Card Denied T/S: Access blocked (outside time schedule)\n• Card Denied APB: Anti-passback violation\n• Zone Arm/Disarm: Security zone control\n• Card Insert/Eject: Card reader operations\n• Request Instructions: Cloud card verification",
         required=True,
+    )
+
+    company_id = fields.Many2one(
+        comodel_name='res.company',
+        compute='_compute_company_id',
+        # Who may read the event may not read the person or the door.
+        compute_sudo=True,
+        search='_search_company_id',
+        help='The company of the person. For a card nobody has, and for a contact of no company, '
+             'the one that owns the door.',
+    )
+
+    is_denied = fields.Boolean(
+        string='Denied',
+        compute='_compute_is_denied',
+        search='_search_is_denied',
+        help='The person was refused: the door did not open, or the zone was not armed or disarmed.',
     )
 
     action_string = fields.Char(
@@ -339,6 +358,37 @@ class HrRfidUserEvent(models.Model):
             key for key, label in self._fields['event_action']._description_selection(self.env)
             if text in (label if operator == 'like' else label.lower())
         ]
+
+    @api.depends('employee_id.company_id', 'contact_id.company_id', 'door_id.company_id')
+    def _compute_company_id(self):
+        for event in self:
+            event.company_id = (
+                event.employee_id.company_id or event.contact_id.company_id or event.door_id.company_id)
+
+    @api.model
+    def _search_company_id(self, operator, value):
+        if operator in Domain.NEGATIVE_OPERATORS:
+            return NotImplemented
+        without = operator == 'in' and False in value
+        if operator == 'in':
+            value = [company for company in value if company]
+        found = Domain.FALSE
+        no_company_yet = Domain.TRUE
+        for source in ('employee_id', 'contact_id', 'door_id'):
+            found |= no_company_yet & Domain(source, 'any!', Domain('company_id', operator, value))
+            no_company_yet &= Domain(source, '=', False) | Domain(source, 'any!', Domain('company_id', '=', False))
+        return found | no_company_yet if without else found
+
+    @api.depends('event_action')
+    def _compute_is_denied(self):
+        for record in self:
+            record.is_denied = record.event_action in DENIED_EVENT_ACTIONS
+
+    @api.model
+    def _search_is_denied(self, operator, value):
+        if operator != 'in':
+            return NotImplemented
+        return [('event_action', 'in', DENIED_EVENT_ACTIONS)]
 
     @api.depends('event_action')
     def _compute_user_ev_action_str(self):

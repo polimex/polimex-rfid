@@ -44,6 +44,14 @@ class HrDepartment(models.Model):
         if len(cur_acc_gr) != 0 and cur_acc_gr not in self.hr_rfid_allowed_access_groups:
             self.hr_rfid_default_access_group = None
 
+    def _give_default_access_group(self):
+        """The people of the department who have no access group get its default
+        one; who has any keeps what they have."""
+        for dep in self:
+            for emp in dep.member_ids:
+                if not emp.hr_rfid_access_group_ids:
+                    emp.add_acc_gr(dep.hr_rfid_default_access_group)
+
     def write(self, vals):
         ret = super(HrDepartment, self).write(vals)
 
@@ -74,10 +82,7 @@ class HrDepartment(models.Model):
                 self.hr_rfid_default_access_group = None
             if len(self.hr_rfid_default_access_group) == 0 and len(self.hr_rfid_allowed_access_groups) > 0:
                 self.hr_rfid_default_access_group = self.hr_rfid_allowed_access_groups[0]
-                for emp in self.member_ids:
-                    if len(emp.hr_rfid_access_group_ids) == 0:
-                        emp.add_acc_gr(self.hr_rfid_default_access_group)
-
+                self._give_default_access_group()
 
         return ret
 
@@ -118,14 +123,6 @@ class HrDepartmentAccGrWizard(models.TransientModel):
     def add_acc_grs(self):
         self.ensure_one()
         self.dep_id.hr_rfid_allowed_access_groups = self.acc_grs
-        if self.dep_id.hr_rfid_default_access_group not in self.acc_grs:
-            self.dep_id.hr_rfid_default_access_group = None
-        if (len(self.acc_grs) > 0) and len(self.dep_id.hr_rfid_default_access_group) == 0:
-            self.dep_id.hr_rfid_default_access_group = self.acc_grs[0]
-            for emp in self.dep_id.member_ids:
-                if len(emp.hr_rfid_access_group_ids) == 0:
-                    emp.add_acc_gr(self.dep_id.hr_rfid_default_access_group)
-
 
 
 class HrDepartmentDefAccGrWizard(models.TransientModel):
@@ -155,10 +152,7 @@ class HrDepartmentDefAccGrWizard(models.TransientModel):
     def change_default_access_group(self):
         self.ensure_one()
         self.dep_id.hr_rfid_default_access_group = self.def_acc_gr
-
-        for emp in self.dep_id.member_ids:
-            if len(emp.hr_rfid_access_group_ids) == 0:
-                emp.add_acc_gr(self.def_acc_gr)
+        self.dep_id._give_default_access_group()
 
     def change_and_apply_def_acc_gr(self):
         self.ensure_one()
@@ -267,4 +261,12 @@ class HrDepartmentAddDefAccGrWizard(models.TransientModel):
         required=True,
     )
 
-    def_acc_grs = fields.Selection
+    def add_and_set_default_access_group(self):
+        self.ensure_one()
+        # In one write: a default has to be among the available groups, and
+        # available groups without a default choose one of their own.
+        self.dep_id.write({
+            'hr_rfid_allowed_access_groups': [fields.Command.link(self.acc_gr.id)],
+            'hr_rfid_default_access_group': self.acc_gr.id,
+        })
+        self.dep_id._give_default_access_group()

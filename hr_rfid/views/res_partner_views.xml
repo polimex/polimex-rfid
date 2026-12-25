@@ -79,7 +79,7 @@
                                         <field name="visits_counting"/>
                                         <field name="permitted_visits"/>
                                         <field name="visits_counter" readonly="1"/>
-                                        <field name="state" widget="boolean_toggle"/>
+                                        <field name="state"/>
                                     </list>
                                 </field>
                             </page>

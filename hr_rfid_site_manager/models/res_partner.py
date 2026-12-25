@@ -34,13 +34,3 @@ This affects which access groups are available for assignment."""
         if not self.env['hr.rfid.site'].has_access('read'):
             fields = [name for name in fields if name != 'site_ids']
         return super().default_get(fields)
-
-    @api.onchange('site_ids')
-    def onchange_site_ids(self):
-        access_group_ids = self.site_ids.mapped('access_group_ids')
-        # access_group_ids = self.env['hr.rfid.access.group']
-        return {'domain': {'hr_rfid_access_group_ids.access_group_id': [('id', 'in', access_group_ids.ids)]}}
-         # for p in self.site_ids:
-        #     if not p.hr_rfid_access_group_ids:
-        #         p.hr_rfid_access_group_ids += p.site_ids.access_group_ids and p.site_ids.access_group_ids.mapped('access_group_id') or access_group_ids
-#
