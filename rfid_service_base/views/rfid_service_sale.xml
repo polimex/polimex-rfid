@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <record id="hr_rfid_service_sale_action" model="ir.actions.act_window">
             <field name="name">Service Sales</field>
             <field name="type">ir.actions.act_window</field>
@@ -90,7 +89,7 @@
                                 groups="rfid_service_base.group_card_user"/>
                         <button string="Cancel Service"
                                 name="cancel_sale"
-                                invisble="state not in ['registered', 'progress']"
+                                invisible="state not in ['registered', 'progress']"
                                 type="object"
                                 confirm="Are you sure? This will stop the execution of the current service."
                                 groups="rfid_service_base.group_card_user"/>
@@ -142,6 +141,7 @@
                         <group string="Technical information" groups="base.group_no_one">
                             <field name="card_number" readonly="True"/>
                             <field name="card_id" readonly="True"/>
+                            <field name="card_end_before" invisible="not card_end_before"/>
                             <field name="access_group_contact_rel" readonly="True"/>
                         </group>
 
@@ -213,6 +213,4 @@
                 </calendar>
             </field>
         </record>
-
-    </data>
 </odoo>

@@ -154,6 +154,9 @@ jobs:
           NOT_RUN = {
               "hr_rfid:RFIDTests": "tests/test_functional_old.py, the archived one-piece "
                                    "test that the separate test files replaced",
+              "rfid_service_base:TestTwoTillsSellToOneCustomer": "two real transactions, "
+                                   "its records stay in the database: "
+                                   "--test-tags=rfid_service_two_tills on a copy",
           }
 
 

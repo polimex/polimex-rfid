@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.7
+module_version: 19.0.2.38.8
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-25'
-source_digest: sha256:a328f50204e76d1b7c4f2cd767285d31cd1781ca4267e5d57fb46ba93a5c28d9
+source_digest: sha256:e96508a0e59e210714b43fe386eaf786e2a321dc71656b5bfa79fd7de4f4353d
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.7
+# RFID Access Control - `hr_rfid` v19.0.2.38.8
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.7`
+- **Version**: `19.0.2.38.8`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -864,7 +864,7 @@ Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:743
 #### Notable methods
 
 - **`active_for_visits(self)`** - decorators: -
-  - Whether every relation in ``self`` still grants access from the visits standpoint: counting disabled, unlimited (``permitted_visits`` <= 0) or visits remaining (``visits_counter < permitted_visits``).
+  - Whether every relation in ``self`` still grants access from the visits standpoint: no limit of visits, or visits remaining (``visits_counter < permitted_visits``).
 - **`inc_visits(self)`** - decorators: -
 - **`_compute_state(self)`** - decorators: `@api.depends`
 - **`_gives_access(self, vals)`** - decorators: `@api.model`
@@ -878,7 +878,7 @@ Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:743
   - calls `super() `write``
 
 ### `hr.rfid.access.group.employee.rel` <a id='model-hr-rfid-access-group-employee-rel'></a>
-Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:910`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and employees*.
+Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:918`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and employees*.
 
 #### Fields
 
@@ -900,7 +900,7 @@ Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:9
   - calls `super() `unlink``
 
 ### `hr.rfid.access.group.contact.rel` <a id='model-hr-rfid-access-group-contact-rel'></a>
-Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:997`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and contacts*.
+Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:1005`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and contacts*.
 
 #### Fields
 
@@ -922,7 +922,7 @@ Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:99
   - calls `super() `unlink``
 
 ### `hr.rfid.access.group.wizard` <a id='model-hr-rfid-access-group-wizard'></a>
-Python class `HrRfidAccessGroupWizard` in `models/hr_rfid_access_group.py:1086`.  TransientModel (wizard).  Description: *Add or remove doors to the access group*.
+Python class `HrRfidAccessGroupWizard` in `models/hr_rfid_access_group.py:1094`.  TransientModel (wizard).  Description: *Add or remove doors to the access group*.
 
 #### Fields
 
@@ -1128,6 +1128,9 @@ Python class `HrRfidCard` in `models/hr_rfid_card.py:21`.  Model.  Inherits: `ma
   - effects: `sudo`
 - **`door_compatible(self, door_id)`** - decorators: -
 - **`card_ready(self)`** - decorators: -
+- **`_with_number(self, number, company)`** - decorators: `@api.model`
+  - The card with this number that a company may give to its customers.
+  - effects: `with_context`
 - **`_compute_pin_code(self)`** - decorators: `@api.depends`
   - effects: `sudo`
 - **`_compute_barcode_number(self)`** - decorators: `@api.depends`
@@ -1156,11 +1159,10 @@ Python class `HrRfidCard` in `models/hr_rfid_card.py:21`.  Model.  Inherits: `ma
   - touches: `hr.rfid.card.door.rel`, `hr.rfid.card.type`
 - **`unlink(self)`** - decorators: -
   - calls `super() `unlink``
-- **`hex_to_w34(self, bc)`** - decorators: `@api.model`
-- *5 more not listed*
+- *6 more not listed*
 
 ### `hr.rfid.card.type` <a id='model-hr-rfid-card-type'></a>
-Python class `HrRfidCardType` in `models/hr_rfid_card.py:702`.  Model.  Inherits: `mail.thread`.  Description: *Card Type*.
+Python class `HrRfidCardType` in `models/hr_rfid_card.py:746`.  Model.  Inherits: `mail.thread`.  Description: *Card Type*.
 
 #### Fields
 
@@ -3958,6 +3960,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:a328f50204e76d1b7c4f2cd767285d31cd1781ca4267e5d57fb46ba93a5c28d9`
-- Generated at: `2026-12-25T19:13:44+00:00`
+- Source digest: `sha256:e96508a0e59e210714b43fe386eaf786e2a321dc71656b5bfa79fd7de4f4353d`
+- Generated at: `2026-12-25T19:26:11+00:00`
 - Generator: `polimex_module_knowledge`

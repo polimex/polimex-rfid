@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-15 12:12+0000\n"
-"PO-Revision-Date: 2026-12-25 21:15\n"
+"PO-Revision-Date: 2026-12-25 21:24\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -15,6 +15,26 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: rfid_service_base
+#. odoo-python
+#: code:addons/rfid_service_base/models/rfid_service_sale_wiz.py:0
+msgid ""
+"%(customer)s already has access for these days, until %(end)s. Choose a "
+"start after that, or close this window and open the sale again."
+msgstr ""
+"%(customer)s are deja acces pentru aceste zile, până la %(end)s. Alegeți un "
+"început ulterior acestei date sau închideți această fereastră și deschideți "
+"din nou vânzarea."
+
+#. module: rfid_service_base
+#. odoo-python
+#: code:addons/rfid_service_base/models/rfid_service_sale_wiz.py:0
+msgid ""
+"%(customer)s is being served at another till. Wait a moment and try again."
+msgstr ""
+"%(customer)s este servit la o altă casă. Așteptați un moment și încercați "
+"din nou."
 
 #. module: rfid_service_base
 #: model_terms:ir.ui.view,arch_db:rfid_service_base.services_form
@@ -217,6 +237,11 @@ msgstr "Anulează serviciul"
 #: model:ir.model.fields.selection,name:rfid_service_base.selection__rfid_service_sale__state__canceled
 msgid "Canceled"
 msgstr "Anulat"
+
+#. module: rfid_service_base
+#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale__card_end_before
+msgid "Card End Before the Sale"
+msgstr "Sfârșitul cardului înainte de vânzare"
 
 #. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale__card_number
@@ -464,52 +489,6 @@ msgstr ""
 "Aceasta este persoana care va primi acces și comunicări despre serviciu."
 
 #. module: rfid_service_base
-#: model:ir.model.fields,help:rfid_service_base.field_rfid_service__time_interval_end
-msgid ""
-"Daily end time when access is no longer allowed (24-hour format).\n"
-"        \n"
-"• Format: Hours and minutes (e.g., 17.0 = 5:00 PM, 23.5 = 11:30 PM)\n"
-"• Purpose: Automatically restrict access after business hours\n"
-"• 00:00 means: No time restriction (access allowed all day)\n"
-"• Security: Prevents after-hours access even with valid cards\n"
-"        \n"
-"Must be later than Access Start Time to create a valid time window."
-msgstr ""
-"Ora zilnică de sfârșit după care accesul nu mai este permis (format 24 de "
-"ore).\n"
-"        \n"
-"• Format: Ore și minute (de ex., 17.0 = 17:00, 23.5 = 23:30)\n"
-"• Scop: Restricționează automat accesul după orele de program\n"
-"• 00:00 înseamnă: Nicio restricție de oră (acces permis toată ziua)\n"
-"• Securitate: Previne accesul în afara orelor de program chiar și cu cartele "
-"valide\n"
-"        \n"
-"Trebuie să fie mai târziu decât Ora început acces pentru a crea un interval "
-"orar valid."
-
-#. module: rfid_service_base
-#: model:ir.model.fields,help:rfid_service_base.field_rfid_service__time_interval_start
-msgid ""
-"Daily start time when access is allowed (24-hour format).\n"
-"        \n"
-"• Format: Hours and minutes (e.g., 9.0 = 9:00 AM, 14.5 = 2:30 PM)\n"
-"• Purpose: Restrict access to specific hours of the day\n"
-"• 00:00 means: No time restriction (access allowed all day)\n"
-"• Use cases: Office hours, gym hours, restricted access periods\n"
-"        \n"
-"Combine with Access End Time to create daily access windows."
-msgstr ""
-"Ora zilnică de început când accesul este permis (format 24 de ore).\n"
-"        \n"
-"• Format: Ore și minute (de ex., 9.0 = 9:00, 14.5 = 14:30)\n"
-"• Scop: Restricționați accesul la anumite ore ale zilei\n"
-"• 00:00 înseamnă: Nicio restricție de oră (acces permis toată ziua)\n"
-"• Cazuri de utilizare: Ore de birou, ore de sală de sport, perioade de acces "
-"restricționat\n"
-"        \n"
-"Combinați cu Ora sfârșit acces pentru a crea intervale de acces zilnice."
-
-#. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale__start_date
 msgid ""
 "Date and time when customer access begins.\n"
@@ -595,6 +574,11 @@ msgid "Display Name"
 msgstr "Nume afișat"
 
 #. module: rfid_service_base
+#: model_terms:ir.ui.view,arch_db:rfid_service_base.services_form
+msgid "Duration"
+msgstr "Durată"
+
+#. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service__time_interval_number
 msgid "Duration Number"
 msgstr "Număr durată"
@@ -664,6 +648,15 @@ msgid "Extend Service"
 msgstr "Extinde serviciul"
 
 #. module: rfid_service_base
+#. odoo-python
+#: code:addons/rfid_service_base/models/rfid_service_sale_wiz.py:0
+msgid ""
+"Fill in \"Service start\" and \"Service end\", then register the sale again."
+msgstr ""
+"Completați „Început serviciu” și „Sfârșit serviciu”, apoi înregistrați din "
+"nou vânzarea."
+
+#. module: rfid_service_base
 #: model:ir.model.fields.selection,name:rfid_service_base.selection__rfid_service_sale__state__finished
 #: model_terms:ir.ui.view,arch_db:rfid_service_base.hr_rfid_service_sale_form
 msgid "Finished"
@@ -730,6 +723,16 @@ msgstr ""
 "intrare printr-o ușă a serviciului consumă una; la zero, serviciul este "
 "încheiat. Un serviciu vândut doar pentru o perioadă, fără limită de vizite, "
 "afișează 0."
+
+#. module: rfid_service_base
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__visits
+msgid ""
+"How many times the customer can come in on this service. A service sold for "
+"a period only has no limit and shows 0. Set on the service, not here."
+msgstr ""
+"De câte ori poate intra clientul cu acest serviciu. Un serviciu vândut doar "
+"pentru o perioadă nu are limită și afișează 0. Valoarea se stabilește la "
+"serviciu, nu aici."
 
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service__service_type
@@ -824,6 +827,20 @@ msgstr ""
 #: model:onboarding.onboarding.step,title:rfid_service_base.onboarding_step_service_first_sale
 msgid "Issue the first visitor card"
 msgstr "Emiteți primul card de vizitator"
+
+#. module: rfid_service_base
+#. odoo-python
+#: code:addons/rfid_service_base/models/rfid_service_sale.py:0
+msgid ""
+"It is not clear which access \"%(sale)s\" gave. %(customer)s has access to "
+"\"%(group)s\" for other days: %(periods)s. If it is from this sale, remove "
+"it from the contact. If it is not, change the \"Access End Date\" of the "
+"sale to yesterday. Then delete the sale again."
+msgstr ""
+"Nu este clar ce acces a acordat „%(sale)s”. %(customer)s are acces la "
+"„%(group)s” pentru alte zile: %(periods)s. Dacă acesta provine din această "
+"vânzare, eliminați-l de la contact. În caz contrar, schimbați „Dată sfârșit "
+"acces” a vânzării la ziua de ieri. Apoi ștergeți din nou vânzarea."
 
 #. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service__write_uid
@@ -933,24 +950,6 @@ msgstr ""
 "personalizat sau bazat pe evenimente."
 
 #. module: rfid_service_base
-#: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__visits
-msgid ""
-"Mirrors the visits-per-card limit from the service template - informational "
-"only, the wizard does not let you override it."
-msgstr ""
-"Numărul maxim de ori în care un client poate accesa cu acest serviciu.\n"
-"        \n"
-"• Scop: Limitați utilizarea pentru tipurile de servicii bazate pe vizite sau "
-"combinate\n"
-"• Urmărire: Sistemul numără automat și scade vizitele disponibile\n"
-"• Zero înseamnă: Vizite nelimitate (doar pentru serviciile bazate pe timp)\n"
-"• Exemple: 5 vizite pentru \"Abonament săptămânal sală\", 1 vizită pentru "
-"\"Acces o singură zi\"\n"
-"        \n"
-"Se aplică doar tipurilor de servicii 'Bazat pe vizite' și 'Bazat pe timp și "
-"vizite'."
-
-#. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale_wiz__mobile
 msgid "Mobile"
 msgstr "Mobil"
@@ -958,11 +957,14 @@ msgstr "Mobil"
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__start_date
 msgid ""
-"Moment the card becomes active. Defaults to a calculated start based on the "
-"service's time interval, but you can override it."
+"Moment the card becomes active. When the customer already has this service, "
+"it is the moment the paid period ends; otherwise it is now, or the opening "
+"time of the service. You can type another one."
 msgstr ""
-"Momentul în care cardul devine activ. Implicit este calculat pe baza "
-"intervalului de timp al serviciului, dar poate fi suprascris."
+"Momentul în care cardul devine activ. Când clientul are deja acest serviciu, "
+"este momentul în care se încheie perioada plătită; în caz contrar, este "
+"momentul actual sau ora de deschidere a serviciului. Puteți introduce altă "
+"valoare."
 
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__end_date
@@ -996,17 +998,17 @@ msgid ""
 "        \n"
 "Use clear, descriptive names that help organize your service offerings."
 msgstr ""
-"Numele etichetei de serviciu pentru clasificare și filtrare.\n"
+"Numele etichetei de serviciu, pentru clasificare și filtrare.\n"
 "        \n"
-"• Scop: Crearea unor grupări logice de servicii conexe\n"
+"• Scop: Crearea de grupări logice de servicii înrudite\n"
 "• Exemple: 'VIP', 'Vizitator', 'Personal', 'Premium', 'De bază', "
 "'Eveniment'\n"
-"• Utilizare: Folosită în filtrele de căutare și în organizarea serviciilor\n"
+"• Utilizare: Folosit în filtrele de căutare și la organizarea serviciilor\n"
 "• Unicitate: Numele etichetelor trebuie să fie unice în cadrul unei "
 "companii\n"
 "        \n"
-"Utilizați nume clare și descriptive, care ajută la organizarea ofertei de "
-"servicii."
+"Utilizați nume clare și descriptive, care vă ajută să vă organizați oferta "
+"de servicii."
 
 #. module: rfid_service_base
 #. odoo-python
@@ -1042,7 +1044,6 @@ msgstr "Număr de acțiuni"
 
 #. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service__visits
-#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale_wiz__visits
 msgid "Number of Visits"
 msgstr "Număr de vizite"
 
@@ -1098,6 +1099,16 @@ msgstr ""
 "Setați la 1 pentru perioade de o singură unitate (1 zi, 1 săptămână etc.)."
 
 #. module: rfid_service_base
+#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale_wiz__offered_end_date
+msgid "Offered End Date"
+msgstr "Dată de sfârșit propusă"
+
+#. module: rfid_service_base
+#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale_wiz__offered_start_date
+msgid "Offered Start Date"
+msgstr "Dată de început propusă"
+
+#. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale_wiz__ext_end_date
 msgid "Old end"
 msgstr "Sfârșit anterior"
@@ -1118,7 +1129,7 @@ msgid "Onboarding Step"
 msgstr "Pas de înrolare"
 
 #. module: rfid_service_base
-#: model:ir.model.constraint,message:rfid_service_base.constraint_rfid_service_sale_check_duplicates
+#: model:ir.model.constraint,message:rfid_service_base.constraint_rfid_service_sale_one_sale_for_a_period
 msgid "Only one service for same period for given Customer!"
 msgstr "Un singur serviciu per perioadă pentru clientul dat!"
 
@@ -1653,6 +1664,12 @@ msgid "Start and End time"
 msgstr "Oră de început și de sfârșit"
 
 #. module: rfid_service_base
+#. odoo-python
+#: code:addons/rfid_service_base/models/rfid_service_sale.py:0
+msgid "Started now: the visits of %(sale)s have been used."
+msgstr "Început acum: vizitele din %(sale)s au fost consumate."
+
+#. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale__state
 msgid "Status"
 msgstr "Stare"
@@ -1750,10 +1767,39 @@ msgid "The card number"
 msgstr "Numărul cartelei"
 
 #. module: rfid_service_base
-#. odoo-python
-#: code:addons/rfid_service_base/models/rfid_service_sale_wiz.py:0
-msgid "The partner have valid service for this period!"
-msgstr "Partenerul are un serviciu valid pentru această perioadă!"
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__offered_end_date
+msgid ""
+"The end the wizard offered last. While the start and the service stay the "
+"same, an end typed by hand is kept."
+msgstr ""
+"Ultimul sfârșit propus de expert. Cât timp începutul și serviciul rămân "
+"aceleași, un sfârșit introdus manual este păstrat."
+
+#. module: rfid_service_base
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service__time_interval_start
+msgid ""
+"The hour at which the service begins on its first day. Used only with Fixed "
+"Time. On the days between the first and the last one the doors open at any "
+"hour; to open them in certain hours only, set a time schedule on the access "
+"group."
+msgstr ""
+"Ora la care începe serviciul în prima sa zi. Se utilizează numai cu Oră "
+"fixă. În zilele dintre prima și ultima zi, ușile se deschid la orice oră; "
+"pentru a le deschide numai în anumite ore, stabiliți un program de timp la "
+"grupul de acces."
+
+#. module: rfid_service_base
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service__time_interval_end
+msgid ""
+"The hour at which the service ends on its last day; 00:00 is the beginning "
+"of that day. Used only with Fixed Time. On the days before it the doors do "
+"not close at this hour; to open them in certain hours only, set a time "
+"schedule on the access group."
+msgstr ""
+"Ora la care se încheie serviciul în ultima sa zi; 00:00 reprezintă începutul "
+"acelei zile. Se utilizează numai cu Oră fixă. În zilele anterioare, ușile nu "
+"se închid la această oră; pentru a le deschide numai în anumite ore, "
+"stabiliți un program de timp la grupul de acces."
 
 #. module: rfid_service_base
 #. odoo-python
@@ -1773,9 +1819,28 @@ msgstr ""
 "nou."
 
 #. module: rfid_service_base
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__offered_start_date
+msgid ""
+"The start the wizard offered last. A start that differs from it was typed by "
+"hand and is kept."
+msgstr ""
+"Ultimul început propus de expert. Un început diferit de acesta a fost "
+"introdus manual și este păstrat."
+
+#. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__partner_id
 msgid "The value will be generated automatic if empty!"
 msgstr "Valoarea va fi generată automat dacă este lăsată goală!"
+
+#. module: rfid_service_base
+#. odoo-python
+#: code:addons/rfid_service_base/models/rfid_service_sale.py:0
+msgid ""
+"The visits of %(sale)s have been used, but this period could not start now: "
+"%(reason)s"
+msgstr ""
+"Vizitele din %(sale)s au fost consumate, dar această perioadă nu a putut "
+"începe acum: %(reason)s"
 
 #. module: rfid_service_base
 #: model_terms:ir.ui.view,arch_db:rfid_service_base.hr_rfid_service_sale_action_search
@@ -1840,7 +1905,6 @@ msgstr "Bazat pe timp și vizite"
 
 #. module: rfid_service_base
 #: model:ir.model.fields.selection,name:rfid_service_base.selection__rfid_service__service_type__time
-#: model_terms:ir.ui.view,arch_db:rfid_service_base.services_form
 msgid "Time based"
 msgstr "Bazat pe timp"
 
@@ -1940,6 +2004,18 @@ msgstr ""
 "Identificator/număr unic al cartelei atribuite acestei vânzări de serviciu."
 
 #. module: rfid_service_base
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale__card_end_before
+msgid ""
+"Until when the customer's own card is valid without the services they "
+"bought. When the sale is deleted, the card does not end before that. Empty "
+"when the card was given with a service, or does not expire."
+msgstr ""
+"Până când este valabil cardul propriu al clientului fără serviciile "
+"cumpărate de acesta. Când vânzarea este ștearsă, cardul nu expiră înainte de "
+"această dată. Necompletat când cardul a fost eliberat împreună cu un "
+"serviciu sau nu expiră."
+
+#. module: rfid_service_base
 #: model:res.groups,name:rfid_service_base.group_card_user
 msgid "User"
 msgstr "Utilizator"
@@ -2016,6 +2092,11 @@ msgstr ""
 "contact-grup de acces. Utilizată pentru a propaga modificările de stare "
 "către toate vânzările asociate atunci când relația de bază se activează sau "
 "expiră."
+
+#. module: rfid_service_base
+#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale_wiz__visits
+msgid "Visits"
+msgstr "Vizite"
 
 #. module: rfid_service_base
 #: model:ir.model.fields.selection,name:rfid_service_base.selection__rfid_service__service_type__count

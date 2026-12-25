@@ -792,23 +792,32 @@ class HrRfidAccessGroupRelations(models.AbstractModel):
         default=0
     )
 
+    def _has_a_visit_limit(self):
+        """Whether the visits of this relation can run out: they are counted,
+        and the number permitted is not 0 (unlimited)."""
+        self.ensure_one()
+        return self.visits_counting and self.permitted_visits > 0
+
     def active_for_visits(self):
         """Whether every relation in ``self`` still grants access from the
-        visits standpoint: counting disabled, unlimited (``permitted_visits``
-        <= 0) or visits remaining (``visits_counter < permitted_visits``).
+        visits standpoint: no limit of visits, or visits remaining
+        (``visits_counter < permitted_visits``).
 
-        Mirrors the visit clause of :meth:`_compute_state`. An empty
-        recordset reports False - a sale without an access relation grants
-        no access.
+        The visit clause of :meth:`_compute_state`. An empty recordset
+        reports False - a sale without an access relation grants no access.
         """
         if not self:
             return False
         return all(
-            not agr.visits_counting
-            or agr.permitted_visits <= 0
-            or agr.visits_counter < agr.permitted_visits
+            not agr._has_a_visit_limit() or agr.visits_counter < agr.permitted_visits
             for agr in self
         )
+
+    def _goes_on(self):
+        """Those the person can still use: now, or from a later start."""
+        now = fields.Datetime.now()
+        return self.filtered(
+            lambda agr: (not agr.expiration or agr.expiration > now) and agr.active_for_visits())
 
     def _deactivate(self):
         raise exceptions.ValidationError('Not implemented yet!')
@@ -834,8 +843,7 @@ class HrRfidAccessGroupRelations(models.AbstractModel):
             res = [agr.activate_on <= fields.Datetime.now()]
             if agr.expiration:
                 res.append(agr.expiration >= fields.Datetime.now())
-            if agr.visits_counting and agr.permitted_visits > 0:
-                res.append(agr.visits_counter < agr.permitted_visits)
+            res.append(agr.active_for_visits())
             if agr.internal_state != all(res):
                 agr._active_state_change(all(res))
             agr.state = all(res)

@@ -2,7 +2,7 @@
 id: rfid_service_portal
 title: RFID Services Portal
 module: rfid_service_portal
-module_version: 19.0.0.2.4
+module_version: 19.0.0.2.6
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: "\n        RFID Service System Portal plugin\n    "
-last_updated: '2026-11-16'
-source_digest: sha256:8219563dcebbf7c94bd94bd15e4ed16e2d10cd8a4b9b58490bc606a666e09996
+last_updated: '2026-12-25'
+source_digest: sha256:f1a217498e75e20274bb41a102eec3618cceb098c294f152893d0c547e4997b1
 depends:
 - rfid_service_base
 - hr_rfid_portal
@@ -59,7 +59,7 @@ chunking:
 ---
 
 
-# RFID Services Portal - `rfid_service_portal` v19.0.0.2.4
+# RFID Services Portal - `rfid_service_portal` v19.0.0.2.6
 
 
         RFID Service System Portal plugin
@@ -73,7 +73,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_service_portal`
-- **Version**: `19.0.0.2.4`
+- **Version**: `19.0.0.2.6`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -187,7 +187,7 @@ Python class `RfidServiceBaseSaleWiz` in `models/rfid_service_sale_wiz.py:14`.  
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `invite_in_portal` | Boolean | Invite in Portal |  | ✓ | When checked, the visitor receives a portal access invitation by email right aft |
+| `invite_in_portal` | Boolean | Invite in Portal |  | ✓ | When checked, the visitor receives a portal access invitation by email right after the card is issued. They can then sign in to /my and see the card's validity, scan history, and barcode for the access page. |
 
 #### Notable methods
 
@@ -254,7 +254,7 @@ XML records seeded at install and scheduled actions.
 
 ## UI & Frontend <a id='assets'></a>
 
-JavaScript, SCSS, OWL components and QWeb templates shipped by this module.
+Frontend files shipped by this module, by kind.
 
 
 **QWeb templates in XML data, rendered by the server** (3): `portal_layout`, `portal_my_home`, `portal_rfid_service_sale_table`
@@ -284,7 +284,7 @@ Visual assets shipped with the module.
 
 
 ## FAQ & Troubleshooting <a id='faq'></a>
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `git_log` (5)
 
@@ -312,6 +312,6 @@ Commit `0456b88c40` (2024-10-07): fix portal views for 18.0
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_service_portal`
-- Source digest: `sha256:8219563dcebbf7c94bd94bd15e4ed16e2d10cd8a4b9b58490bc606a666e09996`
-- Generated at: `2026-11-16T16:10:12+00:00`
+- Source digest: `sha256:f1a217498e75e20274bb41a102eec3618cceb098c294f152893d0c547e4997b1`
+- Generated at: `2026-12-25T19:26:47+00:00`
 - Generator: `polimex_module_knowledge`

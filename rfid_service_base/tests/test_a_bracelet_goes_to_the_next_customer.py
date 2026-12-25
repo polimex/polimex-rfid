@@ -30,24 +30,7 @@ class TestABraceletGoesToTheNextCustomer(_AtTheTill):
     def setUpClass(cls):
         super().setUpClass()
         cls.next_customer = cls.env["res.partner"].create({"name": "The Next One"})
-
-    def _sell(self, customer, **period):
-        self.env["rfid.service.sale.wiz"].create(
-            {
-                "service_id": self.service.id,
-                "partner_id": customer.id,
-                "mobile": customer.phone,
-                "email": customer.email,
-                "card_number": BRACELET,
-                **period,
-            }
-        ).write_card()
-        return self.env["rfid.service.sale"].search(
-            [("partner_id", "=", customer.id)], order="id desc", limit=1
-        )
-
-    def _now(self, **shift):
-        return fields.Datetime.now() + timedelta(**shift)
+        cls.scanned = BRACELET
 
     def test_after_a_cancelled_service_the_bracelet_is_sold_again(self):
         first = self._sell(self.customer)

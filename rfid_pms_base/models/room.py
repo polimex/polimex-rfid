@@ -1,4 +1,6 @@
-from odoo import fields, models, api, _
+from datetime import datetime
+
+from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -134,10 +136,32 @@ class SchEncoderRoom(models.Model):
                 event and (event.employee_id.name or event.contact_id.name) or 'Unknown'
             )
 
-    @api.depends('all_contact_ids')
+    def _stays(self):
+        """The accesses of the guests of these rooms, also of those who come later.
+
+        A stay is an access to the group of the room itself, and has an end.
+        The cleaners, whose group only includes it, and the maintenance, whose
+        access has no end, are no guests.
+        """
+        # Whoever works at the reception need not see every contact and card.
+        return self.sudo().access_group_id.contact_ids.filtered('expiration')
+
+    def _current_stays(self):
+        """The accesses of the reservation the room shows: who is in, and with
+        nobody in, who comes first."""
+        self.ensure_one()
+        shown = self._stays_not_over() or self._stays()
+        return shown.filtered(lambda rel: rel.contact_id.parent_id == shown[:1].contact_id.parent_id)
+
+    def _stays_not_over(self):
+        """Who is in and who comes later, in the order they come."""
+        return self._stays()._goes_on().sorted(lambda rel: rel.activate_on or datetime.min)
+
+    @api.depends('access_group_id.contact_ids.activate_on',
+                 'access_group_id.contact_ids.expiration')
     def _compute_reservation(self):
         for r in self:
-            r.reservation = r.all_contact_ids[0].contact_id.parent_id if r.all_contact_ids else None
+            r.reservation = r._current_stays()[:1].contact_id.parent_id
 
     def user_events_act(self):
         self.ensure_one()

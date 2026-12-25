@@ -7,7 +7,7 @@ audience:
 - user
 summary: Manage employee access control
 last_updated: '2026-12-25'
-source_digest: sha256:a328f50204e76d1b7c4f2cd767285d31cd1781ca4267e5d57fb46ba93a5c28d9
+source_digest: sha256:e96508a0e59e210714b43fe386eaf786e2a321dc71656b5bfa79fd7de4f4353d
 companion_doc: llms-full.md
 ---
 

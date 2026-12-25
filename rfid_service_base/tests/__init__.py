@@ -9,3 +9,11 @@ from . import test_a_cashier_works_with_the_services_role_only
 from . import test_the_assistant_finds_services_by_name
 from . import test_companies_made_together
 from . import test_a_bracelet_goes_to_the_next_customer
+from . import test_the_next_period_follows_the_paid_one
+from . import test_one_entry_is_one_visit
+from . import test_a_deleted_sale_takes_only_its_own
+from . import test_a_waiting_card_is_not_sold
+from . import test_the_type_of_a_service_decides
+from . import test_the_next_paid_visits_begin
+from . import test_a_cancelled_sale_stays_cancelled
+from . import test_two_tills_sell_to_one_customer

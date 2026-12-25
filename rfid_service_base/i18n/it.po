@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-15 12:12+0000\n"
-"PO-Revision-Date: 2026-12-25 21:14\n"
+"PO-Revision-Date: 2026-12-25 21:24\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -15,6 +15,26 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: rfid_service_base
+#. odoo-python
+#: code:addons/rfid_service_base/models/rfid_service_sale_wiz.py:0
+msgid ""
+"%(customer)s already has access for these days, until %(end)s. Choose a "
+"start after that, or close this window and open the sale again."
+msgstr ""
+"%(customer)s ha già accesso per questi giorni, fino al %(end)s. Scegliere un "
+"inizio successivo, oppure chiudere questa finestra e aprire di nuovo la "
+"vendita."
+
+#. module: rfid_service_base
+#. odoo-python
+#: code:addons/rfid_service_base/models/rfid_service_sale_wiz.py:0
+msgid ""
+"%(customer)s is being served at another till. Wait a moment and try again."
+msgstr ""
+"%(customer)s è in fase di servizio a un'altra cassa. Attendere un momento e "
+"riprovare."
 
 #. module: rfid_service_base
 #: model_terms:ir.ui.view,arch_db:rfid_service_base.services_form
@@ -220,6 +240,11 @@ msgstr "Annulla servizio"
 #: model:ir.model.fields.selection,name:rfid_service_base.selection__rfid_service_sale__state__canceled
 msgid "Canceled"
 msgstr "Annullato"
+
+#. module: rfid_service_base
+#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale__card_end_before
+msgid "Card End Before the Sale"
+msgstr "Fine tessera prima della vendita"
 
 #. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale__card_number
@@ -469,53 +494,6 @@ msgstr ""
 "È la persona che riceverà l'accesso e le comunicazioni relative al servizio."
 
 #. module: rfid_service_base
-#: model:ir.model.fields,help:rfid_service_base.field_rfid_service__time_interval_end
-msgid ""
-"Daily end time when access is no longer allowed (24-hour format).\n"
-"        \n"
-"• Format: Hours and minutes (e.g., 17.0 = 5:00 PM, 23.5 = 11:30 PM)\n"
-"• Purpose: Automatically restrict access after business hours\n"
-"• 00:00 means: No time restriction (access allowed all day)\n"
-"• Security: Prevents after-hours access even with valid cards\n"
-"        \n"
-"Must be later than Access Start Time to create a valid time window."
-msgstr ""
-"Orario giornaliero di fine accesso (formato 24 ore).\n"
-"        \n"
-"• Formato: Ore e minuti (es. 17.0 = 17:00, 23.5 = 23:30)\n"
-"• Scopo: Limitare automaticamente l'accesso al di fuori dell'orario "
-"lavorativo\n"
-"• 00:00 significa: Nessuna restrizione oraria (accesso consentito tutto il "
-"giorno)\n"
-"• Sicurezza: Impedisce l'accesso fuori orario anche con tessere valide\n"
-"        \n"
-"Deve essere successivo all'Orario di inizio accesso per creare una finestra "
-"temporale valida."
-
-#. module: rfid_service_base
-#: model:ir.model.fields,help:rfid_service_base.field_rfid_service__time_interval_start
-msgid ""
-"Daily start time when access is allowed (24-hour format).\n"
-"        \n"
-"• Format: Hours and minutes (e.g., 9.0 = 9:00 AM, 14.5 = 2:30 PM)\n"
-"• Purpose: Restrict access to specific hours of the day\n"
-"• 00:00 means: No time restriction (access allowed all day)\n"
-"• Use cases: Office hours, gym hours, restricted access periods\n"
-"        \n"
-"Combine with Access End Time to create daily access windows."
-msgstr ""
-"Orario giornaliero di inizio accesso (formato 24 ore).\n"
-"        \n"
-"• Formato: Ore e minuti (es. 9.0 = 9:00, 14.5 = 14:30)\n"
-"• Scopo: Limitare l'accesso a ore specifiche della giornata\n"
-"• 00:00 significa: Nessuna restrizione oraria (accesso consentito tutto il "
-"giorno)\n"
-"• Casi d'uso: Orario ufficio, orario palestra, periodi di accesso limitato\n"
-"        \n"
-"Combinare con l'Orario di fine accesso per creare finestre di accesso "
-"giornaliere."
-
-#. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale__start_date
 msgid ""
 "Date and time when customer access begins.\n"
@@ -603,6 +581,11 @@ msgid "Display Name"
 msgstr "Nome visualizzato"
 
 #. module: rfid_service_base
+#: model_terms:ir.ui.view,arch_db:rfid_service_base.services_form
+msgid "Duration"
+msgstr "Durata"
+
+#. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service__time_interval_number
 msgid "Duration Number"
 msgstr "Numero di durata"
@@ -672,6 +655,15 @@ msgid "Extend Service"
 msgstr "Estendi servizio"
 
 #. module: rfid_service_base
+#. odoo-python
+#: code:addons/rfid_service_base/models/rfid_service_sale_wiz.py:0
+msgid ""
+"Fill in \"Service start\" and \"Service end\", then register the sale again."
+msgstr ""
+"Compilare \"Inizio servizio\" e \"Fine servizio\", quindi registrare di "
+"nuovo la vendita."
+
+#. module: rfid_service_base
 #: model:ir.model.fields.selection,name:rfid_service_base.selection__rfid_service_sale__state__finished
 #: model_terms:ir.ui.view,arch_db:rfid_service_base.hr_rfid_service_sale_form
 msgid "Finished"
@@ -738,6 +730,16 @@ msgstr ""
 "ingresso attraverso una porta del servizio ne consuma uno; a zero il "
 "servizio è terminato. Un servizio venduto solo per un periodo, senza limite "
 "di visite, mostra 0."
+
+#. module: rfid_service_base
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__visits
+msgid ""
+"How many times the customer can come in on this service. A service sold for "
+"a period only has no limit and shows 0. Set on the service, not here."
+msgstr ""
+"Quante volte il cliente può entrare con questo servizio. Un servizio venduto "
+"solo per un periodo non ha limiti e mostra 0. Si imposta sul servizio, non "
+"qui."
 
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service__service_type
@@ -831,6 +833,21 @@ msgstr ""
 #: model:onboarding.onboarding.step,title:rfid_service_base.onboarding_step_service_first_sale
 msgid "Issue the first visitor card"
 msgstr "Emetti il primo badge visitatore"
+
+#. module: rfid_service_base
+#. odoo-python
+#: code:addons/rfid_service_base/models/rfid_service_sale.py:0
+msgid ""
+"It is not clear which access \"%(sale)s\" gave. %(customer)s has access to "
+"\"%(group)s\" for other days: %(periods)s. If it is from this sale, remove "
+"it from the contact. If it is not, change the \"Access End Date\" of the "
+"sale to yesterday. Then delete the sale again."
+msgstr ""
+"Non è chiaro quale accesso sia stato concesso da \"%(sale)s\". %(customer)s "
+"ha accesso a \"%(group)s\" per altri giorni: %(periods)s. Se l'accesso "
+"deriva da questa vendita, rimuoverlo dal contatto. In caso contrario, "
+"modificare la \"Data di fine accesso\" della vendita impostandola a ieri. "
+"Quindi eliminare di nuovo la vendita."
 
 #. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service__write_uid
@@ -943,25 +960,6 @@ msgstr ""
 "personalizzato o basato su eventi."
 
 #. module: rfid_service_base
-#: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__visits
-msgid ""
-"Mirrors the visits-per-card limit from the service template - informational "
-"only, the wizard does not let you override it."
-msgstr ""
-"Numero massimo di volte in cui un cliente può accedere con questo servizio.\n"
-"        \n"
-"• Scopo: Limitare l'utilizzo per i tipi di servizio basati sulle visite o "
-"combinati\n"
-"• Tracciamento: Il sistema conta e decrementa automaticamente le visite "
-"disponibili\n"
-"• Zero significa: Visite illimitate (solo per i servizi basati sul tempo)\n"
-"• Esempi: 5 visite per \"Abbonamento settimanale palestra\", 1 visita per "
-"\"Accesso giornaliero singolo\"\n"
-"        \n"
-"Si applica solo ai tipi di servizio 'Basato sulle visite' e 'Basato su tempo "
-"e visite'."
-
-#. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale_wiz__mobile
 msgid "Mobile"
 msgstr "Mobile"
@@ -969,11 +967,14 @@ msgstr "Mobile"
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__start_date
 msgid ""
-"Moment the card becomes active. Defaults to a calculated start based on the "
-"service's time interval, but you can override it."
+"Moment the card becomes active. When the customer already has this service, "
+"it is the moment the paid period ends; otherwise it is now, or the opening "
+"time of the service. You can type another one."
 msgstr ""
-"Momento in cui il badge diventa attivo. Il valore predefinito è calcolato in "
-"base all'intervallo di tempo del servizio, ma puoi sovrascriverlo."
+"Momento in cui la tessera diventa attiva. Se il cliente ha già questo "
+"servizio, è il momento in cui termina il periodo pagato; altrimenti è il "
+"momento attuale, oppure l'orario di apertura del servizio. È possibile "
+"inserirne un altro."
 
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__end_date
@@ -1014,8 +1015,8 @@ msgstr ""
 "• Utilizzo: usato nei filtri di ricerca e nell'organizzazione dei servizi\n"
 "• Univocità: i nomi dei tag devono essere univoci all'interno di un'azienda\n"
 "        \n"
-"Utilizzare nomi chiari e descrittivi che aiutino a organizzare la propria "
-"offerta di servizi."
+"Utilizzare nomi chiari e descrittivi che aiutino a organizzare l'offerta di "
+"servizi."
 
 #. module: rfid_service_base
 #. odoo-python
@@ -1051,7 +1052,6 @@ msgstr "Numero di azioni"
 
 #. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service__visits
-#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale_wiz__visits
 msgid "Number of Visits"
 msgstr "Numero di visite"
 
@@ -1107,6 +1107,16 @@ msgstr ""
 "Impostare a 1 per periodi di una sola unità (1 giorno, 1 settimana, ecc.)."
 
 #. module: rfid_service_base
+#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale_wiz__offered_end_date
+msgid "Offered End Date"
+msgstr "Data di fine proposta"
+
+#. module: rfid_service_base
+#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale_wiz__offered_start_date
+msgid "Offered Start Date"
+msgstr "Data di inizio proposta"
+
+#. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale_wiz__ext_end_date
 msgid "Old end"
 msgstr "Fine precedente"
@@ -1127,7 +1137,7 @@ msgid "Onboarding Step"
 msgstr "Fase formazione iniziale"
 
 #. module: rfid_service_base
-#: model:ir.model.constraint,message:rfid_service_base.constraint_rfid_service_sale_check_duplicates
+#: model:ir.model.constraint,message:rfid_service_base.constraint_rfid_service_sale_one_sale_for_a_period
 msgid "Only one service for same period for given Customer!"
 msgstr ""
 "È consentito un solo servizio per lo stesso periodo per il cliente "
@@ -1677,6 +1687,12 @@ msgid "Start and End time"
 msgstr "Orario di inizio e fine"
 
 #. module: rfid_service_base
+#. odoo-python
+#: code:addons/rfid_service_base/models/rfid_service_sale.py:0
+msgid "Started now: the visits of %(sale)s have been used."
+msgstr "Avviato ora: le visite di %(sale)s sono state utilizzate."
+
+#. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale__state
 msgid "Status"
 msgstr "Stato"
@@ -1777,10 +1793,39 @@ msgid "The card number"
 msgstr "Il numero della tessera"
 
 #. module: rfid_service_base
-#. odoo-python
-#: code:addons/rfid_service_base/models/rfid_service_sale_wiz.py:0
-msgid "The partner have valid service for this period!"
-msgstr "Il partner dispone di un servizio valido per questo periodo!"
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__offered_end_date
+msgid ""
+"The end the wizard offered last. While the start and the service stay the "
+"same, an end typed by hand is kept."
+msgstr ""
+"L'ultima fine proposta dalla procedura guidata. Finché l'inizio e il "
+"servizio restano invariati, una fine inserita manualmente viene mantenuta."
+
+#. module: rfid_service_base
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service__time_interval_start
+msgid ""
+"The hour at which the service begins on its first day. Used only with Fixed "
+"Time. On the days between the first and the last one the doors open at any "
+"hour; to open them in certain hours only, set a time schedule on the access "
+"group."
+msgstr ""
+"L'ora in cui il servizio inizia il primo giorno. Utilizzata solo con "
+"l'orario fisso. Nei giorni compresi tra il primo e l'ultimo le porte si "
+"aprono a qualsiasi ora; per aprirle solo in determinate ore, impostare una "
+"pianificazione oraria sul gruppo di accesso."
+
+#. module: rfid_service_base
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service__time_interval_end
+msgid ""
+"The hour at which the service ends on its last day; 00:00 is the beginning "
+"of that day. Used only with Fixed Time. On the days before it the doors do "
+"not close at this hour; to open them in certain hours only, set a time "
+"schedule on the access group."
+msgstr ""
+"L'ora in cui il servizio termina l'ultimo giorno; 00:00 corrisponde "
+"all'inizio di tale giorno. Utilizzata solo con l'orario fisso. Nei giorni "
+"precedenti le porte non si chiudono a quest'ora; per aprirle solo in "
+"determinate ore, impostare una pianificazione oraria sul gruppo di accesso."
 
 #. module: rfid_service_base
 #. odoo-python
@@ -1799,9 +1844,28 @@ msgstr ""
 "ed è ora il %(now)s (%(tz)s). Controllare le date e riprovare."
 
 #. module: rfid_service_base
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__offered_start_date
+msgid ""
+"The start the wizard offered last. A start that differs from it was typed by "
+"hand and is kept."
+msgstr ""
+"L'ultimo inizio proposto dalla procedura guidata. Un inizio diverso da "
+"questo è stato inserito manualmente e viene mantenuto."
+
+#. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__partner_id
 msgid "The value will be generated automatic if empty!"
 msgstr "Il valore verrà generato automaticamente se lasciato vuoto!"
+
+#. module: rfid_service_base
+#. odoo-python
+#: code:addons/rfid_service_base/models/rfid_service_sale.py:0
+msgid ""
+"The visits of %(sale)s have been used, but this period could not start now: "
+"%(reason)s"
+msgstr ""
+"Le visite di %(sale)s sono state utilizzate, ma non è stato possibile "
+"avviare ora questo periodo: %(reason)s"
 
 #. module: rfid_service_base
 #: model_terms:ir.ui.view,arch_db:rfid_service_base.hr_rfid_service_sale_action_search
@@ -1866,7 +1930,6 @@ msgstr "Basato su tempo e visite"
 
 #. module: rfid_service_base
 #: model:ir.model.fields.selection,name:rfid_service_base.selection__rfid_service__service_type__time
-#: model_terms:ir.ui.view,arch_db:rfid_service_base.services_form
 msgid "Time based"
 msgstr "Basato sul tempo"
 
@@ -1966,6 +2029,18 @@ msgstr ""
 "servizio."
 
 #. module: rfid_service_base
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale__card_end_before
+msgid ""
+"Until when the customer's own card is valid without the services they "
+"bought. When the sale is deleted, the card does not end before that. Empty "
+"when the card was given with a service, or does not expire."
+msgstr ""
+"Fino a quando la tessera personale del cliente è valida senza i servizi "
+"acquistati. Quando la vendita viene eliminata, la tessera non scade prima di "
+"tale momento. Il campo è vuoto quando la tessera è stata consegnata con un "
+"servizio o non ha scadenza."
+
+#. module: rfid_service_base
 #: model:res.groups,name:rfid_service_base.group_card_user
 msgid "User"
 msgstr "Utente"
@@ -2041,6 +2116,11 @@ msgstr ""
 "Vendite di servizi visitatore basate su questo collegamento contatto-gruppo "
 "di accesso. Utilizzato per propagare i cambi di stato a tutte le vendite "
 "correlate quando la relazione sottostante si attiva o scade."
+
+#. module: rfid_service_base
+#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale_wiz__visits
+msgid "Visits"
+msgstr "Visite"
 
 #. module: rfid_service_base
 #: model:ir.model.fields.selection,name:rfid_service_base.selection__rfid_service__service_type__count

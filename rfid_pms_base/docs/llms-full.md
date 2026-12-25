@@ -2,7 +2,7 @@
 id: rfid_pms_base
 title: RFID PMS Base
 module: rfid_pms_base
-module_version: 19.0.0.12.7
+module_version: 19.0.0.12.8
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: RFID PMS system Base structures
-last_updated: '2026-12-22'
-source_digest: sha256:13864fe93b541bae04454f1a78947330d36bae49de6713fe47a1e1c07cf84ca0
+last_updated: '2026-12-25'
+source_digest: sha256:d23d4ec3e9397eb6631ccc0b3211261b5c1a35e9f5455d58c5c40cf5bfbcaf46
 depends:
 - hr_rfid
 - onboarding
@@ -67,7 +67,7 @@ chunking:
 ---
 
 
-# RFID PMS Base - `rfid_pms_base` v19.0.0.12.7
+# RFID PMS Base - `rfid_pms_base` v19.0.0.12.8
 
 RFID PMS system Base structures
 
@@ -79,7 +79,7 @@ RFID PMS system Base structures
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_pms_base`
-- **Version**: `19.0.0.12.7`
+- **Version**: `19.0.0.12.8`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -211,6 +211,28 @@ Link rooms to physical doors:
    - Click "Encode Card"
    - Card automatically configured
    - Hand to guest
+
+###### Cards that are used many times
+
+- The card of a guest who has left is encoded for the next guest with the same
+  number. Its passages stay in the history.
+- A card of a guest who is still in, of an employee or of another contact is
+  refused, with the name of its holder.
+- **New** ends the reservation before in this room: its cards stop and can be
+  encoded again, also for the new guest. With a later check-in the guest who is
+  in the room stays until then. A stay booked before that begins while the new
+  guest is still in is cancelled; one that begins on the day they leave, or
+  later, is kept. The receptionist reads whose stay became shorter, or was
+  cancelled.
+- Somebody whose access group only includes the room, such as a cleaner, or
+  whose access to it has no end, such as the maintenance, keeps their card and
+  access. A guest who has another valid access, such as a paid parking, keeps
+  the card for it.
+- With two reservations for one room, the room shows the guests who are in, and
+  **Move** is for them. **Add** offers them too; for one more card of the guests
+  who come later choose their **Reservation** in the form.
+- The card is made for the lock of the room: its type of cards, and its own list
+  of cards when it keeps one.
 
 ###### Room Status Management
 
@@ -443,23 +465,29 @@ Installation requirements and configuration entry points. Use this section to an
 Each model below is an atomic concept: one H3 per model. Inherited models (extending core) are marked explicitly.
 
 ### `rfid_pms_base.card_encode_wiz` <a id='model-rfid-pms-base-card-encode-wiz'></a>
-Python class `RfidPmsBaseCardEncodeWiz` in `models/card_encode_wiz.py:7`.  TransientModel (wizard).  Description: *Base PMS Card encoding Wizard*.
+Python class `RfidPmsBaseCardEncodeWiz` in `models/card_encode_wiz.py:8`.  TransientModel (wizard).  Description: *Base PMS Card encoding Wizard*.
 
 #### Fields
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `room_id` | Many2one → \`rfid_pms_base.room\` | Room |  | ✓ | The hotel room this card opens. Set automatically from the kanban card you clicked New / Add on. |
-| `reservation` | Char | Reservation |  | ✓ | Reservation reference used as the parent partner name (e.g. R002615). Only meaningful in New mode; in Current mode the wizard reuses the existing reservation. |
+| `reservation` | Char | New Reservation Number |  | ✓ | Reservation reference used as the parent partner name (e.g. R002615). Only meaningful in New mode; in Current mode the wizard reuses the existing reservation. |
+| `booked_reservation_id` | Many2one → \`res.partner\` | Reservation |  | ✓ | Whose card this is: of the guests in the room now, or of a reservation for later days. The check-in and the check-out follow it. |
+| `offered_reservation_ids` | Many2many → \`res.partner\` | Offered Reservation |  | - | The reservations of this room that are not over. Worked out for the choice of a reservation, not stored. |
 | `checkin_date` | Datetime | Check In |  | ✓ | Moment the card starts working. In New mode defaults to now; in Current mode inherits from the room's first guest card. |
 | `checkout_date` | Datetime | Check Out |  | ✓ | Moment the card stops working. In New mode defaults to tomorrow at 09:00; in Current mode inherits from the room's first guest card. Maximum 30 days from check-in. |
 | `mode` | Selection | Mode |  | ✓ | New = open a fresh reservation and revoke any leftover cards; Current = add another card to the room's existing reservation. |
-| `card_number` | Char | The card number | ✓ | ✓ | Number printed on the RFID card or barcode. The wizard zero-pads to 10 digits before checking the card pool. If the number is in use and the existing card is inactive or already linked to a contact, it gets recycled. |
+| `card_number` | Char | The card number | ✓ | ✓ | Number printed on the RFID card or barcode. The wizard zero-pads to 10 digits before checking the card pool. The card of a guest who has left goes to the new guest and keeps its history; a card somebody still uses is refused with their name. |
 
 #### Notable methods
 
+- **`_tomorrow_morning(self)`** - decorators: `@api.model`
+- **`_days_of(self, room, reservation)`** - decorators: `@api.model`
+  - Check-in and check-out for one more card of a reservation.
+- **`_compute_offered_reservations(self)`** - decorators: `@api.depends`
 - **`write_card(self)`** - decorators: -
-  - effects: `i18n`, `raise:UserError`, `with_context`
+  - effects: `i18n`, `raise:UserError`
   - touches: `hr.rfid.card`, `res.partner`
 
 ### `onboarding.onboarding` <a id='model-onboarding-onboarding'></a>
@@ -481,7 +509,7 @@ Python class `OnboardingOnboardingStep` in `models/onboarding_onboarding_step.py
   - touches: `ir.actions.act_window`
 
 ### `rfid_pms_base.room` <a id='model-rfid-pms-base-room'></a>
-Python class `SchEncoderRoom` in `models/room.py:5`.  Model.  Description: *Rooms*.  Default order: `number`.
+Python class `SchEncoderRoom` in `models/room.py:7`.  Model.  Description: *Rooms*.  Default order: `number`.
 
 #### Fields
 
@@ -613,7 +641,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (3): `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/room_kanban_actions_tour.js`, `static/tests/tours/room_move_tour.js`
+**Other static JS/SCSS loaded by these bundles** (5): `static/tests/tours/book_for_later_tour.js`, `static/tests/tours/encode_a_used_card_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/room_kanban_actions_tour.js`, `static/tests/tours/room_move_tour.js`
 
 
 
@@ -737,6 +765,6 @@ Commit `f387026209` (2021-09-03): [FIX] Reservation Time, User rights, User even
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_pms_base`
-- Source digest: `sha256:13864fe93b541bae04454f1a78947330d36bae49de6713fe47a1e1c07cf84ca0`
-- Generated at: `2026-12-22T20:09:51+00:00`
+- Source digest: `sha256:d23d4ec3e9397eb6631ccc0b3211261b5c1a35e9f5455d58c5c40cf5bfbcaf46`
+- Generated at: `2026-12-25T19:25:36+00:00`
 - Generator: `polimex_module_knowledge`

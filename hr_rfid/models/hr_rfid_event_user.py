@@ -1,5 +1,5 @@
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from odoo import _, api, fields, models
 from odoo.fields import Domain
@@ -167,12 +167,16 @@ class HrRfidUserEvent(models.Model):
         return unlink_orphan_attachments(self)
 
     def _count_the_visit(self, reader):
-        """Count one visit of a granted pass on the holder's access groups.
+        """Count one visit of a granted pass on ONE of the holder's access groups.
 
         Shared by every path that records a granted pass (the controllers'
         reports and the barcode scans), so that all of them count visits the
         same way. Only an entry (an "In" reader) counts, and only for a
         holder whose membership of an access group for this door is active.
+
+        When several of them open the door, one entry is still one visit: a
+        membership with no limit of visits is used before any that has one,
+        and of the limited ones the one that ends first.
 
         A pass repeated within seconds is not recorded a second time
         (``create`` returns no event for it): there is no visit to count.
@@ -182,13 +186,26 @@ class HrRfidUserEvent(models.Model):
         self.ensure_one()
         if self.event_action != '1' or not self.contact_id:
             return
-        ag_rel = self.contact_id.hr_rfid_access_group_ids.filter_by_door(self.door_id, True)
-        if ag_rel and reader and reader.reader_type == '0':
-            # Handle multiple access group relations for the same door
-            if len(ag_rel) > 1:
-                _logger.warning('Multiple active access group relations (%s) found for contact %s and door %s. Incrementing visits for all relations.',
-                                ag_rel.ids, self.contact_id.name, self.door_id.name)
-            ag_rel.inc_visits()
+        if not reader or reader.reader_type != '0':
+            return
+        # At the moment of the pass: a module that was cut off reports it later,
+        # and the stored state is of now, up to a minute old.
+        to_the_door = self.contact_id.hr_rfid_access_group_ids.filter_by_door(self.door_id, False)
+        # With nothing open then, what is open now: the clock of the module may
+        # be behind, and the access may have begun a moment ago.
+        ag_rel = to_the_door._filter_active(self.event_time) or to_the_door._filter_active()
+        if not ag_rel:
+            # Let in although their time or visits are over: the module does
+            # not know it yet.
+            _logger.log(
+                logging.WARNING if to_the_door else logging.INFO,
+                'No visit counted for event %s: contact %s had no access to door "%s" at %s',
+                self.id, self.contact_id.id, self.door_id.name, self.event_time)
+        ag_rel.sorted(lambda rel: (
+            rel._has_a_visit_limit(),
+            rel.expiration or datetime.max,
+            rel.id,
+        ))[:1].inc_visits()
 
     @api.autovacuum
     def _gc_user_events_life(self):

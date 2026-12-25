@@ -302,6 +302,50 @@ class HrRfidCard(models.Model):
                 res.append(True)
         return len(res) > 0 and all(res)
 
+    @api.model
+    def _with_number(self, number, company):
+        """The card with this number that a company may give to its customers.
+
+        A number is unique within a company: the card is the company's, or one
+        that belongs to no company. Another company's card with the same number
+        is not it. Found with full rights - a card hidden from the user is not
+        a free one - so tell the user nothing but the name of its holder.
+        """
+        cards = self.sudo().with_context(active_test=False).search([
+            ('number', '=', number),
+            ('company_id', 'in', [company.id, False]),
+        ], order='id')
+        return cards.filtered(lambda card: card.company_id == company)[:1] or cards[:1]
+
+    def _hand_over_to(self, contact):
+        """Off before it changes hands: a card that works takes over the doors
+        of every access the next holder has, also of one that is over."""
+        self.ensure_one()
+        self.active = False
+        self.contact_id = contact
+
+    def _is_needed_by_its_contact(self, lent, lent_for):
+        """Whether the contact with this card would lose something with it.
+
+        The one rule of the places that hand a card over to the next person:
+        the till of the services and the reception of a hotel.
+
+        :param bool lent: the card was given with something sold (a service, a
+                          stay) and comes back; otherwise it is the contact's own
+        :param lent_for: the accesses of the contact that were sold with it
+        """
+        self.ensure_one()
+        access = self.contact_id.hr_rfid_access_group_ids
+        if self.active:
+            return not self.deactivate_on or not lent or bool(access._goes_on())
+        if self.stopped_by:
+            return False
+        # Off, and nobody stopped it: its period is over, or it waits for its
+        # start.
+        if self.deactivate_on and self.deactivate_on <= fields.Datetime.now():
+            return bool(lent_for._goes_on())
+        return not lent or bool(access._goes_on())
+
     @api.onchange('activate_on')
     def _check_activate_on(self):
         now = fields.Datetime.now()

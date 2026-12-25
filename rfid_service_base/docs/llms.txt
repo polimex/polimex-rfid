@@ -7,7 +7,7 @@ audience:
 - user
 summary: "\n        Base module for visitor management and temporary RFID access control\n    "
 last_updated: '2026-12-25'
-source_digest: sha256:9504cb3245e79bcd1c536b4f907a62961f38aeb0f0ae854d3a1b272dbbfea24d
+source_digest: sha256:128c788edd724e43bf8394925daff2e914d5a55b3bb62d88f142eb3560f70baa
 companion_doc: llms-full.md
 ---
 
@@ -207,6 +207,43 @@ e-mail the card. They do not need the roles for all contacts or for all cards,
 and the list of cards stays closed to them. The phone and e-mail of a contact
 who has a login in the system are changed only by somebody who may edit
 contacts. Services are set up by the role "Manager".
+
+##### Time, visits, and the next period
+
+- A service "Time based" has no limit on the visits. The number of visits
+  counts for "Visits based" and "Time and Visits based". On an upgrade, a
+  "Time based" service that had a number of visits becomes "Time and Visits
+  based", so it keeps selling the same.
+- The next period of the same service starts when the paid one ends, both with
+  **Extend Service** and with a new sale to the same customer. A service with
+  opening hours starts at the first opening after it. When the service has
+  ended, was canceled or has no visits left, the new period starts now.
+- When the visits run out before the end of the period, the next paid period of
+  the same service begins at that entry. Its end stays as sold.
+- **Cancel Service** on a period that has not begun closes only that period; the
+  one that runs now goes on. A canceled period can be sold again.
+- The opening hours hold for the first and the last day of a service with
+  "Fixed Time". To open the doors in certain hours every day, set a time
+  schedule on the access group.
+- Two tills that sell to one customer at the same moment do not sell the same
+  days twice: the second one is asked to try again.
+- A start or an end the cashier types is kept.
+- One entry takes one visit, also when several services open the same door: one
+  without a limit is used first, then the one that ends first. Going out through
+  a door with two readers takes no visit.
+
+##### Deleting a sale
+
+The access given by that sale goes with it; accesses given by hand stay. The
+card is shortened to the last service its holder still has. With none left it
+ends at once, and the bracelet can be sold to the next customer. A card that is
+also needed for an access given by hand keeps its period. The customer's own
+card, which the sale made last longer, ends again on the day it had before. A
+card stopped by hand stays stopped.
+
+When an old sale does not show which access it gave, and the customer has access
+to the same doors for other days, the sale is not deleted: the message lists
+those days, so that the right access is removed from the contact first.
 
 ##### Bracelets that are used many times
 

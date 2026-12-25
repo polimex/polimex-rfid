@@ -120,6 +120,28 @@ Link rooms to physical doors:
    - Card automatically configured
    - Hand to guest
 
+### Cards that are used many times
+
+- The card of a guest who has left is encoded for the next guest with the same
+  number. Its passages stay in the history.
+- A card of a guest who is still in, of an employee or of another contact is
+  refused, with the name of its holder.
+- **New** ends the reservation before in this room: its cards stop and can be
+  encoded again, also for the new guest. With a later check-in the guest who is
+  in the room stays until then. A stay booked before that begins while the new
+  guest is still in is cancelled; one that begins on the day they leave, or
+  later, is kept. The receptionist reads whose stay became shorter, or was
+  cancelled.
+- Somebody whose access group only includes the room, such as a cleaner, or
+  whose access to it has no end, such as the maintenance, keeps their card and
+  access. A guest who has another valid access, such as a paid parking, keeps
+  the card for it.
+- With two reservations for one room, the room shows the guests who are in, and
+  **Move** is for them. **Add** offers them too; for one more card of the guests
+  who come later choose their **Reservation** in the form.
+- The card is made for the lock of the room: its type of cards, and its own list
+  of cards when it keeps one.
+
 ### Room Status Management
 
 #### Status Types

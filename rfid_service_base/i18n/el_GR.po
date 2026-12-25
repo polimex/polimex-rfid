@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-15 12:12+0000\n"
-"PO-Revision-Date: 2026-12-25 21:13\n"
+"PO-Revision-Date: 2026-12-25 21:23\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -15,6 +15,26 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: rfid_service_base
+#. odoo-python
+#: code:addons/rfid_service_base/models/rfid_service_sale_wiz.py:0
+msgid ""
+"%(customer)s already has access for these days, until %(end)s. Choose a "
+"start after that, or close this window and open the sale again."
+msgstr ""
+"Ο πελάτης %(customer)s έχει ήδη πρόσβαση για αυτές τις ημέρες, έως %(end)s. "
+"Επιλέξτε έναρξη μετά από αυτή ή κλείστε αυτό το παράθυρο και ανοίξτε ξανά "
+"την πώληση."
+
+#. module: rfid_service_base
+#. odoo-python
+#: code:addons/rfid_service_base/models/rfid_service_sale_wiz.py:0
+msgid ""
+"%(customer)s is being served at another till. Wait a moment and try again."
+msgstr ""
+"Ο πελάτης %(customer)s εξυπηρετείται σε άλλο ταμείο. Περιμένετε λίγο και "
+"δοκιμάστε ξανά."
 
 #. module: rfid_service_base
 #: model_terms:ir.ui.view,arch_db:rfid_service_base.services_form
@@ -218,6 +238,11 @@ msgstr "Ακύρωση Υπηρεσίας"
 #: model:ir.model.fields.selection,name:rfid_service_base.selection__rfid_service_sale__state__canceled
 msgid "Canceled"
 msgstr "Ακυρωμένο"
+
+#. module: rfid_service_base
+#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale__card_end_before
+msgid "Card End Before the Sale"
+msgstr "Λήξη κάρτας πριν από την πώληση"
 
 #. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale__card_number
@@ -469,55 +494,6 @@ msgstr ""
 "υπηρεσία."
 
 #. module: rfid_service_base
-#: model:ir.model.fields,help:rfid_service_base.field_rfid_service__time_interval_end
-msgid ""
-"Daily end time when access is no longer allowed (24-hour format).\n"
-"        \n"
-"• Format: Hours and minutes (e.g., 17.0 = 5:00 PM, 23.5 = 11:30 PM)\n"
-"• Purpose: Automatically restrict access after business hours\n"
-"• 00:00 means: No time restriction (access allowed all day)\n"
-"• Security: Prevents after-hours access even with valid cards\n"
-"        \n"
-"Must be later than Access Start Time to create a valid time window."
-msgstr ""
-"Ημερήσια ώρα λήξης κατά την οποία η πρόσβαση δεν επιτρέπεται πλέον (24ωρη "
-"μορφή).\n"
-"        \n"
-"• Μορφή: Ώρες και λεπτά (π.χ. 17.0 = 5:00 μ.μ., 23.5 = 11:30 μ.μ.)\n"
-"• Σκοπός: Αυτόματος περιορισμός πρόσβασης μετά το πέρας των εργάσιμων ωρών\n"
-"• 00:00 σημαίνει: Χωρίς χρονικό περιορισμό (η πρόσβαση επιτρέπεται όλη την "
-"ημέρα)\n"
-"• Ασφάλεια: Αποτρέπει την πρόσβαση εκτός ωραρίου ακόμα και με έγκυρες "
-"κάρτες\n"
-"        \n"
-"Πρέπει να είναι μεταγενέστερη από την Ώρα Έναρξης Πρόσβασης για τη "
-"δημιουργία έγκυρου χρονικού παραθύρου."
-
-#. module: rfid_service_base
-#: model:ir.model.fields,help:rfid_service_base.field_rfid_service__time_interval_start
-msgid ""
-"Daily start time when access is allowed (24-hour format).\n"
-"        \n"
-"• Format: Hours and minutes (e.g., 9.0 = 9:00 AM, 14.5 = 2:30 PM)\n"
-"• Purpose: Restrict access to specific hours of the day\n"
-"• 00:00 means: No time restriction (access allowed all day)\n"
-"• Use cases: Office hours, gym hours, restricted access periods\n"
-"        \n"
-"Combine with Access End Time to create daily access windows."
-msgstr ""
-"Ημερήσια ώρα έναρξης κατά την οποία η πρόσβαση επιτρέπεται (24ωρη μορφή).\n"
-"        \n"
-"• Μορφή: Ώρες και λεπτά (π.χ. 9.0 = 9:00 π.μ., 14.5 = 2:30 μ.μ.)\n"
-"• Σκοπός: Περιορισμός πρόσβασης σε συγκεκριμένες ώρες της ημέρας\n"
-"• 00:00 σημαίνει: Χωρίς χρονικό περιορισμό (η πρόσβαση επιτρέπεται όλη την "
-"ημέρα)\n"
-"• Περιπτώσεις χρήσης: Γραφειακές ώρες, ώρες γυμναστηρίου, περίοδοι "
-"περιορισμένης πρόσβασης\n"
-"        \n"
-"Συνδυάστε με την Ώρα Λήξης Πρόσβασης για τη δημιουργία ημερήσιων παραθύρων "
-"πρόσβασης."
-
-#. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale__start_date
 msgid ""
 "Date and time when customer access begins.\n"
@@ -607,6 +583,11 @@ msgid "Display Name"
 msgstr "Εμφάνιση Ονόματος"
 
 #. module: rfid_service_base
+#: model_terms:ir.ui.view,arch_db:rfid_service_base.services_form
+msgid "Duration"
+msgstr "Διάρκεια"
+
+#. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service__time_interval_number
 msgid "Duration Number"
 msgstr "Αριθμός Διάρκειας"
@@ -677,6 +658,15 @@ msgid "Extend Service"
 msgstr "Παράταση Υπηρεσίας"
 
 #. module: rfid_service_base
+#. odoo-python
+#: code:addons/rfid_service_base/models/rfid_service_sale_wiz.py:0
+msgid ""
+"Fill in \"Service start\" and \"Service end\", then register the sale again."
+msgstr ""
+"Συμπληρώστε τα πεδία \"Έναρξη υπηρεσίας\" και \"Λήξη υπηρεσίας\" και στη "
+"συνέχεια καταχωρίστε ξανά την πώληση."
+
+#. module: rfid_service_base
 #: model:ir.model.fields.selection,name:rfid_service_base.selection__rfid_service_sale__state__finished
 #: model_terms:ir.ui.view,arch_db:rfid_service_base.hr_rfid_service_sale_form
 msgid "Finished"
@@ -743,6 +733,16 @@ msgstr ""
 "είσοδος από πόρτα της υπηρεσίας αφαιρεί μία· όταν φτάσει στο μηδέν, η "
 "υπηρεσία έχει λήξει. Μια υπηρεσία που πωλείται μόνο για συγκεκριμένο χρονικό "
 "διάστημα, χωρίς όριο επισκέψεων, εμφανίζει 0."
+
+#. module: rfid_service_base
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__visits
+msgid ""
+"How many times the customer can come in on this service. A service sold for "
+"a period only has no limit and shows 0. Set on the service, not here."
+msgstr ""
+"Πόσες φορές μπορεί να εισέλθει ο πελάτης με αυτή την υπηρεσία. Μια υπηρεσία "
+"που πωλείται μόνο για χρονική περίοδο δεν έχει όριο και εμφανίζει 0. "
+"Ορίζεται στην υπηρεσία, όχι εδώ."
 
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service__service_type
@@ -838,6 +838,21 @@ msgstr ""
 #: model:onboarding.onboarding.step,title:rfid_service_base.onboarding_step_service_first_sale
 msgid "Issue the first visitor card"
 msgstr "Εκδώστε την πρώτη κάρτα επισκέπτη"
+
+#. module: rfid_service_base
+#. odoo-python
+#: code:addons/rfid_service_base/models/rfid_service_sale.py:0
+msgid ""
+"It is not clear which access \"%(sale)s\" gave. %(customer)s has access to "
+"\"%(group)s\" for other days: %(periods)s. If it is from this sale, remove "
+"it from the contact. If it is not, change the \"Access End Date\" of the "
+"sale to yesterday. Then delete the sale again."
+msgstr ""
+"Δεν είναι σαφές ποια πρόσβαση έδωσε η πώληση \"%(sale)s\". Ο πελάτης "
+"%(customer)s έχει πρόσβαση στην ομάδα \"%(group)s\" για άλλες ημέρες: "
+"%(periods)s. Αν προέρχεται από αυτή την πώληση, αφαιρέστε την από την επαφή. "
+"Αν όχι, αλλάξτε την \"Ημερομηνία Λήξης Πρόσβασης\" της πώλησης σε χθεσινή. "
+"Στη συνέχεια διαγράψτε ξανά την πώληση."
 
 #. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service__write_uid
@@ -951,26 +966,6 @@ msgstr ""
 "ή εκδηλωσιακή πρόσβαση."
 
 #. module: rfid_service_base
-#: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__visits
-msgid ""
-"Mirrors the visits-per-card limit from the service template - informational "
-"only, the wizard does not let you override it."
-msgstr ""
-"Μέγιστος αριθμός φορών που ένας πελάτης μπορεί να έχει πρόσβαση με αυτή την "
-"υπηρεσία.\n"
-"        \n"
-"• Σκοπός: Περιορισμός χρήσης για τύπους υπηρεσίας βάσει επισκέψεων ή "
-"συνδυαστικούς\n"
-"• Παρακολούθηση: Το σύστημα μετρά αυτόματα και μειώνει τις διαθέσιμες "
-"επισκέψεις\n"
-"• Μηδέν σημαίνει: Απεριόριστες επισκέψεις (μόνο για υπηρεσίες βάσει χρόνου)\n"
-"• Παραδείγματα: 5 επισκέψεις για \"Εβδομαδιαίο Πάσο Γυμναστηρίου\", 1 "
-"επίσκεψη για \"Πρόσβαση Μιας Ημέρας\"\n"
-"        \n"
-"Ισχύει μόνο για τύπους υπηρεσίας 'Βάσει επισκέψεων' και 'Βάσει χρόνου και "
-"επισκέψεων'."
-
-#. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale_wiz__mobile
 msgid "Mobile"
 msgstr "Κινητό"
@@ -978,12 +973,14 @@ msgstr "Κινητό"
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__start_date
 msgid ""
-"Moment the card becomes active. Defaults to a calculated start based on the "
-"service's time interval, but you can override it."
+"Moment the card becomes active. When the customer already has this service, "
+"it is the moment the paid period ends; otherwise it is now, or the opening "
+"time of the service. You can type another one."
 msgstr ""
-"Στιγμή κατά την οποία η κάρτα ενεργοποιείται. Προεπιλέγεται σε μια "
-"υπολογισμένη έναρξη βάσει του χρονικού διαστήματος της υπηρεσίας, αλλά "
-"μπορείτε να την αντικαταστήσετε."
+"Η στιγμή κατά την οποία ενεργοποιείται η κάρτα. Όταν ο πελάτης έχει ήδη αυτή "
+"την υπηρεσία, είναι η στιγμή που λήγει η πληρωμένη περίοδος· διαφορετικά "
+"είναι η τρέχουσα στιγμή ή η ώρα ανοίγματος της υπηρεσίας. Μπορείτε να "
+"πληκτρολογήσετε άλλη."
 
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__end_date
@@ -1019,12 +1016,12 @@ msgid ""
 msgstr ""
 "Όνομα της ετικέτας υπηρεσίας για κατηγοριοποίηση και φιλτράρισμα.\n"
 "        \n"
-"• Σκοπός: Δημιουργία λογικών ομάδων συναφών υπηρεσιών\n"
+"• Σκοπός: Δημιουργία λογικών ομάδων σχετικών υπηρεσιών\n"
 "• Παραδείγματα: 'VIP', 'Επισκέπτης', 'Προσωπικό', 'Premium', 'Βασική', "
 "'Εκδήλωση'\n"
 "• Χρήση: Χρησιμοποιείται στα φίλτρα αναζήτησης και στην οργάνωση υπηρεσιών\n"
-"• Μοναδικότητα: Τα ονόματα των ετικετών πρέπει να είναι μοναδικά εντός μιας "
-"εταιρείας\n"
+"• Μοναδικότητα: Τα ονόματα των ετικετών πρέπει να είναι μοναδικά εντός της "
+"ίδιας εταιρείας\n"
 "        \n"
 "Χρησιμοποιήστε σαφή, περιγραφικά ονόματα που βοηθούν στην οργάνωση των "
 "υπηρεσιών που προσφέρετε."
@@ -1063,7 +1060,6 @@ msgstr "Αριθμός Ενεργειών"
 
 #. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service__visits
-#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale_wiz__visits
 msgid "Number of Visits"
 msgstr "Αριθμός Επισκέψεων"
 
@@ -1120,6 +1116,16 @@ msgstr ""
 "Ορίστε σε 1 για περιόδους μίας μονάδας (1 ημέρα, 1 εβδομάδα κ.λπ.)."
 
 #. module: rfid_service_base
+#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale_wiz__offered_end_date
+msgid "Offered End Date"
+msgstr "Προτεινόμενη ημερομηνία λήξης"
+
+#. module: rfid_service_base
+#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale_wiz__offered_start_date
+msgid "Offered Start Date"
+msgstr "Προτεινόμενη ημερομηνία έναρξης"
+
+#. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale_wiz__ext_end_date
 msgid "Old end"
 msgstr "Παλαιά λήξη"
@@ -1140,7 +1146,7 @@ msgid "Onboarding Step"
 msgstr "Βήμα Εγγραφής"
 
 #. module: rfid_service_base
-#: model:ir.model.constraint,message:rfid_service_base.constraint_rfid_service_sale_check_duplicates
+#: model:ir.model.constraint,message:rfid_service_base.constraint_rfid_service_sale_one_sale_for_a_period
 msgid "Only one service for same period for given Customer!"
 msgstr ""
 "Επιτρέπεται μόνο μία υπηρεσία για την ίδια περίοδο για τον συγκεκριμένο "
@@ -1690,6 +1696,13 @@ msgid "Start and End time"
 msgstr "Ώρα έναρξης και λήξης"
 
 #. module: rfid_service_base
+#. odoo-python
+#: code:addons/rfid_service_base/models/rfid_service_sale.py:0
+msgid "Started now: the visits of %(sale)s have been used."
+msgstr ""
+"Ξεκίνησε τώρα: οι επισκέψεις της πώλησης %(sale)s έχουν χρησιμοποιηθεί."
+
+#. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale__state
 msgid "Status"
 msgstr "Κατάσταση"
@@ -1791,10 +1804,39 @@ msgid "The card number"
 msgstr "Ο αριθμός κάρτας"
 
 #. module: rfid_service_base
-#. odoo-python
-#: code:addons/rfid_service_base/models/rfid_service_sale_wiz.py:0
-msgid "The partner have valid service for this period!"
-msgstr "Ο συνεργάτης έχει έγκυρη υπηρεσία για αυτή την περίοδο!"
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__offered_end_date
+msgid ""
+"The end the wizard offered last. While the start and the service stay the "
+"same, an end typed by hand is kept."
+msgstr ""
+"Η λήξη που πρότεινε τελευταία ο οδηγός. Όσο η έναρξη και η υπηρεσία "
+"παραμένουν ίδιες, διατηρείται η λήξη που πληκτρολογήθηκε με το χέρι."
+
+#. module: rfid_service_base
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service__time_interval_start
+msgid ""
+"The hour at which the service begins on its first day. Used only with Fixed "
+"Time. On the days between the first and the last one the doors open at any "
+"hour; to open them in certain hours only, set a time schedule on the access "
+"group."
+msgstr ""
+"Η ώρα κατά την οποία ξεκινά η υπηρεσία την πρώτη ημέρα της. Χρησιμοποιείται "
+"μόνο με τη Σταθερή ώρα. Τις ημέρες μεταξύ της πρώτης και της τελευταίας, οι "
+"πόρτες ανοίγουν οποιαδήποτε ώρα· για να ανοίγουν μόνο σε συγκεκριμένες ώρες, "
+"ορίστε ένα χρονοδιάγραμμα στην ομάδα πρόσβασης."
+
+#. module: rfid_service_base
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service__time_interval_end
+msgid ""
+"The hour at which the service ends on its last day; 00:00 is the beginning "
+"of that day. Used only with Fixed Time. On the days before it the doors do "
+"not close at this hour; to open them in certain hours only, set a time "
+"schedule on the access group."
+msgstr ""
+"Η ώρα κατά την οποία λήγει η υπηρεσία την τελευταία ημέρα της· το 00:00 "
+"είναι η αρχή εκείνης της ημέρας. Χρησιμοποιείται μόνο με τη Σταθερή ώρα. Τις "
+"προηγούμενες ημέρες οι πόρτες δεν κλείνουν αυτή την ώρα· για να ανοίγουν "
+"μόνο σε συγκεκριμένες ώρες, ορίστε ένα χρονοδιάγραμμα στην ομάδα πρόσβασης."
 
 #. module: rfid_service_base
 #. odoo-python
@@ -1813,9 +1855,28 @@ msgstr ""
 "τώρα είναι %(now)s (%(tz)s). Ελέγξτε τις ημερομηνίες και δοκιμάστε ξανά."
 
 #. module: rfid_service_base
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__offered_start_date
+msgid ""
+"The start the wizard offered last. A start that differs from it was typed by "
+"hand and is kept."
+msgstr ""
+"Η έναρξη που πρότεινε τελευταία ο οδηγός. Μια έναρξη που διαφέρει από αυτήν "
+"έχει πληκτρολογηθεί με το χέρι και διατηρείται."
+
+#. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale_wiz__partner_id
 msgid "The value will be generated automatic if empty!"
 msgstr "Η τιμή θα δημιουργηθεί αυτόματα εάν παραμείνει κενή!"
+
+#. module: rfid_service_base
+#. odoo-python
+#: code:addons/rfid_service_base/models/rfid_service_sale.py:0
+msgid ""
+"The visits of %(sale)s have been used, but this period could not start now: "
+"%(reason)s"
+msgstr ""
+"Οι επισκέψεις της πώλησης %(sale)s έχουν χρησιμοποιηθεί, αλλά αυτή η "
+"περίοδος δεν ήταν δυνατό να ξεκινήσει τώρα: %(reason)s"
 
 #. module: rfid_service_base
 #: model_terms:ir.ui.view,arch_db:rfid_service_base.hr_rfid_service_sale_action_search
@@ -1880,7 +1941,6 @@ msgstr "Βάσει χρόνου και επισκέψεων"
 
 #. module: rfid_service_base
 #: model:ir.model.fields.selection,name:rfid_service_base.selection__rfid_service__service_type__time
-#: model_terms:ir.ui.view,arch_db:rfid_service_base.services_form
 msgid "Time based"
 msgstr "Βάσει χρόνου"
 
@@ -1981,6 +2041,17 @@ msgstr ""
 "υπηρεσίας."
 
 #. module: rfid_service_base
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale__card_end_before
+msgid ""
+"Until when the customer's own card is valid without the services they "
+"bought. When the sale is deleted, the card does not end before that. Empty "
+"when the card was given with a service, or does not expire."
+msgstr ""
+"Μέχρι πότε ισχύει η κάρτα του ίδιου του πελάτη χωρίς τις υπηρεσίες που "
+"αγόρασε. Όταν διαγράφεται η πώληση, η κάρτα δεν λήγει πριν από τότε. Κενό "
+"όταν η κάρτα δόθηκε μαζί με υπηρεσία ή δεν λήγει."
+
+#. module: rfid_service_base
 #: model:res.groups,name:rfid_service_base.group_card_user
 msgid "User"
 msgstr "Χρήστης"
@@ -2058,6 +2129,11 @@ msgstr ""
 "Πωλήσεις υπηρεσιών επισκέπτη που υποστηρίζονται από αυτήν τη σύνδεση επαφής-"
 "ομάδας πρόσβασης. Χρησιμοποιείται για τη διάδοση αλλαγών κατάστασης σε όλες "
 "τις σχετικές πωλήσεις όταν η υποκείμενη σχέση ενεργοποιείται ή λήγει."
+
+#. module: rfid_service_base
+#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale_wiz__visits
+msgid "Visits"
+msgstr "Επισκέψεις"
 
 #. module: rfid_service_base
 #: model:ir.model.fields.selection,name:rfid_service_base.selection__rfid_service__service_type__count

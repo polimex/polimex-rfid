@@ -2,7 +2,7 @@
 id: rfid_service_base
 title: RFID Service system Base
 module: rfid_service_base
-module_version: 19.0.0.12.12
+module_version: 19.0.0.12.13
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: "\n        Base module for visitor management and temporary RFID access control\n    "
 last_updated: '2026-12-25'
-source_digest: sha256:9504cb3245e79bcd1c536b4f907a62961f38aeb0f0ae854d3a1b272dbbfea24d
+source_digest: sha256:128c788edd724e43bf8394925daff2e914d5a55b3bb62d88f142eb3560f70baa
 depends:
 - hr_rfid
 - onboarding
@@ -78,7 +78,7 @@ chunking:
 ---
 
 
-# RFID Service system Base - `rfid_service_base` v19.0.0.12.12
+# RFID Service system Base - `rfid_service_base` v19.0.0.12.13
 
 
         Base module for visitor management and temporary RFID access control
@@ -92,7 +92,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_service_base`
-- **Version**: `19.0.0.12.12`
+- **Version**: `19.0.0.12.13`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -287,6 +287,43 @@ and the list of cards stays closed to them. The phone and e-mail of a contact
 who has a login in the system are changed only by somebody who may edit
 contacts. Services are set up by the role "Manager".
 
+###### Time, visits, and the next period
+
+- A service "Time based" has no limit on the visits. The number of visits
+  counts for "Visits based" and "Time and Visits based". On an upgrade, a
+  "Time based" service that had a number of visits becomes "Time and Visits
+  based", so it keeps selling the same.
+- The next period of the same service starts when the paid one ends, both with
+  **Extend Service** and with a new sale to the same customer. A service with
+  opening hours starts at the first opening after it. When the service has
+  ended, was canceled or has no visits left, the new period starts now.
+- When the visits run out before the end of the period, the next paid period of
+  the same service begins at that entry. Its end stays as sold.
+- **Cancel Service** on a period that has not begun closes only that period; the
+  one that runs now goes on. A canceled period can be sold again.
+- The opening hours hold for the first and the last day of a service with
+  "Fixed Time". To open the doors in certain hours every day, set a time
+  schedule on the access group.
+- Two tills that sell to one customer at the same moment do not sell the same
+  days twice: the second one is asked to try again.
+- A start or an end the cashier types is kept.
+- One entry takes one visit, also when several services open the same door: one
+  without a limit is used first, then the one that ends first. Going out through
+  a door with two readers takes no visit.
+
+###### Deleting a sale
+
+The access given by that sale goes with it; accesses given by hand stay. The
+card is shortened to the last service its holder still has. With none left it
+ends at once, and the bracelet can be sold to the next customer. A card that is
+also needed for an access given by hand keeps its period. The customer's own
+card, which the sale made last longer, ends again on the day it had before. A
+card stopped by hand stays stopped.
+
+When an old sale does not show which access it gave, and the customer has access
+to the same doors for other days, the sale is not deleted: the message lists
+those days, so that the right access is removed from the contact first.
+
 ###### Bracelets that are used many times
 
 Take the bracelet back and sell the next customer a service with the same
@@ -471,13 +508,22 @@ Installation requirements and configuration entry points. Use this section to an
 Each model below is an atomic concept: one H3 per model. Inherited models (extending core) are marked explicitly.
 
 ### `hr.rfid.access.group.contact.rel` <a id='model-hr-rfid-access-group-contact-rel'></a>
-Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group_contact_rel.py:4`.  Model.  Inherits: `hr.rfid.access.group.contact.rel`.
+Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group_contact_rel.py:10`.  Model.  Inherits: `hr.rfid.access.group.contact.rel`.
 
 #### Fields
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `rfid_service_sale_id` | One2many → \`rfid.service.sale\` | Rfid Service Sale |  | ✓ | Visitor service sales backed by this contact-to-access-group binding. Used to cascade state changes to all related sales when the underlying relation activates or expires. |
+
+#### Notable methods
+
+- **`active_for_visits(self)`** - decorators: -
+  - A cancelled access lets nobody in, also when its day comes, and does not stand in the way of a new one for the same days.
+  - calls `super() `active_for_visits``
+- **`write(self, vals)`** - decorators: -
+  - super-split (super `write`): pre=- · post=`sudo`
+  - effects: `sudo`
 
 ### `onboarding.onboarding` <a id='model-onboarding-onboarding'></a>
 Python class `OnboardingOnboarding` in `models/onboarding_onboarding.py:4`.  Model.  Inherits: `onboarding.onboarding`.
@@ -536,8 +582,8 @@ Python class `BaseRFIDService` in `models/rfid_service.py:11`.  Model.  Inherits
 | `visits` | Integer | Number of Visits |  | ✓ | Maximum number of times a customer can access with this service. • Purpose: Limit usage for visit-based or combined service types • Tracking: System automatically counts and decreases available visits • Zero means: Unlimited visits (only for time-based services) • Examples: 5 visits for "Weekly Gym Pass", 1 visit for "Single Day Access" Only applies to 'Visits based' and 'Time and Visits based' service types. |
 | `time_interval_number` | Integer | Duration Number |  | ✓ | Numeric part of the service duration (combined with Duration Unit). • Purpose: Define how long the service access remains valid • Examples: 7 days, 1 month, 2 weeks, 30 minutes • Calculation: Combined with Duration Unit to create total service period • Pricing: Longer durations typically have higher prices Set to 1 for single-unit periods (1 day, 1 week, etc.). |
 | `time_interval_type` | Selection | Duration Unit |  | ✓ | Time unit for the service duration (combined with Duration Number). • Minutes: Very short access (meeting rooms, temporary access) • Hours: Short-term access (day passes, events) • Days: Short-term services (daily visitor passes) • Weeks: Medium-term access (weekly memberships) • Months: Long-term services (monthly subscriptions) Choose the unit that best matches your service offering period. |
-| `time_interval_start` | Float | Access Start Time |  | ✓ | Daily start time when access is allowed (24-hour format). • Format: Hours and minutes (e.g., 9.0 = 9:00 AM, 14.5 = 2:30 PM) • Purpose: Restrict access to specific hours of the day • 00:00 means: No time restriction (access allowed all day) • Use cases: Office hours, gym hours, restricted access periods Combine with Access End Time to create daily access windows. |
-| `time_interval_end` | Float | Access End Time |  | ✓ | Daily end time when access is no longer allowed (24-hour format). • Format: Hours and minutes (e.g., 17.0 = 5:00 PM, 23.5 = 11:30 PM) • Purpose: Automatically restrict access after business hours • 00:00 means: No time restriction (access allowed all day) • Security: Prevents after-hours access even with valid cards Must be later than Access Start Time to create a valid time window. |
+| `time_interval_start` | Float | Access Start Time |  | ✓ | The hour at which the service begins on its first day. Used only with Fixed Time. On the days between the first and the last one the doors open at any hour; to open them in certain hours only, set a time schedule on the access group. |
+| `time_interval_end` | Float | Access End Time |  | ✓ | The hour at which the service ends on its last day; 00:00 is the beginning of that day. Used only with Fixed Time. On the days before it the doors do not close at this hour; to open them in certain hours only, set a time schedule on the access group. |
 | `access_group_id` | Many2one → \`hr.rfid.access.group\` | Access Group | ✓ | ✓ | RFID access group that defines which doors customers can access. • Purpose: Controls physical access permissions for service customers • Door mapping: Determines which doors/areas this service provides access to • Security: Customers only get access to doors included in this group • Configuration: Must be set up before selling services Choose the access group that matches the physical areas this service should provide. |
 | `generate_barcode_card` | Boolean | Generate Barcode Cards |  | ✓ | Automatically create barcode-based cards instead of RFID cards. • When enabled: System generates QR/barcode cards for mobile scanning • When disabled: Traditional RFID cards are used • Use cases: Mobile-first access, temporary visitors, events • Card type: Automatically changes to barcode card type when enabled Barcode cards can be scanned with mobile devices and don't require physical RFID cards. |
 | `zone_id` | Many2one → \`hr.rfid.zone\` | Tracking Zone |  | ✓ | Optional zone for tracking customer presence and behavior. • Purpose: Monitor when and how long customers stay in specific areas • Analytics: Generate reports on zone usage and customer patterns • Integration: Works with attendance and presence tracking systems • Optional: Leave empty if zone tracking is not needed Useful for understanding customer behavior and facility utilization. |
@@ -556,7 +602,7 @@ Python class `BaseRFIDService` in `models/rfid_service.py:11`.  Model.  Inherits
   - effects: `sudo`
 
 ### `rfid.service.tags` <a id='model-rfid-service-tags'></a>
-Python class `ServiceTags` in `models/rfid_service.py:298`.  Model.  Description: *Service Tags*.
+Python class `ServiceTags` in `models/rfid_service.py:290`.  Model.  Description: *Service Tags*.
 
 > Tags of service's
 
@@ -569,7 +615,7 @@ Python class `ServiceTags` in `models/rfid_service.py:298`.  Model.  Description
 | `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns this tag. Tags are isolated per company so each tenant can build its own catalog taxonomy. |
 
 ### `rfid.service.sale` <a id='model-rfid-service-sale'></a>
-Python class `BaseRFIDService` in `models/rfid_service_sale.py:11`.  Model.  Inherits: `mail.thread`.  Description: *RFID Service Sales*.  Default order: `create_date desc`.
+Python class `BaseRFIDService` in `models/rfid_service_sale.py:14`.  Model.  Inherits: `mail.thread`.  Description: *RFID Service Sales*.  Default order: `create_date desc`.
 
 #### Fields
 
@@ -585,6 +631,7 @@ Python class `BaseRFIDService` in `models/rfid_service_sale.py:11`.  Model.  Inh
 | `card_id` | Many2one → \`hr.rfid.card\` | RFID Card |  | ✓ | Physical or digital card assigned to the customer for access. • Access method: Card that customer uses to gain physical access • Card types: Can be RFID card or barcode card (the barcode can be shown on a phone screen) • Creation: Automatically created during service sale process • Security: Activated/deactivated according to service period This is the physical/digital token the customer uses to access areas. |
 | `card_number` | Char | Card Number |  | - | Unique identifier/number of the card assigned to this service sale. |
 | `access_group_contact_rel` | Many2one → \`hr.rfid.access.group.contact.rel\` | Access Permission |  | ✓ | Technical link between customer and access group that grants permissions. • Purpose: System record that actually grants access to doors/areas • Timing: Controls when access starts and ends • Visits: Tracks remaining visits for visit-based services • Automatic: Created and managed automatically by the system This is the technical record that enables physical access for the customer. |
+| `card_end_before` | Datetime | Card End Before the Sale |  | ✓ | Until when the customer's own card is valid without the services they bought. When the sale is deleted, the card does not end before that. Empty when the card was given with a service, or does not expire. |
 | `visits` | Integer | Remaining Visits |  | - | How many more times the customer can come in on this service. Every entry through a door of the service takes one; at zero the service is over. A service sold for a period only, with no limit on visits, shows 0. |
 
 #### Notable methods
@@ -592,7 +639,10 @@ Python class `BaseRFIDService` in `models/rfid_service_sale.py:11`.  Model.  Inh
 - **`_compute_visits(self)`** - decorators: `@api.depends`
 - **`_compute_state(self)`** - decorators: `@api.depends`
 - **`unlink(self)`** - decorators: -
+  - A deleted sale takes back its own access, and what it added to the card.
   - calls `super() `unlink``
+- **`_shorten_the_card(self, card, own_end=False)`** - decorators: `@api.model`
+  - End the card with the last service of its holder that goes on.
 - **`extend_service(self)`** - decorators: -
   - touches: `ir.actions.act_window`
 - **`partner_sales(self)`** - decorators: -
@@ -606,7 +656,7 @@ Python class `BaseRFIDService` in `models/rfid_service_sale.py:11`.  Model.  Inh
   - touches: `rfid.service.sale`
 
 ### `rfid.service.sale.wiz` <a id='model-rfid-service-sale-wiz'></a>
-Python class `RfidServiceBaseSaleWiz` in `models/rfid_service_sale_wiz.py:17`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Base RFID Service Sale Wizard*.
+Python class `RfidServiceBaseSaleWiz` in `models/rfid_service_sale_wiz.py:18`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Base RFID Service Sale Wizard*.
 
 #### Fields
 
@@ -622,15 +672,18 @@ Python class `RfidServiceBaseSaleWiz` in `models/rfid_service_sale_wiz.py:17`.  
 | `partner_id` | Many2one → \`res.partner\` | Partner |  | ✓ | The value will be generated automatic if empty! |
 | `email` | Char | Email |  | ✓ | Visitor email address. Pre-filled from the selected partner; editing here also updates the partner record on confirmation. |
 | `mobile` | Char | Mobile |  | ✓ | Visitor mobile/phone number. Pre-filled from the selected partner; editing here also updates the partner's phone field on confirmation (in Odoo 19 mobile was merged into phone). |
-| `start_date` | Datetime | Service start |  | ✓ | Moment the card becomes active. Defaults to a calculated start based on the service's time interval, but you can override it. |
+| `start_date` | Datetime | Service start |  | ✓ | Moment the card becomes active. When the customer already has this service, it is the moment the paid period ends; otherwise it is now, or the opening time of the service. You can type another one. |
+| `offered_start_date` | Datetime | Offered Start Date |  | ✓ | The start the wizard offered last. A start that differs from it was typed by hand and is kept. |
 | `end_date` | Datetime | Service end |  | ✓ | Moment the card stops working. Calculated from start + the service's time interval; for Fixed Time services it snaps to the daily cut-off. |
+| `offered_end_date` | Datetime | Offered End Date |  | ✓ | The end the wizard offered last. While the start and the service stay the same, an end typed by hand is kept. |
 | `card_number` | Char | The card number | ✓ | ✓ | The RFID number or generated barcode the visitor will carry. For RFID services, type or scan the printed number; for barcode services, the value is generated automatically. |
-| `visits` | Integer | *from service_id.visits* |  | - | Mirrors the visits-per-card limit from the service template - informational only, the wizard does not let you override it. |
+| `visits` | Integer | Visits |  | - | How many times the customer can come in on this service. A service sold for a period only has no limit and shows 0. Set on the service, not here. |
 
 #### Notable methods
 
-- **`_onchange_service_id(self)`** - decorators: `@api.onchange`, `@api.depends`
-- **`_onchange_start_date(self)`** - decorators: `@api.onchange`, `@api.depends`
+- **`_compute_visits(self)`** - decorators: `@api.depends`
+- **`_onchange_service_id(self)`** - decorators: `@api.depends`
+- **`_onchange_start_date(self)`** - decorators: `@api.depends`
 - **`email_card(self)`** - decorators: -
   - effects: `raise:UserError`
 - **`print_card(self)`** - decorators: -
@@ -640,7 +693,13 @@ Python class `RfidServiceBaseSaleWiz` in `models/rfid_service_sale_wiz.py:17`.  
 
 ## Module Constants <a id='constants'></a>
 
-No module-level UPPER_CASE constants are declared by this module.
+UPPER_CASE module-level assignments - rates, mappings, priority tables, status maps. Answer 'what values does the module hard-code?' here.
+
+
+### `models/hr_rfid_access_group_contact_rel.py`
+
+- **`CANCELLED_LASTS`** *(expression)* = `timedelta(seconds=1)`  - line 6
+- **`VISIT_FIELDS`** *(collection)* = `{'visits_counting', 'permitted_visits', 'visits_counter'}`  - line 7
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -742,7 +801,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (1): `static/tests/tours/issue_visitor_card_tour.js`
+**Other static JS/SCSS loaded by these bundles** (3): `static/tests/tours/cancel_a_waiting_period_tour.js`, `static/tests/tours/extend_a_running_service_tour.js`, `static/tests/tours/issue_visitor_card_tour.js`
 
 
 
@@ -866,6 +925,6 @@ Commit `9fe5aa23d7` (2023-09-26): fix demo data
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_service_base`
-- Source digest: `sha256:9504cb3245e79bcd1c536b4f907a62961f38aeb0f0ae854d3a1b272dbbfea24d`
-- Generated at: `2026-12-25T19:13:43+00:00`
+- Source digest: `sha256:128c788edd724e43bf8394925daff2e914d5a55b3bb62d88f142eb3560f70baa`
+- Generated at: `2026-12-25T19:25:00+00:00`
 - Generator: `polimex_module_knowledge`

@@ -140,26 +140,18 @@ Choose the unit that best matches your service offering period."""
     )
     time_interval_start = fields.Float(
         string="Access Start Time",
-        help="""Daily start time when access is allowed (24-hour format).
-        
-• Format: Hours and minutes (e.g., 9.0 = 9:00 AM, 14.5 = 2:30 PM)
-• Purpose: Restrict access to specific hours of the day
-• 00:00 means: No time restriction (access allowed all day)
-• Use cases: Office hours, gym hours, restricted access periods
-        
-Combine with Access End Time to create daily access windows.""",
+        help="The hour at which the service begins on its first day. Used only with "
+             "Fixed Time. On the days between the first and the last one the doors open "
+             "at any hour; to open them in certain hours only, set a time schedule on "
+             "the access group.",
         default=0
     )
     time_interval_end = fields.Float(
         string="Access End Time",
-        help="""Daily end time when access is no longer allowed (24-hour format).
-        
-• Format: Hours and minutes (e.g., 17.0 = 5:00 PM, 23.5 = 11:30 PM)
-• Purpose: Automatically restrict access after business hours
-• 00:00 means: No time restriction (access allowed all day)
-• Security: Prevents after-hours access even with valid cards
-        
-Must be later than Access Start Time to create a valid time window.""",
+        help="The hour at which the service ends on its last day; 00:00 is the "
+             "beginning of that day. Used only with Fixed Time. On the days before it "
+             "the doors do not close at this hour; to open them in certain hours only, "
+             "set a time schedule on the access group.",
         default=0
     )
     access_group_id = fields.Many2one(
