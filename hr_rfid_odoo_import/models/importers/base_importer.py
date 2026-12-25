@@ -1195,6 +1195,21 @@ class BaseImporter:
             self._set_target_id(model, source_id, target_id)
         return len(found)
 
+    def all_brought(self, model, domain):
+        """{source id: target id} of every record the transfer has brought.
+
+        For a step that goes over what is already here. ``id_map`` alone holds
+        only what this very pass has touched: over a transfer done in several
+        passes that is a few records, or none.
+
+        :param domain: what belongs to the companies of this run, over there
+        """
+        self.prefetch_external_ids(model, [
+            rec['id'] for rec in self._search_read(model, domain, ['id'])
+            if not self._get_target_id(model, rec['id'])])
+        return {source_id: target_id for source_id, target_id
+                in (self.id_map.get(model) or {}).items() if target_id}
+
     def find_by_external_id(self, model, source_id, expect_text=None,
                             text_field='name'):
         """The only identity allowed: the source id, through its external ID.

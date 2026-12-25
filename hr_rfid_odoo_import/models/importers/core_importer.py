@@ -1365,8 +1365,8 @@ class IoTableImporter(PhaseImporter):
     def run(self, wizard):
         start = time.time()
         model = 'hr.rfid.ctrl'
-        target_ids = [tid for tid in self.b.id_map.get(model, {}).values() if tid]
-        controllers = self.env[model].browse(target_ids).exists()
+        brought = self.b.all_brought(model, self.b._scoped_domain('webstack_id'))
+        controllers = self.env[model].browse(brought.values()).exists()
         asked = 0
         for ctrl in controllers:
             if not ctrl.inputs_known:

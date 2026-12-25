@@ -40,16 +40,23 @@ class TestInputsAreAskedFromTheController(TransactionCase):
             }
         )
 
-    def _asked_after_the_transfer(self):
+    def _asked_after_the_transfer(self, in_an_earlier_pass=False):
         source = _FakeSource(
-            self.env, {901: self.env.company.id}, {"import_hardware": True}, {}
+            self.env,
+            {901: self.env.company.id},
+            {"import_hardware": True},
+            {"hr.rfid.ctrl": [{"id": 55}]},
         )
-        source._set_target_id("hr.rfid.ctrl", 55, self.ctrl.id)
+        if in_an_earlier_pass:
+            source.link_existing("hr.rfid.ctrl", 55, self.ctrl.id)
+            source.id_map.clear()
+        else:
+            source._set_target_id("hr.rfid.ctrl", 55, self.ctrl.id)
         commands = self.env["hr.rfid.command"]
         asked = [("controller_id", "=", self.ctrl.id), ("cmd", "=", "FB")]
         commands.search(asked).unlink()
 
-        IoTableImporter(source).run(None)
+        self.results = IoTableImporter(source).run(None)
 
         return commands.search_count(asked)
 
@@ -60,3 +67,11 @@ class TestInputsAreAskedFromTheController(TransactionCase):
         self.ctrl.with_context(from_controller=True).inputs_known = True
 
         self.assertEqual(self._asked_after_the_transfer(), 0)
+
+    def test_one_brought_in_an_earlier_pass_is_asked_as_well(self):
+        """A large company comes over in several passes, and this step is in
+        the last one: what the earlier ones brought is not in its memory."""
+        self.ctrl.with_context(from_controller=True).io_table = False
+
+        self.assertEqual(self._asked_after_the_transfer(in_an_earlier_pass=True), 1)
+        self.assertEqual(self.results[0]["source_count"], 1)

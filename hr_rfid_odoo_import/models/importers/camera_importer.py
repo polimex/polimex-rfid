@@ -351,7 +351,8 @@ class CameraImporter(PhaseImporter):
 
         Reader = self.env['hr.rfid.reader'].sudo().with_context(active_test=False)
         checked = healed = complete = 0
-        for source_id, target_id in (self.b.id_map.get(model) or {}).items():
+        for source_id, target_id in self.b.all_brought(
+                model, self.b._company_domain()).items():
             camera = self.env[model].sudo().browse(target_id).exists()
             if not camera:
                 continue
@@ -445,7 +446,8 @@ class CameraImporter(PhaseImporter):
         exists only here until the camera is told. Nobody would find that out
         on their own until a vehicle was refused, or let through.
         """
-        cameras = len(self.b.id_map.get('cctv.camera', {}))
+        cameras = len(self.b.all_brought(
+            'cctv.camera', self.b._company_domain()))
         if not cameras:
             return
         notes = [self.env._(
