@@ -70,18 +70,17 @@ class HrRfidWebstackHwEvents(models.Model):
     def _hw_resolve_workcode(self, event_dict, dt, card_id):
         """Fill the work code of a card event into ``event_dict``.
 
-        Work codes belong to a company (the code value itself is globally
-        unique). On a shared module the badging person may belong to a
-        sharing company, so codes of the card owner's company are accepted
-        alongside the module owner's.
+        Work codes belong to a company, and two companies may use one number.
+        On a shared module the badging person may belong to a sharing company:
+        the code of the card owner's company is taken, and only without one
+        that of the module owner's.
         """
-        companies = self.company_id
-        if card_id:
-            companies |= card_id.company_id
-        wc = self.env['hr.rfid.workcode'].sudo().with_user(SUPERUSER_ID).search([
+        own_company = card_id.company_id if card_id else self.company_id
+        codes = self.env['hr.rfid.workcode'].sudo().with_user(SUPERUSER_ID).search([
             ('workcode', '=', dt),
-            ('company_id', 'in', companies.ids),
-        ], limit=1)
+            ('company_id', 'in', (own_company | self.company_id).ids),
+        ])
+        wc = codes.filtered(lambda code: code.company_id == own_company) or codes
         if wc:
             event_dict['workcode_id'] = wc.id
         else:
@@ -90,10 +89,12 @@ class HrRfidWebstackHwEvents(models.Model):
     def _companies_served(self):
         """The company of the module and the companies it is shared with.
 
-        sudo on the M2M: its read is filtered by the company visibility of the
-        environment.
+        sudo: a guard may write on a door and may not read its module, and the
+        companies it is shared with are filtered by the company visibility of
+        the environment.
         """
-        return self.company_id | self.sudo().shared_company_ids
+        module = self.sudo()
+        return (module.company_id | module.shared_company_ids).sudo(self.env.su)
 
     def _find_card_by_number(self, number, is_granted_here):
         """The card with this number among the companies the module serves

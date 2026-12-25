@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-25 21:46\n"
+"PO-Revision-Date: 2026-12-25 23:52\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -2918,8 +2918,8 @@ msgstr "Εταιρεία στην οποία ανήκει αυτή η ειδοπ
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.rfid_form_inherit_res_company
-msgid "Company-wide defaults for the access-control stack. The event lifetime controls how long card swipes are retained before the cleanup cron archives them; the card input type sets the format the readers report."
-msgstr "Προεπιλογές σε επίπεδο εταιρείας για το σύστημα ελέγχου πρόσβασης. Η διάρκεια ζωής συμβάντος καθορίζει για πόσο διάστημα διατηρούνται τα περάσματα κάρτας πριν το cron καθαρισμού τα αρχειοθετήσει· ο τύπος εισόδου κάρτας καθορίζει τη μορφή που αναφέρουν οι αναγνώστες."
+msgid "Company-wide defaults for the access-control stack. The event life time is the number of days events are kept before they are deleted, 0 keeps them all; the card input type sets the format the readers report."
+msgstr "Προεπιλογές σε επίπεδο εταιρείας για το σύστημα ελέγχου πρόσβασης. Η διάρκεια ζωής συμβάντος είναι ο αριθμός των ημερών για τις οποίες διατηρούνται τα συμβάντα πριν διαγραφούν, ενώ με την τιμή 0 διατηρούνται όλα. Ο τύπος εισόδου κάρτας ορίζει τη μορφή που αναφέρουν οι αναγνώστες."
 
 #. module: hr_rfid
 #. odoo-python
@@ -3808,11 +3808,6 @@ msgid "Default for departments"
 msgstr "Προεπιλογή για τμήματα"
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
-msgid "Define how long the Events in the system                                             will live in DAYS! After this period of days, the system will delete old                                             events."
-msgstr "Ορίστε πόσο καιρό θα αποθηκεύονται τα Συμβάντα στο σύστημα                                             σε ΗΜΕΡΕΣ! Μετά από αυτήν την περίοδο ημερών, το σύστημα θα διαγράψει τα παλιά                                             συμβάντα."
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_ts_week_wiz__interval_ids
 msgid "Define up to 4 time periods per day when access is allowed. The schedule works as a 7x24 grid: 7 days plus holidays, with up to 4 intervals each day. Outside these periods, access will be denied. Leave intervals at 0:00 - 0:00 to skip them."
 msgstr "Ορίστε έως 4 χρονικές περιόδους ανά ημέρα κατά τις οποίες επιτρέπεται η πρόσβαση. Το χρονοδιάγραμμα λειτουργεί ως πλέγμα 7x24: 7 ημέρες συν αργίες, με έως 4 διαστήματα ανά ημέρα. Εκτός αυτών των περιόδων, η πρόσβαση θα απορρίπτεται. Αφήστε τα διαστήματα στις 0:00 - 0:00 για παράλειψη."
@@ -3946,8 +3941,8 @@ msgstr "Ομάδες Πρόσβασης Τμήματος"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__department_id
-msgid "Department of the employee at the time this event was recorded. Stored copy lets us filter and group events by department directly."
-msgstr "Τμήμα του εργαζομένου τη στιγμή καταγραφής αυτού του συμβάντος. Το αποθηκευμένο αντίγραφο επιτρέπει φιλτράρισμα και ομαδοποίηση συμβάντων απευθείας κατά τμήμα."
+msgid "Department of the employee at the time of this event. It stays the same when the employee moves to another department later."
+msgstr "Το τμήμα του εργαζομένου κατά τον χρόνο αυτού του συμβάντος. Παραμένει το ίδιο όταν ο εργαζόμενος μετακινηθεί αργότερα σε άλλο τμήμα."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_department_acc_grs__dep_id
@@ -4811,11 +4806,6 @@ msgstr "Εισάγετε ένα περιγραφικό όνομα για αυτ�
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__name
 msgid "Enter a descriptive name to identify this module (e.g., \"Main Building Module\" or \"Warehouse Gate Module\"). This helps you manage multiple modules in your system."
 msgstr "Εισάγετε ένα περιγραφικό όνομα για αναγνώριση αυτής της μονάδας (π.χ., «Μονάδα Κύριου Κτιρίου» ή «Μονάδα Πύλης Αποθήκης»). Αυτό σας βοηθά να διαχειρίζεστε πολλές μονάδες στο σύστημά σας."
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_res_company__event_lifetime
-msgid "Enter event lifetime. Older events will be deleted"
-msgstr "Εισάγετε διάρκεια ζωής συμβάντος. Τα παλαιότερα συμβάντα θα διαγραφούν"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_form
@@ -7505,9 +7495,19 @@ msgid "Number of controllers currently connected to this module. Each controller
 msgstr "Αριθμός ελεγκτών που είναι αυτήν τη στιγμή συνδεδεμένοι σε αυτήν τη μονάδα. Κάθε ελεγκτής διαχειρίζεται πόρτες και αναγνώστες."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
+msgid "Number of days events are kept. Older ones are deleted every night. 0 keeps all events."
+msgstr "Αριθμός ημερών για τις οποίες διατηρούνται τα συμβάντα. Τα παλαιότερα διαγράφονται κάθε νύχτα. Με την τιμή 0 διατηρούνται όλα τα συμβάντα."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_res_company__event_lifetime
+msgid "Number of days events are kept. Older ones are deleted every night. 0 or empty keeps all events."
+msgstr "Αριθμός ημερών για τις οποίες διατηρούνται τα συμβάντα. Τα παλαιότερα διαγράφονται κάθε νύχτα. Με την τιμή 0 ή με κενό πεδίο διατηρούνται όλα τα συμβάντα."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_res_config_settings__event_lifetime
-msgid "Number of days to keep access events in the system. Events older than this will be automatically deleted to save storage space. Default is 365 days (1 year)."
-msgstr "Αριθμός ημερών διατήρησης συμβάντων πρόσβασης στο σύστημα. Τα συμβάντα παλαιότερα από αυτό θα διαγράφονται αυτόματα για εξοικονόμηση αποθηκευτικού χώρου. Προεπιλογή: 365 ημέρες (1 έτος)."
+msgid "Number of days events are kept. Older ones are deleted every night. 0 or empty keeps all events. Default is 365 days (1 year)."
+msgstr "Αριθμός ημερών για τις οποίες διατηρούνται τα συμβάντα. Τα παλαιότερα διαγράφονται κάθε νύχτα. Με την τιμή 0 ή με κενό πεδίο διατηρούνται όλα τα συμβάντα. Η προεπιλογή είναι 365 ημέρες (1 έτος)."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__alarm_lines
@@ -10893,6 +10893,12 @@ msgid "The intervals for day %d are overlapping"
 msgstr "Τα χρονικά διαστήματα για την ημέρα %d αλληλεπικαλύπτονται"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/res_company.py:0
+msgid "The life time of events is a number of days. Enter 0 to keep all events."
+msgstr "Η διάρκεια ζωής των συμβάντων είναι ένας αριθμός ημερών. Εισαγάγετε 0 για να διατηρούνται όλα τα συμβάντα."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_cloud_use
 msgid "The module asks Odoo about the codes it does not know itself, as the module reports it."
 msgstr "Η μονάδα ρωτά το Odoo για τους κωδικούς που δεν γνωρίζει η ίδια, όπως το αναφέρει η μονάδα."
@@ -12597,7 +12603,7 @@ msgid "Wizard for replacing one webstack with another"
 msgstr "Οδηγός αντικατάστασης ενός Webstack με άλλο"
 
 #. module: hr_rfid
-#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_workcode_rfid_workcode_unique
+#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_workcode_company_workcode_unique
 msgid "Work code must be unique!"
 msgstr "Ο κωδικός εργασίας πρέπει να είναι μοναδικός!"
 

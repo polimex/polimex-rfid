@@ -66,11 +66,10 @@ class BalanceHistory(models.Model):
     department_id = fields.Many2one(
         'hr.department', 'Department',
         domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
-        related='employee_id.department_id',
+        compute='_compute_department_id',
         store=True,
         help="Department of the employee at the time of the change. Stored so reports filter correctly even after the employee moves.",
     )
-
 
     vending_event_id = fields.Many2one(
         'hr.rfid.vending.event',
@@ -118,6 +117,16 @@ class BalanceHistory(models.Model):
         readonly=True,
         help="The purchase this change gave back.",
     )
+
+    @api.depends('employee_id')
+    def _compute_department_id(self):
+        """Not by the department itself: when the person moves, the money
+        spent so far stays with the department it was spent in. A purchase is
+        of the moment it was made, as its event is, however late the machine
+        reported it."""
+        for line in self:
+            sold_at = line.kind == 'purchase' and line.vending_event_id.event_time
+            line.department_id = line.employee_id._department_at(sold_at or line.create_date)
 
     def _is_purchase(self):
         """Kept in the line itself. A line without a kind (written before it was

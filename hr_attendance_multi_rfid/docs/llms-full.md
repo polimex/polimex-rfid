@@ -2,7 +2,7 @@
 id: hr_attendance_multi_rfid
 title: RFID Attendance
 module: hr_attendance_multi_rfid
-module_version: 19.0.1.6.11
+module_version: 19.0.1.6.12
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee attendance
 last_updated: '2026-12-25'
-source_digest: sha256:975dd197f8c46882be1eacc4a9dcaaf449fdb1b80a615a0660be9b297e7d17c4
+source_digest: sha256:6e707ad96b015147a83e9a5ce1aa11390159e428bdffba470062147d62ab583e
 depends:
 - hr_rfid
 - hr_attendance
@@ -71,7 +71,7 @@ chunking:
 ---
 
 
-# RFID Attendance - `hr_attendance_multi_rfid` v19.0.1.6.11
+# RFID Attendance - `hr_attendance_multi_rfid` v19.0.1.6.12
 
 Manage employee attendance
 
@@ -83,7 +83,7 @@ Manage employee attendance
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendance_multi_rfid`
-- **Version**: `19.0.1.6.11`
+- **Version**: `19.0.1.6.12`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -260,6 +260,10 @@ that period.
    taken to the page that shows it.
 
 Only an attendance manager can start a rebuild.
+
+A rebuild somebody starts reads the zones and the tags of the people as they
+are today. The department is read as it was at each passage. If a person was
+given a tag or lost one during the period, look at those days after it.
 
 ###### What it refreshes
 
@@ -493,8 +497,14 @@ way **Re-create Attendance records** does it: an entry that came first but was
 reported second becomes the start of the stay, a morning reported after the
 afternoon began is a morning and an afternoon, and no day is counted twice.
 
-Five things to know:
+Seven things to know:
 
+- What was decided at a passage stands: a zone that did not follow the person
+  then does not begin to because a tag was given to them later, and the other
+  way round.
+- If one of those days has a stay made at a door that no longer belongs to an
+  attendance zone, the days are not worked out again: the late passage is read
+  on its own.
 - Attendance somebody entered by hand is not touched, as in any rebuild.
 - If the last stay of those days was already closed as a forgotten badge, it
   stands open again until the automatic check-out next runs and settles it
@@ -816,7 +826,7 @@ Python class `HrAttendance` in `models/hr_attendance.py:121`.  Model.  Inherits:
   - calls `super() `_check_validity``
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_employee.py:37`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_employee.py:39`.  Model.  Inherits: `hr.employee`.
 
 #### Notable methods
 
@@ -824,7 +834,7 @@ Python class `HrEmployee` in `models/hr_employee.py:37`.  Model.  Inherits: `hr.
   - Check In/Check Out action with support for out-of-order events.
   - effects: `log_warn`, `raise:UserError`, `with_context`
   - touches: `hr.attendance`
-- **`_recalc_attendance_context(self)`** - decorators: `@api.model`
+- **`_recalc_attendance_context(self, judged_stands=False)`** - decorators: `@api.model`
   - Resolve, once, what counts as an attendance door.
   - touches: `hr.rfid.zone`
 - **`recalc_attendance(self, from_date=None, to_date=None)`** - decorators: -
@@ -871,7 +881,7 @@ Python class `HrRfidZone` in `models/hr_rfid_zone.py:14`.  Model.  Inherits: `hr
   - Handle person leaving a zone with improved out-of-order event support.
   - super-split (super `person_left`): pre=- · post=`log_warn`, `with_context`
   - effects: `log_warn`, `with_context`
-  - touches: `hr.attendance`, `hr.employee`, `hr.rfid.event.user`
+  - touches: `hr.employee`, `hr.rfid.event.user`
 - **`attendance_for_current_zone(self)`** - decorators: -
   - effects: `i18n`
 
@@ -945,6 +955,7 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`STILL_OPEN`** *(expression)* = `datetime.max`  - line 23
 - **`DAYS_NAMED_IN_A_MESSAGE`** *(scalar)* = `5`  - line 26
 - **`PASSAGES_READ_ON_AT_A_TIME`** *(scalar)* = `20`  - line 30
+- **`REASONS_OF_A_FOLLOWED_PASSAGE`** *(collection)* = `('already_inside', 'superseded', 'nothing_to_close', 'manual_record')`  - line 32
 
 ### `models/limits_of_days.py`
 
@@ -1696,7 +1707,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Need to added .with_context(no_validity_check=True) for ...
 
-**TODO** in `models/hr_rfid_zone.py:152`
+**TODO** in `models/hr_rfid_zone.py:156`
 
 > Need to added .with_context(no_validity_check=True) for attendance management!!!
 
@@ -1794,6 +1805,6 @@ Commit `805151030b` (2019-03-22): Fix create methods to use the new "model_creat
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendance_multi_rfid`
-- Source digest: `sha256:975dd197f8c46882be1eacc4a9dcaaf449fdb1b80a615a0660be9b297e7d17c4`
-- Generated at: `2026-12-25T19:54:36+00:00`
+- Source digest: `sha256:6e707ad96b015147a83e9a5ce1aa11390159e428bdffba470062147d62ab583e`
+- Generated at: `2026-12-25T22:28:53+00:00`
 - Generator: `polimex_module_knowledge`

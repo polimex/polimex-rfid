@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.11
+module_version: 19.0.2.38.12
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-25'
-source_digest: sha256:6c43acc7d76be8d0aa855587a1835e99b4b907b09c69db909ac7941605f37cd1
+source_digest: sha256:43fbb0c4fa07aafa9746e7549d3ccab9275311598505c4e0da4516c607a1a2c8
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.11
+# RFID Access Control - `hr_rfid` v19.0.2.38.12
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.11`
+- **Version**: `19.0.2.38.12`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -354,6 +354,10 @@ Public holidays are entered by an administrator or a Time Off officer.
      by e-mail, when it happens at a door of the zone
    - A refused card is told like any other action; only a granted passage
      moves people in or out of the zone
+   - A card that asks Odoo is told as "Request Instructions" (User Event) when
+     it is known, and as "Cloud Card Request" (System Event) when it is not. A
+     row that asks for one of them is not told of the other; the rows made
+     before version 19.0.2.38.12 ask for both after the update
 
 4. **Work Codes**
    - **RFID System → Access Control → Work codes**: a four-digit code and what it
@@ -362,13 +366,16 @@ Public holidays are entered by an administrator or a Time Off officer.
      says whether the person comes in or goes out of the zone, whatever the
      reader's type; "End last action" ends what the person's last code of the
      previous 12 hours began. The attendance and its rebuild follow the code
+   - Each company has its own codes: two companies may use the same number, and
+     at a shared module the code of the card's own company is taken
 
 5. **How long events are kept**
    - **Settings → RFID Events life**: the number of days. Every night, events
-     older than that are removed, together with the files attached to them -
-     the snapshot a camera took of a passage is one. A shorter life frees
-     place on the disk at the next nightly clean-up
-   - Files left on the disk by events removed in the past are found and
+     older than that are removed, together with their messages and the files
+     attached to them - the snapshot a camera took of a passage is one. A
+     shorter life frees place on the disk at the next nightly clean-up
+   - **0** or an empty field keeps all events; a negative number is refused
+   - Files and messages left by events removed in the past are found and
      removed by the same nightly clean-up, a thousand at a time
 
 6. **Turnstiles count only real passages**
@@ -708,7 +715,7 @@ Python class `HrDepartmentAddDefAccGrWizard` in `models/hr_department.py:246`.  
 | `acc_gr` | Many2one → \`hr.rfid.access.group\` | New Access Group | ✓ | ✓ | This access group will be added to the department's available groups AND set as the default for new employees. Existing employees without access groups will also receive this group. |
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_employee.py:10`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_employee.py:12`.  Model.  Inherits: `hr.employee`.
 
 #### Fields
 
@@ -762,10 +769,11 @@ Python class `HrEmployee` in `models/hr_employee.py:10`.  Model.  Inherits: `hr.
   - effects: `with_context`
 - **`unlink(self)`** - decorators: -
   - calls `super() `unlink``
-- **`log_person_out(self, sids=None)`** - decorators: -
+- **`log_person_out(self)`** - decorators: `@api.private`
+  - End the sessions of the person in Odoo, as "Log out from all devices" of the user does.
 
 ### `hr.rfid.access.group` <a id='model-hr-rfid-access-group'></a>
-Python class `HrRfidAccessGroup` in `models/hr_rfid_access_group.py:19`.  Model.  Inherits: `mail.thread`.  Description: *Access Group*.
+Python class `HrRfidAccessGroup` in `models/hr_rfid_access_group.py:20`.  Model.  Inherits: `mail.thread`.  Description: *Access Group*.
 
 #### Fields
 
@@ -835,7 +843,7 @@ Python class `HrRfidAccessGroup` in `models/hr_rfid_access_group.py:19`.  Model.
 - *1 more not listed*
 
 ### `hr.rfid.access.group.door.rel` <a id='model-hr-rfid-access-group-door-rel'></a>
-Python class `HrRfidAccessGroupDoorRel` in `models/hr_rfid_access_group.py:491`.  Model.  Description: *Relation between access groups and doors*.
+Python class `HrRfidAccessGroupDoorRel` in `models/hr_rfid_access_group.py:492`.  Model.  Description: *Relation between access groups and doors*.
 
 #### Fields
 
@@ -870,7 +878,7 @@ Python class `HrRfidAccessGroupDoorRel` in `models/hr_rfid_access_group.py:491`.
   - touches: `hr.rfid.card.door.rel`
 
 ### `hr.rfid.access.group.rel` <a id='model-hr-rfid-access-group-rel'></a>
-Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:743`.  AbstractModel.  Description: *Relation between access groups and employees*.
+Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:744`.  AbstractModel.  Description: *Relation between access groups and employees*.
 
 #### Fields
 
@@ -895,6 +903,8 @@ Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:743
   - Whether these values may let the person in, so that all their groups are checked. The end of an access and a counted visit let nobody in: refused, they would keep the doors open.
 - **`_check_expirations(self)`** - decorators: `@api.model`
   - Every minute: the accesses that end, then those that begin.
+- **`_visits_left_domain(self)`** - decorators: `@api.model`
+  - Those whose visits are not used up (active_for_visits), asked of the database: a gym keeps years of used passes with no end date, and all of them were read every minute only to be left as they are.
 - **`filter_by_door(self, door_id, active_only=True)`** - decorators: -
   - The memberships that give ``door_id``, inherited doors included: a pass through a door that comes from an inherited group is still a visit of the membership that gave it.
 - **`ag_ready(self)`** - decorators: -
@@ -902,7 +912,7 @@ Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:743
   - calls `super() `write``
 
 ### `hr.rfid.access.group.employee.rel` <a id='model-hr-rfid-access-group-employee-rel'></a>
-Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:918`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and employees*.
+Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:934`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and employees*.
 
 #### Fields
 
@@ -924,7 +934,7 @@ Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:9
   - calls `super() `unlink``
 
 ### `hr.rfid.access.group.contact.rel` <a id='model-hr-rfid-access-group-contact-rel'></a>
-Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:1005`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and contacts*.
+Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:1021`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and contacts*.
 
 #### Fields
 
@@ -946,7 +956,7 @@ Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:10
   - calls `super() `unlink``
 
 ### `hr.rfid.access.group.wizard` <a id='model-hr-rfid-access-group-wizard'></a>
-Python class `HrRfidAccessGroupWizard` in `models/hr_rfid_access_group.py:1094`.  TransientModel (wizard).  Description: *Add or remove doors to the access group*.
+Python class `HrRfidAccessGroupWizard` in `models/hr_rfid_access_group.py:1110`.  TransientModel (wizard).  Description: *Add or remove doors to the access group*.
 
 #### Fields
 
@@ -1012,7 +1022,7 @@ Python class `HrRfidBarcodeAuthFail` in `models/hr_rfid_barcode_auth_fail.py:56`
   - effects: `log_warn`, `sudo`
 
 ### `hr.rfid.barcode.exchange` <a id='model-hr-rfid-barcode-exchange'></a>
-Python class `HrRfidBarcodeExchange` in `models/hr_rfid_barcode_exchange.py:75`.  Model.  Inherits: `balloon.mixin`.  Description: *Barcode Exchange*.  Default order: `id desc`.
+Python class `HrRfidBarcodeExchange` in `models/hr_rfid_barcode_exchange.py:74`.  Model.  Inherits: `balloon.mixin`.  Description: *Barcode Exchange*.  Default order: `id desc`.
 
 #### Fields
 
@@ -1912,7 +1922,7 @@ Python class `HRRFIDEvent` in `models/hr_rfid_event.py:4`.  AbstractModel.  Desc
 - **`get_event_action_text(self)`** - decorators: -
 
 ### `hr.rfid.event.system` <a id='model-hr-rfid-event-system'></a>
-Python class `HrRfidSystemEvent` in `models/hr_rfid_event_system.py:80`.  Model.  Inherits: `hr.rfid.event`, `mail.thread`.  Description: *RFID System Event*.  Default order: `timestamp desc`.
+Python class `HrRfidSystemEvent` in `models/hr_rfid_event_system.py:79`.  Model.  Inherits: `hr.rfid.event`, `mail.thread`.  Description: *RFID System Event*.  Default order: `timestamp desc`.
 
 #### Fields
 
@@ -1941,14 +1951,14 @@ Python class `HrRfidSystemEvent` in `models/hr_rfid_event_system.py:80`.  Model.
   - A report as the module sent it, without the module's key.
 - **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
   - calls `super() `create``
-  - effects: `with_context`
+  - effects: `create`, `with_context`
   - touches: `hr.rfid.event.system`
 - **`zone_process_event(self)`** - decorators: -
 - **`write(self, vals)`** - decorators: -
   - calls `super() `write``
 
 ### `hr.rfid.event.sys.wiz` <a id='model-hr-rfid-event-sys-wiz'></a>
-Python class `HrRfidSystemEventWizard` in `models/hr_rfid_event_system.py:468`.  TransientModel (wizard).  Description: *Add card to employee/contact*.
+Python class `HrRfidSystemEventWizard` in `models/hr_rfid_event_system.py:363`.  TransientModel (wizard).  Description: *Add card to employee/contact*.
 
 #### Fields
 
@@ -1971,7 +1981,7 @@ Python class `HrRfidSystemEventWizard` in `models/hr_rfid_event_system.py:468`. 
   - touches: `hr.rfid.card`
 
 ### `hr.rfid.event.user` <a id='model-hr-rfid-event-user'></a>
-Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:39`.  Model.  Inherits: `hr.rfid.event`, `mail.thread`.  Description: *RFID User Event*.  Default order: `event_time desc`.
+Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:41`.  Model.  Inherits: `hr.rfid.event`, `mail.thread`.  Description: *RFID User Event*.  Default order: `event_time desc`.
 
 #### Fields
 
@@ -1983,7 +1993,7 @@ Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:39`.  Model.  In
 | `workcode_id` | Many2one → \`hr.rfid.workcode\` | Workcode |  | ✓ | Associated workcode defining the type of work activity (e.g., start work, break, stop work). Used for time tracking and attendance management. |
 | `employee_id` | Many2one → \`hr.employee\` | Employee |  | ✓ | The employee who triggered this access event. Automatically populated from the card assignment. |
 | `contact_id` | Many2one → \`res.partner\` | Contact |  | ✓ | The external contact (visitor, contractor) who triggered this access event. Used for non-employee access tracking. |
-| `department_id` | Many2one → \`hr.department\` | Department |  | ✓ | Department of the employee at the time this event was recorded. Stored copy lets us filter and group events by department directly. |
+| `department_id` | Many2one → \`hr.department\` | Department |  | ✓ | Department of the employee at the time of this event. It stays the same when the employee moves to another department later. |
 | `door_id` | Many2one → \`hr.rfid.door\` | Door |  | ✓ | The access door where this event occurred. Represents the physical entry/exit point. |
 | `reader_id` | Many2one → \`hr.rfid.reader\` | Reader | ✓ | ✓ | The RFID card reader device that captured this event. Can be an entry or exit reader. |
 | `alarm_line_id` | Many2one → \`hr.rfid.ctrl.alarm\` | Alarm line |  | ✓ | The alarm input/output line involved in this event. Used for security zone arming/disarming operations. |
@@ -1997,6 +2007,8 @@ Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:39`.  Model.  In
 
 #### Notable methods
 
+- **`_compute_department_id(self)`** - decorators: `@api.depends`
+  - The department the person was in on the day of the event.
 - **`_compute_user_ev_name(self)`** - decorators: `@api.depends`
 - **`_search_name_owner(self, who)`** - decorators: `@api.model`
   - Who the name starts with: the person, else the contact, else the door.
@@ -2007,7 +2019,7 @@ Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:39`.  Model.  In
 - **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
   - Create RFID events with duplicate prevention.
   - super-split (super `create`): pre=`log_info`, `log_warn` · post=`log_warn`, `with_context`
-  - effects: `log_info`, `log_warn`, `with_context`
+  - effects: `create`, `log_info`, `log_warn`, `with_context`
 - **`zone_process_event(self)`** - decorators: -
 - **`button_show_employee_events(self)`** - decorators: -
   - effects: `i18n`
@@ -2067,7 +2079,7 @@ Python class `ResConfigSettings` in `models/hr_rfid_settings.py:4`.  TransientMo
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `event_lifetime` | Integer | Event life time |  | - | Number of days to keep access events in the system. Events older than this will be automatically deleted to save storage space. Default is 365 days (1 year). |
+| `event_lifetime` | Integer | Event life time |  | - | Number of days events are kept. Older ones are deleted every night. 0 or empty keeps all events. Default is 365 days (1 year). |
 | `save_new_webstacks` | Boolean | Accept new Modules |  | ✓ | Allow the system to automatically register new hardware modules when they connect. Enable this when adding new controllers to your system. Disable for security after all modules are registered. Note: Does not support Multi-Company setups. |
 | `save_webstack_communications` | Boolean | Debug JSON communication |  | ✓ | Save all communication between the system and hardware controllers to logs. Only enable this for troubleshooting hardware issues. It creates large log files and should be disabled during normal operation. |
 | `module_hr_attendance_multi_rfid` | Boolean | Time & Attendance control |  | ✓ | Enable time tracking features using RFID cards. Employees can check in/out by scanning their cards at designated readers. |
@@ -2321,7 +2333,7 @@ Python class `HrRfidWsDedup` in `models/hr_rfid_ws_dedup.py:34`.  Model.  Descri
   - effects: `sudo`
 
 ### `hr.rfid.zone` <a id='model-hr-rfid-zone'></a>
-Python class `HrRfidZone` in `models/hr_rfid_zone.py:18`.  Model.  Inherits: `mail.thread`.  Description: *Zone*.
+Python class `HrRfidZone` in `models/hr_rfid_zone.py:19`.  Model.  Inherits: `mail.thread`.  Description: *Zone*.
 
 #### Fields
 
@@ -2366,7 +2378,7 @@ Python class `HrRfidZone` in `models/hr_rfid_zone.py:18`.  Model.  Inherits: `ma
 - **`process_event(self, event)`** - decorators: -
 
 ### `hr.rfid.zone.doors.wiz` <a id='model-hr-rfid-zone-doors-wiz'></a>
-Python class `HrRfidZoneDoorsWizard` in `models/hr_rfid_zone.py:380`.  TransientModel (wizard).  Description: *Add or remove doors to the zone*.
+Python class `HrRfidZoneDoorsWizard` in `models/hr_rfid_zone.py:418`.  TransientModel (wizard).  Description: *Add or remove doors to the zone*.
 
 #### Fields
 
@@ -2413,13 +2425,13 @@ Python class `OnboardingOnboardingStep` in `models/onboarding_onboarding_step.py
 - **`action_open_step_register_card(self)`** - decorators: `@api.model`
 
 ### `res.company` <a id='model-res-company'></a>
-Python class `ResCompany` in `models/res_company.py:4`.  Model.  Inherits: `res.company`.
+Python class `ResCompany` in `models/res_company.py:7`.  Model.  Inherits: `res.company`.
 
 #### Fields
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `event_lifetime` | Integer | Event life time |  | ✓ | Enter event lifetime. Older events will be deleted |
+| `event_lifetime` | Integer | Event life time |  | ✓ | Number of days events are kept. Older ones are deleted every night. 0 or empty keeps all events. |
 | `card_input_type` | Selection | Card Input Type |  | ✓ | Format readers in this company report card numbers in - Wiegand 34 (5d+5d): facility code + card number separated; Wiegand 34 (10d): single 10-digit decimal. Set to match how cards are printed/sourced. |
 
 #### Notable methods
@@ -2428,9 +2440,11 @@ Python class `ResCompany` in `models/res_company.py:4`.  Model.  Inherits: `res.
   - calls `super() `create``
   - effects: `with_context`
   - touches: `hr.rfid.time.schedule`
+- **`_check_event_lifetime(self)`** - decorators: `@api.constrains`
+  - effects: `raise:ValidationError`
 
 ### `res.partner` <a id='model-res-partner'></a>
-Python class `ResPartner` in `models/res_partner.py:26`.  Model.  Inherits: `res.partner`.
+Python class `ResPartner` in `models/res_partner.py:27`.  Model.  Inherits: `res.partner`.
 
 #### Fields
 
@@ -2473,7 +2487,8 @@ Python class `ResPartner` in `models/res_partner.py:26`.  Model.  Inherits: `res
   - calls `super() `write``
 - **`unlink(self)`** - decorators: -
   - calls `super() `unlink``
-- **`log_person_out(self, sids=None)`** - decorators: -
+- **`log_person_out(self)`** - decorators: `@api.private`
+  - End the sessions of the contact in Odoo, as "Log out from all devices" of the user does. ``user_id`` is the salesperson; the contact's own user is among ``user_ids``.
 - **`generate_random_barcode_card(self)`** - decorators: -
   - effects: `write`
   - touches: `hr.rfid.card`
@@ -2490,7 +2505,7 @@ Python class `ResPartner` in `models/res_partner.py:26`.  Model.  Inherits: `res
   - This function receives a string containing the Machine Readable Zone (MRZ) data of a personal document, decodes the MRZ data and returns it as a dictionary. The function also performs basic…
 
 ### `res.partner.mass.wiz` <a id='model-res-partner-mass-wiz'></a>
-Python class `HrPartnerMassAccGrsWiz` in `models/res_partner.py:505`.  TransientModel (wizard).  Description: *Bulk Access Group Management for Contacts*.
+Python class `HrPartnerMassAccGrsWiz` in `models/res_partner.py:502`.  TransientModel (wizard).  Description: *Bulk Access Group Management for Contacts*.
 
 #### Fields
 
@@ -2610,8 +2625,14 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/event_attachments.py`
 
-- **`ORPHANS_PER_BATCH`** *(scalar)* = `1000`  - line 25
-- **`ORPHAN_BATCHES_PER_SWEEP`** *(scalar)* = `20`  - line 26
+- **`ORPHANS_PER_BATCH`** *(scalar)* = `1000`  - line 26
+- **`ORPHAN_BATCHES_PER_SWEEP`** *(scalar)* = `20`  - line 27
+
+### `models/event_cleanup.py`
+
+- **`EVENTS_PER_BATCH`** *(scalar)* = `1000`  - line 23
+- **`BATCHES_PER_COMPANY`** *(scalar)* = `20`  - line 24
+- **`CORRESPONDENCE`** *(collection)* = `(('mail.message', 'model'), ('mail.scheduled.message', 'model'), ('mail.followers', 'res_model'), ('mail.activity', 'res_model'))`  - line 27
 
 ### `models/hr_rfid_barcode_auth_fail.py`
 
@@ -2622,19 +2643,19 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_barcode_exchange.py`
 
-- **`QUICK_SCAN_WINDOW_S`** *(scalar)* = `10`  - line 24
-- **`QUICK_SCAN_MAX_AGE_S`** *(scalar)* = `300`  - line 28
-- **`BARCODE_CTRL_ID_NUM`** *(expression)* = `-1`  - line 30
-- **`MODULE_ERROR_BAD_ANSWER`** *(scalar)* = `67`  - line 32
-- **`REPROCESS_BATCH`** *(scalar)* = `50`  - line 34
-- **`REPROCESS_MAX_ATTEMPTS`** *(scalar)* = `3`  - line 35
-- **`GC_UNLINK_LIMIT`** *(scalar)* = `1000`  - line 36
-- **`REPLY_MAX_BYTES`** *(scalar)* = `1900`  - line 38
-- **`CLAIMED_CODE_MAX_CHARS`** *(scalar)* = `100`  - line 41
-- **`CLAIMED_TIME_MAX_CHARS`** *(scalar)* = `20`  - line 43
-- **`CODE_MAX_CHARS`** *(scalar)* = `8192`  - line 45
-- **`MAX_UNIX_TIME`** *(expression)* = `10 ** 12`  - line 47
-- **`ERROR_DETAIL_MAX_CHARS`** *(scalar)* = `200`  - line 49
+- **`QUICK_SCAN_WINDOW_S`** *(scalar)* = `10`  - line 23
+- **`QUICK_SCAN_MAX_AGE_S`** *(scalar)* = `300`  - line 27
+- **`BARCODE_CTRL_ID_NUM`** *(expression)* = `-1`  - line 29
+- **`MODULE_ERROR_BAD_ANSWER`** *(scalar)* = `67`  - line 31
+- **`REPROCESS_BATCH`** *(scalar)* = `50`  - line 33
+- **`REPROCESS_MAX_ATTEMPTS`** *(scalar)* = `3`  - line 34
+- **`GC_UNLINK_LIMIT`** *(scalar)* = `1000`  - line 35
+- **`REPLY_MAX_BYTES`** *(scalar)* = `1900`  - line 37
+- **`CLAIMED_CODE_MAX_CHARS`** *(scalar)* = `100`  - line 40
+- **`CLAIMED_TIME_MAX_CHARS`** *(scalar)* = `20`  - line 42
+- **`CODE_MAX_CHARS`** *(scalar)* = `8192`  - line 44
+- **`MAX_UNIX_TIME`** *(expression)* = `10 ** 12`  - line 46
+- **`ERROR_DETAIL_MAX_CHARS`** *(scalar)* = `200`  - line 48
 
 ### `models/hr_rfid_barcode_scan.py`
 
@@ -2677,13 +2698,13 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_event_system.py`
 
-- **`SYS_EV_DEDUP_WINDOW_SECONDS`** *(scalar)* = `300`  - line 19
-- **`KEPT_REPORT_MAX_CHARS`** *(scalar)* = `20000`  - line 24
+- **`SYS_EV_DEDUP_WINDOW_SECONDS`** *(scalar)* = `300`  - line 18
+- **`KEPT_REPORT_MAX_CHARS`** *(scalar)* = `20000`  - line 23
 
 ### `models/hr_rfid_event_user.py`
 
-- **`ANONYMOUS_EVENT_ACTIONS`** *(collection)* = `('47', '-1')`  - line 17
-- **`WORKCODE_MEMORY_HOURS`** *(scalar)* = `12`  - line 19
+- **`ANONYMOUS_EVENT_ACTIONS`** *(collection)* = `('47', '-1')`  - line 19
+- **`WORKCODE_MEMORY_HOURS`** *(scalar)* = `12`  - line 21
 
 ### `models/hr_rfid_webstack.py`
 
@@ -2712,7 +2733,7 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_zone.py`
 
-- **`LATE_PASSAGE_AFTER_MINUTES`** *(scalar)* = `10`  - line 15
+- **`LATE_PASSAGE_AFTER_MINUTES`** *(scalar)* = `10`  - line 16
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -2744,13 +2765,24 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`each_by_itself(records, due, change, told_on, wording=_start_or_end_refused, since=_last_saved)`** - `models/each_by_itself.py:34`
   - Call ``change`` with every record that is due, each by itself.
   - effects: `log_exception`, `log_warn`, `with_context`
-- **`unlink_attachments_of(env, model_name, record_ids)`** - `models/event_attachments.py:29`
+- **`unlink_attachments_of(env, model_name, record_ids)`** - `models/event_attachments.py:30`
   - Remove the files attached to records that were deleted in the database.
   - effects: `log_exception`, `sudo`
-- **`unlink_orphan_attachments(records)`** - `models/event_attachments.py:74`
+- **`unlink_orphan_attachments(records)`** - `models/event_attachments.py:75`
   - Remove files attached to records of this model that no longer exist.
-  - effects: `log_info`, `sql`, `sudo`
-- **`compact_json(commands)`** - `models/hr_rfid_barcode_exchange.py:52`
+- **`unlink_left_behind(records, kinds)`** - `models/event_attachments.py:84`
+  - Remove what belongs to records of this model that no longer exist.
+  - effects: `log_info`
+- **`delete_old_events(events, old_events)`** - `models/event_cleanup.py:35`
+  - Delete the events older than their company keeps them.
+  - effects: `log_exception`
+  - touches: `res.company`
+- **`unlink_correspondence_of(env, model_name, record_ids)`** - `models/event_cleanup.py:100`
+  - Remove the messages, followers and activities of deleted records.
+  - effects: `log_exception`, `with_context`
+- **`unlink_orphan_correspondence(records)`** - `models/event_cleanup.py:125`
+  - Remove what is written about records of this model that no longer exist.
+- **`compact_json(commands)`** - `models/hr_rfid_barcode_exchange.py:51`
   - The commands as the module reads them: a bare JSON array, no spaces.
 - **`unix_time(moment)`** - `models/hr_rfid_barcode_scan.py:42`
   - The Unix seconds of a moment as the database holds it (UTC).
@@ -2760,7 +2792,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - Whether these Unix seconds are of a module whose clock was set when its request reached us (it may be handled again days later).
 - **`get_local_ip()`** - `models/hr_rfid_webstack.py:52`
   - Return the IP address of the machine running the code.
-- **`widened_period(old_start, old_end, start=None, end=None)`** - `models/res_partner.py:9`
+- **`widened_period(old_start, old_end, start=None, end=None)`** - `models/res_partner.py:10`
   - The period that holds both ``old_start``-``old_end`` and a new one.
 
 ### Private helpers
@@ -2850,12 +2882,19 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `log_exception`
 - **`_write_down(document, text, since)`** - `models/each_by_itself.py:116`
   - touches: `mail.message`
-- **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:728`
+- **`_unlink_left_behind_of_kind(records, name, model_field)`** - `models/event_attachments.py:116`
+  - effects: `log_error`, `sql`
+- **`_unlink_what_can_go(records, refused)`** - `models/event_attachments.py:160`
+  - Remove these records; when that fails, one half and then the other, until what cannot go is alone. It stays; why is logged for the first one, so that one cause for all of them does not fill the log.
+  - effects: `log_exception`
+- **`_delete_of_company(events, company, old_events)`** - `models/event_cleanup.py:65`
+  - effects: `log_info`, `sql`
+- **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:729`
 - **`_one_sender(ip)`** - `models/hr_rfid_barcode_auth_fail.py:39`
   - The address as the wrong keys are counted by it: an IPv6 one with its whole network.
-- **`_clean_text(value)`** - `models/hr_rfid_barcode_exchange.py:57`
+- **`_clean_text(value)`** - `models/hr_rfid_barcode_exchange.py:56`
   - What the module sent as text the database can hold: no zero bytes and no halves of a character (JSON lets both through).
-- **`_dicts_of(value)`** - `models/hr_rfid_barcode_exchange.py:64`
+- **`_dicts_of(value)`** - `models/hr_rfid_barcode_exchange.py:63`
   - The objects of a list the module sent, and how many things in it cannot be read as one (something that is no list at all is one such thing).
 - **`_tz_get(self)`** - `models/hr_rfid_webstack.py:74`
 
@@ -3361,7 +3400,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.report_assets_common`, `web.report_assets_pdf`, `web.assets_unit_tests` (tests only), `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (16): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/public_holidays_tour.js`, `static/tests/tours/realtime_channel_tour.js`, `static/tests/tours/who_may_command_tours.js`
+**Other static JS/SCSS loaded by these bundles** (17): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/public_holidays_tour.js`, `static/tests/tours/realtime_channel_tour.js`, `static/tests/tours/who_may_command_tours.js`
 
 
 
@@ -3839,7 +3878,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Need to review and delete this
 
-**TODO** in `models/hr_rfid_access_group.py:482`
+**TODO** in `models/hr_rfid_access_group.py:483`
 
 > Need to review and delete this
 
@@ -3875,13 +3914,13 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Debug and test relay controller with this event
 
-**TODO** in `models/hr_rfid_webstack_hw_events.py:244`
+**TODO** in `models/hr_rfid_webstack_hw_events.py:245`
 
 > Debug and test relay controller with this event
 
 #### TODO: Reader number in relay controller hold the door 1 or 2!!!!!
 
-**TODO** in `models/hr_rfid_webstack_hw_events.py:365`
+**TODO** in `models/hr_rfid_webstack_hw_events.py:366`
 
 > Reader number in relay controller hold the door 1 or 2!!!!!
 
@@ -3921,7 +3960,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > remove buttons and move actions
 
-### From `git_log` (33)
+### From `git_log` (32)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -4027,6 +4066,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:6c43acc7d76be8d0aa855587a1835e99b4b907b09c69db909ac7941605f37cd1`
-- Generated at: `2026-12-25T21:19:26+00:00`
+- Source digest: `sha256:43fbb0c4fa07aafa9746e7549d3ccab9275311598505c4e0da4516c607a1a2c8`
+- Generated at: `2026-12-25T22:28:52+00:00`
 - Generator: `polimex_module_knowledge`

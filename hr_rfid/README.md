@@ -217,6 +217,10 @@ Public holidays are entered by an administrator or a Time Off officer.
      by e-mail, when it happens at a door of the zone
    - A refused card is told like any other action; only a granted passage
      moves people in or out of the zone
+   - A card that asks Odoo is told as "Request Instructions" (User Event) when
+     it is known, and as "Cloud Card Request" (System Event) when it is not. A
+     row that asks for one of them is not told of the other; the rows made
+     before version 19.0.2.38.12 ask for both after the update
 
 4. **Work Codes**
    - **RFID System → Access Control → Work codes**: a four-digit code and what it
@@ -225,13 +229,16 @@ Public holidays are entered by an administrator or a Time Off officer.
      says whether the person comes in or goes out of the zone, whatever the
      reader's type; "End last action" ends what the person's last code of the
      previous 12 hours began. The attendance and its rebuild follow the code
+   - Each company has its own codes: two companies may use the same number, and
+     at a shared module the code of the card's own company is taken
 
 5. **How long events are kept**
    - **Settings → RFID Events life**: the number of days. Every night, events
-     older than that are removed, together with the files attached to them -
-     the snapshot a camera took of a passage is one. A shorter life frees
-     place on the disk at the next nightly clean-up
-   - Files left on the disk by events removed in the past are found and
+     older than that are removed, together with their messages and the files
+     attached to them - the snapshot a camera took of a passage is one. A
+     shorter life frees place on the disk at the next nightly clean-up
+   - **0** or an empty field keeps all events; a negative number is refused
+   - Files and messages left by events removed in the past are found and
      removed by the same nightly clean-up, a thousand at a time
 
 6. **Turnstiles count only real passages**

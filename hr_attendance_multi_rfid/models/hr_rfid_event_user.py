@@ -70,14 +70,18 @@ This field is automatically set when recalculating attendance from RFID events."
         Only a passage that still counts for nothing is given a reason. A door
         can belong to several zones and they are answered one after another,
         so a zone that does not track this person must not undo what another
-        zone recorded a moment earlier, whichever order the two come in.
+        zone recorded a moment earlier, whichever order the two come in - nor
+        the reason of a zone that does: "not tracked" is said of a passage only
+        when none of them tracks the person.
 
         Takes the empty recordset (and a bare False, which the live path
         passes when it acts on its own clock rather than on an event), so
         callers stay free of guards.
         """
-        self.filtered(lambda e: e.in_or_out in (False, 'no_info')) \
-            ._write_no_attendance(reason)
+        self.filtered(
+            lambda e: e.in_or_out in (False, 'no_info')
+            and not (reason == 'not_tracked_here' and e.no_attendance_reason)
+        )._write_no_attendance(reason)
 
     def _rewrite_no_attendance(self, reason):
         """Say why this passage left the attendance untouched - REBUILD.

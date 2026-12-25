@@ -1,5 +1,5 @@
 import logging
-from collections import namedtuple
+from collections import defaultdict, namedtuple
 from datetime import date, datetime, time, timedelta
 from itertools import chain
 
@@ -28,6 +28,8 @@ DAYS_NAMED_IN_A_MESSAGE = 5
 # How many of the passages after a rebuilt period are read at a time: a night
 # usually ends at the first of them.
 PASSAGES_READ_ON_AT_A_TIME = 20
+# Given only to a passage through a zone that follows the person.
+REASONS_OF_A_FOLLOWED_PASSAGE = ('already_inside', 'superseded', 'nothing_to_close', 'manual_record')
 
 # A shift over midnight: its first and its last moment, and the rows of work in
 # it as core gives them (start, stop, records).
@@ -156,37 +158,6 @@ class HrEmployee(models.Model):
               'attendances have probably been modified manually '
               'by human resources.') % {'empl_name': self.name}
         )
-
-    def _local_tz(self):
-        """The zone this person's days are read in: their own.
-
-        Core 19 is of two minds here. It dates an attendance record in the
-        zone of the working hours first (hr_attendance.py:90, _compute_date
-        through _get_tz), but cuts the days of its overtime, and reads the
-        hours a day is worth, in the person's own zone (hr_attendance.py:686,
-        _get_localized_times, whose version.tz is the employee's;
-        hr_employee.py:1792, _get_expected_attendances). Odoo 20 settles it
-        on the person's own zone everywhere - working hours lose their zone
-        (odoo20 hr/models/hr_employee.py:1991, _get_tz). Every daily figure
-        of the set reads the day that way.
-        """
-        self.ensure_one()
-        return self.tz or 'UTC'
-
-    def _local_day(self, moment):
-        """The day of this person's calendar a moment falls on.
-
-        Every daily figure of the set - the day a stay belongs to, the day a
-        rebuild clears, the day a holiday falls on - asks this one question,
-        in this person's own zone (_local_tz). A stay that begins at 00:30 in
-        Sofia is 21:30 UTC of the day before; read off the stored moment
-        directly, it would be filed under a day the person never worked.
-
-        :param moment: naive UTC datetime, as stored in the database
-        :return: date
-        """
-        self.ensure_one()
-        return utc.localize(moment).astimezone(timezone(self._local_tz())).date()
 
     def _local_days_window(self, from_date, to_date):
         """These days of this person's calendar, as the moments that bound them.
@@ -348,17 +319,28 @@ class HrEmployee(models.Model):
         ]
 
     @api.model
-    def _recalc_attendance_context(self):
+    def _recalc_attendance_context(self, judged_stands=False):
         """Resolve, once, what counts as an attendance door.
 
         Every employee in a rebuild is measured against the same zones and the
         same readers; reading them again for each person would repeat the same
         searches for nothing.
+
+        :param judged_stands: a passage that made attendance when it came goes
+            on making it, and one no zone followed goes on making none,
+            whatever the zones and the tags of the person are now. For the
+            replay nobody asked for: only a person who presses the button
+            applies the present settings to days gone by
         """
         att_zone_ids = self.env['hr.rfid.zone'].search([('attendance', "=", True)])
         doors_with_attendance = att_zone_ids.mapped('door_ids')
+        zones_by_door = dict.fromkeys(doors_with_attendance.ids, att_zone_ids.browse())
+        for zone in att_zone_ids:
+            for door in zone.door_ids:
+                zones_by_door[door.id] |= zone
         return {
-            'zones': att_zone_ids,
+            'zones_by_door': zones_by_door,
+            'judged_stands': judged_stands,
             'doors': doors_with_attendance,
             # Does ANY attendance zone follow only certain departments or
             # tags? Asked once here so that the installations which have none
@@ -487,6 +469,58 @@ class HrEmployee(models.Model):
         allowed, earlier = limits[check_in]
         return stay_outlasts(check_in, moment, allowed, earlier)
 
+    def _who_follows_the_passages(self, event_ids, ctx, period_end):
+        """Which of the doors of a rebuild actually follow THIS person.
+
+        A zone limited to certain departments or tags is skipped on every live
+        passage (hr.rfid.zone._check_employee_permit), so a rebuild that
+        ignored the limit handed people attendance in zones that never tracked
+        them - the same day told two different stories depending on which
+        machine wrote it. A door shared with a zone that does follow them stays
+        in, exactly as the live loop over zones leaves it in.
+
+        :return: two functions of a passage: the zones that follow the person
+            there, and whether it is followed at all
+        """
+        self.ensure_one()
+        # Asked once per department and day, and once per event below: a big
+        # tenant replays hundreds of thousands of them.
+        zones_by_door = ctx['zones_by_door']
+        passed_on = defaultdict(self.env['hr.rfid.zone'].browse)
+        if ctx['has_restricted_zones']:
+            for event in event_ids:
+                passed_on[self._local_day(event.event_time)] |= zones_by_door[event.door_id.id]
+        followed_on = {}
+
+        def zones_that_follow(event):
+            of_the_door = zones_by_door[event.door_id.id]
+            if not ctx['has_restricted_zones']:
+                return of_the_door
+            if event.event_time >= period_end:
+                # Read for the end of a stay begun before; what else the person
+                # passed through on that day is not known here.
+                return of_the_door._that_follow(self, event.department_id)
+            day = self._local_day(event.event_time)
+            asked = event.department_id, day
+            if asked not in followed_on:
+                followed_on[asked] = passed_on[day]._that_follow(
+                    self, event.department_id, event.event_time)
+            return of_the_door & followed_on[asked]
+
+        # Read before anything is marked anew.
+        judged = {}
+        for event in event_ids if ctx['judged_stands'] else ():
+            reason = event.no_attendance_reason
+            if event.in_or_out in ('in', 'out') or reason in REASONS_OF_A_FOLLOWED_PASSAGE:
+                judged[event.id] = True
+            elif reason == 'not_tracked_here':
+                judged[event.id] = False
+
+        def is_followed(event):
+            return judged[event.id] if event.id in judged else bool(zones_that_follow(event))
+
+        return zones_that_follow, is_followed
+
     def _recalc_attendance_one(self, from_date, to_date, ctx):
         """Rebuild attendance for ONE employee, from the events in the period.
 
@@ -503,7 +537,6 @@ class HrEmployee(models.Model):
         # a rebuild that became forbidden while it was queued must not run.
         self._check_recalc_allowed(from_date, to_date)
 
-        att_zone_ids = ctx['zones']
         doors_with_attendance = ctx['doors']
         # Kept under its old name so the rebuilding code below reads exactly as
         # it did when it was the body of a loop over several employees.
@@ -533,21 +566,8 @@ class HrEmployee(models.Model):
                 'event_count': 0, 'attendance_count': 0,
                 'not_measured': self._recompute_daily_figures(from_date, to_date)}
 
-        # Which of those doors actually follow THIS person. A zone limited to
-        # certain departments or tags is skipped on every live passage
-        # (hr.rfid.zone._check_employee_permit), so a rebuild that ignored the
-        # limit handed people attendance in zones that never tracked them -
-        # the same day told two different stories depending on which machine
-        # wrote it. A door shared with a zone that does follow them stays in,
-        # exactly as the live loop over zones leaves it in.
-        permitted_doors = doors_with_attendance
-        if ctx['has_restricted_zones']:
-            permitted_doors = att_zone_ids.filtered(
-                lambda z: z._check_employee_permit(employee_id)).door_ids
-        # Asked once per event below, and a big tenant replays hundreds of
-        # thousands of them, so it is a set lookup rather than a scan of a
-        # recordset.
-        permitted_door_ids = set(permitted_doors.ids)
+        zones_that_follow, is_followed = employee_id._who_follows_the_passages(
+            event_ids, ctx, period_end)
 
         # Remove the attendance this system made for the period, and only
         # that - what a person typed in by hand is theirs, not ours to replay.
@@ -626,16 +646,17 @@ class HrEmployee(models.Model):
         def zone_of(event):
             """The attendance zone this passage happened in.
 
-            A door can belong to more than one; the first is taken, because
-            everything asked of it here (does it move the check-in, does it
-            reopen the last stay, which zone is written on the record) needs
-            one answer. Reading a field off the whole set raised "Expected
+            A door can belong to more than one; the first that follows the
+            person is taken, because everything asked of it here (does it move
+            the check-in, does it reopen the last stay, which zone is written
+            on the record) needs one answer. Reading a field off the whole set raised "Expected
             singleton" and the background worker turned that into
             "Something went wrong" for EVERY person in the rebuild - one
             shared door was enough.
             """
-            return att_zone_ids.filtered(
-                lambda z: event.door_id in z.door_ids)[:1]
+            # Without one that follows the person any more, the passage counted
+            # when it came.
+            return (zones_that_follow(event) or ctx['zones_by_door'][event.door_id.id])[:1]
 
         # Asked once per stay, not per passage: repeated entries are the
         # commonest passage there is, and the person's day is the same for all
@@ -694,14 +715,17 @@ class HrEmployee(models.Model):
             beyond = e.event_time >= period_end
             if beyond and not presence[0] and not previous_attendance_id:
                 break
-            if e.door_id.id not in permitted_door_ids:
-                if not beyond:
-                    e._rewrite_no_attendance('not_tracked_here')
-                continue
             # The direction the live zones read (hr.rfid.event.user._direction:
             # the work code where the reader asks for one, else its type); a
             # passage with no reader has none.
             direction = e._direction() if e.reader_id else False
+            # As a live exit: a stay begun in a zone ends there, also when the
+            # person changed their department or tag while inside.
+            ends_the_stay = direction == 'out' and presence[0] and e.door_id in in_zone.door_ids
+            if not ends_the_stay and not is_followed(e):
+                if not beyond:
+                    e._rewrite_no_attendance('not_tracked_here')
+                continue
 
             # Events the stay from before the period already accounts for.
             # Its own exit says so; an entry inside it was made by someone

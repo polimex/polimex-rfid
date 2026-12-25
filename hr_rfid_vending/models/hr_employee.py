@@ -327,9 +327,7 @@ Prevents over-funding employee vending accounts.""",
         now = fields.Datetime.now()
         if self.daily_limit_type == 'last_24':
             return now - timedelta(hours=24)
-        own_time = timezone(self.tz or 'UTC')
-        today = utc.localize(now).astimezone(own_time).date()
-        midnight = own_time.localize(datetime.combine(today, time.min))
+        midnight = timezone(self._local_tz()).localize(datetime.combine(self._local_day(now), time.min))
         return midnight.astimezone(utc).replace(tzinfo=None)
 
     def _vending_credit_limit(self):

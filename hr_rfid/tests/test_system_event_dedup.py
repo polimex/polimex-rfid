@@ -96,6 +96,44 @@ class TestSystemEventDedup(TransactionCase):
         self.assertEqual(first.occurrences, 3)
         self.assertEqual(first.last_occurrence, self.now)
 
+    def test_a_report_of_yesterday_is_a_row_of_its_own(self):
+        """A module back in touch sends what happened yesterday: it does not
+        vanish into the row of today, nor turn its last occurrence back."""
+        today = self._make(self.now, self.door1)
+
+        late = self._make(self.now - timedelta(days=1), self.door1)
+
+        self.assertNotEqual(late, today)
+        self.assertEqual(late.timestamp, self.now - timedelta(days=1))
+        self.assertEqual(today.occurrences, 1)
+        self.assertEqual(today.last_occurrence, self.now)
+
+    def test_a_late_report_within_the_window_is_counted(self):
+        """The reports of one incident come out of order: it lasts from the
+        earliest to the latest of them."""
+        row = self._make(self.now - timedelta(seconds=100), self.door1)
+        self._make(self.now, self.door1)
+
+        between = self._make(self.now - timedelta(seconds=50), self.door1)
+        self.assertEqual(between, row)
+        self.assertEqual(row.occurrences, 3)
+        self.assertEqual(row.last_occurrence, self.now)
+        self.assertEqual(row.timestamp, self.now - timedelta(seconds=100))
+
+        before = self._make(self.now - timedelta(seconds=160), self.door1)
+        self.assertEqual(before, row)
+        self.assertEqual(row.last_occurrence, self.now)
+        self.assertEqual(row.timestamp, self.now - timedelta(seconds=160))
+
+    def test_the_window_before_the_row_ends_where_the_one_after_it_does(self):
+        window = timedelta(seconds=SYS_EV_DEDUP_WINDOW_SECONDS)
+        row = self._make(self.now, self.door1)
+
+        self.assertEqual(self._make(self.now - window, self.door1), row)
+        # The row begins earlier now, and the window with it.
+        earlier = self.now - 2 * window - timedelta(seconds=1)
+        self.assertNotEqual(self._make(earlier, self.door1), row)
+
     def test_webstack_only_event_groups(self):
         """Module-level events (no controller/door) keep grouping as before."""
         Event = self.env['hr.rfid.event.system']

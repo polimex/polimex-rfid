@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-25 22:30\n"
+"PO-Revision-Date: 2026-12-25 23:57\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -2923,8 +2923,8 @@ msgstr "Empresa propietaria de esta notificación. Se establece automáticamente
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.rfid_form_inherit_res_company
-msgid "Company-wide defaults for the access-control stack. The event lifetime controls how long card swipes are retained before the cleanup cron archives them; the card input type sets the format the readers report."
-msgstr "Valores predeterminados a nivel de empresa para el sistema de control de acceso. La vida útil del evento controla cuánto tiempo se conservan las lecturas de tarjeta antes de que el cron de limpieza las archive; el tipo de entrada de tarjeta establece el formato que reportan los lectores."
+msgid "Company-wide defaults for the access-control stack. The event life time is the number of days events are kept before they are deleted, 0 keeps them all; the card input type sets the format the readers report."
+msgstr "Valores predeterminados de toda la compañía para el conjunto de módulos de control de acceso. El tiempo de vida del evento es el número de días que se conservan los eventos antes de eliminarlos, 0 los conserva todos; el tipo de entrada de tarjeta establece el formato que envían los lectores."
 
 #. module: hr_rfid
 #. odoo-python
@@ -3813,11 +3813,6 @@ msgid "Default for departments"
 msgstr "Predeterminado para departamentos"
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
-msgid "Define how long the Events in the system                                             will live in DAYS! After this period of days, the system will delete old                                             events."
-msgstr "¡Defina cuánto tiempo vivirán los Eventos en el sistema en DÍAS! Pasado este período, serán eliminados automáticamente."
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_ts_week_wiz__interval_ids
 msgid "Define up to 4 time periods per day when access is allowed. The schedule works as a 7x24 grid: 7 days plus holidays, with up to 4 intervals each day. Outside these periods, access will be denied. Leave intervals at 0:00 - 0:00 to skip them."
 msgstr "Defina hasta 4 períodos de tiempo por día en los que se permite el acceso. El horario funciona como una cuadrícula de 7×24: 7 días más festivos, con hasta 4 intervalos por día. Fuera de estos períodos, se denegará el acceso. Deje los intervalos en 0:00 - 0:00 para omitirlos."
@@ -3951,8 +3946,8 @@ msgstr "Grupos de Acceso por Departamento"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__department_id
-msgid "Department of the employee at the time this event was recorded. Stored copy lets us filter and group events by department directly."
-msgstr "Departamento del empleado en el momento en que se registró este evento. La copia almacenada permite filtrar y agrupar eventos directamente por departamento."
+msgid "Department of the employee at the time of this event. It stays the same when the employee moves to another department later."
+msgstr "Departamento del empleado en el momento de este evento. No cambia cuando el empleado pasa posteriormente a otro departamento."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_department_acc_grs__dep_id
@@ -4816,11 +4811,6 @@ msgstr "Introduzca un nombre descriptivo para esta puerta (p. ej., \"Entrada Pri
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__name
 msgid "Enter a descriptive name to identify this module (e.g., \"Main Building Module\" or \"Warehouse Gate Module\"). This helps you manage multiple modules in your system."
 msgstr "Introduzca un nombre descriptivo para identificar este módulo (p. ej., \"Módulo del Edificio Principal\" o \"Módulo de la Puerta del Almacén\"). Esto le ayuda a gestionar múltiples módulos en su sistema."
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_res_company__event_lifetime
-msgid "Enter event lifetime. Older events will be deleted"
-msgstr "Introduzca el tiempo de vida de los eventos. Los eventos más antiguos serán eliminados"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_form
@@ -7510,9 +7500,19 @@ msgid "Number of controllers currently connected to this module. Each controller
 msgstr "Número de controladores conectados actualmente a este módulo. Cada controlador gestiona puertas y lectores."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
+msgid "Number of days events are kept. Older ones are deleted every night. 0 keeps all events."
+msgstr "Número de días que se conservan los eventos. Los más antiguos se eliminan cada noche. 0 conserva todos los eventos."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_res_company__event_lifetime
+msgid "Number of days events are kept. Older ones are deleted every night. 0 or empty keeps all events."
+msgstr "Número de días que se conservan los eventos. Los más antiguos se eliminan cada noche. 0 o vacío conserva todos los eventos."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_res_config_settings__event_lifetime
-msgid "Number of days to keep access events in the system. Events older than this will be automatically deleted to save storage space. Default is 365 days (1 year)."
-msgstr "Número de días para conservar los eventos de acceso en el sistema. Los eventos más antiguos serán eliminados automáticamente para ahorrar espacio de almacenamiento. El valor predeterminado es 365 días (1 año)."
+msgid "Number of days events are kept. Older ones are deleted every night. 0 or empty keeps all events. Default is 365 days (1 year)."
+msgstr "Número de días que se conservan los eventos. Los más antiguos se eliminan cada noche. 0 o vacío conserva todos los eventos. El valor predeterminado es 365 días (1 año)."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__alarm_lines
@@ -10928,6 +10928,12 @@ msgid "The intervals for day %d are overlapping"
 msgstr "Los intervalos del día %d se superponen"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/res_company.py:0
+msgid "The life time of events is a number of days. Enter 0 to keep all events."
+msgstr "El tiempo de vida de los eventos es un número de días. Introduzca 0 para conservar todos los eventos."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_cloud_use
 msgid "The module asks Odoo about the codes it does not know itself, as the module reports it."
 msgstr "El módulo consulta a Odoo sobre los códigos que no conoce por sí mismo, según informa el módulo."
@@ -12632,7 +12638,7 @@ msgid "Wizard for replacing one webstack with another"
 msgstr "Asistente para reemplazar un webstack por otro"
 
 #. module: hr_rfid
-#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_workcode_rfid_workcode_unique
+#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_workcode_company_workcode_unique
 msgid "Work code must be unique!"
 msgstr "¡El código de trabajo debe ser único!"
 

@@ -17,10 +17,12 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from psycopg2 import sql
+from psycopg2.errors import SerializationFailure
 
 from odoo import fields
 from odoo.tests.common import HttpCase, tagged
 
+from odoo.addons.hr_rfid.models.event_cleanup import unlink_correspondence_of
 from odoo.addons.hr_rfid.tests.controller import RFIDController
 
 
@@ -115,6 +117,219 @@ class TestCleanedEventsTakeTheirFiles(RFIDController, HttpCase):
 
     def test_old_passages_take_their_files(self):
         self._cleaned("hr.rfid.event.user", "_gc_user_events_life")
+
+    def _correspondence_of(self, event):
+        """What people leave on an event: a note, a follower, a task."""
+        partner = self.env.ref("base.partner_admin")
+        note = event.message_post(body="seen by the guard")
+        event.message_subscribe(partner.ids)
+        activity = self.env["mail.activity"].create(
+            {
+                "res_model_id": self.env["ir.model"]._get_id(event._name),
+                "res_id": event.id,
+                "user_id": self.env.ref("base.user_admin").id,
+                "summary": "look at the camera",
+            }
+        )
+        return note, event.message_follower_ids, activity
+
+    def _takes_its_correspondence(self, make, gc):
+        old, recent = make(self.old), make(self.recent)
+        gone, kept = self._correspondence_of(old), self._correspondence_of(recent)
+        self.env.flush_all()
+
+        gc()
+
+        self.env.invalidate_all()
+        self.assertFalse(old.exists())
+        for records in gone:
+            self.assertFalse(records.exists(), "%s stayed behind" % records._name)
+        for records in kept:
+            self.assertTrue(records.exists(), "%s of a kept event" % records._name)
+
+    def test_old_system_events_take_their_correspondence(self):
+        self._takes_its_correspondence(
+            self._system_event, self.env["hr.rfid.event.system"]._gc_events_life
+        )
+
+    def test_old_passages_take_their_correspondence(self):
+        self._takes_its_correspondence(
+            self._user_event, self.env["hr.rfid.event.user"]._gc_user_events_life
+        )
+
+    def test_messages_left_by_the_clean_ups_of_before_are_removed(self):
+        for make in self._system_event, self._user_event:
+            gone, here = make(self.recent), make(self.recent)
+            left, kept = self._correspondence_of(gone), self._correspondence_of(here)
+            self.env.flush_all()
+            self.env.cr.execute(
+                sql.SQL("DELETE FROM {} WHERE id = %s").format(
+                    sql.Identifier(gone._table)
+                ),
+                [gone.id],
+            )
+            self.env.invalidate_all()
+
+            removed, more = self.env[gone._name]._gc_mail_of_deleted_events()
+
+            self.assertGreaterEqual(removed, 3, "a note, a follower, a task")
+            self.assertFalse(more)
+            for records in left:
+                self.assertFalse(records.exists(), records._name)
+            for records in kept:
+                self.assertTrue(records.exists(), records._name)
+
+    def test_the_sweep_of_messages_goes_on_where_it_stopped(self):
+        Message = self.env["mail.message"]
+        name = "hr.rfid.event.user"
+        left = Message.create(
+            [{"model": name, "res_id": 2_000_000_000 + n} for n in range(3)]
+        )
+        self.env.flush_all()
+        cleanup = "odoo.addons.hr_rfid.models.event_attachments."
+        sweep = self.env[name]._gc_mail_of_deleted_events
+        with (
+            patch(cleanup + "ORPHANS_PER_BATCH", 1),
+            patch(cleanup + "ORPHAN_BATCHES_PER_SWEEP", 2),
+        ):
+            self.assertEqual(sweep(), (2, True))
+            self.assertEqual(sweep(), (1, False))
+        self.assertFalse(left.exists())
+
+    def test_one_bad_message_costs_the_sweep_that_message_alone(self):
+        """It holds back neither the others, nor the followers, and it is not
+        met again and again in one night."""
+        name = "hr.rfid.event.user"
+        partner = self.env.ref("base.partner_admin")
+        first, bad, last = self.env["mail.message"].create(
+            [{"model": name, "res_id": 2_000_000_000 + n} for n in range(3)]
+        )
+        follower = self.env["mail.followers"].create(
+            {
+                "res_model": name,
+                "res_id": 2_000_000_000,
+                "partner_id": partner.id,
+            }
+        )
+        self.env.flush_all()
+        Message = type(self.env["mail.message"])
+        unlink = Message.unlink
+
+        def refuses_one(messages):
+            if bad in messages:
+                raise ValueError("this one does not go")
+            return unlink(messages)
+
+        sweep = self.env[name]._gc_mail_of_deleted_events
+        with (
+            patch.object(Message, "unlink", refuses_one),
+            self.assertLogs(
+                "odoo.addons.hr_rfid.models.event_attachments", "ERROR"
+            ) as log,
+        ):
+            self.assertEqual(sweep(), (3, False))
+            with patch(
+                "odoo.addons.hr_rfid.models.event_attachments.ORPHANS_PER_BATCH", 1
+            ):
+                self.assertEqual(sweep(), (0, False), "nothing more can go")
+        self.assertIn(str(bad.id), log.output[0])
+        self.env.invalidate_all()
+        self.assertFalse((first + last).exists())
+        self.assertFalse(follower.exists())
+        self.assertTrue(bad.exists())
+
+    def test_the_sweep_saves_every_batch(self):
+        name = "hr.rfid.event.user"
+        self.env["mail.message"].create(
+            [{"model": name, "res_id": 2_000_000_000 + n} for n in range(3)]
+        )
+        self.env.flush_all()
+        saved = []
+        with (
+            patch("odoo.addons.hr_rfid.models.event_attachments.ORPHANS_PER_BATCH", 1),
+            patch.object(self.env.cr, "commit", lambda: saved.append(1)),
+        ):
+            self.env[name]._gc_mail_of_deleted_events()
+        self.assertGreaterEqual(len(saved), 3)
+
+    def test_a_message_that_cannot_be_removed_does_not_keep_the_event(self):
+        old = self._user_event(self.old)
+        note = old.message_post(body="seen by the guard")
+        self.env.flush_all()
+        with (
+            patch.object(
+                type(self.env["mail.message"]), "unlink", side_effect=ValueError("no")
+            ),
+            self.assertLogs("odoo.addons.hr_rfid.models.event_cleanup", "ERROR"),
+        ):
+            self.env["hr.rfid.event.user"]._gc_user_events_life()
+        self.env.invalidate_all()
+        self.assertFalse(old.exists())
+        self.assertTrue(note.exists(), "left to the nightly sweep")
+
+    def test_a_message_held_by_somebody_else_is_not_taken_for_an_error(self):
+        event = self._user_event(self.old)
+        event.message_post(body="seen by the guard")
+        with (
+            patch.object(
+                type(self.env["mail.message"]),
+                "unlink",
+                side_effect=SerializationFailure("held by another one"),
+            ),
+            self.assertRaises(SerializationFailure),
+        ):
+            unlink_correspondence_of(self.env, event._name, event.ids)
+
+        self.env["mail.message"].create({"model": event._name, "res_id": 2_000_000_000})
+        with (
+            patch.object(
+                type(self.env["mail.message"]),
+                "unlink",
+                side_effect=SerializationFailure("held by another one"),
+            ),
+            self.assertRaises(SerializationFailure),
+        ):
+            event._gc_mail_of_deleted_events()
+
+    def test_the_clean_up_goes_on_where_it_stopped(self):
+        """It takes a part at a time and asks to be called for the rest."""
+        events = [self._user_event(self.old - timedelta(hours=n)) for n in range(3)]
+        cleanup = "odoo.addons.hr_rfid.models.event_cleanup."
+        with (
+            patch(cleanup + "EVENTS_PER_BATCH", 1),
+            patch(cleanup + "BATCHES_PER_COMPANY", 2),
+            patch.object(
+                type(self.env["ir.cron"]), "_commit_progress", autospec=True
+            ) as saved,
+        ):
+            clean_up = self.env["hr.rfid.event.user"]._gc_user_events_life
+            self.assertEqual(clean_up(), (2, True))
+            self.assertGreaterEqual(saved.call_count, 2, "each part is saved")
+            self.assertEqual(clean_up(), (1, False))
+        self.env.invalidate_all()
+        self.assertFalse([event for event in events if event.exists()])
+
+    def test_what_cannot_be_deleted_of_one_company_does_not_stop_the_next(self):
+        broken = self.env["res.company"].create({"name": "Broken", "sequence": -1})
+        broken.event_lifetime = 30
+        old = self._user_event(self.old)
+        self.env.flush_all()
+        real_cutoff = type(broken)._events_cutoff
+
+        def cutoff(company):
+            if company == broken:
+                raise ValueError("something is wrong here")
+            return real_cutoff(company)
+
+        with (
+            patch.object(type(broken), "_events_cutoff", cutoff),
+            patch.object(self.env.cr, "rollback", lambda: None),
+            self.assertLogs("odoo.addons.hr_rfid.models.event_cleanup", "ERROR"),
+        ):
+            self.env["hr.rfid.event.user"]._gc_user_events_life()
+
+        self.env.invalidate_all()
+        self.assertFalse(old.exists())
 
     def _left_behind(self, model, table, make):
         gone, here = make(self.recent), make(self.recent)

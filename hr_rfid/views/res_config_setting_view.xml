@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    <data>
 
         <record id="res_config_settings_view_form" model="ir.ui.view">
             <field name="name">res.config.settings.view.form.inherit.hr_rfid</field>
@@ -14,9 +13,7 @@
 
                         <block title="RFID System Settings" id="hr_rfid_general">
                             <setting id="s_event_lifetime" string="RFID Events life"
-                                     help="Define how long the Events in the system
-                                            will live in DAYS! After this period of days, the system will delete old
-                                            events.">
+                                     help="Number of days events are kept. Older ones are deleted every night. 0 keeps all events.">
                                 <field name="event_lifetime"/>
                             </setting>
                             <setting id="s_save_new_webstacks" string="Save new Webstacks"
@@ -52,5 +49,4 @@
             </field>
         </record>
 
-    </data>
 </odoo>

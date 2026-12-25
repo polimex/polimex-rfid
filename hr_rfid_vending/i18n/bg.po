@@ -552,8 +552,8 @@ msgstr "Отдел на служителя към момента на промя
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__department_id
-msgid "Department of the employee at the time this event was recorded. Stored copy lets us filter and group events by department directly."
-msgstr "Отдел на служителя към момента на регистриране на това събитие. Съхраненото копие позволява директно филтриране и групиране на събитията по отдел."
+msgid "Department of the employee at the time of this event. It stays the same when the employee moves to another department later."
+msgstr "Отделът на служителя към момента на това събитие. Остава същият, когато по-късно служителят се премести в друг отдел."
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_balance_history_form

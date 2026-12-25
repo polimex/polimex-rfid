@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-from odoo.tests.common import TransactionCase, tagged
+from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 
 @tagged("post_install", "-at_install", "rfid_refresh_views")
@@ -95,6 +95,44 @@ class TestRfidRefreshViewsSmoke(TransactionCase):
         self.assertTrue(payloads, "The webstack write must emit a refresh event")
         self.assertEqual(set(payloads[-1]["company_ids"]), set(expected.ids),
                          "The payload must list every company the module concerns")
+
+    def test_a_guard_who_may_not_read_the_module_still_writes_on_the_door(self):
+        """A guard may write on a door and may not read the module it hangs on:
+        the open screens are told all the same, and in every company."""
+        company_b = self.env["res.company"].create({"name": "Refresh Share Co B"})
+        company_b.realtime_refresh = True
+        webstack = self.env["hr.rfid.webstack"].create({
+            "name": "Guarded Refresh Stack",
+            "serial": "REF004",
+            "company_id": self.company.id,
+            "shared_company_ids": [(6, 0, [company_b.id])],
+            "available": "a",
+            "tz": "Europe/Sofia",
+            "active": True,
+        })
+        door = self.env["hr.rfid.door"].create({
+            "name": "Guarded Refresh Door",
+            "number": 1,
+            "controller_id": self.env["hr.rfid.ctrl"].create({
+                "name": "Guarded Refresh Ctrl",
+                "ctrl_id": 96,
+                "webstack_id": webstack.id,
+            }).id,
+        })
+        guard = new_test_user(
+            self.env, login="refresh_guard", groups="hr_rfid.hr_rfid_group_viewer")
+        self.assertFalse(webstack.with_user(guard).has_access("read"))
+        self.env.invalidate_all()
+
+        with self._patch_bus() as mock_send:
+            door.with_user(guard).write({"name": "Lobby"})
+
+        self.assertEqual(door.name, "Lobby")
+        told = [
+            set(c.args[2]["company_ids"]) for c in mock_send.call_args_list
+            if c.args and c.args[0] == "polimex.hr.rfid.door"
+        ]
+        self.assertEqual(told, [{self.company.id, company_b.id}])
 
     def test_unshared_module_payload_stays_single_company(self):
         """Regression: without sharing, the payload lists exactly the owner

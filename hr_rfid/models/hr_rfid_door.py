@@ -764,6 +764,9 @@ class HrRfidCardDoorRel(models.Model):
     _name = 'hr.rfid.card.door.rel'
     _description = 'Card and door relation model'
 
+    # Looked up for every pair of a card and a door, and by the card alone.
+    _card_door_idx = models.Index('(card_id, door_id)')
+
     card_id = fields.Many2one(
         'hr.rfid.card',
         string='Card',
@@ -777,6 +780,7 @@ class HrRfidCardDoorRel(models.Model):
         help='The door that this card can access. When the card is presented to this door\'s readers, access will be granted according to the time schedule.',
         required=True,
         ondelete='cascade',
+        index=True,
     )
 
     time_schedule_id = fields.Many2one(

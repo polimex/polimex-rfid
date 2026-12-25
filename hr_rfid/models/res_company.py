@@ -1,4 +1,7 @@
-from odoo import fields, models, api
+from datetime import timedelta
+
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class ResCompany(models.Model):
@@ -8,7 +11,7 @@ class ResCompany(models.Model):
     event_lifetime = fields.Integer(
         string='Event life time',
         default=365,
-        help='Enter event lifetime. Older events will be deleted',
+        help='Number of days events are kept. Older ones are deleted every night. 0 or empty keeps all events.',
     )
     card_input_type = fields.Selection(
         selection=[
@@ -27,3 +30,26 @@ class ResCompany(models.Model):
         res = super(ResCompany, self.with_context(hr_rfid_new_company=True)).create(values_list)
         self.env['hr.rfid.time.schedule'].set_company_ts()
         return res.with_env(self.env)
+
+    @api.constrains('event_lifetime')
+    def _check_event_lifetime(self):
+        if any(company.event_lifetime < 0 for company in self):
+            raise ValidationError(self.env._(
+                'The life time of events is a number of days. Enter 0 to keep all events.'))
+
+    def _events_cutoff(self):
+        """The moment before which the events of this company are deleted, or
+        False when they are all kept.
+
+        :param self: one company, or none for what belongs to no company: that
+            is kept as long as a new company keeps its events
+        """
+        days = self.event_lifetime if self else \
+            self.default_get(['event_lifetime']).get('event_lifetime', 0)
+        if days <= 0:
+            return False
+        try:
+            return fields.Datetime.now() - timedelta(days=days)
+        except OverflowError:
+            # More days than the calendar has: nothing is that old.
+            return False

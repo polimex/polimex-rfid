@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <record id="rfid_form_inherit_res_company" model="ir.ui.view">
             <field name="name">res.company</field>
             <field name="model">res.company</field>
@@ -10,7 +9,7 @@
                 <xpath expr="//notebook" position="inside">
                     <page string="RFID" name="rfid" groups="hr_rfid.hr_rfid_group_manager">
                         <p class="text-muted">
-                            Company-wide defaults for the access-control stack. The event lifetime controls how long card swipes are retained before the cleanup cron archives them; the card input type sets the format the readers report.
+                            Company-wide defaults for the access-control stack. The event life time is the number of days events are kept before they are deleted, 0 keeps them all; the card input type sets the format the readers report.
                         </p>
                         <group string="RFID settings" name="rfid">
                             <group>
@@ -23,5 +22,4 @@
             </field>
         </record>
 
-    </data>
 </odoo>

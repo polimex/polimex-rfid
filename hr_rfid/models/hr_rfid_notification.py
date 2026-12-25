@@ -156,9 +156,17 @@ class RFIDNotification(models.Model):
         recipients = self.notify_partner_ids
         recipients += self.zone_id.message_follower_ids.partner_id if self.notify_followers else self.env['res.partner']
         return recipients
+
+    def _watches(self, event):
+        """Whether this is the event asked for: of the same kind too, for the
+        numbers of the events of people and of the system overlap."""
+        self.ensure_one()
+        is_system_event = isinstance(event, HrRfidSystemEvent)
+        return event.event_action == (self.system_event if is_system_event else self.user_event)
+
     def process_event(self, event):
         for notification in self:
-            if notification.user_event == event.event_action or notification.system_event == event.event_action:
+            if notification._watches(event):
                 recipients = notification.generate_recipients()
                 for recipient in recipients:
                     notify_title, notify_message = self.with_context(lang=recipient.lang).make_message(

@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-from odoo import api, fields, models, exceptions, http, _
 import itertools
 import re
 from datetime import datetime
+
+from odoo import _, api, exceptions, fields, models
 
 
 
@@ -256,18 +257,14 @@ class ResPartner(models.Model):
             cont.hr_rfid_access_group_ids.unlink()
         return super(ResPartner, self).unlink()
 
-    def log_person_out(self, sids=None):
-        for cont in self:
-            if not cont.user_id:
-                continue
-            user = cont.user_id
-            session_storage = http.root.session_store
-            if sids is None:
-                sids = session_storage.list()
-            for sid in sids:
-                session = session_storage.get(sid)
-                if session['uid'] == user.id:
-                    session_storage.delete(session)
+    @api.private
+    def log_person_out(self):
+        """End the sessions of the contact in Odoo, as "Log out from all
+        devices" of the user does. ``user_id`` is the salesperson; the
+        contact's own user is among ``user_ids``."""
+        # sudo: whoever opened the door may not see the devices of others.
+        for user in self.sudo().user_ids:
+            user._action_revoke_all_devices()
 
     def generate_random_barcode_card(self):
         self.ensure_one()

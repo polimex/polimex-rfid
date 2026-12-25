@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 from dateutil.relativedelta import relativedelta
 
-from odoo import api, fields, models, _, http
+from odoo import api, fields, models, _
 import logging
 
+from ..controllers.polimex import RUN_AGAIN_ERRORS
 from odoo.addons.hr_rfid.models.hr_rfid_event_user import HrRfidUserEvent
 
 _logger = logging.getLogger(__name__)
@@ -117,11 +118,20 @@ class HrRfidZone(models.Model):
         help="Current number of external contacts (visitors) in this zone. Automatically calculated."
     )
 
-    def _check_employee_permit(self, employee_id):
+    def _check_employee_permit(self, employee_id, department=None):
+        """Whether these zones follow the employee.
+
+        :param department: the one they were in at the time asked about;
+            without it, the one they are in now
+        """
         res = []
         for z in self:
             if z.permitted_department_ids:
-                res.append(employee_id.id in z.permitted_department_ids.member_ids.ids)
+                if department:
+                    # Archived since, it was one of theirs all the same.
+                    res.append(department in z.with_context(active_test=False).permitted_department_ids)
+                else:
+                    res.append(employee_id.id in z.permitted_department_ids.member_ids.ids)
             if z.permitted_employee_category_ids:
                 # res.append(set(employee_id.category_ids.ids) & set(z.permitted_employee_category_ids.ids) is not {})
                 res.append(bool(set(employee_id.category_ids.ids) & set(z.permitted_employee_category_ids.ids)))
@@ -129,6 +139,25 @@ class HrRfidZone(models.Model):
             return all(res)
         else:
             return True
+
+    def _that_follow(self, employee, department, moment=None):
+        """Those of the zones that followed the employee at a passage.
+
+        :param department: the one kept with the passage. Whoever changed
+            their department since was followed by the zones of the one they
+            were in then: those of the new one neither count what was before
+            the change nor end its stays. Without it, the one they are in now
+        :param moment: given with all the zones they passed through on a day,
+            the time of one of the passages. Followed by none of these zones,
+            the person may have been put in the wrong department and corrected
+            since: then the one their file has for that day
+        """
+        followed = self.filtered(lambda zone: zone._check_employee_permit(employee, department))
+        if not followed and moment and department:
+            corrected = employee._department_at(moment)
+            if corrected != department:
+                followed = self.filtered(lambda zone: zone._check_employee_permit(employee, corrected))
+        return followed
 
     @api.depends('employee_ids', 'contact_ids')
     def _compute_counts(self):
@@ -223,8 +252,8 @@ class HrRfidZone(models.Model):
         is_employee = isinstance(person, type(self.env['hr.employee']))
 
         for zone in self:
-            if is_employee and not zone._check_employee_permit(person):
-                continue
+            # Not asked whether the person may be here: the department or the
+            # tag may have changed while inside, and who is inside can leave.
             if zone._passage_is_overtaken(person, event):
                 continue
             if (is_employee and person not in zone.employee_ids) \
@@ -234,8 +263,10 @@ class HrRfidZone(models.Model):
             if event and zone.anti_pass_back or len(zone.door_ids.filtered("apb_mode")) > 0:
                 zone._change_apb_state(person, event, enable_exiting=False)
 
-            if zone.log_out_on_exit:
-                HrRfidZone._log_person_out(zone, person)
+            # Only who went out through a door: a person taken off the list by
+            # hand, or by a stay settled for them, may be working in Odoo.
+            if event and zone.log_out_on_exit:
+                zone._log_person_out(person)
 
             if is_employee:
                 zone.employee_ids = zone.employee_ids - person
@@ -265,9 +296,18 @@ class HrRfidZone(models.Model):
                 doors.change_apb_flag(card, enable_exiting)
 
     def _log_person_out(self, person):
-        session_storage = http.root.session_store
-        sids = session_storage.list()
-        person.log_person_out(sids)
+        """End the person's sessions in Odoo. The passage counts whatever
+        happens to them."""
+        # Somebody else's pending write must fail here, not inside the guard.
+        self.env.cr.flush()
+        try:
+            with self.env.cr.savepoint():
+                person.log_person_out()
+        except RUN_AGAIN_ERRORS:
+            raise
+        except Exception:  # pylint: disable=broad-except
+            _logger.exception(
+                '%s left zone %s and could not be logged out of Odoo.', person, self.id)
 
     def employee_in_current_zone(self):
         self.ensure_one()
@@ -370,11 +410,9 @@ class HrRfidZone(models.Model):
     def process_event(self, event):
         is_employee_event = isinstance(event, HrRfidUserEvent) and event.employee_id
         for zone in self:
-            for notification in zone.notification_ids:
-                if (
-                        notification.user_event == event.event_action or notification.system_event == event.event_action) and (
-                        not is_employee_event or self._check_employee_permit(event.employee_id)):
-                    notification.process_event(event)
+            if zone.notification_ids and (
+                    not is_employee_event or zone._check_employee_permit(event.employee_id)):
+                zone.notification_ids.process_event(event)
 
 
 class HrRfidZoneDoorsWizard(models.TransientModel):

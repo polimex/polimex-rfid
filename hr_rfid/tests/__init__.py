@@ -95,3 +95,9 @@ from . import test_two_things_about_a_controller_at_once
 from . import test_who_may_command_the_doors
 from . import test_own_department_of_a_person_with_two_jobs
 from . import test_every_way_to_a_command_is_decided
+from . import test_who_leaves_a_zone
+from . import test_a_notification_watches_one_kind_of_event
+from . import test_a_work_code_belongs_to_its_company
+from . import test_an_event_keeps_its_department
+from . import test_the_check_of_every_minute
+from . import test_events_kept_for_ever

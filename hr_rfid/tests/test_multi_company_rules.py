@@ -89,7 +89,7 @@ class TestMultiCompanySharedRecords(RFIDAppCase):
 
     @classmethod
     def _free_workcodes(cls, count):
-        """Workcode has a global UNIQUE(workcode) constraint - pick codes
+        """A work code is unique in its company - pick codes
         not present in the target database."""
         existing = set(
             cls.env['hr.rfid.workcode'].sudo().search([]).mapped('workcode'))

@@ -2,7 +2,7 @@
 id: hr_rfid_vending
 title: RFID Vending Control
 module: hr_rfid_vending
-module_version: 19.0.1.8.7
+module_version: 19.0.1.8.8
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage EXECUTIVE based vending machines
 last_updated: '2026-12-25'
-source_digest: sha256:5d54b8cb8ad539198deed701ff2543baaa01e912929c1a4d3cfeafbd66dd62e5
+source_digest: sha256:a32d8accd80b70b95dbf07f5f7ffb3a5d634419dad9f5d483f080a339878d471
 depends:
 - hr_rfid
 - product
@@ -82,7 +82,7 @@ chunking:
 ---
 
 
-# RFID Vending Control - `hr_rfid_vending` v19.0.1.8.7
+# RFID Vending Control - `hr_rfid_vending` v19.0.1.8.8
 
 Manage EXECUTIVE based vending machines
 
@@ -94,7 +94,7 @@ Manage EXECUTIVE based vending machines
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_vending`
-- **Version**: `19.0.1.8.7`
+- **Version**: `19.0.1.8.8`
 - **Category**: Vending
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -284,7 +284,7 @@ Python class `BalanceHistory` in `models/balance_history.py:4`.  Model.  Descrip
 | `recharge_balance_result` | Float | Personal Balance Result |  | ✓ | How much the employee's personal balance was after the change. Empty for changes made before this was recorded. |
 | `balance_parts_known` | Boolean | Personal Part Recorded |  | ✓ | Set when the entry records how much of the change was the employee's own money. Without it a reversal returns the whole amount to the company balance. |
 | `employee_id` | Many2one → \`hr.employee\` | Employee | ✓ | ✓ | Employee whose vending balance changed. Cascades on delete — when the employee record is removed, their balance history is removed with them. |
-| `department_id` | Many2one → \`hr.department\` | *from employee_id.department_id* |  | ✓ | Department of the employee at the time of the change. Stored so reports filter correctly even after the employee moves. |
+| `department_id` | Many2one → \`hr.department\` | Department |  | ✓ | Department of the employee at the time of the change. Stored so reports filter correctly even after the employee moves. |
 | `vending_event_id` | Many2one → \`hr.rfid.vending.event\` | Event |  | ✓ | Vending controller event that triggered the balance change (a sale or a sale reversal). Empty for manual operator adjustments. |
 | `auto_refill_id` | Many2one → \`hr.rfid.vending.auto.refill\` | Auto Refill Event |  | ✓ | Auto-refill cron run that produced this credit. Empty for manual top-ups and for sales/reversals. |
 | `item_id` | Many2one → \`product.template\` | Item Sold |  | ✓ | Product matching the item sold by the vending controller for this entry — copied from the linked vending event so it survives event archiving. |
@@ -293,6 +293,8 @@ Python class `BalanceHistory` in `models/balance_history.py:4`.  Model.  Descrip
 
 #### Notable methods
 
+- **`_compute_department_id(self)`** - decorators: `@api.depends`
+  - Not by the department itself: when the person moves, the money spent so far stays with the department it was spent in. A purchase is of the moment it was made, as its event is, however late the…
 - **`_compute_name(self)`** - decorators: `@api.depends`
 - **`_compute_item_sold(self)`** - decorators: `@api.depends`
 
@@ -492,7 +494,7 @@ Python class `HrRfidVendingRow` in `models/hr_rfid_ctrl_vending_row.py:5`.  Mode
 | `item4` | Many2one → \`product.template\` | Item#4 |  | ✓ | Product mapped to the fourth slot of this row. |
 
 ### `hr.rfid.vending.event` <a id='model-hr-rfid-vending-event'></a>
-Python class `VendingEvents` in `models/hr_rfid_vending_event.py:10`.  Model.  Inherits: `hr.rfid.event.user`.  Description: *RFID Vending Event*.  Default order: `id desc`.
+Python class `VendingEvents` in `models/hr_rfid_vending_event.py:7`.  Model.  Inherits: `hr.rfid.event.user`.  Description: *RFID Vending Event*.  Default order: `id desc`.
 
 #### Fields
 
@@ -874,25 +876,25 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: What type of error?
 
-**TODO** in `models/hr_rfid_vending_event.py:19`
+**TODO** in `models/hr_rfid_vending_event.py:16`
 
 > What type of error?
 
 #### TODO: What type of error?
 
-**TODO** in `models/hr_rfid_vending_event.py:20`
+**TODO** in `models/hr_rfid_vending_event.py:17`
 
 > What type of error?
 
 #### TODO: What type of error?
 
-**TODO** in `models/hr_rfid_vending_event.py:21`
+**TODO** in `models/hr_rfid_vending_event.py:18`
 
 > What type of error?
 
 #### TODO: Replace this search() override with a proper ir.rule for ...
 
-**TODO** in `models/hr_rfid_vending_event.py:307`
+**TODO** in `models/hr_rfid_vending_event.py:176`
 
 > Replace this search() override with a proper ir.rule for group_customer.
 
@@ -1014,6 +1016,6 @@ Commit `f96d2b4fc1` (2022-11-15): Fixes for Toni
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_vending`
-- Source digest: `sha256:5d54b8cb8ad539198deed701ff2543baaa01e912929c1a4d3cfeafbd66dd62e5`
-- Generated at: `2026-12-25T21:19:27+00:00`
+- Source digest: `sha256:a32d8accd80b70b95dbf07f5f7ffb3a5d634419dad9f5d483f080a339878d471`
+- Generated at: `2026-12-25T22:28:54+00:00`
 - Generator: `polimex_module_knowledge`

@@ -536,7 +536,7 @@ msgstr ""
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__department_id
-msgid "Department of the employee at the time this event was recorded. Stored copy lets us filter and group events by department directly."
+msgid "Department of the employee at the time of this event. It stays the same when the employee moves to another department later."
 msgstr ""
 
 #. module: hr_rfid_vending

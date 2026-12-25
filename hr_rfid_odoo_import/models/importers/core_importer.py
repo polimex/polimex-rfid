@@ -29,6 +29,11 @@ CTRL_OPTIONAL_FIELDS = [
 ]
 
 
+#: The event of a card that asks Odoo whether it may pass. It is an event of a
+#: person when the card is known and of the system when it is not.
+ASKS_FOR_A_CARD = '64'
+
+
 #: What a department forgives in a day (hr_attendance_late). One setting: the
 #: five are filled together or not at all.
 DEPARTMENT_TOLERANCE_FIELDS = [
@@ -1235,6 +1240,7 @@ class CoreImporter(PhaseImporter):
             model, self.b._scoped_domain('zone_id'), fields_to_read)
         imported = 0
         skipped = 0
+        halves = 0  # without the second notification they need here
         prefix = model.replace('.', '_')
 
         for rec in source_records:
@@ -1247,6 +1253,10 @@ class CoreImporter(PhaseImporter):
             for f in ['notification_type', 'user_event', 'system_event']:
                 if rec.get(f) and f in target_fields:
                     vals[f] = rec[f]
+            if ASKS_FOR_A_CARD in (vals.get('user_event'), vals.get('system_event')):
+                # There one of the two is told of known and of unknown cards.
+                vals.setdefault('user_event', ASKS_FOR_A_CARD)
+                vals.setdefault('system_event', ASKS_FOR_A_CARD)
             if 'notify_followers' in rec and 'notify_followers' in target_fields:
                 # Boolean: copy False as well, do not fall back to the default.
                 vals['notify_followers'] = bool(rec['notify_followers'])
@@ -1258,24 +1268,49 @@ class CoreImporter(PhaseImporter):
                     may_be_outside=True,
                 )
 
-            data_list = [{
+            # Savepoint: a row the check constraint rejects must not take the
+            # rest of the phase down with it.
+            created = self.b._try_load_records(model, [{
                 'xml_id': self.b._xml_id(prefix, rec['id']),
                 'values': vals,
                 'noupdate': True,
-            }]
-            # Savepoint: a row the check constraint rejects must not take the
-            # rest of the phase down with it.
-            created = self.b._try_load_records(model, data_list)
-            if created:
-                self.b._set_target_id(model, rec['id'], created.id)
-                imported += 1
-            else:
+            }])
+            if not created:
                 skipped += 1
+                continue
+            self.b._set_target_id(model, rec['id'], created.id)
+            imported += 1
+
+            events = {side: vals.get(side) for side in ('user_event', 'system_event')}
+            other = [side for side, event in events.items() if event != ASKS_FOR_A_CARD]
+            if ASKS_FOR_A_CARD in events.values() and other:
+                # The side it is told of too has an event of its own here: a
+                # second notification beside it, as the update of hr_rfid makes.
+                xml_id = self.b._xml_id(f'{prefix}_beside', rec['id'])
+                if self.env.ref(xml_id, raise_if_not_found=False) or self._stands_beside(created, other[0]):
+                    continue
+                rest = {name: value for name, value in vals.items() if name not in events}
+                if not self.b._try_load_records(model, [{
+                    'xml_id': xml_id,
+                    'values': dict(rest, **{other[0]: ASKS_FOR_A_CARD}),
+                    'noupdate': True,
+                }]):
+                    halves += 1
 
         self.results.append(self.b._make_result(
-            model, len(source_records), imported, 0, skipped,
+            model, len(source_records), imported - halves, 0, skipped + halves,
             duration=time.time() - start,
         ))
+
+    def _stands_beside(self, notification, side):
+        """Whether the update of hr_rfid has made the second notification of
+        this one, which tells the same people of the cards on the other side."""
+        other_side = 'user_event' if side == 'system_event' else 'system_event'
+        return notification.zone_id.notification_ids.filtered(
+            lambda other: other[side] == ASKS_FOR_A_CARD and not other[other_side]
+            and other.notification_type == notification.notification_type
+            and other.notify_followers == notification.notify_followers
+            and other.notify_partner_ids == notification.notify_partner_ids)
 
 
 class ZoneImporter(CoreImporter):

@@ -165,6 +165,10 @@ that period.
 
 Only an attendance manager can start a rebuild.
 
+A rebuild somebody starts reads the zones and the tags of the people as they
+are today. The department is read as it was at each passage. If a person was
+given a tag or lost one during the period, look at those days after it.
+
 ### What it refreshes
 
 The attendance itself, and the daily figures of EVERY day in the period - the
@@ -397,8 +401,14 @@ way **Re-create Attendance records** does it: an entry that came first but was
 reported second becomes the start of the stay, a morning reported after the
 afternoon began is a morning and an afternoon, and no day is counted twice.
 
-Five things to know:
+Seven things to know:
 
+- What was decided at a passage stands: a zone that did not follow the person
+  then does not begin to because a tag was given to them later, and the other
+  way round.
+- If one of those days has a stay made at a door that no longer belongs to an
+  attendance zone, the days are not worked out again: the late passage is read
+  on its own.
 - Attendance somebody entered by hand is not touched, as in any rebuild.
 - If the last stay of those days was already closed as a forgotten badge, it
   stands open again until the automatic check-out next runs and settles it

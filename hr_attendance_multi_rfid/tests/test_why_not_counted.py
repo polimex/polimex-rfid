@@ -18,6 +18,8 @@ from datetime import timedelta
 from odoo import Command, fields
 from odoo.tests.common import TransactionCase, tagged
 
+from odoo.addons.hr_rfid.tests.hardware import run_post_migration
+
 from .common import one_door, passage
 
 
@@ -122,6 +124,352 @@ class TestWhyAPassageWasNotCounted(AZoneThatCountsAttendance):
                          "a zone limited to a department must not open "
                          "attendance for somebody outside it")
         self.assertEqual(arriving.no_attendance_reason, 'not_tracked_here')
+
+    def test_a_stay_ends_after_a_change_of_department(self):
+        """The person goes to another department while they are inside.
+
+        The exit ends the stay that the zone began. After it the zone does not
+        follow them any more.
+        """
+        workshop, office = self.env['hr.department'].create([
+            {'name': 'Reason Workshop 5', 'company_id': self.company.id},
+            {'name': 'Reason Office 5', 'company_id': self.company.id},
+        ])
+        self.zone.permitted_department_ids = [Command.set(workshop.ids)]
+        self.employee.department_id = workshop
+        self._passage(self.reader_in, self.morning)
+        self.env.flush_all()
+        self.employee.department_id = office
+        # The exit comes in a request of its own.
+        self.env.flush_all()
+        self.env.invalidate_all()
+
+        out_at = self.morning + timedelta(hours=8)
+        leaving = self._passage(self.reader_out, out_at)
+        again = self._passage(self.reader_out, out_at + timedelta(minutes=5))
+
+        self.assertEqual(self._attendance_of().check_out, out_at)
+        self.assertFalse(leaving.no_attendance_reason)
+        self.assertEqual(again.no_attendance_reason, 'not_tracked_here')
+
+        self._rebuild()
+
+        stay = self._attendance_of()
+        self.assertEqual((stay.check_in, stay.check_out), (self.morning, out_at),
+                         "worked out again, the day is the same")
+        self.assertEqual(again.no_attendance_reason, 'not_tracked_here')
+
+    def _moved_while_inside(self):
+        workshop, office = self.env['hr.department'].create([
+            {'name': 'Reason Workshop 6', 'company_id': self.company.id},
+            {'name': 'Reason Office 6', 'company_id': self.company.id},
+        ])
+        self.zone.permitted_department_ids = [Command.set(workshop.ids)]
+        self.employee.department_id = workshop
+        self._passage(self.reader_in, self.morning)
+        self.env.flush_all()
+        self.employee.department_id = office
+        self.env.flush_all()
+        self.env.invalidate_all()
+
+    def test_emptying_the_zone_ends_a_stay_after_a_change_of_department(self):
+        self._moved_while_inside()
+        self.assertFalse(self._attendance_of().check_out)
+
+        self.zone.clear_employees()
+
+        self.assertTrue(self._attendance_of().check_out)
+
+    def test_an_exit_of_a_zone_leaves_the_stay_of_another_one(self):
+        """The person is counted by the building; the workshop does not follow them."""
+        self._moved_while_inside()
+        stay = self._attendance_of()
+        door, _entry, way_out = one_door(self.env, 'Reason other', 8846, 12)
+        self.env['hr.rfid.zone'].create({
+            'name': 'Reason Other', 'company_id': self.company.id, 'attendance': True,
+            'permitted_department_ids': [Command.set(self.zone.permitted_department_ids.ids)],
+            'door_ids': [Command.set(door.ids)],
+        })
+
+        leaving = passage(self.employee, door, way_out, self.morning + timedelta(hours=1))
+
+        self.assertFalse(stay.check_out)
+        self.assertEqual(leaving.no_attendance_reason, 'not_tracked_here')
+
+    def _moves_today_from(self, department):
+        """To another department, from today on."""
+        self.employee.version_id.date_version = self.period_start - timedelta(days=30)
+        self.employee.department_id = department
+        self.employee.create_version({
+            'date_version': fields.Date.today(),
+            'department_id': self.env['hr.department'].create({
+                'name': 'Reason Next', 'company_id': self.company.id}).id,
+        })
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertEqual(self.employee.department_id.name, 'Reason Next')
+
+    def test_a_day_reported_after_a_change_of_department_is_counted(self):
+        """The module was off line; the person has moved in the meantime."""
+        workshop = self.env['hr.department'].create({
+            'name': 'Reason Workshop 7', 'company_id': self.company.id})
+        self.zone.permitted_department_ids = [Command.set(workshop.ids)]
+        self._moves_today_from(workshop)
+        out_at = self.morning + timedelta(hours=8)
+
+        arriving = self._passage(self.reader_in, self.morning)
+        leaving = self._passage(self.reader_out, out_at)
+        # In the wrong order too: the exit of the break is told last.
+        back = self._passage(self.reader_in, self.morning + timedelta(hours=5))
+        break_ = self._passage(self.reader_out, self.morning + timedelta(hours=4))
+
+        self.assertEqual(
+            [(stay.check_in, stay.check_out) for stay in self._attendance_of().sorted('check_in')],
+            [(self.morning, break_.event_time), (back.event_time, out_at)])
+        for event in arriving, leaving, back, break_:
+            self.assertFalse(event.no_attendance_reason)
+        # What the person passes now is not followed.
+        now = self._passage(self.reader_in, fields.Datetime.now())
+        self.assertEqual(now.no_attendance_reason, 'not_tracked_here')
+
+    def _a_day_with_a_visit_to_the_workshop(self):
+        """Somebody of the office, whose zone follows the office only, passes
+        through the zone of the workshop for an hour."""
+        workshop, office = self.env['hr.department'].create([
+            {'name': 'Reason Workshop 9', 'company_id': self.company.id},
+            {'name': 'Reason Office 9', 'company_id': self.company.id},
+        ])
+        self.employee.department_id = office
+        self.zone.permitted_department_ids = [Command.set(office.ids)]
+        door, entry, leaving = one_door(self.env, 'Reason workshop', 8849, 15)
+        self.env['hr.rfid.zone'].create({
+            'name': 'Reason Workshop Zone', 'company_id': self.company.id, 'attendance': True,
+            'permitted_department_ids': [Command.set(workshop.ids)],
+            'door_ids': [Command.set(door.ids)],
+        })
+        self._passage(self.reader_in, self.morning)
+        there = [passage(self.employee, door, reader, self.morning + timedelta(hours=hours))
+                 for reader, hours in ((entry, 2), (leaving, 3))]
+        self._passage(self.reader_out, self.morning + timedelta(hours=9))
+        self._assert_the_whole_day()
+        self.assertEqual({event.no_attendance_reason for event in there}, {'not_tracked_here'})
+        return workshop
+
+    def _assert_the_whole_day(self):
+        stay = self._attendance_of()
+        self.assertEqual(
+            [(stay.check_in, stay.check_out)],
+            [(self.morning, self.morning + timedelta(hours=9))])
+
+    def test_the_new_department_does_not_change_the_days_before_it(self):
+        """The person goes to the workshop. Its zone neither ends the stay of
+        that day at the office nor makes one of the visit."""
+        workshop = self._a_day_with_a_visit_to_the_workshop()
+        self.employee.department_id = workshop
+
+        self._rebuild()
+        self._assert_the_whole_day()
+
+        # The same when nobody asks for it: one more passage is told late.
+        self._passage(self.reader_in, self.morning + timedelta(hours=1))
+        self._assert_the_whole_day()
+
+    def test_a_department_put_right_counts_the_days_of_nobody(self):
+        """No zone followed the person in the wrong department."""
+        workshop, wrong = self.env['hr.department'].create([
+            {'name': 'Reason Workshop 10', 'company_id': self.company.id},
+            {'name': 'Reason Wrong 10', 'company_id': self.company.id},
+        ])
+        self.employee.version_id.date_version = self.period_start - timedelta(days=30)
+        self.employee.department_id = wrong
+        self.zone.permitted_department_ids = [Command.set(workshop.ids)]
+        self._passage(self.reader_in, self.morning)
+        self._passage(self.reader_out, self.morning + timedelta(hours=9))
+        self.assertFalse(self._attendance_of())
+
+        self.employee.department_id = workshop
+        # Of everybody, and the person was not there.
+        elsewhere = one_door(self.env, 'Reason elsewhere', 8851, 17)[0]
+        self.env['hr.rfid.zone'].create({
+            'name': 'Reason Elsewhere Zone', 'company_id': self.company.id, 'attendance': True,
+            'door_ids': [Command.set(elsewhere.ids)],
+        })
+        self._rebuild()
+
+        self._assert_the_whole_day()
+
+    def test_an_archived_department_keeps_its_days(self):
+        old, new = self.env['hr.department'].create([
+            {'name': 'Reason Old', 'company_id': self.company.id},
+            {'name': 'Reason New', 'company_id': self.company.id},
+        ])
+        self.zone.permitted_department_ids = [Command.set((old | new).ids)]
+        self._moves_today_from(old)
+        self._passage(self.reader_in, self.morning)
+        self._passage(self.reader_out, self.morning + timedelta(hours=9))
+        self._assert_the_whole_day()
+        old.active = False
+
+        self._rebuild()
+
+        self._assert_the_whole_day()
+
+    def test_a_tag_given_later_does_not_change_the_days_before_it(self):
+        """The visit to the workshop was not counted then, and does not end the
+        stay now, when a passage told late works the day out again."""
+        self._a_day_with_a_visit_to_the_workshop()
+        tag = self.env['hr.employee.category'].create({'name': 'Reason Tag 2'})
+        self.env['hr.rfid.zone'].search([('name', '=', 'Reason Workshop Zone')]).write({
+            'permitted_department_ids': [Command.clear()],
+            'permitted_employee_category_ids': [Command.set(tag.ids)],
+        })
+        self.employee.category_ids = [Command.link(tag.id)]
+
+        self._passage(self.reader_in, self.morning + timedelta(hours=1))
+
+        self._assert_the_whole_day()
+
+    def _two_visits_told_as_one(self):
+        """In at 0h, in again at 5h, out at 9h; the exit at 4h is told last."""
+        self._passage(self.reader_in, self.morning)
+        back = self._passage(self.reader_in, self.morning + timedelta(hours=5))
+        self.assertEqual(back.no_attendance_reason, 'already_inside')
+        self._passage(self.reader_out, self.morning + timedelta(hours=9))
+
+    def _assert_two_visits(self):
+        self.assertEqual(
+            [(stay.check_in, stay.check_out) for stay in self._attendance_of().sorted('check_in')],
+            [(self.morning, self.morning + timedelta(hours=4)),
+             (self.morning + timedelta(hours=5), self.morning + timedelta(hours=9))])
+
+    def _a_second_zone_of_the_door(self, **limits):
+        return self.env['hr.rfid.zone'].create({
+            'name': 'Reason Others Zone', 'company_id': self.company.id, 'attendance': True,
+            'door_ids': [Command.set(self.door.ids)], **limits,
+        })
+
+    def _a_zone_of_others(self):
+        others = self.env['hr.department'].create({
+            'name': 'Reason Others', 'company_id': self.company.id})
+        return self._a_second_zone_of_the_door(permitted_department_ids=[Command.set(others.ids)])
+
+    def test_a_door_in_two_zones_keeps_the_reason_of_the_one_that_follows(self):
+        self._a_zone_of_others()
+        self._two_visits_told_as_one()
+
+        self._passage(self.reader_out, self.morning + timedelta(hours=4))
+
+        self._assert_two_visits()
+
+    def test_what_a_door_in_two_zones_said_before_is_judged_anew(self):
+        self._a_zone_of_others()
+        self._two_visits_told_as_one()
+        # As it was written before: the word of the zone asked last.
+        self.env['hr.rfid.event.user'].search([
+            ('employee_id', '=', self.employee.id), ('no_attendance_reason', '=', 'already_inside'),
+        ])._rewrite_no_attendance('not_tracked_here')
+        run_post_migration(
+            self.env, '19.0.1.6.12', '19.0.1.6.11', module='hr_attendance_multi_rfid')
+
+        self._passage(self.reader_out, self.morning + timedelta(hours=4))
+
+        self._assert_two_visits()
+
+    def test_a_tag_given_later_counts_no_day_before_it_at_a_door_in_two_zones(self):
+        tag = self.env['hr.employee.category'].create({'name': 'Reason Tag 4'})
+        followed = [Command.set(tag.ids)]
+        self.zone.permitted_employee_category_ids = followed
+        self._a_second_zone_of_the_door(permitted_employee_category_ids=followed)
+        self._passage(self.reader_in, self.morning)
+        self._passage(self.reader_out, self.morning + timedelta(hours=4))
+        self.assertFalse(self._attendance_of())
+        self.employee.category_ids = [Command.link(tag.id)]
+        self._passage(self.reader_in, self.morning + timedelta(hours=6))
+
+        self._passage(self.reader_in, self.morning + timedelta(hours=5))
+
+        self.assertEqual(self._attendance_of().mapped('check_in'), [self.morning + timedelta(hours=5)])
+
+    def test_a_stay_at_a_door_that_counts_no_more_is_not_lost(self):
+        gate, gate_entry, _exit = one_door(self.env, 'Reason gate 3', 8853, 19)
+        self.env['hr.rfid.zone'].create({
+            'name': 'Reason Gate Zone 3', 'company_id': self.company.id, 'attendance': True,
+            'door_ids': [Command.set(gate.ids)],
+        })
+        self._passage(self.reader_in, self.morning)
+        self._passage(self.reader_out, self.morning + timedelta(hours=4))
+        self.zone.door_ids = [Command.clear()]
+        passage(self.employee, gate, gate_entry, self.morning + timedelta(hours=6))
+
+        passage(self.employee, gate, gate_entry, self.morning - timedelta(minutes=10))
+
+        self.assertIn(
+            (self.morning, self.morning + timedelta(hours=4)),
+            [(stay.check_in, stay.check_out) for stay in self._attendance_of()])
+
+    def test_a_second_entry_stays_after_a_tag_is_taken_away(self):
+        tag = self.env['hr.employee.category'].create({'name': 'Reason Tag 3'})
+        self.employee.category_ids = [Command.link(tag.id)]
+        self.zone.permitted_employee_category_ids = [Command.set(tag.ids)]
+        gate, _entry, gate_exit = one_door(self.env, 'Reason gate 2', 8852, 18)
+        self.env['hr.rfid.zone'].create({
+            'name': 'Reason Gate Zone 2', 'company_id': self.company.id, 'attendance': True,
+            'door_ids': [Command.set(gate.ids)],
+        })
+        self._two_visits_told_as_one()
+        self.employee.category_ids = [Command.clear()]
+
+        passage(self.employee, gate, gate_exit, self.morning + timedelta(hours=4))
+
+        self._assert_two_visits()
+
+    def test_a_tag_taken_away_does_not_take_the_days_before_it(self):
+        """A passage told late works the day out again by itself; the hours
+        already counted in it stay."""
+        tag = self.env['hr.employee.category'].create({'name': 'Reason Tag'})
+        self.employee.category_ids = [Command.link(tag.id)]
+        self.zone.permitted_employee_category_ids = [Command.set(tag.ids)]
+        gate, _entry, exit_reader = one_door(self.env, 'Reason gate', 8850, 16)
+        self.env['hr.rfid.zone'].create({
+            'name': 'Reason Gate Zone', 'company_id': self.company.id, 'attendance': True,
+            'door_ids': [Command.set(gate.ids)],
+        })
+        self._passage(self.reader_in, self.morning)
+        self._passage(self.reader_out, self.morning + timedelta(hours=9))
+        self._assert_the_whole_day()
+        self.employee.category_ids = [Command.clear()]
+
+        passage(self.employee, gate, exit_reader, self.morning - timedelta(minutes=30))
+
+        self._assert_the_whole_day()
+
+    def test_the_rebuild_puts_the_stay_in_the_zone_that_follows_the_person(self):
+        """The first zone of the door follows other people only, and another
+        door of it ends no stay of this one."""
+        workshop, office = self.env['hr.department'].create([
+            {'name': 'Reason Workshop 8', 'company_id': self.company.id},
+            {'name': 'Reason Office 8', 'company_id': self.company.id},
+        ])
+        self.employee.department_id = office
+        side_door, _entry, side_exit = one_door(self.env, 'Reason side', 8847, 13)
+        self.zone.write({
+            'permitted_department_ids': [Command.set(workshop.ids)],
+            'door_ids': [Command.link(side_door.id)],
+        })
+        self.env['hr.rfid.zone'].create({
+            'name': 'Reason Office Zone', 'company_id': self.company.id, 'attendance': True,
+            'permitted_department_ids': [Command.set(office.ids)],
+            'door_ids': [Command.set(self.door.ids)],
+        })
+        out_at = self.morning + timedelta(hours=9)
+        self._passage(self.reader_in, self.morning)
+        passage(self.employee, side_door, side_exit, self.morning + timedelta(hours=2))
+        self._passage(self.reader_out, out_at)
+        self.assertEqual(self._attendance_of().check_out, out_at)
+
+        self._rebuild()
+
+        self.assertEqual(self._attendance_of().check_out, out_at)
 
     def test_a_passage_that_counts_carries_no_reason(self):
         """The negative half: the column must stay empty when it should.

@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: "\n        Refresh RFID views\n    "
-last_updated: '2026-12-22'
-source_digest: sha256:d65c9f18c7d13eb6ef40bbc80200aa2d6562e1b8c58ff80a6236b487fb64dabc
+last_updated: '2026-12-25'
+source_digest: sha256:7431f8d2199a7f2d9a7c23bb7aa7261d2ac3808a884db8a7add4c0767185c7a6
 companion_doc: llms-full.md
 ---
 

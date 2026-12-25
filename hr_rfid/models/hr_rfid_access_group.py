@@ -5,6 +5,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models, exceptions, _
 from odoo.fields import Domain
+from odoo.tools import SQL
 from ..controllers import polimex
 import logging
 import queue
@@ -869,7 +870,7 @@ class HrRfidAccessGroupRelations(models.AbstractModel):
             ('state', '=', False),
             ('activate_on', '<=', now),
             '|', ('expiration', '=', False), ('expiration', '>=', now),
-        ])
+        ]) & self._visits_left_domain()
 
         def told_on(rel):
             return rel._holder(), rel.access_group_id.name
@@ -878,10 +879,25 @@ class HrRfidAccessGroupRelations(models.AbstractModel):
             self.search(ends), lambda rels: rels.filtered_domain(ends),
             lambda rel: rel._compute_state(), told_on)
         each_by_itself(
-            self.search(begins),
-            # With its visits used up it does not begin.
-            lambda rels: rels.filtered_domain(begins).filtered(lambda rel: rel.active_for_visits()),
+            self.search(begins), lambda rels: rels.filtered_domain(begins),
             lambda rel: rel._compute_state(), told_on)
+
+    @api.model
+    def _visits_left_domain(self):
+        """Those whose visits are not used up (active_for_visits), asked of the
+        database: a gym keeps years of used passes with no end date, and all of
+        them were read every minute only to be left as they are."""
+        def to_sql(model, alias, query):
+            def value(field_name, default):
+                return SQL('COALESCE(%s, %s)', model._field_to_sql(alias, field_name, query), default)
+
+            permitted = value('permitted_visits', 0)
+            return SQL(
+                '(NOT %s OR %s <= 0 OR %s < %s)',
+                value('visits_counting', False), permitted, value('visits_counter', 0), permitted)
+
+        # A module may have one more reason to refuse (rfid_service_base).
+        return Domain.custom(to_sql=to_sql, predicate=lambda rel: rel.active_for_visits())
 
     def filter_by_door(self, door_id, active_only=True):
         """The memberships that give ``door_id``, inherited doors included:

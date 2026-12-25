@@ -60,6 +60,53 @@ class TestCleanedVendingEventsTakeTheirFiles(TransactionCase):
         self.assertFalse(old_file.exists(), "the file of a cleaned-up event stayed")
         self.assertTrue(recent_file.exists(), "the file of a kept event was removed")
 
+    def test_old_vending_events_take_their_messages(self):
+        old, recent = self._event(40), self._event(2)
+        self.assertFalse(old.message_ids, "no note that it was created")
+        gone = old.message_post(body="the coin got stuck")
+        kept = recent.message_post(body="the coin got stuck")
+        self.env.flush_all()
+
+        self.env["hr.rfid.vending.event"]._gc_delete_old_vending_events()
+
+        self.assertFalse(gone.exists())
+        self.assertTrue(kept.exists())
+
+    def test_no_number_of_days_keeps_all_vending_events(self):
+        """0 or an emptied field deleted every sale of the company."""
+        for days in (0, False):
+            self.env.company.event_lifetime = days
+            old = self._event(4000)
+            self.env.flush_all()
+
+            self.env["hr.rfid.vending.event"]._gc_delete_old_vending_events()
+
+            self.assertTrue(old.exists(), days)
+
+    def test_each_company_keeps_its_vending_events_as_long_as_it_says(self):
+        for_ever, a_month = self.env["res.company"].create(
+            [
+                {"name": "Keeps For Ever", "event_lifetime": 0},
+                {"name": "Keeps A Month", "event_lifetime": 30},
+            ]
+        )
+        sales = []
+        for company, serial in (for_ever, "VF0002"), (a_month, "VF0003"):
+            ctrl, reader = vending_machine(
+                self.env["base"].with_company(company).env, serial
+            )
+            for days_ago in 40, 2:
+                at = fields.Datetime.now() - timedelta(days=days_ago)
+                sales.append(vending_event(self.env, ctrl, reader, "50", event_time=at))
+        self.env.flush_all()
+
+        self.env["hr.rfid.vending.event"]._gc_delete_old_vending_events()
+
+        self.env.invalidate_all()
+        self.assertEqual(
+            [bool(sale.exists()) for sale in sales], [True, True, False, True]
+        )
+
     def test_files_left_by_deleted_vending_events_are_removed(self):
         gone, here = self._event(2), self._event(2)
         orphan, kept = self._file_of(gone), self._file_of(here)

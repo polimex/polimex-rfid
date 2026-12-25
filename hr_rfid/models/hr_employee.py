@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 import itertools
 
-from odoo import api, fields, models, exceptions, http, _
+from pytz import timezone, utc
+
+from odoo import api, fields, models, exceptions, _
 from odoo.tools import SQL
 
 from .each_by_itself import each_by_itself
@@ -445,15 +447,56 @@ class HrEmployee(models.Model):
             emp.hr_rfid_access_group_ids.unlink()
         return super(HrEmployee, self).unlink()
 
-    def log_person_out(self, sids=None):
-        for emp in self:
-            if not emp.user_id:
-                continue
-            user = emp.user_id
-            session_storage = http.root.session_store
-            if sids is None:
-                sids = session_storage.list()
-            for sid in sids:
-                session = session_storage.get(sid)
-                if session['uid'] == user.id:
-                    session_storage.delete(session)
+    def _local_tz(self):
+        """The zone this person's days are read in: their own.
+
+        Core 19 is of two minds here. It dates an attendance record in the
+        zone of the working hours first (hr_attendance.py:90, _compute_date
+        through _get_tz), but cuts the days of its overtime, and reads the
+        hours a day is worth, in the person's own zone (hr_attendance.py:686,
+        _get_localized_times, whose version.tz is the employee's;
+        hr_employee.py:1792, _get_expected_attendances). Odoo 20 settles it
+        on the person's own zone everywhere - working hours lose their zone
+        (odoo20 hr/models/hr_employee.py:1991, _get_tz). Every daily figure
+        of the set reads the day that way.
+        """
+        self.ensure_one()
+        return self.tz or 'UTC'
+
+    def _local_day(self, moment):
+        """The day of this person's calendar a moment falls on.
+
+        Every daily figure of the set - the day a stay belongs to, the day a
+        rebuild clears, the day a holiday falls on - asks this one question,
+        in this person's own zone (_local_tz). A stay that begins at 00:30 in
+        Sofia is 21:30 UTC of the day before; read off the stored moment
+        directly, it would be filed under a day the person never worked.
+
+        :param moment: naive UTC datetime, as stored in the database
+        :return: date
+        """
+        self.ensure_one()
+        return utc.localize(moment).astimezone(timezone(self._local_tz())).date()
+
+    def _department_at(self, moment):
+        """The department the person was in at this moment, by the day it was
+        where the person works.
+
+        For what keeps the department of its own time - a passage, a change of
+        the vending balance - also when it is reported after a move.
+
+        :param self: one employee, or none: then no department
+        :param moment: datetime in UTC; empty means now
+        """
+        if not self:
+            return self.env['hr.department']
+        self.ensure_one()
+        return self._get_version(self._local_day(moment or fields.Datetime.now())).department_id
+
+    @api.private
+    def log_person_out(self):
+        """End the sessions of the person in Odoo, as "Log out from all
+        devices" of the user does."""
+        # sudo: whoever opened the door may not see the devices of others.
+        for user in self.sudo().user_id:
+            user._action_revoke_all_devices()

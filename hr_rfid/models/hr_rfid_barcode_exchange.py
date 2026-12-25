@@ -10,7 +10,6 @@ way and forgets what it sent. The handling of the request is in
 import hashlib
 import json
 import logging
-from datetime import timedelta
 
 from odoo import api, exceptions, fields, models
 
@@ -612,17 +611,15 @@ class HrRfidBarcodeExchange(models.Model):
         deleted = 0
         has_more = False
         Company = self.env["res.company"]
-        lifetimes = [
-            (company.id, company.event_lifetime) for company in Company.search([])
-        ]
-        by_default = Company.default_get(["event_lifetime"]).get("event_lifetime")
-        if by_default:
-            lifetimes.append((False, by_default))
-        for company_id, days in lifetimes:
-            cutoff = fields.Datetime.now() - timedelta(days=int(days))
+        # Every company, and none for the modules of no company.
+        # pylint: disable-next=no-search-all
+        for company in [*Company.search([]), Company]:
+            cutoff = company._events_cutoff()
+            if not cutoff:
+                continue
             old = self.sudo().search(
                 [
-                    ("company_id", "=", company_id),
+                    ("company_id", "=", company.id),
                     ("received_at", "<", cutoff),
                 ],
                 limit=GC_UNLINK_LIMIT,

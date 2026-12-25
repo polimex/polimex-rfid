@@ -1335,17 +1335,17 @@ class TestOldRecordsAreCleanedUp(BarcodeCase):
             )
             self.assertEqual(self.SystemEvent.search_count(of_module), kept)
 
-    def test_a_company_that_keeps_nothing_keeps_no_requests_either(self):
+    def test_a_company_with_no_number_of_days_keeps_all_requests(self):
         self.company.event_lifetime = 0
         self._scans([self._kept("NOTHING", 2, 900)])
         self.Exchange.search([]).received_at = fields.Datetime.now() - timedelta(
-            minutes=5
+            days=4000
         )
 
         self.Exchange._gc_barcode_exchanges()
 
-        self.assertFalse(
-            self.Exchange.search_count([("webstack_id", "=", self.module.id)])
+        self.assertEqual(
+            self.Exchange.search_count([("webstack_id", "=", self.module.id)]), 1
         )
 
     def test_the_requests_of_a_module_of_no_company_go_too(self):

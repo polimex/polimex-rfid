@@ -234,6 +234,48 @@ class TestCompanyScope(TransactionCase):
             "a notification follows the company of the zone it belongs to",
         )
 
+    def test_a_notification_for_a_card_that_asks_hears_every_card(self):
+        """In the older versions the request of a known card and the one of an
+        unknown card are the same notification, whichever side names it."""
+        notifications = [
+            {'id': source_id, 'zone_id': [1, 'Zone with alerts'],
+             'notification_type': 'email', 'user_event': user_event,
+             'system_event': system_event, 'notify_partner_ids': [55]}
+            for source_id, user_event, system_event in (
+                (7, False, '64'), (8, '64', False), (9, '1', '64'), (10, '1', False))
+        ]
+        base = self._importer({
+            'hr.rfid.zone': [
+                {'id': 1, 'name': 'Zone with alerts', 'company_id': [101, 'A']},
+            ],
+            'hr.rfid.notification': notifications,
+        })
+        base._set_target_id('res.partner', 55, self.recipient.id)
+        ZoneImporter(base).run(None)
+        # Brought a second time, nothing is doubled.
+        ZoneImporter(base).run(None)
+
+        self.assertEqual(
+            [(brought.user_event, brought.system_event) for brought in (
+                self.env['hr.rfid.notification'].browse(
+                    base._get_target_id('hr.rfid.notification', source['id']))
+                for source in notifications)],
+            [('64', '64'), ('64', '64'), ('1', '64'), ('1', False)],
+        )
+        zone = self.env['hr.rfid.zone'].browse(base._get_target_id('hr.rfid.zone', 1))
+        beside = zone.notification_ids.filtered(
+            lambda told: told.user_event == '64' and not told.system_event)
+        self.assertEqual(len(zone.notification_ids), 5)
+        self.assertEqual(len(beside), 1, "the known cards of the third one")
+        self.assertEqual(beside.notify_partner_ids, self.recipient)
+        self.assertEqual(beside.notification_type, 'email')
+
+        # Made by the update of hr_rfid, it bears no mark of the import.
+        self.env['ir.model.data'].search([
+            ('model', '=', beside._name), ('res_id', '=', beside.id)]).unlink()
+        ZoneImporter(base).run(None)
+        self.assertEqual(len(zone.notification_ids), 5)
+
     # -------------------------------------------------------- system events
     def test_system_events_carry_the_webstack_and_skip_unowned_rows(self):
         """webstack_id is the only company link a system event has."""

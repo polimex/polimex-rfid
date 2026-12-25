@@ -3067,9 +3067,9 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.rfid_form_inherit_res_company
 msgid ""
-"Company-wide defaults for the access-control stack. The event lifetime "
-"controls how long card swipes are retained before the cleanup cron archives "
-"them; the card input type sets the format the readers report."
+"Company-wide defaults for the access-control stack. The event life time is "
+"the number of days events are kept before they are deleted, 0 keeps them "
+"all; the card input type sets the format the readers report."
 msgstr ""
 
 #. module: hr_rfid
@@ -4040,15 +4040,6 @@ msgid "Default for departments"
 msgstr ""
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
-msgid ""
-"Define how long the Events in the system"
-"                                             will live in DAYS! After this "
-"period of days, the system will delete old"
-"                                             events."
-msgstr ""
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_ts_week_wiz__interval_ids
 msgid ""
 "Define up to 4 time periods per day when access is allowed. The schedule "
@@ -4192,8 +4183,8 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__department_id
 msgid ""
-"Department of the employee at the time this event was recorded. Stored copy "
-"lets us filter and group events by department directly."
+"Department of the employee at the time of this event. It stays the same when"
+" the employee moves to another department later."
 msgstr ""
 
 #. module: hr_rfid
@@ -5152,11 +5143,6 @@ msgid ""
 "Enter a descriptive name to identify this module (e.g., \"Main Building "
 "Module\" or \"Warehouse Gate Module\"). This helps you manage multiple "
 "modules in your system."
-msgstr ""
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_res_company__event_lifetime
-msgid "Enter event lifetime. Older events will be deleted"
 msgstr ""
 
 #. module: hr_rfid
@@ -8077,11 +8063,24 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
+msgid ""
+"Number of days events are kept. Older ones are deleted every night. 0 keeps "
+"all events."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_res_company__event_lifetime
+msgid ""
+"Number of days events are kept. Older ones are deleted every night. 0 or "
+"empty keeps all events."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_res_config_settings__event_lifetime
 msgid ""
-"Number of days to keep access events in the system. Events older than this "
-"will be automatically deleted to save storage space. Default is 365 days (1 "
-"year)."
+"Number of days events are kept. Older ones are deleted every night. 0 or "
+"empty keeps all events. Default is 365 days (1 year)."
 msgstr ""
 
 #. module: hr_rfid
@@ -12096,6 +12095,13 @@ msgid "The last card written so far, while all cards are being written again."
 msgstr ""
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/res_company.py:0
+msgid ""
+"The life time of events is a number of days. Enter 0 to keep all events."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_cloud_use
 msgid ""
 "The module asks Odoo about the codes it does not know itself, as the module "
@@ -14052,7 +14058,7 @@ msgid "Wizard for replacing one webstack with another"
 msgstr ""
 
 #. module: hr_rfid
-#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_workcode_rfid_workcode_unique
+#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_workcode_company_workcode_unique
 msgid "Work code must be unique!"
 msgstr ""
 
