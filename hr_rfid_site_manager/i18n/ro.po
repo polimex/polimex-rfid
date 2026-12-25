@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-05 16:24+0000\n"
-"PO-Revision-Date: 2026-12-19 14:26\n"
+"PO-Revision-Date: 2026-12-25 18:56\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -63,18 +63,6 @@ msgid "Access Groups"
 msgstr "Grupuri de acces"
 
 #. module: hr_rfid_site_manager
-#: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__access_group_ids
-msgid ""
-"Access control groups automatically created for this site. Groups contain "
-"all doors from this site and child sites. Assign people to these groups to "
-"grant site access."
-msgstr ""
-"Grupuri de control al accesului create automat pentru acest amplasament. "
-"Grupurile conțin toate ușile din acest amplasament și amplasamentele "
-"secundare. Atribuiți persoane acestor grupuri pentru a acorda acces la "
-"amplasament."
-
-#. module: hr_rfid_site_manager
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__access_group_ids
 msgid "Access groups"
 msgstr "Grupuri de acces"
@@ -87,6 +75,18 @@ msgid ""
 msgstr ""
 "Grupuri de acces atribuite acestui amplasament. Mai jos sunt listate doar "
 "grupurile care nu sunt încă atașate la un alt amplasament."
+
+#. module: hr_rfid_site_manager
+#: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__access_group_ids
+msgid ""
+"Access groups linked to this site: the one the site made, when Make access "
+"group is on, and those a person linked. Only the first follows the doors of "
+"the site and its child sites."
+msgstr ""
+"Grupuri de acces asociate acestui amplasament: cel creat de amplasament, "
+"când opțiunea „Creează grup de acces” este activată, și cele asociate de o "
+"persoană. Doar primul urmează ușile amplasamentului și ale amplasamentelor "
+"secundare."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__message_needaction
@@ -139,17 +139,6 @@ msgid "Alarm system groups"
 msgstr "Grupuri sistem de alarmă"
 
 #. module: hr_rfid_site_manager
-#: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__child_door_ids
-msgid ""
-"All doors from child sites, computed automatically. Used for hierarchical "
-"access control - when creating access groups, doors from child sites are "
-"included."
-msgstr ""
-"Toate ușile din amplasamentele secundare, calculate automat. Utilizat pentru"
-" controlul accesului ierarhic - la crearea grupurilor de acces, ușile din "
-"amplasamentele secundare sunt incluse."
-
-#. module: hr_rfid_site_manager
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.view_site_filter
 msgid "Archived"
@@ -167,17 +156,23 @@ msgid ""
 "        \n"
 "• When enabled: Creates an access group containing all doors in this site and child sites\n"
 "• Access control: Assign people to this group to grant access to all site doors\n"
-"• Automatic updates: Door changes automatically update the access group\n"
+"• Automatic updates: Door changes and sites added, moved, archived or deleted below update the access group\n"
+"• A door of another company: Joins the group while its module is shared with the company of the group\n"
+"• When switched off: Removes the group the site made\n"
+"• Groups you made yourself and linked to the site: Never changed and never removed by this option\n"
 "\n"
 "Useful for: Building access, department access, or hierarchical permissions."
 msgstr ""
-"Creați și mențineți automat un grup de acces pentru acest amplasament.\n"
+"Creează și întreține automat un grup de acces pentru acest amplasament.\n"
 "        \n"
-"• Când este activat: Creează un grup de acces care conține toate ușile din acest amplasament și amplasamentele secundare\n"
-"• Control acces: Atribuiți persoane acestui grup pentru a acorda acces la toate ușile amplasamentului\n"
-"• Actualizări automate: Modificările ușilor actualizează automat grupul de acces\n"
+"• Când este activată: creează un grup de acces care conține toate ușile din acest amplasament și din amplasamentele secundare\n"
+"• Control acces: atribuie persoane acestui grup pentru ca fiecare să primească acces la toate ușile amplasamentului\n"
+"• Actualizări automate: modificările ușilor și amplasamentele adăugate, mutate, arhivate sau șterse dedesubt actualizează grupul de acces\n"
+"• O ușă a altei companii: intră în grup cât timp modulul său este partajat cu compania grupului\n"
+"• Când este dezactivată: elimină grupul creat de amplasament\n"
+"• Grupurile create de tine și asociate amplasamentului: nu sunt niciodată modificate și nici eliminate de această opțiune\n"
 "\n"
-"Util pentru: Acces la clădiri, acces departamental sau permisiuni ierarhice."
+"Utilă pentru: acces în clădire, acces pe departamente sau permisiuni ierarhice."
 
 #. module: hr_rfid_site_manager
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_hierarchy_view
@@ -338,6 +333,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_user__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_webstack__display_name
+#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_webstack_replace_wiz__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_res_partner__display_name
 msgid "Display Name"
 msgstr "Nume afișat"
@@ -391,6 +387,7 @@ msgstr "Are mesaj"
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_user__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_webstack__id
+#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_webstack_replace_wiz__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_res_partner__id
 msgid "ID"
 msgstr "ID"
@@ -447,9 +444,40 @@ msgid "Last Updated on"
 msgstr "Ultima actualizare la"
 
 #. module: hr_rfid_site_manager
+#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_access_group__made_by_site_id
+msgid "Made by site"
+msgstr "Creat de amplasament"
+
+#. module: hr_rfid_site_manager
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__make_access_group
 msgid "Make access group"
 msgstr "Creează grup de acces"
+
+#. module: hr_rfid_site_manager
+#. odoo-python
+#: code:addons/hr_rfid_site_manager/models/hr_rfid_site.py:0
+msgid ""
+"Make access group is switched off, but access groups of other companies "
+"linked to this site stay and go on opening their doors: %(count)s. The "
+"people who manage the access groups of those companies see them in the "
+"access groups of the site."
+msgstr ""
+"Opțiunea „Creează grup de acces” este dezactivată, dar grupurile de acces "
+"ale altor companii asociate acestui amplasament rămân și continuă să își "
+"deschidă ușile: %(count)s. Persoanele care administrează grupurile de acces "
+"ale acelor companii le văd în grupurile de acces ale amplasamentului."
+
+#. module: hr_rfid_site_manager
+#. odoo-python
+#: code:addons/hr_rfid_site_manager/models/hr_rfid_site.py:0
+msgid ""
+"Make access group is switched off, but these access groups linked by a "
+"person stay and go on opening their doors: %(groups)s. Delete those nobody "
+"needs."
+msgstr ""
+"Opțiunea „Creează grup de acces” este dezactivată, dar aceste grupuri de "
+"acces asociate de o persoană rămân și continuă să își deschidă ușile: "
+"%(groups)s. Șterge-le pe cele de care nu mai are nimeni nevoie."
 
 #. module: hr_rfid_site_manager
 #: model:res.groups,name:hr_rfid_site_manager.group_
@@ -739,12 +767,14 @@ msgstr "Manager amplasament"
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_access_group__site_id
 msgid ""
-"Site that owns this access group. The group automatically includes all doors"
-" from this site and its child sites. Deleted when the site is deleted."
+"Site this access group is linked to. Only a group the site made itself "
+"follows the doors of the site and its child sites; any other keeps the doors"
+" you gave it. Deleted when the site is deleted."
 msgstr ""
-"Amplasamentul care deține acest grup de acces. Grupul include automat toate "
-"ușile din acest amplasament și amplasamentele sale secundare. Se șterge când"
-" amplasamentul este șters."
+"Amplasamentul căruia îi este asociat acest grup de acces. Doar un grup creat"
+" chiar de amplasament urmează ușile amplasamentului și ale amplasamentelor "
+"secundare; orice alt grup păstrează ușile pe care i le-ai dat. Este șters "
+"când amplasamentul este șters."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_event_user__site_id
@@ -863,9 +893,46 @@ msgid "Sites with modules"
 msgstr "Amplasamente cu module"
 
 #. module: hr_rfid_site_manager
+#. odoo-python
+#: code:addons/hr_rfid_site_manager/models/hr_rfid_site.py:0
+msgid ""
+"The company of %(sites)s cannot be changed while the site has its own access"
+" group, because the group stays with the people and the doors of its "
+"company. Switch off Make access group and save, change the company, then "
+"switch the option on again."
+msgstr ""
+"Compania pentru %(sites)s nu poate fi schimbată cât timp amplasamentul are "
+"propriul grup de acces, deoarece grupul rămâne la persoanele și ușile "
+"companiei sale. Dezactivează „Creează grup de acces” și salvează, schimbă "
+"compania, apoi activează din nou opțiunea."
+
+#. module: hr_rfid_site_manager
+#: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__child_door_ids
+msgid ""
+"The doors of all active sites below this one, without its own doors. "
+"Computed from the Site of each door; the access group the site makes opens "
+"them too."
+msgstr ""
+"Ușile tuturor amplasamentelor active aflate sub acesta, fără propriile sale "
+"uși. Se calculează pe baza câmpului Amplasament al fiecărei uși; grupul de "
+"acces creat de amplasament le deschide și pe acestea."
+
+#. module: hr_rfid_site_manager
 #: model:ir.model.constraint,message:hr_rfid_site_manager.constraint_hr_rfid_site_unique_name
 msgid "The site name must be unique."
 msgstr "Numele amplasamentului trebuie să fie unic."
+
+#. module: hr_rfid_site_manager
+#: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_access_group__made_by_site_id
+msgid ""
+"The site this group belongs to, because its option Make access group is on: "
+"the group follows the doors of the site and is removed when the option is "
+"switched off. Empty for a group a person made."
+msgstr ""
+"Amplasamentul căruia îi aparține acest grup, deoarece opțiunea sa „Creează "
+"grup de acces” este activată: grupul urmează ușile amplasamentului și este "
+"eliminat când opțiunea este dezactivată. Gol pentru un grup creat de o "
+"persoană."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__complete_name
@@ -891,6 +958,53 @@ msgstr "Utilizatorul va putea gestiona carduri fără configurarea hardware"
 #: model:res.groups,comment:hr_rfid_site_manager.group_guard
 msgid "The user will be able to see User Events."
 msgstr "Utilizatorul va putea vizualiza evenimentele utilizatorilor."
+
+#. module: hr_rfid_site_manager
+#. odoo-python
+#: code:addons/hr_rfid_site_manager/models/hr_rfid_site.py:0
+msgid ""
+"These doors of the site were not added to the group: %(doors)s. %(reason)s "
+"Correct that, then take the doors off their site and put them back."
+msgstr ""
+"Aceste uși ale amplasamentului nu au fost adăugate în grup: %(doors)s. "
+"%(reason)s Corectează acest lucru, apoi scoate ușile de pe amplasamentul lor"
+" și pune-le la loc."
+
+#. module: hr_rfid_site_manager
+#. odoo-python
+#: code:addons/hr_rfid_site_manager/models/hr_rfid_site.py:0
+msgid ""
+"This changes which doors the access group of %(sites)s opens, and you may "
+"not change that group while its company is not selected. Tick %(companies)s "
+"in the company menu at the top of the screen and try again."
+msgstr ""
+"Această operațiune modifică ușile pe care le deschide grupul de acces pentru"
+" %(sites)s și nu poți modifica acel grup cât timp compania sa nu este "
+"selectată. Bifează %(companies)s în meniul de companii din partea de sus a "
+"ecranului și încearcă din nou."
+
+#. module: hr_rfid_site_manager
+#. odoo-python
+#: code:addons/hr_rfid_site_manager/models/hr_rfid_site.py:0
+msgid ""
+"This changes which doors the access group of %(sites)s opens, and you may "
+"not change that group. Ask someone who manages the access groups of its "
+"company to do it."
+msgstr ""
+"Această operațiune modifică ușile pe care le deschide grupul de acces pentru"
+" %(sites)s și nu ai dreptul să modifici acel grup. Cere cuiva care "
+"administrează grupurile de acces ale companiei sale să facă acest lucru."
+
+#. module: hr_rfid_site_manager
+#. odoo-python
+#: code:addons/hr_rfid_site_manager/models/hr_rfid_access_group.py:0
+msgid ""
+"This group belongs to its site and stays with the company of the site. Empty"
+" its Site first if you want to use it for another company."
+msgstr ""
+"Acest grup aparține amplasamentului său și rămâne în compania "
+"amplasamentului. Golește mai întâi câmpul Amplasament al grupului dacă vrei "
+"să îl folosești pentru altă companie."
 
 #. module: hr_rfid_site_manager
 #: model_terms:ir.actions.act_window,help:hr_rfid_site_manager.act_site_from_sites
@@ -943,6 +1057,11 @@ msgid ""
 msgstr ""
 "Module de rețea Webstack (hub-urile care comunică cu controlerele) situate "
 "la acest amplasament."
+
+#. module: hr_rfid_site_manager
+#: model:ir.model,name:hr_rfid_site_manager.model_hr_rfid_webstack_replace_wiz
+msgid "Wizard for replacing one webstack with another"
+msgstr "Asistent pentru înlocuirea unui webstack cu altul"
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.constraint,message:hr_rfid_site_manager.constraint_hr_rfid_site_no_loop

@@ -20,6 +20,42 @@ A site can create its own access group (the *Make access group* option), so
 granting somebody the whole building is one assignment rather than one per
 door.
 
+The group of a site opens the doors of the site and of every site below it, and
+follows the tree: when a floor is added, moved, archived or deleted, or a door is
+put on it or taken off it, the groups of all the sites above change at once and
+the controllers are told. Whoever makes such a change needs the right to manage
+the access groups it touches; otherwise the change is refused. A group gets only
+the doors its company may use: its own and those of a module shared with it.
+When a module is shared, no longer shared or given to another company, the
+groups follow. If somebody in the group would then hold a door through two
+groups, the module is still shared; the history of the group says which doors
+were left out and why.
+
+The access group shows in *Made by site* which site it belongs to. Only that
+group follows the doors, and switching the option off removes it. An access
+group you made yourself and linked to the site is never changed and stays; when
+the option is switched off, the history of the site names the groups that stay.
+Deleting a site deletes every access group linked to it.
+
+Updating from a version before 19.0.1.5.9
+-----------------------------------------
+
+Until that version every access group linked to a site with the option on
+followed its doors and was removed with the option. The update keeps it so: all
+of them are marked as made by the site. To keep one as a group of your own,
+empty its *Site* field; with its next change the site makes itself a new group
+if it has none left.
+
+Earlier versions left some groups without doors of the sites below. The update
+does not open these doors for anybody; it writes a warning in the server log for
+every group that differs, with the numbers of the site, the group and the doors.
+Until it is brought up to date, such a group gets the doors with the next change
+of the site or of a site below it. The same change takes the extra doors in the
+warning off the group; whoever is to keep them needs them in another group
+first. To bring a group up to date at once, open Site Manager, make a
+new empty site with the site in question as its *Parent site*, save, and delete
+the empty site.
+
 Usage
 -----
 

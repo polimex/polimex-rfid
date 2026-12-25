@@ -1,6 +1,8 @@
-from odoo import fields, models, api, _
-from odoo.api import ondelete
-from odoo.exceptions import UserError
+from odoo import api, fields, models
+from odoo.exceptions import AccessError, UserError, ValidationError
+
+# What decides which doors the access group of a site opens, besides the doors.
+STRUCTURE_FIELDS = {'make_access_group', 'parent_id', 'active'}
 
 
 class HrRFIDSite(models.Model):
@@ -51,7 +53,10 @@ class HrRFIDSite(models.Model):
         
 • When enabled: Creates an access group containing all doors in this site and child sites
 • Access control: Assign people to this group to grant access to all site doors
-• Automatic updates: Door changes automatically update the access group
+• Automatic updates: Door changes and sites added, moved, archived or deleted below update the access group
+• A door of another company: Joins the group while its module is shared with the company of the group
+• When switched off: Removes the group the site made
+• Groups you made yourself and linked to the site: Never changed and never removed by this option
 
 Useful for: Building access, department access, or hierarchical permissions."""
     )
@@ -94,16 +99,17 @@ Useful for: Building access, department access, or hierarchical permissions."""
     child_door_ids = fields.One2many(
         comodel_name='hr.rfid.door', 
         compute='_compute_child_door_ids', 
+        recursive=True,
         string='Child doors',
-        help="All doors from child sites, computed automatically. Used for hierarchical access "
-             "control - when creating access groups, doors from child sites are included."
+        help="The doors of all active sites below this one, without its own doors. Computed from the "
+             "Site of each door; the access group the site makes opens them too."
     )
     access_group_ids = fields.One2many(
         comodel_name='hr.rfid.access.group', 
         inverse_name='site_id', 
         string='Access groups',
-        help="Access control groups automatically created for this site. Groups contain all doors "
-             "from this site and child sites. Assign people to these groups to grant site access."
+        help="Access groups linked to this site: the one the site made, when Make access group is on, "
+             "and those a person linked. Only the first follows the doors of the site and its child sites."
     )
     # time_schedule = None, alarm_rights = False
     alarm_line_group_ids = fields.One2many(
@@ -183,17 +189,10 @@ Useful for: Building access, department access, or hierarchical permissions."""
         for record in self:
             record.display_name = record.complete_name
 
-    @api.depends('child_ids', 'door_ids', 'make_access_group')
+    @api.depends('door_ids', 'child_ids.active', 'child_ids.door_ids', 'child_ids.child_door_ids')
     def _compute_child_door_ids(self):
         for site in self:
-            if site.child_ids:
-                site.child_door_ids = site.child_ids.mapped('door_ids') + site.child_ids.mapped('child_door_ids')
-            else:
-                site.child_door_ids = self.env['hr.rfid.door']
-            # if site.parent_id:
-            #     site.parent_id._compute_child_door_ids()
-            # if site.make_access_group:
-            #     site.access_group_ids.update_door_list(site.door_ids + site.child_door_ids)
+            site.child_door_ids = site._doors_with_those_below() - site.door_ids
 
     def create_child(self):
         self.ensure_one()
@@ -214,61 +213,198 @@ Useful for: Building access, department access, or hierarchical permissions."""
                 result |= child.get_child_access_groups()
         return result
 
+    def _own_access_groups(self):
+        """The groups that belong to these sites: they follow the doors and go
+        when the option is switched off. A group a person linked is not one."""
+        # sudo: a site has its group also when the user does not see it.
+        return self.env['hr.rfid.access.group'].sudo().search([
+            ('made_by_site_id', 'in', self.ids)])
+
     def _make_access_group(self):
+        """Give the site a group of its own, unless it has one."""
         self.ensure_one()
-        if self.access_group_ids:
-            return self.access_group_ids
-        self.access_group_ids = [(0, 0, {'name': _('%s group', self.display_name)})]
-        return self.access_group_ids
+        if self._own_access_groups():
+            return
+        # sudo: also the site above may be one the user does not see.
+        site = self.sudo()
+        # Two people at once must not give it a group each. The row is written,
+        # not only locked: the later request then fails to serialize, is run
+        # again by Odoo and finds the group.
+        self.env.cr.execute(
+            'UPDATE hr_rfid_site SET make_access_group = make_access_group WHERE id = %s', [site.id])
+        company = site.company_id or self.env.company
+        Group = self.env['hr.rfid.access.group']
+        if not self.env.su and not (Group.has_access('create') and company in self.env.companies):
+            self._refuse_change_of_access_group(company)
+        Group.create({
+            'name': self.env._('%s group', site.display_name),
+            'site_id': site.id,
+            'made_by_site_id': site.id,
+            'company_id': company.id,
+        })
 
-    def _update_access_groups(self):
-        for site in self:
-            # 1) Създай или премахни собствената група
-            if site.make_access_group and not site.access_group_ids:
-                site._make_access_group()
-            elif not site.make_access_group and site.access_group_ids:
-                site.access_group_ids.unlink()
-            # 2) Събери всички врати (директни + от дъщери)
-            doors = site.door_ids + site.child_door_ids
-            # 3) Обнови собствената група, ако е активирана
-            if site.make_access_group:
-                site.access_group_ids.update_door_list(doors)
-            # 4) Рекурсивно обнови групата на родителя
-            if site.parent_id:
-                site.parent_id._update_access_groups()
+    def _refuse_change_of_access_group(self, companies):
+        """:param companies: whose access groups the user may not change now"""
+        sites = ', '.join(self.sudo().mapped('complete_name'))
+        not_ticked = (companies & self.env.user.company_ids) - self.env.companies
+        if not_ticked:
+            raise AccessError(self.env._(
+                "This changes which doors the access group of %(sites)s opens, and you may not "
+                "change that group while its company is not selected. Tick %(companies)s in the "
+                "company menu at the top of the screen and try again.",
+                sites=sites, companies=', '.join(not_ticked.mapped('name'))))
+        raise AccessError(self.env._(
+            "This changes which doors the access group of %(sites)s opens, and you may not "
+            "change that group. Ask someone who manages the access groups of its company to do it.",
+            sites=sites))
 
-    def create(self, vals_list):
-        site = super(HrRFIDSite, self).create(vals_list)
-        # Създаваме и собствената група, ако е нужно
-        if site.make_access_group:
+    def _check_access_groups_may_change(self, groups, operation):
+        """Refuse in words, before anything is changed, what the user may not do
+        to the groups: nobody opens a door for people through the sites who may
+        not do it through the access groups."""
+        DoorRel = self.env['hr.rfid.access.group.door.rel']
+        allowed = groups.browse()
+        if DoorRel.has_access('create') and DoorRel.has_access('unlink'):
+            allowed = groups.with_env(self.env)._filtered_access(operation)
+        refused = groups - allowed
+        if refused:
+            self.browse(refused.site_id.ids)._refuse_change_of_access_group(refused.company_id)
+
+    def _doors_with_those_below(self):
+        """The doors of the site and of every active site below it, as far as
+        the user sees doors. The tree is read whole: a floor of a company the
+        user does not see must not look like a floor that is gone."""
+        self.ensure_one()
+        sites = self.sudo().with_context(active_test=True).get_children_site_ids()
+        return self.env['hr.rfid.door'].search([('site_id', 'in', self.ids + sites.ids)])
+
+    def _access_group_differences(self):
+        """Where the groups of these sites differ from the structure.
+
+        :return: list of (group, doors it lacks, doors it has in excess)
+        """
+        differences = []
+        # sudo: a door the user does not see is not a door that is gone.
+        for site in self.sudo():
+            wanted = site._doors_with_those_below()
+            for group in site._own_access_groups():
+                has = self.env['hr.rfid.access.group.door.rel'].sudo().search([
+                    ('access_group_id', '=', group.id)]).door_id
+                allowed = group._doors_it_may_hold(wanted)
+                missing = allowed - has
+                extra = has - allowed
+                if missing or extra:
+                    differences.append((group, missing, extra))
+        return differences
+
+    def _update_access_groups(self, refuse_duplicates=True):
+        """Bring the groups of these sites and of every site above them in line
+        with the structure: a site with the option on has a group with its own
+        doors and all the doors below it.
+
+        :param refuse_duplicates: False for a change of a module, made by
+            whoever owns it: a person of another company who holds a door twice
+            is no reason to refuse it. The history of their group tells.
+        """
+        # sudo: which sites are above does not depend on who asks.
+        chain = self.browse(self.sudo().with_context(active_test=False).search([
+            ('id', 'parent_of', self.ids), ('make_access_group', '=', True)]).ids)
+        for site in chain:
             site._make_access_group()
-        # Обновяваме вратите и в групата на всички предци
-        site.access_group_ids.update_door_list(site.door_ids + site.child_door_ids)
-        site.partner_access_group().update_door_list(site.door_ids + site.child_door_ids)
-        return site
+        differences = chain._access_group_differences()
+        # Checked for the user, then written with sudo (the groups come with
+        # it): the card of a holder the user does not see must follow as well.
+        self._check_access_groups_may_change(
+            self.env['hr.rfid.access.group'].sudo().union(*(change[0] for change in differences)), 'write')
+        # First every group lets go: a person may hold both the group a door
+        # leaves and the group it joins, and may not have the door twice.
+        for group, _missing, extra in differences:
+            group.del_doors(extra)
+        for group, missing, _extra in differences:
+            # add_doors also looks for doors its people hold twice: that is no
+            # reason to refuse a change that only takes doors away.
+            if missing:
+                try:
+                    with self.env.cr.savepoint():
+                        group.add_doors(missing)
+                except ValidationError as error:
+                    if refuse_duplicates:
+                        raise
+                    group.message_post(body=self.env._(
+                        "These doors of the site were not added to the group: %(doors)s. %(reason)s "
+                        "Correct that, then take the doors off their site and put them back.",
+                        doors=', '.join(missing.mapped('name')), reason=error.args[0]))
 
-    def partner_access_group(self):
-        self.ensure_one()
-        if not self.parent_id:
-            return self.env['hr.rfid.access.group']
-        else:
-            return self.parent_id.partner_access_group() + self.parent_id.access_group_ids
+    def _unlink_access_groups(self, groups):
+        """Delete the groups through the ORM, which takes the doors off the
+        cards and tells the controllers; a cascade of the database does not."""
+        self._check_access_groups_may_change(groups, 'unlink')
+        groups.unlink()
+
+    def _linked_access_groups(self):
+        # sudo: a group the user does not see must be refused to them or named,
+        # not passed over.
+        return self.env['hr.rfid.access.group'].sudo().search([('site_id', 'in', self.ids)])
+
+    def _note_groups_that_stay(self):
+        """The option is off and there are groups that go on opening doors."""
+        for site in self:
+            groups = site._linked_access_groups()
+            # The history is read by everybody who sees the site: a group of
+            # another company is counted there, not named.
+            named = groups.filtered_domain([('company_id', '=', site.company_id.id)])
+            if named:
+                site.message_post(body=self.env._(
+                    "Make access group is switched off, but these access groups linked by a person stay "
+                    "and go on opening their doors: %(groups)s. Delete those nobody needs.",
+                    groups=', '.join(named.mapped('name'))))
+            if groups - named:
+                site.message_post(body=self.env._(
+                    "Make access group is switched off, but access groups of other companies linked to "
+                    "this site stay and go on opening their doors: %(count)s. The people who manage the "
+                    "access groups of those companies see them in the access groups of the site.",
+                    count=len(groups - named)))
+
+    def _check_company_of_own_groups(self, company_id):
+        """The own group holds doors and people of the company it was made for:
+        it does not follow the site to another one."""
+        groups = self._own_access_groups().filtered(
+            lambda group: company_id and group.company_id.id != company_id)
+        if groups:
+            raise UserError(self.env._(
+                "The company of %(sites)s cannot be changed while the site has its own access group, "
+                "because the group stays with the people and the doors of its company. Switch off Make "
+                "access group and save, change the company, then switch the option on again.",
+                sites=', '.join(groups.made_by_site_id.mapped('complete_name'))))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        sites = super().create(vals_list)
+        sites._update_access_groups()
+        return sites
 
     def write(self, vals):
-        res = super(HrRFIDSite, self).write(vals)
-        # Ако сменяме опцията за групи, вратите или йерархията:
-        if any(f in vals for f in ('make_access_group', 'door_ids', 'child_ids')):
-            for site in self:
-                # Създаваме/премахваме собствената група
-                if site.make_access_group and not site.access_group_ids:
-                    site._make_access_group()
-                elif not site.make_access_group and site.access_group_ids:
-                    site.access_group_ids.unlink()
-                # Обновяваме вратите в собствената група (ако има такава)
-                if site.make_access_group:
-                    site.access_group_ids.update_door_list(site.door_ids + site.child_door_ids)
-                # И задължително обновяваме групите на всички предци
-                site.partner_access_group().update_door_list(site.door_ids + site.child_door_ids)
+        if 'company_id' in vals and vals.get('make_access_group', True):
+            self._check_company_of_own_groups(vals['company_id'])
+        old_parents = self.parent_id
+        switched_off = self.browse()
+        if not vals.get('make_access_group', True):
+            switched_off = self.filtered('make_access_group')
+        res = super().write(vals)
+        switched_off._unlink_access_groups(switched_off._own_access_groups())
+        switched_off._note_groups_that_stay()
+        # Doors put on a site or taken off it are followed by hr.rfid.door.
+        if not STRUCTURE_FIELDS.isdisjoint(vals):
+            (self | old_parents)._update_access_groups()
+        return res
+
+    def unlink(self):
+        parents = self.parent_id - self
+        # A group cannot be deleted while its site asks for one.
+        super().write({'make_access_group': False})
+        self._unlink_access_groups(self._linked_access_groups())
+        res = super().unlink()
+        parents._update_access_groups()
         return res
 
     def get_children_site_ids(self):

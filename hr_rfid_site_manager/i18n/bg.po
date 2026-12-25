@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-06-04 16:40+0000\n"
-"PO-Revision-Date: 2026-12-19 14:22\n"
+"PO-Revision-Date: 2026-12-25 18:52\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -64,17 +64,6 @@ msgid "Access Groups"
 msgstr "Групи за достъп"
 
 #. module: hr_rfid_site_manager
-#: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__access_group_ids
-msgid ""
-"Access control groups automatically created for this site. Groups contain "
-"all doors from this site and child sites. Assign people to these groups to "
-"grant site access."
-msgstr ""
-"Групи за контрол на достъпа, създадени автоматично за този обект. Групите "
-"съдържат всички врати от този обект и подчинените обекти. Назначете хора в "
-"тези групи, за да предоставите достъп до обекта."
-
-#. module: hr_rfid_site_manager
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__access_group_ids
 msgid "Access groups"
 msgstr "Групи за достъп"
@@ -87,6 +76,17 @@ msgid ""
 msgstr ""
 "Групи за достъп, присвоени на този обект. По-долу са изброени само групите, "
 "които още не са прикачени към друг обект."
+
+#. module: hr_rfid_site_manager
+#: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__access_group_ids
+msgid ""
+"Access groups linked to this site: the one the site made, when Make access "
+"group is on, and those a person linked. Only the first follows the doors of "
+"the site and its child sites."
+msgstr ""
+"Групи за достъп, свързани с този обект: тази, която обектът е създал, когато"
+" е включена опцията „Направи група за достъп“, и тези, които са свързани от "
+"човек. Само първата следва вратите на обекта и на подчинените му обекти."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__message_needaction
@@ -138,17 +138,6 @@ msgid "Alarm system groups"
 msgstr "Групи на алармената система"
 
 #. module: hr_rfid_site_manager
-#: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__child_door_ids
-msgid ""
-"All doors from child sites, computed automatically. Used for hierarchical "
-"access control - when creating access groups, doors from child sites are "
-"included."
-msgstr ""
-"Всички врати от подчинените обекти, изчислени автоматично. Използва се за "
-"йерархичен контрол на достъпа - при създаване на групи за достъп, вратите от"
-" подчинените обекти се включват."
-
-#. module: hr_rfid_site_manager
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.view_site_filter
 msgid "Archived"
@@ -166,17 +155,23 @@ msgid ""
 "        \n"
 "• When enabled: Creates an access group containing all doors in this site and child sites\n"
 "• Access control: Assign people to this group to grant access to all site doors\n"
-"• Automatic updates: Door changes automatically update the access group\n"
+"• Automatic updates: Door changes and sites added, moved, archived or deleted below update the access group\n"
+"• A door of another company: Joins the group while its module is shared with the company of the group\n"
+"• When switched off: Removes the group the site made\n"
+"• Groups you made yourself and linked to the site: Never changed and never removed by this option\n"
 "\n"
 "Useful for: Building access, department access, or hierarchical permissions."
 msgstr ""
 "Автоматично създаване и поддържане на група за достъп за този обект.\n"
 "        \n"
-"• Когато е включено: Създава група за достъп, съдържаща всички врати в този обект и подчинените обекти\n"
-"• Контрол на достъпа: Назначете хора в тази група, за да предоставите достъп до всички врати на обекта\n"
-"• Автоматични актуализации: Промените на вратите автоматично актуализират групата за достъп\n"
+"• Когато е включено: Създава група за достъп, съдържаща всички врати в този обект и в подчинените обекти\n"
+"• Контрол на достъпа: Добавете хора към тази група за даване на достъп до всички врати на обекта\n"
+"• Автоматично актуализиране: Промените по вратите, както и добавянето, преместването, архивирането или изтриването на обекти по-надолу в йерархията актуализират групата за достъп\n"
+"• Врата на друга фирма: Включва се в групата, докато модулът ѝ е споделен с фирмата на групата\n"
+"• Когато е изключено: Премахва групата, създадена от обекта\n"
+"• Групи, които сами сте създали и свързали с обекта: Тази опция никога не ги променя и не ги премахва\n"
 "\n"
-"Полезно за: Достъп до сграда, достъп до отдел или йерархични разрешения."
+"Полезно за: достъп до сграда, достъп на отдел или йерархични разрешения."
 
 #. module: hr_rfid_site_manager
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_hierarchy_view
@@ -336,6 +331,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_user__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_webstack__display_name
+#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_webstack_replace_wiz__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_res_partner__display_name
 msgid "Display Name"
 msgstr "Име за показване"
@@ -389,6 +385,7 @@ msgstr "Има съобщение"
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_event_user__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_webstack__id
+#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_webstack_replace_wiz__id
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_res_partner__id
 msgid "ID"
 msgstr "ID"
@@ -445,9 +442,40 @@ msgid "Last Updated on"
 msgstr "Последно актуализиран на"
 
 #. module: hr_rfid_site_manager
+#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_access_group__made_by_site_id
+msgid "Made by site"
+msgstr "Създадена от обект"
+
+#. module: hr_rfid_site_manager
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__make_access_group
 msgid "Make access group"
 msgstr "Направи група за достъп"
+
+#. module: hr_rfid_site_manager
+#. odoo-python
+#: code:addons/hr_rfid_site_manager/models/hr_rfid_site.py:0
+msgid ""
+"Make access group is switched off, but access groups of other companies "
+"linked to this site stay and go on opening their doors: %(count)s. The "
+"people who manage the access groups of those companies see them in the "
+"access groups of the site."
+msgstr ""
+"Опцията „Направи група за достъп“ е изключена, но свързаните с този обект "
+"групи за достъп на други фирми остават и продължават да отварят вратите си: "
+"%(count)s. Хората, които управляват групите за достъп на тези фирми, ги "
+"виждат в групите за достъп на обекта."
+
+#. module: hr_rfid_site_manager
+#. odoo-python
+#: code:addons/hr_rfid_site_manager/models/hr_rfid_site.py:0
+msgid ""
+"Make access group is switched off, but these access groups linked by a "
+"person stay and go on opening their doors: %(groups)s. Delete those nobody "
+"needs."
+msgstr ""
+"Опцията „Направи група за достъп“ е изключена, но следните групи за достъп, "
+"свързани от човек, остават и продължават да отварят вратите си: %(groups)s. "
+"Изтрийте тези, които не са нужни на никого."
 
 #. module: hr_rfid_site_manager
 #: model:res.groups,name:hr_rfid_site_manager.group_
@@ -729,12 +757,14 @@ msgstr "Управление на обект"
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_access_group__site_id
 msgid ""
-"Site that owns this access group. The group automatically includes all doors"
-" from this site and its child sites. Deleted when the site is deleted."
+"Site this access group is linked to. Only a group the site made itself "
+"follows the doors of the site and its child sites; any other keeps the doors"
+" you gave it. Deleted when the site is deleted."
 msgstr ""
-"Обект, който притежава тази група за достъп. Групата автоматично включва "
-"всички врати от този обект и неговите подчинени обекти. Изтрива се при "
-"изтриване на обекта."
+"Обект, с който е свързана тази група за достъп. Само група, създадена от "
+"самия обект, следва вратите на обекта и на подчинените му обекти; всяка "
+"друга запазва вратите, които сте ѝ задали. Изтрива се при изтриване на "
+"обекта."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_event_user__site_id
@@ -846,9 +876,45 @@ msgid "Sites with modules"
 msgstr "Обекти с модули"
 
 #. module: hr_rfid_site_manager
+#. odoo-python
+#: code:addons/hr_rfid_site_manager/models/hr_rfid_site.py:0
+msgid ""
+"The company of %(sites)s cannot be changed while the site has its own access"
+" group, because the group stays with the people and the doors of its "
+"company. Switch off Make access group and save, change the company, then "
+"switch the option on again."
+msgstr ""
+"Фирмата на %(sites)s не може да бъде променена, докато обектът има собствена"
+" група за достъп, защото групата остава при хората и вратите на своята "
+"фирма. Изключете „Направи група за достъп“ и запазете, сменете фирмата, след"
+" което включете опцията отново."
+
+#. module: hr_rfid_site_manager
+#: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__child_door_ids
+msgid ""
+"The doors of all active sites below this one, without its own doors. "
+"Computed from the Site of each door; the access group the site makes opens "
+"them too."
+msgstr ""
+"Вратите на всички активни обекти под този, без неговите собствени врати. "
+"Изчисляват се от полето „Обект“ на всяка врата; групата за достъп, създадена"
+" от обекта, отваря и тях."
+
+#. module: hr_rfid_site_manager
 #: model:ir.model.constraint,message:hr_rfid_site_manager.constraint_hr_rfid_site_unique_name
 msgid "The site name must be unique."
 msgstr "Името на сайта трябва да е уникално."
+
+#. module: hr_rfid_site_manager
+#: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_access_group__made_by_site_id
+msgid ""
+"The site this group belongs to, because its option Make access group is on: "
+"the group follows the doors of the site and is removed when the option is "
+"switched off. Empty for a group a person made."
+msgstr ""
+"Обектът, към който принадлежи тази група, защото неговата опция „Направи "
+"група за достъп“ е включена: групата следва вратите на обекта и се премахва,"
+" когато опцията бъде изключена. Празно за група, създадена от човек."
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__complete_name
@@ -873,6 +939,51 @@ msgstr "Потребителят ще може да управлява карт�
 #: model:res.groups,comment:hr_rfid_site_manager.group_guard
 msgid "The user will be able to see User Events."
 msgstr "Потребителят ще може да вижда потребителски събития."
+
+#. module: hr_rfid_site_manager
+#. odoo-python
+#: code:addons/hr_rfid_site_manager/models/hr_rfid_site.py:0
+msgid ""
+"These doors of the site were not added to the group: %(doors)s. %(reason)s "
+"Correct that, then take the doors off their site and put them back."
+msgstr ""
+"Следните врати на обекта не бяха добавени към групата: %(doors)s. %(reason)s"
+" Отстранете проблема, след което премахнете вратите от техния обект и ги "
+"върнете обратно."
+
+#. module: hr_rfid_site_manager
+#. odoo-python
+#: code:addons/hr_rfid_site_manager/models/hr_rfid_site.py:0
+msgid ""
+"This changes which doors the access group of %(sites)s opens, and you may "
+"not change that group while its company is not selected. Tick %(companies)s "
+"in the company menu at the top of the screen and try again."
+msgstr ""
+"Това променя кои врати отваря групата за достъп на %(sites)s, а Вие не "
+"можете да променяте тази група, докато фирмата ѝ не е избрана. Отметнете "
+"%(companies)s в менюто за фирми в горната част на екрана и опитайте отново."
+
+#. module: hr_rfid_site_manager
+#. odoo-python
+#: code:addons/hr_rfid_site_manager/models/hr_rfid_site.py:0
+msgid ""
+"This changes which doors the access group of %(sites)s opens, and you may "
+"not change that group. Ask someone who manages the access groups of its "
+"company to do it."
+msgstr ""
+"Това променя кои врати отваря групата за достъп на %(sites)s, а Вие нямате "
+"право да променяте тази група. Помолете някого, който управлява групите за "
+"достъп на нейната фирма, да го направи."
+
+#. module: hr_rfid_site_manager
+#. odoo-python
+#: code:addons/hr_rfid_site_manager/models/hr_rfid_access_group.py:0
+msgid ""
+"This group belongs to its site and stays with the company of the site. Empty"
+" its Site first if you want to use it for another company."
+msgstr ""
+"Тази група принадлежи на своя обект и остава при фирмата на обекта. Ако "
+"искате да я използвате за друга фирма, първо изчистете полето ѝ „Обект“."
 
 #. module: hr_rfid_site_manager
 #: model_terms:ir.actions.act_window,help:hr_rfid_site_manager.act_site_from_sites
@@ -925,6 +1036,11 @@ msgid ""
 msgstr ""
 "Уебстак мрежови модули (концентраторите, които комуникират с контролерите), "
 "разположени на този обект."
+
+#. module: hr_rfid_site_manager
+#: model:ir.model,name:hr_rfid_site_manager.model_hr_rfid_webstack_replace_wiz
+msgid "Wizard for replacing one webstack with another"
+msgstr "Помощник за замяна на един уеб стек с друг"
 
 #. module: hr_rfid_site_manager
 #: model:ir.model.constraint,message:hr_rfid_site_manager.constraint_hr_rfid_site_no_loop
