@@ -202,6 +202,25 @@ night after all has the day counted again.
 Every day is measured against the schedule the person was on that day, also
 when they have moved to another one since.
 
+### Time off for a part of the day
+
+Late arrival and early departure do not count approved time off. With the
+morning off until eleven, whoever comes at eleven is on time and whoever comes
+at noon is an hour late. A lunch break inside the time off is off as well: with
+eleven to two off, somebody who comes at two missed the morning until eleven.
+Overtime still begins where the schedule ends, and
+work during one's own time off is ordinary work.
+
+Time off approved, moved or refused after the day has passed changes the
+figures of that day at once, and so does a public holiday entered or removed
+later. This covers the days from the person's first calculated day until today
+(until their last calculated day, for an archived employee). Absences that the
+time off took away come back when it is refused, also when they were the first
+ones the person had.
+
+When a day could not be calculated, the time off is still approved. Whoever
+approved it sees a message with the employees and the days to recompute.
+
 Rows computed before this rule keep their figures until their day is
 computed again (**Recompute Extra Attendance** for those days).
 

@@ -239,6 +239,30 @@ class TestANightShiftIsOneDay(TransactionCase):
         self.assertEqual(row.mapped("for_date"), [MONDAY + timedelta(days=2)])
         self.assertAlmostEqual(row.theoretical_work_time, 8.0, 2)
 
+    def test_cores_mark_of_a_missed_day_is_no_record_of_the_person(self):
+        """Neither counted on the missed day nor listed behind it."""
+        self.guard.resource_calendar_id = self._calendar(
+            "Days", [(0, "morning", 8, 12)]
+        )
+        midnight = self._at(0, 0)
+        self.env["hr.attendance"].create(
+            {
+                "employee_id": self.guard.id,
+                "check_in": midnight,
+                "check_out": midnight + timedelta(seconds=1),
+                "in_mode": "technical",
+                "out_mode": "technical",
+            }
+        )
+
+        row = self._mondays_row()
+
+        self.assertAlmostEqual(row.theoretical_work_time, 4.0, 2)
+        self.assertEqual(row.attendance_count, "0")
+        self.assertFalse(
+            self.env["hr.attendance"].search(row.open_attendance_logs()["domain"])
+        )
+
     def test_a_day_and_a_night_on_duty_is_all_planned(self):
         self.guard.resource_calendar_id = self._calendar(
             "Duty 08-08",
@@ -441,3 +465,45 @@ class TestANightShiftIsOneDay(TransactionCase):
         )
 
         self.assertEqual(sorted(self._week()), [0, 1, 2, 3])
+
+    # Minutes the department forgives are day or night by the clock.
+
+    def _forgiving(self, *rows):
+        """A department that forgives a quarter of an hour, and a schedule."""
+        self.guard.department_id = self.env["hr.department"].create(
+            {
+                "name": "Guards",
+                "ignore_late_time": 0.25,
+                "ignore_early_leave_time": 0.25,
+            }
+        )
+        self.guard.resource_calendar_id = self._calendar("Forgiving", rows)
+
+    def _assert_forgiven(self, work, day, night):
+        row = self._mondays_row()
+        self.assertEqual((row.late_time, row.early_leave_time), (0, 0), "forgiven")
+        self.assertAlmostEqual(row.actual_work_time, work, 2)
+        self.assertAlmostEqual(row.actual_work_time_day, day, 2)
+        self.assertAlmostEqual(row.actual_work_time_night, night, 2)
+
+    def test_five_forgiven_minutes_of_a_night_are_night_minutes(self):
+        for came, left in (((22, 5), (6, 0)), ((22, 0), (5, 55))):
+            with self.subTest(came=came, left=left):
+                self._forgiving((0, "afternoon", 22, 24), (1, "morning", 0, 6))
+                self.env["hr.attendance"].search(
+                    [("employee_id", "=", self.guard.id)]
+                ).unlink()
+                self._stay(self._at(0, *came), self._at(1, *left))
+                self._assert_forgiven(8, 0, 8)
+
+    def test_only_the_day_part_of_the_forgiven_minutes_is_day(self):
+        """A shift from 21:54: twelve minutes late are six of the day and six of the night."""
+        self._forgiving((0, "afternoon", 21.9, 24), (1, "morning", 0, 6))
+        self._stay(self._at(0, 22, 6), self._at(1, 6))
+        self._assert_forgiven(8.1, 0.1, 8)
+
+    def test_forgiven_minutes_of_a_day_shift_stay_day_minutes(self):
+        """NEGATIVE: late in the morning and out early at noon, all in the day."""
+        self._forgiving((0, "morning", 8, 12))
+        self._stay(self._at(0, 8, 6), self._at(0, 11, 54))
+        self._assert_forgiven(4, 4, 0)

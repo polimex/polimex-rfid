@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <template id="portal_layout" name="Portal layout: RFID Information menu entry"
                   inherit_id="portal.portal_breadcrumbs"
                   priority="35">
@@ -61,10 +60,10 @@
                             <t t-esc="card.name"/>
                         </td>
                         <td>
-                            <t t-esc="card.activate_on"/>
+                            <span t-field="card.activate_on" t-options='{"widget": "datetime", "hide_seconds": True}'/>
                         </td>
                         <td>
-                            <t t-esc="card.deactivate_on"/>
+                            <span t-field="card.deactivate_on" t-options='{"widget": "datetime", "hide_seconds": True}'/>
                         </td>
                         <td>
                             <a target="_blank" t-attf-href="{{ card.get_portal_url() }}">Link</a>
@@ -103,10 +102,10 @@
                             <p class="text-muted mb-3">Access Badge</p>
                             <div class="d-flex justify-content-center align-items-center mb-4">
                                 <span class="font-weight-bold text-primary" itemprop="startDate"
-                                      t-esc="card.activate_on.date()"/>
+                                      t-field="card.activate_on" t-options='{"widget": "datetime", "date_only": True}'/>
                                 <span class="mx-2 text-muted">&#8594;</span>
                                 <span t-if="card.deactivate_on" class="font-weight-bold text-primary" itemprop="endDate"
-                                      t-esc="card.deactivate_on.date()"/>
+                                      t-field="card.deactivate_on" t-options='{"widget": "datetime", "date_only": True}'/>
                                 <span t-else="" class="font-weight-bold text-danger">Not defined</span>
                             </div>
                             <div class="text-center mb-3">
@@ -170,5 +169,4 @@
             </t>
         </template>
 
-    </data>
 </odoo>

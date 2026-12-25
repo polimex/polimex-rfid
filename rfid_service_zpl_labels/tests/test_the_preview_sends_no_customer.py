@@ -102,6 +102,24 @@ class TestThePreviewSendsNoCustomer(HttpCase):
                     # The cashier still sees what will be printed.
                     self.assertIn(private, page)
 
+    def test_the_days_are_those_of_the_cashier(self):
+        """Sold from half past midnight in Sofia: the tenth, as on the label,
+        not the ninth the server keeps."""
+        self.sale.write(
+            {
+                "start_date": datetime(2031, 5, 9, 21, 30),
+                "end_date": datetime(2031, 5, 19, 21, 30),
+            }
+        )
+        self.env.ref("base.user_admin").tz = "Europe/Sofia"
+
+        page, _sent = self._preview(f"/rfid/label/preview/{self.sale.id}")
+
+        for shown in ("10.05.2031", "20.05.2031"):
+            self.assertIn(shown, page)
+        for servers in ("09.05.2031", "19.05.2031"):
+            self.assertNotIn(servers, page)
+
     def test_the_label_of_a_service_looks_the_same(self):
         _page, sent = self._preview(f"/rfid/label/preview/service/{self.service.id}")
 

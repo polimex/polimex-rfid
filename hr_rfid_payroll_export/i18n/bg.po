@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-07 17:26+0000\n"
-"PO-Revision-Date: 2026-12-08 11:11\n"
+"PO-Revision-Date: 2026-12-25 20:00\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -65,6 +65,28 @@ msgid ""
 msgstr ""
 "<strong invisible=\"last_run_state != 'failed'\">Последният файл не можа да бъде създаден. </strong>\n"
 "                    <strong invisible=\"last_run_state != 'delivery_failed'\">Последният файл е създаден, но не е предаден. </strong>"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid ""
+"A newer file of this export was made since (%(newer)s), and this one would "
+"replace it. Raise 'Days back' on the export until it reaches %(day)s, then "
+"make a new file with 'Generate now'."
+msgstr ""
+"Междувременно е създаден по-нов файл от този износ (%(newer)s) и настоящият "
+"би го заменил. Увеличете „Дни назад“ в износа, докато обхване %(day)s, след "
+"което създайте нов файл с „Генерирай сега“."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid ""
+"A newer file of this export was made since (%(newer)s), and this one would "
+"replace it. The next daily file holds its days."
+msgstr ""
+"Междувременно е създаден по-нов файл от този износ (%(newer)s) и настоящият "
+"би го заменил. Следващият дневен файл съдържа неговите дни."
 
 #. module: hr_rfid_payroll_export
 #. odoo-python
@@ -403,12 +425,16 @@ msgid ""
 "How many whole days before today go into the file, together with today so "
 "far. With 3, a file made on the 7th holds the 4th, 5th and 6th and the 7th "
 "until the moment it is made. From 1 to 366. Each person's day is counted in "
-"their own time zone."
+"their own time zone. When the daily file was not handed over for longer, the"
+" next one starts from the last day handed over, but not from before the "
+"export was switched on."
 msgstr ""
-"Колко цели дни преди днешния влизат във файла, заедно с днешния ден до "
-"момента. При стойност 3 файл, създаден на 7-о число, съдържа 4-то, 5-о и 6-о"
-" число, както и 7-о до момента на създаването му. От 1 до 366. Денят на "
-"всеки човек се отчита в неговата собствена часова зона."
+"Колко цели дни преди днешния влизат във файла, заедно с изминалата част от "
+"днешния ден. При стойност 3 файл, създаден на 7-о число, съдържа 4-то, 5-о и"
+" 6-о число, както и 7-о до момента на създаването му. От 1 до 366. Денят на "
+"всеки човек се отчита в неговата часова зона. Когато дневният файл не е бил "
+"предаван по-дълго време, следващият започва от последния предаден ден, но не"
+" по-рано от включването на износа."
 
 #. module: hr_rfid_payroll_export
 #: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__id

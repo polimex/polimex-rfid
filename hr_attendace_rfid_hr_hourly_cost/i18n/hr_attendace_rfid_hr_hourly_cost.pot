@@ -28,6 +28,11 @@ msgid ""
 msgstr ""
 
 #. module: hr_attendace_rfid_hr_hourly_cost
+#: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra_wizard__at_present_cost
+msgid "At Present Hourly Cost"
+msgstr ""
+
+#. module: hr_attendace_rfid_hr_hourly_cost
 #: model_terms:ir.ui.view,arch_db:hr_attendace_rfid_hr_hourly_cost.view_hr_attendance_extra_form_inherit
 msgid "Cost breakdown"
 msgstr ""
@@ -72,19 +77,14 @@ msgstr ""
 
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__display_name
+#: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra_wizard__display_name
+#: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_employee__display_name
 msgid "Display Name"
 msgstr ""
 
 #. module: hr_attendace_rfid_hr_hourly_cost
-#: model:ir.model.fields,help:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__hourly_cost
-msgid ""
-"Employee's hourly cost rate (derived from employee record).\n"
-"        \n"
-"        • Source: Copied from employee's hourly cost setting\n"
-"        • Access: Visible to HR users only\n"
-"        • Usage: Base rate for calculating actual work time costs\n"
-"        \n"
-"        Note: Update the employee's hourly cost to change this value."
+#: model:ir.model,name:hr_attendace_rfid_hr_hourly_cost.model_hr_employee
+msgid "Employee"
 msgstr ""
 
 #. module: hr_attendace_rfid_hr_hourly_cost
@@ -99,6 +99,8 @@ msgstr ""
 
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__id
+#: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra_wizard__id
+#: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_employee__id
 msgid "ID"
 msgstr ""
 
@@ -108,8 +110,26 @@ msgid "Night Supplement"
 msgstr ""
 
 #. module: hr_attendace_rfid_hr_hourly_cost
+#: model:ir.model.fields,help:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra_wizard__at_present_cost
+msgid ""
+"On: the days in the period that have no row yet cost what the hour of the "
+"employee costs today. Off: each of them costs what the hour cost on that "
+"day. Days that already have a row keep their cost."
+msgstr ""
+
+#. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__cost_overtime
 msgid "Overtime Cost"
+msgstr ""
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_attendace_rfid_hr_hourly_cost
+msgid "RFID Hourly Cost"
+msgstr ""
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_attendace_rfid_hr_hourly_cost
+msgid "RFID attendance hourly cost plugin"
 msgstr ""
 
 #. module: hr_attendace_rfid_hr_hourly_cost
@@ -123,9 +143,26 @@ msgid "Rest-day / Holiday Cost"
 msgstr ""
 
 #. module: hr_attendace_rfid_hr_hourly_cost
+#: model:ir.model.fields,help:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__hourly_cost
+msgid ""
+"The employee's hourly cost on this day.\n"
+"\n"
+"        • Source: The employee's hourly cost and the history of its changes\n"
+"        • Access: Visible to HR users only\n"
+"        • Usage: Base rate for calculating actual work time costs\n"
+"\n"
+"        Note: A new hourly cost of the employee applies from the day it is entered, but a day already calculated keeps its own. Days before there was any get the first one entered."
+msgstr ""
+
+#. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,help:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__actual_work_time_cost
 msgid ""
 "Total labour cost for the day: regular hours plus overtime and rest-"
 "day/holiday premiums, plus the night-shift supplement. Uses the legal rates "
 "effective on this date, so past days keep their historical coefficients."
+msgstr ""
+
+#. module: hr_attendace_rfid_hr_hourly_cost
+#: model:ir.model,name:hr_attendace_rfid_hr_hourly_cost.model_hr_attendance_extra_wizard
+msgid "Wizard for attendance extra calculations"
 msgstr ""

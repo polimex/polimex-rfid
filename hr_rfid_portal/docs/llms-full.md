@@ -2,7 +2,7 @@
 id: hr_rfid_portal
 title: RFID Portal Access
 module: hr_rfid_portal
-module_version: 19.0.0.1.3
+module_version: 19.0.0.1.4
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: "\n        RFID System Portal plugin\n    "
-last_updated: '2026-11-23'
-source_digest: sha256:22f2cc509e4a8529a40bb7a52a24f576cb2cd95a0fd23b91b0a970dc4c037274
+last_updated: '2026-12-25'
+source_digest: sha256:735d412e43f7d858d3ef86997689c647b5aa1b3ab927d5a8f7724536125f983f
 depends:
 - hr_rfid
 - portal
@@ -60,7 +60,7 @@ chunking:
 ---
 
 
-# RFID Portal Access - `hr_rfid_portal` v19.0.0.1.3
+# RFID Portal Access - `hr_rfid_portal` v19.0.0.1.4
 
 
         RFID System Portal plugin
@@ -74,7 +74,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_portal`
-- **Version**: `19.0.0.1.3`
+- **Version**: `19.0.0.1.4`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -182,6 +182,13 @@ show_card_image = False
    - Select date range
    - Choose format (PDF/Excel)
    - Download access history
+
+###### Days and hours
+
+The web cards, the badge and the events show days and hours in the time zone
+of the person signed in (**Timezone** in their preferences). Somebody who opens
+the shared link of a badge without an account reads it in the time zone of the
+badge's holder, or of the company's working hours when the holder has none.
 
 ###### Features Available
 
@@ -413,9 +420,9 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `sudo`
   - touches: `hr.rfid.card`
 - **`RFIDCustomerPortal.portal_my_webcard(self, card_id, access_token=None, **kw)`** (`@http.route`) - `controllers/portal.py:66`
-  - effects: `sudo`
+  - effects: `sudo`, `with_context`
   - touches: `ir.actions.report`
-- **`RFIDCustomerPortal.portal_my_events(self, page=1, **kw)`** (`@http.route`) - `controllers/portal.py:89`
+- **`RFIDCustomerPortal.portal_my_events(self, page=1, **kw)`** (`@http.route`) - `controllers/portal.py:104`
   - effects: `sudo`
   - touches: `hr.rfid.event.user`
 
@@ -463,7 +470,7 @@ XML records seeded at install and scheduled actions.
 
 ## UI & Frontend <a id='assets'></a>
 
-JavaScript, SCSS, OWL components and QWeb templates shipped by this module.
+Frontend files shipped by this module, by kind.
 
 
 **QWeb templates in XML data, rendered by the server** (5): `portal_layout`, `portal_my_home_hr_rfid`, `portal_barcode_table`, `portal_my_barcode`, `portal_user_event_table`
@@ -493,7 +500,7 @@ Visual assets shipped with the module.
 
 
 ## FAQ & Troubleshooting <a id='faq'></a>
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `git_log` (3)
 
@@ -513,6 +520,6 @@ Commit `0456b88c40` (2024-10-07): fix portal views for 18.0
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_portal`
-- Source digest: `sha256:22f2cc509e4a8529a40bb7a52a24f576cb2cd95a0fd23b91b0a970dc4c037274`
-- Generated at: `2026-11-23T10:04:54+00:00`
+- Source digest: `sha256:735d412e43f7d858d3ef86997689c647b5aa1b3ab927d5a8f7724536125f983f`
+- Generated at: `2026-12-25T18:06:07+00:00`
 - Generator: `polimex_module_knowledge`

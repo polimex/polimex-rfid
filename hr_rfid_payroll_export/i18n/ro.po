@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-07 17:31+0000\n"
-"PO-Revision-Date: 2026-12-08 11:10\n"
+"PO-Revision-Date: 2026-12-25 20:03\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -66,6 +66,28 @@ msgid ""
 msgstr ""
 "<strong invisible=\"last_run_state != 'failed'\">Ultimul fișier nu a putut fi generat. </strong>\n"
 "                    <strong invisible=\"last_run_state != 'delivery_failed'\">Ultimul fișier a fost generat, dar nu a fost livrat. </strong>"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid ""
+"A newer file of this export was made since (%(newer)s), and this one would "
+"replace it. Raise 'Days back' on the export until it reaches %(day)s, then "
+"make a new file with 'Generate now'."
+msgstr ""
+"De atunci a fost creat un fișier mai nou al acestui export (%(newer)s), iar "
+"acesta l-ar înlocui. Măriți „Zile în urmă” la export până când ajunge la "
+"%(day)s, apoi creați un fișier nou cu „Generează acum”."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid ""
+"A newer file of this export was made since (%(newer)s), and this one would "
+"replace it. The next daily file holds its days."
+msgstr ""
+"De atunci a fost creat un fișier mai nou al acestui export (%(newer)s), iar "
+"acesta l-ar înlocui. Următorul fișier zilnic conține zilele lui."
 
 #. module: hr_rfid_payroll_export
 #. odoo-python
@@ -406,13 +428,16 @@ msgid ""
 "How many whole days before today go into the file, together with today so "
 "far. With 3, a file made on the 7th holds the 4th, 5th and 6th and the 7th "
 "until the moment it is made. From 1 to 366. Each person's day is counted in "
-"their own time zone."
+"their own time zone. When the daily file was not handed over for longer, the"
+" next one starts from the last day handed over, but not from before the "
+"export was switched on."
 msgstr ""
 "Câte zile întregi dinaintea zilei de azi intră în fișier, împreună cu ziua "
-"de azi până în momentul respectiv. Cu valoarea 3, un fișier generat pe data "
-"de 7 conține zilele de 4, 5 și 6, precum și ziua de 7 până în momentul "
-"generării. De la 1 la 366. Ziua fiecărei persoane este calculată în fusul "
-"orar propriu."
+"de azi până în acest moment. Cu valoarea 3, un fișier creat pe 7 conține "
+"zilele de 4, 5 și 6, precum și ziua de 7 până în momentul creării. De la 1 "
+"la 366. Ziua fiecărei persoane se calculează în propriul fus orar. Când "
+"fișierul zilnic nu a fost predat o perioadă mai lungă, următorul începe de "
+"la ultima zi predată, dar nu dinainte de activarea exportului."
 
 #. module: hr_rfid_payroll_export
 #: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__id

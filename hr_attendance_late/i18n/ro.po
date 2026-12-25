@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-12-22 22:54\n"
+"PO-Revision-Date: 2026-12-25 20:00\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -255,6 +255,7 @@ msgstr "Rezumat"
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_legal_rate__display_name
 #: model:ir.model.fields,field_description:hr_attendance_late.field_resource_calendar__display_name
+#: model:ir.model.fields,field_description:hr_attendance_late.field_resource_calendar_leaves__display_name
 msgid "Display Name"
 msgstr "Nume afișat"
 
@@ -423,6 +424,11 @@ msgstr ""
 "        Notă: Se utilizează pentru munca de noapte în weekend, turele de noapte în zilele de sărbătoare sau intervențiile de urgență."
 
 #. module: hr_attendance_late
+#: model:ir.model.fields,field_description:hr_attendance_late.field_hr_employee__day_off_measured_from
+msgid "First Calculated Day Off"
+msgstr "Prima zi liberă calculată"
+
+#. module: hr_attendance_late
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_attendance_extra__first_in
 msgid "First In"
 msgstr "Prima intrare"
@@ -451,38 +457,38 @@ msgstr ""
 msgid ""
 "Hours the employee arrived late to work.\n"
 "        \n"
-"        • Calculation: Time between scheduled start and actual first check-in\n"
+"        • Calculation: Time between scheduled start and actual first check-in, without approved time off\n"
 "        • Format: Hours in decimal format (e.g., 0.25 = 15 minutes late)\n"
 "        • Threshold: Based on department's late arrival tolerance settings\n"
 "        \n"
 "        Note: May affect attendance bonuses or result in deductions depending on company policy."
 msgstr ""
-"Orele cu care angajatul a întârziat la locul de muncă.\n"
+"Ore cu care angajatul a întârziat la serviciu.\n"
 "        \n"
-"        • Calcul: Timpul dintre ora de începere planificată și primul check-in efectiv\n"
-"        • Format: Ore în format zecimal (ex.: 0,25 = 15 minute întârziere)\n"
-"        • Prag: Bazat pe setările de toleranță la întârziere ale departamentului\n"
+"        • Calcul: Timpul dintre ora de începere programată și primul pontaj de intrare efectiv, fără concediu aprobat\n"
+"        • Format: Ore în format zecimal (de ex., 0.25 = 15 minute întârziere)\n"
+"        • Prag: Pe baza setărilor de toleranță la întârziere ale departamentului\n"
 "        \n"
-"        Notă: Poate afecta bonusurile de prezență sau poate genera rețineri salariale, în funcție de politica companiei."
+"        Notă: Poate afecta bonusurile de prezență sau poate duce la rețineri, în funcție de politica companiei."
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__early_leave_time
 msgid ""
 "Hours the employee left work early.\n"
 "        \n"
-"        • Calculation: Time between actual last check-out and scheduled end time\n"
+"        • Calculation: Time between actual last check-out and scheduled end time, without approved time off\n"
 "        • Format: Hours in decimal format (e.g., 0.5 = 30 minutes early)\n"
 "        • Impact: May result in reduced pay or attendance penalties\n"
 "        \n"
 "        Note: Early departures without approval may affect performance evaluations."
 msgstr ""
-"Orele cu care angajatul a plecat mai devreme de la locul de muncă.\n"
+"Ore cu care angajatul a plecat mai devreme de la serviciu.\n"
 "        \n"
-"        • Calcul: Timpul dintre ultimul check-out efectiv și ora de încheiere planificată\n"
-"        • Format: Ore în format zecimal (ex.: 0,5 = 30 de minute mai devreme)\n"
-"        • Impact: Poate duce la reducerea salariului sau la penalizări de prezență\n"
+"        • Calcul: Timpul dintre ultimul pontaj de ieșire efectiv și ora de încheiere programată, fără concediu aprobat\n"
+"        • Format: Ore în format zecimal (de ex., 0.5 = 30 de minute mai devreme)\n"
+"        • Impact: Poate duce la diminuarea salariului sau la penalizări de prezență\n"
 "        \n"
-"        Notă: Plecările anticipate neaprobate pot afecta evaluările de performanță."
+"        Notă: Plecările anticipate fără aprobare pot afecta evaluările de performanță."
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__overtime
@@ -584,6 +590,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_legal_rate__id
 #: model:ir.model.fields,field_description:hr_attendance_late.field_resource_calendar__id
+#: model:ir.model.fields,field_description:hr_attendance_late.field_resource_calendar_leaves__id
 msgid "ID"
 msgstr "ID"
 
@@ -708,6 +715,11 @@ msgstr "Valoare KPI Neprezentare Prezență HR RFID"
 #: model:ir.model.fields,field_description:hr_attendance_late.field_digest_digest__kpi_hr_rfid_att_overtime_value
 msgid "Kpi Hr Rfid Att Overtime Value"
 msgstr "Valoare KPI HR RFID Prezență Ore Suplimentare"
+
+#. module: hr_attendance_late
+#: model:ir.model.fields,field_description:hr_attendance_late.field_hr_employee__day_off_measured_to
+msgid "Last Calculated Day Off"
+msgstr "Ultima zi liberă calculată"
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_attendance_extra__last_out
@@ -967,6 +979,11 @@ msgstr ""
 "muncă de noapte pe oră). Multiplicatorii îl ignoră."
 
 #. module: hr_attendance_late
+#: model:ir.model,name:hr_attendance_late.model_resource_calendar_leaves
+msgid "Resource Time Off Detail"
+msgstr "Detaliu Timp Resurse"
+
+#. module: hr_attendance_late
 #: model:ir.model,name:hr_attendance_late.model_resource_calendar
 msgid "Resource Working Time"
 msgstr "Timpul Lucru Resurse"
@@ -1048,6 +1065,28 @@ msgstr ""
 "        Notă: Datele mai vechi includ mai multe date istorice în calcul."
 
 #. module: hr_attendance_late
+#. odoo-python
+#: code:addons/hr_attendance_late/models/hr_attendance.py:0
+msgid ""
+"The attendance is saved, but the daily figures could not be calculated and "
+"stay as they were for: %(days)s. Your system administrator can see what "
+"happened."
+msgstr ""
+"Prezența este salvată, dar cifrele zilnice nu au putut fi calculate și au "
+"rămas neschimbate pentru: %(days)s. Administratorul de sistem poate vedea ce"
+" s-a întâmplat."
+
+#. module: hr_attendance_late
+#. odoo-python
+#: code:addons/hr_attendance_late/wizards/hr_attendance_extra_wizard.py:0
+msgid ""
+"The daily figures could not be calculated and stay as they were for: "
+"%(days)s. Your system administrator can see what happened."
+msgstr ""
+"Cifrele zilnice nu au putut fi calculate și au rămas neschimbate pentru: "
+"%(days)s. Administratorul de sistem poate vedea ce s-a întâmplat."
+
+#. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__department_id
 msgid ""
 "The department of the employee (automatically filled).\n"
@@ -1086,6 +1125,28 @@ msgstr ""
 "        Notă: Utilizat pentru a lega datele de prezență de programul de lucru și setările de departament ale angajatului."
 
 #. module: hr_attendance_late
+#: model:ir.model.fields,help:hr_attendance_late.field_hr_employee__day_off_measured_from
+msgid ""
+"The first scheduled day calculated with no daily figures because of time off"
+" or a public holiday. When the time off is refused, the figures come back "
+"from this day on."
+msgstr ""
+"Prima zi programată calculată fără cifre zilnice din cauza unui concediu sau"
+" a unei sărbători legale. Când concediul este respins, cifrele revin "
+"începând cu această zi."
+
+#. module: hr_attendance_late
+#: model:ir.model.fields,help:hr_attendance_late.field_hr_employee__day_off_measured_to
+msgid ""
+"The last scheduled day calculated with no daily figures because of time off "
+"or a public holiday. For an archived employee, no figures come back after "
+"it."
+msgstr ""
+"Ultima zi programată calculată fără cifre zilnice din cauza unui concediu "
+"sau a unei sărbători legale. Pentru un angajat arhivat, după această zi nu "
+"mai revin cifre."
+
+#. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__for_date
 msgid ""
 "The specific date for which attendance calculations are performed.\n"
@@ -1103,6 +1164,19 @@ msgstr ""
 "        • Efect: Toate calculele de timp se bazează pe înregistrările de prezență ale acestei date\n"
 "\n"
 "        Notă: Aceasta este data principală utilizată pentru raportare și calculele de timp."
+
+#. module: hr_attendance_late
+#. odoo-python
+#: code:addons/hr_attendance_late/models/resource_calendar_leaves.py:0
+msgid ""
+"The time off is saved, but the attendance figures were not calculated again "
+"for: %(days)s. Ask an attendance administrator to use Recompute Extra "
+"Attendance for them, with Overwrite Existing on."
+msgstr ""
+"Concediul este salvat, dar cifrele de prezență nu au fost recalculate "
+"pentru: %(days)s. Solicitați unui administrator de prezență să utilizeze "
+"Recalculează prezența suplimentară pentru acestea, cu opțiunea Suprascriere "
+"existente activată."
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_attendance_extra__theoretical_work_time

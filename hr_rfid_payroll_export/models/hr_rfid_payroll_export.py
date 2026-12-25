@@ -185,7 +185,9 @@ class HrRfidPayrollExport(models.Model):
         help="How many whole days before today go into the file, together with "
         "today so far. With 3, a file made on the 7th holds the 4th, 5th and "
         "6th and the 7th until the moment it is made. From 1 to 366. Each "
-        "person's day is counted in their own time zone.",
+        "person's day is counted in their own time zone. When the daily file "
+        "was not handed over for longer, the next one starts from the last day "
+        "handed over, but not from before the export was switched on.",
     )
     employee_identifier = fields.Selection(
         selection="_selection_employee_identifier",
@@ -612,6 +614,64 @@ class HrRfidPayrollExport(models.Model):
         today = self._local_now().date()
         return today - timedelta(days=self.days_back), today
 
+    def _scheduled_period(self):
+        """The days of the daily file: none is lost to a stop of the schedule.
+
+        From the last day of the last file the schedule handed over, when that
+        is before the usual first day - that day was not over then. A file made
+        by hand does not count here: it holds the usual days only, and made
+        after a longer stop it would hide the ones before them.
+
+        While nothing was handed over yet, from the first day of the files
+        that failed. The days before the schedule was switched on are not of
+        it: counted as for a file made at that moment.
+        """
+        self.ensure_one()
+        usual_from, date_to = self._period()
+        runs = self.env["hr.rfid.payroll.export.run"].sudo()
+        by_the_schedule = [("profile_id", "=", self.id), ("scheduled", "=", True)]
+        handed_over = runs.search(
+            [*by_the_schedule, ("state", "=", "done")],
+            order="period_to desc",
+            limit=1,
+        )
+        owed_from = (
+            handed_over.period_to
+            or runs.search(
+                [*by_the_schedule, ("period_from", "!=", False)],
+                order="period_from",
+                limit=1,
+            ).period_from
+            or usual_from
+        )
+        switched_on = self._switched_on_at()
+        if switched_on:
+            day = self._to_local(switched_on, self._profile_tz()).date()
+            owed_from = max(owed_from, day - timedelta(days=self.days_back))
+        return min(usual_from, owed_from), date_to
+
+    def _switched_on_at(self):
+        """When 'Run every day' was last switched on, by the chatter.
+
+        :return: naive UTC datetime, or False - on since the export was made
+        """
+        self.ensure_one()
+        change = (
+            self.env["mail.tracking.value"]
+            .sudo()
+            .search(
+                [
+                    ("mail_message_id.model", "=", self._name),
+                    ("mail_message_id.res_id", "=", self.id),
+                    ("field_id.name", "=", "auto_run"),
+                    ("new_value_integer", "=", 1),
+                ],
+                order="id desc",
+                limit=1,
+            )
+        )
+        return change.mail_message_id.date
+
     @staticmethod
     def _query_window(date_from, date_to):
         """UTC moments wide enough for every zone; rows are cut per person after."""
@@ -713,6 +773,7 @@ class HrRfidPayrollExport(models.Model):
             .search(
                 [
                     ("employee_id.company_id", "=", self.company_id.id),
+                    *self.env["hr.attendance"]._of_a_person_domain(),
                     ("check_in", ">=", start),
                     ("check_in", "<", end),
                 ],
@@ -1335,9 +1396,9 @@ class HrRfidPayrollExport(models.Model):
         started = fields.Datetime.now()
         period = None
         try:
-            # Counted once: the failed run below keeps the same days.
-            period = self._period()
             with self.env.cr.savepoint():
+                # Counted once: the failed run below keeps the same days.
+                period = self._scheduled_period()
                 if not self._is_due():
                     return
                 run = self._make_run(scheduled=True, period=period)

@@ -7,7 +7,7 @@ employee not taking the rest down with them, and an interrupted rebuild picking
 up where it stopped instead of starting again.
 """
 import logging
-from datetime import timedelta
+from datetime import date, timedelta
 from unittest.mock import patch
 
 from odoo import Command, fields
@@ -758,7 +758,7 @@ class TestAttendanceRebuildInBackground(TransactionCase):
         seen = []
         self.patch(
             type(self.employee_1), '_recompute_daily_figures',
-            lambda records, from_date, to_date: seen.append(records.ids))
+            lambda records, from_date, to_date: seen.append(records.ids) or [])
         self.patch(
             type(self.employee_1), '_check_recalc_allowed',
             lambda records, *args, **kwargs: (_ for _ in ()).throw(
@@ -770,6 +770,44 @@ class TestAttendanceRebuildInBackground(TransactionCase):
                          "the refusal is still reported as a refusal")
         self.assertEqual(seen, [self.employee_1.ids],
                          "and their days were measured again all the same")
+        self.assertEqual(run.log_ids.error_message, A_REFUSAL_OF_REAL_LENGTH,
+                         "and the line says nothing of days: all were measured")
+
+    def test_days_that_could_not_be_measured_stand_on_the_persons_line(self):
+        """The attendance is rebuilt; the figures of one day are the old ones."""
+        self._a_normal_working_day(self.employee_1)
+        run, _shown = self._ask_for_a_rebuild(self.employee_1)
+        not_measured = [(self.employee_1.id, date(2026, 6, 3))]
+        self.patch(
+            type(self.employee_1), '_recompute_daily_figures',
+            lambda records, from_date, to_date: not_measured)
+
+        self._let_the_scheduler_work(run)
+
+        self.assertEqual(run.log_ids.status, 'done')
+        self.assertIn(self.employee_1.name, run.log_ids.error_message)
+        self.assertIn('06/03/2026', run.log_ids.error_message)
+
+    def test_a_refused_person_reads_which_days_were_not_measured(self):
+        """The refusal and the days, or that the whole period was not measured."""
+        def broken(records, from_date, to_date):
+            raise ValueError("not measured")
+
+        self._a_normal_working_day(self.employee_1)
+        for measured, said in (
+            (lambda records, from_date, to_date: [(self.employee_1.id, date(2026, 6, 3))], '06/03/2026'),
+            (broken, 'stay as they were'),
+        ):
+            run, _shown = self._ask_for_a_rebuild(self.employee_1)
+            with (
+                patch.object(self.registry['hr.employee'], '_recompute_daily_figures', measured),
+                patch.object(self.registry['hr.employee'], '_check_recalc_allowed',
+                             side_effect=UserError(A_REFUSAL_OF_REAL_LENGTH)),
+            ):
+                run._process_pass()
+            self.assertEqual(run.log_ids.status, 'refused')
+            self.assertIn(A_REFUSAL_OF_REAL_LENGTH, run.log_ids.error_message)
+            self.assertIn(said, run.log_ids.error_message)
 
     def test_being_refused_is_not_the_same_as_breaking_down(self):
         """Told that somebody's records are not for this system to rebuild,

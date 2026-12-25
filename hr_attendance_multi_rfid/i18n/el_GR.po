@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-11-16 13:23\n"
+"PO-Revision-Date: 2026-12-25 20:04\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -37,6 +37,12 @@ msgstr ""
 "%(count)s άτομο(-α) είχε(-αν) συμβάντα πόρτας που δεν προέκυψε καθόλου "
 "παρουσία, επομένως η παρουσία τους για αυτήν την περίοδο διαγράφηκε και δεν "
 "επανατοποθετήθηκε τίποτα: %(people)s."
+
+#. module: hr_attendance_multi_rfid
+#. odoo-python
+#: code:addons/hr_attendance_multi_rfid/models/hr_employee.py:0
+msgid "%(days)s and %(count)s more"
+msgstr "%(days)s και %(count)s ακόμη"
 
 #. module: hr_attendance_multi_rfid
 #: model_terms:ir.ui.view,arch_db:hr_attendance_multi_rfid.res_config_settings_view_form_forgotten_badge
@@ -1060,6 +1066,28 @@ msgid "The company this rebuild was started for."
 msgstr "Η εταιρεία για την οποία ξεκίνησε αυτή η ανακατασκευή."
 
 #. module: hr_attendance_multi_rfid
+#. odoo-python
+#: code:addons/hr_attendance_multi_rfid/models/attendance_recalc_run.py:0
+msgid ""
+"The daily figures could not be calculated and stay as they were for: "
+"%(days)s. Your system administrator can see what happened."
+msgstr ""
+"Δεν ήταν δυνατός ο υπολογισμός των ημερήσιων στοιχείων και αυτά παραμένουν "
+"ως είχαν για: %(days)s. Ο διαχειριστής του συστήματός σας μπορεί να δει τι "
+"συνέβη."
+
+#. module: hr_attendance_multi_rfid
+#. odoo-python
+#: code:addons/hr_attendance_multi_rfid/models/attendance_recalc_run.py:0
+msgid ""
+"The daily figures of this person could not be calculated again and stay as "
+"they were. Your system administrator can see what happened."
+msgstr ""
+"Δεν ήταν δυνατός ο εκ νέου υπολογισμός των ημερήσιων στοιχείων αυτού του "
+"ατόμου και αυτά παραμένουν ως είχαν. Ο διαχειριστής του συστήματός σας "
+"μπορεί να δει τι συνέβη."
+
+#. module: hr_attendance_multi_rfid
 #: model:ir.model.constraint,message:hr_attendance_multi_rfid.constraint_resource_calendar_forgotten_badge_hours_not_negative
 msgid ""
 "The hours for a forgotten badge cannot be negative. Enter 0 to credit the "
@@ -1329,10 +1357,12 @@ msgstr "Λόγος μη υπολογισμού"
 
 #. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,help:hr_attendance_multi_rfid.field_hr_attendance_recalc_log__error_message
-msgid "Why this person's attendance was not rebuilt, and what to do about it."
+msgid ""
+"Why this person's attendance was not rebuilt or which of their days could "
+"not be calculated, and what to do about it."
 msgstr ""
-"Γιατί δεν ανακατασκευάστηκε η παρουσία αυτού του ατόμου, και τι πρέπει να "
-"γίνει σχετικά."
+"Γιατί δεν επαναδημιουργήθηκε η παρουσία αυτού του ατόμου ή ποιες από τις "
+"ημέρες του δεν ήταν δυνατό να υπολογιστούν, και τι πρέπει να γίνει."
 
 #. module: hr_attendance_multi_rfid
 #: model_terms:ir.ui.view,arch_db:hr_attendance_multi_rfid.hr_attendance_view_filter_inherit
@@ -1353,3 +1383,13 @@ msgstr "Επεξεργασία σε εξέλιξη"
 #: model:ir.model,name:hr_attendance_multi_rfid.model_hr_rfid_zone
 msgid "Zone"
 msgstr "Ζώνη"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_attendance_multi_rfid
+msgid "RFID Attendance"
+msgstr "Παρουσίες RFID"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_attendance_multi_rfid
+msgid "Manage employee attendance"
+msgstr "Διαχείριση παρουσιών εργαζομένων"

@@ -5,6 +5,7 @@ from datetime import date, datetime, time, timedelta
 from pytz import timezone, utc
 
 from odoo import _, api, exceptions, fields, models
+from odoo.tools import format_date
 
 from .hr_attendance import (
     A_SCHEDULE_REACHES_MIDNIGHT_WITHIN,
@@ -24,6 +25,9 @@ STILL_OPEN = datetime.max
 # 23:59 as some people type it.
 A_ROW_REACHES_MIDNIGHT_FROM = 23.98
 
+# How many days a message names one by one; a holiday is of the whole company.
+DAYS_NAMED_IN_A_MESSAGE = 5
+
 # A shift over midnight: its first and its last moment, and the rows of work in
 # it as core gives them (start, stop, records).
 NightShift = namedtuple('NightShift', ('begins', 'ends', 'work'))
@@ -32,6 +36,22 @@ NightShift = namedtuple('NightShift', ('begins', 'ends', 'work'))
 class HrEmployee(models.Model):
     _name = "hr.employee"
     _inherit = "hr.employee"
+
+    def _last_stay(self, before=None):
+        """The person's last attendance, open or not.
+
+        Core's last_attendance_id may be its own mark of a missed day
+        (hr.attendance._of_a_person_domain).
+
+        :param before: naive UTC datetime - begun by then
+        """
+        self.ensure_one()
+        begun = [('check_in', '<=', before)] if before else []
+        return self.env['hr.attendance'].search([
+            *begun,
+            *self.env['hr.attendance']._of_a_person_domain(),
+            ('employee_id', '=', self.id),
+        ], order='check_in desc', limit=1)
 
     def _last_open_checkin(self, zone_id=None, before_dt=None):
         """Find the last open check-in for this employee.
@@ -394,8 +414,31 @@ class HrEmployee(models.Model):
         June: 83 of 148 daily rows still carried the old figures, all of them
         days with no passage at all, which is what the operator was looking at
         and rightly called wrong.
+
+        :return: [(employee id, date)] - the days that could not be measured
         """
-        return
+        return []
+
+    @api.model
+    def _name_days_not_measured(self, days):
+        """These days in words: the first few by name, how many more there are.
+
+        :param days: [(employee id, date)], as _recompute_daily_figures gives
+        """
+        people = self.sudo().with_context(active_test=False)
+        named = ", ".join(
+            f"{people.browse(person_id).name} ({format_date(self.env, day)})"
+            for person_id, day in days[:DAYS_NAMED_IN_A_MESSAGE])
+        more = len(days) - DAYS_NAMED_IN_A_MESSAGE
+        if more > 0:
+            return self.env._("%(days)s and %(count)s more", days=named, count=more)
+        return named
+
+    @api.model
+    def _warn_on_the_screen(self, message):
+        """A warning that stays before whoever is working until they close it."""
+        self.env.user._bus_send(
+            'simple_notification', {'type': 'warning', 'sticky': True, 'message': message})
 
     def _replayed_stay(self, check_in, check_out, zone):
         """A record of the rebuild.
@@ -468,8 +511,9 @@ class HrEmployee(models.Model):
         if not event_ids:  # no events for processing
             # Still their period, still asked for: the figures are recomputed
             # even where there was nothing to replay.
-            self._recompute_daily_figures(from_date, to_date)
-            return {'event_count': 0, 'attendance_count': 0}
+            return {
+                'event_count': 0, 'attendance_count': 0,
+                'not_measured': self._recompute_daily_figures(from_date, to_date)}
 
         # Which of those doors actually follow THIS person. A zone limited to
         # certain departments or tags is skipped on every live passage
@@ -507,12 +551,10 @@ class HrEmployee(models.Model):
             ('check_in', '>=', period_start),
             ('check_in', '<', period_end),
             ('employee_id', '=', employee_id.id),
-            # Core's absence detection plants a one-second record at local
-            # midnight for every no-show. It is bookkeeping, not a person's
-            # word - and treating it as one would hand it the whole night:
-            # a 22:00-06:00 shift straddles that midnight second and would
-            # never be replayed again.
-            ('in_mode', '!=', 'technical'),
+            # Core's mark of a missed day is not a person's word - and treating
+            # it as one would hand it the whole night: a 22:00-06:00 shift
+            # straddles that midnight second and would never be replayed again.
+            *self.env['hr.attendance']._of_a_person_domain(),
         ])
         # A stay that began BEFORE the period and reaches into it. The clearing
         # above leaves it alone, because it began before the period, so the
@@ -529,7 +571,7 @@ class HrEmployee(models.Model):
             ('employee_id', '=', employee_id.id),
             ('check_in', '<', period_start),
             '|', ('check_out', '=', False), ('check_out', '>=', period_start),
-            ('in_mode', '!=', 'technical'),
+            *self.env['hr.attendance']._of_a_person_domain(),
         ], order='check_in')
         # A person's record from before the period is their word exactly like
         # one inside it, and is treated the same way below.
@@ -745,6 +787,7 @@ class HrEmployee(models.Model):
 
         # The whole period the operator asked for, not only the days this
         # replay happened to touch.
-        self._recompute_daily_figures(from_date, to_date)
+        not_measured = self._recompute_daily_figures(from_date, to_date)
 
-        return {'event_count': len(event_ids), 'attendance_count': attendance_count}
+        return {'event_count': len(event_ids), 'attendance_count': attendance_count,
+                'not_measured': not_measured}

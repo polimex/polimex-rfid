@@ -5,16 +5,12 @@
         RFID System Portal plugin
     """,
 
-    'description': """
-        RFID System Portal plugin
-    """,
-
     'author': "Polimex Dev Team",
     'website': "https://polimex.co",
     'license': 'AGPL-3',
 
     'category': "Generic Modules/Property Management System",
-    'version': '19.0.0.1.3',
+    'version': '19.0.0.1.4',
 
     'depends': ['hr_rfid', 'portal'],
 

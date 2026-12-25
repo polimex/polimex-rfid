@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import format_date
 
 from .hr_rfid_payroll_export import notify_then_reload
 
@@ -169,6 +170,22 @@ class HrRfidPayrollExportRun(models.Model):
                 "is nowhere to deliver this one. Download it from this run."
             )
         newer = self._newer_file()
+        if newer and newer.period_from > self.period_from:
+            profile = self.profile_id
+            if profile.auto_run and profile._scheduled_period()[0] <= self.period_from:
+                return self.env._(
+                    "A newer file of this export was made since (%(newer)s), and "
+                    "this one would replace it. The next daily file holds its "
+                    "days.",
+                    newer=newer.name,
+                )
+            return self.env._(
+                "A newer file of this export was made since (%(newer)s), and this "
+                "one would replace it. Raise 'Days back' on the export until it "
+                "reaches %(day)s, then make a new file with 'Generate now'.",
+                newer=newer.name,
+                day=format_date(self.env, self.period_from),
+            )
         if newer:
             return self.env._(
                 "A newer file of this export was made since (%(newer)s); it "

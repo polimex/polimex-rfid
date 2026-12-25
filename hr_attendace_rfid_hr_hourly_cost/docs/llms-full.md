@@ -2,7 +2,7 @@
 id: hr_attendace_rfid_hr_hourly_cost
 title: RFID Hourly Cost
 module: hr_attendace_rfid_hr_hourly_cost
-module_version: 19.0.1.3.4
+module_version: 19.0.1.3.5
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,22 +11,26 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: "\n        RFID attendance hourly cost plugin\n    "
-last_updated: '2026-11-23'
-source_digest: sha256:da5cfde644f91256cc3267894ae3a9e572e87409b1b7426296b5641cc273aa78
+last_updated: '2026-12-25'
+source_digest: sha256:5723ff0c51cb181eb059c193a8e25e3ccdcd6493bad5c07130051ae4b751c425
 depends:
 - hr_hourly_cost
 - hr_attendance_late
 entities:
   primary: hr.attendance.extra
-  related: []
+  related:
+  - hr.employee
+  - hr.attendance.extra.wizard
 keywords:
 - attendace
 - attendance
 - cost
+- employee
 - extra
 - hourly
 - plugin
 - rfid
+- wizard
 license: AGPL-3
 author: Polimex Dev Team
 category: Human Resources
@@ -34,7 +38,7 @@ installable: true
 application: false
 auto_install: true
 counts:
-  models: 1
+  models: 3
   views: 3
   access_rules: 0
   record_rules: 0
@@ -59,7 +63,7 @@ chunking:
 ---
 
 
-# RFID Hourly Cost - `hr_attendace_rfid_hr_hourly_cost` v19.0.1.3.4
+# RFID Hourly Cost - `hr_attendace_rfid_hr_hourly_cost` v19.0.1.3.5
 
 
         RFID attendance hourly cost plugin
@@ -73,7 +77,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendace_rfid_hr_hourly_cost`
-- **Version**: `19.0.1.3.4`
+- **Version**: `19.0.1.3.5`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -193,6 +197,37 @@ Costs are calculated automatically when:
    - Project → Labor Costs tab
    - See allocated employee costs
    - Track budget utilization
+
+###### After a raise
+
+Every day is paid at the hourly cost that was in force on that day. A new
+hourly cost applies from the day you enter it on the employee; the days before
+it keep the old one.
+
+- A day already calculated keeps its rate, also when its hours are corrected
+  later. That includes the day of the raise itself, for whoever had already
+  come in when you entered it.
+- A past day calculated later - a forgotten attendance entered, time off
+  refused or moved, attendance rebuilt - takes the rate of its own date. It is
+  read from the changes of **Hourly Cost** in the history on the employee form.
+- When the history says nothing for that date (for example, the cost was
+  imported), a day before days that are already calculated takes the rate of
+  the nearest earlier day that has one. Any other day takes the present rate.
+- Days before the employee had any hourly cost get the first one entered, and
+  their cost with it.
+
+To pay past days at the present rate on purpose, for example after a raise
+entered late:
+
+1. Delete those days in **Attendances > Reporting > Extra calculations**. Only
+   an attendance administrator can.
+2. Run **Recompute Extra Attendance** for the same employees and dates, with
+   **At Present Hourly Cost** on. It also needs the right to see employees.
+
+Every day in the chosen period that has no row takes the present rate. The days
+that still have a row keep their rate, also with **Overwrite Existing** on.
+Without **At Present Hourly Cost** a day with no row takes the rate of its own
+date, as everywhere else.
 
 ###### Which days are paid at the holiday rate
 
@@ -328,24 +363,63 @@ Installation requirements and configuration entry points. Use this section to an
 Each model below is an atomic concept: one H3 per model. Inherited models (extending core) are marked explicitly.
 
 ### `hr.attendance.extra` <a id='model-hr-attendance-extra'></a>
-Python class `HrAttendanceExtraCost` in `models/hr_attendance_extra.py:10`.  Model.  Inherits: `hr.attendance.extra`.
+Python class `HrAttendanceExtraCost` in `models/hr_attendance_extra.py:20`.  Model.  Inherits: `hr.attendance.extra`.
 
 #### Fields
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `currency_id` | Many2one → \`res.currency\` | Currency |  | - | Currency for cost calculations (derived from employee).                  • Sourc |
-| `hourly_cost` | Monetary | Hourly Cost |  | - | Employee's hourly cost rate (derived from employee record).                  • S |
-| `actual_work_time_cost` | Monetary | Actual Work Time Cost |  | ✓ | Total labour cost for the day: regular hours plus overtime and rest-day/holiday  |
-| `cost_regular` | Monetary | Regular Cost |  | ✓ | Cost of hours worked inside the schedule at the base rate (hourly cost × actual  |
-| `cost_overtime` | Monetary | Overtime Cost |  | ✓ | Cost of overtime worked on a working day, at the КТ чл. 262 working-day multipli |
-| `cost_extra` | Monetary | Rest-day / Holiday Cost |  | ✓ | Cost of work performed on a rest day or official holiday, at the КТ чл. 262 rest |
-| `cost_night_supplement` | Monetary | Night Supplement |  | ✓ | Additive night-shift supplement (НСОРЗ чл. 8) applied to every night hour worked |
+| `currency_id` | Many2one → \`res.currency\` | Currency |  | - | Currency for cost calculations (derived from employee). • Source: Automatically inherited from employee's currency • Purpose: Ensures consistent currency for all cost calculations • Read-only: Cannot be changed directly Note: All monetary fields use this currency for proper formatting and calculations. |
+| `hourly_cost` | Monetary | Hourly Cost |  | ✓ | The employee's hourly cost on this day. • Source: The employee's hourly cost and the history of its changes • Access: Visible to HR users only • Usage: Base rate for calculating actual work time costs Note: A new hourly cost of the employee applies from the day it is entered, but a day already calculated keeps its own. Days before there was any get the first one entered. |
+| `actual_work_time_cost` | Monetary | Actual Work Time Cost |  | ✓ | Total labour cost for the day: regular hours plus overtime and rest-day/holiday premiums, plus the night-shift supplement. Uses the legal rates effective on this date, so past days keep their historical coefficients. |
+| `cost_regular` | Monetary | Regular Cost |  | ✓ | Cost of hours worked inside the schedule at the base rate (hourly cost × actual work time). |
+| `cost_overtime` | Monetary | Overtime Cost |  | ✓ | Cost of overtime worked on a working day, at the КТ чл. 262 working-day multiplier. |
+| `cost_extra` | Monetary | Rest-day / Holiday Cost |  | ✓ | Cost of work performed on a rest day or official holiday, at the КТ чл. 262 rest-day or holiday multiplier (holiday detected from Public Holidays). |
+| `cost_night_supplement` | Monetary | Night Supplement |  | ✓ | Additive night-shift supplement (НСОРЗ чл. 8) applied to every night hour worked — regular, overtime or holiday — on top of the rates above. |
 
 #### Notable methods
 
+- **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
+  - super-split (super `create`): pre=- · post=`sudo`
+  - effects: `sudo`
+- **`unlink(self)`** - decorators: -
+  - A day measured anew in one go is often deleted and made again: a day off has no row while its stay is being replaced. Its rate waits here.
+  - calls `super() `unlink``
+- **`_compute_hourly_cost(self)`** - decorators: `@api.depends`
+  - Core keeps one hourly cost per employee, with no dates to it but those in the chatter (hr_hourly_cost, hr.employee.hourly_cost, tracked): the day keeps its own.
 - **`_compute_actual_work_time_cost(self)`** - decorators: `@api.depends`
   - touches: `hr.legal.rate`
+
+### `hr.employee` <a id='model-hr-employee'></a>
+Python class `HrEmployee` in `models/hr_employee.py:10`.  Model.  Inherits: `hr.employee`.
+
+#### Notable methods
+
+- **`write(self, vals)`** - decorators: -
+  - The first hourly cost is also that of the days that had none.
+  - super-split (super `write`): pre=- · post=`sudo`
+  - effects: `sudo`
+  - touches: `hr.attendance.extra`
+- **`update_extra_attendance_data(self, from_datetime, to_datetime=None, overwrite_existing=False)`** - decorators: -
+  - super-split (super `update_extra_attendance_data`): pre=`sudo`, `with_context` · post=-
+  - effects: `sudo`, `with_context`
+  - touches: `hr.attendance.extra`
+
+### `hr.attendance.extra.wizard` <a id='model-hr-attendance-extra-wizard'></a>
+Python class `HrAttendanceExtraWizard` in `wizards/hr_attendance_extra_wizard.py:8`.  TransientModel (wizard).  Inherits: `hr.attendance.extra.wizard`.
+
+#### Fields
+
+| Name | Type | Label | Required | Store | Help |
+|---|---|---|---|---|---|
+| `at_present_cost` | Boolean | At Present Hourly Cost |  | ✓ | On: the days in the period that have no row yet cost what the hour of the employee costs today. Off: each of them costs what the hour cost on that day. Days that already have a row keep their cost. |
+
+#### Notable methods
+
+- **`execute(self)`** - decorators: -
+  - Past days cost what the hour cost then, unless asked otherwise.
+  - super-split (super `execute`): pre=`with_context` · post=-
+  - effects: `with_context`
 
 
 ## Module Constants <a id='constants'></a>
@@ -355,10 +429,13 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_attendance_extra.py`
 
-- **`RATE_OVERTIME_WORKDAY`** *(scalar)* = `'overtime_workday'`  - line 4
-- **`RATE_OVERTIME_WEEKEND`** *(scalar)* = `'overtime_weekend'`  - line 5
-- **`RATE_OVERTIME_HOLIDAY`** *(scalar)* = `'overtime_holiday'`  - line 6
-- **`RATE_NIGHT_SUPPLEMENT`** *(scalar)* = `'night_supplement'`  - line 7
+- **`RATE_OVERTIME_WORKDAY`** *(scalar)* = `'overtime_workday'`  - line 5
+- **`RATE_OVERTIME_WEEKEND`** *(scalar)* = `'overtime_weekend'`  - line 6
+- **`RATE_OVERTIME_HOLIDAY`** *(scalar)* = `'overtime_holiday'`  - line 7
+- **`RATE_NIGHT_SUPPLEMENT`** *(scalar)* = `'night_supplement'`  - line 8
+- **`RATES_OF_DELETED_DAYS`** *(scalar)* = `'hr_attendance_extra_rates_of_deleted_days'`  - line 11
+- **`AT_THE_PRESENT_COST`** *(scalar)* = `'hourly_cost_of_today'`  - line 15
+- **`KNOWN_CHANGES`** *(scalar)* = `'hourly_cost_changes'`  - line 17
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -433,7 +510,7 @@ Visual assets shipped with the module.
 
 
 ## FAQ & Troubleshooting <a id='faq'></a>
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `git_log` (3)
 
@@ -453,6 +530,6 @@ Commit `6e49a3ef0c` (2024-09-09): fix license
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendace_rfid_hr_hourly_cost`
-- Source digest: `sha256:da5cfde644f91256cc3267894ae3a9e572e87409b1b7426296b5641cc273aa78`
-- Generated at: `2026-11-23T09:43:04+00:00`
+- Source digest: `sha256:5723ff0c51cb181eb059c193a8e25e3ccdcd6493bad5c07130051ae4b751c425`
+- Generated at: `2026-12-25T18:06:06+00:00`
 - Generator: `polimex_module_knowledge`

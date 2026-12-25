@@ -2,7 +2,7 @@
 id: l10n_bg_hr_form_76
 title: Attendance Form 76 Bulgaria
 module: l10n_bg_hr_form_76
-module_version: 19.0.1.0.13
+module_version: 19.0.1.0.15
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Form 76 for Bulgaria
 last_updated: '2026-12-25'
-source_digest: sha256:18e7de5d63dcdc13ab8dc048f27362c874464e40fb678bec5ebdfeef41fe3ed2
+source_digest: sha256:8278db204a6efff155fef403a21444a0326292c39cf1c3b02874b876874b99ce
 depends:
 - hr_attendance_late
 - hr_holidays
@@ -58,7 +58,7 @@ chunking:
 ---
 
 
-# Attendance Form 76 Bulgaria - `l10n_bg_hr_form_76` v19.0.1.0.13
+# Attendance Form 76 Bulgaria - `l10n_bg_hr_form_76` v19.0.1.0.15
 
 Form 76 for Bulgaria
 
@@ -70,7 +70,7 @@ Form 76 for Bulgaria
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `l10n_bg_hr_form_76`
-- **Version**: `19.0.1.0.13`
+- **Version**: `19.0.1.0.15`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -135,6 +135,10 @@ The columns follow the NSI template of the attendance sheet
   **Contract Start Date** (and the end date for a person who left) on the
   employee; an employee without contract dates is on every month's sheet
   while active.
+- **Absence ("С")** is a working day that is over, with no hours and no leave.
+  Today and the days to come stay blank until then. A person on a flexible
+  schedule, or with none, has no hours to miss on any one day: a day without
+  presence is blank.
 - **Days off ("Н")** are those of the working schedule the person had in that
   month, so a schedule changed later does not change the sheet of a past
   month.
@@ -260,7 +264,8 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `reports/report_form_76_bg.py`
 
-- **`OUT_OF_CONTRACT`** *(scalar)* = `''`  - line 14
+- **`OUT_OF_CONTRACT`** *(scalar)* = `''`  - line 16
+- **`NOT_MISSED`** *(scalar)* = `''`  - line 18
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -275,7 +280,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 ### Private helpers
 
-- **`_month_days(first, last)`** - `reports/report_form_76_bg.py:17`
+- **`_month_days(first, last)`** - `reports/report_form_76_bg.py:21`
 
 
 ## Views & Inheritance <a id='views'></a>
@@ -370,6 +375,6 @@ Commit `9a3d488b20` (2026-04-21): [FIX] manifest validator issues flagged by Odo
 ## Source provenance <a id='provenance'></a>
 
 - Module: `l10n_bg_hr_form_76`
-- Source digest: `sha256:18e7de5d63dcdc13ab8dc048f27362c874464e40fb678bec5ebdfeef41fe3ed2`
-- Generated at: `2026-12-25T16:43:31+00:00`
+- Source digest: `sha256:8278db204a6efff155fef403a21444a0326292c39cf1c3b02874b876874b99ce`
+- Generated at: `2026-12-25T18:06:07+00:00`
 - Generator: `polimex_module_knowledge`

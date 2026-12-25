@@ -96,6 +96,13 @@ show_card_image = False
    - Choose format (PDF/Excel)
    - Download access history
 
+### Days and hours
+
+The web cards, the badge and the events show days and hours in the time zone
+of the person signed in (**Timezone** in their preferences). Somebody who opens
+the shared link of a badge without an account reads it in the time zone of the
+badge's holder, or of the company's working hours when the holder has none.
+
 ### Features Available
 
 #### Card Information

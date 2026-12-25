@@ -456,21 +456,28 @@ class HrAttendanceRecalcRun(models.Model):
             # So it still happens, or these people would be the only ones on
             # the screen still showing what an older calculation said, with
             # nothing an operator could press to put it right.
+            speaking_to_them = self._for_the_operator()
             try:
                 with self.env.cr.savepoint():
-                    employee._recompute_daily_figures(
-                        self.date_from, self.date_to)
+                    note = self._note_of_days_not_measured(
+                        employee._recompute_daily_figures(self.date_from, self.date_to))
             except Exception:
+                note = speaking_to_them.env._(
+                    "The daily figures of this person could not be calculated "
+                    "again and stay as they were. Your system administrator "
+                    "can see what happened.")
                 _logger.warning(
                     "Could not refresh the daily figures of %s after the "
                     "rebuild was refused for them; their older figures stand.",
                     employee.display_name, exc_info=True)
-            self._refusal_on_employee(employee, refusal)
+            self._refusal_on_employee(employee, refusal, note)
             return
         try:
             with self.env.cr.savepoint():
-                result = employee._recalc_attendance_one(
-                    self.date_from, self.date_to, ctx)
+                # What cannot be measured stands on the person's line below.
+                result = employee.with_context(
+                    days_not_measured_are_reported=True,
+                )._recalc_attendance_one(self.date_from, self.date_to, ctx)
         except Exception as exc:
             # The savepoint has already undone everything this person's rebuild
             # wrote, and cleared the cache with it (_FlushingSavepoint.rollback,
@@ -486,7 +493,18 @@ class HrAttendanceRecalcRun(models.Model):
             employee,
             status=self._outcome_of(result or {}),
             result=result,
+            message=self._note_of_days_not_measured((result or {}).get('not_measured')),
         )
+
+    def _note_of_days_not_measured(self, days):
+        """What the operator reads about these days on the person's line."""
+        if not days:
+            return ''
+        env = self._for_the_operator().env
+        return env._(
+            "The daily figures could not be calculated and stay as they were "
+            "for: %(days)s. Your system administrator can see what happened.",
+            days=env['hr.employee']._name_days_not_measured(days))
 
     @staticmethod
     def _outcome_of(result):
@@ -528,16 +546,18 @@ class HrAttendanceRecalcRun(models.Model):
             person=employee.display_name,
         ))
 
-    def _refusal_on_employee(self, employee, refusal):
+    def _refusal_on_employee(self, employee, refusal, note=''):
         """Record that this person's attendance is not for us to rebuild.
 
         Nothing is broken here, so nothing is written to the log as if it
         were, and no traceback is kept. The reason was written for the
         operator by whoever refused - it says what to do instead - so it is
         passed on whole rather than cut to fit a column.
+
+        :param note: what else they have to know, about the daily figures
         """
         self.ensure_one()
-        reason = str(refusal)
+        reason = "\n\n".join(part for part in (str(refusal), note) if part)
         _logger.info(
             "Attendance rebuild %s: employee %s may not be rebuilt: %s",
             self.id, employee.id, reason)
@@ -765,6 +785,6 @@ class HrAttendanceRecalcLog(models.Model):
     )
     error_message = fields.Text(
         string='Reason', readonly=True,
-        help="Why this person's attendance was not rebuilt, and what to do "
-             "about it.",
+        help="Why this person's attendance was not rebuilt or which of their "
+             "days could not be calculated, and what to do about it.",
     )

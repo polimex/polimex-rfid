@@ -170,6 +170,23 @@ class HrAttendance(models.Model):
         ondelete={'rfid': 'set default'},
     )
 
+    @api.model
+    def _of_a_person_domain(self):
+        """The records of people, without core's own marks of missed days.
+
+        Core's absence detection writes a one-second 'technical' record at the
+        midnight of every no-show (hr_attendance.py:660,
+        _cron_absence_detection). It keeps its overtime books with it; nobody
+        came or left. Everything that reads attendance as presence asks here.
+
+        :return: a domain, a list to be put among other conditions
+        """
+        return [('in_mode', '!=', 'technical')]
+
+    def _of_a_person(self):
+        """Those of these records that _of_a_person_domain speaks of."""
+        return self.filtered_domain(self._of_a_person_domain())
+
     def _update_overtime(self, attendance_domain=None):
         """Core's overtime run, made to leave every figure of the day right.
 
@@ -497,8 +514,7 @@ class HrAttendance(models.Model):
             ('check_in', '>=', start),
             ('check_in', '<', self.check_in),
             ('check_out', '!=', False),
-            # Core's absence bookkeeping is no stay of the person's.
-            ('in_mode', '!=', 'technical'),
+            *self._of_a_person_domain(),
         ]).mapped('worked_hours'))
 
     def _settled_check_out(self):

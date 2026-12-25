@@ -30,10 +30,11 @@ What is promised (the owner's answers of 07.12.2026):
 import os
 import stat
 import sys
+from datetime import date
 from unittest.mock import patch
 
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tests import new_test_user, tagged
+from odoo.tests import freeze_time, new_test_user, tagged
 from odoo.tools import mute_logger
 
 from .common import (
@@ -190,6 +191,35 @@ class TestTheFileReachesAFolder(PayrollExportCase):
         with self.assertRaises(UserError) as refused:
             newer.action_deliver_again()
         self.assertIn("download only", str(refused.exception))
+
+    @freeze_time("2026-11-10 10:00:00")
+    def test_the_refusal_says_where_the_days_of_the_older_file_are(self):
+        """Ten days that did not reach payroll, and a newer file of three."""
+        profile = self.make_profile(delivery="folder", folder_path="/x", auto_run=True)
+        older = profile._make_run(
+            scheduled=True, period=(date(2026, 11, 1), date(2026, 11, 10))
+        )
+        older.state = "delivery_failed"
+        newer = profile._make_run()
+
+        def refusal():
+            with self.assertRaises(UserError) as refused:
+                older.action_deliver_again()
+            text = str(refused.exception)
+            self.assertIn(newer.name, text)
+            return text
+
+        self.assertIn("The next daily file holds its days", refusal())
+        profile.auto_run = False
+        self.assertIn("Raise 'Days back'", refusal())
+        profile.auto_run = True
+        # The schedule has handed over everything up to the ninth.
+        profile._make_run(
+            scheduled=True, period=(date(2026, 11, 9), date(2026, 11, 9))
+        ).started = "2026-11-01 10:00:00"
+        self.assertIn("Raise 'Days back'", refusal())
+        newer.period_from = older.period_from
+        self.assertIn("it holds these days too", refusal())
 
     def test_a_file_not_made_since_does_not_block_delivering_again(self):
         """The hourly retry could not make a file: the one not delivered is

@@ -78,6 +78,40 @@ class TestTheDemoKeepsWorking(TransactionCase):
         self.Demo._cron_simulate()
         self.assertEqual(self._passages_since(two_hours_ago), added)
 
+    def test_a_day_marked_as_missed_is_not_a_day_entered_by_hand(self):
+        """The task stood still over midnight and core marked the day missed.
+
+        The people still come through the doors that day; whoever has a stay
+        somebody typed in does not.
+        """
+        now = fields.Datetime.now()
+        since = now - timedelta(days=6)
+        self.env["hr.attendance"].search([("check_in", ">", since)]).unlink()
+        day, _people, present = max(
+            self.Demo._demo_days(since, now), key=lambda found: len(found[2])
+        )
+        came = [employee for employee, _card, doors in present if doors]
+        missed, typed = came[:2]
+        midnight = fields.Datetime.to_datetime(day)
+        self.env["hr.attendance"].create(
+            [
+                {
+                    "employee_id": person.id,
+                    "check_in": midnight,
+                    "check_out": midnight + timedelta(seconds=1),
+                    "in_mode": mode,
+                    "out_mode": mode,
+                }
+                for person, mode in ((missed, "technical"), (typed, "manual"))
+            ]
+        )
+
+        days = {found[0]: found[2] for found in self.Demo._demo_days(since, now)}
+
+        in_that_day = [employee for employee, _card, _doors in days[day]]
+        self.assertIn(missed, in_that_day)
+        self.assertNotIn(typed, in_that_day)
+
     def test_the_demo_hardware_answers_what_it_is_asked(self):
         """The list of commands of the demo shows hardware that answers, not a queue that only grows."""
         self.env.ref("hr_rfid.demo_ctrl_icon110").synchronize_clock_cmd()

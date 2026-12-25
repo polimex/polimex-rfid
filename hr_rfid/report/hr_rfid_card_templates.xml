@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <template id="card_barcode_report_template_foldable_badge">
             <div class="o_card_barcode_foldable_badge_container">
                 <div class="row">
@@ -16,10 +15,10 @@
                                 Access Control Badge
                             </h5>
                                 <div class="text-center o_card_barcode_foldable_badge_font_small">
-                                    <span itemprop="startDate" t-esc="card.activate_on.date()" class="font-weight-bold"/>
+                                    <span itemprop="startDate" t-esc="card.activate_on" class="font-weight-bold" t-options="{&quot;widget&quot;: &quot;datetime&quot;, &quot;date_only&quot;: True}"/>
                                     <span itemprop="startDateTime" t-esc="card.activate_on" class="font-weight-bold" t-options="{&quot;widget&quot;: &quot;datetime&quot;, &quot;time_only&quot;: True, &quot;hide_seconds&quot;: True}"/>
                                     <span class="fa fa-arrow-right o_card_barcode_foldable_badge_font_faded"/>
-                                    <span t-if="card.deactivate_on" itemprop="endDate" t-esc="card.deactivate_on.date()" class="font-weight-bold"/>
+                                    <span t-if="card.deactivate_on" itemprop="endDate" t-esc="card.deactivate_on" class="font-weight-bold" t-options="{&quot;widget&quot;: &quot;datetime&quot;, &quot;date_only&quot;: True}"/>
                                     <span t-else="">Unlimited</span>
                                     <span itemprop="endDateTime" t-esc="card.deactivate_on" class="font-weight-bold" t-options="{&quot;widget&quot;: &quot;datetime&quot;, &quot;time_only&quot;: True, &quot;hide_seconds&quot;: True}"/>
                                     <br/>
@@ -119,5 +118,4 @@
             </t>
             <t t-else="" t-esc="partner.name"/>
         </template>
-    </data>
 </odoo>

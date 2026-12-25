@@ -16,7 +16,7 @@ from datetime import date
 
 from lxml import etree
 
-from odoo.tests.common import new_test_user, tagged
+from odoo.tests.common import freeze_time, new_test_user, tagged
 from odoo.tools.misc import file_path
 from odoo.tools.safe_eval import safe_eval
 
@@ -568,6 +568,12 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
         self.assertEqual(line["samootluchka"], 7)
         self.assertEqual(line["hours_summary"].split("/")[1], "56")
 
+        # Eight hours on the 12th all the same: shown, and of the norm.
+        self._day(self.employee_2, "2026-03-12", actual_work_time=8)
+        line = self._line(self.employee_2)
+        self.assertEqual(line["days"][10:13], ["", "8", ""])
+        self.assertEqual(line["hours_summary"].split("/")[1], "64")
+
     def test_a_person_who_left_before_the_month_is_not_on_its_sheet(self):
         """NEGATIVE: the contract ended on 20 February; the March sheet does
         not list the person."""
@@ -594,6 +600,105 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
 
         self.assertEqual(set(line["days"][:19]), {""})
         self.assertEqual(line["days"][19], "С")
+
+    # -- A day is missed once it is over -------------------------------------
+
+    def test_a_day_not_over_yet_is_not_missed(self):
+        """Printed on Wednesday 11 March at half past ten in the evening:
+        Monday and Tuesday are missed, Wednesday and what is to come are blank,
+        and the norm is still the whole month's."""
+        whole_month = self._line(self.employee_1)["hours_summary"].split("/")[1]
+        with freeze_time("2026-03-11 20:30:00"):  # 22:30 in Sofia
+            line = self._line(self.employee_1)
+
+        self.assertEqual(line["days"][8:10], ["С", "С"])
+        self.assertEqual(line["days"][10:13], ["", "", ""])
+        self.assertEqual(line["days"][13:15], ["Н", "Н"], "days off are known ahead")
+        self.assertEqual(line["samootluchka"], line["days"][:10].count("С"))
+        self.assertEqual(line["hours_summary"].split("/")[1], whole_month)
+
+    def test_the_day_is_over_at_the_midnight_of_the_person(self):
+        """Half past midnight on Thursday in Sofia is still Wednesday in London."""
+        with freeze_time("2026-03-11 22:30:00"):
+            line = self._line(self.employee_1)
+
+        self.assertEqual(line["days"][10:12], ["С", ""])
+
+    def test_the_hours_and_the_time_off_of_today_and_after_are_shown(self):
+        """NEGATIVE: only the missing is left blank."""
+        with freeze_time("2026-03-11 10:00:00"):
+            self._day(self.employee_1, date(2026, 3, 11), actual_work_time=3)
+            leave = self.env["hr.leave"].create(
+                {
+                    "employee_id": self.employee_1.id,
+                    "holiday_status_id": self.leave_type_regular.id,
+                    "request_date_from": "2026-03-12",
+                    "request_date_to": "2026-03-12",
+                }
+            )
+            leave.action_approve()
+            line = self._line(self.employee_1)
+
+        self.assertEqual(line["days"][10:13], ["3", "О", ""])
+
+    def test_whoever_chooses_their_hours_misses_no_day(self):
+        """A flexible schedule, or none: no hours are expected on any one day."""
+        flexible = self.env["resource.calendar"].create(
+            {
+                "name": "Forty hours a week",
+                "tz": "Europe/Sofia",
+                "company_id": self.company.id,
+                "flexible_hours": True,
+                "hours_per_day": 8,
+                "hours_per_week": 40,
+            }
+        )
+        for schedule in (flexible, self.env["resource.calendar"]):
+            with self.subTest(schedule=schedule.name):
+                self.employee_1.resource_calendar_id = schedule
+                self.env["hr.attendance.extra"].search(
+                    [("employee_id", "=", self.employee_1.id)]
+                ).unlink()
+                self._day(self.employee_1, date(2026, 3, 10), actual_work_time=6)
+
+                line = self._line(self.employee_1)
+
+                self.assertEqual(line["samootluchka"], 0)
+                self.assertEqual(line["days"][8:11], ["", "6", ""])
+                if not schedule:
+                    self.assertEqual(
+                        line["days"][13:16], ["Н", "Н", ""], "the company's days off"
+                    )
+                self.assertEqual(
+                    line["hours_summary"].split("/")[1],
+                    str((31 - line["pochivni"]) * 8),
+                    "the days left blank are of the norm",
+                )
+
+    def test_the_schedule_of_each_day_says_whether_it_could_be_missed(self):
+        """On fixed hours until the 10th and on flexible ones from the 11th."""
+        self._contract(self.employee_1, date(2026, 1, 1))
+        self.employee_1.create_version(
+            {
+                "date_version": date(2026, 3, 11),
+                "resource_calendar_id": self.env["resource.calendar"]
+                .create(
+                    {
+                        "name": "Own hours",
+                        "tz": "Europe/Sofia",
+                        "company_id": self.company.id,
+                        "flexible_hours": True,
+                        "hours_per_day": 8,
+                        "hours_per_week": 40,
+                    }
+                )
+                .id,
+            }
+        )
+
+        line = self._line(self.employee_1)
+
+        self.assertEqual(line["days"][8:12], ["С", "С", "", ""])
 
     def test_a_person_hired_after_the_month_is_not_on_its_sheet(self):
         """NEGATIVE: hired on 20 March, the person is not on the February
@@ -726,6 +831,23 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
 
         self.assertEqual(line["days"][9], "4")
         self.assertEqual(line["partial"], 4.0)
+
+    def test_a_morning_off_approved_afterwards_is_no_lateness(self):
+        """In at eleven on Tuesday; until the request for the morning is
+        approved it is three hours late, and again once it is refused."""
+        self._came_and_counted("2026-03-10", "09:00:00", "15:00:00")
+        day = self.env["hr.attendance.extra"].search(
+            [("employee_id", "=", self.employee_1.id)]
+        )
+        self.assertAlmostEqual(day.late_time, 3.0, 2)
+
+        leave = self._hours_off(self._hourly_type(), "2026-03-10", 8, 11)
+        self.assertEqual(leave.state, "validate")
+        self.assertAlmostEqual(day.late_time, 0.0, 2)
+        self.assertAlmostEqual(day.theoretical_work_time, 5.0, 2)
+
+        leave.action_refuse()
+        self.assertAlmostEqual(day.late_time, 3.0, 2)
 
     def test_coming_after_lunch_misses_four_hours_not_five(self):
         """At work 13:00-17:00 without any time off, on an 08:00-17:00 day

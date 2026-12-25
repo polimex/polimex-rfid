@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-12-22 22:52\n"
+"PO-Revision-Date: 2026-12-25 19:57\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: Polimex Dev Team <odoo@polimex.co>\n"
 "Language: bg\n"
@@ -249,6 +249,7 @@ msgstr "Обзорен бюлетин"
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_legal_rate__display_name
 #: model:ir.model.fields,field_description:hr_attendance_late.field_resource_calendar__display_name
+#: model:ir.model.fields,field_description:hr_attendance_late.field_resource_calendar_leaves__display_name
 msgid "Display Name"
 msgstr "Име за показване"
 
@@ -415,6 +416,11 @@ msgstr ""
 "        Забележка: Използва се за нощен труд през почивните дни, нощни смени на официални празници или спешни повиквания."
 
 #. module: hr_attendance_late
+#: model:ir.model.fields,field_description:hr_attendance_late.field_hr_employee__day_off_measured_from
+msgid "First Calculated Day Off"
+msgstr "Първи изчислен ден в почивка"
+
+#. module: hr_attendance_late
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_attendance_extra__first_in
 msgid "First In"
 msgstr "Първо влизане"
@@ -443,38 +449,38 @@ msgstr ""
 msgid ""
 "Hours the employee arrived late to work.\n"
 "        \n"
-"        • Calculation: Time between scheduled start and actual first check-in\n"
+"        • Calculation: Time between scheduled start and actual first check-in, without approved time off\n"
 "        • Format: Hours in decimal format (e.g., 0.25 = 15 minutes late)\n"
 "        • Threshold: Based on department's late arrival tolerance settings\n"
 "        \n"
 "        Note: May affect attendance bonuses or result in deductions depending on company policy."
 msgstr ""
-"Часове, в които служителят е закъснял за работа.\n"
+"Часове, с които служителят е закъснял за работа.\n"
 "        \n"
-"        - Изчисляване: Време между планираното начало и действителното първо регистриране\n"
-"        - Формат: 0,25 = 15 минути закъснение)\n"
-"        - Праг: Въз основа на настройките за толерантност на закъснението на отдела\n"
+"        • Изчисление: времето между планираното начало и действителното първо влизане, без одобрена почивка\n"
+"        • Формат: часове в десетичен формат (напр. 0.25 = 15 минути закъснение)\n"
+"        • Праг: според настройките на отдела за допустимо закъснение\n"
 "        \n"
-"        Забележка: Може да повлияе на бонусите за присъствие или да доведе до удръжки в зависимост от политиката на компанията."
+"        Забележка: Може да повлияе на бонусите за присъствие или да доведе до удръжки според фирмената политика."
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__early_leave_time
 msgid ""
 "Hours the employee left work early.\n"
 "        \n"
-"        • Calculation: Time between actual last check-out and scheduled end time\n"
+"        • Calculation: Time between actual last check-out and scheduled end time, without approved time off\n"
 "        • Format: Hours in decimal format (e.g., 0.5 = 30 minutes early)\n"
 "        • Impact: May result in reduced pay or attendance penalties\n"
 "        \n"
 "        Note: Early departures without approval may affect performance evaluations."
 msgstr ""
-"Часове, в които служителят е напуснал работа по-рано.\n"
+"Часове, с които служителят си е тръгнал по-рано от работа.\n"
 "        \n"
-"        - Изчисляване: Времето между действителното последно напускане и планираното време за приключване на работа\n"
-"        - Формат: 0,5 = 30 минути по-рано)\n"
-"        - Въздействие: Може да доведе до намаляване на заплатата или санкции за присъствие\n"
+"        • Изчисление: времето между действителното последно излизане и планирания край, без одобрена почивка\n"
+"        • Формат: часове в десетичен формат (напр. 0.5 = 30 минути по-рано)\n"
+"        • Последици: може да доведе до намалено заплащане или санкции, свързани с присъствието\n"
 "        \n"
-"        Забележка: Ранното напускане без одобрение може да повлияе на оценката на изпълнението."
+"        Забележка: Преждевременното напускане без одобрение може да повлияе на оценката на изпълнението."
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__overtime
@@ -577,6 +583,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_legal_rate__id
 #: model:ir.model.fields,field_description:hr_attendance_late.field_resource_calendar__id
+#: model:ir.model.fields,field_description:hr_attendance_late.field_resource_calendar_leaves__id
 msgid "ID"
 msgstr "ID"
 
@@ -699,6 +706,11 @@ msgstr "Стойност на KPI за неявяване"
 #: model:ir.model.fields,field_description:hr_attendance_late.field_digest_digest__kpi_hr_rfid_att_overtime_value
 msgid "Kpi Hr Rfid Att Overtime Value"
 msgstr "Стойност на КПИ за извънреден труд"
+
+#. module: hr_attendance_late
+#: model:ir.model.fields,field_description:hr_attendance_late.field_hr_employee__day_off_measured_to
+msgid "Last Calculated Day Off"
+msgstr "Последен изчислен ден в почивка"
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_attendance_extra__last_out
@@ -940,12 +952,12 @@ msgstr "За Ден"
 #: model:ir.actions.act_window,name:hr_attendance_late.recompute_extra_attendance
 #: model:ir.actions.act_window,name:hr_attendance_late.recompute_extra_attendance_menu
 msgid "Recompute Extra Attendance"
-msgstr "Преизчисляване на разшиереното присъствие"
+msgstr "Преизчисляване на разширеното присъствие"
 
 #. module: hr_attendance_late
 #: model:ir.actions.act_window,name:hr_attendance_late.act_wizard_recompute_extra_attendance
 msgid "Recompute Extra Attendances"
-msgstr "Преизчисляване на разшиереното присъствие"
+msgstr "Преизчисляване на разширеното присъствие"
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_legal_rate__currency_id
@@ -955,6 +967,11 @@ msgid ""
 msgstr ""
 "Приложимо само за адитивни коефициенти на суми (напр. надбавката за нощна "
 "смяна на час). Множителите не го вземат предвид."
+
+#. module: hr_attendance_late
+#: model:ir.model,name:hr_attendance_late.model_resource_calendar_leaves
+msgid "Resource Time Off Detail"
+msgstr "Детайли на отсъствието на ресурса"
 
 #. module: hr_attendance_late
 #: model:ir.model,name:hr_attendance_late.model_resource_calendar
@@ -1038,6 +1055,28 @@ msgstr ""
 "        Забележка: По-ранните дати ще включат повече исторически данни в изчислението."
 
 #. module: hr_attendance_late
+#. odoo-python
+#: code:addons/hr_attendance_late/models/hr_attendance.py:0
+msgid ""
+"The attendance is saved, but the daily figures could not be calculated and "
+"stay as they were for: %(days)s. Your system administrator can see what "
+"happened."
+msgstr ""
+"Присъствието е запазено, но дневните стойности не можаха да бъдат изчислени "
+"и остават без промяна за: %(days)s. Вашият системен администратор може да "
+"провери какво се случи."
+
+#. module: hr_attendance_late
+#. odoo-python
+#: code:addons/hr_attendance_late/wizards/hr_attendance_extra_wizard.py:0
+msgid ""
+"The daily figures could not be calculated and stay as they were for: "
+"%(days)s. Your system administrator can see what happened."
+msgstr ""
+"Дневните стойности не можаха да бъдат изчислени и остават без промяна за: "
+"%(days)s. Вашият системен администратор може да провери какво се случи."
+
+#. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__department_id
 msgid ""
 "The department of the employee (automatically filled).\n"
@@ -1076,6 +1115,28 @@ msgstr ""
 "        Забележка: Използва се за свързване на данните за присъствие с работните графици на служителите и настройките на отдела."
 
 #. module: hr_attendance_late
+#: model:ir.model.fields,help:hr_attendance_late.field_hr_employee__day_off_measured_from
+msgid ""
+"The first scheduled day calculated with no daily figures because of time off"
+" or a public holiday. When the time off is refused, the figures come back "
+"from this day on."
+msgstr ""
+"Първият планиран ден, изчислен без дневни стойности поради почивка или "
+"официален празник. Когато почивката бъде отказана, стойностите се "
+"възстановяват от този ден нататък."
+
+#. module: hr_attendance_late
+#: model:ir.model.fields,help:hr_attendance_late.field_hr_employee__day_off_measured_to
+msgid ""
+"The last scheduled day calculated with no daily figures because of time off "
+"or a public holiday. For an archived employee, no figures come back after "
+"it."
+msgstr ""
+"Последният планиран ден, изчислен без дневни стойности поради почивка или "
+"официален празник. За архивиран служител след него не се възстановяват "
+"стойности."
+
+#. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__for_date
 msgid ""
 "The specific date for which attendance calculations are performed.\n"
@@ -1093,6 +1154,19 @@ msgstr ""
 "        • Ефект: Всички изчисления на работното време се базират на записите за присъствие от тази дата\n"
 "\n"
 "        Забележка: Това е основната дата, използвана за отчетност и изчисления на работното време."
+
+#. module: hr_attendance_late
+#. odoo-python
+#: code:addons/hr_attendance_late/models/resource_calendar_leaves.py:0
+msgid ""
+"The time off is saved, but the attendance figures were not calculated again "
+"for: %(days)s. Ask an attendance administrator to use Recompute Extra "
+"Attendance for them, with Overwrite Existing on."
+msgstr ""
+"Почивката е запазена, но стойностите за присъствието не са преизчислени за: "
+"%(days)s. Помолете администратор на присъствията да използва „Преизчисляване"
+" на разширеното присъствие“ за тези дни с включена опция „Презаписване на "
+"съществуващ“."
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_attendance_extra__theoretical_work_time

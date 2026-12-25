@@ -52,6 +52,10 @@ The columns follow the NSI template of the attendance sheet
   **Contract Start Date** (and the end date for a person who left) on the
   employee; an employee without contract dates is on every month's sheet
   while active.
+- **Absence ("С")** is a working day that is over, with no hours and no leave.
+  Today and the days to come stay blank until then. A person on a flexible
+  schedule, or with none, has no hours to miss on any one day: a day without
+  presence is blank.
 - **Days off ("Н")** are those of the working schedule the person had in that
   month, so a schedule changed later does not change the sheet of a past
   month.

@@ -66,7 +66,13 @@ Every day, the schedule checks each hour which exports are due: an export that
 runs every day gets its file at the first check after its hour, on the
 company's wall clock. For a late hour such as 23:30 that check is after
 midnight; it serves the hour of the day before, and its file, like every file,
-holds the days counted back from the moment it is made. Once a
+holds the days counted back from the moment it is made. When the last file the
+schedule handed over is older than that, the next one starts from the last day
+in it, so a server or a folder that was down for a week loses no days. While
+the schedule has handed over no file yet, the next one starts from the first
+day of the files that failed. An export switched off and on again starts no
+earlier than *Days back* before the day it was switched on: the days before
+that are made by hand, with a larger *Days back* and *Generate now*. Once a
 file was handed over (made by hand or by the schedule) after the hour last
 passed, there is no second one until the hour passes again; a file made by
 hand before the hour does not count for it. A new export set to run every day
@@ -145,11 +151,12 @@ overrides:
 
 The rows come from ``_rows_passes`` and ``_rows_attendance`` (one row per
 person and local day, of the people of the export's company, including those
-who left). A pass belongs to the company of its door (the company of the
-reader's controller, or of the module a barcode reader is on, as the RFID set
-scopes its events), whichever company employs the person; its way, in or out, is ``_direction()`` of the event - the
-reader's direction, or the work code of a reader that takes work codes. A pass
-without a way is left out. Times are in each person's local time - the time
+who left; a day nobody came has no row). A pass belongs to the company of its
+door (the company of the reader's controller, or of the module a barcode reader
+is on, as the RFID set scopes its events), whichever company employs the
+person; its way, in or out, is ``_direction()`` of the event - the reader's
+direction, or the work code of a reader that takes work codes. A pass without a
+way is left out. Times are in each person's local time - the time
 zone of the employee, as the attendance of the RFID set reads it. A person
 whose number cannot go into the file is left out whole, not pass by pass.
 

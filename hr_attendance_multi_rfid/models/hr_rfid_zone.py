@@ -190,7 +190,7 @@ class HrRfidZone(models.Model):
                 # inside already and nothing changes - and the passage says
                 # that instead of claiming a check-in nobody made.
                 if event:
-                    moved_by = person.last_attendance_id
+                    moved_by = person._last_stay()
                     if moved_by.check_out and moved_by.check_out < event.event_time:
                         check.with_context(no_validity_check=True, rfid_machinery_write=True).write({
                             'check_in': event.event_time
@@ -283,11 +283,7 @@ class HrRfidZone(models.Model):
                     # person typed is theirs and is not moved, and neither is
                     # an older stay behind it: that would run over the typed
                     # one, also while it is open or ends after this exit.
-                    last_att_id = self.env['hr.attendance'].search([
-                        ('check_in', '<=', event.event_time),
-                        ('in_mode', '!=', 'technical'),
-                        ('employee_id', '=', person.id),
-                    ], order='check_in desc', limit=1).filtered(
+                    last_att_id = person._last_stay(event.event_time).filtered(
                         lambda a: a.in_mode == 'rfid' and a.check_out and a.check_out < event.event_time)
                     
                     # Only update if the event is within 8 hours of the last check-out
@@ -322,8 +318,10 @@ class HrRfidZone(models.Model):
                     checkin.with_context(from_event=True, no_validity_check=True).write({
                         'check_out': fields.Datetime.now()
                     })
-                elif zone.overwrite_check_out and person.last_attendance_id:
-                    # Update the last attendance if zone allows it
+                elif zone.overwrite_check_out and person.last_attendance_id._of_a_person():
+                    # Update the last attendance if zone allows it. When a day
+                    # was missed since, core's mark of it is the last one, and
+                    # the stay before that day did not last until now.
                     person.last_attendance_id.with_context(from_event=True, no_validity_check=True).write({
                         'check_out': fields.Datetime.now()
                     })

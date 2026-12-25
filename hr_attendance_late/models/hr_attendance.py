@@ -12,7 +12,7 @@ class HrAttendance(models.Model):
     def create(self, vals_list):
         res = super().create(vals_list)
         employee_dates = self._get_employee_dates_for_recalc(res)
-        self._batch_update_extra_attendance(employee_dates)
+        self._measure_after_a_change(employee_dates)
         return res
 
     def write(self, vals):
@@ -23,14 +23,27 @@ class HrAttendance(models.Model):
             employee_dates_after = self._get_employee_dates_for_recalc(self)
             for emp, dates in employee_dates_after.items():
                 employee_dates_before[emp] |= dates
-            self._batch_update_extra_attendance(employee_dates_before)
+            self._measure_after_a_change(employee_dates_before)
 
         return result
 
     def unlink(self):
         employee_dates = self._get_employee_dates_for_recalc(self)
-        super().unlink()
-        self._batch_update_extra_attendance(employee_dates)
+        result = super().unlink()
+        self._measure_after_a_change(employee_dates)
+        return result
+
+    def _measure_after_a_change(self, employee_dates):
+        """Measure these days; a person who changed them learns what failed.
+        A passage through a door has nobody at a screen (it comes with sudo); a
+        rebuild says it on the line of the person."""
+        failed = self._batch_update_extra_attendance(employee_dates)
+        if failed and not self.env.su and not self.env.context.get('days_not_measured_are_reported'):
+            self.env['hr.employee']._warn_on_the_screen(self.env._(
+                "The attendance is saved, but the daily figures could not be "
+                "calculated and stay as they were for: %(days)s. Your system "
+                "administrator can see what happened.",
+                days=self.env['hr.employee']._name_days_not_measured(failed)))
 
     def _get_employee_dates_for_recalc(self, attendances):
         """Group attendances by employee and collect unique dates.
@@ -46,7 +59,7 @@ class HrAttendance(models.Model):
         employee_dates = defaultdict(set)
         for attendance in attendances:
             employee = attendance.employee_id
-            if attendance.in_mode == 'technical':
+            if not attendance._of_a_person():
                 # Core's mark of a day nobody came, put at its midnight: it is
                 # about that day, not about the shift that ends in it.
                 employee_dates[employee].add(employee._local_day(attendance.check_in))
@@ -64,22 +77,30 @@ class HrAttendance(models.Model):
         return employee_dates
 
     def _batch_update_extra_attendance(self, employee_dates):
-        """Batch update attendance extra data for multiple employees and dates.
+        """Measure days again: people with the same days together, days in a
+        row at once, and none of those between two days that are apart.
 
         Args:
             employee_dates (dict): {employee: set(dates)}
+
+        Returns:
+            list: (employee id, date) of the days that could not be measured
         """
         # Skip if we're in a migration context to avoid recursive calls
         if self.env.context.get('migration_mode'):
-            return
+            return []
 
+        people_by_period = {}
         for employee, dates in employee_dates.items():
-            if not dates:
-                continue
-            min_date = min(dates)
-            max_date = max(dates)
-            employee.with_context(migration_mode=True).update_extra_attendance_data(
-                from_datetime=min_date,
-                to_datetime=max_date,
-                overwrite_existing=True
-            )
+            # Days in a row differ from their place in the order by the same.
+            in_a_row = defaultdict(list)
+            for place, day in enumerate(sorted(dates)):
+                in_a_row[day - timedelta(days=place)].append(day)
+            for period in in_a_row.values():
+                key = period[0], period[-1]
+                people_by_period[key] = people_by_period.get(key, employee) | employee
+        not_measured = []
+        for (first, last), people in sorted(people_by_period.items(), key=lambda item: item[0]):
+            not_measured += people.with_context(migration_mode=True).update_extra_attendance_data(
+                first, last, overwrite_existing=True)
+        return not_measured

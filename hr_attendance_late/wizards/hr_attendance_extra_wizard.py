@@ -72,8 +72,13 @@ class WizardHrEmployee(models.TransientModel):
 
 
     def execute(self):
-        self.employee_ids.update_extra_attendance_data(self.start_date, self.end_date,
-                                                       overwrite_existing=self.overwrite_existing)
+        failed = self.employee_ids.update_extra_attendance_data(
+            self.start_date, self.end_date, overwrite_existing=self.overwrite_existing)
+        if failed:
+            self.env['hr.employee']._warn_on_the_screen(self.env._(
+                "The daily figures could not be calculated and stay as they were "
+                "for: %(days)s. Your system administrator can see what happened.",
+                days=self.env['hr.employee']._name_days_not_measured(failed)))
         # return {"type": "ir.actions.act_window_close"}
         res = self.env['ir.actions.act_window']._for_xml_id('hr_attendance_late.hr_attendance_extra_action')
         # res.update(

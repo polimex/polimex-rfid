@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-11-16 13:24\n"
+"PO-Revision-Date: 2026-12-25 20:00\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -37,6 +37,12 @@ msgstr ""
 "%(count)s persoane au avut evenimente de acces care nu au generat nicio "
 "prezență, astfel încât prezența lor pentru perioada respectivă a fost "
 "ștearsă și nu a fost repusă: %(people)s."
+
+#. module: hr_attendance_multi_rfid
+#. odoo-python
+#: code:addons/hr_attendance_multi_rfid/models/hr_employee.py:0
+msgid "%(days)s and %(count)s more"
+msgstr "%(days)s și încă %(count)s"
 
 #. module: hr_attendance_multi_rfid
 #: model_terms:ir.ui.view,arch_db:hr_attendance_multi_rfid.res_config_settings_view_form_forgotten_badge
@@ -1060,6 +1066,26 @@ msgid "The company this rebuild was started for."
 msgstr "Compania pentru care a fost pornită această reconstruire."
 
 #. module: hr_attendance_multi_rfid
+#. odoo-python
+#: code:addons/hr_attendance_multi_rfid/models/attendance_recalc_run.py:0
+msgid ""
+"The daily figures could not be calculated and stay as they were for: "
+"%(days)s. Your system administrator can see what happened."
+msgstr ""
+"Cifrele zilnice nu au putut fi calculate și au rămas neschimbate pentru: "
+"%(days)s. Administratorul de sistem poate vedea ce s-a întâmplat."
+
+#. module: hr_attendance_multi_rfid
+#. odoo-python
+#: code:addons/hr_attendance_multi_rfid/models/attendance_recalc_run.py:0
+msgid ""
+"The daily figures of this person could not be calculated again and stay as "
+"they were. Your system administrator can see what happened."
+msgstr ""
+"Cifrele zilnice ale acestei persoane nu au putut fi calculate din nou și au "
+"rămas neschimbate. Administratorul de sistem poate vedea ce s-a întâmplat."
+
+#. module: hr_attendance_multi_rfid
 #: model:ir.model.constraint,message:hr_attendance_multi_rfid.constraint_resource_calendar_forgotten_badge_hours_not_negative
 msgid ""
 "The hours for a forgotten badge cannot be negative. Enter 0 to credit the "
@@ -1328,10 +1354,13 @@ msgstr "Motivul necontorizării"
 
 #. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,help:hr_attendance_multi_rfid.field_hr_attendance_recalc_log__error_message
-msgid "Why this person's attendance was not rebuilt, and what to do about it."
+msgid ""
+"Why this person's attendance was not rebuilt or which of their days could "
+"not be calculated, and what to do about it."
 msgstr ""
-"Motivul pentru care prezența acestei persoane nu a fost reconstruită și ce "
-"trebuie făcut în legătură cu acest lucru."
+"De ce prezența acestei persoane nu a fost reconstruită sau care dintre "
+"zilele sale nu au putut fi calculate și ce trebuie făcut în această "
+"privință."
 
 #. module: hr_attendance_multi_rfid
 #: model_terms:ir.ui.view,arch_db:hr_attendance_multi_rfid.hr_attendance_view_filter_inherit
@@ -1354,3 +1383,13 @@ msgstr "Se lucrează la"
 #: model:ir.model,name:hr_attendance_multi_rfid.model_hr_rfid_zone
 msgid "Zone"
 msgstr "Zonă"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_attendance_multi_rfid
+msgid "RFID Attendance"
+msgstr "Prezență RFID"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_attendance_multi_rfid
+msgid "Manage employee attendance"
+msgstr "Gestionați prezența angajaților"

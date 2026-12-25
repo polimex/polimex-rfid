@@ -2,7 +2,7 @@
 id: hr_rfid_demo
 title: RFID Demo Data
 module: hr_rfid_demo
-module_version: 19.0.1.2.2
+module_version: 19.0.1.2.4
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,8 +12,8 @@ audience:
 companion_doc: llms.txt
 summary: 'A demo company that keeps working: passages, attendance, lateness and overtime for the RFID
   set, day after day'
-last_updated: '2026-11-19'
-source_digest: sha256:37e14f8e39d98491069e7f99040a1066b87175e9d65d7ac90c532b5698762c90
+last_updated: '2026-12-25'
+source_digest: sha256:50cef61cbab91f99861de5bcd3545fd26331ebd8a87985238bd5fccdfa03e354
 depends:
 - hr_rfid
 - hr_attendance_multi_rfid
@@ -23,9 +23,11 @@ entities:
   primary: hr.rfid.demo
   related:
   - hr.employee
+  - hr.rfid.command
 keywords:
 - after
 - attendance
+- command
 - company
 - demo
 - employee
@@ -43,7 +45,7 @@ installable: true
 application: false
 auto_install: false
 counts:
-  models: 2
+  models: 3
   views: 0
   access_rules: 0
   record_rules: 0
@@ -58,7 +60,7 @@ chunking:
 ---
 
 
-# RFID Demo Data - `hr_rfid_demo` v19.0.1.2.2
+# RFID Demo Data - `hr_rfid_demo` v19.0.1.2.4
 
 A demo company that keeps working: passages, attendance, lateness and overtime for the RFID set, day after day
 
@@ -70,7 +72,7 @@ A demo company that keeps working: passages, attendance, lateness and overtime f
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_demo`
-- **Version**: `19.0.1.2.2`
+- **Version**: `19.0.1.2.4`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -205,7 +207,7 @@ Installation requirements and configuration entry points. Use this section to an
 Each model below is an atomic concept: one H3 per model. Inherited models (extending core) are marked explicitly.
 
 ### `hr.rfid.demo` <a id='model-hr-rfid-demo'></a>
-Python class `HrRfidDemo` in `models/hr_rfid_demo.py:97`.  AbstractModel.  Description: *RFID demo simulation*.
+Python class `HrRfidDemo` in `models/hr_rfid_demo.py:100`.  AbstractModel.  Description: *RFID demo simulation*.
 
 #### Notable methods
 
@@ -235,7 +237,7 @@ Python class `HrRfidDemo` in `models/hr_rfid_demo.py:97`.  AbstractModel.  Descr
   - The demo people get an hourly cost, so the labour cost has figures.
   - effects: `sudo`
   - touches: `hr.attendance.extra`, `hr.employee`
-- **`_demo_report(self, webstack, ctrl, reader, card, moment, event_n, data=NO_DATA)`** - decorators: `@api.model`
+- **`_demo_report(self, webstack, ctrl, reader, card, moment, event_n, data=NO_DATA, place=1)`** - decorators: `@api.model`
   - One report of the demo module, as the device sends it.
   - effects: `with_context`
 - **`_demo_days(self, since, until)`** - decorators: `@api.model`
@@ -267,7 +269,17 @@ Python class `HrRfidDemo` in `models/hr_rfid_demo.py:97`.  AbstractModel.  Descr
 - *11 more not listed*
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_rfid_demo.py:921`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_rfid_demo.py:940`.  Model.  Inherits: `hr.employee`.
+
+### `hr.rfid.command` <a id='model-hr-rfid-command'></a>
+Python class `HrRfidCommand` in `models/hr_rfid_demo.py:987`.  Model.  Inherits: `hr.rfid.command`.
+
+#### Notable methods
+
+- **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
+  - A door opened from the screen of the demo is answered at once.
+  - calls `super() `create``
+  - touches: `hr.rfid.demo`
 
 
 ## Module Constants <a id='constants'></a>
@@ -301,13 +313,14 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`POWER_ON`** *(scalar)* = `30`  - line 80
 - **`CREDIT_REQUEST`** *(scalar)* = `64`  - line 81
 - **`SALE`** *(scalar)* = `47`  - line 82
-- **`CREDIT_RETURNED`** *(scalar)* = `49`  - line 83
-- **`NO_DATA`** *(scalar)* = `'00000000000000'`  - line 85
-- **`NO_CARD`** *(scalar)* = `'0000000000'`  - line 86
-- **`VENDING_STARTING_CREDIT`** *(scalar)* = `30.0`  - line 89
-- **`WAY_IN`** *(scalar)* = `1`  - line 92
-- **`WAY_OUT`** *(scalar)* = `2`  - line 93
-- **`SEED`** *(scalar)* = `20261113`  - line 94
+- **`EVENT_MEMORY_PLACES`** *(scalar)* = `3000`  - line 85
+- **`CREDIT_RETURNED`** *(scalar)* = `49`  - line 86
+- **`NO_DATA`** *(scalar)* = `'00000000000000'`  - line 88
+- **`NO_CARD`** *(scalar)* = `'0000000000'`  - line 89
+- **`VENDING_STARTING_CREDIT`** *(scalar)* = `30.0`  - line 92
+- **`WAY_IN`** *(scalar)* = `1`  - line 95
+- **`WAY_OUT`** *(scalar)* = `2`  - line 96
+- **`SEED`** *(scalar)* = `20261113`  - line 97
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -360,6 +373,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_demo`
-- Source digest: `sha256:37e14f8e39d98491069e7f99040a1066b87175e9d65d7ac90c532b5698762c90`
-- Generated at: `2026-11-19T16:38:03+00:00`
+- Source digest: `sha256:50cef61cbab91f99861de5bcd3545fd26331ebd8a87985238bd5fccdfa03e354`
+- Generated at: `2026-12-25T18:06:06+00:00`
 - Generator: `polimex_module_knowledge`

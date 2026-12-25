@@ -341,6 +341,7 @@ class HrRfidDemo(models.AbstractModel):
                 [
                     ("employee_id", "in", [p[0].id for p in people]),
                     ("in_mode", "!=", "rfid"),
+                    *self.env["hr.attendance"]._of_a_person_domain(),
                     ("check_in", ">=", since - timedelta(days=2)),
                 ]
             )

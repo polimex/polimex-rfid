@@ -4,10 +4,10 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-05 16:23+0000\n"
-"PO-Revision-Date: 2026-06-03 13:16\n"
+"PO-Revision-Date: 2026-12-25 20:02\n"
 "Last-Translator: \n"
 "Language-Team: \n"
-"Language: bg\n"
+"Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
@@ -26,6 +26,11 @@ msgid ""
 msgstr ""
 "Добавъчна нощна добавка (НСОРЗ чл. 8), прилагана към всеки отработен нощен "
 "час — редовен, извънреден или в официален празник — върху ставките по-горе."
+
+#. module: hr_attendace_rfid_hr_hourly_cost
+#: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra_wizard__at_present_cost
+msgid "At Present Hourly Cost"
+msgstr "Zum aktuellen Stundenlohn"
 
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model_terms:ir.ui.view,arch_db:hr_attendace_rfid_hr_hourly_cost.view_hr_attendance_extra_form_inherit
@@ -86,32 +91,20 @@ msgstr ""
 
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__display_name
+#: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra_wizard__display_name
+#: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_employee__display_name
 msgid "Display Name"
 msgstr "Anzeigename"
 
 #. module: hr_attendace_rfid_hr_hourly_cost
-#: model:ir.model.fields,help:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__hourly_cost
-msgid ""
-"Employee's hourly cost rate (derived from employee record).\n"
-"        \n"
-"        • Source: Copied from employee's hourly cost setting\n"
-"        • Access: Visible to HR users only\n"
-"        • Usage: Base rate for calculating actual work time costs\n"
-"        \n"
-"        Note: Update the employee's hourly cost to change this value."
-msgstr ""
-"Stundenlohn des Mitarbeiters (entnommen aus dem Mitarbeiterdatensatz).\n"
-"        \n"
-"        • Quelle: Aus der Stundenlohn-Einstellung des Mitarbeiters übernommen\n"
-"        • Zugriff: Nur für HR-Benutzer sichtbar\n"
-"        • Verwendung: Basissatz für die Berechnung der tatsächlichen Arbeitszeitkosten\n"
-"        \n"
-"        Hinweis: Um diesen Wert zu ändern, den Stundenlohn des Mitarbeiters aktualisieren."
+#: model:ir.model,name:hr_attendace_rfid_hr_hourly_cost.model_hr_employee
+msgid "Employee"
+msgstr "Mitarbeiter"
 
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model,name:hr_attendace_rfid_hr_hourly_cost.model_hr_attendance_extra
 msgid "Extra work time calculations"
-msgstr "Berechnungen der Mehrarbeitszeit"
+msgstr "Mehrzeitberechnungen"
 
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__hourly_cost
@@ -120,6 +113,8 @@ msgstr "Stundenlohn"
 
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__id
+#: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra_wizard__id
+#: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_employee__id
 msgid "ID"
 msgstr "ID"
 
@@ -127,6 +122,18 @@ msgstr "ID"
 #: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__cost_night_supplement
 msgid "Night Supplement"
 msgstr "Нощна добавка"
+
+#. module: hr_attendace_rfid_hr_hourly_cost
+#: model:ir.model.fields,help:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra_wizard__at_present_cost
+msgid ""
+"On: the days in the period that have no row yet cost what the hour of the "
+"employee costs today. Off: each of them costs what the hour cost on that "
+"day. Days that already have a row keep their cost."
+msgstr ""
+"Ein: Die Tage im Zeitraum, für die es noch keine Zeile gibt, kosten so viel,"
+" wie die Stunde des Mitarbeiters heute kostet. Aus: Jeder dieser Tage kostet"
+" so viel, wie die Stunde an dem jeweiligen Tag gekostet hat. Tage, für die "
+"bereits eine Zeile vorhanden ist, behalten ihre Kosten."
 
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__cost_overtime
@@ -144,6 +151,25 @@ msgid "Rest-day / Holiday Cost"
 msgstr "Стойност за почивен ден / официален празник"
 
 #. module: hr_attendace_rfid_hr_hourly_cost
+#: model:ir.model.fields,help:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__hourly_cost
+msgid ""
+"The employee's hourly cost on this day.\n"
+"\n"
+"        • Source: The employee's hourly cost and the history of its changes\n"
+"        • Access: Visible to HR users only\n"
+"        • Usage: Base rate for calculating actual work time costs\n"
+"\n"
+"        Note: A new hourly cost of the employee applies from the day it is entered, but a day already calculated keeps its own. Days before there was any get the first one entered."
+msgstr ""
+"Der Stundenlohn des Mitarbeiters an diesem Tag.\n"
+"\n"
+"        • Quelle: Der Stundenlohn des Mitarbeiters und der Verlauf seiner Änderungen\n"
+"        • Zugriff: Nur für HR-Benutzer sichtbar\n"
+"        • Verwendung: Basissatz für die Berechnung der Kosten der Ist-Arbeitszeit\n"
+"\n"
+"        Hinweis: Ein neuer Stundenlohn des Mitarbeiters gilt ab dem Tag, an dem er erfasst wird, ein bereits berechneter Tag behält jedoch seinen eigenen. Tage aus der Zeit, bevor es einen Stundenlohn gab, erhalten den zuerst erfassten."
+
+#. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,help:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__actual_work_time_cost
 msgid ""
 "Total labour cost for the day: regular hours plus overtime and rest-"
@@ -154,3 +180,18 @@ msgstr ""
 " за почивен ден/официален празник, плюс нощната добавка. Използва законово "
 "определените ставки, действащи към тази дата, така минали дни запазват "
 "историческите си коефициенти."
+
+#. module: hr_attendace_rfid_hr_hourly_cost
+#: model:ir.model,name:hr_attendace_rfid_hr_hourly_cost.model_hr_attendance_extra_wizard
+msgid "Wizard for attendance extra calculations"
+msgstr "Assistent für Mehrzeitberechnungen"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_attendace_rfid_hr_hourly_cost
+msgid "RFID Hourly Cost"
+msgstr "RFID-Stundenlohn"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_attendace_rfid_hr_hourly_cost
+msgid "RFID attendance hourly cost plugin"
+msgstr "Stundenlohn-Plugin für RFID-Anwesenheit"

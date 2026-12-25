@@ -89,7 +89,7 @@ class HrAttendanceExtra(models.Model):
         string="Late Arrival Time",
         help="""Hours the employee arrived late to work.
         
-        • Calculation: Time between scheduled start and actual first check-in
+        • Calculation: Time between scheduled start and actual first check-in, without approved time off
         • Format: Hours in decimal format (e.g., 0.25 = 15 minutes late)
         • Threshold: Based on department's late arrival tolerance settings
         
@@ -99,7 +99,7 @@ class HrAttendanceExtra(models.Model):
         string="Early Departure Time",
         help="""Hours the employee left work early.
         
-        • Calculation: Time between actual last check-out and scheduled end time
+        • Calculation: Time between actual last check-out and scheduled end time, without approved time off
         • Format: Hours in decimal format (e.g., 0.5 = 30 minutes early)
         • Impact: May result in reduced pay or attendance penalties
         
@@ -231,6 +231,7 @@ class HrAttendanceExtra(models.Model):
         # then read the way the daily figures read it (_working_day_of).
         all_attendances = self.env['hr.attendance'].search([
             ('employee_id', 'in', employee_ids),
+            *self.env['hr.attendance']._of_a_person_domain(),
             ('check_in', '>=', datetime.combine(min_date - timedelta(days=1), time(0, 0))),
             ('check_in', '<', datetime.combine(max_date + timedelta(days=2), time(0, 0)))
         ])

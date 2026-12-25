@@ -217,6 +217,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_legal_rate__display_name
 #: model:ir.model.fields,field_description:hr_attendance_late.field_resource_calendar__display_name
+#: model:ir.model.fields,field_description:hr_attendance_late.field_resource_calendar_leaves__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -364,6 +365,11 @@ msgid ""
 msgstr ""
 
 #. module: hr_attendance_late
+#: model:ir.model.fields,field_description:hr_attendance_late.field_hr_employee__day_off_measured_from
+msgid "First Calculated Day Off"
+msgstr ""
+
+#. module: hr_attendance_late
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_attendance_extra__first_in
 msgid "First In"
 msgstr ""
@@ -385,7 +391,7 @@ msgstr ""
 msgid ""
 "Hours the employee arrived late to work.\n"
 "        \n"
-"        • Calculation: Time between scheduled start and actual first check-in\n"
+"        • Calculation: Time between scheduled start and actual first check-in, without approved time off\n"
 "        • Format: Hours in decimal format (e.g., 0.25 = 15 minutes late)\n"
 "        • Threshold: Based on department's late arrival tolerance settings\n"
 "        \n"
@@ -397,7 +403,7 @@ msgstr ""
 msgid ""
 "Hours the employee left work early.\n"
 "        \n"
-"        • Calculation: Time between actual last check-out and scheduled end time\n"
+"        • Calculation: Time between actual last check-out and scheduled end time, without approved time off\n"
 "        • Format: Hours in decimal format (e.g., 0.5 = 30 minutes early)\n"
 "        • Impact: May result in reduced pay or attendance penalties\n"
 "        \n"
@@ -471,6 +477,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_legal_rate__id
 #: model:ir.model.fields,field_description:hr_attendance_late.field_resource_calendar__id
+#: model:ir.model.fields,field_description:hr_attendance_late.field_resource_calendar_leaves__id
 msgid "ID"
 msgstr ""
 
@@ -577,6 +584,11 @@ msgstr ""
 #. module: hr_attendance_late
 #: model:ir.model.fields,field_description:hr_attendance_late.field_digest_digest__kpi_hr_rfid_att_overtime_value
 msgid "Kpi Hr Rfid Att Overtime Value"
+msgstr ""
+
+#. module: hr_attendance_late
+#: model:ir.model.fields,field_description:hr_attendance_late.field_hr_employee__day_off_measured_to
+msgid "Last Calculated Day Off"
 msgstr ""
 
 #. module: hr_attendance_late
@@ -805,6 +817,11 @@ msgid ""
 msgstr ""
 
 #. module: hr_attendance_late
+#: model:ir.model,name:hr_attendance_late.model_resource_calendar_leaves
+msgid "Resource Time Off Detail"
+msgstr ""
+
+#. module: hr_attendance_late
 #: model:ir.model,name:hr_attendance_late.model_resource_calendar
 msgid "Resource Working Time"
 msgstr ""
@@ -868,6 +885,23 @@ msgid ""
 msgstr ""
 
 #. module: hr_attendance_late
+#. odoo-python
+#: code:addons/hr_attendance_late/models/hr_attendance.py:0
+msgid ""
+"The attendance is saved, but the daily figures could not be calculated and "
+"stay as they were for: %(days)s. Your system administrator can see what "
+"happened."
+msgstr ""
+
+#. module: hr_attendance_late
+#. odoo-python
+#: code:addons/hr_attendance_late/wizards/hr_attendance_extra_wizard.py:0
+msgid ""
+"The daily figures could not be calculated and stay as they were for: "
+"%(days)s. Your system administrator can see what happened."
+msgstr ""
+
+#. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__department_id
 msgid ""
 "The department of the employee (automatically filled).\n"
@@ -892,6 +926,22 @@ msgid ""
 msgstr ""
 
 #. module: hr_attendance_late
+#: model:ir.model.fields,help:hr_attendance_late.field_hr_employee__day_off_measured_from
+msgid ""
+"The first scheduled day calculated with no daily figures because of time off"
+" or a public holiday. When the time off is refused, the figures come back "
+"from this day on."
+msgstr ""
+
+#. module: hr_attendance_late
+#: model:ir.model.fields,help:hr_attendance_late.field_hr_employee__day_off_measured_to
+msgid ""
+"The last scheduled day calculated with no daily figures because of time off "
+"or a public holiday. For an archived employee, no figures come back after "
+"it."
+msgstr ""
+
+#. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__for_date
 msgid ""
 "The specific date for which attendance calculations are performed.\n"
@@ -901,6 +951,15 @@ msgid ""
 "        • Effect: All time calculations are based on this date's attendance records\n"
 "\n"
 "        Note: This is the primary date used for reporting and time calculations."
+msgstr ""
+
+#. module: hr_attendance_late
+#. odoo-python
+#: code:addons/hr_attendance_late/models/resource_calendar_leaves.py:0
+msgid ""
+"The time off is saved, but the attendance figures were not calculated again "
+"for: %(days)s. Ask an attendance administrator to use Recompute Extra "
+"Attendance for them, with Overwrite Existing on."
 msgstr ""
 
 #. module: hr_attendance_late

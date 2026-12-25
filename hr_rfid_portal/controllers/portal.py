@@ -70,6 +70,21 @@ class RFIDCustomerPortal(CustomerPortal):
             raise NotFound
         if not card_sudo:
             raise NotFound
+        user = request.env.user
+        if user._is_public() or not user.tz:
+            # A guest has no clock of their own here: the badge is read by the
+            # one of its holder, then of the working hours of the company, then
+            # of the company's own contact.
+            owner = card_sudo.get_owner()
+            company = card_sudo.company_id
+            tz = (
+                (owner and owner.tz)
+                or company.resource_calendar_id.tz
+                or company.partner_id.tz
+            )
+            if tz:
+                request.update_context(tz=tz)
+                card_sudo = card_sudo.with_context(tz=tz)
         if kw.get('report_type',False) == 'pdf':
             report_name = 'Foldable Badge - %s' % (card_sudo.get_owner().display_name or 'Access Badge').replace('/','')
             pdf = \

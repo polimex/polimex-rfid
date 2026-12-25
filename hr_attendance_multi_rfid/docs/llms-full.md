@@ -2,7 +2,7 @@
 id: hr_attendance_multi_rfid
 title: RFID Attendance
 module: hr_attendance_multi_rfid
-module_version: 19.0.1.6.8
+module_version: 19.0.1.6.10
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee attendance
-last_updated: '2026-12-24'
-source_digest: sha256:97196832a636e0d491e48b282c435a7b09988e7adabaf01c7c64c395312ecbe6
+last_updated: '2026-12-25'
+source_digest: sha256:4b3f51fbba4b3ebe435915476b51e881090826d8b6d7d617521f171f541bb3d7
 depends:
 - hr_rfid
 - hr_attendance
@@ -71,7 +71,7 @@ chunking:
 ---
 
 
-# RFID Attendance - `hr_attendance_multi_rfid` v19.0.1.6.8
+# RFID Attendance - `hr_attendance_multi_rfid` v19.0.1.6.10
 
 Manage employee attendance
 
@@ -83,7 +83,7 @@ Manage employee attendance
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendance_multi_rfid`
-- **Version**: `19.0.1.6.8`
+- **Version**: `19.0.1.6.10`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -753,7 +753,7 @@ Python class `HrAttendanceRecalcRun` in `models/attendance_recalc_run.py:55`.  M
   - effects: `log_warn`
 
 ### `hr.attendance.recalc.log` <a id='model-hr-attendance-recalc-log'></a>
-Python class `HrAttendanceRecalcLog` in `models/attendance_recalc_run.py:718`.  Model.  Description: *Attendance Rebuild Line*.  Default order: `id`.
+Python class `HrAttendanceRecalcLog` in `models/attendance_recalc_run.py:738`.  Model.  Description: *Attendance Rebuild Line*.  Default order: `id`.
 
 > What the rebuild did, person by person - kept, not cleaned away.
 
@@ -767,7 +767,7 @@ Python class `HrAttendanceRecalcLog` in `models/attendance_recalc_run.py:718`.  
 | `status` | Selection | Status | ✓ | ✓ | Rebuilt: their attendance was replayed from the door events. No door events: there was nothing in the period to replay, so their attendance was left alone. Cleared, nothing put back: there were door events, but they made no attendance at all - the period is now empty for this person. Refused: their attendance is not for this system to rebuild, and the reason says what to do instead. Not rebuilt: something went wrong and their attendance is as it was. |
 | `event_count` | Integer | Door events |  | ✓ | How many door events were replayed for this person. |
 | `attendance_count` | Integer | Attendance records |  | ✓ | How many attendance records came out of them. |
-| `error_message` | Text | Reason |  | ✓ | Why this person's attendance was not rebuilt, and what to do about it. |
+| `error_message` | Text | Reason |  | ✓ | Why this person's attendance was not rebuilt or which of their days could not be calculated, and what to do about it. |
 
 ### `hr.attendance` <a id='model-hr-attendance'></a>
 Python class `HrAttendance` in `models/hr_attendance.py:119`.  Model.  Inherits: `hr.attendance`.
@@ -786,6 +786,8 @@ Python class `HrAttendance` in `models/hr_attendance.py:119`.  Model.  Inherits:
 
 #### Notable methods
 
+- **`_of_a_person_domain(self)`** - decorators: `@api.model`
+  - The records of people, without core's own marks of missed days.
 - **`write(self, vals)`** - decorators: -
   - super-split (super `write`): pre=`with_context` · post=-
   - effects: `with_context`
@@ -807,7 +809,7 @@ Python class `HrAttendance` in `models/hr_attendance.py:119`.  Model.  Inherits:
   - calls `super() `_check_validity``
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_employee.py:32`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_employee.py:36`.  Model.  Inherits: `hr.employee`.
 
 #### Notable methods
 
@@ -820,6 +822,11 @@ Python class `HrEmployee` in `models/hr_employee.py:32`.  Model.  Inherits: `hr.
   - touches: `hr.rfid.zone`
 - **`recalc_attendance(self, from_date=None, to_date=None)`** - decorators: -
   - Recalculate attendance records from RFID events.
+- **`_name_days_not_measured(self, days)`** - decorators: `@api.model`
+  - These days in words: the first few by name, how many more there are.
+  - effects: `with_context`
+- **`_warn_on_the_screen(self, message)`** - decorators: `@api.model`
+  - A warning that stays before whoever is working until they close it.
 
 ### `hr.rfid.event.user` <a id='model-hr-rfid-event-user'></a>
 Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:5`.  Model.  Inherits: `hr.rfid.event.user`.
@@ -928,8 +935,9 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_employee.py`
 
-- **`STILL_OPEN`** *(expression)* = `datetime.max`  - line 21
-- **`A_ROW_REACHES_MIDNIGHT_FROM`** *(scalar)* = `23.98`  - line 25
+- **`STILL_OPEN`** *(expression)* = `datetime.max`  - line 22
+- **`A_ROW_REACHES_MIDNIGHT_FROM`** *(scalar)* = `23.98`  - line 26
+- **`DAYS_NAMED_IN_A_MESSAGE`** *(scalar)* = `5`  - line 29
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -1743,6 +1751,6 @@ Commit `805151030b` (2019-03-22): Fix create methods to use the new "model_creat
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendance_multi_rfid`
-- Source digest: `sha256:97196832a636e0d491e48b282c435a7b09988e7adabaf01c7c64c395312ecbe6`
-- Generated at: `2026-12-24T13:50:14+00:00`
+- Source digest: `sha256:4b3f51fbba4b3ebe435915476b51e881090826d8b6d7d617521f171f541bb3d7`
+- Generated at: `2026-12-25T18:06:06+00:00`
 - Generator: `polimex_module_knowledge`

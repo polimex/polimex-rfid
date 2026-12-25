@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-12-22 22:54\n"
+"PO-Revision-Date: 2026-12-25 20:00\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -255,6 +255,7 @@ msgstr "Riepilogo"
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_legal_rate__display_name
 #: model:ir.model.fields,field_description:hr_attendance_late.field_resource_calendar__display_name
+#: model:ir.model.fields,field_description:hr_attendance_late.field_resource_calendar_leaves__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -422,6 +423,11 @@ msgstr ""
 "        Nota: utilizzato per il lavoro notturno nei fine settimana, i turni notturni nei giorni festivi o le chiamate di emergenza."
 
 #. module: hr_attendance_late
+#: model:ir.model.fields,field_description:hr_attendance_late.field_hr_employee__day_off_measured_from
+msgid "First Calculated Day Off"
+msgstr "Primo giorno libero calcolato"
+
+#. module: hr_attendance_late
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_attendance_extra__first_in
 msgid "First In"
 msgstr "Primo ingresso"
@@ -450,38 +456,38 @@ msgstr ""
 msgid ""
 "Hours the employee arrived late to work.\n"
 "        \n"
-"        • Calculation: Time between scheduled start and actual first check-in\n"
+"        • Calculation: Time between scheduled start and actual first check-in, without approved time off\n"
 "        • Format: Hours in decimal format (e.g., 0.25 = 15 minutes late)\n"
 "        • Threshold: Based on department's late arrival tolerance settings\n"
 "        \n"
 "        Note: May affect attendance bonuses or result in deductions depending on company policy."
 msgstr ""
-"Ore di ritardo all'ingresso del dipendente.\n"
+"Ore di ritardo del dipendente al lavoro.\n"
 "        \n"
-"        • Calcolo: Tempo tra l'orario di inizio programmato e il primo ingresso effettivo\n"
-"        • Formato: Ore in formato decimale (es., 0.25 = 15 minuti di ritardo)\n"
-"        • Soglia: Basata sulle impostazioni di tolleranza per i ritardi del reparto\n"
+"        • Calcolo: tempo tra l'inizio programmato e la prima entrata effettiva, senza ferie approvate\n"
+"        • Formato: ore in formato decimale (ad es. 0.25 = 15 minuti di ritardo)\n"
+"        • Soglia: basata sulle impostazioni di tolleranza dei ritardi del dipartimento\n"
 "        \n"
-"        Nota: Può influire sui bonus presenze o comportare detrazioni a seconda della policy aziendale."
+"        Nota: può influire sui premi di presenza o comportare detrazioni, a seconda della politica aziendale."
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__early_leave_time
 msgid ""
 "Hours the employee left work early.\n"
 "        \n"
-"        • Calculation: Time between actual last check-out and scheduled end time\n"
+"        • Calculation: Time between actual last check-out and scheduled end time, without approved time off\n"
 "        • Format: Hours in decimal format (e.g., 0.5 = 30 minutes early)\n"
 "        • Impact: May result in reduced pay or attendance penalties\n"
 "        \n"
 "        Note: Early departures without approval may affect performance evaluations."
 msgstr ""
-"Ore in cui il dipendente ha lasciato il lavoro in anticipo.\n"
+"Ore di uscita anticipata del dipendente dal lavoro.\n"
 "        \n"
-"        • Calcolo: Tempo tra l'ultimo check-out effettivo e l'orario di fine programmato\n"
-"        • Formato: Ore in formato decimale (es., 0.5 = 30 minuti di anticipo)\n"
-"        • Impatto: Può comportare una riduzione della retribuzione o penalità sulle presenze\n"
+"        • Calcolo: tempo tra l'ultima uscita effettiva e l'orario di fine programmato, senza ferie approvate\n"
+"        • Formato: ore in formato decimale (ad es. 0.5 = 30 minuti di anticipo)\n"
+"        • Impatto: può comportare una riduzione della retribuzione o penalità di presenza\n"
 "        \n"
-"        Nota: Le uscite anticipate non autorizzate possono influire sulle valutazioni delle prestazioni."
+"        Nota: le uscite anticipate senza approvazione possono influire sulle valutazioni delle prestazioni."
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__overtime
@@ -584,6 +590,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_legal_rate__id
 #: model:ir.model.fields,field_description:hr_attendance_late.field_resource_calendar__id
+#: model:ir.model.fields,field_description:hr_attendance_late.field_resource_calendar_leaves__id
 msgid "ID"
 msgstr "ID"
 
@@ -707,6 +714,11 @@ msgstr "Kpi Hr Rfid Att No Show Value"
 #: model:ir.model.fields,field_description:hr_attendance_late.field_digest_digest__kpi_hr_rfid_att_overtime_value
 msgid "Kpi Hr Rfid Att Overtime Value"
 msgstr "KPI HR RFID Presenze - Valore straordinario"
+
+#. module: hr_attendance_late
+#: model:ir.model.fields,field_description:hr_attendance_late.field_hr_employee__day_off_measured_to
+msgid "Last Calculated Day Off"
+msgstr "Ultimo giorno libero calcolato"
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_attendance_extra__last_out
@@ -966,6 +978,11 @@ msgstr ""
 "per il lavoro notturno per ora). I moltiplicatori lo ignorano."
 
 #. module: hr_attendance_late
+#: model:ir.model,name:hr_attendance_late.model_resource_calendar_leaves
+msgid "Resource Time Off Detail"
+msgstr "Dettaglio ferie della risorsa"
+
+#. module: hr_attendance_late
 #: model:ir.model,name:hr_attendance_late.model_resource_calendar
 msgid "Resource Working Time"
 msgstr "Orario lavorativo risorsa"
@@ -1047,6 +1064,28 @@ msgstr ""
 "        Nota: Date precedenti includeranno più dati storici nel calcolo."
 
 #. module: hr_attendance_late
+#. odoo-python
+#: code:addons/hr_attendance_late/models/hr_attendance.py:0
+msgid ""
+"The attendance is saved, but the daily figures could not be calculated and "
+"stay as they were for: %(days)s. Your system administrator can see what "
+"happened."
+msgstr ""
+"La presenza è stata salvata, ma non è stato possibile calcolare i dati "
+"giornalieri, che sono rimasti invariati per: %(days)s. L'amministratore di "
+"sistema può vedere cosa è successo."
+
+#. module: hr_attendance_late
+#. odoo-python
+#: code:addons/hr_attendance_late/wizards/hr_attendance_extra_wizard.py:0
+msgid ""
+"The daily figures could not be calculated and stay as they were for: "
+"%(days)s. Your system administrator can see what happened."
+msgstr ""
+"Non è stato possibile calcolare i dati giornalieri, rimasti invariati, per: "
+"%(days)s. L'amministratore di sistema può vedere cosa è successo."
+
+#. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__department_id
 msgid ""
 "The department of the employee (automatically filled).\n"
@@ -1085,6 +1124,28 @@ msgstr ""
 "        Nota: Utilizzato per collegare i dati di presenza ai calendari lavorativi e alle impostazioni di reparto del dipendente."
 
 #. module: hr_attendance_late
+#: model:ir.model.fields,help:hr_attendance_late.field_hr_employee__day_off_measured_from
+msgid ""
+"The first scheduled day calculated with no daily figures because of time off"
+" or a public holiday. When the time off is refused, the figures come back "
+"from this day on."
+msgstr ""
+"Il primo giorno programmato calcolato senza dati giornalieri a causa di "
+"ferie o di un giorno festivo. Quando le ferie vengono rifiutate, i dati "
+"vengono ripristinati a partire da questo giorno."
+
+#. module: hr_attendance_late
+#: model:ir.model.fields,help:hr_attendance_late.field_hr_employee__day_off_measured_to
+msgid ""
+"The last scheduled day calculated with no daily figures because of time off "
+"or a public holiday. For an archived employee, no figures come back after "
+"it."
+msgstr ""
+"L'ultimo giorno programmato calcolato senza dati giornalieri a causa di "
+"ferie o di un giorno festivo. Per un dipendente archiviato, dopo tale giorno"
+" non viene ripristinato alcun dato."
+
+#. module: hr_attendance_late
 #: model:ir.model.fields,help:hr_attendance_late.field_hr_attendance_extra__for_date
 msgid ""
 "The specific date for which attendance calculations are performed.\n"
@@ -1102,6 +1163,19 @@ msgstr ""
 "        • Effetto: Tutti i calcoli del tempo si basano sulle registrazioni presenze di questa data\n"
 "\n"
 "        Nota: Questa è la data principale utilizzata per la reportistica e i calcoli del tempo."
+
+#. module: hr_attendance_late
+#. odoo-python
+#: code:addons/hr_attendance_late/models/resource_calendar_leaves.py:0
+msgid ""
+"The time off is saved, but the attendance figures were not calculated again "
+"for: %(days)s. Ask an attendance administrator to use Recompute Extra "
+"Attendance for them, with Overwrite Existing on."
+msgstr ""
+"Le ferie sono state salvate, ma i dati di presenza non sono stati "
+"ricalcolati per: %(days)s. Chiedere a un amministratore delle presenze di "
+"utilizzare Ricalcola ore extra di presenza per tali giorni, con l'opzione "
+"Sovrascrivi esistenti attivata."
 
 #. module: hr_attendance_late
 #: model:ir.model.fields,field_description:hr_attendance_late.field_hr_attendance_extra__theoretical_work_time

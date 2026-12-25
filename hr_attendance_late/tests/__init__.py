@@ -16,3 +16,5 @@ from . import test_who_sees_the_daily_figures
 from . import test_extra_is_deleted_by_its_company
 from . import test_night_overtime
 from . import test_a_night_shift_is_one_day
+from . import test_a_part_of_the_day_off_is_not_lateness
+from . import test_time_off_decided_afterwards_measures_the_day_again

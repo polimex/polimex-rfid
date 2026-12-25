@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 from odoo import api, fields, models
+from odoo.tools.intervals import Intervals
 from datetime import datetime, timedelta, time
+from itertools import pairwise
 from pytz import timezone, UTC
 import logging
 
@@ -28,6 +30,26 @@ class HrEmployee(models.Model):
         groups='hr_attendance.group_hr_attendance_officer',
         help="Daily roll-up records computed for this employee by the Recompute Extra Attendance wizard or the nightly cron — late minutes, overtime, extra time per working day.",
     )
+    # Without them a person whose absences were all taken away by a time off
+    # looks like one whose attendance was never calculated.
+    day_off_measured_from = fields.Date(
+        string='First Calculated Day Off',
+        readonly=True,
+        copy=False,
+        groups='hr_attendance.group_hr_attendance_officer',
+        help="The first scheduled day calculated with no daily figures because "
+             "of time off or a public holiday. When the time off is refused, "
+             "the figures come back from this day on.",
+    )
+    day_off_measured_to = fields.Date(
+        string='Last Calculated Day Off',
+        readonly=True,
+        copy=False,
+        groups='hr_attendance.group_hr_attendance_officer',
+        help="The last scheduled day calculated with no daily figures because "
+             "of time off or a public holiday. For an archived employee, no "
+             "figures come back after it.",
+    )
 
     @api.model
     def _total_time(self, time_ranges):
@@ -51,6 +73,54 @@ class HrEmployee(models.Model):
                         for start2, end2 in time_ranges2
                         if end1 and end2 and start1 <= end2 and start2 <= end1]
         return intersection
+
+    @api.model
+    def _day_period_ranges(self, for_date, day_period):
+        """The hours that are "day" (not night) around a date, day by day.
+
+        Far from Greenwich they run over midnight in UTC: six in the morning
+        to ten at night in New York is 11:00 to 03:00 of the next day.
+        """
+        begins, ends = day_period
+        length = timedelta(days=1) if ends < begins else timedelta()
+        days = (for_date + timedelta(days=offset) for offset in (-1, 0, 1))
+        return [(datetime.combine(day, begins), datetime.combine(day, ends) + length) for day in days]
+
+    @api.model
+    def _late_and_early_leave_ranges(self, work_time_ranges, owed_ranges, attendance_ranges):
+        """The time a person was missing from what they owed that day.
+
+        Late from where the owed hours begin to the first check-in, early from
+        the last check-out to where they end. Approved time off in between is
+        not missing time, with the breaks inside it; any other break of the
+        schedule is counted, as it always was.
+        Whoever came once all of it was over is late by all of it, no more.
+
+        :param work_time_ranges: the schedule of the day
+        :param owed_ranges: the same less the person's approved time off
+        :param attendance_ranges: the stays of the day, in order
+        :return: (late, early leave) - two lists of (start, stop)
+        """
+        # Ranges cut to one shift of the day may touch it with no length.
+        owed = [(start, stop) for start, stop in owed_ranges if start < stop]
+        if not owed or not attendance_ranges:
+            return [], []
+        begins, ends = owed[0][0], owed[-1][1]
+        nobody = self.browse()
+
+        def as_intervals(ranges):
+            return Intervals([(start, stop, nobody) for start, stop in ranges if start < stop])
+
+        time_off = as_intervals(work_time_ranges) - as_intervals(owed)
+        off_from, off_until = {start for start, _stop, _ in time_off}, {stop for _start, stop, _ in time_off}
+        # Off before the break and after it: the break is of the time off.
+        time_off |= as_intervals(
+            (stop, start) for (_begun, stop), (start, _over) in pairwise(work_time_ranges)
+            if stop in off_until and start in off_from)
+        came, left = attendance_ranges[0][0], attendance_ranges[-1][1]
+        return tuple(
+            [(start, stop) for start, stop, _nobody in as_intervals([missing]) - time_off]
+            for missing in ((begins, min(came, ends)), (max(left, begins), ends)))
 
     def _working_day(self, for_date, calendar=None):
         """The bounds of a day of the daily figures for this person.
@@ -129,7 +199,7 @@ class HrEmployee(models.Model):
             return evening
         begins, ends = (edge.astimezone(UTC).replace(tzinfo=None) for edge in night[:2])
         stays = self.env['hr.attendance'].search([
-            ('employee_id', '=', self.id), ('in_mode', '!=', 'technical'),
+            ('employee_id', '=', self.id), *self.env['hr.attendance']._of_a_person_domain(),
             ('check_in', '<', moment), ('check_out', '>', begins),
         ], order='check_in')
         if stays:
@@ -154,6 +224,7 @@ class HrEmployee(models.Model):
         midnight, next_midnight = self._local_days_window(for_date, for_date)
         return self.env['hr.attendance'].search([
             ('employee_id', '=', self.id),
+            *self.env['hr.attendance']._of_a_person_domain(),
             ('check_in', '>=', midnight),
             ('check_in', '<', closes),
         ], order='check_in').filtered(
@@ -219,11 +290,13 @@ class HrEmployee(models.Model):
                 ranges = [row for row in ranges if row[0] < next_midnight]
         return ranges
 
-    def _work_ranges_between(self, calendar, start, stop, owed=False):
+    def _work_ranges_between(self, calendar, start, stop, owed=False, days_off=True):
         """Scheduled work between two moments - see _get_scheduled_work_ranges.
 
         :param start: naive UTC datetime
         :param stop: naive UTC datetime
+        :param days_off: False - the bare schedule, nobody's time off and no
+                         holiday taken off it
         """
         self.ensure_one()
         tz = timezone(self._local_tz())
@@ -235,13 +308,29 @@ class HrEmployee(models.Model):
         intervals = calendar._work_intervals_batch(
             UTC.localize(start).astimezone(tz), UTC.localize(stop).astimezone(tz),
             resources=self.resource_id, tz=tz,
-            domain=leaves_domain,
+            domain=leaves_domain, compute_leaves=days_off,
         )[self.resource_id.id]
         return sorted(
             (start.astimezone(UTC).replace(tzinfo=None),
              stop.astimezone(UTC).replace(tzinfo=None))
             for start, stop, _meta in intervals
         )
+
+    def _remember_days_off(self, days):
+        """Keep that these days were measured, although they have no row.
+
+        The time off that took their figures away may be refused later
+        (resource.calendar.leaves._days_by_person).
+
+        :param days: dates, at least one
+        """
+        self.ensure_one()
+        # Whoever approves time off may see nothing of the attendance.
+        person = self.sudo()
+        first = min(filter(None, [person.day_off_measured_from, *days]))
+        last = max(filter(None, [person.day_off_measured_to, *days]))
+        if (first, last) != (person.day_off_measured_from, person.day_off_measured_to):
+            person.write({'day_off_measured_from': first, 'day_off_measured_to': last})
 
     def _recompute_daily_figures(self, from_date, to_date):
         """Measure again every day of the period a rebuild has just replayed.
@@ -256,8 +345,8 @@ class HrEmployee(models.Model):
         Overwriting is the point: these rows exist and hold what an older
         calculation said.
         """
-        super()._recompute_daily_figures(from_date, to_date)
-        self.update_extra_attendance_data(
+        not_measured = super()._recompute_daily_figures(from_date, to_date)
+        return not_measured + self.update_extra_attendance_data(
             from_date, to_date, overwrite_existing=True)
 
     def update_extra_attendance_data(self, from_datetime, to_datetime=None, overwrite_existing=False):
@@ -269,6 +358,8 @@ class HrEmployee(models.Model):
         :param from_datetime: Start date for calculation
         :param to_datetime: End date for calculation (defaults to from_datetime)
         :param overwrite_existing: Whether to recalculate existing records
+        :return: [(employee id, date)] - the days that could not be measured
+                 and keep what they had; the days after them are measured
         """
         def convert_day_period_to_utc(day_period, tz, for_date):
             """Convert local day/night period times to UTC, as on that day.
@@ -287,7 +378,9 @@ class HrEmployee(models.Model):
             return day_period_utc
 
         to_datetime = to_datetime or from_datetime
+        not_measured = []
         for e in self:
+            days_off = []
             _logger.info('Attendance extra calculation for %s' % e.name)
             current_date = from_datetime
             # The person's own zone (_local_tz): the schedule, the day and the
@@ -331,16 +424,12 @@ class HrEmployee(models.Model):
                 working_day = e._working_day(current_date, calendar)
                 night = working_day[2]
 
-                # Core absence detection plants a one-second 'technical'
-                # attendance at local midnight for every no-show
-                # (hr_attendance/models/hr_attendance.py:664-675). It is
-                # bookkeeping for the overtime engine, not presence: fed
-                # into the measurement it turns a no-show day into "came
-                # at midnight" (8h early_come, 0h worked) and starves the
-                # absence branch that should have fired instead.
-                attendances = e._stays_of_working_day(current_date, working_day).filtered(
-                    lambda stay: stay.in_mode != 'technical')
-                
+                # Without core's marks of missed days: fed into the measurement
+                # one turns a no-show day into "came at midnight" (8h
+                # early_come, 0h worked) and starves the absence branch that
+                # should have fired instead.
+                attendances = e._stays_of_working_day(current_date, working_day)
+
                 # Process attendances, including those without check_out
                 attendance_ranges = []
                 # The stays that can earn overtime: all of them, except what
@@ -440,6 +529,9 @@ class HrEmployee(models.Model):
                             self.env['hr.attendance.extra'].sudo().create(absence_vals)
                     elif overwrite_existing and attendance_extra_id:
                         attendance_extra_id.unlink()
+                    if (not planned_time and calendar and current_date <= e._local_day(now)
+                            and e._work_ranges_between(calendar, *working_day[:2], days_off=False)):
+                        days_off.append(current_date)
                     current_date += timedelta(days=1)
                     continue
 
@@ -469,6 +561,7 @@ class HrEmployee(models.Model):
                     owed_ranges = self._intersection_time(owed_ranges, work_time_ranges)
                 
                 # Calculate attendance metrics with improved error handling
+                day_period = convert_day_period_to_utc((time(6, 0), time(22, 0)), tz, current_date)
                 try:
                     att_extra_vals = self.get_work_time_details(
                         for_date=current_date,
@@ -476,12 +569,12 @@ class HrEmployee(models.Model):
                         owed_ranges=owed_ranges,
                         attendance_ranges=attendance_ranges,
                         overtime_ranges=overtime_ranges,
-                        day_period=convert_day_period_to_utc(
-                            (time(6, 0), time(22, 0)), tz, current_date)
+                        day_period=day_period,
                     )
                 except Exception as ex:
                     _logger.error('ERROR in Attendance extra calculation for %s on %s: %s', 
                                   e.name, current_date.strftime('%Y-%m-%d'), str(ex), exc_info=True)
+                    not_measured.append((e.id, current_date))
                     current_date += timedelta(days=1)
                     continue
 
@@ -494,21 +587,29 @@ class HrEmployee(models.Model):
                 if not night and att_extra_vals.get('theoretical_work_time', None) is not None and att_extra_vals['theoretical_work_time'] > 20:
                     att_extra_vals['theoretical_work_time'] = min(att_extra_vals['theoretical_work_time'], calendar.hours_per_day)
 
-                # Apply department tolerance settings
-                if att_extra_vals and (
+                # Apply department tolerance settings. A day already there is
+                # written also when nothing is left to say of it: it would
+                # keep the lateness of a time off approved since.
+                if attendance_extra_id or (
                         sum(att_extra_vals.values()) - att_extra_vals.get('theoretical_work_time', 0.0)) > 0:
                     if e.department_id.ignore_early_come_time >= att_extra_vals['early_come_time']:
                         att_extra_vals['early_come_time'] = 0
-                    if e.department_id.ignore_late_time >= att_extra_vals['late_time']:
-                        # If late time is within tolerance, add it to actual work time
-                        att_extra_vals['actual_work_time'] += att_extra_vals['late_time']
-                        att_extra_vals['actual_work_time_day'] += att_extra_vals['late_time']
-                        att_extra_vals['late_time'] = 0
-                    if e.department_id.ignore_early_leave_time >= att_extra_vals['early_leave_time']:
-                        # If early leave is within tolerance, add it to actual work time
-                        att_extra_vals['actual_work_time'] += att_extra_vals['early_leave_time']
-                        att_extra_vals['actual_work_time_day'] += att_extra_vals['early_leave_time']
-                        att_extra_vals['early_leave_time'] = 0
+                    for place, (name, tolerated) in enumerate((
+                        ('late_time', e.department_id.ignore_late_time),
+                        ('early_leave_time', e.department_id.ignore_early_leave_time),
+                    )):
+                        if not 0 < att_extra_vals[name] <= tolerated:
+                            continue
+                        # Within tolerance it is actual work time, day or night
+                        # by the hours it was missing from.
+                        missing = self._late_and_early_leave_ranges(
+                            work_time_ranges, owed_ranges, attendance_ranges)[place]
+                        by_day = self._total_time(self._intersection_time(
+                            missing, self._day_period_ranges(current_date, day_period))) / 3600
+                        att_extra_vals['actual_work_time'] += att_extra_vals[name]
+                        att_extra_vals['actual_work_time_day'] += by_day
+                        att_extra_vals['actual_work_time_night'] += att_extra_vals[name] - by_day
+                        att_extra_vals[name] = 0
                     if e.department_id.ignore_overtime >= att_extra_vals['overtime']:
                         att_extra_vals['overtime'] = 0
                         att_extra_vals['overtime_night'] = 0
@@ -537,6 +638,9 @@ class HrEmployee(models.Model):
                         })
                         self.env['hr.attendance.extra'].sudo().create(att_extra_vals)
                 current_date += timedelta(days=1)
+            if days_off:
+                e._remember_days_off(days_off)
+        return not_measured
 
     @api.model
     def get_work_time_details(self, for_date, work_time_ranges, attendance_ranges,
@@ -552,8 +656,13 @@ class HrEmployee(models.Model):
         
         :param for_date: Date to calculate for
         :param work_time_ranges: List of scheduled work periods
-        :param attendance_ranges: List of actual attendance periods
+        :param attendance_ranges: List of actual attendance periods, in order,
+                                  each with its end
         :param day_period: Time range considered as "day" (vs "night")
+        :param owed_ranges: The schedule less the person's approved time off:
+                            the theoretical time, late arrival and early
+                            departure are measured on it. The whole schedule
+                            when not given.
         :param overtime_ranges: The attendance periods that can earn overtime;
                                 all of them when not given. The caller leaves
                                 out what the system only estimated after a
@@ -563,13 +672,7 @@ class HrEmployee(models.Model):
 
         def day_time_intersection():
             """Get day period ranges for previous, current and next day."""
-            return [
-                (datetime.combine(for_date - timedelta(days=1), day_period[0]),
-                 datetime.combine(for_date - timedelta(days=1), day_period[1])),
-                (datetime.combine(for_date, day_period[0]), datetime.combine(for_date, day_period[1])),
-                (datetime.combine(for_date + timedelta(days=1), day_period[0]),
-                 datetime.combine(for_date + timedelta(days=1), day_period[1])),
-            ]
+            return self._day_period_ranges(for_date, day_period)
 
         def day_time(time_ranges):
             """Calculate time during day period from time ranges."""
@@ -578,35 +681,17 @@ class HrEmployee(models.Model):
             return self._total_time(self._intersection_time(time_ranges, day_time_intersection()))
 
         def early_time(work_time_ranges, attendance_ranges):
-            """Calculate early arrival time (arrived before work start)."""
+            """Calculate early arrival time (arrived before work start).
+
+            Before the schedule, not before the end of a morning off: hours
+            inside the schedule are actual work time already, and a report
+            adds the two.
+            """
             if not attendance_ranges or not work_time_ranges:
                 return 0
 
             first_attendance, first_work = attendance_ranges[0][0], work_time_ranges[0][0]
             return max(0, (first_work - first_attendance).total_seconds())
-
-        def late_time(work_time_ranges, attendance_ranges):
-            """Calculate late arrival time (arrived after work start)."""
-            if not attendance_ranges or not work_time_ranges:
-                return 0
-            first_attendance, first_work = attendance_ranges[0][0], work_time_ranges[0][0]
-            return max(0, (first_attendance - first_work).total_seconds())
-
-        def early_leave_time(work_time_ranges, attendance_ranges):
-            """Calculate early leave time (left before work end)."""
-            # Filter out attendances without check_out
-            attendance_ranges = [range for range in attendance_ranges if range[1]]
-            if not attendance_ranges:
-                return 0
-            if not work_time_ranges:
-                # An unscheduled day has no end to leave early from. Its five
-                # siblings all guard this; without it the whole day's row is
-                # lost to an IndexError swallowed by the caller - and days
-                # with no schedule became common the moment holidays started
-                # clearing it.
-                return 0
-            last_attendance, last_work = (attendance_ranges[-1][1] or attendance_ranges[-1][0]), work_time_ranges[-1][1]
-            return max(0, (last_work - last_attendance).total_seconds())
 
         def overtime(work_time_ranges, attendance_ranges):
             """Calculate overtime (work after scheduled end)."""
@@ -688,8 +773,8 @@ class HrEmployee(models.Model):
         else:
             # Calculate deviations from schedule
             early_come_time = early_time(work_time_ranges, attendance_ranges)
-            late_time_value = late_time(work_time_ranges, attendance_ranges)
-            early_leave_time_value = early_leave_time(work_time_ranges, attendance_ranges)
+            late_time_value, early_leave_time_value = map(self._total_time, self._late_and_early_leave_ranges(
+                work_time_ranges, owed, attendance_ranges))
             earning_overtime = attendance_ranges if overtime_ranges is None else overtime_ranges
             overtime_value = overtime(work_time_ranges, earning_overtime)
             overtime_night_time = overtime_night(work_time_ranges, earning_overtime)
