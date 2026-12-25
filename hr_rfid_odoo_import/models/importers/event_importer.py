@@ -2,6 +2,8 @@
 import logging
 import time
 
+from odoo.tools import SQL
+
 from .base_importer import BaseImporter
 from .phase import PhaseImporter
 
@@ -247,7 +249,8 @@ class EventImporter(PhaseImporter):
         fields_to_read += self.b._readable_fields(model, [
             'event_action', 'door_id', 'reader_id', 'card_id',
             'employee_id', 'contact_id', 'controller_id', 'input_js',
-            'card_number', 'department_id', 'alarm_line_id'] + camera_fields)
+            'card_number', 'department_id', 'alarm_line_id',
+            'in_or_out', 'ctrl_addr'] + camera_fields)
 
         source_records = self._read_both_legs(
             model, self.b._scoped_domain('reader_id.controller_id.webstack_id'),
@@ -263,7 +266,7 @@ class EventImporter(PhaseImporter):
         for f in ['event_action', 'door_id', 'reader_id', 'card_id',
                   'employee_id', 'contact_id', 'controller_id',
                   'department_id', 'alarm_line_id', 'input_js',
-                  'card_number'] + camera_fields:
+                  'card_number', 'in_or_out', 'ctrl_addr'] + camera_fields:
             if f in target_fields and f in fields_to_read:
                 columns.append(f)
 
@@ -303,7 +306,7 @@ class EventImporter(PhaseImporter):
                     else:
                         row.append(None)
                 else:
-                    row.append(rec.get(col, '') or None)
+                    row.append(self._plain_event_value(rec, col))
             if skip_row:
                 skipped += 1
                 continue
@@ -317,11 +320,14 @@ class EventImporter(PhaseImporter):
         expected_cameras = self._camera_expected(
             model, self._event_date_domain())
 
+        completed = 0
         if rows:
             try:
                 with self.env.cr.savepoint():
                     imported, already, rejected = self.b._direct_sql_insert_tracked(
                         table, columns, rows, model, src_ids)
+                    completed = self._complete_user_events(
+                        columns, rows, src_ids if already else [])
             except Exception as e:
                 _logger.error("Failed to insert user events: %s", e, exc_info=True)
                 self.b.rewind_cursors('events:%s:module' % model,
@@ -336,7 +342,8 @@ class EventImporter(PhaseImporter):
         totals = self.b.accumulate(
             'events:%s' % model, source=len(source_records),
             imported=imported, linked=already, skipped=skipped,
-            rejected=rejected, camera=camera_rows)
+            rejected=rejected, camera=camera_rows, completed=completed)
+        self.b.keep_notes('events:%s' % model)
         if not totals.get('source') and not self.b.stopped_early:
             # The RUN - not just this pass - has read NOTHING, while the
             # reconciliation below knows the source holds thousands. Ask the
@@ -372,9 +379,78 @@ class EventImporter(PhaseImporter):
             totals.get('linked', 0), totals.get('skipped', 0),
             duration=time.time() - start,
             rejected_count=totals.get('rejected', 0),
+            error=self._completed_events_note(totals['completed']),
         ))
         self._report_camera_events(
             model, totals.get('camera', 0), expected_cameras)
+
+    @staticmethod
+    def _plain_event_value(rec, col):
+        """A value of an event that is not a link, as the database takes it.
+
+        A number that was never filled in over there is read as zero, so zero
+        is nothing too.
+        """
+        value = rec.get(col)
+        if col == 'in_or_out':
+            # Past the model there is no default: say "no info" here.
+            return value or 'no_info'
+        return value or None
+
+    def _completed_events_note(self, count):
+        if not count:
+            return ''
+        return self.env._(
+            "%(count)s event(s) that were here already got the direction "
+            "or the controller number they have over there.", count=count)
+
+    def _complete_user_events(self, columns, rows, src_ids, batch_size=5000):
+        """Direction and controller number of events that are here without them.
+
+        Only what is empty. An event this system has judged itself keeps the
+        judgement: a direction, or a reason why it counts for nobody
+        (hr_attendance_multi_rfid, _write_no_attendance).
+
+        :return: how many events got something that says something - "no info"
+                 in place of nothing is written, and is no news
+        """
+        if not src_ids:
+            return 0
+        model = 'hr.rfid.event.user'
+        table = SQL.identifier(self.env[model]._table)
+        # The reason comes with the direction, from the same module.
+        empty = {
+            'ctrl_addr': SQL("e.ctrl_addr IS NULL AND v.value IS NOT NULL"),
+            'in_or_out': SQL(
+                "e.no_attendance_reason IS NULL AND (e.in_or_out IS NULL "
+                "OR (e.in_or_out = 'no_info' AND v.value != 'no_info'))"),
+        }
+        names = [name for name in empty if name in columns]
+        completed = set()
+        for name in names:
+            at = columns.index(name)
+            kind = SQL('integer') if name == 'ctrl_addr' else SQL('varchar')
+            values = [
+                (target, row[at]) for row, sid in zip(rows, src_ids, strict=True)
+                if (target := self.b._get_target_id(model, sid))]
+            for start in range(0, len(values), batch_size):
+                batch = values[start:start + batch_size]
+                self.env.cr.execute(SQL(
+                    """
+                    UPDATE %(table)s e SET %(column)s = v.value
+                      FROM unnest(%(ids)s::int[], %(values)s::%(kind)s[]) AS v(id, value)
+                     WHERE e.id = v.id AND %(condition)s
+                 RETURNING e.id, v.value
+                    """,
+                    table=table, column=SQL.identifier(name), kind=kind,
+                    ids=[target for target, _value in batch],
+                    values=[value for _target, value in batch],
+                    condition=empty[name]))
+                completed.update(
+                    event_id for event_id, value in self.env.cr.fetchall()
+                    if value != 'no_info')
+        self.env[model].invalidate_model(names)
+        return len(completed)
 
     def _import_system_events(self):
         """Step 27: hr.rfid.event.system - Direct SQL batch.
@@ -531,6 +607,7 @@ class EventImporter(PhaseImporter):
             'events:%s' % model, source=len(source_records),
             imported=imported, linked=already, skipped=skipped,
             rejected=rejected, camera=camera_rows)
+        self.b.keep_notes('events:%s' % model)
         self.results.append(self.b._make_result(
             model, totals.get('source', 0), totals.get('imported', 0),
             totals.get('linked', 0), totals.get('skipped', 0),

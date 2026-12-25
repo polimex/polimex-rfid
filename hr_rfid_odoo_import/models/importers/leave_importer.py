@@ -18,7 +18,7 @@ import time
 
 from odoo.exceptions import UserError
 
-from .base_importer import IMPORT_CONTEXT
+from .base_importer import IMPORT_CONTEXT, NAMED_PEOPLE, REFUSALS
 from .phase import PhaseImporter
 
 _logger = logging.getLogger(__name__)
@@ -103,6 +103,9 @@ HOLIDAYS_COUNTED_HERE = 'include_public_holidays_in_duration'
 #: Who approved, and the rest of an absence that is carried as it stands.
 LEAVE_APPROVERS = ('first_approver_id', 'second_approver_id')
 ALLOCATION_APPROVERS = ('approver_id', 'second_approver_id')
+
+#: What Odoo 14 calls the approver of an allocation; 'approver_id' since 15.
+ALLOCATION_APPROVER_BEFORE = 'first_approver_id'
 
 
 class LeaveImporter(PhaseImporter):
@@ -360,12 +363,21 @@ class LeaveImporter(PhaseImporter):
             f for f in ('name', 'number_of_days', 'date_from', 'date_to',
                         'allocation_type') + ALLOCATION_APPROVERS
             if f in source_fields and f in target_fields]
+        older_name = ('approver_id' not in source_fields
+                      and ALLOCATION_APPROVER_BEFORE in source_fields)
+        if older_name:
+            fields_to_read.append(ALLOCATION_APPROVER_BEFORE)
         cursor_key = 'leaves:%s' % model
         source_records = self.b._read_all(
             model,
             [('state', '=', 'validate')] + self.b._scoped_domain('employee_id'),
             fields_to_read, cursor_key)
-        imported = linked = skipped = approvers_not_here = 0
+        if older_name:
+            fields_to_read.append('approver_id')
+            for rec in source_records:
+                rec['approver_id'] = rec.get(ALLOCATION_APPROVER_BEFORE)
+        imported = linked = skipped = approvers_not_here = completed = 0
+        unapproved = []
         prefix = model.replace('.', '_')
 
         for rec in source_records:
@@ -380,7 +392,19 @@ class LeaveImporter(PhaseImporter):
             existing = self.b.find_by_external_id(model, rec['id'])
             if existing:
                 self.b.link_existing(model, rec['id'], existing.id)
-                linked += 1
+                approvers, missing = self._approvers(
+                    rec, fields_to_read,
+                    [f for f in ALLOCATION_APPROVERS if not existing[f]])
+                approvers_not_here += missing
+                if self.b.fill_what_is_empty(existing, approvers):
+                    completed += 1
+                # Still waiting: an earlier transfer could not approve it.
+                # One refused here by a person stays as they left it.
+                if existing.state == 'confirm' and not self._approve_as_there(existing):
+                    unapproved.append(existing.employee_id.display_name)
+                    skipped += 1
+                else:
+                    linked += 1
                 continue
             # The allocation model refuses to be BORN approved ("Incorrect
             # state for new allocation") - so it enters the way a person
@@ -405,28 +429,58 @@ class LeaveImporter(PhaseImporter):
                     'noupdate': True,
                 }])
             if created:
-                try:
-                    with self.env.cr.savepoint():
-                        created.with_context(
-                            **IMPORT_CONTEXT,
-                            leave_skip_state_check=True,
-                        ).write({'state': 'validate'})
-                except Exception as exc:
-                    _logger.warning(
-                        "Allocation %s stayed unapproved: %s",
-                        rec['id'], exc, exc_info=True)
-                    self.b.note_skip_reason(str(exc).split('\n')[0][:160])
                 self.b._set_target_id(model, rec['id'], created.id)
-                imported += 1
+                if self._approve_as_there(created):
+                    imported += 1
+                else:
+                    unapproved.append(created.employee_id.display_name)
+                    skipped += 1
                 approvers_not_here += missing
             else:
                 skipped += 1
 
+        # The line is written again by every pass and speaks for all of them.
+        totals = self.b.accumulate(
+            cursor_key, completed=completed, approvers_not_here=approvers_not_here)
+        totals['unapproved'] = [*totals.get('unapproved', ()), *unapproved]
+        waiting = totals['unapproved']
         self.results.append(self.b.accumulated_result(
             cursor_key, model, len(source_records), imported, linked, skipped,
             duration=time.time() - start,
-            error=self._approvers_not_here_note(approvers_not_here),
+            status='partial' if waiting else 'done',
+            error=' '.join(filter(None, [
+                self.env._(
+                    "%(count)s balance(s) could not be approved here and wait "
+                    "for approval: %(who)s. Put right what the reason says "
+                    "and run the transfer again, or approve them by hand.",
+                    count=len(waiting), who=self.b.first_few(
+                        waiting, str, NAMED_PEOPLE, separator=', '),
+                ) if waiting else '',
+                self.env._(
+                    "%(count)s balance(s) that were here already got the "
+                    "approver they have over there.",
+                    count=totals['completed']) if totals['completed'] else '',
+                self._approvers_not_here_note(totals['approvers_not_here']),
+            ])),
         ))
+
+    def _approve_as_there(self, allocation):
+        """Approve a balance that is approved over there.
+
+        :return: False when this system refuses; the reason is noted
+        """
+        try:
+            with self.env.cr.savepoint():
+                allocation.with_context(
+                    **IMPORT_CONTEXT,
+                    leave_skip_state_check=True,
+                ).write({'state': 'validate'})
+        except REFUSALS as exc:
+            _logger.warning("Allocation %s stayed unapproved: %s",
+                            allocation.id, exc, exc_info=True)
+            self.b.note_refusal(allocation.employee_id.display_name, exc)
+            return False
+        return True
 
     def _approvers_not_here_note(self, count):
         if not count:
@@ -514,24 +568,29 @@ class LeaveImporter(PhaseImporter):
             else:
                 skipped += 1
 
+        # The line is written again by every pass and speaks for all of them.
+        totals = self.b.accumulate(
+            cursor_key, not_as_counted_there=not_as_counted_there,
+            approvers_not_here=approvers_not_here, over_balance=over_balance)
+        not_accepted = totals.get('skipped', 0) + skipped
         notes = []
-        if not_as_counted_there:
+        if totals['not_as_counted_there']:
             notes.append(self.env._(
                 "%(count)s approved absence(s) could not be given the days "
                 "and hours they have on the other system and show what this "
                 "system counts for them. Compare them by hand.",
-                count=not_as_counted_there))
-        if approvers_not_here:
-            notes.append(self._approvers_not_here_note(approvers_not_here))
-        if over_balance:
+                count=totals['not_as_counted_there']))
+        if totals['approvers_not_here']:
+            notes.append(self._approvers_not_here_note(totals['approvers_not_here']))
+        if totals['over_balance']:
             notes.append(self.env._(
                 "%(count)s absence(s) approved on the other system would not "
                 "be accepted here as new requests - as a rule because they "
                 "are more than the balance this system counts for the person. "
                 "They were brought as they were approved; where it is the "
                 "balance, it shows the difference as negative.",
-                count=over_balance))
-        if skipped:
+                count=totals['over_balance']))
+        if not_accepted:
             # The reasons underneath are this system's own words, and they read
             # as if the person were at fault ("X does not have a valid
             # allocation"). An absence still waiting for approval over there
@@ -546,7 +605,7 @@ class LeaveImporter(PhaseImporter):
                 "of leave never needed a balance over there - untick "
                 "\"Requires allocation\" on it here. Then run the transfer "
                 "again: it brings exactly the ones still missing.",
-                count=skipped))
+                count=not_accepted))
         note = ' '.join(notes)
         self.results.append(self.b.accumulated_result(
             cursor_key, model, len(source_records), imported, linked, skipped,

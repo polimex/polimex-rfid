@@ -161,7 +161,7 @@ class HwImportGroupMergeWiz(models.TransientModel):
             group.unlink()
         keep.write(
             {
-                "name": (self.name or keep.name)[:32],
+                "name": self.name or keep.name,
                 "card_ids": [(6, 0, cards.ids)],
                 "holder_key": self.env["hr.rfid.hw.import.group"]._holder_key_for(
                     cards

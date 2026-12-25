@@ -122,7 +122,8 @@ class HrRfidOdooImportWiz(models.TransientModel):
     )
     import_cards = fields.Boolean(
         string='Import Cards', default=True,
-        help="Include hr.rfid.card records, including their owner and access-group memberships.",
+        help="Include the cards of the people and contacts. Left unticked, the access groups come "
+             "without the cards.",
     )
     import_sites = fields.Boolean(
         string='Import sites', default=True,
@@ -159,12 +160,14 @@ class HrRfidOdooImportWiz(models.TransientModel):
     import_users = fields.Boolean(
         string='Create users',
         default=False,
-        help='Create res.users for imported employees (matched by login or created with temp password).',
+        help='Create the users of the employees that come across. They come without a password: '
+             'set one or send them the invitation before they sign in here.',
     )
     import_user_groups = fields.Boolean(
         string='Transfer user groups',
         default=False,
-        help='Copy security group assignments from source users (matched by xml_id).',
+        help='Give the users the groups they have over there. Administrator rights never come '
+             'across: give them by hand.',
     )
     import_user_events = fields.Boolean(
         string='Import user events',
@@ -628,9 +631,10 @@ class HrRfidOdooImportWiz(models.TransientModel):
           schedules explicitly), so a card switched off here comes back on and
           a door renamed here gets its old name back.
         * People, contacts, departments, staff tags, card types, access groups
-          and sites are recognised by their external ID and left exactly as they
-          are - the write is never reached for them - so a correction made here
-          survives every later transfer.
+          and sites are recognised by their external ID and keep what they say
+          here, so a correction made here survives every later transfer. What
+          is still EMPTY on a person or a department (the job, the manager, the
+          coach, the approver, the tolerances) is filled in.
         * Lists are a third case. One the other system keeps as a whole - the
           departments and the groups an access group inherits, the doors a
           reader serves - is written back whole, so an entry added here is
@@ -650,7 +654,8 @@ class HrRfidOdooImportWiz(models.TransientModel):
                 "cards back to what the other system holds - a card switched "
                 "off here comes back on, a door renamed here gets its old name "
                 "back. People, contacts, departments and access groups keep the "
-                "details corrected here. A list the other system keeps is "
+                "details corrected here; what is still empty on a person or a "
+                "department, such as the manager, is filled in. A list the other system keeps is "
                 "rebuilt from it, so a department added here to an access group "
                 "is taken out of it again. No record is deleted."
             ),
@@ -1029,9 +1034,7 @@ class HrRfidOdooImportWiz(models.TransientModel):
         otherwise by the parent's own unique key - a parent that is not here
         under either cannot hold anything to clash with.
         """
-        parent = rec.get(within['field'])
-        parent_source_id = (parent[0] if isinstance(parent, (list, tuple))
-                            else parent)
+        parent_source_id = importer._m2o_id(rec.get(within['field']))
         if not parent_source_id:
             return False
         target_id = self._external_id_target_id(
@@ -1086,11 +1089,8 @@ class HrRfidOdooImportWiz(models.TransientModel):
             if incomplete:
                 continue
             if key['company_scoped']:
-                source_company = rec.get('company_id')
-                source_company = (source_company[0]
-                                  if isinstance(source_company, (list, tuple))
-                                  else source_company)
-                target_company = company_map.get(source_company)
+                target_company = company_map.get(
+                    importer._m2o_id(rec.get('company_id')))
                 if not target_company:
                     continue
                 domain.append(('company_id', '=', target_company))

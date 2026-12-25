@@ -4,10 +4,18 @@ import time
 
 from odoo import _, fields
 from odoo.exceptions import UserError
-from .base_importer import BaseImporter, IMPORT_CONTEXT
+from .base_importer import IMPORT_CONTEXT, OWN_GROUP, SITE_OF
 from .phase import PhaseImporter
 
 _logger = logging.getLogger(__name__)
+
+#: What a transfer remembers (BaseImporter.brought): [group here, door here]
+#: of every door permission that is here. A permission that is gone while both
+#: are the same was taken away here.
+DOOR_PERMISSIONS = 'hr.rfid.access.group.door.rel'
+
+#: How many doors taken out of a group one protocol line names.
+NAMED_DOORS = 8
 
 
 class AccessImporter(PhaseImporter):
@@ -33,9 +41,19 @@ class AccessImporter(PhaseImporter):
             self._import_ag_door_rels,
             self._import_ag_employee_rels,
             self._import_ag_contact_rels,
-            self._import_cards,
+            self._import_cards if self.b.options.get('import_cards')
+            else self._leave_the_cards,
             self._department_second_pass,
         )
+
+    def _leave_the_cards(self):
+        """The operator left "Import Cards" unticked: say so, bring none."""
+        self.results.append(self.b._make_result(
+            'hr.rfid.card', 0, 0, status='skipped',
+            error=self.env._(
+                "\"Import Cards\" was not ticked, so no cards were brought "
+                "across. People open no doors here until they have a card."),
+        ))
 
     def _import_access_groups(self):
         """Step 20: hr.rfid.access.group - TWO PASSES (inherited_ids M2M self-ref).
@@ -50,13 +68,18 @@ class AccessImporter(PhaseImporter):
         target_fields = set(self.env[model]._fields.keys())
 
         fields_to_read = ['name', 'company_id', 'inherited_ids', 'department_ids']
-        for f in ['active', 'description', 'delay_between_events']:
+        for f in ['active', 'description', 'delay_between_events',
+                  'site_id', 'made_by_site_id']:
             if f in source_fields_info:
                 fields_to_read.append(f)
+        with_site = self.b.options.get('import_sites') and 'site_id' in target_fields
 
         source_records = self.b._search_read(model, co_domain, fields_to_read)
         imported = 0
         linked = 0
+        removed = []
+        site_brought = self.b.brought(SITE_OF % model)
+        went_with_the_option = self._groups_that_went_with_the_option()
         prefix = model.replace('.', '_')
 
         # Pass 1: Create without inherited_ids / department_ids
@@ -73,11 +96,17 @@ class AccessImporter(PhaseImporter):
                 self.b.link_existing(model, rec['id'], existing.id)
                 linked += 1
                 continue
+            if went_with_the_option(rec):
+                self.b.leave_out(model, rec['id'])
+                removed.append(rec['name'])
+                continue
 
             vals = {
                 'name': rec['name'],
                 'company_id': target_company_id,
             }
+            if with_site and rec.get('site_id'):
+                vals['site_id'] = self.b.linked_here('hr.rfid.site', rec['site_id'])
             if rec.get('description'):
                 vals['description'] = rec['description']
             if 'active' in rec:
@@ -94,13 +123,31 @@ class AccessImporter(PhaseImporter):
             if created:
                 self.b._set_target_id(model, rec['id'], created.id)
                 imported += 1
+                if vals.get('site_id'):
+                    site_brought[str(rec['id'])] = created.id
 
-        # Pass 2: Update inherited_ids + department_ids
+        self._link_groups(model, source_records)
+
+        note = ''
+        if removed:
+            note = self.env._(
+                "These access groups belonged to their site and were removed "
+                "here together with its option Make access group. They were not "
+                "brought again: %(groups)s.", groups=', '.join(removed))
+        self.results.append(self.b._make_result(
+            model, len(source_records), imported, linked,
+            duration=time.time() - start, error=note, decided_count=len(removed),
+        ))
+
+    def _link_groups(self, model, source_records):
+        """Pass 2, once every group is here: the groups they inherit and the departments."""
         for rec in source_records:
             # _map_m2o, not the in-memory map alone: a later pass builds a
             # fresh importer whose map starts empty, and the record of
             # finished steps stops pass 1 from filling it again. Read straight
             # from the map it would find nothing and do nothing, silently.
+            if self.b._find_target(model, rec['id']) is None:
+                continue
             target_id = self.b._map_m2o(model, rec['id'])
             if not target_id:
                 continue
@@ -122,10 +169,35 @@ class AccessImporter(PhaseImporter):
                     **IMPORT_CONTEXT
                 ).write(update_vals)
 
-        self.results.append(self.b._make_result(
-            model, len(source_records), imported, linked,
-            duration=time.time() - start,
-        ))
+    def _groups_that_went_with_the_option(self):
+        """Tells a group a person removed here together with the option of its site.
+
+        A transfer had brought it and given it to its site as its own; the
+        option Make access group switched off takes it, with its people.
+
+        :return: function of a record of the other system
+        """
+        with_a_site = self.b.brought_before(SITE_OF % 'hr.rfid.access.group')
+        own = self.b.brought_before(OWN_GROUP)
+        link = self.b.link_to_the_site_that_made_it()
+
+        def went(rec):
+            site = self.b._m2o_id(rec.get(link))
+            return (str(rec['id']) in with_a_site and own.get(str(site))
+                    and own[str(site)] == self.b._find_target('hr.rfid.site', site))
+        return went
+
+    def _of_groups_that_come(self, model, records):
+        """The doors or people of access groups, without those of a group that
+        was removed here: they are left out with it."""
+        come = []
+        for rec in records:
+            group = self.b._m2o_id(rec.get('access_group_id'))
+            if self.b._find_target('hr.rfid.access.group', group) is None:
+                self.b.leave_out(model, rec['id'])
+            else:
+                come.append(rec)
+        return come
 
     def _import_ag_door_rels(self):
         """Step 21: hr.rfid.access.group.door.rel - AG↔Door relations.
@@ -143,14 +215,18 @@ class AccessImporter(PhaseImporter):
                 fields_to_read.append(f)
         source_records = self.b._search_read(
             model, self.b._scoped_domain('access_group_id'), fields_to_read)
+        come = self._of_groups_that_come(model, source_records)
         imported = 0
         linked = 0
         skipped = 0
         unmapped = []
+        taken_out = []
+        memory = self.b.brought(DOOR_PERMISSIONS)
+        before = self.b.brought_before(DOOR_PERMISSIONS)
         prefix = model.replace('.', '_')
         genuinely_broken = False
 
-        for rec in source_records:
+        for rec in come:
             # A door permission that is already here is recognised and left
             # alone. It cannot be refreshed even in principle: the model
             # forbids writing to it outright (hr_rfid_access_group.py, write()
@@ -163,6 +239,7 @@ class AccessImporter(PhaseImporter):
             existing = self.b.find_by_external_id(model, rec['id'])
             if existing:
                 self.b.link_existing(model, rec['id'], existing.id)
+                memory[str(rec['id'])] = [existing.access_group_id.id, existing.door_id.id]
                 linked += 1
                 continue
 
@@ -194,6 +271,20 @@ class AccessImporter(PhaseImporter):
                     genuinely_broken = True
                 continue
 
+            permission = [ag_target, door_target]
+            if before.get(str(rec['id'])) == permission:
+                self.b.leave_out(model, rec['id'])
+                memory[str(rec['id'])] = permission
+                taken_out.append(permission)
+                continue
+            # The same door may have been put in the group here as well.
+            same = self.env[model].sudo().search([
+                ('access_group_id', '=', ag_target), ('door_id', '=', door_target)], limit=1)
+            if self.b.adopt_existing(model, rec['id'], same):
+                memory[str(rec['id'])] = permission
+                linked += 1
+                continue
+
             ts_target = False
             if rec.get('time_schedule_id'):
                 ts_target = self.b._map_m2o(
@@ -217,6 +308,7 @@ class AccessImporter(PhaseImporter):
             created = self.b._try_load_records(model, data_list)
             if created:
                 self.b._set_target_id(model, rec['id'], created.id)
+                memory[str(rec['id'])] = permission
                 imported += 1
             else:
                 skipped += 1
@@ -227,12 +319,26 @@ class AccessImporter(PhaseImporter):
         outcome = 'done'
         if unmapped:
             outcome = 'error' if genuinely_broken else 'skipped'
+        notes = ['; '.join(unmapped[:8])] if unmapped else []
+        if taken_out:
+            notes.append(self.env._(
+                "These doors were taken out of their access group here and "
+                "stay out: %(doors)s.",
+                doors=self.b.first_few(taken_out, self._door_of_group, NAMED_DOORS)))
         self.results.append(self.b._make_result(
             model, len(source_records), imported, linked, skipped,
             duration=time.time() - start,
             status=outcome,
-            error='; '.join(unmapped[:8]),
+            error=' | '.join(notes),
+            decided_count=len(source_records) - len(come) + len(taken_out),
         ))
+
+    def _door_of_group(self, permission):
+        group, door = permission
+        return self.env._(
+            "%(door)s from %(group)s",
+            door=self.env['hr.rfid.door'].browse(door).name,
+            group=self.env['hr.rfid.access.group'].browse(group).name)
 
     def _import_ag_employee_rels(self):
         """Step 22: hr.rfid.access.group.employee.rel - exact copy from source.
@@ -256,12 +362,13 @@ class AccessImporter(PhaseImporter):
 
         source_records = self.b._search_read(
             model, self.b._scoped_domain('access_group_id'), fields_to_read)
+        come = self._of_groups_that_come(model, source_records)
         imported = 0
         skipped = 0
         prefix = model.replace('.', '_')
         refused = []
 
-        for rec in source_records:
+        for rec in come:
             ag_target = self.b._map_m2o(
                 'hr.rfid.access.group', rec.get('access_group_id')
             )
@@ -309,6 +416,7 @@ class AccessImporter(PhaseImporter):
         self.results.append(self.b._make_result(
             model, len(source_records), imported + copied, here_before,
             skipped, duration=time.time() - start,
+            decided_count=len(source_records) - len(come),
         ))
 
     # Written by the ORM, so a verbatim row must carry exactly these columns
@@ -432,12 +540,13 @@ class AccessImporter(PhaseImporter):
 
         source_records = self.b._search_read(
             model, self.b._scoped_domain('access_group_id'), fields_to_read)
+        come = self._of_groups_that_come(model, source_records)
         imported = 0
         skipped = 0
         prefix = model.replace('.', '_')
         refused = []
 
-        for rec in source_records:
+        for rec in come:
             ag_target = self.b._map_m2o(
                 'hr.rfid.access.group', rec.get('access_group_id')
             )
@@ -490,6 +599,7 @@ class AccessImporter(PhaseImporter):
         self.results.append(self.b._make_result(
             model, len(source_records), imported + copied, here_before,
             skipped, duration=time.time() - start,
+            decided_count=len(source_records) - len(come),
         ))
 
     def _import_cards(self):
@@ -658,10 +768,20 @@ class AccessImporter(PhaseImporter):
         expected = 0
         updated = 0
         as_there = 0
+        without_group = 0
 
         for rec in source_records:
             update_vals = {}
-            if rec.get('hr_rfid_default_access_group'):
+            default_group = self.b._m2o_id(rec.get('hr_rfid_default_access_group'))
+            if default_group and self.b._find_target(
+                    'hr.rfid.access.group', default_group) is None:
+                # Removed here (_groups_that_went_with_the_option).
+                default_group = False
+                if not rec.get('hr_rfid_allowed_access_groups'):
+                    expected += 1
+                    without_group += 1
+                    continue
+            if default_group:
                 ag_target = self.b._map_m2o(
                     'hr.rfid.access.group', rec['hr_rfid_default_access_group']
                 )
@@ -695,8 +815,8 @@ class AccessImporter(PhaseImporter):
 
         self.results.append(self.b._make_result(
             label, expected, updated, as_there,
-            skipped_count=expected - updated - as_there,
-            duration=time.time() - start,
+            skipped_count=expected - updated - as_there - without_group,
+            duration=time.time() - start, decided_count=without_group,
         ))
 
 

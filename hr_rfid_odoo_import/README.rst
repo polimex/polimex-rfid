@@ -39,8 +39,10 @@ Features
   - Zones (after People - membership lists are the people)
   - Sites (the tree of locations, the equipment on it, the contacts in it)
   - Access Control (access groups, relations, cards -> card-door regeneration)
-  - Site Groups (a site's own access group, restored after the real ones)
   - Cameras (ANPR cameras, their readers and doors, their plate lists)
+  - Site Groups (a site's own access group goes on following its doors; when it
+    does not open the same doors as the site, it comes as it was, the option Make
+    access group of the site stays off and the protocol names the site)
   - Events (user events, system events, temperature/humidity logs)
   - Vending (rows, events, balance history, auto-refill)
   - Attendance (hr.attendance, hr.attendance.extra)
@@ -115,7 +117,13 @@ What it brings across
 =====================
 
 - Equipment: communication modules, controllers, doors, readers, working times
-- People: employees, contacts, departments, tags
+- People: employees with their job, manager, coach and who approves their time
+  off, contacts, departments with their manager, tags. Somebody a person points
+  at who did not come across is left empty and counted, never replaced. Who has
+  left comes with the day and the reason
+- Jobs. A job this system already keeps in the same department under the same
+  name is not merged with the one from the other system: the line of the step
+  names it, and its people come without a job
 - Zones, and who belongs to them
 - Sites: the whole tree, the equipment on it, the contacts in it
 - Access groups and their door, employee and contact assignments
@@ -123,7 +131,11 @@ What it brings across
 - Cameras: their settings, the serial numbers they are recognised by, their
   readers and doors, and their plate lists
 - History: card events, system events, recognised plates, temperature logs
-- Vending, attendance and visitor services, when both systems have them
+- Vending: the machines with the products in them, the sales with what was
+  bought, the balances of the people
+- Attendance, with the department the person worked in at the time
+- Visitor services as they are sold there - period, visits, hours - with their
+  sales. An archived service stays archived
 
 Common questions
 ================
@@ -131,12 +143,29 @@ Common questions
 **Can I run it twice?** Yes, as often as you like - nothing is ever brought
 across a second time. What a repeat transfer does to what is already here is
 not the same for everything, and the summary page says so before you start:
-the equipment and the cards are put back to what the other system holds, so a
-card switched off here comes back on and a door renamed here gets its old name
-back. People, contacts, departments and access groups keep the details
-corrected here. A list the other system keeps - the departments of an access
-group, the doors a reader serves - is rebuilt from it, so an entry added here
-is taken out again. No record is deleted.
+the equipment, the cards, the products in the vending machines and the services
+are put back to what the other system holds, so a card switched off here comes
+back on and a door renamed here gets its old name back. People, contacts, departments and access groups keep the details
+corrected here; what is still empty is filled in - the user, department, job,
+manager, coach and approver of a person, the day and the reason of who has left,
+the manager of a department, its
+tolerances for lateness and overtime while nobody has changed any of them here.
+Tolerances put back by hand to exactly what a new department has count as not
+changed and are filled in again. Vending money and rules follow the other system
+only while they are exactly as the last transfer left them. A list the other
+system keeps - the departments of an access group, the doors a reader serves -
+is rebuilt from it, so an entry added here is taken out again. No record is
+deleted.
+
+**What about the sites and their access groups?** Nobody gets or loses a door
+because of a site. A site, a piece of equipment or an access group that was put
+elsewhere here stays there, a door taken out of an access group here stays out,
+and the option Make access group switched off here stays off; the protocol says
+so. Where the access group of a site does not open the same doors as the site,
+the option stays off and the protocol names the site. Give both the same doors,
+leave the option off and run the transfer again: the group then follows the
+site. After a transfer made by an older version of this module it is not known
+which doors were taken out of a group here, so those come back once.
 
 **What if a person already has attendance here for the same time?** The
 attendance from the other system is not brought over - a day is never counted
@@ -176,6 +205,51 @@ other system's administrator, tied to an employee there. They are two different
 accounts, so they are not merged: the employee comes across without a user, and
 the step says which login it is. Decide by hand whose account it is - give the
 employee the right user here, or create one with another login.
+
+**How do the transferred users sign in?** They come without a password, so
+nobody can sign in with one until you set it or send the invitation from the
+user's page. No letter is sent by the transfer itself. The line of the users
+step says how many still have no password. A portal user comes as a portal user.
+
+**An earlier transfer gave the users a password - is it still there?** Older
+versions gave every transferred user the same one. The next transfer removes it
+wherever it was never changed and names those accounts, so you can send them an
+invitation; a password somebody chose here stays. It also names the transferred
+accounts that are administrators here, and leaves their rights for you to decide.
+
+**What if a permission group of a user does not exist here?** The user comes
+without it. The line of the users step names the groups and the people, so you
+can give them the right group by hand. Users who were already here keep the
+groups they have.
+
+**Why is an administrator of the other system an ordinary user here?**
+Administrator rights are never brought across, also not through a group that
+includes them: the administrator of one company would get rights over every
+company here. The line of the users step says how many had them - give them by
+hand to whoever needs them.
+
+**Can a second transfer change somebody's vending balance?** Only while the
+balance here is exactly what the last transfer brought. After a purchase, a
+top-up or a correction here it stays, and the line of the step names the people
+with both amounts. The same holds for their own money, the limits and the
+automatic top-up, one by one - also when somebody here set them to zero. When
+an earlier transfer brought the person without the vending, only what nobody
+has set here yet is filled in.
+
+Each transfer remembers what it brought. If you delete an earlier transfer from
+the list, the next one can no longer tell whether a value, a site or a door of
+an access group was changed here.
+
+**What if the account of the other system may not see everything?** The transfer
+brings what it can read. The summary names the kinds of data and the details that
+account may not see - widen its rights over there and run the transfer again.
+
+**Why does a time off balance wait for approval here?** This system refused to
+approve it. The line of the step names the person and the reason; put it right
+and run the transfer again, or approve it by hand.
+
+**Can I leave the cards behind?** Yes: untick "Import Cards". The access groups
+come, the cards do not, and the last check shows them as a remark.
 
 **What language is the summary in?** The language of the person who started
 the transfer.

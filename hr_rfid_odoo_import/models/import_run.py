@@ -146,6 +146,18 @@ class HrRfidOdooImportRun(models.Model):
         help="Running totals of the resumable steps. A pass counts only the "
              "slice it read itself; the protocol reports the whole transfer.",
     )
+    refused_json = fields.Text(
+        help="What the other system did not let this transfer see, kept from "
+             "pass to pass until the summary says it.",
+    )
+    # Without a default on purpose: empty means a transfer made before this
+    # was remembered, and the next one must not take it for "brought nothing".
+    brought_json = fields.Text(
+        help="What this transfer brought that a person may change here: the "
+             "vending money and rules, the site of the equipment, the option "
+             "Make access group of a site, the doors of the access groups. "
+             "The next transfer leaves alone what was changed since.",
+    )
     current_phase = fields.Char(
         readonly=True, help="The step being worked on right now.",
     )
@@ -502,6 +514,18 @@ class HrRfidOdooImportRun(models.Model):
                     "again.", fields=", ".join(sorted(fields_)),
                 ),
             })
+        for model in sorted(importer.refused_models):
+            self.env['hr.rfid.odoo.import.log'].create({
+                'run_id': self.id,
+                'phase': 'fields',
+                'model': model,
+                'status': 'partial',
+                'error_message': self.env._(
+                    "The account used to read the other system is not allowed "
+                    "to see this kind of data, so none of it came across. "
+                    "Widen that account's access rights over there and run "
+                    "the transfer again."),
+            })
 
     def _finish_reporting_failures(self):
         """End the run, saying plainly whether anything did not come across.
@@ -546,6 +570,7 @@ class HrRfidOdooImportRun(models.Model):
         try:
             with self.env.cr.savepoint():
                 results = phase.run(self)
+                phase.b.find_what_was_refused()
             for result in (results or []):
                 self._log_phase(cls, result=result,
                                 partial=phase.b.stopped_early)
@@ -586,6 +611,14 @@ class HrRfidOdooImportRun(models.Model):
             # advanced whose rows were never counted (or the reverse) makes
             # the final protocol lie about a transfer that worked.
             values['step_totals_json'] = json.dumps(importer.step_totals)
+            values['refused_json'] = json.dumps({
+                'fields': {model: sorted(names) for model, names
+                           in importer.refused_fields.items()},
+                'models': sorted(importer.refused_models),
+                'asked': {model: sorted(names) for model, names
+                          in importer.asked_fields.items()},
+            })
+            values['brought_json'] = json.dumps(importer.everything_brought)
         self.write(values)
         # Commits, records how far we got, and tells the scheduler how much
         # time is left. Called outside the savepoint above on purpose:
@@ -637,6 +670,14 @@ class HrRfidOdooImportRun(models.Model):
         )
         importer.read_cursors = json.loads(self.read_cursors_json or '{}')
         importer.step_totals = json.loads(self.step_totals_json or '{}')
+        refused = json.loads(self.refused_json or '{}')
+        importer.refused_fields = {
+            model: set(names) for model, names in refused.get('fields', {}).items()}
+        importer.refused_models = set(refused.get('models', ()))
+        importer.asked_fields = {
+            model: set(names) for model, names in refused.get('asked', {}).items()}
+        importer.everything_brought.update(json.loads(self.brought_json or '{}'))
+        importer.recall_left_out()
         self._apply_resolutions(importer)
         return importer
 

@@ -1,11 +1,15 @@
 # -*- coding: utf-8 -*-
+import json
 import logging
 import time
 import xmlrpc.client
+from http.client import HTTPException
+
+from psycopg2 import IntegrityError
 
 from odoo import _
-from odoo.tools import float_compare, mute_logger
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools import SQL, float_compare, mute_logger
 
 _logger = logging.getLogger(__name__)
 
@@ -23,6 +27,30 @@ EXTERNAL_ID_PREFIX = 'rfid_import_'
 # the exact constraint in the protocol. Rejections are rare (a handful per
 # run); the cap only guards against a pathological source.
 MAX_REJECT_PROBES = 10
+
+#: How many people one sentence of the summary names before "and N more".
+NAMED_PEOPLE = 8
+
+#: This system said no to a record. Anything else - a busy row, a lost
+#: connection - is a problem of the moment and must not be written down as one.
+REFUSALS = (UserError, ValidationError, AccessError, IntegrityError)
+
+#: Where a step that takes several passes keeps, among its running totals,
+#: what its line will have to say.
+NOTES_KEY = 'notes'
+
+#: What a transfer remembers under ``brought``: the records this transfer
+#: leaves over there because a person took them away here (leave_out).
+LEFT_OUT = 'left out'
+
+#: The same, the site a transfer gave to a record of a model ("site of
+#: hr.rfid.door"): the id of the record here, so that one deleted and brought
+#: again counts as new.
+SITE_OF = 'site of %s'
+
+#: The same, whether a site got its access group back from a transfer: the id
+#: of the site here; False for a site that had another group of its own.
+OWN_GROUP = 'own group of hr.rfid.site'
 
 
 def normalise_source_slug(value):
@@ -44,6 +72,26 @@ IMPORT_CONTEXT = {
     'mail_activity_automation_skip': True,
     'no_reset_password': True,
 }
+
+
+class _SourceFields(dict):
+    """The fields a model of the other system says it has.
+
+    It says nothing of a field the account may not see (fields_get leaves it
+    out), so a step that looks for one finds it missing as if it did not
+    exist. What was looked for and not found is remembered, to be asked about
+    outright (BaseImporter.find_what_was_refused).
+    """
+
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.not_found = set()
+
+    def __contains__(self, name):
+        found = super().__contains__(name)
+        if not found:
+            self.not_found.add(name)
+        return found
 
 
 class BaseImporter:
@@ -102,6 +150,11 @@ class BaseImporter:
         #: groups= on the source side). Remembered so later pages skip the
         #: probing, and reported so nothing is left behind silently.
         self.refused_fields = {}
+        #: Models the source refused to let this account read at all.
+        self.refused_models = set()
+        #: {model: fields} the source has been asked about outright already,
+        #: so that a transfer of many passes asks once.
+        self.asked_fields = {}
         #: {(model, source_id) | (None, text): count} - why rows were left
         #: behind since the last protocol line. Filled by the mapping
         #: chokepoints themselves, so every step reports its reasons without
@@ -437,6 +490,7 @@ class BaseImporter:
         # are kept from pass to pass, and must keep the right split.
         imported_count, linked_count = self._count_refreshed_as_matched(
             model, imported_count, linked_count)
+        self.keep_notes(cursor_key)
         totals = self.accumulate(
             cursor_key,
             source=source_count, imported=imported_count,
@@ -448,6 +502,29 @@ class BaseImporter:
             totals['skipped'], duration=duration, status=status, error=error,
             rejected_count=totals['rejected'],
         )
+
+    def keep_notes(self, cursor_key):
+        """What this pass has to say, joined to what the passes before it said.
+
+        Reasons and lost links are gathered in memory and end with the pass,
+        while the line is written again by every one of them: without this the
+        summary would tell only what the last pass saw.
+        """
+        totals = self.step_totals.setdefault(cursor_key, {})
+        kept = {(kind, model, ident): count
+                for kind, model, ident, count in totals.get(NOTES_KEY, [])}
+        for kind in ('_pending_skips', '_pending_lost_links',
+                     '_pending_outside_links'):
+            for (model, ident), count in getattr(self, kind, {}).items():
+                key = (kind, model, ident)
+                kept[key] = kept.get(key, 0) + count
+        for kind in ('_pending_skips', '_pending_lost_links',
+                     '_pending_outside_links'):
+            setattr(self, kind, {
+                (model, ident): count
+                for (of, model, ident), count in kept.items() if of == kind})
+        # A new list every time: the snapshot of the progress holds the old one.
+        totals[NOTES_KEY] = [[*key, count] for key, count in kept.items()]
 
     def _count_refreshed_as_matched(self, model, imported_count, linked_count):
         """Move the records that were here already from "brought" to "matched".
@@ -472,17 +549,136 @@ class BaseImporter:
         rows a savepoint then threw away makes the next pass skip exactly the
         records that never landed, and totals counted over the same rows would
         report them as transferred for ever.
+
+        What was brought goes with them, for the same reason: remembered over
+        rows that were undone, it would say that somebody has it.
         """
         return (dict(self.read_cursors),
-                {k: dict(v) for k, v in self.step_totals.items()})
+                {k: dict(v) for k, v in self.step_totals.items()},
+                {kind: dict(v) for kind, v in self.everything_brought.items()})
 
     def restore_progress(self, snapshot):
         """Put the reading position and the counts back where they were."""
-        cursors, totals = snapshot
+        cursors, totals, brought = snapshot
         self.read_cursors.clear()
         self.read_cursors.update(cursors)
         self.step_totals.clear()
         self.step_totals.update(totals)
+        self.everything_brought.clear()
+        self.everything_brought.update(brought)
+
+    # ── What earlier transfers brought ────────────────────────
+
+    @property
+    def everything_brought(self):
+        """{kind: {source id as text: value}} of this transfer (``brought``).
+
+        Kept by the run (brought_json) and read by the transfers after it.
+        """
+        return self.__dict__.setdefault('_brought', {})
+
+    def brought(self, kind):
+        """What this transfer remembers of one kind: {source id as text: value}.
+
+        For what a person may change here and the next transfer must then leave
+        alone, although it looks as if it never came: a site that was emptied,
+        an option that was switched off, money that is zero.
+        """
+        return self.everything_brought.setdefault(kind, {})
+
+    def brought_before(self, kind):
+        """The same from every transfer of this system, the newest first."""
+        known = dict(self.brought(kind))
+        for run in self.earlier_transfers():
+            for source_id, value in json.loads(
+                    run.brought_json or '{}').get(kind, {}).items():
+                known.setdefault(source_id, value)
+        return known
+
+    def earlier_transfers(self):
+        """The transfers from this system kept here, the newest first."""
+        return self.env['hr.rfid.odoo.import.run'].sudo().search(
+            [], order='id desc').filtered(
+            lambda run: normalise_source_slug(
+                run.source_slug or run.source_db) == self.source_slug)
+
+    def forgetful_transfers(self):
+        """Those made by a version that remembered nothing."""
+        return self.earlier_transfers().filtered(lambda run: not run.brought_json)
+
+    def may_have_been_brought(self, model, source_ids, line, that_brought=()):
+        """The records a transfer that remembered nothing may have worked on.
+
+        They had come across by the time it last finished the step with that
+        protocol line. Whether it brought them the thing nobody can tell, so
+        what is here is taken for a decision made here.
+
+        :param that_brought: domain the protocol line must meet as well
+        """
+        last = self.env['hr.rfid.odoo.import.log'].sudo().search([
+            ('run_id', 'in', self.forgetful_transfers().ids), ('model', '=', line),
+            ('status', 'in', ('done', 'partial')), *that_brought,
+        ], order='create_date desc', limit=1)
+        return self.arrived(model, source_ids, '<=', last.create_date) if last else set()
+
+    def arrived(self, model, source_ids, operator, moment):
+        """Which of these records came across before (or after) a moment."""
+        prefix = self.identity_prefix(model)
+        identities = self.env['ir.model.data'].sudo().search([
+            ('module', '=', EXTERNAL_ID_MODULE), ('model', '=', model),
+            ('name', 'in', [f'{prefix}{source_id}' for source_id in source_ids]),
+            ('create_date', operator, moment)])
+        return {int(identity.name[len(prefix):]) for identity in identities}
+
+    def leave_out(self, model, source_id):
+        """A record of the other system that a person took away here.
+
+        Not brought again and accounted for, like one the operator chose to
+        skip (ReconcileImporter._left_out_by_decision), until this transfer
+        ends; the next one looks again.
+        """
+        self._set_target_id(model, source_id, None)
+        self.brought(LEFT_OUT)[f'{model},{source_id}'] = True
+
+    def recall_left_out(self):
+        """What earlier passes of this transfer left out, into the memory."""
+        for key in self.brought(LEFT_OUT):
+            model, source_id = key.split(',')
+            self._set_target_id(model, int(source_id), None)
+
+    def link_to_the_site_that_made_it(self):
+        """The field of an access group over there that names the site it belongs to.
+
+        Before the source noted it (made_by_site_id), every group linked to a
+        site with the option Make access group on followed its doors.
+        """
+        return ('made_by_site_id'
+                if self._has_field('hr.rfid.access.group', 'made_by_site_id')
+                else 'site_id')
+
+    # ── The identity of what was brought ──────────────────────
+
+    def identity_prefix(self, model):
+        """How this transfer starts the identity name of a record of that model."""
+        return self._xml_id_name(model.replace('.', '_'), '')
+
+    def identities(self, model):
+        """This transfer's identity rows for that model: [{'name', 'res_id'}].
+
+        By the exact prefix the steps write (``_xml_id_name``), model included:
+        the identity of one source alone is the start of another's when one
+        name continues the other ("acme" and "acme_old"), and that other
+        system's records were counted as this one's.
+        """
+        return self.env['ir.model.data'].sudo().search_read(
+            [('model', '=', model),
+             ('module', '=', EXTERNAL_ID_MODULE),
+             ('name', '=like', self.identity_prefix(model).replace('_', r'\_') + '%')],
+            ['name', 'res_id'])
+
+    def ids_brought_over(self, model):
+        """The records here of that model that came from the other system."""
+        return [row['res_id'] for row in self.identities(model)]
 
     def rewind_cursors(self, *cursor_keys):
         """Forget where the named reads got to, so they start over.
@@ -514,13 +710,7 @@ class BaseImporter:
 
     def _has_field(self, model, field_name):
         """Check if field exists in source model via fields_get()."""
-        if model not in self._field_cache:
-            self._field_cache[model] = self.rpc_models.execute_kw(
-                self.source_db, self.source_uid, self.source_password,
-                model, 'fields_get', [],
-                {'attributes': ['type', 'relation', 'required', 'store']}
-            )
-        return field_name in self._field_cache[model]
+        return field_name in self._get_source_fields(model)
 
     def _has_stored_field(self, model, field_name):
         """Whether the source can actually READ that field back.
@@ -574,6 +764,8 @@ class BaseImporter:
                 "%s: the other system cannot return %s - those columns are "
                 "missing there. Carrying on without them.",
                 model, ', '.join(refused))
+            # Missing, or closed to this account: find_what_was_refused asks.
+            getattr(self._get_source_fields(model), 'not_found', set()).update(refused)
         self._readable_cache[cache_key] = usable
         return usable
 
@@ -598,19 +790,73 @@ class BaseImporter:
     def _get_source_fields(self, model):
         """Get all source fields metadata (cached)."""
         if model not in self._field_cache:
-            self._has_field(model, '_dummy_')  # populate cache
+            self._field_cache[model] = _SourceFields(self.rpc_models.execute_kw(
+                self.source_db, self.source_uid, self.source_password,
+                model, 'fields_get', [],
+                {'attributes': ['type', 'relation', 'required', 'store']}
+            ))
         return self._field_cache[model]
 
     def _has_model(self, model):
-        """Check if model exists in source."""
+        """Whether the source keeps that kind of data and lets us read it.
+
+        A refusal is remembered apart from a model that is not there: the
+        first is data left behind and is said (find_what_was_refused).
+        """
         try:
             self.rpc_models.execute_kw(
                 self.source_db, self.source_uid, self.source_password,
                 model, 'search_count', [[]]
             )
             return True
-        except xmlrpc.client.Fault:
+        except xmlrpc.client.Fault as fault:
+            if fault.faultCode == self.RPC_FAULT_ACCESS_ERROR:
+                self.refused_models.add(model)
             return False
+
+    def find_what_was_refused(self):
+        """Tell the fields we may not see from those that are not there.
+
+        Asked once for every field a step looked for and did not find: a field
+        that exists and is closed to this account is refused with the code for
+        it, one that does not exist fails in another way. The refused ones
+        join ``refused_fields`` and reach the summary.
+        """
+        for model, known in self._field_cache.items():
+            asked = (getattr(known, 'not_found', set())
+                     - self.asked_fields.get(model, set()))
+            if not asked:
+                continue
+            try:
+                if model not in self.asked_fields and self._is_refused(model, ['id']):
+                    self.refused_models.add(model)
+                if model in self.refused_models:
+                    # Closed as a whole, not one field of it.
+                    refused = set()
+                else:
+                    refused = {name for name in sorted(asked)
+                               if self._is_refused(model, [name])}
+            except (xmlrpc.client.ProtocolError, HTTPException, OSError) as exc:
+                # No reason to undo the phase that has just finished; the
+                # next one asks again.
+                _logger.warning("Could not ask about the fields of %s: %s", model, exc)
+                return
+            self.asked_fields.setdefault(model, set()).update(asked)
+            if refused:
+                self.refused_fields.setdefault(model, set()).update(refused)
+
+    def _is_refused(self, model, fields):
+        """Whether the source forbids this account to read those fields."""
+        try:
+            self.rpc_models.execute_kw(
+                self.source_db, self.source_uid, self.source_password,
+                model, 'search_read', [[]],
+                {'fields': list(fields), 'limit': 1,
+                 'context': dict(self.SOURCE_READ_CONTEXT)},
+            )
+        except xmlrpc.client.Fault as fault:
+            return fault.faultCode == self.RPC_FAULT_ACCESS_ERROR
+        return False
 
     # ── Target writing (ORM) ──────────────────────────────────
 
@@ -659,6 +905,14 @@ class BaseImporter:
                      command ``[(6, 0, ids)]`` (_map_m2m)
         :return: True when something was written
         """
+        differs = self.what_differs(record, vals)
+        if differs:
+            record.with_context(**IMPORT_CONTEXT).write(differs)
+        return bool(differs)
+
+    @staticmethod
+    def what_differs(record, vals):
+        """The part of ``vals`` that a record does not hold already."""
         differs = {}
         for name, value in vals.items():
             field = record._fields[name]
@@ -673,9 +927,94 @@ class BaseImporter:
                 same = held == value
             if not same:
                 differs[name] = value
-        if differs:
-            record.with_context(**IMPORT_CONTEXT).write(differs)
-        return bool(differs)
+        return differs
+
+    def _is_untouched(self, record, name):
+        """Whether a value here is still what a new record starts with.
+
+        Empty, or the default of the field: a department is born with
+        tolerances of its own, so an empty one is not a zero - a zero there
+        was typed by somebody.
+        """
+        field = record._fields[name]
+        held = record[name]
+        start = field.default(record.browse()) if field.default else False
+        if field.type in ('float', 'monetary'):
+            digits = field.get_digits(self.env) if field.type == 'float' else None
+            return float_compare(held, start or 0.0,
+                                 precision_digits=digits[1] if digits else 6) == 0
+        return not held or held == start
+
+    def fill_what_is_empty(self, record, vals, as_one=False):
+        """Write onto a record only what nobody has set on it here.
+
+        For values a later run brings to a record that is here already: what
+        was changed here stays, what is still empty is filled.
+
+        :param as_one: the values are one setting (the tolerances of a
+                       department): one of them set here keeps all of them
+        :return: True when something was written
+        """
+        untouched = [name for name in vals if self._is_untouched(record, name)]
+        if as_one and len(untouched) != len(vals):
+            return False
+        return self.write_what_differs(
+            record, {name: vals[name] for name in untouched})
+
+    def made_here(self, model, field, values):
+        """Which of ``values`` a record made in this system carries in ``field``.
+
+        A transfer writes an external ID for everything it brings; a record
+        without one came into being here. Asked of the database in one query:
+        the vending history of a big site is hundreds of thousands of rows.
+        """
+        self.env[model].flush_model()
+        self.env['ir.model.data'].flush_model()
+        self.env.cr.execute(SQL(
+            """
+            SELECT DISTINCT r.%(field)s
+              FROM %(table)s r
+             WHERE r.%(field)s = ANY(%(values)s)
+               AND NOT EXISTS (
+                   SELECT 1 FROM ir_model_data d
+                    WHERE d.model = %(model)s AND d.res_id = r.id
+                      AND d.module = %(module)s AND d.name LIKE %(name)s)
+            """,
+            field=SQL.identifier(field),
+            table=SQL.identifier(self.env[model]._table),
+            values=list(values), model=model, module=EXTERNAL_ID_MODULE,
+            name=EXTERNAL_ID_PREFIX.replace('_', r'\_') + '%',
+        ))
+        return {row[0] for row in self.env.cr.fetchall()}
+
+    def linked_here(self, model, source_val):
+        """The record here behind a link of the other system, or False.
+
+        For a link that may point outside what the transfer brings: a missing
+        one is counted in the protocol line (note_lost_link) and stays empty.
+        One the operator chose to leave out is recorded where they chose it.
+        """
+        source_id = self._m2o_id(source_val)
+        if not source_id:
+            return False
+        target_id = self._find_target(model, source_id)
+        if target_id is False:
+            self.note_lost_link(model, source_id, outside=True)
+        return target_id or False
+
+    def _find_target(self, model, source_id):
+        """The record here that a record of the other system became.
+
+        The memory of this pass first, then the external ID, which is what
+        survives from one pass to the next.
+
+        :return: its id, None when the operator chose to leave it out, False
+                 when it is not here
+        """
+        target_id = self._get_target_id(model, source_id)
+        if target_id is None or target_id:
+            return target_id
+        return self._resolve_from_imd(model, source_id)
 
     def _count_already_here(self, data_list):
         """How many of the records about to be loaded exist here already."""
@@ -810,20 +1149,24 @@ class BaseImporter:
 
         Returns {source_id: target_id} for those that exist on both sides.
         """
-        if not source_ids:
-            return {}
         try:
-            rows = self._search_read(
-                'ir.model.data',
-                [('model', '=', model), ('res_id', 'in', list(source_ids))],
-                ['module', 'name', 'res_id'],
-            )
+            return self._shipped_on_both_sides(model, source_ids)
         except Exception:
             _logger.warning(
                 "Could not read the external ids of %s from the other system; "
                 "records that ship with the modules may be duplicated instead "
                 "of matched", model, exc_info=True)
             return {}
+
+    def _shipped_on_both_sides(self, model, source_ids):
+        """_match_by_external_id for a step that has to say why it could not."""
+        if not source_ids:
+            return {}
+        rows = self._search_read(
+            'ir.model.data',
+            [('model', '=', model), ('res_id', 'in', list(source_ids))],
+            ['module', 'name', 'res_id'],
+        )
         matched = {}
         for row in rows:
             if row['module'].startswith('__'):
@@ -1123,19 +1466,14 @@ class BaseImporter:
         Raises:
             UserError: If mapping not found (indicates bug in previous phase)
         """
-        if not source_id:
+        sid = self._m2o_id(source_id)
+        if not sid:
             return False
-        # Handle M2O format [id, name]
-        sid = source_id[0] if isinstance(source_id, (list, tuple)) else source_id
-        target_id = self._get_target_id(model, sid)
+        target_id = self._find_target(model, sid)
         if target_id is None:
             # None = explicitly skipped by conflict resolution
             return False
         if not target_id:
-            # Check ir.model.data as fallback
-            target_id = self._resolve_from_imd(model, sid)
-            if target_id:
-                return target_id
             raise UserError(_(
                 "Cannot map %(model)s ID=%(source_id)d to target. "
                 "This indicates a bug in a previous import phase. %(context)s",
@@ -1144,7 +1482,11 @@ class BaseImporter:
         return target_id
 
     def _resolve_from_imd(self, model, source_id):
-        """Try to resolve target ID from ir.model.data."""
+        """The record here that an external ID of this source names, or False.
+
+        A record deleted by the database (the rows and doors of a deleted
+        controller) leaves its external ID behind: that one names nobody.
+        """
         prefix = model.replace('.', '_')
         name = self._xml_id_name(prefix, source_id)
         imd = self.env['ir.model.data'].sudo().search([
@@ -1152,7 +1494,7 @@ class BaseImporter:
             ('name', '=', name),
             ('model', '=', model),
         ], limit=1)
-        if imd and imd.res_id:
+        if imd.res_id and self.env[model].sudo().browse(imd.res_id).exists():
             self._set_target_id(model, source_id, imd.res_id)
             return imd.res_id
         return False
@@ -1196,6 +1538,8 @@ class BaseImporter:
                 "an existing record here already belongs to a different "
                 "record of the other system, so the two were not merged"))
             return False
+        # Of a record that is no more; the name is unique.
+        Imd.search([('module', '=', EXTERNAL_ID_MODULE), ('name', '=', expected)]).unlink()
         Imd.create({
             'module': EXTERNAL_ID_MODULE, 'name': expected,
             'model': model, 'res_id': record.id, 'noupdate': True,
@@ -1313,7 +1657,7 @@ class BaseImporter:
         doubles as (id, name): both are taken. The name is the company it
         became here; one that did not come across is named by its id there.
         """
-        source_id = company[0] if isinstance(company, (list, tuple)) else company
+        source_id = self._m2o_id(company)
         target_id = (self.company_map or {}).get(source_id)
         if target_id:
             return self.env['res.company'].sudo().browse(target_id).display_name
@@ -1329,9 +1673,9 @@ class BaseImporter:
 
     def _map_company(self, source_company_id):
         """Map source company ID to target company ID."""
-        if not source_company_id:
+        sid = self._m2o_id(source_company_id)
+        if not sid:
             return False
-        sid = source_company_id[0] if isinstance(source_company_id, (list, tuple)) else source_company_id
         target = self.company_map.get(sid, False)
         if not target:
             self.note_skip('res.company', sid)
@@ -1413,17 +1757,15 @@ class BaseImporter:
         the row is counted as skipped. The protocol then reads as a clean run
         while whole phases of relations are missing.
         """
-        if not source_val:
+        source_id = self._m2o_id(source_val)
+        if not source_id:
             return False
-        source_id = source_val[0] if isinstance(source_val, (list, tuple)) else source_val
-        target_id = self._get_target_id(model, source_id)
+        target_id = self._find_target(model, source_id)
         if target_id is None:
             # Deliberately skipped by the operator - said so in the protocol.
             self.note_skip_reason(self.env._(
                 "left out by the operator's own choice"))
             return False
-        if not target_id:
-            target_id = self._resolve_from_imd(model, source_id)
         if not target_id:
             self.note_skip(model, source_id)
         return target_id or False
@@ -1513,6 +1855,12 @@ class BaseImporter:
             pending = self._pending_skips = {}
         key = (None, text)
         pending[key] = pending.get(key, 0) + count
+
+    def note_refusal(self, name, refusal):
+        """Why this system did not take something, with whose it is."""
+        self.note_skip_reason(self.env._(
+            "%(name)s: %(problem)s", name=name,
+            problem=str(refusal).split('\n')[0][:160]))
 
     def note_lost_link(self, model, source_id, outside=False):
         """Remember a link that could not be made, for the current protocol line.

@@ -55,6 +55,8 @@ class _FakeSource(BaseImporter):
         self.step_totals = {}
         # The run reports the fields the source refused after every step.
         self.refused_fields = {}
+        self.refused_models = set()
+        self.asked_fields = {}
         self.stopped_early = False
         self.time_is_up = None
         self._data = data
@@ -397,10 +399,15 @@ class TestCompanyScope(TransactionCase):
         self.assertIn(mine.login, line['error'])
 
     def test_users_that_all_came_are_a_finished_line(self):
-        """NEGATIVE: with no login taken, nothing is said and nothing is partial."""
+        """NEGATIVE: with no login taken, no login is named and nothing is partial.
+
+        What is said is what the new user still needs here: a password.
+        """
         _base, line = self._users_step(['scope.third.user@example.com'])
 
-        self.assertEqual((line['status'], line['error']), ('done', ''))
+        self.assertEqual(line['status'], 'done')
+        self.assertIn('1 user(s) have no password', line['error'])
+        self.assertNotIn('scope.third.user@example.com', line['error'])
 
     # ----------------------------------------------------------- attendance
     def test_attendance_counts_what_it_drops(self):

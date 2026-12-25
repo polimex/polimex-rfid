@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-08 10:48\n"
+"PO-Revision-Date: 2026-12-25 21:08\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -28,6 +28,16 @@ msgstr ""
 #: code:addons/hr_rfid_odoo_import/models/import_wizard.py:0
 msgid "  ERROR: %s"
 msgstr "  FEHLER: %s"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/access_importer.py:0
+msgid ""
+"\"Import Cards\" was not ticked, so no cards were brought across. People "
+"open no doors here until they have a card."
+msgstr ""
+"„Karten importieren“ war nicht angehakt, daher wurden keine Karten "
+"übernommen. Ohne Karte können Personen hier keine Türen öffnen."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -71,6 +81,29 @@ msgstr ""
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/people_importer.py:0
+msgid ""
+"%(count)s account(s) brought from the other system have administrator rights"
+" here: %(who)s. Take the rights from whoever should not have them."
+msgstr ""
+"%(count)s aus dem anderen System übernommene(s) Konto/Konten hat/haben hier "
+"Administratorrechte: %(who)s. Entziehen Sie die Rechte allen, die sie nicht "
+"haben sollen."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/people_importer.py:0
+msgid ""
+"%(count)s account(s) of an earlier transfer still had the password that was "
+"the same for all of them. It was removed: %(who)s. Send them an invitation, "
+"so that each chooses their own."
+msgstr ""
+"%(count)s Konto/Konten aus einer früheren Übertragung hatte(n) noch das für "
+"alle identische Passwort. Es wurde entfernt: %(who)s. Senden Sie diesen "
+"Benutzern eine Einladung, damit jeder ein eigenes Passwort wählt."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
 msgid ""
 "%(count)s approval(s) were given over there by somebody who is not among the"
@@ -92,6 +125,29 @@ msgstr ""
 "Bei %(count)s genehmigten Abwesenheit(en) konnten die Tage und Stunden aus "
 "dem anderen System nicht übernommen werden; angezeigt wird, was dieses "
 "System dafür berechnet. Bitte gleichen Sie sie manuell ab."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"%(count)s balance(s) could not be approved here and wait for approval: "
+"%(who)s. Put right what the reason says and run the transfer again, or "
+"approve them by hand."
+msgstr ""
+"%(count)s Saldo/Salden konnte(n) hier nicht genehmigt werden und "
+"wartet/warten auf Genehmigung: %(who)s. Beheben Sie die genannte Ursache und"
+" führen Sie die Übertragung erneut aus, oder genehmigen Sie die Salden "
+"manuell."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"%(count)s balance(s) that were here already got the approver they have over "
+"there."
+msgstr ""
+"%(count)s bereits hier vorhandene(r) Saldo/Salden hat/haben den Genehmiger "
+"erhalten, der im anderen System eingetragen ist."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -117,6 +173,27 @@ msgstr ""
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/core_importer.py:0
+msgid ""
+"%(count)s department(s) keep the lateness and overtime tolerances set here, "
+"although the other system has different ones: %(which)s."
+msgstr ""
+"%(count)s Abteilung(en) behält/behalten die hier eingestellten Toleranzen "
+"für Verspätung und Überstunden, obwohl im anderen System andere gelten: "
+"%(which)s."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/core_importer.py:0
+msgid ""
+"%(count)s department(s) that were here already got the lateness and overtime"
+" tolerances they have over there."
+msgstr ""
+"%(count)s bereits hier vorhandene Abteilung(en) hat/haben die Toleranzen für"
+" Verspätung und Überstunden aus dem anderen System erhalten."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/camera_importer.py:0
 msgid ""
 "%(count)s door(s) arrived without the kind of card they accept, because that"
@@ -125,6 +202,26 @@ msgstr ""
 "%(count)s Tür(en) sind ohne die Kartenart eingetroffen, die sie akzeptieren,"
 " weil diese Art hier nicht vorhanden ist. Legen Sie sie an jeder Tür fest, "
 "bevor die Schranke wieder benutzt wird."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/event_importer.py:0
+msgid ""
+"%(count)s event(s) that were here already got the direction or the "
+"controller number they have over there."
+msgstr ""
+"%(count)s bereits hier vorhandene(s) Ereignis(se) hat/haben die Richtung "
+"oder die Controller-Nummer aus dem anderen System erhalten."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/people_importer.py:0
+msgid ""
+"%(count)s group(s) of these users have no match here and were left out: "
+"%(groups)s. It concerns: %(who)s."
+msgstr ""
+"%(count)s Gruppe(n) dieser Benutzer hat/haben hier keine Entsprechung und "
+"wurde(n) ausgelassen: %(groups)s. Betroffen sind: %(who)s."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -141,6 +238,72 @@ msgstr ""
 #: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "%(count)s more refused row(s) were not examined one by one"
 msgstr "%(count)s weitere abgelehnte Zeile(n) wurden nicht einzeln geprüft"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/people_importer.py:0
+msgid ""
+"%(count)s person(s) have a user over there and none here, because \"Create "
+"users\" was not ticked."
+msgstr ""
+"%(count)s Person(en) hat/haben im anderen System einen Benutzer und hier "
+"keinen, weil „Benutzer erstellen“ nicht angehakt war."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/people_importer.py:0
+msgid ""
+"%(count)s person(s) have an approver over there who has no user here, "
+"because \"Create users\" was not ticked."
+msgstr ""
+"%(count)s Person(en) hat/haben im anderen System einen Genehmiger, der hier "
+"keinen Benutzer hat, weil „Benutzer erstellen“ nicht angehakt war."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/vending_importer.py:0
+msgid ""
+"%(count)s person(s) keep the vending money they have here, although the "
+"other system holds another amount: %(who)s. Where the other system is right,"
+" change it by hand on the person."
+msgstr ""
+"%(count)s Person(en) behält/behalten das hier vorhandene Vending-Guthaben, "
+"obwohl im anderen System ein anderer Betrag geführt wird: %(who)s. Falls das"
+" andere System richtig ist, ändern Sie den Betrag manuell bei der Person."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/vending_importer.py:0
+msgid ""
+"%(count)s person(s) keep the vending rules they have here, although the "
+"other system holds different ones: %(who)s."
+msgstr ""
+"%(count)s Person(en) behält/behalten die hier vorhandenen Vending-Regeln, "
+"obwohl im anderen System andere gelten: %(who)s."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/people_importer.py:0
+msgid ""
+"%(count)s person(s) stay without a user, because the one they have over "
+"there did not come across or is already the user of somebody else here: "
+"%(who)s. Choose their user by hand."
+msgstr ""
+"%(count)s Person(en) bleibt/bleiben ohne Benutzer, weil deren Benutzer aus "
+"dem anderen System nicht übernommen wurde oder hier bereits jemand anderem "
+"zugeordnet ist: %(who)s. Wählen Sie den Benutzer manuell aus."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/site_importer.py:0
+msgid ""
+"%(count)s piece(s) of equipment or access group(s) are not on the site they "
+"have in the other system, by a decision made in this system, and stay as "
+"they are."
+msgstr ""
+"%(count)s Gerät(e) oder Zutrittsgruppe(n) befindet/befinden sich aufgrund "
+"einer in diesem System getroffenen Entscheidung nicht an dem Standort, den "
+"sie im anderen System haben, und bleibt/bleiben unverändert."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -177,6 +340,50 @@ msgstr ""
 "anderer Aufenthalt erfasst, und dieser bleibt unverändert. %(who)s. Das "
 "heruntergeladene Protokoll führt jeden einzelnen davon mit beiden Zeiten zur"
 " Durchsicht auf."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/people_importer.py:0
+msgid ""
+"%(count)s user(s) had administrator rights over there. Those rights are "
+"never brought across: give them by hand to whoever needs them here."
+msgstr ""
+"%(count)s Benutzer hatte(n) im anderen System Administratorrechte. Diese "
+"Rechte werden niemals übernommen: Vergeben Sie sie manuell an alle, die sie "
+"hier benötigen."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/people_importer.py:0
+msgid ""
+"%(count)s user(s) have no password here and cannot sign in with one until an"
+" administrator sets it or sends them the invitation."
+msgstr ""
+"%(count)s Benutzer hat/haben hier kein Passwort und kann/können sich erst "
+"mit einem Passwort anmelden, wenn ein Administrator es festlegt oder die "
+"Einladung sendet."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/people_importer.py:0
+msgid ""
+"%(count)s user(s) who were here already have other rights than over there, "
+"and theirs were not changed: %(who)s."
+msgstr ""
+"%(count)s bereits hier vorhandene(r) Benutzer hat/haben andere Rechte als im"
+" anderen System; diese Rechte wurden nicht geändert: %(who)s."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/access_importer.py:0
+msgid "%(door)s from %(group)s"
+msgstr "%(door)s aus %(group)s"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/site_importer.py:0
+msgid "%(door)s on %(site)s (%(why)s)"
+msgstr "%(door)s am Standort %(site)s (%(why)s)"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -291,6 +498,16 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
 msgid ""
+"%(kind)s: the account used to read the other system may not see them, so "
+"there was nothing to compare."
+msgstr ""
+"%(kind)s: Das zum Lesen des anderen Systems verwendete Konto darf diese "
+"Daten möglicherweise nicht sehen, daher gab es nichts zu vergleichen."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
+msgid ""
 "%(kind)s: the other system cannot be asked about this per company, so no "
 "comparison was made."
 msgstr ""
@@ -380,6 +597,12 @@ msgstr ""
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/vending_importer.py:0
+msgid "%(name)s (%(amounts)s)"
+msgstr "%(name)s (%(amounts)s)"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/attendance_importer.py:0
 msgid "%(name)s from %(day)s"
 msgstr "%(name)s vom %(day)s"
@@ -392,6 +615,12 @@ msgstr "%(name)s vom %(day)s: %(problem)s"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
+msgid "%(name)s: %(problem)s"
+msgstr "%(name)s: %(problem)s"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/hr_employee.py:0
 msgid "%(names)s and %(others)s more"
 msgstr "%(names)s und %(others)s weitere"
@@ -401,6 +630,12 @@ msgstr "%(names)s und %(others)s weitere"
 #: code:addons/hr_rfid_odoo_import/models/import_wizard.py:0
 msgid "%(names)s and others"
 msgstr "%(names)s und andere"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/site_importer.py:0
+msgid "%(site)s (%(why)s)"
+msgstr "%(site)s (%(why)s)"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -624,6 +859,11 @@ msgid "Blocking Html"
 msgstr "Blockier-Html"
 
 #. module: hr_rfid_odoo_import
+#: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__brought_json
+msgid "Brought Json"
+msgstr "Übernommen (JSON)"
+
+#. module: hr_rfid_odoo_import
 #. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "Bulk import bug: %(rows)d rows but %(ids)d source ids for %(model)s."
@@ -796,11 +1036,6 @@ msgid "Controllers hidden behind an archived module"
 msgstr "Controller hinter einem archivierten Modul verborgen"
 
 #. module: hr_rfid_odoo_import
-#: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_wiz__import_user_groups
-msgid "Copy security group assignments from source users (matched by xml_id)."
-msgstr "Sicherheitsgruppen von Quellbenutzern kopieren (nach xml_id)."
-
-#. module: hr_rfid_odoo_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_form
 msgid "Core Import Options"
 msgstr "Kern-Importoptionen"
@@ -813,11 +1048,12 @@ msgstr "Neu erstellen"
 #. module: hr_rfid_odoo_import
 #: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_wiz__import_users
 msgid ""
-"Create res.users for imported employees (matched by login or created with "
-"temp password)."
+"Create the users of the employees that come across. They come without a "
+"password: set one or send them the invitation before they sign in here."
 msgstr ""
-"res.users für importierte Mitarbeiter erstellen (nach Login oder mit "
-"temporärem Passwort)."
+"Die Benutzer der übernommenen Mitarbeiter erstellen. Sie werden ohne "
+"Passwort angelegt: Legen Sie eines fest oder senden Sie ihnen die Einladung,"
+" bevor sie sich hier anmelden."
 
 #. module: hr_rfid_odoo_import
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_wiz__import_users
@@ -880,6 +1116,12 @@ msgstr ""
 "kollidieren."
 
 #. module: hr_rfid_odoo_import
+#: model:ir.model,name:hr_rfid_odoo_import.model_hr_department
+msgid "Department"
+msgstr "Abteilung"
+
+#. module: hr_rfid_odoo_import
+#: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_department__display_name
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_company_line__display_name
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_conflict__display_name
@@ -1067,6 +1309,15 @@ msgid "Full dry-run"
 msgstr "Vollständiger Testlauf"
 
 #. module: hr_rfid_odoo_import
+#: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_wiz__import_user_groups
+msgid ""
+"Give the users the groups they have over there. Administrator rights never "
+"come across: give them by hand."
+msgstr ""
+"Den Benutzern die Gruppen zuweisen, die sie im anderen System haben. "
+"Administratorrechte werden niemals übernommen: Vergeben Sie diese manuell."
+
+#. module: hr_rfid_odoo_import
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_wiz__has_advisory
 msgid "Has Advisory"
 msgstr "Hat Hinweis"
@@ -1148,6 +1399,7 @@ msgstr ""
 "erstellt/verknüpft wird. Wird von der Testlauf-Vorschau befüllt."
 
 #. module: hr_rfid_odoo_import
+#: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_department__id
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_company_line__id
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_conflict__id
@@ -1346,15 +1598,6 @@ msgstr ""
 "sind."
 
 #. module: hr_rfid_odoo_import
-#: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_wiz__import_cards
-msgid ""
-"Include hr.rfid.card records, including their owner and access-group "
-"memberships."
-msgstr ""
-"hr.rfid.card-Datensätze einbeziehen, einschließlich Inhaber und "
-"Zugangsgruppenzugehörigkeit."
-
-#. module: hr_rfid_odoo_import
 #: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_wiz__import_leaves
 msgid ""
 "Include leave types, approved allocations and the absences themselves "
@@ -1381,6 +1624,15 @@ msgid ""
 msgstr ""
 "Protokolldatensätze der Temperatur-Controller einbeziehen. Deaktivieren, "
 "sofern die Quelle keine Temperatur-Controller verwendet hat."
+
+#. module: hr_rfid_odoo_import
+#: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_wiz__import_cards
+msgid ""
+"Include the cards of the people and contacts. Left unticked, the access "
+"groups come without the cards."
+msgstr ""
+"Die Karten der Personen und Kontakte einbeziehen. Ist die Option nicht "
+"angehakt, werden die Zutrittsgruppen ohne die Karten übernommen."
 
 #. module: hr_rfid_odoo_import
 #: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_wiz__import_attendance_extra
@@ -1534,6 +1786,56 @@ msgid ""
 msgstr ""
 "Auf der Quellinstanz erkannte Odoo-Hauptversion (z. B. „14.0“, „15.0“). Wird"
 " verwendet, um pro Phase den passenden Importer zu wählen."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/site_importer.py:0
+msgid ""
+"Make access group is off on these sites, because their access group did not "
+"come across: %(sites)s. Look at the line of the access groups, then run the "
+"transfer again."
+msgstr ""
+"„Zutrittsgruppe erstellen“ ist bei diesen Standorten deaktiviert, weil deren"
+" Zutrittsgruppe nicht übernommen wurde: %(sites)s. Prüfen Sie die Zeile der "
+"Zutrittsgruppen und führen Sie die Übertragung anschließend erneut aus."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/site_importer.py:0
+msgid ""
+"Make access group is off on these sites, because their access groups were "
+"not asked for: %(sites)s. Tick \"Import Access Control\" and run the "
+"transfer again."
+msgstr ""
+"„Zutrittsgruppe erstellen“ ist bei diesen Standorten deaktiviert, weil deren"
+" Zutrittsgruppen nicht angefordert wurden: %(sites)s. Haken Sie "
+"„Zugriffskontrolle importieren“ an und führen Sie die Übertragung erneut "
+"aus."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/site_importer.py:0
+msgid ""
+"Make access group is off on these sites: %(sites)s. Their access groups keep"
+" their people and doors. Where an access group is named, give it the same "
+"doors as its site, leave the option off and run the transfer again: the "
+"group of the site then follows its doors."
+msgstr ""
+"„Zutrittsgruppe erstellen“ ist bei diesen Standorten deaktiviert: %(sites)s."
+" Deren Zutrittsgruppen behalten ihre Personen und Türen. Wo eine "
+"Zutrittsgruppe genannt ist, weisen Sie ihr dieselben Türen wie ihrem "
+"Standort zu, lassen Sie die Option deaktiviert und führen Sie die "
+"Übertragung erneut aus: Die Gruppe des Standorts folgt dann dessen Türen."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/site_importer.py:0
+msgid ""
+"Make access group stays off on these sites, by a decision made in this "
+"system: %(sites)s."
+msgstr ""
+"„Zutrittsgruppe erstellen“ bleibt bei diesen Standorten aufgrund einer in "
+"diesem System getroffenen Entscheidung deaktiviert: %(sites)s."
 
 #. module: hr_rfid_odoo_import
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__message_has_error
@@ -1906,6 +2208,11 @@ msgstr ""
 "erneut."
 
 #. module: hr_rfid_odoo_import
+#: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__refused_json
+msgid "Refused Json"
+msgstr "Abgelehnt (JSON)"
+
+#. module: hr_rfid_odoo_import
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_log__rejected_count
 msgid "Rejected"
 msgstr "Abgelehnt"
@@ -1932,18 +2239,20 @@ msgid ""
 "Running this transfer again later puts the equipment and the cards back to "
 "what the other system holds - a card switched off here comes back on, a door"
 " renamed here gets its old name back. People, contacts, departments and "
-"access groups keep the details corrected here. A list the other system keeps"
-" is rebuilt from it, so a department added here to an access group is taken "
-"out of it again. No record is deleted."
+"access groups keep the details corrected here; what is still empty on a "
+"person or a department, such as the manager, is filled in. A list the other "
+"system keeps is rebuilt from it, so a department added here to an access "
+"group is taken out of it again. No record is deleted."
 msgstr ""
-"Wird diese Migration später erneut ausgeführt, werden die Ausrüstung und die"
-" Karten auf den Stand des anderen Systems zurückgesetzt - eine hier "
-"abgeschaltete Karte wird wieder aktiviert, eine hier umbenannte Tür erhält "
-"ihren alten Namen zurück. Personen, Kontakte, Abteilungen und Zugangsgruppen"
-" behalten die hier korrigierten Angaben. Eine Liste, die das andere System "
-"führt, wird daraus neu aufgebaut, sodass eine hier zu einer Zugangsgruppe "
-"hinzugefügte Abteilung wieder daraus entfernt wird. Kein Datensatz wird "
-"gelöscht."
+"Wird diese Übertragung später erneut ausgeführt, werden die Geräte und "
+"Karten wieder auf den Stand des anderen Systems gesetzt: Eine hier "
+"deaktivierte Karte wird wieder aktiviert, eine hier umbenannte Tür erhält "
+"wieder ihren alten Namen. Personen, Kontakte, Abteilungen und "
+"Zutrittsgruppen behalten die hier korrigierten Angaben; noch leere Angaben "
+"bei einer Person oder Abteilung, etwa der Manager, werden ausgefüllt. Eine "
+"im anderen System geführte Liste wird daraus neu aufgebaut, sodass eine hier"
+" zu einer Zutrittsgruppe hinzugefügte Abteilung wieder daraus entfernt wird."
+" Es wird kein Datensatz gelöscht."
 
 #. module: hr_rfid_odoo_import
 #: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__step_totals_json
@@ -2258,6 +2567,18 @@ msgstr "Verbindung testen"
 #. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/import_run.py:0
 msgid ""
+"The account used to read the other system is not allowed to see this kind of"
+" data, so none of it came across. Widen that account's access rights over "
+"there and run the transfer again."
+msgstr ""
+"Das zum Lesen des anderen Systems verwendete Konto darf diese Art von Daten "
+"nicht sehen, daher wurde nichts davon übernommen. Erweitern Sie dort die "
+"Zugriffsrechte dieses Kontos und führen Sie die Übertragung erneut aus."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/import_run.py:0
+msgid ""
 "The account used to read the other system is not allowed to see: %(fields)s."
 " Everything else about these records came across. If those details matter, "
 "widen that account's access rights over there and run the transfer again."
@@ -2279,6 +2600,28 @@ msgstr ""
 " Lesen des anderen Systems verwendete Konto darf sie dort nicht einsehen. "
 "Erteilen Sie diesem Konto dort Kamera-Manager-Rechte und starten Sie die "
 "Migration erneut."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/people_importer.py:0
+msgid ""
+"The groups of the users could not be read from the other system, so the "
+"users came without them: %(problem)s"
+msgstr ""
+"Die Gruppen der Benutzer konnten nicht aus dem anderen System gelesen "
+"werden, daher wurden die Benutzer ohne diese übernommen: %(problem)s"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/people_importer.py:0
+msgid ""
+"The job \"%(name)s\" was not brought across: this system already keeps a job"
+" with that name in the same department. People come without it - choose "
+"their job by hand."
+msgstr ""
+"Die Stelle „%(name)s“ wurde nicht übernommen: In diesem System gibt es in "
+"derselben Abteilung bereits eine Stelle mit diesem Namen. Die Personen "
+"werden ohne diese Stelle übernommen - wählen Sie ihre Stelle manuell aus."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -2475,6 +2818,66 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_log__run_id
 msgid "The transfer this line belongs to."
 msgstr "Die Migration, zu der diese Zeile gehört."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/access_importer.py:0
+msgid ""
+"These access groups belonged to their site and were removed here together "
+"with its option Make access group. They were not brought again: %(groups)s."
+msgstr ""
+"Diese Zutrittsgruppen gehörten zu ihrem Standort und wurden hier zusammen "
+"mit dessen Option „Zutrittsgruppe erstellen“ entfernt. Sie wurden nicht "
+"erneut übernommen: %(groups)s."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/site_importer.py:0
+msgid ""
+"These doors came across but were not put on their site: %(doors)s. Put each "
+"one on its site by hand when the people of the named access group may open "
+"it."
+msgstr ""
+"Diese Türen wurden übernommen, aber nicht ihrem Standort zugeordnet: "
+"%(doors)s. Ordnen Sie jede Tür manuell ihrem Standort zu, wenn die Personen "
+"der genannten Zutrittsgruppe sie öffnen dürfen."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/access_importer.py:0
+msgid ""
+"These doors were taken out of their access group here and stay out: "
+"%(doors)s."
+msgstr ""
+"Diese Türen wurden hier aus ihrer Zutrittsgruppe entfernt und bleiben "
+"außerhalb der Gruppe: %(doors)s."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/site_importer.py:0
+msgid ""
+"These sites have another access group of their own here: %(sites)s. The one "
+"that came with its people is linked to the site and does not follow its "
+"doors. Move the people of the other group to it, switch the option off and "
+"run the transfer again: the option goes on with the group that came."
+msgstr ""
+"Diese Standorte haben hier eine andere eigene Zutrittsgruppe: %(sites)s. Die"
+" Gruppe, die mit ihren Personen übernommen wurde, ist mit dem Standort "
+"verknüpft und folgt nicht dessen Türen. Verschieben Sie die Personen der "
+"anderen Gruppe in diese Gruppe, deaktivieren Sie die Option und führen Sie "
+"die Übertragung erneut aus: Die Option wird dann mit der übernommenen Gruppe"
+" wieder aktiviert."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/site_importer.py:0
+msgid ""
+"These sites were not created: %(sites)s. Where an access group is named, "
+"give it the same doors as its site; then run the transfer again."
+msgstr ""
+"Diese Standorte wurden nicht erstellt: %(sites)s. Wo eine Zutrittsgruppe "
+"genannt ist, weisen Sie ihr dieselben Türen wie ihrem Standort zu und führen"
+" Sie anschließend die Übertragung erneut aus."
 
 #. module: hr_rfid_odoo_import
 #: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_wiz__target_has_attendance_late
@@ -2691,9 +3094,32 @@ msgid "What the operator chose to bring across."
 msgstr "Was der Bediener zur Übernahme ausgewählt hat."
 
 #. module: hr_rfid_odoo_import
+#: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__refused_json
+msgid ""
+"What the other system did not let this transfer see, kept from pass to pass "
+"until the summary says it."
+msgstr ""
+"Was das andere System diese Übertragung nicht sehen ließ; wird von Durchlauf"
+" zu Durchlauf beibehalten, bis die Zusammenfassung es ausweist."
+
+#. module: hr_rfid_odoo_import
 #: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__installed_modules_json
 msgid "What the other system was found to keep."
 msgstr "Was das andere System nachweislich führt."
+
+#. module: hr_rfid_odoo_import
+#: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__brought_json
+msgid ""
+"What this transfer brought that a person may change here: the vending money "
+"and rules, the site of the equipment, the option Make access group of a "
+"site, the doors of the access groups. The next transfer leaves alone what "
+"was changed since."
+msgstr ""
+"Was diese Übertragung übernommen hat und hier von einer Person geändert "
+"werden kann: Vending-Guthaben und -Regeln, der Standort der Geräte, die "
+"Option „Zutrittsgruppe erstellen“ eines Standorts und die Türen der "
+"Zutrittsgruppen. Die nächste Übertragung lässt unverändert, was seither "
+"geändert wurde."
 
 #. module: hr_rfid_odoo_import
 #: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_conflict__resolution
@@ -2875,6 +3301,14 @@ msgstr "Anwesenheiten"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/vending_importer.py:0
+msgid "came without who made the change, because \"Create users\" was not ticked"
+msgstr ""
+"ohne die Angabe übernommen, wer die Änderung vorgenommen hat, weil „Benutzer"
+" erstellen“ nicht angehakt war"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/consistency_importer.py:0
 msgid ""
 "camera %(name)s has an empty reader list - its recognitions are being "
@@ -2927,6 +3361,12 @@ msgstr "Kommunikationsmodule"
 #: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "company %(id)s of the other system"
 msgstr "Unternehmen %(id)s des anderen Systems"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/vending_importer.py:0
+msgid "company balance %(here).2f here, %(there).2f there"
+msgstr "Unternehmenssaldo %(here).2f hier, %(there).2f dort"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -3057,9 +3497,37 @@ msgstr ""
 "Gruppe %(group)s gewährt Zugang zu Tür %(door)s eines anderen Unternehmens"
 
 #. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/service_importer.py:0
+msgid ""
+"has the standard letter or print template: the one in the other system was "
+"made there and has to be made here too"
+msgstr ""
+"hat die Standardvorlage für Schreiben oder Ausdrucke: Die Vorlage im anderen"
+" System wurde dort erstellt und muss auch hier erstellt werden"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/service_importer.py:0
+msgid ""
+"has the standard letter or print template: which one it has in the other "
+"system could not be read there, check the rights of the account"
+msgstr ""
+"hat die Standardvorlage für Schreiben oder Ausdrucke: Welche Vorlage im "
+"anderen System verwendet wird, konnte dort nicht gelesen werden. Prüfen Sie "
+"die Rechte des Kontos"
+
+#. module: hr_rfid_odoo_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_form
 msgid "https://erp.example.com"
 msgstr "https://erp.example.com"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/site_importer.py:0
+msgid "it would change which doors the access group %(groups)s opens"
+msgstr ""
+"dadurch würde sich ändern, welche Türen die Zutrittsgruppe %(groups)s öffnet"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -3082,6 +3550,12 @@ msgstr "durch eigene Entscheidung des Bedieners ausgelassen"
 #: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_form
 msgid "my_database"
 msgstr "my_database"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/vending_importer.py:0
+msgid "own money %(here).2f here, %(there).2f there"
+msgstr "eigenes Guthaben %(here).2f hier, %(there).2f dort"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -3256,6 +3730,12 @@ msgstr ""
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/people_importer.py:0
+msgid "the reason for leaving \"%(reason)s\" is not known here"
+msgstr "der Austrittsgrund „%(reason)s“ ist hier nicht bekannt"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/reconcile_importer.py:0
 msgid "time schedules"
 msgstr "Zeitpläne"
@@ -3304,6 +3784,7 @@ msgstr "| UID:"
 #. module: hr_rfid_odoo_import
 #. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
+#: code:addons/hr_rfid_odoo_import/models/importers/people_importer.py:0
 msgid "№%(num)s"
 msgstr "№%(num)s"
 

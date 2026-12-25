@@ -212,6 +212,102 @@ Helpers (renamed from the `*_ledger` names, same behaviour):
 - `link_existing`, `_bulk_insert_with_xmlid`, `_match_by_external_id` - all
   write or read the same names.
 
+### Links between people, users and vending money
+
+- `PeopleImporter._place_employees` fills `user_id` and `department_id` of
+  people who came earlier without them. The department is written on
+  `version_id`, past `hr_rfid`'s `hr.employee.write`: a new department there
+  gives its default access group and takes away the ones it does not allow.
+- `PeopleImporter._link_employees` runs once the read of the employees is
+  finished. Manager, coach and approver go in ONE write: given `parent_id`
+  alone, core makes the manager coach and approver too. The department
+  managers are written first, with `rfid_import_keep_managers` in the context,
+  so `hr.department._update_employee_manager` moves nobody.
+- `hr.job` is matched only by external ID. A job made here with the same name,
+  company and department stops the one from the other system.
+- Users are created without `password` (the column stays NULL). Groups whose
+  `all_implied_ids` hold `base.group_erp_manager` or `base.group_system` are
+  not transferred. The line of the step is read from the users as they are,
+  so it stays true in a later pass or run. `share` over there makes a portal
+  user here; groups that imply `base.group_user` are left out for them.
+- `PeopleImporter._close_old_accounts` runs in every transfer, with or without
+  the users: accounts with an external ID of this source whose password still
+  verifies as `OLD_COMMON_PASSWORD` get `password = NULL`. The check is slow on
+  purpose, so it is resumable by a cursor of its own.
+
+- `PeopleImporter._bring_departures` writes the departure on `version_id` of
+  who is archived here too and has none of the three fields. The reasons that
+  ship with `hr` are matched by their external ID, the others are made here.
+
+### Settings that come with a record
+
+- `SERVICE_SETTINGS`, `ROW_PRODUCTS`, `EMPLOYEE_DEPARTURE` name the fields; the
+  test `test_a_record_comes_with_its_settings.py` fails for a name that exists
+  on no model here, which the step itself would leave out in silence.
+- Products come before the rows and the sales: those in the four slots of a row
+  and those sold, archived ones included. A product of a company that is not
+  part of the transfer is shared here, or the machine that sells it could not
+  show it.
+- Raw INSERTs do not fill stored related fields, so `department_id` of
+  attendances, sales and balance entries is carried over. Rows brought by an
+  earlier version are recognised by their external ID and stay without it.
+- `AttendanceImporter._note_hourly_cost` has `hr_attendace_rfid_hr_hourly_cost`,
+  when it is here, work out the rate and the cost of the days by its own rule:
+  the rate that was in force on the day.
+
+### What a transfer remembers
+
+`hr.rfid.odoo.import.run.brought_json` keeps `{kind: {source id: value}}` for
+what a person may change here and the next transfer must leave alone. In code:
+`brought(kind)` is what this transfer writes, `brought_before(kind)` merges the
+runs of the same source, newest first. A run without the field was made by a
+version that remembered nothing (`forgetful_transfers`); for those
+`may_have_been_brought` compares the date of the external ID with the last
+protocol line of the step, and in doubt what is here is a decision made here.
+
+- `vending`: `{field: value}` per person, `null` for a person who arrived and
+  whose vending has not come yet. A field is written when what is here equals
+  what was brought; with `null`, when it is still the default of its field.
+  With nothing known (`{}`) what differs stays and what is equal is remembered.
+  Besides that, `made_here('hr.rfid.vending.balance.history', ...)` keeps the
+  company balance of people with an entry no transfer brought.
+- `site of <model>`: the id here of a record that got its site. Only a record
+  without a site that never got one is given one. A record deleted here and
+  brought again has another id and counts as new.
+- `own group of hr.rfid.site`: the id here of a site whose option Make access
+  group was given back; `false` for one that had another own group. Given back
+  once and off now means switched off here. The group that went with it is left
+  out (`leave_out`) with its doors and people.
+- `hr.rfid.access.group.door.rel`: `[group, door]` here. The same pair without
+  the permission means a person took the door out. Older runs do not say it, so
+  after them such a door comes back.
+- `left out`: records this run leaves out, applied again on every pass.
+
+### Sites and the doors of people
+
+With Make access group on, `hr_rfid_site_manager` brings the group of a site
+and of every site above it in line on each change of a door, a site or the
+company of a module. `SitePhase._try` makes such a change in a savepoint,
+compares the doors of those groups before and after, and undoes it when they
+differ. A door that would open for more people waits for Phase 7d
+(`SiteGroupImporter`), after all rights, the cameras' included; then it is
+named. `CoreImporter` does not write the company of a module again when it is
+the same, for the same reason.
+
+### What the other system refuses
+
+- `fields_get` leaves out a field the account may not see, so it looks like a
+  field that does not exist. `_SourceFields` remembers the names a step looked
+  for in vain, and `find_what_was_refused` asks for each after the phase: fault
+  code 4 is a refusal, anything else means the field is not there.
+- `_has_model` keeps a refused model in `refused_models`. Both travel from pass
+  to pass in `refused_json` and become lines of the summary (phase `fields`).
+- A step that takes several passes keeps its reasons, lost links and extra
+  counters in `step_totals` (`keep_notes`, `accumulate`), because every pass
+  writes the line again.
+- Only `REFUSALS` are written down as "this system did not take it". A busy row
+  or a lost connection goes up and stops the step, which is then retried.
+
 ### What a second run does
 
 `_load_records` looks the external ID up first and WRITES to the record it
@@ -224,11 +320,18 @@ decision, not an accident - so the wizard says it out loud before the start
 
 - equipment and cards are written again (put back to the source's version);
 - people, contacts, departments, staff tags, card types, access groups and
-  sites are recognised and left alone (the write is never reached);
+  sites are recognised and what they say here stays. Only what is still EMPTY
+  is filled (`fill_what_is_empty`: a value is empty when it is unset or still
+  the default of its field): `user_id`, `department_id`, `job_id`, `parent_id`, `coach_id`,
+  `leave_manager_id` of an employee, `manager_id` of a department, its five
+  `ignore_*` tolerances as ONE setting, the approver of an allocation,
+  `in_or_out` / `ctrl_addr` of an event (an event with a
+  `no_attendance_reason` was judged here and stays);
 - a list the source keeps as a whole - an access group's DEPARTMENTS, the
   groups it inherits, the doors a reader serves - is written back whole, so an
   entry added here is taken out again. The DOORS of an access group are not
-  such a list: they are permissions of their own and are only ever added.
+  such a list: they are permissions of their own, only ever added, and one
+  taken out here stays out.
 
 Regression tests for each clause:
 `tests/test_second_run_changes_nothing.py`.
@@ -330,8 +433,7 @@ changed nothing.
 `ReconcileImporter` (Phase 10) counts every kind of `RECONCILED` on both
 sides, tenant by tenant, whatever was ticked. Each entry is `(model, path,
 option[, extra domain])`; `option` is the operator's tick that asks for the
-kind, a tuple when several do (cards: `import_access` or the "Import Cards"
-tick `import_cards`). `CARRIED_BY` maps model to option; the label the
+kind (`import_cards` for the cards, which come with the access step). `CARRIED_BY` maps model to option; the label the
 operator reads is `KIND_LABELS[model]`, a lazy translation.
 
 - Asked for = `_ticked(option)`: the option itself or the operator's raw tick

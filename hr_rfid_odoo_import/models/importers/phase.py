@@ -99,13 +99,19 @@ class PhaseImporter:
             # ran. A step that fails has its ROWS undone by the savepoint; its
             # cursor and its totals must go back with them, or the next pass
             # starts after records that never landed and the protocol keeps
-            # counting them as transferred.
+            # counting them as transferred. The map of what became what goes
+            # back too: a later step would link to records that are gone.
             progress = self.b.progress_snapshot()
+            id_map = {model: dict(ids) for model, ids in self.b.id_map.items()}
             try:
                 with self.env.cr.savepoint():
                     step()
             except Exception as exc:
                 self.b.restore_progress(progress)
+                self.b.id_map.clear()
+                self.b.id_map.update(id_map)
+                # Said about records that are no longer here.
+                self.b.forget_pending_notes()
                 _logger.warning("Step %s could not be completed: %s",
                                 name, exc, exc_info=True)
                 self.results.append(self.b._make_result(
@@ -180,9 +186,11 @@ def build_registry():
       every membership list empty, and those rows are written noupdate, so a
       later run could not repair them.
     - Sites after the hardware (they have equipment to hold) and before Access
-      (the access groups point back at them), with their own access groups
-      restored only AFTER Access, so a site does not build a group beside the
-      one arriving from the source.
+      (the access groups arrive with their site).
+    - The access groups of the sites after ALL doors and all rights to them,
+      those of the cameras included: a site with a group of its own opens for
+      its people whatever door is put on it, and a group is given back to its
+      site only when both have the same doors.
     - Cameras after Access, because the card-to-door rights regenerate during
       Access and that path mirrors into the camera plate lists. The order is
       the second line of defence; the first is the guard in polimex_ip_cam.
@@ -206,9 +214,9 @@ def build_registry():
         ZoneImporter,
         SiteImporter,
         AccessImporter,
-        SiteGroupImporter,
         CameraImporter,
         DoorRelFinisher,
+        SiteGroupImporter,
         EventImporter,
         VendingImporter,
         AttendanceImporter,

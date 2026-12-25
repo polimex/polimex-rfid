@@ -32,3 +32,13 @@ from . import test_a_stay_recorded_here_is_kept
 from . import test_a_lost_link_is_never_silent
 from . import test_a_second_run_counts_what_was_already_here
 from . import test_inputs_are_asked_from_the_controller
+from . import test_the_group_of_a_site_stays_its_own
+from . import test_a_company_of_three_buildings
+from . import test_a_person_keeps_their_place
+from . import test_users_come_without_a_key
+from . import test_a_later_run_adds_only_what_is_missing
+from . import test_vending_follows_only_what_it_brought
+from . import test_accounts_of_earlier_transfers
+from . import test_what_did_not_come_is_said
+from . import test_unticked_boxes_are_respected
+from . import test_a_record_comes_with_its_settings

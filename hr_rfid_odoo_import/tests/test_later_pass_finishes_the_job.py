@@ -144,6 +144,8 @@ class TestALaterPassFinishesTheJob(TransactionCase):
             {'id': 901, 'hr_rfid_vending_balance': 12.5},
         ]})
         self.assertFalse(base.id_map, 'новият пас започва с празна памет')
+        # Кого е довел предишният ход, без вендинга му, помни прехвърлянето.
+        base.brought('vending')['901'] = None
         importer = VendingImporter(base)
         importer._update_employee_vending_fields()
 

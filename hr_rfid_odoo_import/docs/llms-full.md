@@ -2,7 +2,7 @@
 id: hr_rfid_odoo_import
 title: RFID Odoo Data Import
 module: hr_rfid_odoo_import
-module_version: 19.0.3.1.17
+module_version: 19.0.3.1.18
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,13 +11,14 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Import RFID access control data from older Odoo instances (v14-v18)
-last_updated: '2026-12-24'
-source_digest: sha256:c4c366fc66596eee8e18417bcd496b21f453a1d3c34fd39eb48d56f24923169d
+last_updated: '2026-12-25'
+source_digest: sha256:046c009257ee797ce1a4c9834fcd420f4659fef5f55d3248817701b1d9fd7394
 depends:
 - hr_rfid
 entities:
   primary: hr.rfid.odoo.import.wiz
   related:
+  - hr.department
   - hr.employee
   - hr.rfid.odoo.import.conflict
   - hr.rfid.odoo.import.log
@@ -25,15 +26,14 @@ entities:
   - hr.rfid.odoo.import.run
 keywords:
 - access
-- company
 - conflict
 - control
 - data
+- department
 - employee
 - from
 - import
 - instances
-- line
 - log
 - odoo
 - older
@@ -46,7 +46,7 @@ installable: true
 application: false
 auto_install: false
 counts:
-  models: 6
+  models: 7
   views: 3
   access_rules: 5
   record_rules: 0
@@ -66,7 +66,7 @@ chunking:
 ---
 
 
-# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.17
+# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.18
 
 Import RFID access control data from older Odoo instances (v14-v18)
 
@@ -78,7 +78,7 @@ Import RFID access control data from older Odoo instances (v14-v18)
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_odoo_import`
-- **Version**: `19.0.3.1.17`
+- **Version**: `19.0.3.1.18`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -130,8 +130,10 @@ Features
   - Zones (after People - membership lists are the people)
   - Sites (the tree of locations, the equipment on it, the contacts in it)
   - Access Control (access groups, relations, cards -> card-door regeneration)
-  - Site Groups (a site's own access group, restored after the real ones)
   - Cameras (ANPR cameras, their readers and doors, their plate lists)
+  - Site Groups (a site's own access group goes on following its doors; when it
+    does not open the same doors as the site, it comes as it was, the option Make
+    access group of the site stays off and the protocol names the site)
   - Events (user events, system events, temperature/humidity logs)
   - Vending (rows, events, balance history, auto-refill)
   - Attendance (hr.attendance, hr.attendance.extra)
@@ -206,7 +208,13 @@ What it brings across
 =====================
 
 - Equipment: communication modules, controllers, doors, readers, working times
-- People: employees, contacts, departments, tags
+- People: employees with their job, manager, coach and who approves their time
+  off, contacts, departments with their manager, tags. Somebody a person points
+  at who did not come across is left empty and counted, never replaced. Who has
+  left comes with the day and the reason
+- Jobs. A job this system already keeps in the same department under the same
+  name is not merged with the one from the other system: the line of the step
+  names it, and its people come without a job
 - Zones, and who belongs to them
 - Sites: the whole tree, the equipment on it, the contacts in it
 - Access groups and their door, employee and contact assignments
@@ -214,7 +222,11 @@ What it brings across
 - Cameras: their settings, the serial numbers they are recognised by, their
   readers and doors, and their plate lists
 - History: card events, system events, recognised plates, temperature logs
-- Vending, attendance and visitor services, when both systems have them
+- Vending: the machines with the products in them, the sales with what was
+  bought, the balances of the people
+- Attendance, with the department the person worked in at the time
+- Visitor services as they are sold there - period, visits, hours - with their
+  sales. An archived service stays archived
 
 Common questions
 ================
@@ -222,12 +234,29 @@ Common questions
 **Can I run it twice?** Yes, as often as you like - nothing is ever brought
 across a second time. What a repeat transfer does to what is already here is
 not the same for everything, and the summary page says so before you start:
-the equipment and the cards are put back to what the other system holds, so a
-card switched off here comes back on and a door renamed here gets its old name
-back. People, contacts, departments and access groups keep the details
-corrected here. A list the other system keeps - the departments of an access
-group, the doors a reader serves - is rebuilt from it, so an entry added here
-is taken out again. No record is deleted.
+the equipment, the cards, the products in the vending machines and the services
+are put back to what the other system holds, so a card switched off here comes
+back on and a door renamed here gets its old name back. People, contacts, departments and access groups keep the details
+corrected here; what is still empty is filled in - the user, department, job,
+manager, coach and approver of a person, the day and the reason of who has left,
+the manager of a department, its
+tolerances for lateness and overtime while nobody has changed any of them here.
+Tolerances put back by hand to exactly what a new department has count as not
+changed and are filled in again. Vending money and rules follow the other system
+only while they are exactly as the last transfer left them. A list the other
+system keeps - the departments of an access group, the doors a reader serves -
+is rebuilt from it, so an entry added here is taken out again. No record is
+deleted.
+
+**What about the sites and their access groups?** Nobody gets or loses a door
+because of a site. A site, a piece of equipment or an access group that was put
+elsewhere here stays there, a door taken out of an access group here stays out,
+and the option Make access group switched off here stays off; the protocol says
+so. Where the access group of a site does not open the same doors as the site,
+the option stays off and the protocol names the site. Give both the same doors,
+leave the option off and run the transfer again: the group then follows the
+site. After a transfer made by an older version of this module it is not known
+which doors were taken out of a group here, so those come back once.
 
 **What if a person already has attendance here for the same time?** The
 attendance from the other system is not brought over - a day is never counted
@@ -267,6 +296,51 @@ other system's administrator, tied to an employee there. They are two different
 accounts, so they are not merged: the employee comes across without a user, and
 the step says which login it is. Decide by hand whose account it is - give the
 employee the right user here, or create one with another login.
+
+**How do the transferred users sign in?** They come without a password, so
+nobody can sign in with one until you set it or send the invitation from the
+user's page. No letter is sent by the transfer itself. The line of the users
+step says how many still have no password. A portal user comes as a portal user.
+
+**An earlier transfer gave the users a password - is it still there?** Older
+versions gave every transferred user the same one. The next transfer removes it
+wherever it was never changed and names those accounts, so you can send them an
+invitation; a password somebody chose here stays. It also names the transferred
+accounts that are administrators here, and leaves their rights for you to decide.
+
+**What if a permission group of a user does not exist here?** The user comes
+without it. The line of the users step names the groups and the people, so you
+can give them the right group by hand. Users who were already here keep the
+groups they have.
+
+**Why is an administrator of the other system an ordinary user here?**
+Administrator rights are never brought across, also not through a group that
+includes them: the administrator of one company would get rights over every
+company here. The line of the users step says how many had them - give them by
+hand to whoever needs them.
+
+**Can a second transfer change somebody's vending balance?** Only while the
+balance here is exactly what the last transfer brought. After a purchase, a
+top-up or a correction here it stays, and the line of the step names the people
+with both amounts. The same holds for their own money, the limits and the
+automatic top-up, one by one - also when somebody here set them to zero. When
+an earlier transfer brought the person without the vending, only what nobody
+has set here yet is filled in.
+
+Each transfer remembers what it brought. If you delete an earlier transfer from
+the list, the next one can no longer tell whether a value, a site or a door of
+an access group was changed here.
+
+**What if the account of the other system may not see everything?** The transfer
+brings what it can read. The summary names the kinds of data and the details that
+account may not see - widen its rights over there and run the transfer again.
+
+**Why does a time off balance wait for approval here?** This system refused to
+approve it. The line of the step names the person and the reason; put it right
+and run the transfer again, or approve it by hand.
+
+**Can I leave the cards behind?** Yes: untick "Import Cards". The access groups
+come, the cards do not, and the last check shows them as a remark.
 
 **What language is the summary in?** The language of the person who started
 the transfer.
@@ -379,6 +453,9 @@ Installation requirements and configuration entry points. Use this section to an
 ## Models <a id='models'></a>
 Each model below is an atomic concept: one H3 per model. Inherited models (extending core) are marked explicitly.
 
+### `hr.department` <a id='model-hr-department'></a>
+Python class `HrDepartment` in `models/hr_department.py:6`.  Model.  Inherits: `hr.department`.
+
 ### `hr.employee` <a id='model-hr-employee'></a>
 Python class `HrEmployee` in `models/hr_employee.py:51`.  Model.  Inherits: `hr.employee`.
 
@@ -461,6 +538,8 @@ Python class `HrRfidOdooImportRun` in `models/import_run.py:43`.  Model.  Inheri
 | `done_phases_json` | Text | Done Phases Json |  | ✓ | Which steps have already finished, so a resumed transfer does not repeat them. |
 | `read_cursors_json` | Text | Read Cursors Json |  | ✓ | How far each long read got, so the next pass carries on instead of reading the same records again. |
 | `step_totals_json` | Text | Step Totals Json |  | ✓ | Running totals of the resumable steps. A pass counts only the slice it read itself; the protocol reports the whole transfer. |
+| `refused_json` | Text | Refused Json |  | ✓ | What the other system did not let this transfer see, kept from pass to pass until the summary says it. |
+| `brought_json` | Text | Brought Json |  | ✓ | What this transfer brought that a person may change here: the vending money and rules, the site of the equipment, the option Make access group of a site, the doors of the access groups. The next transfer leaves alone what was changed since. |
 | `current_phase` | Char | Current Phase |  | ✓ | The step being worked on right now. |
 | `done_count` | Integer | Done Count |  | ✓ | Steps finished. |
 | `total_count` | Integer | Total Count |  | ✓ | Steps in total. |
@@ -506,15 +585,15 @@ Python class `HrRfidOdooImportWiz` in `models/import_wizard.py:32`.  TransientMo
 | `import_hardware` | Boolean | Import Hardware |  | ✓ | Include webstacks, controllers, doors, readers and time schedules. |
 | `import_people` | Boolean | Import People |  | ✓ | Include employees and partner contacts referenced by the imported access groups and cards. |
 | `import_access` | Boolean | Import Access Control |  | ✓ | Include access groups (and their door/department bindings) and zones. |
-| `import_cards` | Boolean | Import Cards |  | ✓ | Include hr.rfid.card records, including their owner and access-group memberships. |
+| `import_cards` | Boolean | Import Cards |  | ✓ | Include the cards of the people and contacts. Left unticked, the access groups come without the cards. |
 | `import_sites` | Boolean | Import sites |  | ✓ | Include the tree of sites, the equipment assigned to them and the contacts that belong to them. |
 | `import_cameras` | Boolean | Import cameras |  | ✓ | Include ANPR cameras, the readers and doors that belong to them, and the plate lists they hold. |
 | `import_leaves` | Boolean | Import leaves |  | ✓ | Include leave types, approved allocations and the absences themselves (approved or awaiting approval). They come across quietly - no approval emails are sent again. |
 | `import_all_partners` | Boolean | Import all partners |  | ✓ | Import all partners from selected companies, not just RFID-linked ones. |
 | `import_all_employees` | Boolean | Import all employees |  | ✓ | Import all employees from selected companies, not just RFID-linked ones. |
 | `import_images` | Boolean | Import photos |  | ✓ | Import employee and partner photos (may slow down import). |
-| `import_users` | Boolean | Create users |  | ✓ | Create res.users for imported employees (matched by login or created with temp password). |
-| `import_user_groups` | Boolean | Transfer user groups |  | ✓ | Copy security group assignments from source users (matched by xml_id). |
+| `import_users` | Boolean | Create users |  | ✓ | Create the users of the employees that come across. They come without a password: set one or send them the invitation before they sign in here. |
+| `import_user_groups` | Boolean | Transfer user groups |  | ✓ | Give the users the groups they have over there. Administrator rights never come across: give them by hand. |
 | `import_user_events` | Boolean | Import user events |  | ✓ | Include the historical hr.rfid.event.user log. Can be large - disable for first pass, re-run separately later if needed. |
 | `import_system_events` | Boolean | Import system events |  | ✓ | Include the historical hr.rfid.event.system log (controller power loss, tamper, etc.). |
 | `import_th_logs` | Boolean | Import temperature/humidity logs |  | ✓ | Include temperature-controller log records. Disable unless the source actually used temperature controllers. |
@@ -584,25 +663,37 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`PASS_SECONDS`** *(scalar)* = `5.0`  - line 35
 - **`STALLED_MINUTES`** *(scalar)* = `30`  - line 40
 
+### `models/importers/access_importer.py`
+
+- **`DOOR_PERMISSIONS`** *(scalar)* = `'hr.rfid.access.group.door.rel'`  - line 15
+- **`NAMED_DOORS`** *(scalar)* = `8`  - line 18
+
 ### `models/importers/attendance_importer.py`
 
-- **`ATTENDANCE_CURSOR`** *(scalar)* = `'attendance:hr.attendance'`  - line 21
-- **`FIGURES_KEY`** *(scalar)* = `'attendance:figures'`  - line 24
-- **`FIGURE_TOLERANCE`** *(scalar)* = `0.0005`  - line 27
-- **`REGULAR_HOURS_DISAGREE`** *(expression)* = `SQL('abs(COALESCE(a.expected_hours, 0) - (a.worked_hours - COALESCE(a.overtime_hours, 0))) > %s', FIGURE_TOLERANCE)`  - line 32
-- **`PEOPLE_NAMED`** *(scalar)* = `5`  - line 38
-- **`FIGURES_DATA_ERRORS`** *(collection)* = `(UserError, psycopg2.IntegrityError, psycopg2.DataError)`  - line 42
-- **`FIGURES_TIMES`** *(collection)* = `['check_in', 'check_out']`  - line 45
-- **`SAME_HERE_KEY`** *(scalar)* = `'same_here'`  - line 49
-- **`DIFFERS_KEY`** *(scalar)* = `'differs'`  - line 53
-- **`EXTRA_OPTIONAL_FIELDS`** *(collection)* = `['for_date', 'shift_number', 'actual_work_time', 'actual_work_time_day', 'actual_work_time_night', 'theoretical_work_time', 'late_time', 'early_come_time', 'early_leave_time', 'overtime', 'overtime_night', 'extra_time', 'extra_night']`  - line 103
+- **`ATTENDANCE_LINKS`** *(collection)* = `{'in_zone_id': 'hr.rfid.zone', 'out_zone_id': 'hr.rfid.zone', 'department_id': 'hr.department'}`  - line 22
+- **`ATTENDANCE_CURSOR`** *(scalar)* = `'attendance:hr.attendance'`  - line 29
+- **`FIGURES_KEY`** *(scalar)* = `'attendance:figures'`  - line 32
+- **`FIGURE_TOLERANCE`** *(scalar)* = `0.0005`  - line 35
+- **`REGULAR_HOURS_DISAGREE`** *(expression)* = `SQL('abs(COALESCE(a.expected_hours, 0) - (a.worked_hours - COALESCE(a.overtime_hours, 0))) > %s', FIGURE_TOLERANCE)`  - line 40
+- **`PEOPLE_NAMED`** *(scalar)* = `5`  - line 46
+- **`FIGURES_DATA_ERRORS`** *(collection)* = `(UserError, psycopg2.IntegrityError, psycopg2.DataError)`  - line 50
+- **`FIGURES_TIMES`** *(collection)* = `['check_in', 'check_out']`  - line 53
+- **`SAME_HERE_KEY`** *(scalar)* = `'same_here'`  - line 57
+- **`DIFFERS_KEY`** *(scalar)* = `'differs'`  - line 61
+- **`EXTRA_OPTIONAL_FIELDS`** *(collection)* = `['for_date', 'shift_number', 'actual_work_time', 'actual_work_time_day', 'actual_work_time_night', 'theoretical_work_time', 'late_time', 'early_come_time', 'early_leave_time', 'overtime', 'overtime_night', 'extra_time', 'extra_night']`  - line 111
 
 ### `models/importers/base_importer.py`
 
-- **`EXTERNAL_ID_MODULE`** *(scalar)* = `'__import__'`  - line 15
-- **`EXTERNAL_ID_PREFIX`** *(scalar)* = `'rfid_import_'`  - line 20
-- **`MAX_REJECT_PROBES`** *(scalar)* = `10`  - line 25
-- **`IMPORT_CONTEXT`** *(collection)* = `{'no_hardware_commands': True, 'tracking_disable': True, 'mail_create_nolog': True, 'mail_create_nosubscribe': True, 'mail_activity_automation_skip': True, 'no_reset_password': True}`  - line 39
+- **`EXTERNAL_ID_MODULE`** *(scalar)* = `'__import__'`  - line 19
+- **`EXTERNAL_ID_PREFIX`** *(scalar)* = `'rfid_import_'`  - line 24
+- **`MAX_REJECT_PROBES`** *(scalar)* = `10`  - line 29
+- **`NAMED_PEOPLE`** *(scalar)* = `8`  - line 32
+- **`REFUSALS`** *(collection)* = `(UserError, ValidationError, AccessError, IntegrityError)`  - line 36
+- **`NOTES_KEY`** *(scalar)* = `'notes'`  - line 40
+- **`LEFT_OUT`** *(scalar)* = `'left out'`  - line 44
+- **`SITE_OF`** *(scalar)* = `'site of %s'`  - line 49
+- **`OWN_GROUP`** *(scalar)* = `'own group of hr.rfid.site'`  - line 53
+- **`IMPORT_CONTEXT`** *(collection)* = `{'no_hardware_commands': True, 'tracking_disable': True, 'mail_create_nolog': True, 'mail_create_nosubscribe': True, 'mail_activity_automation_skip': True, 'no_reset_password': True}`  - line 67
 
 ### `models/importers/camera_importer.py`
 
@@ -616,6 +707,7 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 ### `models/importers/core_importer.py`
 
 - **`CTRL_OPTIONAL_FIELDS`** *(collection)* = `['serial_number', 'hw_version', 'sw_version', 'mode', 'external_db', 'max_cards_count', 'max_events_count', 'readers', 'time_schedules', 'io_table_lines', 'alarm_lines', 'temperature', 'humidity', 'system_voltage', 'input_voltage', 'emergen  # ...truncated`  - line 23
+- **`DEPARTMENT_TOLERANCE_FIELDS`** *(collection)* = `['ignore_early_come_time', 'ignore_late_time', 'ignore_early_leave_time', 'ignore_overtime', 'ignore_extra_time']`  - line 34
 
 ### `models/importers/leave_importer.py`
 
@@ -630,26 +722,54 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`HOLIDAYS_COUNTED_HERE`** *(scalar)* = `'include_public_holidays_in_duration'`  - line 101
 - **`LEAVE_APPROVERS`** *(collection)* = `('first_approver_id', 'second_approver_id')`  - line 104
 - **`ALLOCATION_APPROVERS`** *(collection)* = `('approver_id', 'second_approver_id')`  - line 105
+- **`ALLOCATION_APPROVER_BEFORE`** *(scalar)* = `'first_approver_id'`  - line 108
+
+### `models/importers/people_importer.py`
+
+- **`EMPLOYEE_LINKS`** *(collection)* = `{'job_id': 'hr.job', 'parent_id': 'hr.employee', 'coach_id': 'hr.employee', 'leave_manager_id': 'res.users'}`  - line 17
+- **`EMPLOYEE_DEPARTURE`** *(collection)* = `['departure_date', 'departure_reason_id', 'departure_description']`  - line 25
+- **`DEPARTURE_REASONS_OF_14`** *(collection)* = `{'fired': 'hr.departure_fired', 'resigned': 'hr.departure_resigned', 'retired': 'hr.departure_retired'}`  - line 29
+- **`ADMIN_GROUPS`** *(collection)* = `('base.group_erp_manager', 'base.group_system')`  - line 38
+- **`OLD_COMMON_PASSWORD`** *(scalar)* = `'ChangeMe123!'`  - line 42
+- **`OLD_ACCOUNTS_CURSOR`** *(scalar)* = `'people:accounts of earlier transfers'`  - line 45
 
 ### `models/importers/phase.py`
 
-- **`_REGISTRY`** *(scalar)* = `None`  - line 226
+- **`_REGISTRY`** *(scalar)* = `None`  - line 234
 
 ### `models/importers/reconcile_importer.py`
 
 - **`NAMED_TENANTS`** *(scalar)* = `6`  - line 48
 - **`KIND_LABELS`** *(collection)* = `{'hr.rfid.webstack': _lt('communication modules'), 'hr.rfid.ctrl': _lt('controllers'), 'hr.rfid.door': _lt('doors'), 'hr.rfid.reader': _lt('readers'), 'hr.rfid.time.schedule': _lt('time schedules'), 'hr.rfid.access.group': _lt('access group  # ...truncated`  - line 55
 - **`CARRYABLE_LEAVE_STATES`** *(collection)* = `['confirm', 'validate1', 'validate']`  - line 80
-- **`RECONCILED`** *(collection)* = `[('hr.rfid.webstack', '', 'import_hardware'), ('hr.rfid.ctrl', 'webstack_id', 'import_hardware'), ('hr.rfid.door', 'controller_id.webstack_id', 'import_hardware'), ('hr.rfid.reader', 'controller_id.webstack_id', 'import_hardware'), ('hr.rfi  # ...truncated`  - line 99
-- **`CARRIED_BY`** *(expression)* = `{entry[0]: entry[2] for entry in RECONCILED}`  - line 130
-- **`OWNED_BY`** *(collection)* = `{'hr.rfid.access.group.employee.rel': [('employee_id', 'hr.employee')], 'hr.rfid.access.group.contact.rel': [('contact_id', 'res.partner')], 'hr.rfid.card': [('employee_id', 'hr.employee'), ('contact_id', 'res.partner')], 'hr.attendance': [  # ...truncated`  - line 138
-- **`OWNER_CARRIED_BY`** *(collection)* = `{'hr.employee': 'import_people', 'res.partner': 'import_people'}`  - line 151
-- **`OWNER_LABELS`** *(collection)* = `{'hr.employee': KIND_LABELS['hr.employee'], 'res.partner': _lt('contacts')}`  - line 154
+- **`RECONCILED`** *(collection)* = `[('hr.rfid.webstack', '', 'import_hardware'), ('hr.rfid.ctrl', 'webstack_id', 'import_hardware'), ('hr.rfid.door', 'controller_id.webstack_id', 'import_hardware'), ('hr.rfid.reader', 'controller_id.webstack_id', 'import_hardware'), ('hr.rfi  # ...truncated`  - line 98
+- **`CARRIED_BY`** *(expression)* = `{entry[0]: entry[2] for entry in RECONCILED}`  - line 129
+- **`OWNED_BY`** *(collection)* = `{'hr.rfid.access.group.employee.rel': [('employee_id', 'hr.employee')], 'hr.rfid.access.group.contact.rel': [('contact_id', 'res.partner')], 'hr.rfid.card': [('employee_id', 'hr.employee'), ('contact_id', 'res.partner')], 'hr.attendance': [  # ...truncated`  - line 137
+- **`OWNER_CARRIED_BY`** *(collection)* = `{'hr.employee': 'import_people', 'res.partner': 'import_people'}`  - line 150
+- **`OWNER_LABELS`** *(collection)* = `{'hr.employee': KIND_LABELS['hr.employee'], 'res.partner': _lt('contacts')}`  - line 153
+
+### `models/importers/service_importer.py`
+
+- **`SERVICE_SETTINGS`** *(collection)* = `['active', 'color', 'service_type', 'visits', 'time_interval_number', 'time_interval_type', 'time_interval_start', 'time_interval_end', 'fixed_time', 'generate_barcode_card']`  - line 15
+
+### `models/importers/site_importer.py`
+
+- **`SITE`** *(scalar)* = `'hr.rfid.site'`  - line 35
+- **`DOOR`** *(scalar)* = `'hr.rfid.door'`  - line 36
+- **`GROUP`** *(scalar)* = `'hr.rfid.access.group'`  - line 37
+- **`EQUIPMENT_LINE`** *(scalar)* = `'hr.rfid.site (equipment)'`  - line 40
+- **`OWN_GROUP_LINE`** *(scalar)* = `'hr.rfid.site (own group)'`  - line 41
 
 ### `models/importers/vending_importer.py`
 
-- **`EMPLOYEE_VENDING_FIELDS`** *(collection)* = `['hr_rfid_vending_in_attendance', 'hr_rfid_vending_limit', 'hr_rfid_vending_balance', 'hr_rfid_vending_auto_refill', 'hr_rfid_vending_refill_amount', 'hr_rfid_vending_refill_type', 'hr_rfid_vending_refill_max', 'hr_rfid_vending_negative_bal  # ...truncated`  - line 21
-- **`AUTO_REFILL_OPTIONAL_FIELDS`** *(collection)* = `['auto_refill_total', 'create_date']`  - line 33
+- **`EMPLOYEE_VENDING_FIELDS`** *(collection)* = `['hr_rfid_vending_in_attendance', 'hr_rfid_vending_limit', 'hr_rfid_vending_balance', 'hr_rfid_vending_auto_refill', 'hr_rfid_vending_refill_amount', 'hr_rfid_vending_refill_type', 'hr_rfid_vending_refill_max', 'hr_rfid_vending_negative_bal  # ...truncated`  - line 22
+- **`EMPLOYEE_VENDING_BALANCE`** *(scalar)* = `'hr_rfid_vending_balance'`  - line 31
+- **`EMPLOYEE_VENDING_PRIVATE`** *(scalar)* = `'hr_rfid_vending_recharge_balance'`  - line 32
+- **`EMPLOYEE_VENDING_MONEY`** *(collection)* = `(EMPLOYEE_VENDING_BALANCE, EMPLOYEE_VENDING_PRIVATE)`  - line 33
+- **`EMPLOYEE_VENDING_LINE`** *(scalar)* = `'hr.employee (vending fields)'`  - line 37
+- **`VENDING_BROUGHT`** *(scalar)* = `'vending'`  - line 41
+- **`AUTO_REFILL_OPTIONAL_FIELDS`** *(collection)* = `['auto_refill_total', 'create_date']`  - line 47
+- **`ROW_PRODUCTS`** *(collection)* = `('item1', 'item2', 'item3', 'item4')`  - line 51
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -661,281 +781,360 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 - **`source_address(value)`** - `models/import_wizard.py:15`
   - The address of the other server, as the connection needs it.
-- **`AccessImporter.run(self, wizard)`** - `models/importers/access_importer.py:29`
+- **`AccessImporter.run(self, wizard)`** - `models/importers/access_importer.py:37`
   - Execute Phase 4. Each step stands on its own.
-- **`DoorRelFinisher.run(self, wizard)`** - `models/importers/access_importer.py:722`
-- **`refused_beside(start, stop, other_start, other_stop)`** - `models/importers/attendance_importer.py:56`
+- **`DoorRelFinisher.run(self, wizard)`** - `models/importers/access_importer.py:842`
+- **`refused_beside(start, stop, other_start, other_stop)`** - `models/importers/attendance_importer.py:64`
   - Whether core refuses a stay of a person beside another of theirs.
-- **`people_by_id(env, ids)`** - `models/importers/attendance_importer.py:83`
+- **`people_by_id(env, ids)`** - `models/importers/attendance_importer.py:91`
   - {id: employee} for the protocol: archived people included, deleted ones left out.
   - effects: `with_context`
-- **`AttendanceImporter.run(self, wizard)`** - `models/importers/attendance_importer.py:131`
+- **`AttendanceImporter.run(self, wizard)`** - `models/importers/attendance_importer.py:139`
   - Execute Phase 6b.
-- **`normalise_source_slug(value)`** - `models/importers/base_importer.py:28`
+- **`normalise_source_slug(value)`** - `models/importers/base_importer.py:56`
   - The source identity as it appears inside an external ID.
-- **`BaseImporter.accumulate(self, key, **counts)`** - `models/importers/base_importer.py:401`
+- **`BaseImporter.accumulate(self, key, **counts)`** - `models/importers/base_importer.py:454`
   - Add this pass's slice to the step's running totals; return them.
-- **`BaseImporter.read_is_finished(self, cursor_key)`** - `models/importers/base_importer.py:413`
+- **`BaseImporter.read_is_finished(self, cursor_key)`** - `models/importers/base_importer.py:466`
   - Whether that read has reached the end of the source.
-- **`BaseImporter.accumulated_result(self, cursor_key, model, source_count, imported_count, linked_count=0, skipped_count=0, duration=0, status='done', error='', rejected_count=0)`** - `models/importers/base_importer.py:422`
+- **`BaseImporter.accumulated_result(self, cursor_key, model, source_count, imported_count, linked_count=0, skipped_count=0, duration=0, status='done', error='', rejected_count=0)`** - `models/importers/base_importer.py:475`
   - One protocol row for a RESUMABLE step - counting the whole transfer.
-- **`BaseImporter.progress_snapshot(self)`** - `models/importers/base_importer.py:467`
+- **`BaseImporter.keep_notes(self, cursor_key)`** - `models/importers/base_importer.py:506`
+  - What this pass has to say, joined to what the passes before it said.
+- **`BaseImporter.progress_snapshot(self)`** - `models/importers/base_importer.py:544`
   - Where every read got to and what every step has counted, copied.
-- **`BaseImporter.restore_progress(self, snapshot)`** - `models/importers/base_importer.py:479`
+- **`BaseImporter.restore_progress(self, snapshot)`** - `models/importers/base_importer.py:560`
   - Put the reading position and the counts back where they were.
-- **`BaseImporter.rewind_cursors(self, *cursor_keys)`** - `models/importers/base_importer.py:487`
+- **`BaseImporter.everything_brought(self)`** (`@property`) - `models/importers/base_importer.py:573`
+  - {kind: {source id as text: value}} of this transfer (``brought``).
+- **`BaseImporter.brought(self, kind)`** - `models/importers/base_importer.py:580`
+  - What this transfer remembers of one kind: {source id as text: value}.
+- **`BaseImporter.brought_before(self, kind)`** - `models/importers/base_importer.py:589`
+  - The same from every transfer of this system, the newest first.
+- **`BaseImporter.earlier_transfers(self)`** - `models/importers/base_importer.py:598`
+  - The transfers from this system kept here, the newest first.
+  - effects: `sudo`
+  - touches: `hr.rfid.odoo.import.run`
+- **`BaseImporter.forgetful_transfers(self)`** - `models/importers/base_importer.py:605`
+  - Those made by a version that remembered nothing.
+- **`BaseImporter.may_have_been_brought(self, model, source_ids, line, that_brought=())`** - `models/importers/base_importer.py:609`
+  - The records a transfer that remembered nothing may have worked on.
+  - effects: `sudo`
+  - touches: `hr.rfid.odoo.import.log`
+- **`BaseImporter.arrived(self, model, source_ids, operator, moment)`** - `models/importers/base_importer.py:624`
+  - Which of these records came across before (or after) a moment.
+  - effects: `sudo`
+  - touches: `ir.model.data`
+- **`BaseImporter.leave_out(self, model, source_id)`** - `models/importers/base_importer.py:633`
+  - A record of the other system that a person took away here.
+- **`BaseImporter.recall_left_out(self)`** - `models/importers/base_importer.py:643`
+  - What earlier passes of this transfer left out, into the memory.
+- **`BaseImporter.link_to_the_site_that_made_it(self)`** - `models/importers/base_importer.py:649`
+  - The field of an access group over there that names the site it belongs to.
+- **`BaseImporter.identity_prefix(self, model)`** - `models/importers/base_importer.py:661`
+  - How this transfer starts the identity name of a record of that model.
+- **`BaseImporter.identities(self, model)`** - `models/importers/base_importer.py:665`
+  - This transfer's identity rows for that model: [{'name', 'res_id'}].
+  - effects: `sudo`
+  - touches: `ir.model.data`
+- **`BaseImporter.ids_brought_over(self, model)`** - `models/importers/base_importer.py:679`
+  - The records here of that model that came from the other system.
+- **`BaseImporter.rewind_cursors(self, *cursor_keys)`** - `models/importers/base_importer.py:683`
   - Forget where the named reads got to, so they start over.
-- **`BaseImporter.write_what_differs(self, record, vals)`** - `models/importers/base_importer.py:651`
+- **`BaseImporter.find_what_was_refused(self)`** - `models/importers/base_importer.py:817`
+  - Tell the fields we may not see from those that are not there.
+  - effects: `log_warn`
+- **`BaseImporter.write_what_differs(self, record, vals)`** - `models/importers/base_importer.py:897`
   - Write onto a record only the values it does not hold already.
   - effects: `with_context`
-- **`BaseImporter.already_imported(self, model, source_ids)`** - `models/importers/base_importer.py:771`
+- **`BaseImporter.what_differs(record, vals)`** (`@staticmethod`) - `models/importers/base_importer.py:914`
+  - The part of ``vals`` that a record does not hold already.
+- **`BaseImporter.fill_what_is_empty(self, record, vals, as_one=False)`** - `models/importers/base_importer.py:948`
+  - Write onto a record only what nobody has set on it here.
+  - effects: `write`
+- **`BaseImporter.made_here(self, model, field, values)`** - `models/importers/base_importer.py:964`
+  - Which of ``values`` a record made in this system carries in ``field``.
+  - effects: `sql`
+  - touches: `ir.model.data`
+- **`BaseImporter.linked_here(self, model, source_val)`** - `models/importers/base_importer.py:990`
+  - The record here behind a link of the other system, or False.
+- **`BaseImporter.already_imported(self, model, source_ids)`** - `models/importers/base_importer.py:1110`
   - Map source ids that were already imported to their target ids.
   - effects: `sql`
-- **`BaseImporter.prefetch_external_ids(self, model, source_ids)`** - `models/importers/base_importer.py:838`
+- **`BaseImporter.prefetch_external_ids(self, model, source_ids)`** - `models/importers/base_importer.py:1181`
   - Load what a previous pass already imported into the in-memory map.
-- **`BaseImporter.find_by_external_id(self, model, source_id, expect_text=None, text_field='name')`** - `models/importers/base_importer.py:855`
+- **`BaseImporter.find_by_external_id(self, model, source_id, expect_text=None, text_field='name')`** - `models/importers/base_importer.py:1198`
   - The only identity allowed: the source id, through its external ID.
   - effects: `log_warn`, `with_context`
-- **`BaseImporter.link_existing(self, model, source_id, target_id)`** - `models/importers/base_importer.py:897`
+- **`BaseImporter.link_existing(self, model, source_id, target_id)`** - `models/importers/base_importer.py:1240`
   - Record a source->target mapping for a record we did NOT create.
   - effects: `sql`
-- **`BaseImporter.adopt_existing(self, model, source_id, record)`** - `models/importers/base_importer.py:1162`
+- **`BaseImporter.adopt_existing(self, model, source_id, record)`** - `models/importers/base_importer.py:1504`
   - Attach the transfer identity to a record the TARGET's own automation created - instead of building a twin next to it.
   - effects: `log_info`
   - touches: `ir.model.data`
-- **`BaseImporter.describe_unmatched_door(self, source_id)`** - `models/importers/base_importer.py:1208`
+- **`BaseImporter.describe_unmatched_door(self, source_id)`** - `models/importers/base_importer.py:1552`
   - One sentence from the SOURCE about a door we could not match.
   - effects: `log_warn`, `with_context`
   - touches: `hr.rfid.door`
-- **`BaseImporter.note_skip(self, model, source_id, count=1)`** - `models/importers/base_importer.py:1497`
+- **`BaseImporter.note_skip(self, model, source_id, count=1)`** - `models/importers/base_importer.py:1839`
   - Remember why a row was left behind, for the current protocol line.
-- **`BaseImporter.note_skip_reason(self, text, count=1)`** - `models/importers/base_importer.py:1509`
+- **`BaseImporter.note_skip_reason(self, text, count=1)`** - `models/importers/base_importer.py:1851`
   - Free-text variant for causes that are not a missing record.
-- **`BaseImporter.note_lost_link(self, model, source_id, outside=False)`** - `models/importers/base_importer.py:1517`
+- **`BaseImporter.note_refusal(self, name, refusal)`** - `models/importers/base_importer.py:1859`
+  - Why this system did not take something, with whose it is.
+- **`BaseImporter.note_lost_link(self, model, source_id, outside=False)`** - `models/importers/base_importer.py:1865`
   - Remember a link that could not be made, for the current protocol line.
   - effects: `log_warn`
-- **`BaseImporter.forget_pending_notes(self)`** - `models/importers/base_importer.py:1539`
+- **`BaseImporter.forget_pending_notes(self)`** - `models/importers/base_importer.py:1887`
   - Drop what was noted for a protocol line that will never be written.
-- **`BaseImporter.first_few(self, items, describe, limit, separator='; ')`** - `models/importers/base_importer.py:1619`
+- **`BaseImporter.first_few(self, items, describe, limit, separator='; ')`** - `models/importers/base_importer.py:1967`
   - ``items`` described one by one up to ``limit``, then "and N more".
 - **`CameraImporter.run(self, wizard)`** - `models/importers/camera_importer.py:54`
 - **`ConsistencyImporter.run(self, wizard)`** - `models/importers/consistency_importer.py:70`
   - effects: `log_warn`
-- **`CoreImporter.run(self, wizard)`** - `models/importers/core_importer.py:48`
+- **`CoreImporter.run(self, wizard)`** - `models/importers/core_importer.py:56`
   - Execute Phase 1 + Phase 3.
-- **`ZoneImporter.run(self, wizard)`** - `models/importers/core_importer.py:1254`
-- **`IoTableImporter.run(self, wizard)`** - `models/importers/core_importer.py:1282`
+- **`ZoneImporter.run(self, wizard)`** - `models/importers/core_importer.py:1302`
+- **`IoTableImporter.run(self, wizard)`** - `models/importers/core_importer.py:1330`
   - effects: `log_warn`
-- **`events_from_domain(options, field='event_time')`** - `models/importers/event_importer.py:17`
+- **`events_from_domain(options, field='event_time')`** - `models/importers/event_importer.py:19`
   - The "Events from date" limit, as a source domain.
-- **`module_only_events_from_domain(options, time_field='timestamp')`** - `models/importers/event_importer.py:23`
+- **`module_only_events_from_domain(options, time_field='timestamp')`** - `models/importers/event_importer.py:25`
   - The "Module-only events from date" limit of the system events.
-- **`system_event_time_field(source_fields)`** - `models/importers/event_importer.py:35`
+- **`system_event_time_field(source_fields)`** - `models/importers/event_importer.py:37`
   - What the other system calls the time of a system event.
-- **`EventImporter.run(self, wizard)`** - `models/importers/event_importer.py:64`
+- **`EventImporter.run(self, wizard)`** - `models/importers/event_importer.py:66`
   - Execute Phase 5.
-- **`LeaveImporter.run(self, wizard)`** - `models/importers/leave_importer.py:118`
-- **`PeopleImporter.run(self, wizard)`** - `models/importers/people_importer.py:27`
+- **`LeaveImporter.run(self, wizard)`** - `models/importers/leave_importer.py:121`
+- **`PeopleImporter.run(self, wizard)`** - `models/importers/people_importer.py:78`
   - Execute Phase 2.
 - **`PhaseImporter.run(self, wizard)`** - `models/importers/phase.py:80`
 - **`PhaseImporter.steps(self, *steps)`** - `models/importers/phase.py:83`
   - Run the steps of this phase, each one on its own.
   - effects: `log_warn`
-- **`registry()`** - `models/importers/phase.py:121`
+- **`registry()`** - `models/importers/phase.py:127`
   - The phases, built on first use.
-- **`phase_plan(env, options, source_modules)`** - `models/importers/phase.py:150`
+- **`phase_plan(env, options, source_modules)`** - `models/importers/phase.py:156`
   - [(phase class, reason it is skipped or None)] in execution order.
-- **`source_probe_modules()`** - `models/importers/phase.py:163`
+- **`source_probe_modules()`** - `models/importers/phase.py:169`
   - Every module the source is asked about, derived from the phases.
-- **`total_weight()`** - `models/importers/phase.py:169`
+- **`total_weight()`** - `models/importers/phase.py:175`
   - Sum of the phase weights, for turning them into a progress range.
-- **`build_registry()`** - `models/importers/phase.py:174`
+- **`build_registry()`** - `models/importers/phase.py:180`
   - The phases, in the order they must run.
-- **`capabilities_the_target_lacks(env, options, source_modules)`** - `models/importers/phase.py:229`
+- **`capabilities_the_target_lacks(env, options, source_modules)`** - `models/importers/phase.py:237`
   - [(phase class, wanted)] - data the source keeps but this system cannot take over yet.
-- **`ReconcileImporter.run(self, wizard)`** - `models/importers/reconcile_importer.py:173`
+- **`ReconcileImporter.run(self, wizard)`** - `models/importers/reconcile_importer.py:172`
   - effects: `log_warn`
-- **`ServiceImporter.run(self, wizard)`** - `models/importers/service_importer.py:26`
+- **`ServiceImporter.run(self, wizard)`** - `models/importers/service_importer.py:35`
   - Execute Phase 6c.
-- **`SiteImporter.run(self, wizard)`** - `models/importers/site_importer.py:48`
-- **`SiteGroupImporter.run(self, wizard)`** - `models/importers/site_importer.py:259`
-  - effects: `with_context`
-- **`VendingImporter.run(self, wizard)`** - `models/importers/vending_importer.py:51`
+- **`Linked.total(self)`** (`@property`) - `models/importers/site_importer.py:69`
+- **`SiteImporter.run(self, wizard)`** - `models/importers/site_importer.py:226`
+- **`SiteGroupImporter.run(self, wizard)`** - `models/importers/site_importer.py:422`
+- **`VendingImporter.run(self, wizard)`** - `models/importers/vending_importer.py:69`
   - Execute Phase 6a: Vending.
 
 ### Private helpers
 
-- **`AccessImporter._import_access_groups(self)`** - `models/importers/access_importer.py:40`
+- **`AccessImporter._leave_the_cards(self)`** - `models/importers/access_importer.py:49`
+  - The operator left "Import Cards" unticked: say so, bring none.
+- **`AccessImporter._import_access_groups(self)`** - `models/importers/access_importer.py:58`
   - Step 20: hr.rfid.access.group - TWO PASSES (inherited_ids M2M self-ref).
+- **`AccessImporter._link_groups(self, model, source_records)`** - `models/importers/access_importer.py:142`
+  - Pass 2, once every group is here: the groups they inherit and the departments.
   - effects: `with_context`
-- **`AccessImporter._import_ag_door_rels(self)`** - `models/importers/access_importer.py:130`
+- **`AccessImporter._groups_that_went_with_the_option(self)`** - `models/importers/access_importer.py:172`
+  - Tells a group a person removed here together with the option of its site.
+- **`AccessImporter._of_groups_that_come(self, model, records)`** - `models/importers/access_importer.py:190`
+  - The doors or people of access groups, without those of a group that was removed here: they are left out with it.
+- **`AccessImporter._import_ag_door_rels(self)`** - `models/importers/access_importer.py:202`
   - Step 21: hr.rfid.access.group.door.rel - AG↔Door relations.
-- **`AccessImporter._import_ag_employee_rels(self)`** - `models/importers/access_importer.py:237`
+  - effects: `sudo`
+- **`AccessImporter._door_of_group(self, permission)`** - `models/importers/access_importer.py:336`
+  - touches: `hr.rfid.access.group`, `hr.rfid.door`
+- **`AccessImporter._import_ag_employee_rels(self)`** - `models/importers/access_importer.py:343`
   - Step 22: hr.rfid.access.group.employee.rel - exact copy from source.
-- **`AccessImporter._copy_ag_rels_verbatim(self, model, owner_column, refused)`** - `models/importers/access_importer.py:321`
+- **`AccessImporter._copy_ag_rels_verbatim(self, model, owner_column, refused)`** - `models/importers/access_importer.py:429`
   - Copy memberships the v19 model layer refuses to create (D41).
   - effects: `log_debug`, `log_warn`, `with_context`
-- **`AccessImporter._import_ag_contact_rels(self)`** - `models/importers/access_importer.py:418`
+- **`AccessImporter._import_ag_contact_rels(self)`** - `models/importers/access_importer.py:526`
   - Step 23: hr.rfid.access.group.contact.rel - exact copy from source.
-- **`AccessImporter._import_cards(self)`** - `models/importers/access_importer.py:495`
+- **`AccessImporter._import_cards(self)`** - `models/importers/access_importer.py:605`
   - Step 24: hr.rfid.card - with EXACT active state from source.
-- **`AccessImporter._department_second_pass(self)`** - `models/importers/access_importer.py:624`
+- **`AccessImporter._department_second_pass(self)`** - `models/importers/access_importer.py:734`
   - Step 25: hr.department SECOND PASS - update AG back-references.
-- **`AttendanceImporter._import_attendance(self)`** - `models/importers/attendance_importer.py:149`
+- **`AttendanceImporter._import_attendance(self)`** - `models/importers/attendance_importer.py:157`
   - Step 36: hr.attendance - Direct SQL batch.
   - effects: `log_error`
-- **`AttendanceImporter._leave_out_stays_recorded_here(self, columns, rows, src_ids)`** - `models/importers/attendance_importer.py:259`
+- **`AttendanceImporter._leave_out_stays_recorded_here(self, columns, rows, src_ids)`** - `models/importers/attendance_importer.py:258`
   - Leave out every stay core would refuse beside what is recorded here.
-- **`AttendanceImporter._stays_recorded_here(self, people, pending)`** - `models/importers/attendance_importer.py:326`
+- **`AttendanceImporter._stays_recorded_here(self, people, pending)`** - `models/importers/attendance_importer.py:325`
   - {person: [(check-in, check-out)]} of what this system holds near them.
   - effects: `sql`
   - touches: `hr.attendance`
-- **`AttendanceImporter._companies_of(self, people)`** - `models/importers/attendance_importer.py:357`
+- **`AttendanceImporter._companies_of(self, people)`** - `models/importers/attendance_importer.py:356`
   - {person: company} here, read once for a page.
   - effects: `sql`
-- **`AttendanceImporter._remember_left_out(self, page_ids, same, differs)`** - `models/importers/attendance_importer.py:363`
+- **`AttendanceImporter._remember_left_out(self, page_ids, same, differs)`** - `models/importers/attendance_importer.py:362`
   - Put a landed page's verdicts into the transfer's running totals.
-- **`AttendanceImporter._differs_note(self)`** - `models/importers/attendance_importer.py:381`
+- **`AttendanceImporter._differs_note(self)`** - `models/importers/attendance_importer.py:380`
   - The protocol's word on the stays left out, over the whole transfer.
-- **`AttendanceImporter._person_tz(employee)`** (`@staticmethod`) - `models/importers/attendance_importer.py:413`
+- **`AttendanceImporter._person_tz(employee)`** (`@staticmethod`) - `models/importers/attendance_importer.py:412`
   - The zone core cuts this person's overtime days and weeks in.
-- **`AttendanceImporter._attendance_date(self, employee_id, check_in, zones)`** - `models/importers/attendance_importer.py:423`
+- **`AttendanceImporter._attendance_date(self, employee_id, check_in, zones)`** - `models/importers/attendance_importer.py:422`
   - The date core gives an attendance that began at this moment.
   - effects: `sudo`
   - touches: `hr.employee`
-- **`AttendanceImporter._settle_attendance_figures(self)`** - `models/importers/attendance_importer.py:444`
+- **`AttendanceImporter._settle_attendance_figures(self)`** - `models/importers/attendance_importer.py:443`
   - Give the transferred attendance the figures the ORM would have.
-- **`AttendanceImporter._settle_people(self)`** - `models/importers/attendance_importer.py:473`
+- **`AttendanceImporter._settle_people(self)`** - `models/importers/attendance_importer.py:472`
   - Work through the people whose figures do not hold, as time allows.
   - effects: `log_info`, `with_context`
   - touches: `hr.attendance`, `hr.employee`
-- **`AttendanceImporter._next_person_to_settle(self, after)`** - `models/importers/attendance_importer.py:505`
+- **`AttendanceImporter._next_person_to_settle(self, after)`** - `models/importers/attendance_importer.py:504`
   - The next person of this transfer whose figures do not hold.
   - effects: `sql`
-- **`AttendanceImporter._settle_person(self, Attendance, employee)`** - `models/importers/attendance_importer.py:536`
+- **`AttendanceImporter._settle_person(self, Attendance, employee)`** - `models/importers/attendance_importer.py:535`
   - Put one person's figures right. False when their rows are busy.
   - effects: `log_warn`
-- **`AttendanceImporter._figures_to_settle(self, employee)`** - `models/importers/attendance_importer.py:600`
+- **`AttendanceImporter._figures_to_settle(self, employee)`** - `models/importers/attendance_importer.py:599`
   - This person's rows whose figures do not hold, split by their cure.
   - effects: `sql`, `with_context`
-- **`AttendanceImporter._note_unfigured(self, employee, rows, exc)`** - `models/importers/attendance_importer.py:649`
+- **`AttendanceImporter._note_unfigured(self, employee, rows, exc)`** - `models/importers/attendance_importer.py:648`
   - Remember, with the cursors, whose figures could not be worked out.
-- **`AttendanceImporter._figures_result(self, duration)`** - `models/importers/attendance_importer.py:672`
+- **`AttendanceImporter._figures_result(self, duration)`** - `models/importers/attendance_importer.py:671`
   - The protocol line for the hours worked, over the whole transfer.
-- **`AttendanceImporter._name_unfigured(self, failed)`** - `models/importers/attendance_importer.py:690`
+- **`AttendanceImporter._name_unfigured(self, failed)`** - `models/importers/attendance_importer.py:689`
   - Who, from which day, and what the system said - the first few.
-- **`AttendanceImporter._drop_days_already_summed_here(self, columns, rows, src_ids)`** - `models/importers/attendance_importer.py:706`
+- **`AttendanceImporter._drop_days_already_summed_here(self, columns, rows, src_ids)`** - `models/importers/attendance_importer.py:705`
   - Leave out the days this system has already summed up itself.
   - effects: `sudo`
   - touches: `hr.attendance.extra`
-- **`AttendanceImporter._import_attendance_extra(self)`** - `models/importers/attendance_importer.py:775`
+- **`AttendanceImporter._note_hourly_cost(self, source_ids)`** - `models/importers/attendance_importer.py:772`
+  - The rate and the cost of the days that have just come.
+  - effects: `sudo`
+  - touches: `hr.attendance.extra`
+- **`AttendanceImporter._import_attendance_extra(self)`** - `models/importers/attendance_importer.py:787`
   - Step 37: hr.attendance.extra - Direct SQL batch.
   - effects: `log_error`
-- **`BaseImporter.__init__(self, env, source_url, source_db, source_uid, source_password, company_map, options, source_slug=None)`** - `models/importers/base_importer.py:56`
-- **`BaseImporter._search_read(self, model, domain, fields, order='id asc', limit=0, include_archived=True)`** - `models/importers/base_importer.py:128`
+- **`_SourceFields.__init__(self, *args)`** - `models/importers/base_importer.py:86`
+  - calls `super()`
+- **`_SourceFields.__contains__(self, name)`** - `models/importers/base_importer.py:90`
+  - calls `super()`
+- **`BaseImporter.__init__(self, env, source_url, source_db, source_uid, source_password, company_map, options, source_slug=None)`** - `models/importers/base_importer.py:104`
+- **`BaseImporter._search_read(self, model, domain, fields, order='id asc', limit=0, include_archived=True)`** - `models/importers/base_importer.py:181`
   - Read records from source via XML-RPC, as ``search`` + ``read``.
-- **`BaseImporter._search_dropping_refused_filters(self, model, domain, search_kwargs)`** - `models/importers/base_importer.py:189`
+- **`BaseImporter._search_dropping_refused_filters(self, model, domain, search_kwargs)`** - `models/importers/base_importer.py:242`
   - Search, and when the source refuses a FIELD used in the filter, drop that filter - never the whole step.
   - effects: `log_warn`
-- **`BaseImporter._domain_fields(domain)`** (`@staticmethod`) - `models/importers/base_importer.py:242`
+- **`BaseImporter._domain_fields(domain)`** (`@staticmethod`) - `models/importers/base_importer.py:295`
   - Field names a domain filters by, dotted paths by their first hop.
-- **`BaseImporter._domain_without_fields(domain, fields_)`** (`@staticmethod`) - `models/importers/base_importer.py:253`
+- **`BaseImporter._domain_without_fields(domain, fields_)`** (`@staticmethod`) - `models/importers/base_importer.py:306`
   - The same domain minus every leaf on the given fields.
-- **`BaseImporter._read_dropping_refused_fields(self, model, ids, fields, read_kwargs)`** - `models/importers/base_importer.py:274`
+- **`BaseImporter._read_dropping_refused_fields(self, model, ids, fields, read_kwargs)`** - `models/importers/base_importer.py:327`
   - Read, and when the source refuses a FIELD, leave the field - never the records.
   - effects: `log_warn`
-- **`BaseImporter._read_all(self, model, domain, fields, cursor_key, batch_size=1000)`** - `models/importers/base_importer.py:343`
+- **`BaseImporter._read_all(self, model, domain, fields, cursor_key, batch_size=1000)`** - `models/importers/base_importer.py:396`
   - ID-based pagination for large datasets.
   - effects: `log_info`
-- **`BaseImporter._count_refreshed_as_matched(self, model, imported_count, linked_count)`** - `models/importers/base_importer.py:452`
+- **`BaseImporter._count_refreshed_as_matched(self, model, imported_count, linked_count)`** - `models/importers/base_importer.py:529`
   - Move the records that were here already from "brought" to "matched".
-- **`BaseImporter._search_count(self, model, domain)`** - `models/importers/base_importer.py:499`
+- **`BaseImporter._search_count(self, model, domain)`** - `models/importers/base_importer.py:695`
   - Count records in source (including archived - see SOURCE_READ_CONTEXT).
-- **`BaseImporter._has_field(self, model, field_name)`** - `models/importers/base_importer.py:515`
+- **`BaseImporter._has_field(self, model, field_name)`** - `models/importers/base_importer.py:711`
   - Check if field exists in source model via fields_get().
-- **`BaseImporter._has_stored_field(self, model, field_name)`** - `models/importers/base_importer.py:525`
+- **`BaseImporter._has_stored_field(self, model, field_name)`** - `models/importers/base_importer.py:715`
   - Whether the source can actually READ that field back.
-- **`BaseImporter._readable_fields(self, model, candidates)`** - `models/importers/base_importer.py:543`
+- **`BaseImporter._readable_fields(self, model, candidates)`** - `models/importers/base_importer.py:733`
   - The subset of ``candidates`` this source can actually hand over.
   - effects: `log_warn`
-- **`BaseImporter._can_read_fields(self, model, fields)`** - `models/importers/base_importer.py:580`
+- **`BaseImporter._can_read_fields(self, model, fields)`** - `models/importers/base_importer.py:772`
   - Whether one row of ``model`` can be read with exactly these fields.
-- **`BaseImporter._get_source_fields(self, model)`** - `models/importers/base_importer.py:598`
+- **`BaseImporter._get_source_fields(self, model)`** - `models/importers/base_importer.py:790`
   - Get all source fields metadata (cached).
-- **`BaseImporter._has_model(self, model)`** - `models/importers/base_importer.py:604`
-  - Check if model exists in source.
-- **`BaseImporter._load_records(self, model_name, data_list)`** - `models/importers/base_importer.py:617`
+- **`BaseImporter._has_model(self, model)`** - `models/importers/base_importer.py:800`
+  - Whether the source keeps that kind of data and lets us read it.
+- **`BaseImporter._is_refused(self, model, fields)`** - `models/importers/base_importer.py:848`
+  - Whether the source forbids this account to read those fields.
+- **`BaseImporter._load_records(self, model_name, data_list)`** - `models/importers/base_importer.py:863`
   - Create by external ID, or refresh what that external ID already names.
   - effects: `with_context`
-- **`BaseImporter._count_already_here(self, data_list)`** - `models/importers/base_importer.py:680`
+- **`BaseImporter._is_untouched(self, record, name)`** - `models/importers/base_importer.py:932`
+  - Whether a value here is still what a new record starts with.
+- **`BaseImporter._find_target(self, model, source_id)`** - `models/importers/base_importer.py:1005`
+  - The record here that a record of the other system became.
+- **`BaseImporter._count_already_here(self, data_list)`** - `models/importers/base_importer.py:1019`
   - How many of the records about to be loaded exist here already.
-- **`BaseImporter._note_refreshed(self, model_name, already_here)`** - `models/importers/base_importer.py:686`
+- **`BaseImporter._note_refreshed(self, model_name, already_here)`** - `models/importers/base_importer.py:1025`
   - Remember, for the step's protocol line, records that were loaded over themselves (_count_refreshed_as_matched).
-- **`BaseImporter._try_load_records(self, model_name, data_list, note=True)`** - `models/importers/base_importer.py:696`
+- **`BaseImporter._try_load_records(self, model_name, data_list, note=True)`** - `models/importers/base_importer.py:1035`
   - Load records with savepoint - skip silently on failure.
   - effects: `log_warn`
-- **`BaseImporter._try_load_records_quiet_env(self, model_env, data_list)`** - `models/importers/base_importer.py:722`
+- **`BaseImporter._try_load_records_quiet_env(self, model_env, data_list)`** - `models/importers/base_importer.py:1061`
   - _try_load_records on a caller-prepared environment.
   - effects: `log_warn`
-- **`BaseImporter._direct_sql_insert(self, table, columns, rows, batch_size=5000)`** - `models/importers/base_importer.py:742`
+- **`BaseImporter._direct_sql_insert(self, table, columns, rows, batch_size=5000)`** - `models/importers/base_importer.py:1081`
   - Direct SQL INSERT into target DB - bypass ORM.
-- **`BaseImporter._match_by_external_id(self, model, source_ids)`** - `models/importers/base_importer.py:802`
+- **`BaseImporter._match_by_external_id(self, model, source_ids)`** - `models/importers/base_importer.py:1141`
   - Map source records to the SAME records shipped with our modules.
   - effects: `log_warn`
-- **`BaseImporter._direct_sql_insert_tracked(self, table, columns, rows, model, source_ids, batch_size=5000)`** - `models/importers/base_importer.py:918`
+- **`BaseImporter._shipped_on_both_sides(self, model, source_ids)`** - `models/importers/base_importer.py:1161`
+  - _match_by_external_id for a step that has to say why it could not.
+- **`BaseImporter._direct_sql_insert_tracked(self, table, columns, rows, model, source_ids, batch_size=5000)`** - `models/importers/base_importer.py:1261`
   - Idempotent bulk INSERT: SQL speed + ``ir.model.data`` external ID.
   - effects: `log_info`, `log_warn`, `raise:UserError`, `sql`
-- **`BaseImporter._explain_refused_rows(self, table, columns, model, refused)`** - `models/importers/base_importer.py:1030`
+- **`BaseImporter._explain_refused_rows(self, table, columns, model, refused)`** - `models/importers/base_importer.py:1373`
   - Name the exact constraint behind every refused row, in the protocol.
   - effects: `log_warn`, `sql`
-- **`BaseImporter._xml_id_name(self, model_prefix, source_id)`** - `models/importers/base_importer.py:1079`
+- **`BaseImporter._xml_id_name(self, model_prefix, source_id)`** - `models/importers/base_importer.py:1422`
   - Name part of the external ID (without the module prefix).
-- **`BaseImporter._xml_id(self, model_prefix, source_id)`** - `models/importers/base_importer.py:1089`
+- **`BaseImporter._xml_id(self, model_prefix, source_id)`** - `models/importers/base_importer.py:1432`
   - Full XML ID for ir.model.data.
-- **`BaseImporter._get_target_id(self, model, source_id)`** - `models/importers/base_importer.py:1096`
+- **`BaseImporter._get_target_id(self, model, source_id)`** - `models/importers/base_importer.py:1439`
   - Get target ID from previously imported record.
-- **`BaseImporter._set_target_id(self, model, source_id, target_id)`** - `models/importers/base_importer.py:1108`
+- **`BaseImporter._set_target_id(self, model, source_id, target_id)`** - `models/importers/base_importer.py:1451`
   - Store source → target ID mapping.
-- **`BaseImporter._require_target_id(self, model, source_id, context_msg='')`** - `models/importers/base_importer.py:1112`
+- **`BaseImporter._require_target_id(self, model, source_id, context_msg='')`** - `models/importers/base_importer.py:1455`
   - Get target ID or raise error if not found (fail hard).
   - effects: `raise:UserError`
-- **`BaseImporter._resolve_from_imd(self, model, source_id)`** - `models/importers/base_importer.py:1146`
-  - Try to resolve target ID from ir.model.data.
+- **`BaseImporter._resolve_from_imd(self, model, source_id)`** - `models/importers/base_importer.py:1484`
+  - The record here that an external ID of this source names, or False.
   - effects: `sudo`
   - touches: `ir.model.data`
-- **`BaseImporter._source_company_named(self, company)`** - `models/importers/base_importer.py:1309`
+- **`BaseImporter._source_company_named(self, company)`** - `models/importers/base_importer.py:1653`
   - The company of a record of the other system, as the operator knows it.
   - effects: `sudo`
   - touches: `res.company`
-- **`BaseImporter._modules_left_out_named(self, rows)`** - `models/importers/base_importer.py:1322`
+- **`BaseImporter._modules_left_out_named(self, rows)`** - `models/importers/base_importer.py:1666`
   - 'ID 228, serial 243585 (ESBC)' for each module left out by decision.
-- **`BaseImporter._map_company(self, source_company_id)`** - `models/importers/base_importer.py:1330`
+- **`BaseImporter._map_company(self, source_company_id)`** - `models/importers/base_importer.py:1674`
   - Map source company ID to target company ID.
-- **`BaseImporter._company_domain(self)`** - `models/importers/base_importer.py:1340`
+- **`BaseImporter._company_domain(self)`** - `models/importers/base_importer.py:1684`
   - Return domain filter for source companies being imported.
-- **`BaseImporter._target_columns(self, model)`** - `models/importers/base_importer.py:1347`
+- **`BaseImporter._target_columns(self, model)`** - `models/importers/base_importer.py:1691`
   - Real database columns of a target model.
-- **`BaseImporter._scoped_domain(self, path='')`** - `models/importers/base_importer.py:1362`
+- **`BaseImporter._scoped_domain(self, path='')`** - `models/importers/base_importer.py:1706`
   - Domain restricting a model to the companies in scope.
-- **`BaseImporter._source_company_ids(self)`** - `models/importers/base_importer.py:1384`
+- **`BaseImporter._source_company_ids(self)`** - `models/importers/base_importer.py:1728`
   - Return list of source company IDs being imported.
-- **`BaseImporter._m2o_id(value)`** (`@staticmethod`) - `models/importers/base_importer.py:1391`
+- **`BaseImporter._m2o_id(value)`** (`@staticmethod`) - `models/importers/base_importer.py:1735`
   - Bare id of a Many2one value, whichever shape the read returned.
-- **`BaseImporter._map_m2o(self, model, source_val)`** - `models/importers/base_importer.py:1405`
+- **`BaseImporter._map_m2o(self, model, source_val)`** - `models/importers/base_importer.py:1749`
   - Map Many2one field: [id, name] or id → target_id or False.
-- **`BaseImporter._map_m2m(self, model, source_ids, may_be_outside=False, note=True)`** - `models/importers/base_importer.py:1431`
+- **`BaseImporter._map_m2m(self, model, source_ids, may_be_outside=False, note=True)`** - `models/importers/base_importer.py:1773`
   - Map Many2many field: [id1, id2, ...] → [(6, 0, [target_ids])].
-- **`BaseImporter._common_fields(self, source_model, target_model)`** - `models/importers/base_importer.py:1472`
+- **`BaseImporter._common_fields(self, source_model, target_model)`** - `models/importers/base_importer.py:1814`
   - Get fields that exist in both source and target.
-- **`BaseImporter._drain_links(self, name)`** - `models/importers/base_importer.py:1551`
+- **`BaseImporter._drain_links(self, name)`** - `models/importers/base_importer.py:1899`
   - The links noted under ``name`` since the last line: how many, and which records they point at.
-- **`BaseImporter._drain_lost_links(self)`** - `models/importers/base_importer.py:1570`
+- **`BaseImporter._drain_lost_links(self)`** - `models/importers/base_importer.py:1918`
   - What is to be said about the links lost since the last line.
-- **`BaseImporter._drain_skip_summary(self)`** - `models/importers/base_importer.py:1594`
+- **`BaseImporter._drain_skip_summary(self)`** - `models/importers/base_importer.py:1942`
   - The reasons collected since the last line, as one sentence.
-- **`BaseImporter._make_result(self, model, source_count, imported_count, linked_count=0, skipped_count=0, duration=0, status='done', error='', rejected_count=0, decided_count=0)`** - `models/importers/base_importer.py:1631`
+- **`BaseImporter._make_result(self, model, source_count, imported_count, linked_count=0, skipped_count=0, duration=0, status='done', error='', rejected_count=0, decided_count=0)`** - `models/importers/base_importer.py:1979`
   - One row of the import protocol.
-- **`BaseImporter._log(self, msg, *args)`** - `models/importers/base_importer.py:1687`
+- **`BaseImporter._log(self, msg, *args)`** - `models/importers/base_importer.py:2035`
   - Log a message.
   - effects: `log_info`
 - **`CameraImporter._check_credentials_are_readable(self)`** - `models/importers/camera_importer.py:67`
@@ -1004,212 +1203,302 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`ConsistencyImporter._door_rels_cross_company(self)`** - `models/importers/consistency_importer.py:270`
   - An access group granting a door of ANOTHER company is a leak the record rules will later hide from the very people managing it.
   - touches: `hr.rfid.access.group.door.rel`
-- **`CoreImporter._import_card_types(self)`** - `models/importers/core_importer.py:78`
+- **`CoreImporter._import_card_types(self)`** - `models/importers/core_importer.py:86`
   - Step 1: hr.rfid.card.type - match by name.
-- **`CoreImporter._import_employee_categories(self)`** - `models/importers/core_importer.py:128`
+- **`CoreImporter._import_employee_categories(self)`** - `models/importers/core_importer.py:136`
   - Step 2: hr.employee.category - match by name.
-- **`CoreImporter._import_departments(self)`** - `models/importers/core_importer.py:167`
+- **`CoreImporter._import_departments(self)`** - `models/importers/core_importer.py:175`
   - Step 3: hr.department - TWO PASSES (parent_id self-ref).
   - effects: `with_context`
-- **`CoreImporter._import_workcodes(self)`** - `models/importers/core_importer.py:239`
+- **`CoreImporter._department_tolerances(self)`** - `models/importers/core_importer.py:269`
+  - The tolerance fields of a department that both systems keep.
+- **`CoreImporter._tolerances_of(rec)`** (`@staticmethod`) - `models/importers/core_importer.py:277`
+  - Zero is an answer: a department that forgives nothing.
+- **`CoreImporter._import_workcodes(self)`** - `models/importers/core_importer.py:281`
   - Step 4: hr.rfid.workcode - filtered by company.
-- **`CoreImporter._import_time_schedules(self)`** - `models/importers/core_importer.py:290`
+- **`CoreImporter._import_time_schedules(self)`** - `models/importers/core_importer.py:332`
   - Step 5: hr.rfid.time.schedule - match by number + company.
   - effects: `with_context`
-- **`CoreImporter._import_alarm_groups(self)`** - `models/importers/core_importer.py:376`
+- **`CoreImporter._import_alarm_groups(self)`** - `models/importers/core_importer.py:418`
   - Step 8: hr.rfid.ctrl.alarm.group - TWO PASSES (parent_id self-ref).
   - effects: `with_context`
-- **`CoreImporter._import_emergency_groups(self)`** - `models/importers/core_importer.py:431`
+- **`CoreImporter._import_emergency_groups(self)`** - `models/importers/core_importer.py:473`
   - Step 9: hr.rfid.ctrl.emergency.group - company-level.
-- **`CoreImporter._import_webstacks(self)`** - `models/importers/core_importer.py:470`
+- **`CoreImporter._import_webstacks(self)`** - `models/importers/core_importer.py:512`
   - Step 10: hr.rfid.webstack - filtered by company.
-- **`CoreImporter._import_controllers(self)`** - `models/importers/core_importer.py:553`
+- **`CoreImporter._import_controllers(self)`** - `models/importers/core_importer.py:601`
   - Step 11: hr.rfid.ctrl - filtered by webstack.
   - effects: `with_context`
   - touches: `hr.rfid.ctrl`
-- **`CoreImporter._import_doors(self)`** - `models/importers/core_importer.py:647`
+- **`CoreImporter._import_doors(self)`** - `models/importers/core_importer.py:695`
   - Step 12: hr.rfid.door - filtered by ctrl→ws→company chain.
   - effects: `with_context`
-- **`CoreImporter._import_readers(self)`** - `models/importers/core_importer.py:724`
+- **`CoreImporter._import_readers(self)`** - `models/importers/core_importer.py:772`
   - Step 13: hr.rfid.reader - filtered by ctrl.
   - effects: `with_context`
-- **`CoreImporter._import_input_masks(self)`** - `models/importers/core_importer.py:796`
+- **`CoreImporter._import_input_masks(self)`** - `models/importers/core_importer.py:844`
   - Step 14: hr.rfid.ctrl.input.mask - per controller.
-- **`CoreImporter._import_output_ts(self)`** - `models/importers/core_importer.py:846`
+- **`CoreImporter._import_output_ts(self)`** - `models/importers/core_importer.py:894`
   - Step 15: hr.rfid.ctrl.output.ts - per controller.
-- **`CoreImporter._import_alarms(self)`** - `models/importers/core_importer.py:898`
+- **`CoreImporter._import_alarms(self)`** - `models/importers/core_importer.py:946`
   - Step 16: hr.rfid.ctrl.alarm - depends on ctrl + door + alarm_group.
-- **`CoreImporter._import_th_sensors(self)`** - `models/importers/core_importer.py:965`
+- **`CoreImporter._import_th_sensors(self)`** - `models/importers/core_importer.py:1013`
   - Step 17: hr.rfid.ctrl.th - depends on ctrl + door.
-- **`CoreImporter._import_zones(self)`** - `models/importers/core_importer.py:1026`
+- **`CoreImporter._import_zones(self)`** - `models/importers/core_importer.py:1074`
   - Step 18: hr.rfid.zone - M2M: door_ids, departments, categories, employees, contacts.
-- **`CoreImporter._carry_forgotten_badge_settings(self, source_zones)`** - `models/importers/core_importer.py:1111`
+- **`CoreImporter._carry_forgotten_badge_settings(self, source_zones)`** - `models/importers/core_importer.py:1159`
   - What the OLD zones said about forgotten badges, said here properly.
   - effects: `log_info`
   - touches: `res.company`
-- **`CoreImporter._import_notifications(self)`** - `models/importers/core_importer.py:1159`
+- **`CoreImporter._import_notifications(self)`** - `models/importers/core_importer.py:1207`
   - Step 19: hr.rfid.notification - owned by its zone.
-- **`EventImporter._event_date_domain(self, field='event_time')`** - `models/importers/event_importer.py:74`
+- **`EventImporter._event_date_domain(self, field='event_time')`** - `models/importers/event_importer.py:76`
   - Build date filter domain for events.
-- **`EventImporter._read_both_legs(self, model, module_domain, fields_to_read, cursor_prefix, date_field='event_time')`** - `models/importers/event_importer.py:78`
+- **`EventImporter._read_both_legs(self, model, module_domain, fields_to_read, cursor_prefix, date_field='event_time')`** - `models/importers/event_importer.py:80`
   - Two plain reads - one per attribution leg - merged by id.
-- **`EventImporter._with_camera_branch(self, model, domain)`** - `models/importers/event_importer.py:109`
+- **`EventImporter._with_camera_branch(self, model, domain)`** - `models/importers/event_importer.py:111`
   - Add the camera-side events to a controller-scoped domain.
-- **`EventImporter._camera_event_fields(self, model, source_fields, target_fields)`** - `models/importers/event_importer.py:123`
+- **`EventImporter._camera_event_fields(self, model, source_fields, target_fields)`** - `models/importers/event_importer.py:125`
   - The camera columns worth carrying over, when both sides have them.
-- **`EventImporter._camera_expected(self, model, date_domain=None)`** - `models/importers/event_importer.py:134`
+- **`EventImporter._camera_expected(self, model, date_domain=None)`** - `models/importers/event_importer.py:136`
   - How many camera events the source holds for this run's scope.
-- **`EventImporter._report_camera_events(self, model, camera_rows, expected, wanted=True)`** - `models/importers/event_importer.py:154`
+- **`EventImporter._report_camera_events(self, model, camera_rows, expected, wanted=True)`** - `models/importers/event_importer.py:156`
   - Say in the protocol how the camera events fared, against ``expected``.
-- **`EventImporter._import_user_events(self)`** - `models/importers/event_importer.py:216`
+- **`EventImporter._import_user_events(self)`** - `models/importers/event_importer.py:218`
   - Step 26: hr.rfid.event.user - Direct SQL batch.
   - effects: `log_error`, `log_warn`
-- **`EventImporter._import_system_events(self)`** - `models/importers/event_importer.py:379`
+- **`EventImporter._plain_event_value(rec, col)`** (`@staticmethod`) - `models/importers/event_importer.py:388`
+  - A value of an event that is not a link, as the database takes it.
+- **`EventImporter._completed_events_note(self, count)`** - `models/importers/event_importer.py:400`
+- **`EventImporter._complete_user_events(self, columns, rows, src_ids, batch_size=5000)`** - `models/importers/event_importer.py:407`
+  - Direction and controller number of events that are here without them.
+  - effects: `sql`
+- **`EventImporter._import_system_events(self)`** - `models/importers/event_importer.py:455`
   - Step 27: hr.rfid.event.system - Direct SQL batch.
   - effects: `log_error`
-- **`EventImporter._import_th_logs(self)`** - `models/importers/event_importer.py:543`
+- **`EventImporter._import_th_logs(self)`** - `models/importers/event_importer.py:620`
   - Step 28: hr.rfid.ctrl.th.log - Direct SQL batch.
   - effects: `log_error`
 - **`AsApprovedThere.__init__(self)`** - `models/importers/leave_importer.py:46`
-- **`LeaveImporter._needs_balance(value)`** (`@staticmethod`) - `models/importers/leave_importer.py:126`
+- **`LeaveImporter._needs_balance(value)`** (`@staticmethod`) - `models/importers/leave_importer.py:129`
   - The older system's word for it, as the yes/no box here.
   - effects: `log_warn`
-- **`LeaveImporter._who_approves(self, rec, field)`** - `models/importers/leave_importer.py:144`
+- **`LeaveImporter._who_approves(self, rec, field)`** - `models/importers/leave_importer.py:147`
   - The other system's word for who approves, in this system's words.
   - effects: `raise:UserError`
-- **`LeaveImporter._approvers(self, rec, fields_to_read, approver_fields)`** - `models/importers/leave_importer.py:162`
+- **`LeaveImporter._approvers(self, rec, fields_to_read, approver_fields)`** - `models/importers/leave_importer.py:165`
   - Who approved over there, as employees here.
-- **`LeaveImporter._as_counted_there(self, leave, rec, as_approved_there)`** - `models/importers/leave_importer.py:183`
+- **`LeaveImporter._as_counted_there(self, leave, rec, as_approved_there)`** - `models/importers/leave_importer.py:186`
   - Give an approved absence the days and hours it has over there.
   - effects: `log_warn`
-- **`LeaveImporter._leave_env(self, model, as_approved_there=None)`** - `models/importers/leave_importer.py:228`
+- **`LeaveImporter._leave_env(self, model, as_approved_there=None)`** - `models/importers/leave_importer.py:231`
   - The model, entered the way core imports leaves - quietly.
   - effects: `with_context`
-- **`LeaveImporter._import_leave_types(self)`** - `models/importers/leave_importer.py:250`
+- **`LeaveImporter._import_leave_types(self)`** - `models/importers/leave_importer.py:253`
   - Step 2c-1: hr.leave.type.
-- **`LeaveImporter._import_allocations(self)`** - `models/importers/leave_importer.py:352`
+- **`LeaveImporter._import_allocations(self)`** - `models/importers/leave_importer.py:355`
   - Step 2c-2: hr.leave.allocation - approved balances only.
+- **`LeaveImporter._approve_as_there(self, allocation)`** - `models/importers/leave_importer.py:467`
+  - Approve a balance that is approved over there.
   - effects: `log_warn`, `with_context`
-- **`LeaveImporter._approvers_not_here_note(self, count)`** - `models/importers/leave_importer.py:431`
-- **`LeaveImporter._import_leaves(self)`** - `models/importers/leave_importer.py:440`
+- **`LeaveImporter._approvers_not_here_note(self, count)`** - `models/importers/leave_importer.py:485`
+- **`LeaveImporter._import_leaves(self)`** - `models/importers/leave_importer.py:494`
   - Step 2c-3: hr.leave - the absences, in their real states.
-- **`PeopleImporter._contacts_this_tenant_uses(self, co_domain)`** - `models/importers/people_importer.py:35`
+- **`PeopleImporter._contacts_this_tenant_uses(self, co_domain)`** - `models/importers/people_importer.py:95`
   - Ids of the contacts this tenant's cards and access groups refer to.
-- **`PeopleImporter._import_partners(self)`** - `models/importers/people_importer.py:50`
+- **`PeopleImporter._import_partners(self)`** - `models/importers/people_importer.py:116`
   - Step 5: res.partner - scope depends on user choice.
-- **`PeopleImporter._link_partner_parents(self, model, domain)`** - `models/importers/people_importer.py:183`
+- **`PeopleImporter._link_partner_parents(self, model, domain)`** - `models/importers/people_importer.py:249`
   - Attach every imported contact to its parent contact.
   - effects: `log_warn`, `with_context`
-- **`PeopleImporter._resolve_country(self, source_country)`** - `models/importers/people_importer.py:207`
+- **`PeopleImporter._resolve_country(self, source_country)`** - `models/importers/people_importer.py:273`
   - ID на държавата в целта, по ISO код от external ID-то на източника.
   - effects: `log_warn`
-- **`PeopleImporter._import_users(self)`** - `models/importers/people_importer.py:237`
-  - Step 6: res.users - optional, match by login.
+- **`PeopleImporter._import_users(self)`** - `models/importers/people_importer.py:303`
+  - Step 6: res.users - optional, recognised by external ID only.
   - effects: `log_warn`, `with_context`
-- **`PeopleImporter._transfer_groups(self, user, source_group_ids)`** - `models/importers/people_importer.py:352`
-  - Transfer user groups from source by matching xml_id.
+- **`PeopleImporter._first_people(self, names)`** - `models/importers/people_importer.py:443`
+- **`PeopleImporter._what_users_still_need(self, source_records, groups)`** - `models/importers/people_importer.py:446`
+  - What an administrator here has to give the brought users by hand.
+  - effects: `sql`
+  - touches: `res.users`
+- **`PeopleImporter._admin_groups(self)`** (`@cached_property`) - `models/importers/people_importer.py:497`
+  - The groups that make an administrator, as records.
+  - touches: `res.groups`
+- **`PeopleImporter._groups_to_transfer(self, source_records)`** - `models/importers/people_importer.py:502`
+  - The groups of the source users, matched by external ID.
+  - effects: `log_warn`
+  - touches: `res.groups`
+- **`PeopleImporter._groups_of(self, rec, groups)`** - `models/importers/people_importer.py:527`
+  - The groups here that a user of the other system is to have.
+  - touches: `res.groups`
+- **`PeopleImporter._not_for_portal(self, wanted)`** - `models/importers/people_importer.py:534`
+  - Groups that make an internal user: a portal one cannot hold them.
+- **`PeopleImporter._groups_missing_here(self, rec, groups)`** - `models/importers/people_importer.py:539`
+  - The groups over there that this user does not get here, by id there.
+- **`PeopleImporter._names_of_groups(self, source_ids)`** - `models/importers/people_importer.py:547`
+  - How the other system calls its groups; their numbers if it won't say.
+  - effects: `log_warn`
+- **`PeopleImporter._close_old_accounts(self)`** - `models/importers/people_importer.py:559`
+  - The accounts earlier transfers made with one password for all.
+  - effects: `sql`, `with_context`
+  - touches: `res.users`
+- **`PeopleImporter._accounts_brought(self)`** - `models/importers/people_importer.py:617`
+  - The accounts here that came from the other system, archived too.
+  - effects: `with_context`
+  - touches: `res.users`
+- **`PeopleImporter._import_jobs(self)`** - `models/importers/people_importer.py:622`
+  - hr.job - the positions of the companies in scope.
+  - effects: `with_context`
+- **`PeopleImporter._here_by_source_id(self, model, records)`** - `models/importers/people_importer.py:681`
+  - [(source record, record here)] of those that are here.
+- **`PeopleImporter._write_links(self, record, vals)`** - `models/importers/people_importer.py:692`
+  - One record's links, on their own: a refusal costs only them.
   - effects: `log_warn`, `with_context`
-- **`PeopleImporter._import_employees(self)`** - `models/importers/people_importer.py:381`
-  - Step 7: hr.employee - scope depends on user choice.
-  - effects: `log_info`, `with_context`
+- **`PeopleImporter._place_employees(self)`** - `models/importers/people_importer.py:705`
+  - The user and the department of everybody who has none here.
+- **`PeopleImporter._note_not_here(self, model, records, pairs)`** - `models/importers/people_importer.py:777`
+  - Records of the other system a step had to pass over, as reasons.
+- **`PeopleImporter._set_department_managers(self)`** - `models/importers/people_importer.py:788`
+  - The manager of every department that has none here.
+- **`PeopleImporter._link_employees(self)`** - `models/importers/people_importer.py:813`
+  - Job, manager, coach and approver of everybody - what is empty here.
+- **`PeopleImporter._bring_departures(self)`** - `models/importers/people_importer.py:873`
+  - Why and when somebody left - who has left here too, and has none.
+- **`PeopleImporter._departure_reason_of_14(self, employee, choice)`** - `models/importers/people_importer.py:913`
+- **`PeopleImporter._departure_reasons(self, records)`** - `models/importers/people_importer.py:922`
+  - {reason there: reason here}; the ones somebody added are made here.
+- **`PeopleImporter._find_user(self, source_val)`** - `models/importers/people_importer.py:942`
+  - The user here, None when left out by choice, False when not here.
+- **`PeopleImporter._claimed_users(self)`** (`@cached_property`) - `models/importers/people_importer.py:947`
+  - Users who already are somebody here: one user, one person.
+  - effects: `with_context`
   - touches: `hr.employee`
+- **`PeopleImporter._employees_domain(self)`** (`@cached_property`) - `models/importers/people_importer.py:957`
+  - Which employees of the other system come, or None when nobody does.
+- **`PeopleImporter._import_employees(self)`** - `models/importers/people_importer.py:970`
+  - Step 7: hr.employee - scope depends on user choice.
 - **`_target_available(env, requirement)`** - `models/importers/phase.py:16`
   - Whether this system can receive that kind of data.
 - **`PhaseImporter.__init__(self, base)`** - `models/importers/phase.py:75`
-- **`_skip_reason(env, cls, options, source_modules)`** - `models/importers/phase.py:134`
+- **`_skip_reason(env, cls, options, source_modules)`** - `models/importers/phase.py:140`
   - Why this phase will not run, in words the operator can act on.
-- **`ReconcileImporter.__init__(self, base)`** - `models/importers/reconcile_importer.py:168`
+- **`ReconcileImporter.__init__(self, base)`** - `models/importers/reconcile_importer.py:167`
   - calls `super()`
-- **`ReconcileImporter._ticked(self, option)`** - `models/importers/reconcile_importer.py:202`
+- **`ReconcileImporter._ticked(self, option)`** - `models/importers/reconcile_importer.py:201`
   - Whether the operator asked this transfer to bring what ``option`` carries.
-- **`ReconcileImporter._carried(self, model)`** - `models/importers/reconcile_importer.py:214`
+- **`ReconcileImporter._carried(self, model)`** - `models/importers/reconcile_importer.py:213`
   - Whether this transfer was asked to bring that kind.
-- **`ReconcileImporter._reconcile(self, model, path, label, start, extra=())`** - `models/importers/reconcile_importer.py:225`
+- **`ReconcileImporter._reconcile(self, model, path, label, start, extra=())`** - `models/importers/reconcile_importer.py:221`
   - One protocol line for one kind: its numbers there and here.
-- **`ReconcileImporter._skipped_by_decision(self, model)`** - `models/importers/reconcile_importer.py:307`
+- **`ReconcileImporter._skipped_by_decision(self, model)`** - `models/importers/reconcile_importer.py:310`
   - Source ids of ``model`` the operator chose not to bring over.
-- **`ReconcileImporter._left_out_by_decision(self, model, path, source_company, extra)`** - `models/importers/reconcile_importer.py:318`
+- **`ReconcileImporter._left_out_by_decision(self, model, path, source_company, extra)`** - `models/importers/reconcile_importer.py:321`
   - How many of that tenant's records stayed over there by decision.
-- **`ReconcileImporter._left_out_note(self, model, label, count)`** - `models/importers/reconcile_importer.py:339`
+- **`ReconcileImporter._left_out_note(self, model, label, count)`** - `models/importers/reconcile_importer.py:342`
   - The protocol's sentence for what was left out by decision.
-- **`ReconcileImporter._explained_by_owners(self, model, path, source_company, extra, gap)`** - `models/importers/reconcile_importer.py:355`
+- **`ReconcileImporter._explained_by_owners(self, model, path, source_company, extra, gap)`** - `models/importers/reconcile_importer.py:358`
   - How much of a tenant's gap the records of owners not here explain.
-- **`ReconcileImporter._verdict(self, label, carried, owners, found, unplaced_total)`** - `models/importers/reconcile_importer.py:374`
+- **`ReconcileImporter._verdict(self, label, carried, owners, found, unplaced_total)`** - `models/importers/reconcile_importer.py:377`
   - The line's status and the sentences that explain it.
-- **`ReconcileImporter._kept_here_on_purpose(self, model, target_company)`** - `models/importers/reconcile_importer.py:434`
+- **`ReconcileImporter._kept_here_on_purpose(self, model, target_company)`** - `models/importers/reconcile_importer.py:437`
   - Records of that tenant the transfer left out because this system has its own.
-- **`ReconcileImporter._attendance_verdicts(self)`** - `models/importers/reconcile_importer.py:453`
+- **`ReconcileImporter._attendance_verdicts(self)`** - `models/importers/reconcile_importer.py:456`
   - What the attendance step decided, as far as this check can know it.
-  - effects: `sudo`
-  - touches: `hr.rfid.odoo.import.run`
-- **`ReconcileImporter._as_far_back_as_carried(self, model)`** - `models/importers/reconcile_importer.py:477`
+- **`ReconcileImporter._as_far_back_as_carried(self, model)`** - `models/importers/reconcile_importer.py:475`
   - The date limits the steps themselves read events with.
-- **`ReconcileImporter._older_than_carried(self, model, path, extra)`** - `models/importers/reconcile_importer.py:493`
+- **`ReconcileImporter._older_than_carried(self, model, path, extra)`** - `models/importers/reconcile_importer.py:491`
   - How many records of the tenants compared lie before those dates.
-- **`ReconcileImporter._count_on_the_source(self, model, path, source_company, extra=())`** - `models/importers/reconcile_importer.py:514`
+- **`ReconcileImporter._count_on_the_source(self, model, path, source_company, extra=())`** - `models/importers/reconcile_importer.py:512`
   - How many the OTHER system holds for that tenant.
   - effects: `log_warn`
-- **`ReconcileImporter._count_that_arrived(self, model, path, source_company, target_company)`** - `models/importers/reconcile_importer.py:532`
+- **`ReconcileImporter._count_that_arrived(self, model, path, source_company, target_company)`** - `models/importers/reconcile_importer.py:530`
   - How many of that tenant's records are HERE, by transfer identity.
   - effects: `log_warn`, `with_context`
-- **`ReconcileImporter._owned_by_owners_not_here(self, model, path, source_company, extra)`** - `models/importers/reconcile_importer.py:556`
+- **`ReconcileImporter._owned_by_owners_not_here(self, model, path, source_company, extra)`** - `models/importers/reconcile_importer.py:554`
   - How many of that tenant's records over there belong to an owner that is not here, of a kind this transfer did not carry. ``None`` when it cannot be told.
-- **`ReconcileImporter._owners_here_of(self, owner)`** - `models/importers/reconcile_importer.py:588`
+- **`ReconcileImporter._owners_here_of(self, owner)`** - `models/importers/reconcile_importer.py:586`
   - The other system's ids of that owner kind still here, read once a phase.
-- **`ReconcileImporter._identity_prefix(self, model)`** - `models/importers/reconcile_importer.py:594`
-  - How this transfer starts the identity name of a record of that model.
-- **`ReconcileImporter._ledger(self, model)`** - `models/importers/reconcile_importer.py:598`
-  - This transfer's identity rows for that model: [{'name', 'res_id'}].
-  - effects: `sudo`
-  - touches: `ir.model.data`
-- **`ReconcileImporter._ids_brought_over(self, model)`** - `models/importers/reconcile_importer.py:614`
-  - Target ids this transfer recorded for that model, from its own name.
-- **`ReconcileImporter._source_ids_here(self, model)`** - `models/importers/reconcile_importer.py:618`
+- **`ReconcileImporter._source_ids_here(self, model)`** - `models/importers/reconcile_importer.py:592`
   - The other system's ids of that kind that this system still holds.
   - effects: `log_warn`, `sudo`
-- **`ReconcileImporter._name_them(self, rows)`** - `models/importers/reconcile_importer.py:644`
+- **`ReconcileImporter._name_them(self, rows)`** - `models/importers/reconcile_importer.py:618`
   - touches: `res.company`
-- **`ServiceImporter._import_service_tags(self)`** - `models/importers/service_importer.py:33`
+- **`ServiceImporter._import_service_tags(self)`** - `models/importers/service_importer.py:41`
   - Step 38: rfid.service.tags - ORM create.
-- **`ServiceImporter._import_services(self)`** - `models/importers/service_importer.py:82`
+- **`ServiceImporter._import_services(self)`** - `models/importers/service_importer.py:90`
   - Step 39: rfid.service - depends on AG, zone, partner, card_type, tags.
   - effects: `log_warn`
-- **`ServiceImporter._resolve_template_by_xmlid(self, source_val, model)`** - `models/importers/service_importer.py:173`
-  - Resolve template M2O by xml_id from source ir.model.data.
+- **`ServiceImporter._resolve_template_by_xmlid(self, source_val, model)`** - `models/importers/service_importer.py:192`
+  - The template here with the external ID of the one there.
   - effects: `log_warn`
-- **`ServiceImporter._import_service_sales(self)`** - `models/importers/service_importer.py:202`
+- **`ServiceImporter._import_service_sales(self)`** - `models/importers/service_importer.py:227`
   - Step 40: rfid.service.sale - Direct SQL batch.
   - effects: `log_error`
-- **`SiteImporter._check_operator_may_write_sites(self)`** - `models/importers/site_importer.py:57`
+- **`_DoorsWouldChange.__init__(self, groups)`** - `models/importers/site_importer.py:47`
+  - calls `super()`
+- **`SitePhase._try(self, sites, change, groups=None)`** - `models/importers/site_importer.py:80`
+  - Make a change of the sites, unless people get or lose a door by it.
+  - effects: `log_warn`, `with_context`
+- **`SitePhase._doors_by_group(self, groups)`** - `models/importers/site_importer.py:112`
+  - {id of an access group: the ids of its doors}, as the database has them.
+  - effects: `sudo`
+  - touches: `hr.rfid.access.group.door.rel`
+- **`SitePhase._give_sites(self, model, records, linked, last_look=False)`** - `models/importers/site_importer.py:120`
+  - Put the records on their site, where nobody has decided otherwise.
+  - effects: `with_context`
+- **`SitePhase._linked_result(self, label, linked, start)`** - `models/importers/site_importer.py:178`
+  - The protocol line of _give_sites.
+- **`SiteImporter._check_operator_may_write_sites(self)`** - `models/importers/site_importer.py:235`
   - Fail with an explanation rather than an access traceback.
   - effects: `raise:UserError`
-  - touches: `hr.rfid.site`
-- **`SiteImporter._parent_first(records)`** (`@staticmethod`) - `models/importers/site_importer.py:77`
+- **`SiteImporter._parent_first(records)`** (`@staticmethod`) - `models/importers/site_importer.py:255`
   - Sites ordered so that a parent always precedes its children.
-- **`SiteImporter._import_sites(self)`** - `models/importers/site_importer.py:100`
-- **`SiteImporter._link_sites_to_hardware(self)`** - `models/importers/site_importer.py:160`
+- **`SiteImporter._import_sites(self)`** - `models/importers/site_importer.py:276`
+- **`SiteImporter._create_site(self, source_id, vals)`** - `models/importers/site_importer.py:333`
+  - :return: why the site was not created, '' when it was
+- **`SiteImporter._link_sites_to_hardware(self)`** - `models/importers/site_importer.py:350`
   - Fill site_id on the equipment that was imported before the sites.
-  - effects: `with_context`
-- **`SiteImporter._link_sites_to_partners(self)`** - `models/importers/site_importer.py:207`
+- **`SiteImporter._link_sites_to_partners(self)`** - `models/importers/site_importer.py:368`
   - Give the contacts back the sites they belong to.
   - effects: `with_context`
-- **`VendingImporter._import_products(self)`** - `models/importers/vending_importer.py:62`
+- **`SiteGroupImporter._put_the_waiting_doors(self)`** - `models/importers/site_importer.py:425`
+  - The doors SiteImporter could not put on their site yet.
+- **`SiteGroupImporter._give_back_the_groups(self)`** - `models/importers/site_importer.py:441`
+  - The option on, and the group that came with the people as its own.
+  - effects: `with_context`
+- **`SiteGroupImporter._switch_on(site, groups)`** (`@staticmethod`) - `models/importers/site_importer.py:504`
+- **`SiteGroupImporter._groups_made_by_sites(self)`** - `models/importers/site_importer.py:508`
+  - {source id of a site: the groups it made there, by their id here}.
+- **`SiteGroupImporter._what_a_person_does(self, problems, stays_off)`** - `models/importers/site_importer.py:521`
+  - What the line says: which sites, and how to go on with them.
+- **`VendingImporter._import_products(self)`** - `models/importers/vending_importer.py:80`
   - Step 29: product.template - match by default_code, fallback name.
-- **`VendingImporter._import_vending_rows(self)`** - `models/importers/vending_importer.py:137`
+- **`VendingImporter._import_vending_rows(self)`** - `models/importers/vending_importer.py:156`
   - Step 30: hr.rfid.ctrl.vending.row - depends on ctrl + product.
-- **`VendingImporter._import_vending_settings(self)`** - `models/importers/vending_importer.py:195`
+  - effects: `sudo`
+- **`VendingImporter._import_vending_settings(self)`** - `models/importers/vending_importer.py:225`
   - Step 31: hr.rfid.ctrl.vending.settings - depends on ctrl.
-- **`VendingImporter._import_auto_refill(self)`** - `models/importers/vending_importer.py:238`
+- **`VendingImporter._import_auto_refill(self)`** - `models/importers/vending_importer.py:268`
   - Step 32: hr.rfid.vending.auto.refill - company-level.
-- **`VendingImporter._import_vending_events(self)`** - `models/importers/vending_importer.py:300`
+- **`VendingImporter._import_vending_events(self)`** - `models/importers/vending_importer.py:330`
   - Step 33: hr.rfid.vending.event - Direct SQL batch (separate table).
   - effects: `log_error`
-- **`VendingImporter._import_balance_history(self)`** - `models/importers/vending_importer.py:398`
+- **`VendingImporter._import_balance_history(self)`** - `models/importers/vending_importer.py:432`
   - Step 34: hr.rfid.vending.balance.history - Direct SQL batch.
   - effects: `log_error`
-- **`VendingImporter._update_employee_vending_fields(self)`** - `models/importers/vending_importer.py:486`
-  - Step 35: Update employees with vending balance fields.
+- **`VendingImporter._update_employee_vending_fields(self)`** - `models/importers/vending_importer.py:531`
+  - Step 35: the vending money and rules of the people.
   - touches: `hr.employee`
+- **`VendingImporter._vending_value(self, name, value)`** - `models/importers/vending_importer.py:628`
+  - A vending value as this system keeps it: nothing is a value too.
+  - touches: `hr.employee`
+- **`VendingImporter._follows_the_other_system(self, employee, name, brought)`** - `models/importers/vending_importer.py:635`
+  - Whether nobody has changed a value here since a transfer.
+- **`VendingImporter._vending_brought_before(self, source_ids)`** - `models/importers/vending_importer.py:645`
+  - What the last transfer of this system brought to each person.
+- **`VendingImporter._kept_vending_note(self, money, rules)`** - `models/importers/vending_importer.py:666`
+  - Who keeps what they have here, with both amounts where it is money.
 
 
 ## Views & Inheritance <a id='views'></a>
@@ -1505,6 +1794,102 @@ Helpers (renamed from the `*_ledger` names, same behaviour):
 - `link_existing`, `_bulk_insert_with_xmlid`, `_match_by_external_id` - all
   write or read the same names.
 
+###### Links between people, users and vending money
+
+- `PeopleImporter._place_employees` fills `user_id` and `department_id` of
+  people who came earlier without them. The department is written on
+  `version_id`, past `hr_rfid`'s `hr.employee.write`: a new department there
+  gives its default access group and takes away the ones it does not allow.
+- `PeopleImporter._link_employees` runs once the read of the employees is
+  finished. Manager, coach and approver go in ONE write: given `parent_id`
+  alone, core makes the manager coach and approver too. The department
+  managers are written first, with `rfid_import_keep_managers` in the context,
+  so `hr.department._update_employee_manager` moves nobody.
+- `hr.job` is matched only by external ID. A job made here with the same name,
+  company and department stops the one from the other system.
+- Users are created without `password` (the column stays NULL). Groups whose
+  `all_implied_ids` hold `base.group_erp_manager` or `base.group_system` are
+  not transferred. The line of the step is read from the users as they are,
+  so it stays true in a later pass or run. `share` over there makes a portal
+  user here; groups that imply `base.group_user` are left out for them.
+- `PeopleImporter._close_old_accounts` runs in every transfer, with or without
+  the users: accounts with an external ID of this source whose password still
+  verifies as `OLD_COMMON_PASSWORD` get `password = NULL`. The check is slow on
+  purpose, so it is resumable by a cursor of its own.
+
+- `PeopleImporter._bring_departures` writes the departure on `version_id` of
+  who is archived here too and has none of the three fields. The reasons that
+  ship with `hr` are matched by their external ID, the others are made here.
+
+###### Settings that come with a record
+
+- `SERVICE_SETTINGS`, `ROW_PRODUCTS`, `EMPLOYEE_DEPARTURE` name the fields; the
+  test `test_a_record_comes_with_its_settings.py` fails for a name that exists
+  on no model here, which the step itself would leave out in silence.
+- Products come before the rows and the sales: those in the four slots of a row
+  and those sold, archived ones included. A product of a company that is not
+  part of the transfer is shared here, or the machine that sells it could not
+  show it.
+- Raw INSERTs do not fill stored related fields, so `department_id` of
+  attendances, sales and balance entries is carried over. Rows brought by an
+  earlier version are recognised by their external ID and stay without it.
+- `AttendanceImporter._note_hourly_cost` has `hr_attendace_rfid_hr_hourly_cost`,
+  when it is here, work out the rate and the cost of the days by its own rule:
+  the rate that was in force on the day.
+
+###### What a transfer remembers
+
+`hr.rfid.odoo.import.run.brought_json` keeps `{kind: {source id: value}}` for
+what a person may change here and the next transfer must leave alone. In code:
+`brought(kind)` is what this transfer writes, `brought_before(kind)` merges the
+runs of the same source, newest first. A run without the field was made by a
+version that remembered nothing (`forgetful_transfers`); for those
+`may_have_been_brought` compares the date of the external ID with the last
+protocol line of the step, and in doubt what is here is a decision made here.
+
+- `vending`: `{field: value}` per person, `null` for a person who arrived and
+  whose vending has not come yet. A field is written when what is here equals
+  what was brought; with `null`, when it is still the default of its field.
+  With nothing known (`{}`) what differs stays and what is equal is remembered.
+  Besides that, `made_here('hr.rfid.vending.balance.history', ...)` keeps the
+  company balance of people with an entry no transfer brought.
+- `site of <model>`: the id here of a record that got its site. Only a record
+  without a site that never got one is given one. A record deleted here and
+  brought again has another id and counts as new.
+- `own group of hr.rfid.site`: the id here of a site whose option Make access
+  group was given back; `false` for one that had another own group. Given back
+  once and off now means switched off here. The group that went with it is left
+  out (`leave_out`) with its doors and people.
+- `hr.rfid.access.group.door.rel`: `[group, door]` here. The same pair without
+  the permission means a person took the door out. Older runs do not say it, so
+  after them such a door comes back.
+- `left out`: records this run leaves out, applied again on every pass.
+
+###### Sites and the doors of people
+
+With Make access group on, `hr_rfid_site_manager` brings the group of a site
+and of every site above it in line on each change of a door, a site or the
+company of a module. `SitePhase._try` makes such a change in a savepoint,
+compares the doors of those groups before and after, and undoes it when they
+differ. A door that would open for more people waits for Phase 7d
+(`SiteGroupImporter`), after all rights, the cameras' included; then it is
+named. `CoreImporter` does not write the company of a module again when it is
+the same, for the same reason.
+
+###### What the other system refuses
+
+- `fields_get` leaves out a field the account may not see, so it looks like a
+  field that does not exist. `_SourceFields` remembers the names a step looked
+  for in vain, and `find_what_was_refused` asks for each after the phase: fault
+  code 4 is a refusal, anything else means the field is not there.
+- `_has_model` keeps a refused model in `refused_models`. Both travel from pass
+  to pass in `refused_json` and become lines of the summary (phase `fields`).
+- A step that takes several passes keeps its reasons, lost links and extra
+  counters in `step_totals` (`keep_notes`, `accumulate`), because every pass
+  writes the line again.
+- Only `REFUSALS` are written down as "this system did not take it". A busy row
+  or a lost connection goes up and stops the step, which is then retried.
+
 ###### What a second run does
 
 `_load_records` looks the external ID up first and WRITES to the record it
@@ -1517,11 +1902,18 @@ decision, not an accident - so the wizard says it out loud before the start
 
 - equipment and cards are written again (put back to the source's version);
 - people, contacts, departments, staff tags, card types, access groups and
-  sites are recognised and left alone (the write is never reached);
+  sites are recognised and what they say here stays. Only what is still EMPTY
+  is filled (`fill_what_is_empty`: a value is empty when it is unset or still
+  the default of its field): `user_id`, `department_id`, `job_id`, `parent_id`, `coach_id`,
+  `leave_manager_id` of an employee, `manager_id` of a department, its five
+  `ignore_*` tolerances as ONE setting, the approver of an allocation,
+  `in_or_out` / `ctrl_addr` of an event (an event with a
+  `no_attendance_reason` was judged here and stays);
 - a list the source keeps as a whole - an access group's DEPARTMENTS, the
   groups it inherits, the doors a reader serves - is written back whole, so an
   entry added here is taken out again. The DOORS of an access group are not
-  such a list: they are permissions of their own and are only ever added.
+  such a list: they are permissions of their own, only ever added, and one
+  taken out here stays out.
 
 Regression tests for each clause:
 `tests/test_second_run_changes_nothing.py`.
@@ -1623,8 +2015,7 @@ changed nothing.
 `ReconcileImporter` (Phase 10) counts every kind of `RECONCILED` on both
 sides, tenant by tenant, whatever was ticked. Each entry is `(model, path,
 option[, extra domain])`; `option` is the operator's tick that asks for the
-kind, a tuple when several do (cards: `import_access` or the "Import Cards"
-tick `import_cards`). `CARRIED_BY` maps model to option; the label the
+kind (`import_cards` for the cards, which come with the access step). `CARRIED_BY` maps model to option; the label the
 operator reads is `KIND_LABELS[model]`, a lazy translation.
 
 - Asked for = `_ticked(option)`: the option itself or the operator's raw tick
@@ -1788,6 +2179,6 @@ Commit `b839ce5dc2` (2026-03-19): [FIX] hr_rfid_odoo_import: Improve data comple
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_odoo_import`
-- Source digest: `sha256:c4c366fc66596eee8e18417bcd496b21f453a1d3c34fd39eb48d56f24923169d`
-- Generated at: `2026-12-24T14:46:54+00:00`
+- Source digest: `sha256:046c009257ee797ce1a4c9834fcd420f4659fef5f55d3248817701b1d9fd7394`
+- Generated at: `2026-12-25T19:13:43+00:00`
 - Generator: `polimex_module_knowledge`

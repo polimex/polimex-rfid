@@ -311,7 +311,7 @@ class ServiceTags(models.Model):
 • Purpose: Create logical groupings of related services
 • Examples: 'VIP', 'Visitor', 'Staff', 'Premium', 'Basic', 'Event'
 • Usage: Used in search filters and service organization
-• Uniqueness: Tag names must be unique across the system
+• Uniqueness: Tag names must be unique within a company
         
 Use clear, descriptive names that help organize your service offerings."""
     )
@@ -335,6 +335,6 @@ Colors improve visual organization when managing multiple service categories."""
     )
 
     _name_uniq = models.Constraint(
-        'unique (name)',
+        'unique (name, company_id)',
         "Tag name already exists!",
     )

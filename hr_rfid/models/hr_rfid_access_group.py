@@ -35,7 +35,6 @@ class HrRfidAccessGroup(models.Model):
         string='Name',
         help='A descriptive name for this access group. This helps you identify and organize different access permissions across your organization. For example: "Office Hours Access", "24/7 Security Access", or "Warehouse Weekend Access".',
         default=access_group_generate_name,
-        size=32,
         tracking=True,
     )
     company_id = fields.Many2one('res.company',

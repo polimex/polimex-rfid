@@ -94,8 +94,7 @@ CARRYABLE_LEAVE_STATES = ['confirm', 'validate1', 'validate']
 #: itself.
 #:
 #: The option is the one the phase that brings the kind runs under (phase.py,
-#: each importer's OPTION and the switches inside its run()); a tuple when
-#: any of several ticks asks for the kind.
+#: each importer's OPTION and the switches inside its run()).
 RECONCILED = [
     ('hr.rfid.webstack', '', 'import_hardware'),
     ('hr.rfid.ctrl', 'webstack_id', 'import_hardware'),
@@ -106,10 +105,10 @@ RECONCILED = [
     ('hr.rfid.access.group.door.rel', 'access_group_id', 'import_access'),
     ('hr.rfid.access.group.employee.rel', 'access_group_id', 'import_access'),
     ('hr.rfid.access.group.contact.rel', 'access_group_id', 'import_access'),
-    # Cards come with Access (access_importer.py). "Import Cards" is still on
-    # the screen though no step reads it any more; an operator who ticked it
-    # asked for the cards, and their loss is not a remark.
-    ('hr.rfid.card', '', ('import_access', 'import_cards')),
+    # Cards come with Access (access_importer.py) and have a tick of their own:
+    # left unticked, nobody asked for them, and that they are not here is a
+    # remark.
+    ('hr.rfid.card', '', 'import_cards'),
     ('hr.employee', '', 'import_people'),
     ('hr.department', '', 'import_hardware'),
     ('hr.rfid.zone', '', 'import_hardware'),
@@ -217,10 +216,7 @@ class ReconcileImporter(PhaseImporter):
         A kind no option governs is always this transfer's business.
         """
         option = CARRIED_BY.get(model)
-        if option is None:
-            return True
-        options = option if isinstance(option, tuple) else (option,)
-        return any(self._ticked(name) for name in options)
+        return option is None or self._ticked(option)
 
     def _reconcile(self, model, path, label, start, extra=()):
         """One protocol line for one kind: its numbers there and here.
@@ -236,6 +232,13 @@ class ReconcileImporter(PhaseImporter):
                     "%(kind)s: this system does not keep that kind of data, so "
                     "there was nothing to compare.", kind=label))
         if not self.b._has_model(model):
+            if model in self.b.refused_models:
+                return self.b._make_result(
+                    label, 0, 0, duration=time.time() - start, status='skipped',
+                    error=self.env._(
+                        "%(kind)s: the account used to read the other system "
+                        "may not see them, so there was nothing to compare.",
+                        kind=label))
             return self.b._make_result(
                 label, 0, 0, duration=time.time() - start, status='skipped',
                 error=self.env._(
@@ -461,15 +464,10 @@ class ReconcileImporter(PhaseImporter):
         remarks, and a false remark since.
         """
         from .attendance_importer import ATTENDANCE_CURSOR
-        from .base_importer import normalise_source_slug
         if ATTENDANCE_CURSOR in self.b.step_totals:
             return self.b.step_totals[ATTENDANCE_CURSOR]
-        runs = self.env['hr.rfid.odoo.import.run'].sudo().search_read(
-            [], ['source_slug', 'source_db', 'step_totals_json'], order='id desc')
-        for run in runs:
-            if normalise_source_slug(run['source_slug'] or run['source_db']) != self.b.source_slug:
-                continue
-            verdicts = json.loads(run['step_totals_json'] or '{}').get(ATTENDANCE_CURSOR)
+        for run in self.b.earlier_transfers():
+            verdicts = json.loads(run.step_totals_json or '{}').get(ATTENDANCE_CURSOR)
             if verdicts:
                 return verdicts
         return {}
@@ -540,7 +538,7 @@ class ReconcileImporter(PhaseImporter):
         """
         Model = self.env[model].sudo().with_context(active_test=False)
         field = '%s.company_id' % path if path else 'company_id'
-        brought = self._ids_brought_over(model)
+        brought = self.b.ids_brought_over(model)
         if not brought:
             return 0
         try:
@@ -591,30 +589,6 @@ class ReconcileImporter(PhaseImporter):
             self._owners_here[owner] = self._source_ids_here(owner)
         return self._owners_here[owner]
 
-    def _identity_prefix(self, model):
-        """How this transfer starts the identity name of a record of that model."""
-        return self.b._xml_id_name(model.replace('.', '_'), '')
-
-    def _ledger(self, model):
-        """This transfer's identity rows for that model: [{'name', 'res_id'}].
-
-        By the exact prefix the steps write (``_xml_id_name``), model included:
-        the identity of one source alone is the start of another's when one
-        name continues the other ("acme" and "acme_old"), and that other
-        system's records were counted as this one's.
-        """
-        from .base_importer import EXTERNAL_ID_MODULE
-        prefix = self._identity_prefix(model)
-        return self.env['ir.model.data'].sudo().search_read(
-            [('model', '=', model),
-             ('module', '=', EXTERNAL_ID_MODULE),
-             ('name', '=like', prefix.replace('_', r'\_') + '%')],
-            ['name', 'res_id'])
-
-    def _ids_brought_over(self, model):
-        """Target ids this transfer recorded for that model, from its own name."""
-        return [row['res_id'] for row in self._ledger(model)]
-
     def _source_ids_here(self, model):
         """The other system's ids of that kind that this system still holds.
 
@@ -624,8 +598,8 @@ class ReconcileImporter(PhaseImporter):
         a name does not end in an id: an owner that IS here would then be
         taken for one that is not, and its records' loss for a remark.
         """
-        prefix = self._identity_prefix(model)
-        rows = self._ledger(model)
+        prefix = self.b.identity_prefix(model)
+        rows = self.b.identities(model)
         alive = set(self.env[model].sudo().browse(
             [row['res_id'] for row in rows]).exists().ids)
         ids = set()

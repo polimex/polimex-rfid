@@ -29,6 +29,15 @@ class TestAccessGroupBasic(RFIDAppCase):
         self.assertTrue(ag.id, 'Access group should be created')
         self.assertEqual(ag.name, 'New Test AG')
 
+    def test_a_long_name_is_kept_whole(self):
+        """Two groups that differ at the end must not read the same."""
+        names = ['Office building, main entrance, floor %s' % floor for floor in (1, 2)]
+        groups = self.env['hr.rfid.access.group'].create([
+            {'name': name, 'company_id': self.test_company_id} for name in names])
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertEqual(groups.mapped('name'), names)
+
     def test_access_group_company_isolation(self):
         """Test access groups belong to specific company."""
         self.assertEqual(self.test_ag_employee_1.company_id.id,

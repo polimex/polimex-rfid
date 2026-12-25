@@ -4,7 +4,7 @@ import time
 
 from odoo import _
 from odoo.exceptions import UserError
-from .base_importer import BaseImporter, IMPORT_CONTEXT
+from .base_importer import IMPORT_CONTEXT, NAMED_PEOPLE
 from .phase import PhaseImporter
 
 _logger = logging.getLogger(__name__)
@@ -26,6 +26,14 @@ CTRL_OPTIONAL_FIELDS = [
     'io_table_lines', 'alarm_lines', 'temperature', 'humidity',
     'system_voltage', 'input_voltage', 'emergency_group_id',
     'inputs', 'outputs', 'inputs_mask', 'cash_contained', 'alarm_lines_setup',
+]
+
+
+#: What a department forgives in a day (hr_attendance_late). One setting: the
+#: five are filled together or not at all.
+DEPARTMENT_TOLERANCE_FIELDS = [
+    'ignore_early_come_time', 'ignore_late_time', 'ignore_early_leave_time',
+    'ignore_overtime', 'ignore_extra_time',
 ]
 
 
@@ -175,10 +183,13 @@ class CoreImporter(PhaseImporter):
         co_domain = self.b._company_domain()
         source_records = self.b._search_read(
             model, co_domain,
-            ['name', 'parent_id', 'company_id', 'color', 'note'],
+            ['name', 'parent_id', 'company_id', 'color', 'note']
+            + self._department_tolerances(),
         )
         imported = 0
         linked = 0
+        completed = 0
+        kept = []
 
         # Pass 1: Create without parent_id
         for rec in source_records:
@@ -193,10 +204,16 @@ class CoreImporter(PhaseImporter):
             if existing:
                 self.b.link_existing(model, rec['id'], existing.id)
                 linked += 1
+                tolerances = self._tolerances_of(rec)
+                if self.b.fill_what_is_empty(existing, tolerances, as_one=True):
+                    completed += 1
+                elif self.b.what_differs(existing, tolerances):
+                    kept.append(existing.name)
             else:
                 vals = {
                     'name': rec['name'],
                     'company_id': target_company_id,
+                    **self._tolerances_of(rec),
                 }
                 if rec.get('color'):
                     vals['color'] = rec['color']
@@ -234,7 +251,32 @@ class CoreImporter(PhaseImporter):
         self.results.append(self.b._make_result(
             model, len(source_records), imported, linked,
             duration=time.time() - start,
+            error=' '.join(filter(None, [
+                self.env._(
+                    "%(count)s department(s) that were here already got the "
+                    "lateness and overtime tolerances they have over there.",
+                    count=completed) if completed else '',
+                self.env._(
+                    "%(count)s department(s) keep the lateness and overtime "
+                    "tolerances set here, although the other system has "
+                    "different ones: %(which)s.",
+                    count=len(kept), which=self.b.first_few(
+                        kept, str, NAMED_PEOPLE, separator=', '),
+                ) if kept else '',
+            ])),
         ))
+
+    def _department_tolerances(self):
+        """The tolerance fields of a department that both systems keep."""
+        model = 'hr.department'
+        return self.b._readable_fields(model, [
+            f for f in DEPARTMENT_TOLERANCE_FIELDS
+            if f in self.env[model]._fields])
+
+    @staticmethod
+    def _tolerances_of(rec):
+        """Zero is an answer: a department that forgives nothing."""
+        return {f: rec[f] for f in DEPARTMENT_TOLERANCE_FIELDS if f in rec}
 
     def _import_workcodes(self):
         """Step 4: hr.rfid.workcode - filtered by company."""
@@ -525,6 +567,12 @@ class CoreImporter(PhaseImporter):
             for f in fields_to_read:
                 if f not in vals and f in rec and f != 'company_id' and rec[f]:
                     vals[f] = rec[f]
+            here = self.b.find_by_external_id(model, rec['id'])
+            if here.company_id.id == target_company_id:
+                # Written again it makes the sites bring their access groups
+                # in line (hr_rfid_site_manager), and people would get back
+                # doors that were taken from them here.
+                del vals['company_id']
 
             data_list = [{
                 'xml_id': self.b._xml_id(prefix, rec['id']),
