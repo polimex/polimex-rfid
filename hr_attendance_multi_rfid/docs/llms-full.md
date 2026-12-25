@@ -2,7 +2,7 @@
 id: hr_attendance_multi_rfid
 title: RFID Attendance
 module: hr_attendance_multi_rfid
-module_version: 19.0.1.6.10
+module_version: 19.0.1.6.11
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee attendance
 last_updated: '2026-12-25'
-source_digest: sha256:4b3f51fbba4b3ebe435915476b51e881090826d8b6d7d617521f171f541bb3d7
+source_digest: sha256:975dd197f8c46882be1eacc4a9dcaaf449fdb1b80a615a0660be9b297e7d17c4
 depends:
 - hr_rfid
 - hr_attendance
@@ -71,7 +71,7 @@ chunking:
 ---
 
 
-# RFID Attendance - `hr_attendance_multi_rfid` v19.0.1.6.10
+# RFID Attendance - `hr_attendance_multi_rfid` v19.0.1.6.11
 
 Manage employee attendance
 
@@ -83,7 +83,7 @@ Manage employee attendance
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendance_multi_rfid`
-- **Version**: `19.0.1.6.10`
+- **Version**: `19.0.1.6.11`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -302,6 +302,11 @@ while they were still inside) are not replayed into a second record. Somebody
 still inside when the period starts is settled at their next passage, exactly
 as the door would settle them, instead of being left open under the days that
 follow. Days before the first day are never changed otherwise.
+
+**A stay that began on the last day keeps its end.** Somebody on a night shift
+who came in on the last evening and left the next morning gets that exit,
+although it lies after the period. Nothing else after the last day changes:
+the next stay there stays as it was.
 
 ###### How it ends, and what each ending means
 
@@ -770,7 +775,7 @@ Python class `HrAttendanceRecalcLog` in `models/attendance_recalc_run.py:738`.  
 | `error_message` | Text | Reason |  | ✓ | Why this person's attendance was not rebuilt or which of their days could not be calculated, and what to do about it. |
 
 ### `hr.attendance` <a id='model-hr-attendance'></a>
-Python class `HrAttendance` in `models/hr_attendance.py:119`.  Model.  Inherits: `hr.attendance`.
+Python class `HrAttendance` in `models/hr_attendance.py:121`.  Model.  Inherits: `hr.attendance`.
 
 #### Fields
 
@@ -805,11 +810,13 @@ Python class `HrAttendance` in `models/hr_attendance.py:119`.  Model.  Inherits:
   - Settle every forgotten stay - the open ones and the over-long ones.
   - effects: `log_warn`, `sql`, `sudo`, `with_context`
   - touches: `ir.cron`, `res.company`, `resource.calendar`
+- **`_closed_too_late(self, stays)`** - decorators: `@api.model`
+  - Which of these closed stays outlasted the day of their person.
 - **`_check_validity(self)`** - decorators: `@api.constrains`
   - calls `super() `_check_validity``
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_employee.py:36`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_employee.py:37`.  Model.  Inherits: `hr.employee`.
 
 #### Notable methods
 
@@ -889,7 +896,7 @@ Python class `ResConfigSettings` in `models/res_config_settings.py:5`.  Transien
 | `forgotten_badge_penalty_hours` | Float | *from company_id.forgotten_badge_penalty_hours* |  | - |  |
 
 ### `resource.calendar` <a id='model-resource-calendar'></a>
-Python class `ResourceCalendar` in `models/resource_calendar.py:4`.  Model.  Inherits: `resource.calendar`.
+Python class `ResourceCalendar` in `models/resource_calendar.py:8`.  Model.  Inherits: `resource.calendar`.
 
 #### Fields
 
@@ -929,15 +936,24 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_attendance.py`
 
-- **`SETTLING_REFUSED`** *(collection)* = `(UserError, ValueError)`  - line 30
-- **`UNPAID_TIME_A_CREDITED_DAY_MAY_SPAN`** *(expression)* = `timedelta(hours=24)`  - line 35
-- **`A_SCHEDULE_REACHES_MIDNIGHT_WITHIN`** *(expression)* = `timedelta(minutes=1)`  - line 41
+- **`SETTLING_REFUSED`** *(collection)* = `(UserError, ValueError)`  - line 32
+- **`UNPAID_TIME_A_CREDITED_DAY_MAY_SPAN`** *(expression)* = `timedelta(hours=24)`  - line 37
+- **`A_SCHEDULE_REACHES_MIDNIGHT_WITHIN`** *(expression)* = `timedelta(minutes=1)`  - line 43
 
 ### `models/hr_employee.py`
 
-- **`STILL_OPEN`** *(expression)* = `datetime.max`  - line 22
-- **`A_ROW_REACHES_MIDNIGHT_FROM`** *(scalar)* = `23.98`  - line 26
-- **`DAYS_NAMED_IN_A_MESSAGE`** *(scalar)* = `5`  - line 29
+- **`STILL_OPEN`** *(expression)* = `datetime.max`  - line 23
+- **`DAYS_NAMED_IN_A_MESSAGE`** *(scalar)* = `5`  - line 26
+- **`PASSAGES_READ_ON_AT_A_TIME`** *(scalar)* = `20`  - line 30
+
+### `models/limits_of_days.py`
+
+- **`ONE_DAY`** *(expression)* = `timedelta(days=1)`  - line 22
+- **`DAYS_AROUND`** *(expression)* = `2 * ONE_DAY`  - line 26
+
+### `models/resource_calendar.py`
+
+- **`A_ROW_REACHES_MIDNIGHT_FROM`** *(scalar)* = `23.98`  - line 5
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -947,16 +963,37 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 ### Public helpers
 
-- **`stay_outlasts(start, end, allowed, earlier=0.0)`** - `models/hr_attendance.py:44`
+- **`stay_outlasts(start, end, allowed, earlier=0.0)`** - `models/hr_attendance.py:46`
   - Whether a stay from start to end ran past what the person's day allows.
-- **`reaches_midnight(moment, midnight)`** - `models/hr_attendance.py:62`
+- **`reaches_midnight(moment, midnight)`** - `models/hr_attendance.py:64`
   - Whether a scheduled end is that midnight, as core writes one.
-- **`last_scheduled_moment(intervals)`** - `models/hr_attendance.py:71`
+- **`last_scheduled_moment(intervals)`** - `models/hr_attendance.py:73`
   - Where the scheduled work in core's intervals of a day ends.
-- **`work_goes_on_until(intervals, moment, breaks=())`** - `models/hr_attendance.py:76`
+- **`work_goes_on_until(intervals, moment, breaks=())`** - `models/hr_attendance.py:78`
   - Where the scheduled work that goes straight on from a moment ends.
-- **`work_goes_on_since(intervals, moment, breaks=())`** - `models/hr_attendance.py:99`
+- **`work_goes_on_since(intervals, moment, breaks=())`** - `models/hr_attendance.py:101`
   - Where the scheduled work that runs straight up to a moment began.
+- **`LimitsOfDays.of(self, stay_id, employee_id, check_in)`** - `models/limits_of_days.py:58`
+  - hr.attendance._max_allowed_stay_hours of this stay.
+
+### Private helpers
+
+- **`LimitsOfDays.__init__(self, env, first, last)`** - `models/limits_of_days.py:30`
+  - :param first: the earliest check-in that will be asked about :param last: the latest one
+  - effects: `sudo`
+- **`LimitsOfDays._ask(self, stay_id)`** - `models/limits_of_days.py:67`
+  - touches: `hr.attendance`
+- **`LimitsOfDays._name_of_the_day(self, employee_id, check_in)`** - `models/limits_of_days.py:70`
+  - Everything the limit depends on; None when it has to be asked.
+  - touches: `resource.calendar.attendance`
+- **`LimitsOfDays._person(self, employee_id)`** - `models/limits_of_days.py:102`
+  - What is the same on every day of theirs.
+  - touches: `hr.employee`
+- **`LimitsOfDays._certain_schedule(self, employee, day)`** - `models/limits_of_days.py:121`
+  - The schedule of that day; none when core may count another one.
+  - effects: `sudo`
+- **`LimitsOfDays._is_fixed(self, calendar)`** - `models/limits_of_days.py:143`
+  - Hours of the clock, none of them over midnight.
 
 
 ## Views & Inheritance <a id='views'></a>
@@ -1286,6 +1323,9 @@ passages.
     stay and its exit were replayed into an overlapping record, and core's
     overtime engine raised `Expected singleton` (the person came out
     "Not rebuilt").
+  - A stay still open where the period ends is read on through the passages
+    after it, until it closes, until the next existing record begins or until
+    its limit passes. No stay is begun there.
   - touches: `hr.attendance`, `hr.rfid.event.user`
 - **`_recalc_attendance_context(self)`** - decorators: `@api.model`
   - Resolves once what counts as an attendance door: `{'zones', 'doors',
@@ -1419,6 +1459,9 @@ re-credits them.
   in `_run_one_employee`.
 - **`check_for_incomplete_attendances(self)`** - settles both shapes, oldest
   first, committing each record inside the task (`ir.cron._commit_progress`). The
+  limit of closed stays is asked once per kind of day (`limits_of_days.py`:
+  company, time zone, schedule, weekday), and one by one where a leave, a night
+  shift, a floating schedule or a change of schedule is near. The
   over-long CLOSED ones are found by a raw-SQL span query, NOT by
   `worked_hours`: that field is paid time with the unpaid break already
   deducted, so it reads under the limit for a record that spans more than it
@@ -1751,6 +1794,6 @@ Commit `805151030b` (2019-03-22): Fix create methods to use the new "model_creat
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendance_multi_rfid`
-- Source digest: `sha256:4b3f51fbba4b3ebe435915476b51e881090826d8b6d7d617521f171f541bb3d7`
-- Generated at: `2026-12-25T18:06:06+00:00`
+- Source digest: `sha256:975dd197f8c46882be1eacc4a9dcaaf449fdb1b80a615a0660be9b297e7d17c4`
+- Generated at: `2026-12-25T19:54:36+00:00`
 - Generator: `polimex_module_knowledge`

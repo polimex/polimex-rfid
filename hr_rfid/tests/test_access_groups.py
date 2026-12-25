@@ -605,6 +605,6 @@ class TestOneAccessDoesNotHoldTheOthers(TransactionCase):
         ):
             self._check(cron_id=1)
 
-        # The access of the employee, then each of the three steps that went well.
-        self.assertEqual(order, ['cards', 'undone'] + ['saved'] * 4)
+        # The access of the employee, then each of the four steps that went well.
+        self.assertEqual(order, ['cards', 'undone'] + ['saved'] * 5)
         self._opens_nothing(person)

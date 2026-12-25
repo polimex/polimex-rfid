@@ -7,7 +7,7 @@ audience:
 - user
 summary: Manage employee attendance
 last_updated: '2026-12-25'
-source_digest: sha256:4b3f51fbba4b3ebe435915476b51e881090826d8b6d7d617521f171f541bb3d7
+source_digest: sha256:975dd197f8c46882be1eacc4a9dcaaf449fdb1b80a615a0660be9b297e7d17c4
 companion_doc: llms-full.md
 ---
 
@@ -229,6 +229,11 @@ while they were still inside) are not replayed into a second record. Somebody
 still inside when the period starts is settled at their next passage, exactly
 as the door would settle them, instead of being left open under the days that
 follow. Days before the first day are never changed otherwise.
+
+**A stay that began on the last day keeps its end.** Somebody on a night shift
+who came in on the last evening and left the next morning gets that exit,
+although it lies after the period. Nothing else after the last day changes:
+the next stay there stays as it was.
 
 ##### How it ends, and what each ending means
 

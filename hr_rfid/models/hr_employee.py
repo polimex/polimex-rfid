@@ -2,6 +2,9 @@
 import itertools
 
 from odoo import api, fields, models, exceptions, http, _
+from odoo.tools import SQL
+
+from .each_by_itself import each_by_itself
 
 
 class HrEmployee(models.Model):
@@ -26,6 +29,21 @@ class HrEmployee(models.Model):
              "Groups can have expiration dates and are automatically synchronized with the employee's department.",
         tracking=True,
         groups="hr_rfid.hr_rfid_group_officer"
+    )
+
+    # No dependencies on purpose: computed once, for those who are there when the
+    # module is updated. Then it changes only with the access: create() and
+    # _follow_the_department(). An update moves nobody's access: a planned change
+    # that came before it is taken as done and is checked by hand (README).
+    hr_rfid_access_department_id = fields.Many2one(
+        'hr.department',
+        compute='_compute_hr_rfid_access_department_id',
+        store=True,
+        string='Access Follows Department',
+        help="The department the access groups of this employee were last matched to. When a change of department "
+             "planned ahead takes effect, this one is still the old department until the access groups are changed, "
+             "normally within a minute.",
+        groups="hr.group_hr_user"
     )
 
     hr_rfid_card_ids = fields.One2many(
@@ -292,6 +310,60 @@ class HrEmployee(models.Model):
             })]
         })
 
+    def _compute_hr_rfid_access_department_id(self):
+        for employee in self:
+            employee.hr_rfid_access_department_id = employee.with_context(version_id=None).department_id
+
+    @api.model
+    def _follow_planned_departments(self):
+        """Every minute: the access of those whose department changed by date.
+
+        A version of the employee planned ahead comes into force without anybody
+        saving the employee, so the change is found by comparing.
+        """
+        self.flush_model(['current_version_id', 'hr_rfid_access_department_id'])
+        self.env['hr.version'].flush_model(['department_id'])
+        moved = self.env.execute_query(SQL(
+            """SELECT employee.id
+                 FROM hr_employee employee
+                 JOIN hr_version version ON version.id = employee.current_version_id
+                WHERE employee.hr_rfid_access_department_id IS DISTINCT FROM version.department_id
+             ORDER BY employee.id"""))
+
+        def told_on(employee):
+            return employee, employee.department_id.name
+
+        def wording(employee, department, refusal):
+            if not department:
+                return employee.env._(
+                    'The access groups were not taken away with the department: %(reason)s\n'
+                    'The old ones stay; it is tried again every minute.', reason=refusal)
+            return employee.env._(
+                'The access groups were not changed for the department "%(department)s": %(reason)s\n'
+                'The old ones stay; it is tried again every minute.',
+                department=department, reason=refusal)
+
+        each_by_itself(
+            self.browse(employee_id for employee_id, in moved),
+            lambda employees: employees.filtered(
+                lambda employee: employee.hr_rfid_access_department_id != employee.department_id),
+            lambda employee: employee._follow_the_department(), told_on, wording,
+            # The employee is saved at every entry and exit; the version is what waits.
+            since=lambda employee: employee.current_version_id.write_date)
+
+    def _follow_the_department(self):
+        """The access of the department of today, instead of the one before it.
+        What the new department allows stays as it was given."""
+        for employee in self:
+            user = employee.sudo().with_context(version_id=None)
+            allowed = user.department_id.hr_rfid_allowed_access_groups
+            for given in user.hr_rfid_access_group_ids:
+                if given.access_group_id not in allowed:
+                    given.unlink()
+            employee._give_department_access()
+            user._note_expired_department_access()
+            user._compute_hr_rfid_access_department_id()
+
     def _give_department_access(self):
         """The default access group of the department, whoever saves: HR needs no
         rights in the access control. A group of a company the user does not work
@@ -327,6 +399,9 @@ class HrEmployee(models.Model):
     def create(self, vals_list):
         records = super(HrEmployee, self).create(vals_list)
 
+        # The new employee had no version yet when the field was computed.
+        records.sudo()._compute_hr_rfid_access_department_id()
+
         if not self.env.context.get('no_hardware_commands'):
             for rec in records:
                 rec._give_department_access()
@@ -352,13 +427,11 @@ class HrEmployee(models.Model):
             if old_active != new_active:
                 user.hr_rfid_card_ids._follow_the_owner(new_active)
 
-            if old_dep != new_dep:
-                new_dep_acc_grs = new_dep.hr_rfid_allowed_access_groups
-                for acc_gr_rel in user.hr_rfid_access_group_ids:
-                    if acc_gr_rel.access_group_id not in new_dep_acc_grs:
-                        acc_gr_rel.unlink()
-                employee._give_department_access()
-                user._note_expired_department_access()
+            # A version that comes into force by date: many people in one run of
+            # core, where one refusal would stop them all. The check of every
+            # minute moves them one by one (_follow_planned_departments).
+            if old_dep != new_dep and 'current_version_id' not in vals:
+                employee._follow_the_department()
 
             if old_pin_code != new_pin_code:
                 user.hr_rfid_card_ids.mapped('door_rel_ids').pin_code_changed()

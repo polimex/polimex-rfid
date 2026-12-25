@@ -207,6 +207,11 @@ still inside when the period starts is settled at their next passage, exactly
 as the door would settle them, instead of being left open under the days that
 follow. Days before the first day are never changed otherwise.
 
+**A stay that began on the last day keeps its end.** Somebody on a night shift
+who came in on the last evening and left the next morning gets that exit,
+although it lies after the period. Nothing else after the last day changes:
+the next stay there stays as it was.
+
 ### How it ends, and what each ending means
 
 | Result | What it means |

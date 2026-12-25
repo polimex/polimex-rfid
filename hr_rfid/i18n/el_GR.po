@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-25 19:28\n"
+"PO-Revision-Date: 2026-12-25 21:37\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -1302,6 +1302,11 @@ msgstr "Κάρτα Ελέγχου Πρόσβασης"
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__expiration
 msgid "Access Expiration"
 msgstr "Λήξη Πρόσβασης"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_employee__hr_rfid_access_department_id
+msgid "Access Follows Department"
+msgstr "Η πρόσβαση ακολουθεί το τμήμα"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_access_group
@@ -12842,6 +12847,26 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid ""
+"The access groups were not changed for the department \"%(department)s\": %(reason)s\n"
+"The old ones stay; it is tried again every minute."
+msgstr ""
+"Οι ομάδες πρόσβασης δεν άλλαξαν για το τμήμα \"%(department)s\": %(reason)s\n"
+"Οι παλιές παραμένουν· γίνεται νέα προσπάθεια κάθε λεπτό."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid ""
+"The access groups were not taken away with the department: %(reason)s\n"
+"The old ones stay; it is tried again every minute."
+msgstr ""
+"Οι ομάδες πρόσβασης δεν αφαιρέθηκαν μαζί με το τμήμα: %(reason)s\n"
+"Οι παλιές παραμένουν· γίνεται νέα προσπάθεια κάθε λεπτό."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_department.py:0
 msgid ""
 "The access to \"%(group)s\" has expired for: %(names)s. To let them in "
@@ -13297,6 +13322,19 @@ msgstr ""
 "Οι καθυστερήσεις εξόδου και εισόδου για τις γραμμές συναγερμού δεν "
 "αποθηκεύτηκαν: ο ελεγκτής δεν ανέφερε ποιες γραμμές συναγερμού είναι "
 "ενεργοποιημένες. Ελέγξτε τη σύνδεση και αποθηκεύστε ξανά τον Πίνακα I/O."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_employee__hr_rfid_access_department_id
+msgid ""
+"The department the access groups of this employee were last matched to. When"
+" a change of department planned ahead takes effect, this one is still the "
+"old department until the access groups are changed, normally within a "
+"minute."
+msgstr ""
+"Το τμήμα με το οποίο αντιστοιχίστηκαν τελευταία φορά οι ομάδες πρόσβασης "
+"αυτού του εργαζομένου. Όταν τεθεί σε ισχύ μια προγραμματισμένη εκ των "
+"προτέρων αλλαγή τμήματος, εδώ εξακολουθεί να εμφανίζεται το παλιό τμήμα "
+"μέχρι να αλλάξουν οι ομάδες πρόσβασης, συνήθως μέσα σε ένα λεπτό."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_open_connection

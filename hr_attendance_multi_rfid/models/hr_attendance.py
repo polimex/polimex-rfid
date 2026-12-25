@@ -6,6 +6,8 @@ from odoo.exceptions import UserError
 from odoo.tools.date_utils import localized, sum_intervals, to_timezone
 from odoo.tools.float_utils import float_compare
 
+from .limits_of_days import LimitsOfDays
+
 _logger = logging.getLogger(__name__)
 
 # What counts as a forgotten badge is not a number chosen here, and it is
@@ -883,15 +885,21 @@ class HrAttendance(models.Model):
         # Measured on a customer database: 1827 records ran past 24 hours and
         # worked_hours reported 0 of them - a search on it settled 122 and
         # walked past the rest without a word.
+        self.flush_model(['check_in', 'check_out', 'forgotten_badge', 'in_mode', 'employee_id'])
         self.env.cr.execute(
-            "SELECT id FROM hr_attendance "
+            "SELECT id, employee_id, check_in, check_out FROM hr_attendance "
             " WHERE check_out IS NOT NULL "
             "   AND forgotten_badge IS NOT TRUE "
-            "   AND check_out - check_in > %s * interval '1 hour'",
+            "   AND check_out - check_in > %s * interval '1 hour'"
+            # A check-out an operator entered is their word (stay_is_not_credible).
+            "   AND in_mode IS DISTINCT FROM 'manual'",
             (shortest,),
         )
-        forgotten |= self.browse(row[0] for row in self.env.cr.fetchall())
-        to_settle = forgotten.filtered(lambda a: a.stay_is_not_credible()).sorted('check_in').ids
+        # The closed ones are judged there, by kind of day; not once more here.
+        closed_too_late = self._closed_too_late(self.env.cr.fetchall())
+        to_settle = (
+            forgotten.filtered(lambda a: a.stay_is_not_credible()) | closed_too_late
+        ).sorted('check_in').ids
         in_the_task = bool(self.env.context.get('ir_cron_progress_id'))
         cron = self.env['ir.cron']
         if in_the_task:
@@ -925,6 +933,25 @@ class HrAttendance(models.Model):
                     {'forgotten_badge': True})
             if in_the_task and cron._commit_progress(processed=1) <= 0:
                 return
+
+    @api.model
+    def _closed_too_late(self, stays):
+        """Which of these closed stays outlasted the day of their person.
+
+        stay_is_not_credible for the whole history at once: with one short
+        schedule in the database every ordinary day is long enough to be asked
+        about, at every run of the task (limits_of_days).
+
+        :param stays: [(id, employee id, check_in, check_out)], none of them
+                      entered by a person
+        """
+        if not stays:
+            return self.browse()
+        came = [check_in for _id, _employee_id, check_in, _check_out in stays]
+        limits = LimitsOfDays(self.env, min(came), max(came))
+        return self.browse(
+            stay_id for stay_id, employee_id, check_in, check_out in stays
+            if stay_outlasts(check_in, check_out, limits.of(stay_id, employee_id, check_in)))
 
     # Core's check that a person's stays do not overlap, skipped where the
     # machinery writes (no_validity_check): a door passage is never refused. The

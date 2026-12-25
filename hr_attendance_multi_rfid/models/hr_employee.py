@@ -1,6 +1,7 @@
 import logging
 from collections import namedtuple
 from datetime import date, datetime, time, timedelta
+from itertools import chain
 
 from pytz import timezone, utc
 
@@ -21,12 +22,12 @@ _logger = logging.getLogger(__name__)
 # overlap arithmetic it runs to the end of time.
 STILL_OPEN = datetime.max
 
-# A schedule row that ends at this hour or later runs to midnight: 24:00, or
-# 23:59 as some people type it.
-A_ROW_REACHES_MIDNIGHT_FROM = 23.98
-
 # How many days a message names one by one; a holiday is of the whole company.
 DAYS_NAMED_IN_A_MESSAGE = 5
+
+# How many of the passages after a rebuilt period are read at a time: a night
+# usually ends at the first of them.
+PASSAGES_READ_ON_AT_A_TIME = 20
 
 # A shift over midnight: its first and its last moment, and the rows of work in
 # it as core gives them (start, stop, records).
@@ -258,8 +259,7 @@ class HrEmployee(models.Model):
         self.ensure_one()
         evening = day - timedelta(days=1)
         calendar = calendar or self._calendar_in_force(evening)
-        if not calendar or calendar.flexible_hours or not any(
-                row.hour_to >= A_ROW_REACHES_MIDNIGHT_FROM for row in calendar.attendance_ids):
+        if not calendar or calendar.flexible_hours or not calendar._works_until_midnight():
             return None
         evening_begins, next_midnight = self._local_days_bounds(evening, day)
         midnight = self._local_days_bounds(day, day)[0]
@@ -290,8 +290,7 @@ class HrEmployee(models.Model):
         """
         self.ensure_one()
         average = calendar.hours_per_day or 0.0
-        if calendar.flexible_hours or not any(
-                row.hour_to >= A_ROW_REACHES_MIDNIGHT_FROM for row in calendar.attendance_ids):
+        if calendar.flexible_hours or not calendar._works_until_midnight():
             return average
         monday = self._local_day(fields.Datetime.now())
         monday -= timedelta(days=monday.weekday())
@@ -457,6 +456,24 @@ class HrEmployee(models.Model):
             **({'out_mode': 'rfid'} if check_out else {}),
         })
 
+    def _passages_after(self, moment, doors):
+        """The person's granted passages from a moment on, a few at a time.
+
+        For the rebuild, which reads past its last day only for as long as the
+        stay it is building needs.
+        """
+        self.ensure_one()
+        Passage = self.env['hr.rfid.event.user']
+        read = 0
+        while passages := Passage.search([
+            ('employee_id', '=', self.id),
+            ('door_id', 'in', doors.ids),
+            ('event_time', '>=', moment),
+            ('event_action', '=', '1'),
+        ], order='event_time, id', limit=PASSAGES_READ_ON_AT_A_TIME, offset=read):
+            yield from passages
+            read += len(passages)
+
     def _outlived_its_day(self, check_in, moment, limits):
         """hr.attendance.stay_is_not_credible, for an open stay with no record yet.
 
@@ -493,10 +510,11 @@ class HrEmployee(models.Model):
         employee_id = self
         attendance_count = 0
 
-        # The period the operator asked for, and nothing outside it. Both the
-        # events replayed and the attendance deleted are cut to the same two
-        # moments: anything else would delete a day it never replays, or
-        # replay a day it never cleared.
+        # The period the operator asked for. Both the events replayed and the
+        # attendance deleted are cut to the same two moments: anything else
+        # would delete a day it never replays, or replay a day it never
+        # cleared. Past the end only what a stay begun in the period needs is
+        # read: a night that began on the last day ends the morning after it.
         period_start, period_end = self._local_days_window(from_date, to_date)
 
         # Get all relevant events for this employee
@@ -650,6 +668,14 @@ class HrEmployee(models.Model):
                 stay.with_context(no_validity_check=True, rfid_machinery_write=True).write(vals)
             return stay
 
+        # The first stay begun after the period - of anybody's making, core's
+        # mark of a missed day too: core keeps no stay that runs over another.
+        # It is not this rebuild's, so reading on stops there.
+        next_stay = self.env['hr.attendance'].search([
+            ('employee_id', '=', employee_id.id),
+            ('check_in', '>=', period_end),
+        ], order='check_in', limit=1)
+
         previous_attendance_id = None
         # The passage that opened the presence currently being built. Kept so
         # that when it turns out to stand for nothing, the reason lands on THE
@@ -662,9 +688,15 @@ class HrEmployee(models.Model):
         # the log of a rebuild that reads hundreds of thousands of them.
         without_direction = 0
 
-        for e in event_ids:
+        for e in chain(event_ids, self._passages_after(period_end, doors_with_attendance)):
+            # Read on for a stay of the period; everything else about these
+            # passages is another day's and keeps what it says.
+            beyond = e.event_time >= period_end
+            if beyond and not presence[0] and not previous_attendance_id:
+                break
             if e.door_id.id not in permitted_door_ids:
-                e._rewrite_no_attendance('not_tracked_here')
+                if not beyond:
+                    e._rewrite_no_attendance('not_tracked_here')
                 continue
             # The direction the live zones read (hr.rfid.event.user._direction:
             # the work code where the reader asks for one, else its type); a
@@ -683,8 +715,12 @@ class HrEmployee(models.Model):
 
             # Events already accounted for by a person's record are consumed.
             if settled_by_a_person(e.event_time):
+                if beyond:
+                    break
                 e._rewrite_no_attendance('manual_record')
                 continue
+
+            at_the_next_stay = beyond and next_stay and e.event_time >= next_stay.check_in
 
             # Handle check-in events (entry readers)
             if direction == 'in':
@@ -706,8 +742,14 @@ class HrEmployee(models.Model):
                     presence = [None, None]
                     checkin_event = self.env['hr.rfid.event.user']
 
+                # After the period an entry begins another day of theirs
+                # or finds the person inside; it never moves the check-in out
+                # of the days asked for.
+                if beyond and (not presence[0] or at_the_next_stay):
+                    break
+
                 # Create new check-in or override existing based on zone settings
-                if not presence[0] or in_zone.overwrite_check_in:
+                if not presence[0] or (in_zone.overwrite_check_in and not beyond):
                     # A later entry replaces this one; the earlier passage no
                     # longer stands for any attendance.
                     checkin_event._rewrite_no_attendance('superseded')
@@ -723,6 +765,8 @@ class HrEmployee(models.Model):
 
             # Handle check-out events (exit readers)
             elif direction == 'out':
+                if at_the_next_stay:
+                    break
                 if presence[0]:
                     # Normal check-out for open attendance
                     presence[1] = e.event_time
@@ -734,12 +778,14 @@ class HrEmployee(models.Model):
                             e.event_time - previous_attendance_id.check_out) < timedelta(hours=8):
                         previous_attendance_id.with_context(no_validity_check=True, rfid_machinery_write=True).check_out = e.event_time
                         e._mark_attendance('out')
+                    elif beyond:
+                        break
                     else:
                         e._rewrite_no_attendance('nothing_to_close')
                 else:
                     e._rewrite_no_attendance('nothing_to_close')
 
-            else:
+            elif not beyond:
                 # Neither an entry nor an exit: the passage carries no reader
                 # at all (the events are found by door, not by reader), so
                 # there is no direction to read it as. Named rather than left

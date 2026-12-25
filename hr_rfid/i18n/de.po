@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-25 19:24\n"
+"PO-Revision-Date: 2026-12-25 21:33\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -1299,6 +1299,11 @@ msgstr "Zugangskontrollausweis"
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__expiration
 msgid "Access Expiration"
 msgstr "Zutrittsablauf"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_employee__hr_rfid_access_department_id
+msgid "Access Follows Department"
+msgstr "Zutritt folgt Abteilung"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_access_group
@@ -12849,6 +12854,26 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid ""
+"The access groups were not changed for the department \"%(department)s\": %(reason)s\n"
+"The old ones stay; it is tried again every minute."
+msgstr ""
+"Die Zugangsgruppen wurden für die Abteilung „%(department)s“ nicht geändert: %(reason)s\n"
+"Die alten bleiben bestehen; es wird jede Minute erneut versucht."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid ""
+"The access groups were not taken away with the department: %(reason)s\n"
+"The old ones stay; it is tried again every minute."
+msgstr ""
+"Die Zugangsgruppen wurden nicht zusammen mit der Abteilung entzogen: %(reason)s\n"
+"Die alten bleiben bestehen; es wird jede Minute erneut versucht."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_department.py:0
 msgid ""
 "The access to \"%(group)s\" has expired for: %(names)s. To let them in "
@@ -13302,6 +13327,19 @@ msgstr ""
 "wurden nicht gespeichert: Der Controller hat nicht gemeldet, welche "
 "Alarmsensoren eingeschaltet sind. Prüfen Sie die Verbindung und speichern "
 "Sie die IO-Tabelle erneut."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_employee__hr_rfid_access_department_id
+msgid ""
+"The department the access groups of this employee were last matched to. When"
+" a change of department planned ahead takes effect, this one is still the "
+"old department until the access groups are changed, normally within a "
+"minute."
+msgstr ""
+"Die Abteilung, mit der die Zugangsgruppen dieses Mitarbeiters zuletzt "
+"abgeglichen wurden. Wenn ein im Voraus geplanter Abteilungswechsel wirksam "
+"wird, steht hier noch die alte Abteilung, bis die Zugangsgruppen geändert "
+"werden, normalerweise innerhalb einer Minute."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_open_connection

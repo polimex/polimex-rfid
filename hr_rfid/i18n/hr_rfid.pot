@@ -1058,6 +1058,11 @@ msgid "Access Expiration"
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_employee__hr_rfid_access_department_id
+msgid "Access Follows Department"
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_access_group
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_contact_rel__access_group_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_door_rel__access_group_id
@@ -11231,6 +11236,22 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid ""
+"The access groups were not changed for the department \"%(department)s\": %(reason)s\n"
+"The old ones stay; it is tried again every minute."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid ""
+"The access groups were not taken away with the department: %(reason)s\n"
+"The old ones stay; it is tried again every minute."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_department.py:0
 msgid ""
 "The access to \"%(group)s\" has expired for: %(names)s. To let them in "
@@ -11587,6 +11608,15 @@ msgid ""
 "The delays to leave and to enter the alarm lines were not saved: the "
 "controller did not tell which alarm lines are on. Check the connection and "
 "save the IO table again."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_employee__hr_rfid_access_department_id
+msgid ""
+"The department the access groups of this employee were last matched to. When"
+" a change of department planned ahead takes effect, this one is still the "
+"old department until the access groups are changed, normally within a "
+"minute."
 msgstr ""
 
 #. module: hr_rfid

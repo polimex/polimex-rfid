@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.8
+module_version: 19.0.2.38.9
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-25'
-source_digest: sha256:e96508a0e59e210714b43fe386eaf786e2a321dc71656b5bfa79fd7de4f4353d
+source_digest: sha256:0a304fca7a7828ca7d586a3b524586653e33f0e580839ee17c86958432c30353
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.8
+# RFID Access Control - `hr_rfid` v19.0.2.38.9
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.8`
+- **Version**: `19.0.2.38.9`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -165,6 +165,7 @@ HR RFID is the core module of the Polimex RFID Suite, offering enterprise-grade 
 - **Multiple Card Types**: RFID, Barcode, PIN support
 - **Card Lifecycle**: Issue, activate, deactivate, expire. The working cards of a person stop when the person is archived and come back with them; a card stopped by hand stays stopped until it is switched on or given new dates. A card with a later start begins to work at that moment, with or without an end date; one that is lost before its start is archived from the list of cards (filter **Archived**) and does not start. A card or an access that cannot be switched when its time comes does not hold the others, and the reason is written in the history of the card or the person. After the upgrade to 19.0.2.38.5 the switched off cards with no end date whose start has passed count as stopped by hand: one that should have started by itself is switched on from its form
 - **Temporary Access**: An access group given until a date ends on that date. Moving the person to another department or applying the department's default group keeps the date, and whose access has already expired is shown after the default group is applied to everyone; the bulk change of access groups sets the date chosen there, and left empty it makes the access permanent
+- **Planned change of department**: When a new department is entered ahead in the employee's history, the access follows on the day it takes effect, normally within a minute after the employee is shown in the new department: what the new department does not allow is taken away and its default access group is given, the same as when the department is changed by hand. If the change is refused for somebody, that person keeps the old access, the reason is written in their history, and the others go on. An upgrade changes nobody's access: where a planned change had already taken effect before the upgrade that brought this, the access was never moved and is not moved now either. Check those people by hand: on the form of the employee, **History** shows since when each department holds; under **RFID Info**, **Access Groups**, remove the groups of the old department and add the default access group of the new one
 - **Bulk Operations**: Import/export card data
 - **Card Templates**: Predefined card configurations
 
@@ -689,7 +690,7 @@ Python class `HrDepartmentAddDefAccGrWizard` in `models/hr_department.py:246`.  
 | `acc_gr` | Many2one → \`hr.rfid.access.group\` | New Access Group | ✓ | ✓ | This access group will be added to the department's available groups AND set as the default for new employees. Existing employees without access groups will also receive this group. |
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_employee.py:7`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_employee.py:10`.  Model.  Inherits: `hr.employee`.
 
 #### Fields
 
@@ -697,6 +698,7 @@ Python class `HrEmployee` in `models/hr_employee.py:7`.  Model.  Inherits: `hr.e
 |---|---|---|---|---|---|
 | `hr_rfid_pin_code` | Char | User pin code |  | ✓ | 4-digit PIN code for secure door access. Used in combination with RFID cards for two-factor authentication. Default '0000' means no PIN required. The PIN must be entered on door readers when accessing restricted areas. |
 | `hr_rfid_access_group_ids` | One2many → \`hr.rfid.access.group.employee.rel\` | Access Groups |  | ✓ | RFID access groups determine which doors and areas this employee can access. Access groups define time schedules, door permissions, and security policies. Groups can have expiration dates and are automatically synchronized with the employee's department. |
+| `hr_rfid_access_department_id` | Many2one → \`hr.department\` | Access Follows Department |  | ✓ | The department the access groups of this employee were last matched to. When a change of department planned ahead takes effect, this one is still the old department until the access groups are changed, normally within a minute. |
 | `hr_rfid_card_ids` | One2many → \`hr.rfid.card\` | RFID Card |  | ✓ | RFID cards assigned to this employee for access control. Multiple cards can be assigned (e.g., main card, backup card, temporary card). Cards can be activated/deactivated, have expiration dates, and support different card types (RFID, Barcode). Inactive cards are shown but won't grant access. |
 | `hr_rfid_event_ids` | One2many → \`hr.rfid.event.user\` | RFID Events |  | ✓ | Access events log for this employee including door entries/exits, access denials, and system events. Shows complete history of RFID card usage with timestamps, door information, and event status. Useful for security auditing and troubleshooting access issues. |
 | `in_zone_ids` | Many2many → \`hr.rfid.zone\` | Current Zones |  | - | Security zones where this employee is currently present. Automatically updated based on entry/exit events through RFID controlled doors. Used for tracking employee location and zone-based access control. |
@@ -731,8 +733,12 @@ Python class `HrEmployee` in `models/hr_employee.py:7`.  Model.  Inherits: `hr.e
   - Generate a new random barcode card for the employee.
   - effects: `write`
   - touches: `hr.rfid.card`
+- **`_follow_planned_departments(self)`** - decorators: `@api.model`
+  - Every minute: the access of those whose department changed by date.
+  - touches: `hr.version`
 - **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
-  - calls `super() `create``
+  - super-split (super `create`): pre=- · post=`sudo`
+  - effects: `sudo`
 - **`write(self, vals)`** - decorators: -
   - calls `super() `write``
   - effects: `with_context`
@@ -1162,7 +1168,7 @@ Python class `HrRfidCard` in `models/hr_rfid_card.py:21`.  Model.  Inherits: `ma
 - *6 more not listed*
 
 ### `hr.rfid.card.type` <a id='model-hr-rfid-card-type'></a>
-Python class `HrRfidCardType` in `models/hr_rfid_card.py:746`.  Model.  Inherits: `mail.thread`.  Description: *Card Type*.
+Python class `HrRfidCardType` in `models/hr_rfid_card.py:747`.  Model.  Inherits: `mail.thread`.  Description: *Card Type*.
 
 #### Fields
 
@@ -2677,7 +2683,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - Raise :class:`PatternTooSlow` for a pattern that may not finish.
 - **`_PatternWays.of_sequence(self, items, follow)`** - `models/barcode_pattern.py:195`
   - The ways of ``items`` one after another, with ``follow`` the characters that can come after them.
-- **`each_by_itself(records, due, change, told_on)`** - `models/each_by_itself.py:21`
+- **`each_by_itself(records, due, change, told_on, wording=_start_or_end_refused, since=_last_saved)`** - `models/each_by_itself.py:34`
   - Call ``change`` with every record that is due, each by itself.
   - effects: `log_exception`, `log_warn`, `with_context`
 - **`unlink_attachments_of(env, model_name, record_ids)`** - `models/event_attachments.py:29`
@@ -2779,10 +2785,12 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`_PatternWays._of_item(self, item, follow)`** - `models/barcode_pattern.py:205`
 - **`_PatternWays._of_branches(self, branches, follow)`** - `models/barcode_pattern.py:224`
 - **`_PatternWays._of_repeat(self, least, most, items, follow)`** - `models/barcode_pattern.py:239`
-- **`_tell_once(record, document, name, refusal)`** - `models/each_by_itself.py:79`
+- **`_start_or_end_refused(record, name, refusal)`** - `models/each_by_itself.py:21`
+- **`_last_saved(record)`** - `models/each_by_itself.py:30`
+- **`_tell_once(record, document, name, refusal, wording, since)`** - `models/each_by_itself.py:99`
   - Write the refusal in the history of the document, unless it is there.
   - effects: `log_exception`
-- **`_write_down(record, document, name, refusal)`** - `models/each_by_itself.py:96`
+- **`_write_down(document, text, since)`** - `models/each_by_itself.py:116`
   - touches: `mail.message`
 - **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:728`
 - **`_one_sender(ip)`** - `models/hr_rfid_barcode_auth_fail.py:39`
@@ -3960,6 +3968,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:e96508a0e59e210714b43fe386eaf786e2a321dc71656b5bfa79fd7de4f4353d`
-- Generated at: `2026-12-25T19:26:11+00:00`
+- Source digest: `sha256:0a304fca7a7828ca7d586a3b524586653e33f0e580839ee17c86958432c30353`
+- Generated at: `2026-12-25T19:53:58+00:00`
 - Generator: `polimex_module_knowledge`

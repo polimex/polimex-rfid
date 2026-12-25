@@ -179,6 +179,9 @@ passages.
     stay and its exit were replayed into an overlapping record, and core's
     overtime engine raised `Expected singleton` (the person came out
     "Not rebuilt").
+  - A stay still open where the period ends is read on through the passages
+    after it, until it closes, until the next existing record begins or until
+    its limit passes. No stay is begun there.
   - touches: `hr.attendance`, `hr.rfid.event.user`
 - **`_recalc_attendance_context(self)`** - decorators: `@api.model`
   - Resolves once what counts as an attendance door: `{'zones', 'doors',
@@ -312,6 +315,9 @@ re-credits them.
   in `_run_one_employee`.
 - **`check_for_incomplete_attendances(self)`** - settles both shapes, oldest
   first, committing each record inside the task (`ir.cron._commit_progress`). The
+  limit of closed stays is asked once per kind of day (`limits_of_days.py`:
+  company, time zone, schedule, weekday), and one by one where a leave, a night
+  shift, a floating schedule or a change of schedule is near. The
   over-long CLOSED ones are found by a raw-SQL span query, NOT by
   `worked_hours`: that field is paid time with the unpaid break already
   deducted, so it reads under the limit for a record that spans more than it

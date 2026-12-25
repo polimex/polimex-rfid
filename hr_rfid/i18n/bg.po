@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-25 19:19\n"
+"PO-Revision-Date: 2026-12-25 21:29\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -1292,6 +1292,11 @@ msgstr "Карта за контрол на достъпа"
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner_mass_wiz__expiration
 msgid "Access Expiration"
 msgstr "Изтичане на достъпа"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_employee__hr_rfid_access_department_id
+msgid "Access Follows Department"
+msgstr "Достъпът следва отдела"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_access_group
@@ -12754,6 +12759,26 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid ""
+"The access groups were not changed for the department \"%(department)s\": %(reason)s\n"
+"The old ones stay; it is tried again every minute."
+msgstr ""
+"Групите за достъп не бяха променени за отдел „%(department)s“: %(reason)s\n"
+"Старите остават; опитът се повтаря всяка минута."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid ""
+"The access groups were not taken away with the department: %(reason)s\n"
+"The old ones stay; it is tried again every minute."
+msgstr ""
+"Групите за достъп не бяха отнети заедно с отдела: %(reason)s\n"
+"Старите остават; опитът се повтаря всяка минута."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_department.py:0
 msgid ""
 "The access to \"%(group)s\" has expired for: %(names)s. To let them in "
@@ -13195,6 +13220,19 @@ msgstr ""
 "Закъсненията за излизане и влизане на алармените линии не са запазени: "
 "контролерът не съобщи кои алармени линии са включени. Проверете връзката и "
 "запазете отново Таблицата за Вход/Изход."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_employee__hr_rfid_access_department_id
+msgid ""
+"The department the access groups of this employee were last matched to. When"
+" a change of department planned ahead takes effect, this one is still the "
+"old department until the access groups are changed, normally within a "
+"minute."
+msgstr ""
+"Отделът, с който групите за достъп на този служител са били съгласувани "
+"последно. Когато предварително планирана смяна на отдела влезе в сила, тук "
+"остава старият отдел, докато групите за достъп не бъдат променени - "
+"обикновено до една минута."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_open_connection

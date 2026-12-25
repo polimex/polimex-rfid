@@ -590,21 +590,31 @@ class TestAttendanceRebuildInBackground(TransactionCase):
         # though in London it is still the day they chose.
         self._door_event(self.employee_1, self.reader_out,
                          self._when_they_are(last_day + timedelta(days=1), 0, 30))
+        # And they came back at one: that stay began on the next day.
+        self._door_event(self.employee_1, self.reader_in,
+                         self._when_they_are(last_day + timedelta(days=1), 1))
+        came_back = self.env['hr.attendance'].search([
+            ('employee_id', '=', self.employee_1.id)], order='check_in desc', limit=1)
 
         run, _shown = self._ask_for_a_rebuild(
             self.employee_1, start=first_day, end=last_day)
         self._let_the_scheduler_work(run)
 
         attendance = self.env['hr.attendance'].search([
-            ('employee_id', '=', self.employee_1.id)])
-        self.assertEqual(len(attendance), 1,
+            ('employee_id', '=', self.employee_1.id)], order='check_in')
+        self.assertEqual(len(attendance), 2,
                          "the late entry belongs to the last chosen day")
-        self.assertEqual(attendance.check_in,
+        self.assertEqual(attendance[0].check_in,
                          self._when_they_are(last_day, 23, 30))
-        self.assertFalse(
-            attendance.check_out,
-            "the exit happened on the day after the one chosen, so it is not "
-            "part of this rebuild")
+        self.assertEqual(
+            attendance[0].check_out,
+            self._when_they_are(last_day + timedelta(days=1), 0, 30),
+            "the stay began on a chosen day, so it ends where the door says "
+            "it ended")
+        self.assertEqual(
+            attendance[1], came_back,
+            "the stay that began after their midnight is not part of this "
+            "rebuild")
 
     # ── what must NOT happen ──────────────────────────────────
 

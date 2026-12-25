@@ -708,6 +708,7 @@ class HrRfidCard(models.Model):
             self._update_cards,
             self.env['hr.rfid.access.group.contact.rel']._check_expirations,
             self.env['hr.rfid.access.group.employee.rel']._check_expirations,
+            self.env['hr.employee']._follow_planned_departments,
             self.env['hr.rfid.webstack']._notify_inactive,
         ):
             try:
