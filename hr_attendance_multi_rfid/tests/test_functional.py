@@ -46,6 +46,13 @@ class RFIDAttendanceTests(RFIDTests, HttpCase):
         })
         employees = cls.test_employee_id + cls.test_employee_2_id
         employees.resource_calendar_id = cls.full_time_calendar
+        # Nor of the day it runs on: a public holiday is nobody's working time.
+        now = fields.Datetime.now()
+        cls.env['resource.calendar.leaves'].search([
+            ('resource_id', '=', False),
+            ('date_from', '<=', now + relativedelta(days=1)),
+            ('date_to', '>=', now - relativedelta(days=1)),
+        ]).unlink()
         assert len(cls.full_time_calendar.attendance_ids) == 7, \
             'The 24/7 test calendar must keep its explicit attendance lines'
         assert all(e.resource_calendar_id == cls.full_time_calendar for e in employees), \

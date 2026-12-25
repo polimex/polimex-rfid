@@ -23,6 +23,8 @@ class _AtTheTill(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # The messages are read in English, whatever the database speaks.
+        cls.env = cls.env(context=dict(cls.env.context, lang="en_US"))
         company = cls.env.company
         door, _reader_in, _reader_out = one_door(cls.env, "Pool", 8861, 21)
         access_group = cls.env["hr.rfid.access.group"].create(

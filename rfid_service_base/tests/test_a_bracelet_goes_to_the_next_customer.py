@@ -19,7 +19,7 @@ from odoo.addons.hr_rfid.tests.hardware import one_door
 
 from .test_a_card_with_no_end_buys_a_service import _AtTheTill
 
-BRACELET = "7788990011"
+BRACELET = "7788990044"
 
 
 @tagged(

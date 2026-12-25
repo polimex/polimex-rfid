@@ -289,7 +289,15 @@ class TestTheDemoShowsTheVendingMachine(TransactionCase):
         """The premise of the negatives below: a day simulated again does sell."""
         since = self._simulate_the_last_day_again()
 
-        if fields.Datetime.now().weekday() < 5 and since.weekday() < 5:
+        worker = self.env["hr.employee"].search(
+            [("company_id", "=", self.machine.webstack_id.company_id.id)], limit=1
+        )
+        both_days = (since.date(), fields.Datetime.now().date())
+        # Nobody comes to buy at the weekend or on a public holiday.
+        if all(
+            day.weekday() < 5 and not worker._demo_is_public_holiday(day)
+            for day in both_days
+        ):
             self.assertTrue(self._sales(since))
 
     def test_a_demo_already_running_gets_the_machines_weeks_at_its_next_run(self):
@@ -505,8 +513,8 @@ class _TheDemoLoginIsACustomerOfTheServices:
         service.write({"start_date": service.start_date - back})
         access.write({"activate_on": access.activate_on - back})
         self.badge.write({"activate_on": self.badge.activate_on - back})
-        if badge_awake:
-            self._the_card_task_runs()
+        # The till wakes the badge it sells; asleep is one somebody switched off.
+        self.badge.active = badge_awake
         since = fields.Datetime.now() - back - timedelta(days=5)
         for mark in (SIMULATED_UNTIL, ALSO_SIMULATED_UNTIL):
             self.params.set_param(mark, fields.Datetime.to_string(since))
