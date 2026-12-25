@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<odoo>
+<odoo noupdate="1">
     <!--
         Showcase demo data for hr_rfid_vending.
         Additive: builds on the hr_rfid demo topology (webstack hr_rfid.demo_module,
         card hr_rfid.demo_card_1) and the core hr/product demo records.
         noupdate="1" so operators may freely edit balances/prices after install.
     -->
-    <data noupdate="1">
 
         <!-- ============================================================ -->
         <!-- 1. Vending consumable products (new; core demo has none)      -->
@@ -61,8 +60,10 @@
             <field name="readers">1</field>
             <field name="cash_contained">42.50</field>
             <field name="pricelist_id" ref="demo_vending_pricelist"/>
-            <!-- Known-good io_table from tests: scale_factor=5, show_price_timeout=15 -->
-            <field name="io_table">000400030002000100080007000600050F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F000000000000000F0000000000000005</field>
+            <!-- What Save in the Prices window sends for the rows below: 1.00, 1.20,
+                 0.50 and 0.80 in the first row, no price for the furniture in the
+                 second; scale_factor=5, show_price_timeout=15 -->
+            <field name="io_table">01040108000A01000F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F000000000000000F0000000000000005</field>
         </record>
 
         <!-- Reader on the machine (vending events require a reader_id) -->
@@ -222,6 +223,7 @@
         <!-- Manual operator top-up (name = operator, no event/refill link) -->
         <record id="demo_bh_topup_admin" model="hr.rfid.vending.balance.history">
             <field name="employee_id" ref="hr.employee_admin"/>
+            <field name="kind">manual</field>
             <field name="balance_change">25.00</field>
             <field name="balance_result">25.00</field>
             <field name="person_responsible" ref="base.user_admin"/>
@@ -229,12 +231,14 @@
         <!-- Sale rows linked to purchase events (name = product) -->
         <record id="demo_bh_sale_admin" model="hr.rfid.vending.balance.history">
             <field name="employee_id" ref="hr.employee_admin"/>
+            <field name="kind">purchase</field>
             <field name="balance_change">-0.80</field>
             <field name="balance_result">24.20</field>
             <field name="vending_event_id" ref="demo_vending_event_1"/>
         </record>
         <record id="demo_bh_sale_al" model="hr.rfid.vending.balance.history">
             <field name="employee_id" ref="hr.employee_al"/>
+            <field name="kind">purchase</field>
             <field name="balance_change">-0.50</field>
             <field name="balance_result">4.50</field>
             <field name="vending_event_id" ref="demo_vending_event_2"/>
@@ -242,6 +246,7 @@
         <!-- Auto-refill credit row (auto_refill_id set, no event) -->
         <record id="demo_bh_refill_admin" model="hr.rfid.vending.balance.history">
             <field name="employee_id" ref="hr.employee_admin"/>
+            <field name="kind">refill</field>
             <field name="balance_change">30.00</field>
             <field name="balance_result">54.20</field>
             <field name="auto_refill_id" ref="demo_auto_refill_1"/>
@@ -255,5 +260,4 @@
             <field name="value">100.00</field>
         </record>
 
-    </data>
 </odoo>

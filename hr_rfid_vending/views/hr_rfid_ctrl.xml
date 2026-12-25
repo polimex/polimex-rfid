@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
 
         <record id="hr_rfid_ctrl_vending_prices_wiz" model="ir.ui.view">
             <field name="name">hr.rfid.ctrl.vending.settings.wiz</field>
@@ -11,6 +10,8 @@
                     <div>
                         <h3>Vending settings:</h3>
                         <group>
+                            <field name="company_id" invisible="1"/>
+                            <field name="pricelist_id" placeholder="Sales Price of the items" domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]"/>
                             <field name="show_price_timeout"/>
                             <field name="scale_factor"/>
                         </group>
@@ -86,5 +87,4 @@
             </field>
         </record>
 
-    </data>
 </odoo>

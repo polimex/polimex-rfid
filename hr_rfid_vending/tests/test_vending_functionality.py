@@ -186,7 +186,8 @@ class VendingController(VendingFlowMixin, RFIDController, HttpCase):
 
         # sale without card and without product
         self._sale_event(product=0, price_in_units=1, change_in_units=0, card_number='0000000000')
-        self.assertEqual(ctrl_id.cash_contained, 0.05)
+        # 0.05 of the sale and 0.05 loaded on the card at the beginning
+        self.assertEqual(ctrl_id.cash_contained, 0.10)
 
         self._check_no_commands()
 

@@ -34,6 +34,27 @@ class BalanceHistory(models.Model):
         readonly=True,
     )
 
+    recharge_balance_change = fields.Float(
+        string='Personal Balance Change',
+        readonly=True,
+        help="How much of the change was taken from, or returned to, the employee's personal balance. "
+             "The rest was company money. Empty for changes made before this was recorded.",
+    )
+
+    recharge_balance_result = fields.Float(
+        string='Personal Balance Result',
+        readonly=True,
+        help="How much the employee's personal balance was after the change. "
+             "Empty for changes made before this was recorded.",
+    )
+
+    balance_parts_known = fields.Boolean(
+        string='Personal Part Recorded',
+        readonly=True,
+        help="Set when the entry records how much of the change was the employee's own money. "
+             "Without it a reversal returns the whole amount to the company balance.",
+    )
+
     employee_id = fields.Many2one(
         'hr.employee',
         string='Employee',
@@ -55,6 +76,7 @@ class BalanceHistory(models.Model):
         'hr.rfid.vending.event',
         string='Event',
         ondelete='set null',
+        index='btree_not_null',
         readonly=True,
         help="Vending controller event that triggered the balance change (a sale or a sale reversal). Empty for manual operator adjustments.",
     )
@@ -76,16 +98,64 @@ class BalanceHistory(models.Model):
         help="Product matching the item sold by the vending controller for this entry — copied from the linked vending event so it survives event archiving.",
     )
 
+    kind = fields.Selection(
+        [
+            ('purchase', 'Purchase'),
+            ('reversal', 'Reversal'),
+            ('refill', 'Auto Refill'),
+            ('manual', 'By Hand'),
+        ],
+        readonly=True,
+        help="What changed the balance: an item bought, a purchase given back, the automatic refill, "
+             "or a person. Empty for changes made before this was recorded that can no longer be told apart.",
+    )
+
+    reversed_line_id = fields.Many2one(
+        'hr.rfid.vending.balance.history',
+        string='Reversed Purchase',
+        ondelete='set null',
+        index='btree_not_null',
+        readonly=True,
+        help="The purchase this change gave back.",
+    )
+
+    def _is_purchase(self):
+        """Kept in the line itself. A line without a kind (written before it was
+        kept, or by an import) is told by its event, while there is one."""
+        self.ensure_one()
+        return self.kind == 'purchase' or bool(
+            not self.kind and self.vending_event_id and self.balance_change < 0)
+
+    def _is_reversal(self):
+        """The same for the money of a purchase that came back."""
+        self.ensure_one()
+        return self.kind == 'reversal' or bool(
+            not self.kind and self.vending_event_id and self.balance_change > 0)
+
+    def _purchases(self):
+        """Those of the lines that are purchases: money taken by a sale that was
+        not given back, whenever it was given back."""
+        sales = self.filtered(lambda bh: bh.balance_change < 0 and bh._is_purchase())
+        # sudo: the reversal counts for whoever may see the purchase.
+        reversals = self.sudo().search([
+            ('balance_change', '>', 0),
+            '|', ('reversed_line_id', 'in', sales.ids),
+                 ('vending_event_id', 'in', sales.vending_event_id.ids),
+        ])
+        return sales.filtered(
+            lambda bh: bh not in reversals.reversed_line_id
+            and bh.vending_event_id not in reversals.vending_event_id
+        )
+
+    @api.depends('kind', 'balance_change', 'item_id', 'vending_event_id', 'person_responsible')
     def _compute_name(self):
         for it in self:
-            if it.vending_event_id and it.balance_change > 0:
-                # Reversal record — show "Reversal: Product" or "Reversal"
-                product = it.vending_event_id.item_sold_id.name or ''
+            if it._is_reversal():
+                # Reversal record - show "Reversal: Product" or "Reversal"
+                product = it.item_id.name or ''
                 it.name = _('Reversal: %s') % product if product else _('Reversal')
-            elif it.vending_event_id and it.vending_event_id.item_sold_id:
-                it.name = it.vending_event_id.item_sold_id.name
             else:
-                it.name = it.person_responsible.name
+                it.name = it.item_id.name or it.person_responsible.name
 
     @api.depends('vending_event_id.item_sold_id')
     def _compute_item_sold(self):

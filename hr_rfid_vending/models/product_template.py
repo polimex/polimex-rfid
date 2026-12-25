@@ -1,4 +1,4 @@
-from odoo import fields, models, api
+from odoo import models
 
 
 class ProductTemplate(models.Model):
@@ -12,20 +12,25 @@ class ProductTemplate(models.Model):
 
         # rec stands for record
         for rec in self:
-            old_list_price = rec.list_price
+            # sudo: whoever keeps the products need not have rights in the
+            # machines, and the machine must show the new price all the same.
+            item = rec.sudo()
+            # The rows stay when another firmware makes a machine keep its own
+            # prices: it is sent none, so no price can be refused for it.
+            machines = self.env['hr.rfid.ctrl.vending.row'].sudo().search([
+                '|', '|', '|',
+                    ('item1', '=', rec.id),
+                    ('item2', '=', rec.id),
+                    ('item3', '=', rec.id),
+                    ('item4', '=', rec.id),
+            ]).controller_id.filtered(lambda ctrl: ctrl._vending_has_price_table())
+            old_prices = {ctrl: ctrl._vending_item_price(item) for ctrl in machines}
             super(ProductTemplate, rec).write(vals)
-            new_list_price = rec.list_price
 
-            if old_list_price != new_list_price:
-                ret = self.env['hr.rfid.ctrl.vending.row'].search([
-                    '|', '|', '|',
-                        ('item1', '=', rec.id),
-                        ('item2', '=', rec.id),
-                        ('item3', '=', rec.id),
-                        ('item4', '=', rec.id),
-                ])
-                if len(ret) == 0:
-                    continue
-                for ctrl in ret:
-                    wiz = self.env['hr.rfid.ctrl.vending.settings'].with_context(active_ids=[ctrl.controller_id.id]).create({})
-                    wiz.save_settings()
+            for ctrl, old_price in old_prices.items():
+                # With a price list the machine may not use the Sales Price at
+                # all. Then nothing about it has changed.
+                if ctrl._vending_item_price(item) != old_price:
+                    wiz = self.env['hr.rfid.ctrl.vending.settings'].sudo().with_context(active_ids=[ctrl.id]).create({})
+                    wiz._write_price_table(changed=rec)
+        return True

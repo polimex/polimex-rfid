@@ -46,9 +46,12 @@ class Digest(models.Model):
                 ('create_date', '<', end),
                 ('employee_id.company_id', 'in', [company.id]),
             ])
-            record.kpi_hr_rfid_vending_refill_value = float_round(sum(h.balance_change for h in vending_history.filtered(lambda bh: bh.balance_change > 0)), 2)
-            record.kpi_hr_rfid_vending_sale_value = float_round(abs(sum(h.balance_change for h in vending_history.filtered(lambda bh: bh.balance_change < 0))), 2)
-            record.kpi_hr_rfid_vending_sale_count_value = len(vending_history.filtered(lambda bh: bh.balance_change < 0))
+            purchases = vending_history._purchases()
+            # Money added on a sale is the sale given back, not a refill.
+            refills = vending_history.filtered(lambda bh: bh.balance_change > 0 and not bh._is_reversal())
+            record.kpi_hr_rfid_vending_refill_value = float_round(sum(refills.mapped('balance_change')), 2)
+            record.kpi_hr_rfid_vending_sale_value = float_round(-sum(purchases.mapped('balance_change')), 2)
+            record.kpi_hr_rfid_vending_sale_count_value = len(purchases)
 
     def _compute_kpis_actions(self, company, user):
         res = super(Digest, self)._compute_kpis_actions(company, user)

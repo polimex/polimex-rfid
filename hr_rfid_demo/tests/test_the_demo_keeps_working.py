@@ -457,6 +457,70 @@ class TestTheDemoShowsTheVendingMachine(TransactionCase):
         )
 
 
+@tagged("post_install", "-at_install", "rfid_demo", "rfid_demo_vending")
+class TestTheDemoSellsAtThePriceOfTheMachine(TransactionCase):
+    """A demo sale reports the price the machine charges. At another one every
+    sale of the demo would leave a system event about the difference."""
+
+    def test_the_price_is_the_one_the_sale_is_charged_at(self):
+        """The coffee is 1.20, and 0.60 from the price list of the machine."""
+        if "hr.rfid.vending.event" not in self.env:
+            self.skipTest("the vending add-on is not installed")
+        prices = self.env["product.pricelist"].create(
+            {
+                "name": "Demo staff",
+                "item_ids": [
+                    (0, 0, {"applied_on": "3_global", "fixed_price": 0.60}),
+                ],
+            }
+        )
+        module = self.env["hr.rfid.webstack"].create(
+            {"name": "Demo prices", "serial": "558806"}
+        )
+        no_price = "0F0F" * 4
+        settings = "000000000000000F" + "0000000000000005"
+        machine = self.env["hr.rfid.ctrl"].create(
+            {
+                "name": "Demo prices",
+                "ctrl_id": 1,
+                "webstack_id": module.id,
+                "hw_version": "16",
+                "pricelist_id": prices.id,
+                "io_table": no_price * 18 + settings,
+            }
+        )
+        coffee = self.env["product.template"].create(
+            {"name": "Demo coffee", "list_price": 1.20}
+        )
+        machine.create_vending_rows()[0].item1 = coffee
+        Demo = self.env["hr.rfid.demo"]
+
+        self.assertEqual(Demo._demo_on_sale(machine), [(1, 12)])
+
+        # 0.80 was sent to the machine before the price list was changed.
+        machine.with_context(from_controller=True).io_table = (
+            "0F0F0F0F0F0F0100" + no_price * 17 + settings
+        )
+        self.assertEqual(Demo._demo_on_sale(machine), [(1, 16)])
+
+        # Who has 0.75 cannot buy it: 15 steps against 16.
+        buyer = self.env["hr.employee"].create({"name": "Demo buyer"})
+        card = self.env["hr.rfid.card"].create(
+            {
+                "number": "5588000007",
+                "card_input_type": "w34",
+                "employee_id": buyer.id,
+            }
+        )
+        coffee_sale = Demo._demo_sale_data(1, 16)
+        for balance, can_pay in ((0.75, False), (0.80, True)):
+            with self.subTest(balance=balance):
+                buyer.hr_rfid_vending_balance = balance
+                self.assertEqual(
+                    Demo._demo_can_pay(card, machine, coffee_sale), can_pay
+                )
+
+
 class _TheDemoLoginIsACustomerOfTheServices:
     """What the demo login's portal has, on a demo that was installed long ago."""
 
@@ -795,21 +859,19 @@ class TestTheDemoLoginHasAServiceRunning(
             fields.Datetime.to_datetime(self.params.get_param(SIMULATED_UNTIL)), since
         )
 
-    def test_a_service_for_the_very_same_period_does_not_stop_the_demo(self):
-        """Somebody trying the demo cancels the service the moment it is sold. The
-        system keeps one service per customer and period, so the same one cannot
-        be sold again - and the doors of the demo go on working."""
+    def test_a_service_cancelled_the_moment_it_was_sold_is_sold_again(self):
+        """Somebody trying the demo cancels the service at once. A cancelled
+        period may be sold again, so the demo customer has a service, and the
+        doors of the demo go on working."""
         with freeze_time(fields.Datetime.now()):
             self.Demo._cron_simulate()
             self._running().cancel_sale()
-            listed = self._in_the_portal()
             self.assertFalse(self._running())
 
-            with self.assertLogs(DEMO_LOG, level="WARNING") as said:
+            with self.assertNoLogs(DEMO_LOG, level="WARNING"):
                 self._the_task_runs_again()
 
-            self.assertIn("was not sold to the demo customer", said.output[0])
-            self.assertEqual(self._in_the_portal(), listed, "the same period again")
+            self.assertEqual(len(self._running()), 1)
             self.assertEqual(
                 fields.Datetime.to_datetime(self.params.get_param(SIMULATED_UNTIL)),
                 fields.Datetime.now(),

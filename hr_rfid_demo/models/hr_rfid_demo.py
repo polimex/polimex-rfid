@@ -688,11 +688,11 @@ class HrRfidDemo(models.AbstractModel):
 
         The sale may be refused - somebody trying the demo gave the customer
         permanent access or took the doors out of the access group (the till
-        says no), or the customer already has this service for the very same
-        period, cancelled (the database keeps one per period). Nothing is sold
-        then and the reason is logged; the rest of the demo goes on. While
-        the refusal lasts every run asks the till again, and each asking uses
-        up one of its sale numbers - hence the warning, every time.
+        says no), or another one was sold for the very same period meanwhile
+        (the database keeps one per period). Nothing is sold then and the
+        reason is logged; the rest of the demo goes on. While the refusal lasts
+        every run asks the till again, and each asking uses up one of its sale
+        numbers - hence the warning, every time.
         """
         if not badge or self._demo_services_not_over(badge):
             return
@@ -803,10 +803,10 @@ class HrRfidDemo(models.AbstractModel):
         """What the machine sells: (item number, price in the machine's units).
 
         The item number is the one the buyer presses (four to a row); the
-        price is the product's own, in the units the machine counts in. A
+        price is the one the machine charges, in the units it counts in. A
         price the machine cannot count is left out.
         """
-        scale = machine.scale_factor or 0
+        scale = machine._vending_scale()
         if not scale:
             return []
         on_sale = []
@@ -818,9 +818,11 @@ class HrRfidDemo(models.AbstractModel):
         for row in rows:
             for position in (1, 2, 3, 4):
                 item = row["item%d" % position]
-                units = round(item.list_price * 100 / scale) if item else 0
+                number = (row.row_num - 1) * 4 + position
+                price = machine._vending_sale_price(number, item) if item else 0
+                units = round(price * 100 / scale)
                 if 0 < units <= 0xFF:
-                    on_sale.append(((row.row_num - 1) * 4 + position, units))
+                    on_sale.append((number, units))
         return on_sale
 
     @api.model
@@ -860,9 +862,9 @@ class HrRfidDemo(models.AbstractModel):
     def _demo_can_pay(self, card, machine, data=NO_DATA):
         """Whether the card holder has the credit for the sale a report names."""
         units = int(data[6:8], 16) * 0x10 + int(data[8:10], 16)
-        price = units * machine.scale_factor / 100
+        # The credit comes in the machine's own steps, like the price.
         _as_sent, credit = card.employee_id.sudo().get_employee_balance(machine)
-        return credit >= price
+        return credit >= units
 
     @api.model
     def _demo_at_the_machine(self, employee, card, day, at_the_doors, machine):

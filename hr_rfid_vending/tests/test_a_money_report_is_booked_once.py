@@ -189,6 +189,23 @@ class TestAMoneyReportIsBookedOnce(VendingFlowMixin, RFIDController, HttpCase):
         self.assertTrue(fc(self._emp().hr_rfid_vending_balance, 0.40))
         self.assertEqual(self._sales_on_record(), 1)
 
+    def test_such_a_sale_is_booked_over_the_real_time_connection_too(self):
+        """Reported in a batch while nobody had the card, then again."""
+        self.module.action_ws_enable()
+        report = dict(self._a_sale(place=12), card=UNKNOWN_CARD)
+        self._over_real_time(report)
+        self.assertEqual(self._sales_on_record(), 0)
+        self.test_employee_id.hr_rfid_vending_add_to_balance(0.50)
+        self.test_card_employee.with_context(no_hardware_commands=True).number = (
+            UNKNOWN_CARD
+        )
+
+        for batch in (2, 3):
+            self._over_real_time(report, batch=batch)
+
+        self.assertTrue(fc(self._emp().hr_rfid_vending_balance, 0.40))
+        self.assertEqual(self._sales_on_record(), 1)
+
     def test_a_report_that_failed_here_is_booked_when_it_comes_again(self):
         """The first report of a sale ends in an error on our side, so the
         module keeps it and sends it again: the buyer is charged exactly once,

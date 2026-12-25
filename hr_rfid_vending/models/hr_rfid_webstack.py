@@ -15,6 +15,9 @@ import json
 import logging
 
 from odoo import fields, models
+from odoo.tools import format_amount
+
+from .hr_rfid_ctrl import ITEMS_PER_ROW
 
 _logger = logging.getLogger(__name__)
 
@@ -30,8 +33,7 @@ CASH_ON_CARD_ITEM = 99
 # has walked away from the machine.
 CREDIT_REQUEST_ANSWERED_WITHIN = datetime.timedelta(minutes=5)
 NO_CARD = "0000000000"
-# The rows of a machine's price table, four items to a row.
-ITEMS_PER_ROW = 4
+# The rows of a machine's price table that hold prices.
 PRICE_TABLE_ROWS = 18
 
 
@@ -159,17 +161,28 @@ class HrRfidWebstack(models.Model):
 
         :param book: the method that books this kind of report
         """
-        if self.env.context.get("ws_no_publish"):
-            # Inside the real-time batch, which keeps this account itself.
-            return book(controller, post_data)
         Dedup = self.env["hr.rfid.ws.dedup"]
         # The same key as the real-time channel, so a sale reported once
         # there and again here is still one sale.
-        claim_key = Dedup._claim_key(post_data["event"])
+        event = post_data["event"]
+        claim_key = Dedup._claim_key(event)
         if not claim_key:
             # Nothing to tell it from its repeat by: booked as it comes.
             return book(controller, post_data)
         key = (self.sudo(), controller.ctrl_id, *claim_key)
+        if (
+            event["event_n"] == SALE
+            and event["card"] != NO_CARD
+            and not self._hw_vending_card(event)
+        ):
+            # Told to the operator and paid by nobody: booked when the machine
+            # reports it again after its card has come to Odoo, whichever way.
+            answer = book(controller, post_data)
+            Dedup._release(*key)
+            return answer
+        if self.env.context.get("ws_no_publish"):
+            # Inside the real-time batch, which has claimed the report itself.
+            return book(controller, post_data)
         # Seen first: the usual repeat is answered without a refused INSERT,
         # which the database log would show as an error each time.
         if Dedup._seen(*key) or not Dedup._claim(*key):
@@ -258,17 +271,16 @@ class HrRfidWebstack(models.Model):
         return self.env["hr.rfid.vending.event"].sudo().create(values)
 
     @staticmethod
-    def _hw_vending_amount(controller, event, second=False):
-        """One of the two amounts a report carries, in money.
+    def _hw_vending_units(event, second=False):
+        """One of the two amounts a report carries, in steps of the machine.
 
         :param second: the second amount of the report (change, or the cash
                        put on a card) instead of the first (the price)
         """
         at = 10 if second else 6
-        units = int(event["dt"][at : at + 2], 16) * 0x10 + int(
+        return int(event["dt"][at : at + 2], 16) * 0x10 + int(
             event["dt"][at + 2 : at + 4], 16
         )
-        return (units * controller.scale_factor) / 100
 
     # ------------------------------------------------------------------
     # A card asks how much credit it has
@@ -365,24 +377,61 @@ class HrRfidWebstack(models.Model):
     def _hw_vending_sale(self, controller, post_data):
         event = post_data["event"]
         card = self._hw_vending_card(event)
-        if not card and event["card"] != NO_CARD:
-            # A card this company does not know: the core reports it.
-            return None
+        in_cash = event["card"] == NO_CARD
 
         item_number = int(event["dt"][4:6], 16)  # 00 0019 000c 0000
         # A record that arrives shifted by one field (000000 0003 000a): the
-        # item number sits where the low digits of the price should be. Where
-        # it came from is not known; carried over as it was.
+        # item number sits where the low digits of the price should be, and
+        # the price where the change should be. Where it came from is not
+        # known; carried over as it was. Item 0 with a price of its own is a
+        # sale without an item.
         shifted_item_number = int(event["dt"][8:10], 16)
-        reported_price = self._hw_vending_amount(controller, event)
+        reported = self._hw_vending_units(event)
         # Read whole even where it decides nothing: a report cut short is
         # refused as a whole, never booked on the half that could be read.
-        second_amount = self._hw_vending_amount(controller, event, second=True)
-        if item_number == 0 and shifted_item_number != 0 and second_amount != 0:
+        second_amount = self._hw_vending_units(event, second=True)
+        if (
+            item_number == 0
+            and event["dt"][6:8] == "00"
+            and shifted_item_number != 0
+            and second_amount != 0
+        ):
             item_number = shifted_item_number
+            reported = second_amount
 
         item = self.env["product.template"]
-        purchase_money = reported_price
+        purchase_money = controller._vending_money(
+            reported, controller._vending_scale()
+        )
+
+        def told_unpaid(item, money):
+            """No balance paid this sale: the operator reads whose card it was."""
+            told = {
+                "item": item.name or self.env._("Item %s", item_number),
+                "amount": format_amount(
+                    self.env, money, controller._vending_currency()
+                ),
+                "card": card.number or event["card"],
+                "time": event["time"],
+                "company": self.company_id.name,
+            }
+            self._hw_vending_sys_ev(
+                controller,
+                post_data,
+                self.env._(
+                    "%(item)s for %(amount)s was sold at %(time)s on card %(card)s, "
+                    "which belongs to no employee. No balance was charged for it.",
+                    **told,
+                )
+                if card
+                else self.env._(
+                    "%(item)s for %(amount)s was sold at %(time)s on card %(card)s, "
+                    "which is not among the cards of %(company)s. No balance was "
+                    "charged for it.",
+                    **told,
+                ),
+            )
+
         item_sold = None
         if item_number != 0:
             item_sold = item_number
@@ -390,6 +439,8 @@ class HrRfidWebstack(models.Model):
             position = (item_number - 1) % ITEMS_PER_ROW + 1
             if row_num < 1 or row_num > PRICE_TABLE_ROWS:
                 recorded = self._hw_vending_record(controller, post_data, card, "-1")
+                if not card and not in_cash:
+                    told_unpaid(item, purchase_money)
                 return self.check_for_unsent_cmd(200, recorded)
 
             rows = self.env["hr.rfid.ctrl.vending.row"].sudo()
@@ -412,26 +463,22 @@ class HrRfidWebstack(models.Model):
                         item_number,
                     ),
                 )
-            elif item.list_price >= 0:
-                # The price in the table is what the sale costs; a machine
-                # that reports another one is told on in the log.
-                purchase_money = item.list_price
-                if item.list_price != reported_price:
-                    self._hw_vending_sys_ev(
-                        controller,
-                        post_data,
-                        self.env._(
-                            "%(item)s costs %(price).2f in Odoo, but the machine "
-                            "reported a sale at %(reported).2f. The price in Odoo "
-                            "was charged.",
-                            item=item.name,
-                            price=item.list_price,
-                            reported=reported_price,
-                        ),
-                    )
+            else:
+                purchase_money, difference = controller._vending_charge(
+                    item_number,
+                    item,
+                    reported=reported,
+                    sold_at=self.get_ws_time(event),
+                    cash=in_cash,
+                )
+                if difference and (in_cash or card.employee_id):
+                    self._hw_vending_sys_ev(controller, post_data, difference)
 
             # TODO Reduce item quantity
 
+        if not card and not in_cash:
+            told_unpaid(item, purchase_money)
+            return self.check_for_unsent_cmd(200)
         if card:
             recorded = self._hw_vending_record(
                 controller,
@@ -443,6 +490,8 @@ class HrRfidWebstack(models.Model):
                 item_number=item_sold,
             )
             card.employee_id.hr_rfid_vending_purchase(purchase_money, recorded.id)
+            if not card.employee_id:
+                told_unpaid(item, purchase_money)
         else:
             # The same amount as a card sale: an item missing from the price
             # table counts at the price the machine reported, never as the
@@ -472,18 +521,65 @@ class HrRfidWebstack(models.Model):
 
     def _hw_vending_cash_on_card(self, controller, post_data):
         event = post_data["event"]
-        card = self._hw_vending_card(event)
-        if not card and event["card"] != NO_CARD:
-            # A card this company does not know: the core reports it.
+        if int(event["dt"][4:6], 16) != CASH_ON_CARD_ITEM or event["card"] == NO_CARD:
             return None
-        item_number = int(event["dt"][4:6], 16)
-        amount = self._hw_vending_amount(controller, event, second=True)
-        if card and item_number == CASH_ON_CARD_ITEM and amount > 0:
+        units = self._hw_vending_units(event, second=True)
+        if not units:
+            return None
+        card = self._hw_vending_card(event)
+        amount = controller._vending_money(
+            units, controller._vending_scale(self.get_ws_time(event))
+        )
+        if amount <= 0:
+            self._hw_vending_sys_ev(
+                controller,
+                post_data,
+                self.env._(
+                    "%(units)s units of cash were put on card %(card)s, but the Scale "
+                    "Factor of the machine is not known, so nothing was added to a "
+                    "balance or to the cash in the machine. Set the Scale Factor and "
+                    "add the amount to the balance by hand.",
+                    units=units,
+                    card=event["card"],
+                ),
+            )
+            return self.check_for_unsent_cmd(200)
+
+        # The machine kept the coins this credit was paid with: the firmware
+        # sends 50 only for credit from the coin mechanism.
+        controller.cash_contained += amount
+        recorded = None
+        if card:
             recorded = self._hw_vending_record(
                 controller, post_data, card, "50", transaction_price=amount
             )
-            card.employee_id.hr_rfid_vending_recharge_balance += (
-                recorded.transaction_price
+            card.employee_id.hr_rfid_vending_recharge_balance += amount
+        if not card.employee_id:
+            # The machine does not ask before it takes the coins, so only the
+            # operator can give them back.
+            told = {
+                "amount": format_amount(
+                    self.env, amount, controller._vending_currency()
+                ),
+                "card": card.number or event["card"],
+                "time": event["time"],
+                "company": self.company_id.name,
+            }
+            self._hw_vending_sys_ev(
+                controller,
+                post_data,
+                self.env._(
+                    "%(amount)s in cash was put at %(time)s on card %(card)s, which "
+                    "belongs to no employee. The cash is in the machine and in nobody's "
+                    "balance, so give it back to the person.",
+                    **told,
+                )
+                if card
+                else self.env._(
+                    "%(amount)s in cash was put at %(time)s on card %(card)s, which is "
+                    "not among the cards of %(company)s. The cash is in the machine "
+                    "and in nobody's balance, so give it back to the person.",
+                    **told,
+                ),
             )
-            return self.check_for_unsent_cmd(200, recorded)
-        return None
+        return self.check_for_unsent_cmd(200, recorded)

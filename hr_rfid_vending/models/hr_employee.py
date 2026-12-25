@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
-from odoo import api, fields, models, _
 from datetime import timedelta, datetime, time
-from decimal import Decimal
+
+from pytz import timezone, utc
+
+from odoo import api, fields, models
 
 
 class HrEmployee(models.Model):
@@ -60,7 +62,7 @@ Useful for employees with payment arrangements or trusted staff members.""",
 • Control: Prevents unlimited debt accumulation
 • Only active: When 'Allow Negative Balance' is enabled above
         
-Set to 0 for unlimited credit (not recommended).""",
+0 means no credit: the company balance does not go below zero.""",
         default=0.0,
         tracking=True,
         groups="hr_rfid_vending.group_customer",
@@ -113,8 +115,8 @@ Choose based on your organization's preferred spending control method.""",
     hr_rfid_vending_spent_today = fields.Monetary(
         string='Spent Today',
         compute='_compute_spend_today',
-        help="Amount already spent today based on the daily limit type setting. "
-             "Used to calculate remaining daily allowance.",
+        help="Purchases since midnight in the employee's time zone, or in the last 24 hours, "
+             "as the daily limit is set. A reversed purchase and a balance changed by hand do not count.",
         groups="hr_rfid_vending.group_customer",
     )
     hr_rfid_vending_current_balance = fields.Monetary(
@@ -144,10 +146,11 @@ Useful for providing regular employee refreshment allowances.""",
 
     hr_rfid_vending_refill_amount = fields.Monetary(
         string='Refill Amount',
-        help="""Amount to add during each auto-refill cycle.
-        
-• Fixed type: Exact amount added each month regardless of current balance
-• Up To type: Amount added to reach the maximum, never exceeding refill max
+        help="""Amount used during each auto-refill cycle.
+
+• Fixed type: The balance becomes exactly this amount, whatever was left from before
+• Up To type: This amount is added, but the balance never exceeds refill max
+• Personal debt: When the Self Recharge Balance is below zero, the refill covers that debt first and less is left on the balance
 • Currency: Uses company's default currency
 • Frequency: Applied according to company auto-refill schedule
         
@@ -162,10 +165,11 @@ Set the monthly allowance amount for this employee.""",
         string='Refill Type',
         help="""How the auto-refill amount is applied to the employee's balance.
         
-• Fixed: Always adds the refill amount, regardless of current balance
-  - Example: If refill amount is 50, always adds 50 each month
-• Up To: Adds money only to reach the maximum, never exceeding refill max
-  - Example: If refill max is 100 and current balance is 30, adds 50 (not full refill amount)
+• Fixed: Sets the balance to the refill amount, up or down
+  - Example: If refill amount is 50, the balance is 50 after each refill, whether 10 or 70 were left
+• Up To: Adds the refill amount, never exceeding refill max
+  - Example: If refill amount is 50 and refill max is 100, a balance of 30 becomes 80 and a balance of 70 becomes 100
+• Both: A personal debt is covered first. If refill amount is 10 and the employee owes 25 of their own money, the balance stays 0 and 15 are still owed
         
 Choose based on whether you want fixed allowances or balance limits.""",
         default='fixed',
@@ -212,38 +216,46 @@ Prevents over-funding employee vending accounts.""",
         for e in self:
             e.hr_rfid_vending_current_balance = e.get_employee_balance()
 
-    @api.depends('hr_rfid_vending_balance_history')
+    @api.depends('daily_limit_type',
+                 'tz',
+                 'hr_rfid_vending_balance_history.balance_change',
+                 'hr_rfid_vending_balance_history.vending_event_id',
+                 'hr_rfid_vending_balance_history.kind')
     def _compute_spend_today(self):
-        BalanceHistory = self.env['hr.rfid.vending.balance.history']
+        # sudo: the machine is answered with this number, so a person who sees
+        # only their own department's history must be shown the same one.
+        histories = self.env['hr.rfid.vending.balance.history'].sudo()
         for e in self:
-            if e.daily_limit_type == 'last_24':
-                result = BalanceHistory._read_group(
-                    domain=[
-                        ('employee_id', '=', e.id),
-                        ('balance_change', '<', 0),
-                        ('create_date', '>=', fields.Datetime.now() - timedelta(hours=24)),
-                        ('create_date', '<=', fields.Datetime.now()),
-                    ],
-                    aggregates=['balance_change:sum'],
-                )
-            else:
-                result = BalanceHistory._read_group(
-                    domain=[
-                        ('employee_id', '=', e.id),
-                        ('balance_change', '<', 0),
-                        ('create_date', '>=', datetime.combine(fields.Date.today(), time(0, 0, 0))),
-                        ('create_date', '<=', datetime.combine(fields.Date.today(), time(23, 59, 59))),
-                    ],
-                    aggregates=['balance_change:sum'],
-                )
-            e.hr_rfid_vending_spent_today = abs(result[0][0] or 0)
+            lines = histories.search([
+                ('employee_id', '=', e._origin.id),
+                ('create_date', '>=', e._vending_limit_period_start()),
+            ])
+            e.hr_rfid_vending_spent_today = -sum(lines._purchases().mapped('balance_change'))
+
+    def _vending_limit_period_start(self):
+        """Since when purchases count towards the daily limit, in UTC.
+
+        The calendar day is the person's own: it starts at midnight in their
+        time zone.
+        """
+        self.ensure_one()
+        now = fields.Datetime.now()
+        if self.daily_limit_type == 'last_24':
+            return now - timedelta(hours=24)
+        own_time = timezone(self.tz or 'UTC')
+        today = utc.localize(now).astimezone(own_time).date()
+        midnight = own_time.localize(datetime.combine(today, time.min))
+        return midnight.astimezone(utc).replace(tzinfo=None)
+
+    def _vending_credit_limit(self):
+        """How far below zero the company balance may go."""
+        self.ensure_one()
+        return abs(self.hr_rfid_vending_limit) if self.hr_rfid_vending_negative_balance else 0
 
     def get_employee_balance(self, controller=None):
         self.ensure_one()
         # Get Main balance
-        balance = self.hr_rfid_vending_balance
-        if self.hr_rfid_vending_negative_balance is True:
-            balance += self.hr_rfid_vending_limit
+        balance = self.hr_rfid_vending_balance + self._vending_credit_limit()
         if self.hr_rfid_vending_in_attendance is True and self.attendance_state == 'checked_out':
             if controller is None:
                 return 0
@@ -270,28 +282,40 @@ Prevents over-funding employee vending accounts.""",
 
         return controller._convert_balance_to_ctrl(balance)
 
-    def hr_rfid_vending_add_to_balance(self, value: float, ev: int = 0):
+    def hr_rfid_vending_add_to_balance(self, value: float, ev: int = 0, personal: float = 0.0, **line):
         """
         Add to the balance of an employee
+
+        What the company balance cannot carry (below zero, or below the credit
+        limit when one is allowed) goes to the personal balance, and company
+        money first covers what is owed on the personal one. The history line
+        keeps how much of the change ended up there.
+
         :param value: How much to add/subtract to/from the balance. Can be a positive or negative number.
         :param ev: Event id, ignored if 0
-        :return: Balance history if successful
+        :param personal: How much of the value is the person's own money
+        :param line: More values of the history line. Without a kind it is a purchase or a
+            reversal when there is an event, by the sign of the value, and by hand otherwise
+        :return: The balance history lines, one per employee
         """
+        if 'kind' not in line:
+            line['kind'] = ('purchase' if value <= 0 else 'reversal') if ev > 0 else 'manual'
         bh_ids = self.env['hr.rfid.vending.balance.history']
         for e in self:
-            new_vend_balance = e.hr_rfid_vending_balance + value
-            new_recharge_balance = e.hr_rfid_vending_recharge_balance
-            if new_vend_balance < 0 and abs(new_vend_balance) > abs(e.hr_rfid_vending_limit):
-                new_recharge_balance -= abs(new_vend_balance) - abs(e.hr_rfid_vending_limit)
-                new_vend_balance = -abs(e.hr_rfid_vending_limit)
+            old_recharge_balance = e.hr_rfid_vending_recharge_balance
+            new_vend_balance = e.hr_rfid_vending_balance + value - personal
+            new_recharge_balance = old_recharge_balance
+            credit_limit = e._vending_credit_limit()
+            if new_vend_balance < -credit_limit:
+                new_recharge_balance += new_vend_balance + credit_limit
+                new_vend_balance = -credit_limit
             # Get from vending balance to self balance if self balance is negative. Not usual case!
             if new_vend_balance > 0 and new_recharge_balance < 0:
-                if abs(new_recharge_balance) <= new_vend_balance:
-                    new_vend_balance += new_recharge_balance
-                    new_recharge_balance = 0
-                elif abs(new_recharge_balance) > new_vend_balance:
-                    new_vend_balance = 0
-                    new_recharge_balance += new_vend_balance
+                covered = min(new_vend_balance, -new_recharge_balance)
+                new_vend_balance -= covered
+                new_recharge_balance += covered
+            # After the company money: their own must not pay a debt it covers.
+            new_recharge_balance += personal
 
             e.write({
                 'hr_rfid_vending_balance': new_vend_balance,
@@ -302,19 +326,25 @@ Prevents over-funding employee vending accounts.""",
                 'balance_change': value,
                 'employee_id': e.id,
                 'balance_result': e.hr_rfid_vending_balance,
+                'recharge_balance_change': new_recharge_balance - old_recharge_balance,
+                'recharge_balance_result': new_recharge_balance,
+                'balance_parts_known': True,
+                **line,
             }
             if ev > 0:
                 bh_dict['vending_event_id'] = ev
             bh_ids += self.env['hr.rfid.vending.balance.history'].create(bh_dict)
         return bh_ids
 
-    def hr_rfid_vending_set_balance(self, value: float, max_add: float = 0, min_add: float = 0, ev: int = 0):
+    def hr_rfid_vending_set_balance(self, value: float, max_add: float = 0, min_add: float = 0, ev: int = 0,
+                                    **line):
         """
         Set an employee's balance to a specific number, with the option of max_add
         :param value:
         :param max_add:
         :param min_add:
         :param ev: Event id, ignored if 0
+        :param line: More values of the history line
         :return: Balance history on success
         """
         bh_ids = self.env['hr.rfid.vending.balance.history']
@@ -324,7 +354,7 @@ Prevents over-funding employee vending accounts.""",
                 val = max_add
             if min_add != 0 and val < min_add:
                 val = min_add
-            bh_ids += c.hr_rfid_vending_add_to_balance(val, ev)
+            bh_ids += c.hr_rfid_vending_add_to_balance(val, ev, **line)
         return bh_ids
 
     def hr_rfid_vending_purchase(self, cost: float, ev: int = 0):
@@ -334,4 +364,4 @@ Prevents over-funding employee vending accounts.""",
         :param ev: Event id, ignored if 0
         :return: Balance history on success
         """
-        return self.hr_rfid_vending_add_to_balance(-cost, ev)
+        return self.hr_rfid_vending_add_to_balance(-cost, ev, kind='purchase')
