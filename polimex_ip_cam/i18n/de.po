@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 16:33+0000\n"
-"PO-Revision-Date: 2026-12-25 21:09\n"
+"PO-Revision-Date: 2026-12-26 01:51\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: Polimex Team\n"
 "Language: de\n"
@@ -60,6 +60,40 @@ msgstr "%s Lesegeräte"
 
 #. module: polimex_ip_cam
 #: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid ". Check its address and port; then the plates are sent by themselves."
+msgstr ""
+". Prüfen Sie Adresse und Port der Kamera; danach werden die Kennzeichen von "
+"selbst gesendet."
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "; tell your administrator."
+msgstr "; informieren Sie Ihren Administrator."
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid ""
+"<span invisible=\"plates_failing_since or not plates_silent_since or plates_stopped_count or plates_reason\">They are sent by themselves when it does.</span>\n"
+"                            <span invisible=\"plates_failing_since or not plates_silent_since or plates_stopped_count or not plates_reason\">They are sent by themselves when it is ready.</span>\n"
+"                            <span invisible=\"plates_failing_since or plates_silent_since or plates_stopped_count\">They are sent by themselves; if the camera refuses a plate, Show Plates says why.</span>"
+msgstr ""
+"<span invisible=\"plates_failing_since or not plates_silent_since or plates_stopped_count or plates_reason\">Sie werden von selbst gesendet, sobald sie antwortet.</span>\n"
+"                            <span invisible=\"plates_failing_since or not plates_silent_since or plates_stopped_count or not plates_reason\">Sie werden von selbst gesendet, sobald sie bereit ist.</span>\n"
+"                            <span invisible=\"plates_failing_since or plates_silent_since or plates_stopped_count\">Sie werden von selbst gesendet; wenn die Kamera ein Kennzeichen ablehnt, zeigt „Kennzeichen anzeigen“ den Grund.</span>"
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid ""
+"<span invisible=\"plates_failing_since or not plates_stopped_count or "
+"plates_stopped_count == plates_waiting_count\">The others are sent by "
+"themselves.</span>"
+msgstr ""
+"<span invisible=\"plates_failing_since or not plates_stopped_count or "
+"plates_stopped_count == plates_waiting_count\">Die übrigen werden "
+"automatisch gesendet.</span>"
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
 msgid "<span>Last online: </span>"
 msgstr "<span>Zuletzt online: </span>"
 
@@ -72,6 +106,15 @@ msgid ""
 msgstr ""
 "An dieser Adresse antwortet ein ANDERES Gerät: Es meldet Seriennummer "
 "%(got)s, dieser Datensatz besagt %(want)s."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__plates_next_try
+msgid ""
+"A camera that does not answer, or cannot be asked, is not sent plates before"
+" this."
+msgstr ""
+"Einer Kamera, die nicht antwortet oder nicht abgefragt werden kann, werden "
+"vor diesem Zeitpunkt keine Kennzeichen gesendet."
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -1324,6 +1367,16 @@ msgid "America/Yellowknife"
 msgstr "America/Yellowknife"
 
 #. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "An error in the program stops them since"
+msgstr "Ein Fehler im Programm verhindert das Senden seit"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__plates_answer
+msgid "Answer of the Camera"
+msgstr "Antwort der Kamera"
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__tz__antarctica/casey
 msgid "Antarctica/Casey"
 msgstr "Antarctica/Casey"
@@ -1890,6 +1943,12 @@ msgid "Asia/Yerevan"
 msgstr "Asia/Yerevan"
 
 #. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "Ask a CCTV manager to put it right and send them."
+msgstr ""
+"Bitten Sie einen CCTV-Manager, das Problem zu beheben und sie zu senden."
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__tz__atlantic/azores
 msgid "Atlantic/Azores"
 msgstr "Atlantic/Azores"
@@ -2093,6 +2152,17 @@ msgstr "Authentifizierung"
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera_command__command_type__barrier_control
 msgid "Barrier Control"
 msgstr "Schrankensteuerung"
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
+"Because of an error in the program not all plates of %(cameras)s are being "
+"sent. Tell your administrator; the error is in the server log."
+msgstr ""
+"Wegen eines Fehlers im Programm werden nicht alle Kennzeichen von "
+"%(cameras)s gesendet. Informieren Sie Ihren Administrator; der Fehler steht "
+"im Serverprotokoll."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__behind_nat
@@ -3391,6 +3461,20 @@ msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Font-Awesome-Symbol, z. B. fa-tasks"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__waiting_told
+msgid ""
+"For which reason somebody was already told that this change does not reach "
+"the camera: it does not answer about it or is not ready, it refuses it, or "
+"the sending itself fails. For another reason he is told again. Restart "
+"Sending begins anew."
+msgstr ""
+"Aus welchem Grund bereits jemand darüber informiert wurde, dass diese "
+"Änderung die Kamera nicht erreicht: Sie antwortet darauf nicht oder ist "
+"nicht bereit, sie lehnt sie ab, oder das Senden selbst schlägt fehl. Bei "
+"einem anderen Grund wird die Person erneut informiert. „Senden neu starten“ "
+"beginnt von vorn."
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__lp_record_shape__full
 msgid "Full record"
 msgstr "Vollständiger Datensatz"
@@ -3525,12 +3609,14 @@ msgstr "Hongkong"
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__retry_count
 msgid ""
-"How many times this command has been retried. Capped at 5 - beyond that the "
-"command stays in Error state and must be re-sent manually."
+"How many times the camera refused this command. After the last automatic try"
+" the command stays in Error state and must be re-sent manually. A camera "
+"that does not answer is not counted: the command waits for it."
 msgstr ""
-"Wie oft dieser Befehl erneut versucht wurde. Auf 5 begrenzt - darüber hinaus"
-" bleibt der Befehl im Status „Fehler“ und muss manuell erneut gesendet "
-"werden."
+"Wie oft die Kamera diesen Befehl abgelehnt hat. Nach dem letzten "
+"automatischen Versuch bleibt der Befehl im Status „Fehler“ und muss manuell "
+"erneut gesendet werden. Eine Kamera, die nicht antwortet, wird nicht "
+"mitgezählt: Der Befehl wartet auf sie."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_discovery_line__http_port
@@ -3568,6 +3654,11 @@ msgstr "IP-CCTV-Kamera"
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__integration_type__cctv_nvr
 msgid "IP CCTV Network Video Recorder"
 msgstr "IP-CCTV-Netzwerkvideorekorder"
+
+#. module: polimex_ip_cam
+#: model:ir.actions.server,name:polimex_ip_cam.ir_cron_send_waiting_plates_ir_actions_server
+msgid "IP cameras: send the plates that are waiting"
+msgstr "IP-Kameras: wartende Kennzeichen senden"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__tz__iceland
@@ -3785,14 +3876,18 @@ msgstr ""
 msgid ""
 "Lifecycle of the command - New: queued, not yet sent. In Progress: handler "
 "is currently delivering. Done: camera acknowledged. Error: delivery failed "
-"(see Response Data). Use the Restart Sending server action to requeue an "
-"Error command."
+"(see Response Data). Replaced: never sent, a newer command took its place. A"
+" plate that did not reach the camera is sent again by itself; use the "
+"Restart Sending server action to requeue any other Error command."
 msgstr ""
 "Lebenszyklus des Befehls - Neu: in die Warteschlange eingereiht, noch nicht "
 "gesendet. In Bearbeitung: Der Handler stellt den Befehl gerade zu. Erledigt:"
 " Die Kamera hat den Empfang bestätigt. Fehler: Zustellung fehlgeschlagen "
-"(siehe Antwortdaten). Verwenden Sie die Serveraktion „Senden neu starten“, "
-"um einen Befehl mit Fehler erneut in die Warteschlange einzureihen."
+"(siehe Antwortdaten). Ersetzt: nie gesendet, ein neuerer Befehl ist an seine"
+" Stelle getreten. Ein Kennzeichen, das die Kamera nicht erreicht hat, wird "
+"automatisch erneut gesendet; verwenden Sie die Serveraktion „Senden neu "
+"starten“, um jeden anderen Befehl mit Fehler erneut in die Warteschlange "
+"einzureihen."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_rfid_rel__card_id
@@ -3988,6 +4083,16 @@ msgid "Next Activity Type"
 msgstr "Nächster Aktivitätstyp"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__retry_on
+msgid "Next Try"
+msgstr "Nächster Versuch"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera_command__waiting_told__silent
+msgid "No Answer"
+msgstr "Keine Antwort"
+
+#. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid "No camera API for brand '%s'."
@@ -4034,6 +4139,11 @@ msgstr ""
 "beantwortet."
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__plates_nobody_told_on
+msgid "Nobody Told On"
+msgstr "Niemand informiert am"
+
+#. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid ""
@@ -4041,6 +4151,11 @@ msgid ""
 msgstr ""
 "Auch keine der vereinfachten Varianten war erfolgreich - senden Sie diesen "
 "Bericht an den Support."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera_command__waiting_told__failing
+msgid "Not Sent"
+msgstr "Nicht gesendet"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__connection_status__unknown
@@ -4107,6 +4222,28 @@ msgstr "Anzahl der Nachrichten mit Zustellfehler"
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera_discovery_line__brand__onvif_generic
 msgid "ONVIF (generic)"
 msgstr "ONVIF (generic)"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__plates_stopped_count
+msgid ""
+"Of the Plates Not Sent Yet, those the camera refused too many times: they "
+"wait for Send Now. Computed from the Camera Commands without a Next Try; it "
+"cannot be searched or summed."
+msgstr ""
+"Von den noch nicht gesendeten Kennzeichen diejenigen, die die Kamera zu oft "
+"abgelehnt hat: Sie warten auf „Jetzt senden“. Wird aus den Kamerabefehlen "
+"ohne nächsten Versuch berechnet; es kann weder danach gesucht noch darüber "
+"summiert werden."
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
+"Of this nobody could be told: no user follows the camera and no CCTV manager"
+" may open it. Add a follower."
+msgstr ""
+"Darüber konnte niemand informiert werden: Kein Benutzer folgt der Kamera, "
+"und kein CCTV-Manager darf sie öffnen. Fügen Sie einen Follower hinzu."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__event_address_key__serial
@@ -4431,6 +4568,11 @@ msgid "Plate Removed from List"
 msgstr "Kennzeichen aus der Liste entfernt"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__taken_off
+msgid "Plate Taken Off"
+msgstr "Kennzeichen entfernt"
+
+#. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid "Plate list sync"
@@ -4455,6 +4597,48 @@ msgid "Plate number removed from list successfully."
 msgstr "Kennzeichen erfolgreich aus der Liste entfernt."
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__plate_numbers
+msgid "Plates"
+msgstr "Kennzeichen"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__plates_next_try
+msgid "Plates Next Try"
+msgstr "Nächster Kennzeichenversuch"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__plates_silent_since
+msgid "Plates Not Answered Since"
+msgstr "Kennzeichen unbeantwortet seit"
+
+#. module: polimex_ip_cam
+#: model:mail.activity.type,name:polimex_ip_cam.mail_activity_plates_not_sent
+msgid "Plates Not Sent"
+msgstr "Nicht gesendete Kennzeichen"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__plates_stopped_count
+msgid "Plates Not Sent Any More"
+msgstr "Nicht mehr gesendete Kennzeichen"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__plates_waiting_count
+msgid "Plates Not Sent Yet"
+msgstr "Noch nicht gesendete Kennzeichen"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__plates_waiting_count
+msgid ""
+"Plates whose latest change has not reached the camera yet. Until then the "
+"camera goes by what it was told before. Computed from the Camera Commands "
+"that have a Waiting Since; it cannot be searched or summed."
+msgstr ""
+"Kennzeichen, deren letzte Änderung die Kamera noch nicht erreicht hat. Bis "
+"dahin richtet sich die Kamera nach dem, was ihr zuvor mitgeteilt wurde. Wird"
+" aus den Kamerabefehlen berechnet, bei denen „Wartet seit“ gesetzt ist; es "
+"kann weder danach gesucht noch darüber summiert werden."
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__tz__poland
 msgid "Poland"
 msgstr "Poland"
@@ -4477,6 +4661,11 @@ msgid ""
 msgstr ""
 "Probleme stehen zuerst, Details darunter. Kopieren Sie\n"
 "                        den Bericht, wenn Sie ihn aufbewahren oder senden müssen."
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "Put it right and press Send Now."
+msgstr "Beheben Sie das Problem und drücken Sie „Jetzt senden“."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_rfid_rel__card_id
@@ -4538,11 +4727,6 @@ msgstr ""
 "Support/Diagnose)."
 
 #. module: polimex_ip_cam
-#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__response_data
-msgid "Raw response returned by the camera, kept for audit / debugging."
-msgstr "Rohantwort der Kamera, gespeichert für Auditierung / Fehlersuche."
-
-#. module: polimex_ip_cam
 #: model:ir.model,name:polimex_ip_cam.model_hr_rfid_reader
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__reader_ids
 msgid "Reader"
@@ -4552,6 +4736,11 @@ msgstr "Lesegerät"
 #: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
 msgid "Readers"
 msgstr "Lesegeräte"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera_command__waiting_told__refused
+msgid "Refused"
+msgstr "Abgelehnt"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__old_address_refused_at
@@ -4577,6 +4766,11 @@ msgstr "Whitelist neu laden"
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera_command__command_type__remove_plate
 msgid "Remove Plate"
 msgstr "Kennzeichen entfernen"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera_command__state__replaced
+msgid "Replaced"
+msgstr "Ersetzt"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_diagnostic__report
@@ -4614,8 +4808,8 @@ msgstr "Anzahl Wiederholungsversuche"
 #. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera_command.py:0
-msgid "Retry count cannot exceed 5."
-msgstr "Die Anzahl der Wiederholungsversuche darf 5 nicht überschreiten."
+msgid "Retry count cannot exceed %(limit)s."
+msgstr "Die Anzahl Wiederholungsversuche darf %(limit)s nicht überschreiten."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__message_has_sms_error
@@ -4634,6 +4828,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
 msgid "Self-Test"
 msgstr "Selbsttest"
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "Send Now"
+msgstr "Jetzt senden"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__plates_failing_since
+msgid "Sending Plates Fails Since"
+msgstr "Kennzeichenversand fehlerhaft seit"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__event_address_key
@@ -4655,6 +4859,11 @@ msgstr "Servereinstellungen"
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__server_setup
 msgid "Server Setup"
 msgstr "Servereinrichtung"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__set_back
+msgid "Set Back"
+msgstr "Zurückgestellt"
 
 #. module: polimex_ip_cam
 #: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
@@ -4699,8 +4908,47 @@ msgstr ""
 
 #. module: polimex_ip_cam
 #: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "Show Plates"
+msgstr "Kennzeichen anzeigen"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__plates_silence_told
+msgid "Silence Told"
+msgstr "Ausbleibende Antwort gemeldet"
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
 msgid "Since"
 msgstr "Seit"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__plates_failing_since
+msgid ""
+"Since when an error in the program stops the sending of plates to this "
+"camera, or its address cannot be used. Empty while they are sent."
+msgstr ""
+"Seit wann ein Fehler im Programm das Senden der Kennzeichen an diese Kamera "
+"verhindert oder ihre Adresse nicht verwendet werden kann. Leer, solange die "
+"Kennzeichen gesendet werden."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__plates_silent_since
+msgid ""
+"Since when the camera does not answer when it is sent plates. Empty while it"
+" answers."
+msgstr ""
+"Seit wann die Kamera nicht antwortet, wenn ihr Kennzeichen gesendet werden. "
+"Leer, solange sie antwortet."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__waiting_since
+msgid ""
+"Since when this change of the plate list is waiting to reach the camera. "
+"Empty once the camera has it or a newer command took its place."
+msgstr ""
+"Seit wann diese Änderung der Kennzeichenliste darauf wartet, die Kamera zu "
+"erreichen. Leer, sobald die Kamera sie erhalten hat oder ein neuerer Befehl "
+"an ihre Stelle getreten ist."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__tz__singapore
@@ -4740,12 +4988,21 @@ msgid "Snapshot retrieved and stored successfully."
 msgstr "Schnappschuss erfolgreich abgerufen und gespeichert."
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__plates_silence_told
+msgid ""
+"Somebody was already told that the camera does not answer when it is sent "
+"plates. Begins anew when it answers."
+msgstr ""
+"Es wurde bereits jemand darüber informiert, dass die Kamera nicht antwortet,"
+" wenn ihr Kennzeichen gesendet werden. Beginnt von vorn, sobald sie "
+"antwortet."
+
+#. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera_command.py:0
-msgid "Split into two smaller commands to isolate the refused plate(s)."
+msgid "Split into two smaller commands, which are sent in its place."
 msgstr ""
-"In zwei kleinere Befehle aufteilen, um das/die abgelehnte(n) Kennzeichen zu "
-"isolieren."
+"In zwei kleinere Befehle aufgeteilt, die an seiner Stelle gesendet werden."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__state
@@ -4816,6 +5073,22 @@ msgstr "Die Kamera hat auf die Bildanfrage mit einem leeren Bild geantwortet."
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid ""
+"The camera answers, but refuses the latest changes of its plates: a stopped "
+"plate may still open, and a plate with access may not be let in. Press Show "
+"Plates on the camera to read what it answered, put it right and press Send "
+"Now. By itself a refused plate is sent only a few times more."
+msgstr ""
+"Die Kamera antwortet, lehnt aber die letzten Änderungen ihrer Kennzeichen "
+"ab: Ein gestopptes Kennzeichen öffnet möglicherweise weiterhin, und ein "
+"Kennzeichen mit Zutritt wird möglicherweise nicht eingelassen. Drücken Sie "
+"bei der Kamera „Kennzeichen anzeigen“, um ihre Antwort zu lesen, beheben Sie"
+" das Problem und drücken Sie „Jetzt senden“. Von selbst wird ein abgelehntes"
+" Kennzeichen nur noch wenige Male gesendet."
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
 "The camera clock is off by about %(sec)s seconds - recognitions will carry "
 "the wrong time."
 msgstr ""
@@ -4839,10 +5112,60 @@ msgstr ""
 "zu verwenden)."
 
 #. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "The camera could not be asked since"
+msgstr "Kamera nicht abfragbar seit"
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera_command.py:0
+msgid "The camera could not be asked: %(error)s"
+msgstr "Die Kamera konnte nicht abgefragt werden: %(error)s"
+
+#. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid "The camera did not answer as expected: %(status)s %(error)s"
 msgstr "Die Kamera hat nicht wie erwartet geantwortet: %(status)s %(error)s"
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera_command.py:0
+msgid "The camera did not answer: %(error)s"
+msgstr "Die Kamera hat nicht geantwortet: %(error)s"
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "The camera does not answer since"
+msgstr "Die Kamera antwortet nicht seit"
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
+"The camera does not answer, so the latest changes of its plates have not "
+"reached it: a stopped plate may still open, and a plate with access may not "
+"be let in. Check its power, network and address; the changes are sent by "
+"themselves when it answers."
+msgstr ""
+"Die Kamera antwortet nicht, daher haben die letzten Änderungen ihrer "
+"Kennzeichen sie nicht erreicht: Ein gestopptes Kennzeichen öffnet "
+"möglicherweise weiterhin, und ein Kennzeichen mit Zutritt wird "
+"möglicherweise nicht eingelassen. Prüfen Sie Stromversorgung, Netzwerk und "
+"Adresse der Kamera; die Änderungen werden automatisch gesendet, sobald sie "
+"antwortet."
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera_command.py:0
+msgid "The camera does not hold these plates."
+msgstr "Die Kamera hat diese Kennzeichen nicht gespeichert."
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid "The camera does not take its plates"
+msgstr "Die Kamera nimmt ihre Kennzeichen nicht an"
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -4864,6 +5187,32 @@ msgstr ""
 "Die Kamera enthält %(cam)s Kennzeichen, während dieses System %(odoo)s "
 "erfasst - aktualisieren Sie die Kennzeichenliste, sobald der Schreibpfad "
 "funktioniert."
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
+"The camera is not ready and answers \"%(answer)s\", so the latest changes of"
+" its plates have not reached it: a stopped plate may still open, and a plate"
+" with access may not be let in. If this goes on, restart the camera; the "
+"changes are sent by themselves when it is ready."
+msgstr ""
+"Die Kamera ist nicht bereit und antwortet „%(answer)s“, daher haben die "
+"letzten Änderungen ihrer Kennzeichen sie nicht erreicht: Ein gesperrtes "
+"Kennzeichen kann noch öffnen, und ein Kennzeichen mit Zutritt wird "
+"möglicherweise nicht eingelassen. Wenn dies anhält, starten Sie die Kamera "
+"neu; die Änderungen werden von selbst gesendet, sobald sie bereit ist."
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "The camera is not ready since"
+msgstr "Kamera nicht bereit seit"
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera_command.py:0
+msgid "The camera is not ready: %(error)s"
+msgstr "Die Kamera ist nicht bereit: %(error)s"
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -4902,8 +5251,13 @@ msgstr ""
 "hinzugefügt."
 
 #. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "The camera refused"
+msgstr "Die Kamera hat abgelehnt"
+
+#. module: polimex_ip_cam
 #. odoo-python
-#: code:addons/polimex_ip_cam/models/cctv_camera_command.py:0
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid ""
 "The camera refused part of the plate record and the record was sent again "
 "without it. From now on plates go to this camera as: %(shape)s. Entry and "
@@ -4930,6 +5284,18 @@ msgstr ""
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_diagnostic__camera_id
 msgid "The camera this self-test was run against."
 msgstr "Die Kamera, gegen die dieser Selbsttest ausgeführt wurde."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__taken_off
+msgid ""
+"The camera took the plate off in order to change it and did not take the new"
+" record, so a plate with access is not let in. Such a command is sent again "
+"a minute later, once."
+msgstr ""
+"Die Kamera hat das Kennzeichen entfernt, um es zu ändern, und den neuen "
+"Datensatz nicht angenommen, sodass ein Kennzeichen mit Zutritt nicht "
+"eingelassen wird. Ein solcher Befehl wird eine Minute später einmal erneut "
+"gesendet."
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -4985,6 +5351,51 @@ msgid "The event destination cannot be read: %(error)s"
 msgstr "Das Ereignisziel kann nicht gelesen werden: %(error)s"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__set_back
+msgid ""
+"The last try of this command came to no end: the camera took it and gave no "
+"answer or was not ready, or it could not be sent. The other commands go "
+"before it, and a list of plates the camera does not answer about for a "
+"second time is sent in two halves."
+msgstr ""
+"Der letzte Versuch dieses Befehls führte zu keinem Ergebnis: Die Kamera nahm"
+" ihn entgegen und gab keine Antwort oder war nicht bereit, oder er konnte "
+"nicht gesendet werden. Die anderen Befehle werden vor ihm ausgeführt, und "
+"eine Kennzeichenliste, zu der die Kamera zum zweiten Mal nicht antwortet, "
+"wird in zwei Hälften gesendet."
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
+"The latest changes of the plates cannot be sent to the camera because of an "
+"error in the program: a stopped plate may still open, and a plate with "
+"access may not be let in. Tell your administrator; the error is in the "
+"server log. The changes are tried again every few minutes."
+msgstr ""
+"Die letzten Änderungen der Kennzeichen können wegen eines Fehlers im "
+"Programm nicht an die Kamera gesendet werden: Ein gestopptes Kennzeichen "
+"öffnet möglicherweise weiterhin, und ein Kennzeichen mit Zutritt wird "
+"möglicherweise nicht eingelassen. Informieren Sie Ihren Administrator; der "
+"Fehler steht im Serverprotokoll. Das Senden der Änderungen wird alle paar "
+"Minuten erneut versucht."
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
+"The latest changes of the plates cannot be sent, because the camera cannot "
+"be asked: %(reason)s. A stopped plate may still open, and a plate with "
+"access may not be let in. Check its address and port; the changes are sent "
+"by themselves once they are right."
+msgstr ""
+"Die letzten Änderungen der Kennzeichen können nicht gesendet werden, weil "
+"die Kamera nicht abgefragt werden kann: %(reason)s. Ein gesperrtes "
+"Kennzeichen kann noch öffnen, und ein Kennzeichen mit Zutritt wird "
+"möglicherweise nicht eingelassen. Prüfen Sie Adresse und Port der Kamera; "
+"die Änderungen werden von selbst gesendet, sobald diese korrekt sind."
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_hr_rfid_event_system__license_plate
 #: model:ir.model.fields,help:polimex_ip_cam.field_hr_rfid_event_user__license_plate
 #: model:ir.model.fields,help:polimex_ip_cam.field_hr_rfid_vending_event__license_plate
@@ -4994,9 +5405,32 @@ msgstr "Das von der Kamera erkannte Kennzeichen"
 #. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
+"The plate list of %(cameras)s could not be read to its end. The plates kept "
+"here are being sent, but others may be left in the camera and still open - "
+"reload the list again later."
+msgstr ""
+"Die Kennzeichenliste von %(cameras)s konnte nicht bis zum Ende gelesen "
+"werden. Die hier geführten Kennzeichen werden gesendet, aber andere sind "
+"möglicherweise noch in der Kamera verblieben und öffnen weiterhin - laden "
+"Sie die Liste später erneut."
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid "The plate list on the camera cannot be read: %(error)s"
 msgstr ""
 "Die Kennzeichenliste auf der Kamera kann nicht gelesen werden: %(error)s"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__plate_numbers
+msgid ""
+"The plates this command adds or removes. Computed from the Request Data; it "
+"cannot be searched, the search box looks in the Request Data."
+msgstr ""
+"Die Kennzeichen, die dieser Befehl hinzufügt oder entfernt. Wird aus den "
+"Anfragedaten berechnet; danach kann nicht gesucht werden, das Suchfeld "
+"durchsucht die Anfragedaten."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__event_secret
@@ -5069,6 +5503,19 @@ msgid "The type of list this relation represents"
 msgstr "Der Listentyp, den diese Verknüpfung repräsentiert"
 
 #. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
+"These cameras do not show their plate list: %(cameras)s. The plates kept "
+"here are being sent, but others may be left in the camera and still open - "
+"look at the list in the camera itself and take off what is not kept here."
+msgstr ""
+"Diese Kameras zeigen ihre Kennzeichenliste nicht an: %(cameras)s. Die hier "
+"geführten Kennzeichen werden gesendet, aber andere sind möglicherweise noch "
+"in der Kamera verblieben und öffnen weiterhin - sehen Sie sich die Liste in "
+"der Kamera selbst an und entfernen Sie, was hier nicht geführt wird."
+
+#. module: polimex_ip_cam
 #: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
 msgid ""
 "This camera still sends its plates to its old address, which can be guessed "
@@ -5113,6 +5560,11 @@ msgstr "Zeitzone"
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__tz_offset
 msgid "Timezone offset"
 msgstr "Zeitzonenversatz"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__waiting_told
+msgid "Told Of"
+msgstr "Informiert über"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__tz__turkey
@@ -5270,6 +5722,11 @@ msgid "WET"
 msgstr "WET"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__waiting_since
+msgid "Waiting Since"
+msgstr "Wartet seit"
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__website_message_ids
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__website_message_ids
 msgid "Website Messages"
@@ -5300,6 +5757,36 @@ msgstr ""
 "getroffen, nicht von diesen Details."
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__plates_answer
+msgid ""
+"What the camera answered about the plates, or why they were not sent. "
+"Computed from the Response Data; it cannot be searched, the search box looks"
+" in the Response Data."
+msgstr ""
+"Was die Kamera zu den Kennzeichen geantwortet hat oder warum sie nicht "
+"gesendet wurden. Wird aus den Antwortdaten berechnet; danach kann nicht "
+"gesucht werden, das Suchfeld durchsucht die Antwortdaten."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__plates_reason
+msgid ""
+"What the camera answered instead of taking the plates because it is not "
+"ready, or why it could not be asked at all. Empty when it gives no answer, "
+"and when an error in the program stops the sending: that is in the server "
+"log."
+msgstr ""
+"Was die Kamera geantwortet hat, anstatt die Kennzeichen anzunehmen, weil sie"
+" nicht bereit ist, oder warum sie gar nicht abgefragt werden konnte. Leer, "
+"wenn sie keine Antwort gibt und wenn ein Fehler im Programm das Senden "
+"verhindert: Dieser steht im Serverprotokoll."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__response_data
+msgid "What the camera answered, or why the command was not sent."
+msgstr ""
+"Was die Kamera geantwortet hat oder warum der Befehl nicht gesendet wurde."
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__command_type
 msgid ""
 "What the camera is asked to do: where to send its events (Set HTTP Host), "
@@ -5313,6 +5800,16 @@ msgstr ""
 "aktualisieren“ wird nicht unterstützt und wird abgelehnt: Die "
 "Kennzeichenliste der Kamera wird auf der Kamera selbst auf dem aktuellen "
 "Stand gehalten."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__plates_nobody_told_on
+msgid ""
+"When it was last written on the camera that it does not take its plates and "
+"that there is nobody to tell. Empty once somebody was told."
+msgstr ""
+"Wann zuletzt an der Kamera vermerkt wurde, dass sie ihre Kennzeichen nicht "
+"annimmt und dass niemand da ist, der informiert werden kann. Leer, sobald "
+"jemand informiert wurde."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__old_address_refused_at
@@ -5332,6 +5829,16 @@ msgid "When the camera last answered a connection check successfully."
 msgstr ""
 "Wann die Kamera zuletzt erfolgreich auf eine Verbindungsprüfung geantwortet "
 "hat."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__retry_on
+msgid ""
+"When this command is sent again by itself. Empty when it is not: it is done,"
+" or the camera refused it too many times and it waits for Restart Sending."
+msgstr ""
+"Wann dieser Befehl automatisch erneut gesendet wird. Leer, wenn er nicht "
+"erneut gesendet wird: Er ist erledigt, oder die Kamera hat ihn zu oft "
+"abgelehnt und er wartet auf „Senden neu starten“."
 
 #. module: polimex_ip_cam
 #: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
@@ -5394,6 +5901,11 @@ msgstr ""
 "Auf der Whitelist eingetragene Kennzeichen werden bei Erkennung automatisch "
 "gewährt. Zeile hinzufügen, indem eine Karte ausgewählt wird, deren Nummer "
 "dem von der Kamera zu akzeptierenden Kennzeichen entspricht."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__plates_reason
+msgid "Why Plates Are Not Sent"
+msgstr "Warum keine Kennzeichen gesendet werden"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__lp_record_shape__no_card
@@ -5517,6 +6029,11 @@ msgstr ""
 "Firmware verweigert direkte Überschreibungen"
 
 #. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "and answers:"
+msgstr "und antwortet:"
+
+#. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid "beginning of the camera's own export (its exact import format):"
@@ -5594,10 +6111,29 @@ msgid "nor in camera memory. "
 msgstr "noch im Kameraspeicher."
 
 #. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid ""
+"of them too many times. Refused plates are not sent by themselves any more; "
+"Show Plates says why."
+msgstr ""
+"davon zu oft. Abgelehnte Kennzeichen werden nicht mehr automatisch gesendet;"
+" „Kennzeichen anzeigen“ nennt den Grund."
+
+#. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid "picture received (about %(size)s bytes)"
 msgstr "Bild empfangen (ca. %(size)s Bytes)"
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid ""
+"plate(s) are changed here but not in the camera yet, so a stopped plate may "
+"still open and a plate with access may not be let in."
+msgstr ""
+"Kennzeichen sind hier geändert, aber noch nicht in der Kamera, sodass ein "
+"gestopptes Kennzeichen möglicherweise weiterhin öffnet und ein Kennzeichen "
+"mit Zutritt möglicherweise nicht eingelassen wird."
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -5618,9 +6154,9 @@ msgstr "Zeichenkette"
 
 #. module: polimex_ip_cam
 #. odoo-python
-#: code:addons/polimex_ip_cam/models/cctv_camera_command.py:0
-msgid "the camera is not reachable on the network"
-msgstr "die Kamera ist im Netzwerk nicht erreichbar"
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid "the answer does not say how many plates it holds"
+msgstr "die Antwort gibt nicht an, wie viele Kennzeichen sie enthält"
 
 #. module: polimex_ip_cam
 #. odoo-python

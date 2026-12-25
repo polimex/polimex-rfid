@@ -29,8 +29,9 @@ Key features include:
   A camera that refuses to have its clock set (a wrong password is the
   usual reason) is asked again an hour later, not on every heartbeat; the
   refused request and the camera's answer are in the camera's commands.
-- **RFID & ANPR Integration:** Link HR RFID cards (whose number is the license plate) to cameras; creating/removing a relation queues the matching add/remove command automatically.
-- **Asynchronous Command Execution:** A dedicated command model queues and executes operations (retry + state tracking), serialising commands per camera.
+- **RFID & ANPR Integration:** Link HR RFID cards (whose number is the license plate) to cameras; whatever changes for a plate - its access, term, number or list, a card that is stopped, deleted or comes back - queues the matching command automatically.
+- **Plates Always Arrive:** A plate change that did not reach its camera is sent again until it does, and the camera shows what it does not have yet. See *A camera that was off* below.
+- **Asynchronous Command Execution:** A dedicated command model queues and executes operations (state tracking), one sender at a time for each camera's plates.
 
 Table of Contents
 -----------------
@@ -71,14 +72,20 @@ Configuration
 3. **Plate List Management:**
 
    - Link HR RFID cards with cameras via the ``cctv.camera.rfid.rel`` model.
-   - When a relation is created or removed, the module automatically creates and executes a corresponding command
-     (e.g., add_plate or remove_plate).
+   - When what a camera has to hold changes, the module creates and executes a command (add_plate or
+     remove_plate), once for each camera and plate, and only when the camera would be told something different.
+   - A plate on the white list is in the camera only while its card is in use and its term is not over. A plate
+     on both lists is refused. One put on the black list stays there while its card is archived, but leaves it
+     when the access of the card to the camera ends.
+   - A term with only an end is sent with the moment the card was made as its start. A start in the future with
+     no end is sent to the newer cameras; the older ones (VCL) let such a plate in at once, as before.
 
 4. **Command Processing:**
 
    - Commands are recorded in the ``cctv.camera.command`` model.
-   - Each command includes type, request/response data, execution time, retry count (max 5), and state (new, in_progress, done, error).
-   - Commands execute automatically upon creation and can be re-executed manually if needed.
+   - Each command includes type, request/response data, execution time, retry count (max 5), and state (new, in_progress, done, error, replaced).
+   - Commands execute automatically upon creation. Only plate changes are sent again by themselves; the barrier,
+     a snapshot and the rest happen once. *Restart sending* sends any of them again by hand.
 
 Usage
 -----
@@ -87,6 +94,53 @@ Usage
 - **Plate List Synchronization:** When you link an RFID card to a camera, the module automatically updates the camera’s plate list.
 - **Command Monitoring:** Use the provided form and tree views for camera commands to monitor, review, and re-execute commands.
 - **More than one company:** What a camera reports about itself in the system events is seen only by the company of the camera. The reports of a camera with no company set are seen by every company, like the camera itself.
+
+A camera that was off
+~~~~~~~~~~~~~~~~~~~~~
+
+A plate stopped while its camera was off keeps opening until the camera is told.
+The scheduled action *IP cameras: send the plates that are waiting* takes care of
+that every minute:
+
+- A camera that does not answer is asked once, not once for every plate, and
+  after 1 to 5 minutes again, for as long as it takes. The other cameras do not
+  wait for it. So it is with a camera that says that it is busy or still starting.
+- When the address of the camera cannot be used, nothing is asked and nothing counts
+  as refused. The form of the camera says so; once the address is corrected the
+  plates are sent by themselves.
+- A camera that answers and refuses a plate is offered it again after 1, 4, 12 and
+  24 hours. After the fifth refusal the command waits for a person. When it
+  refuses several plates in a row the same way (a wrong password), the rest wait
+  an hour.
+- A list of plates the camera takes and gives no answer about does not hold the
+  others: they go before it, and of them the removals first. When it is not
+  answered a second time, it is sent in two halves.
+- When a camera took a plate off in order to change it and then refused the new
+  record or gave no answer, that plate is offered again after a minute, once.
+- Only the newest change of a plate is sent; the older ones become *Replaced*.
+  What is sent is always what holds at that moment, not what was once ordered.
+- The form of the camera says how many plates it does not have yet, since when it
+  does not answer or is not ready, and how many it refused too many times and are not sent by
+  themselves any more. *Show Plates* lists the plates and what the camera answered.
+  A manager presses *Send Now* instead of waiting; it sends all of them, those put
+  off for an hour too.
+- When changes do not get through for 30 minutes, the users who follow the camera
+  get an activity *Plates Not Sent*, whether the camera is silent, refuses them or
+  the sending itself fails. When no user who may open the camera follows it, the
+  CCTV managers who may open it get it. With nobody to tell, it is written on the
+  camera and in the server log, at most once a day.
+
+An archived camera is not sent anything by the scheduled action.
+
+*Reload Whitelist* sends all plates and takes off those that are not kept here. When
+it could not read the whole list of the camera, it takes nothing off and says so:
+reload again later, or, when the camera does not show its list at all, look at the
+list in the camera itself.
+
+**When upgrading from a version before 19.0.1.21.0:** commands that failed in the
+past are not sent as they were. For their plates, for stopped cards and for terms
+with one end only, each camera is sent what it has to hold today. For anything
+older use *Reload Whitelist* on the camera.
 
 While data is being brought over from another system
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -124,8 +178,8 @@ zone offset the camera claims is ignored, because these firmwares misstate
 it.
 
 If a plate-list reload keeps failing, the queue stops itself after three
-identical refusals from the same camera and marks the remaining commands
-with one explanation, instead of repeating the same error for every plate.
+identical refusals from the same camera and leaves the remaining plates for an
+hour later, instead of repeating the same error for every plate.
 
 API Details
 -----------

@@ -19,6 +19,8 @@ from odoo.tests.common import TransactionCase, tagged
 
 from odoo.addons.polimex_ip_cam.helpers.camera_api import HikvisionCamera
 
+from .fake_camera import SavesCase, allow_plates
+
 CONNECTED = {
     'status': 'connected', 'name': 'Gate cam', 'type': 'ANPR',
     'devid': '1', 'model': 'DS-TCG406-E', 'serial': 'DS-TCG406-E20260101',
@@ -61,7 +63,7 @@ def _quiet_reads():
 
 
 @tagged('post_install', '-at_install', 'polimex_ip_cam', 'ipcam_self_test')
-class TestCameraSelfTest(TransactionCase):
+class TestCameraSelfTest(SavesCase):
 
     @classmethod
     def setUpClass(cls):
@@ -160,17 +162,18 @@ class TestCameraSelfTest(TransactionCase):
             calls.append(entries)
             return dict(REFUSED)
 
-        commands = self.env['cctv.camera.command'].with_context(
-            no_hardware_commands=True).create([{
+        with patch.object(HikvisionCamera, 'add_plate_to_list', side_effect=refuse), \
+             self._saved():
+            allow_plates(self.camera, *('CB%04dAB' % i for i in range(10)))
+            commands = self.env['cctv.camera.command'].create([{
                 'camera_id': self.camera.id,
                 'command_type': 'add_plate',
                 'request_data': 'plateNum=CB%04dAB\nlistType=0' % i,
             } for i in range(10)])
-        with patch.object(HikvisionCamera, 'add_plate_to_list', side_effect=refuse):
-            commands.action_execute()
         self.assertEqual(len(calls), commands.PLATE_FAILURE_STREAK_LIMIT,
                          'камерата продължи да бъде обстрелвана след присъдата')
-        self.assertTrue(all(c.state == 'error' for c in commands))
+        self.assertTrue(all(c.waiting_since for c in commands),
+                        'номер, който камерата няма, вече не чака')
         # Спрените команди носят ДОСЛОВНИЯ пръв отговор на камерата - това е
         # обяснението "защо", независимо на какъв език говори интерфейсът.
         stopped = commands[commands.PLATE_FAILURE_STREAK_LIMIT:]
@@ -283,7 +286,7 @@ class TestEntranceModeInTheReport(TransactionCase):
 
 
 @tagged('post_install', '-at_install', 'polimex_ip_cam', 'ipcam_self_test')
-class TestUnreachableCameraIsOneProblemNotSixHundred(TransactionCase):
+class TestUnreachableCameraIsOneProblemNotSixHundred(SavesCase):
     """Собственикът, дословно: пуснатият процес по презареждане "не проверява
     дали камерата отговаря, а започва 600 номера да праща и генерира 600
     грешки за които всъщност проблемът е комуникационен"."""
@@ -331,17 +334,17 @@ class TestUnreachableCameraIsOneProblemNotSixHundred(TransactionCase):
                              "retries exceeded (object at 0x%x)" % id(entries),
                     'unreachable': True}
 
-        commands = self.env['cctv.camera.command'].with_context(
-            no_hardware_commands=True).create([{
+        with patch.object(HikvisionCamera, 'add_plate_to_list',
+                          side_effect=unreachable), self._saved():
+            allow_plates(self.camera, *('CB%04dAB' % i for i in range(10)))
+            commands = self.env['cctv.camera.command'].create([{
                 'camera_id': self.camera.id, 'command_type': 'add_plate',
                 'request_data': 'plateNum=CB%04dAB\nlistType=0' % i,
             } for i in range(10)])
-        with patch.object(HikvisionCamera, 'add_plate_to_list',
-                          side_effect=unreachable):
-            commands.action_execute()
         self.assertEqual(len(calls), 1,
                          'недостъпната камера е обстрелвана повече от веднъж')
-        self.assertTrue(all(c.state == 'error' for c in commands))
+        self.assertTrue(all(c.waiting_since for c in commands),
+                        'номер, който камерата няма, вече не чака')
 
 
 @tagged('post_install', '-at_install', 'polimex_ip_cam', 'ipcam_self_test')
@@ -427,7 +430,7 @@ class TestTheListHereLeads(TransactionCase):
 
 
 @tagged('post_install', '-at_install', 'polimex_ip_cam', 'ipcam_self_test')
-class TestPlatesTravelTogether(TransactionCase):
+class TestPlatesTravelTogether(SavesCase):
     """Собственикът: "няма ли опция всички номера да се изпратят заедно
     (без да се нарушава работния процес на модулния сет)". API-то е
     групово поначало - раздробяваше командният слой."""
@@ -442,12 +445,12 @@ class TestPlatesTravelTogether(TransactionCase):
 
     def _batch_command(self, plates):
         import json as _json
-        return self.env['cctv.camera.command'].with_context(
-            no_hardware_commands=True).create([{
-                'camera_id': self.camera.id, 'command_type': 'add_plate',
-                'request_data': _json.dumps(
-                    [{'plateNum': p, 'listType': '0'} for p in plates]),
-            }])
+        allow_plates(self.camera, *plates)
+        return self.env['cctv.camera.command'].create([{
+            'camera_id': self.camera.id, 'command_type': 'add_plate',
+            'request_data': _json.dumps(
+                [{'plateNum': p, 'listType': '0'} for p in plates]),
+        }])
 
     def test_one_command_carries_many_plates(self):
         calls = []
@@ -456,10 +459,9 @@ class TestPlatesTravelTogether(TransactionCase):
             calls.append(entries)
             return dict(OK_WRITE)
 
-        command = self._batch_command(['CB0001AA', 'CB0002BB', 'CB0003CC'])
         with patch.object(HikvisionCamera, 'add_plate_to_list',
-                          side_effect=record):
-            command.action_execute()
+                          side_effect=record), self._saved():
+            command = self._batch_command(['CB0001AA', 'CB0002BB', 'CB0003CC'])
         self.assertEqual(command.state, 'done')
         self.assertEqual(len(calls), 1, 'партидата е раздробена на заявки')
         self.assertEqual(len(calls[0]), 3,
@@ -474,22 +476,13 @@ class TestPlatesTravelTogether(TransactionCase):
                 return dict(REFUSED)
             return dict(OK_WRITE)
 
-        command = self._batch_command(['CB0001AA', 'CB0002BB', 'CB0003CC'])
         Command = self.env['cctv.camera.command']
         with patch.object(HikvisionCamera, 'add_plate_to_list',
                           side_effect=refuse_when_bad_present), \
              patch.object(HikvisionCamera, 'delete_plate_from_list',
-                          return_value=dict(OK_WRITE)):
-            command.action_execute()
-            # Разцепването ражда нови команди; изпълняваме ги както кронът
-            # би ги подкарал, докато бисекцията се изчерпи.
-            for _ in range(8):
-                pending = Command.search([
-                    ('camera_id', '=', self.camera.id),
-                    ('state', '=', 'new')])
-                if not pending:
-                    break
-                pending.action_execute()
+                          return_value=dict(OK_WRITE)), \
+             self._saved():
+            command = self._batch_command(['CB0001AA', 'CB0002BB', 'CB0003CC'])
         all_commands = Command.search(
             [('camera_id', '=', self.camera.id)])
         self.assertEqual(command.state, 'error')

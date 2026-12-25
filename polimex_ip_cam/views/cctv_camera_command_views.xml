@@ -1,5 +1,4 @@
 <odoo>
-    <data>
         <!-- Form view for Camera Commands -->
         <record id="view_cctv_camera_command_form" model="ir.ui.view">
             <field name="name">cctv.camera.command.form</field>
@@ -13,11 +12,16 @@
                         </group>
                         <group>
                             <field name="command_type"/>
+                            <field name="plate_numbers" invisible="not plate_numbers"/>
                             <field name="state" readonly="1"/>
+                            <field name="plates_answer" invisible="not plates_answer"/>
                         </group>
                         <group>
                             <field name="execution_time" readonly="1"/>
                             <field name="retry_count" readonly="1"/>
+                            <field name="waiting_since" invisible="not waiting_since"/>
+                            <field name="retry_on" invisible="not retry_on"/>
+                            <field name="taken_off" invisible="not taken_off"/>
                         </group>
                         <group string="Request Data" groups="base.group_no_one">
                             <field name="request_data"/>
@@ -39,9 +43,12 @@
                     <field name="name"/>
                     <field name="camera_id"/>
                     <field name="command_type"/>
+                    <field name="plate_numbers" optional="show"/>
                     <field name="state"/>
+                    <field name="plates_answer" optional="show"/>
                     <field name="execution_time"/>
                     <field name="retry_count"/>
+                    <field name="retry_on" optional="show"/>
                 </list>
             </field>
         </record>
@@ -76,7 +83,7 @@
             <field name="state">code</field>
             <field name="code">
 # Author: Polimex Dev Team
-records.queue_send()
+records.action_send_again()
 action = {'type': 'ir.actions.client', 'tag': 'reload'}
             </field>
         </record>
@@ -98,5 +105,4 @@ action = {'type': 'ir.actions.client', 'tag': 'reload'}
         <!-- Menu Item (if desired) -->
         <menuitem id="menu_cctv_camera_command" name="Camera Commands"
                   parent="hr_rfid.hr_rfid_events_menu" action="action_cctv_camera_command"/>
-    </data>
 </odoo>

@@ -9,6 +9,7 @@ import json
 import pytz
 
 from lxml import etree
+from urllib3.exceptions import LocationParseError, ProtocolError, ReadTimeoutError
 
 from odoo.addons.polimex_ip_cam.helpers.safe_xml import (
     parse_untrusted_xml,          # read-only parsing of camera responses
@@ -728,39 +729,39 @@ class HikvisionCamera(BaseCamera):
                             "rebuilding the document from scratch.", e)
             return None
 
-    def _uses_lp_audit_api(self):
-        """True when this camera manages the plate list via the newer LP-audit
-        API (Traffic channel) rather than the legacy VCL endpoint.
+    def _find_plate_list(self):
+        """Learn which plate list this camera has: the newer LP-audit API
+        (Traffic channel) or the legacy VCL endpoint.
 
         Detected once (and cached on the instance) by probing the VCL
         capabilities: VCL-capable cameras answer HTTP 200; TCG/7-series
         firmware that dropped VCL answer statusCode 4 "notSupport".
+
+        :return: None when it is known, else the failure of the probe. Neither
+            list is then asked: an older camera would answer that it does not
+            know the newer one, and that is no refusal of a plate.
         """
         if getattr(self, "_lp_audit_api", None) is not None:
-            return self._lp_audit_api
+            return None
+        operation = "plate list probe"
         url = f"http://{self.ip_address}:{self.port}/ISAPI/ITC/Entrance/VCL/capabilities"
         try:
             resp = requests.get(url, auth=HTTPDigestAuth(self.username, self.password),
                                 timeout=self.timeout)
-            # Cache only a conclusive answer.
-            self._lp_audit_api = resp.status_code != 200
-            return self._lp_audit_api
-        except (requests.exceptions.ConnectionError,
-                requests.exceptions.Timeout) as e:
-            # The camera is unreachable right now - a network condition the
-            # message states in full. The traceback added two screens of
-            # noise per probe on a live site while saying nothing more.
-            _logger.warning("Hikvision plate-list capability probe: camera "
-                            "unreachable (%s); assuming LP-audit API for this "
-                            "operation.", e)
-            return True
         except Exception as e:
-            # Probe unreachable - assume the modern API (the deployed TCG
-            # cameras) for THIS call and let the actual operation surface the
-            # error, but do NOT cache so a transient blip can't pin the instance.
-            _logger.warning("Hikvision plate-list capability probe failed (%s); "
-                            "assuming LP-audit API for this operation.", e, exc_info=True)
-            return True
+            failed = self._request_failed(operation, e)
+        else:
+            failed = self._not_ready(operation, resp)
+        if failed:
+            # The plates themselves were not sent, so none of them is lost.
+            return {**failed, "lost": False}
+        # Cache only a conclusive answer.
+        self._lp_audit_api = resp.status_code != 200
+        return None
+
+    def _uses_lp_audit_api(self):
+        """Whether this camera is known to have the newer plate list."""
+        return not self._find_plate_list() and self._lp_audit_api
 
     def add_plate_to_list(self, plate_entries):
         """Add/update one or more plates on the camera's white/black list.
@@ -768,9 +769,13 @@ class HikvisionCamera(BaseCamera):
         Routes to the camera's supported API: legacy VCL (SetVCLData) or, on
         TCG/7-series firmware that dropped VCL, the LP-audit JSON record upsert.
         Entry dict keys: plateNum, listType ('0' whitelist / '1' blacklist),
-        optional cardNo, startTime, endTime.
+        optional cardNo, startTime, endTime, and replace when the camera may
+        hold the plate already in another form.
         """
-        if self._uses_lp_audit_api():
+        failed = self._find_plate_list()
+        if failed:
+            return failed
+        if self._lp_audit_api:
             return self._lp_audit_add(plate_entries)
         return self._vcl_add(plate_entries)
 
@@ -843,8 +848,8 @@ class HikvisionCamera(BaseCamera):
         }
 
     @staticmethod
-    def _request_failed(operation, exc):
-        """The failure dict for a request that never got an answer.
+    def _request_failed(operation, exc, taken_off=False):
+        """The failure dict for a request that never got a whole answer.
 
         A network failure is one sentence, said once - reloading a 600-plate
         list against a camera that was simply off produced 600 two-screen
@@ -852,15 +857,59 @@ class HikvisionCamera(BaseCamera):
         command queue stop the rest of the batch at the FIRST such failure:
         the identical-error breaker never fired on these, because the text
         embeds a memory address that differs on every attempt.
+
+        ``lost`` says that the camera is there: it took this request and gave
+        no answer in time, or only a part of one.
+
+        ``not_asked`` says that no request could be made at all: the camera has
+        said nothing, and is not silent either. With ``address`` it is the
+        address of the camera that cannot be used, else an error in the program.
+
+        :param taken_off: plates were withdrawn before this request
         """
-        if isinstance(exc, (requests.exceptions.ConnectionError,
-                            requests.exceptions.Timeout)):
+        lost = isinstance(exc, (requests.exceptions.ReadTimeout,
+                                requests.exceptions.ChunkedEncodingError)) or (
+            # The connection was made and then broken off.
+            isinstance(exc, requests.exceptions.ConnectionError)
+            and isinstance(next(iter(exc.args), None), (ProtocolError, ReadTimeoutError)))
+        if lost or isinstance(exc, (requests.exceptions.ConnectionError,
+                                    requests.exceptions.Timeout)):
             _logger.warning("Hikvision %s: camera unreachable (%s)",
                             operation, exc)
-            return {"status": "failed", "error": str(exc), "unreachable": True}
+            return {"status": "failed", "error": str(exc), "unreachable": True,
+                    "lost": lost, "taken_off": taken_off}
+        if isinstance(exc, (requests.exceptions.InvalidURL, requests.exceptions.MissingSchema,
+                            requests.exceptions.InvalidSchema, LocationParseError)):
+            _logger.warning("Hikvision %s: the address of the camera cannot be used (%s)",
+                            operation, exc)
+            return {"status": "failed", "error": str(exc), "taken_off": taken_off,
+                    "not_asked": True, "address": True}
         _logger.error("Hikvision %s: request error: %s", operation, exc,
                       exc_info=True)
-        return {"status": "failed", "error": str(exc)}
+        # These two come after an answer of the camera, only an odd one.
+        not_asked = not isinstance(exc, (requests.exceptions.TooManyRedirects,
+                                         requests.exceptions.ContentDecodingError))
+        return {"status": "failed", "error": str(exc), "taken_off": taken_off,
+                "not_asked": not_asked}
+
+    def _not_ready(self, operation, response, taken_off=False):
+        """The failure dict when the camera says that it cannot do it NOW: it
+        is still starting, or busy. That is no refusal of what it was asked.
+
+        It counts as ``unreachable``; ``busy`` tells it from a silence. And as
+        ``lost``: when it is this very request the camera trips over, the
+        others must not wait behind it.
+
+        :return: None for any other answer
+        """
+        text = response.text or ""
+        if (response.status_code < 500
+                and "devicebusy" not in text.lower().replace(" ", "")):
+            return None
+        error = "HTTP %s %s" % (response.status_code, self._extract_error(text)[:200])
+        _logger.warning("Hikvision %s: camera not ready (%s)", operation, error)
+        return {"status": "failed", "error": error.strip(), "unreachable": True,
+                "lost": True, "busy": True, "taken_off": taken_off}
 
     @staticmethod
     def _lp_audit_json_ok(response):
@@ -869,9 +918,10 @@ class HikvisionCamera(BaseCamera):
         if response.status_code != 200:
             return False
         try:
-            return json.loads(response.text or "{}").get("statusCode") == 1
+            answer = json.loads(response.text or "{}")
         except ValueError:
             return False
+        return isinstance(answer, dict) and answer.get("statusCode") == 1
 
     def _lp_audit_add(self, plate_entries):
         """JSON record upsert, walking the shape ladder when refused.
@@ -883,12 +933,15 @@ class HikvisionCamera(BaseCamera):
         The ladder retries the same plates with that detail withdrawn, and
         the accepted shape is reported back so the caller can persist it -
         the next record then starts straight at what this camera speaks.
+
+        A failure says with ``taken_off`` that plates were withdrawn on the
+        way: a plate with access may now be missing from the camera.
         """
         url = (f"http://{self.ip_address}:{self.port}"
                f"/ISAPI/Traffic/channels/{LP_AUDIT_CHANNEL}/licensePlateAuditData/record?format=json")
         shapes = LP_RECORD_SHAPES[LP_RECORD_SHAPES.index(self.record_shape):]
         last_error, last_status = None, None
-        replaced = False
+        replaced = taken_off = False
         for shape in shapes:
             payload = {"LicensePlateInfoList":
                        [self._lp_record_info(e, shape) for e in plate_entries]}
@@ -897,7 +950,7 @@ class HikvisionCamera(BaseCamera):
                                         headers={"Content-Type": "application/json"},
                                         data=json.dumps(payload), timeout=self.timeout)
             except Exception as e:
-                return self._request_failed("LP-audit record upsert", e)
+                return self._request_failed("LP-audit record upsert", e, taken_off)
             if self._lp_audit_json_ok(response):
                 if shape != shapes[0]:
                     _logger.warning(
@@ -909,6 +962,9 @@ class HikvisionCamera(BaseCamera):
                               shape, [e.get("plateNum") for e in plate_entries])
                 return {"status": "success", "response": response.text,
                         "shape_used": shape, "replaced": replaced}
+            not_ready = self._not_ready("LP-audit record upsert", response, taken_off)
+            if not_ready:
+                return not_ready
             last_error = self._extract_error(response.text)
             last_status = response.status_code
             if not replaced:
@@ -918,7 +974,11 @@ class HikvisionCamera(BaseCamera):
                 # accepting a fresh one (a self-test's clean test plate goes
                 # through, every real plate does not). Withdraw exactly this
                 # plate and try the same shape once more: replace, not guess.
-                self._lp_audit_delete(plate_entries)
+                removed = self._lp_audit_delete(plate_entries)
+                if removed.get('unreachable'):
+                    # A refusal of that does not matter, no answer at all does.
+                    return removed
+                taken_off = removed['status'] == 'success' or removed.get('taken_off', False)
                 replaced = True
                 try:
                     response = requests.put(
@@ -926,7 +986,7 @@ class HikvisionCamera(BaseCamera):
                         headers={"Content-Type": "application/json"},
                         data=json.dumps(payload), timeout=self.timeout)
                 except Exception as e:
-                    return self._request_failed("LP-audit record upsert", e)
+                    return self._request_failed("LP-audit record upsert", e, taken_off)
                 if self._lp_audit_json_ok(response):
                     _logger.info(
                         "Hikvision LP-audit: %s existing record(s) replaced - "
@@ -934,13 +994,32 @@ class HikvisionCamera(BaseCamera):
                         "holds.", [e.get("plateNum") for e in plate_entries])
                     return {"status": "success", "response": response.text,
                             "shape_used": shape, "replaced": True}
+                not_ready = self._not_ready("LP-audit record upsert", response, taken_off)
+                if not_ready:
+                    return not_ready
                 last_error = self._extract_error(response.text)
                 last_status = response.status_code
         _logger.error("Hikvision LP-audit record upsert FAILED (HTTP %s) in every "
                       "record shape. Error: %s", last_status, last_error)
-        return {"status": "failed", "error": last_error}
+        return {"status": "failed", "error": last_error, "taken_off": taken_off}
 
     def _vcl_add(self, plate_entries):
+        """The older list. A failure says with ``taken_off`` that plates were
+        withdrawn on the way."""
+        # A plate the camera may hold in another form is taken off first; a
+        # refusal of that does not matter, no answer at all does.
+        changed = [entry for entry in plate_entries if entry.get('replace')]
+        taken_off = False
+        if changed:
+            removed = self._vcl_delete(changed)
+            if removed.get('unreachable'):
+                return removed
+            taken_off = removed['status'] == 'success'
+        # What this API makes of a start without an end is not known.
+        plate_entries = [
+            entry if entry.get('endTime')
+            else {key: value for key, value in entry.items() if key != 'startTime'}
+            for entry in plate_entries]
         url = f"http://{self.ip_address}:{self.port}/ISAPI/ITC/Entrance/VCL"
         set_vcl_data = ET.Element("SetVCLData")
         vcl_data_list = ET.SubElement(set_vcl_data, "VCLDataList")
@@ -961,26 +1040,32 @@ class HikvisionCamera(BaseCamera):
             if response.status_code == 200:
                 _logger.debug("Hikvision add_plate_to_list (VCL): added: %s", plate_entries)
                 return {"status": "success", "response": response.text}
+            not_ready = self._not_ready("add_plate_to_list (VCL)", response, taken_off)
+            if not_ready:
+                return not_ready
             error_detail = self._extract_error(response.text)
             _logger.error("Hikvision add_plate_to_list (VCL): FAILED with status %s. Error: %s",
                           response.status_code, error_detail)
-            return {"status": "failed", "error": error_detail}
+            return {"status": "failed", "error": error_detail, "taken_off": taken_off}
         except Exception as e:
-            return self._request_failed("add_plate_to_list (VCL)", e)
+            return self._request_failed("add_plate_to_list (VCL)", e, taken_off)
 
     def delete_plate_from_list(self, plate_entries):
         """Remove one or more plates. Routes to the LP-audit JSON delete
         (DelLicensePlateAuditData) or the legacy VCL delete (VCLDelCond).
         Entry dict requires 'plateNum'."""
-        if self._uses_lp_audit_api():
+        failed = self._find_plate_list()
+        if failed:
+            return failed
+        if self._lp_audit_api:
             return self._lp_audit_delete(plate_entries)
         return self._vcl_delete(plate_entries)
 
     def _lp_audit_delete(self, plate_entries):
         url = (f"http://{self.ip_address}:{self.port}"
                f"/ISAPI/Traffic/channels/{LP_AUDIT_CHANNEL}/DelLicensePlateAuditData?format=json")
-        errors = []
-        for entry in plate_entries:
+        errors, not_asked = [], False
+        for done, entry in enumerate(plate_entries):
             plate = entry.get('plateNum', '')
             payload = {"deleteAllEnabled": False,
                        "CompoundCond": {"plateColor": "", "licensePlate": plate}}
@@ -989,15 +1074,23 @@ class HikvisionCamera(BaseCamera):
                                         headers={"Content-Type": "application/json"},
                                         data=json.dumps(payload), timeout=self.timeout)
                 if not self._lp_audit_json_ok(response):
+                    not_ready = self._not_ready(
+                        "LP-audit delete", response, taken_off=done > len(errors))
+                    if not_ready:
+                        return not_ready
                     errors.append("%s: HTTP %s %s" % (plate, response.status_code, (response.text or "")[:120]))
             except Exception as e:
-                if isinstance(e, (requests.exceptions.ConnectionError,
-                                  requests.exceptions.Timeout)):
-                    return self._request_failed("LP-audit delete", e)
+                # The plates before this one, but for the refused, are off.
+                failed = self._request_failed(
+                    "LP-audit delete", e, taken_off=done > len(errors))
+                if failed.get("unreachable"):
+                    return failed
+                not_asked = not_asked or failed.get("not_asked", False)
                 errors.append("%s: %s" % (plate, e))
         if errors:
             _logger.error("Hikvision LP-audit delete errors: %s", "; ".join(errors))
-            return {"status": "failed", "error": "; ".join(errors)}
+            return {"status": "failed", "error": "; ".join(errors), "not_asked": not_asked,
+                    "taken_off": len(errors) < len(plate_entries)}
         _logger.debug("Hikvision LP-audit delete OK: %s", [e.get('plateNum') for e in plate_entries])
         return {"status": "success", "response": "deleted %s plate(s)" % len(plate_entries)}
 
@@ -1020,6 +1113,9 @@ class HikvisionCamera(BaseCamera):
             if response.status_code == 200:
                 _logger.debug("Hikvision delete_plate_from_list (VCL): deleted: %s", plate_entries)
                 return {"status": "success", "response": response.text}
+            not_ready = self._not_ready("delete_plate_from_list (VCL)", response)
+            if not_ready:
+                return not_ready
             error_detail = self._extract_error(response.text)
             _logger.error("Hikvision delete_plate_from_list (VCL): FAILED with status %s. Error: %s",
                           response.status_code, error_detail)
@@ -1036,7 +1132,8 @@ class HikvisionCamera(BaseCamera):
         Returns a dict with the raw response body, ``records`` (one dict per
         plate: plate, type, list_category, card_no, effective_time,
         create_time), a convenience ``plates`` list of plate strings, and
-        ``total`` (the camera's totalMatches). Used for reconciling the Odoo
+        ``total`` (the camera's totalMatches, None when the answer does not
+        say - that is not an empty list). Used for reconciling the Odoo
         whitelist against what is actually loaded on the device.
         """
         url = (f"http://{self.ip_address}:{self.port}"
@@ -1050,6 +1147,9 @@ class HikvisionCamera(BaseCamera):
             response = requests.post(url, auth=HTTPDigestAuth(self.username, self.password),
                                      headers={"Content-Type": "application/xml"},
                                      data=body, timeout=self.timeout)
+            not_ready = self._not_ready("searchLPListAudit", response)
+            if not_ready:
+                return not_ready
             if response.status_code != 200:
                 error_detail = self._extract_error(response.text)
                 _logger.error("Hikvision searchLPListAudit FAILED (HTTP %s). Error: %s",
@@ -1061,8 +1161,7 @@ class HikvisionCamera(BaseCamera):
             return {"status": "success", "response": response.text, "records": records,
                     "plates": [r["plate"] for r in records], "total": total}
         except Exception as e:
-            _logger.error("Hikvision searchLPListAudit: Request error: %s", e, exc_info=True)
-            return {"status": "failed", "error": str(e)}
+            return self._request_failed("searchLPListAudit", e)
 
     @staticmethod
     def _parse_lp_search(body):
@@ -1071,20 +1170,20 @@ class HikvisionCamera(BaseCamera):
         The camera answers with the ver20 namespace (or none), so element
         lookups match on the local tag name. Each LicensePlateInfo becomes a
         dict; the bucket <type> ('whiteList'/'blackList') is also mapped to the
-        Odoo list_category for direct comparison. Returns ([], 0) on an
-        unparseable body.
+        Odoo list_category for direct comparison. The total is None when the
+        body cannot be parsed or does not carry one.
         """
         try:
             root = parse_untrusted_xml(body or "")
         except etree.XMLSyntaxError:
-            return [], 0
+            return [], None
 
         def _local(elem, tag):
             return next((c.text for c in elem
                          if c.tag.rsplit("}", 1)[-1] == tag and c.text), None)
 
         records = []
-        total = 0
+        total = None
         for elem in root.iter():
             local = elem.tag.rsplit("}", 1)[-1]
             if local == "totalMatches" and elem.text:

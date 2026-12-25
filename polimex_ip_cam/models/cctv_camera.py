@@ -1,9 +1,8 @@
 import hmac
-import json
 import logging
 import re
 import secrets
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytz
 
@@ -50,6 +49,17 @@ KEY_NOT_SHOWN = '***'
 #: 600 protocol rows. A refused batch is split in two by the executor until
 #: the culprit is isolated, so per-plate diagnosis survives batching.
 PLATE_SYNC_BATCH = 50
+#: How long a silent camera is left before it is asked again: as long as it has
+#: been silent, within these limits. It is asked again soon after it is back,
+#: and one that is off for a weekend is not called every minute.
+SILENCE_PAUSE_MIN = timedelta(minutes=1)
+SILENCE_PAUSE_MAX = timedelta(minutes=5)
+#: Changes of plates that wait this long need a person, whatever keeps them.
+WAITING_IS_TOLD_AFTER = timedelta(minutes=30)
+#: With nobody to tell, how often that is written on the camera.
+NOBODY_TOLD_IS_NOTED_EVERY = timedelta(days=1)
+#: The activity type of the warning, apart from what people plan themselves.
+PLATES_WARNING = 'polimex_ip_cam.mail_activity_plates_not_sent'
 
 
 class CctvCamera(models.Model):
@@ -236,6 +246,43 @@ class CctvCamera(models.Model):
         compute='_compute_list_counts', store=True,
         help="Live count of plates classified as Blacklist (auto-deny). Used by the smart button on the form.",
     )
+    plates_waiting_count = fields.Integer(
+        string='Plates Not Sent Yet', compute='_compute_plates_waiting_count',
+        help="Plates whose latest change has not reached the camera yet. Until "
+             "then the camera goes by what it was told before. Computed from the "
+             "Camera Commands that have a Waiting Since; it cannot be searched "
+             "or summed.")
+    plates_stopped_count = fields.Integer(
+        string='Plates Not Sent Any More', compute='_compute_plates_waiting_count',
+        help="Of the Plates Not Sent Yet, those the camera refused too many "
+             "times: they wait for Send Now. Computed from the Camera Commands "
+             "without a Next Try; it cannot be searched or summed.")
+    plates_silent_since = fields.Datetime(
+        string='Plates Not Answered Since', readonly=True, copy=False,
+        help="Since when the camera does not answer when it is sent plates. "
+             "Empty while it answers.")
+    plates_next_try = fields.Datetime(
+        readonly=True, copy=False,
+        help="A camera that does not answer, or cannot be asked, is not sent plates "
+             "before this.")
+    plates_silence_told = fields.Boolean(
+        string='Silence Told', readonly=True, copy=False,
+        help="Somebody was already told that the camera does not answer when it is "
+             "sent plates. Begins anew when it answers.")
+    plates_failing_since = fields.Datetime(
+        string='Sending Plates Fails Since', readonly=True, copy=False,
+        help="Since when an error in the program stops the sending of plates to "
+             "this camera, or its address cannot be used. Empty while they are sent.")
+    plates_reason = fields.Char(
+        string='Why Plates Are Not Sent', readonly=True, copy=False,
+        help="What the camera answered instead of taking the plates because it is "
+             "not ready, or why it could not be asked at all. Empty when it gives "
+             "no answer, and when an error in the program stops the sending: that "
+             "is in the server log.")
+    plates_nobody_told_on = fields.Datetime(
+        string='Nobody Told On', readonly=True, copy=False,
+        help="When it was last written on the camera that it does not take its "
+             "plates and that there is nobody to tell. Empty once somebody was told.")
 
     @api.depends('tz')
     def _compute_tz_offset(self):
@@ -275,6 +322,18 @@ class CctvCamera(models.Model):
         for rec in self:
             rec.rfid_whitelist_count = len(rec.rfid_rel_ids.filtered(lambda r: r.list_category == 'whitelist'))
             rec.rfid_blacklist_count = len(rec.rfid_rel_ids.filtered(lambda r: r.list_category == 'blacklist'))
+
+    def _compute_plates_waiting_count(self):
+        waiting = self.env['cctv.camera.command'].search(
+            [('camera_id', 'in', self.ids), ('waiting_since', '!=', False)]
+        ).grouped('camera_id')
+        for camera in self:
+            stopped, going = set(), set()
+            for command in waiting.get(camera, []):
+                (going if command.retry_on else stopped).update(
+                    entry.get('plateNum') for entry in command._plate_entries())
+            camera.plates_waiting_count = len(stopped | going)
+            camera.plates_stopped_count = len(stopped - going)
 
     @api.depends('model', 'name', 'brand')
     def _compute_display_name(self):
@@ -383,9 +442,10 @@ class CctvCamera(models.Model):
         return OWN_EVENT_ADDRESS.sub(lambda _found: address, setup_url)
 
     def _without_event_secret(self, value):
-        """The text of ``value`` as it may be shown and stored."""
+        """The text of ``value`` as it may be shown and stored: the database
+        takes no zero byte."""
         self.ensure_one()
-        return str(value).replace(self.event_secret, KEY_NOT_SHOWN)
+        return str(value).replace(self.event_secret, KEY_NOT_SHOWN).replace('\0', '')
 
     @api.model
     def _camera_of_event_address(self, key):
@@ -1270,38 +1330,280 @@ class CctvCamera(models.Model):
         """
         card_id = card_id if isinstance(card_id, int) else card_id.id
         for cam in self:
-            if card_id not in cam.rfid_card_ids.ids:
+            if card_id not in cam.rfid_rel_ids.card_id.ids:
                 cam.rfid_rel_ids = [Command.create({
                     'card_id': card_id,
                     'list_category': 'whitelist'
                 })]
     def remove_card_id_from_list(self, card_id=None):
         """
-        Remove a card id from the camera's list.
+        Remove a card id from the camera's list. The black list row of a card
+        that is stopped stays: the plate is refused again when it comes back.
         """
         card_id = card_id if isinstance(card_id, int) else card_id.id
         for cam in self:
-            if card_id in cam.rfid_card_ids.ids:
-                cam.rfid_rel_ids.filtered(lambda r: r.card_id.id == card_id).unlink()
+            # Not through rfid_card_ids: it leaves out an archived card, and
+            # the card that was just stopped is the one to take off.
+            cam.rfid_rel_ids.filtered(
+                lambda r: r.card_id.id == card_id
+                and (r.list_category == 'whitelist' or r.card_id.active)).unlink()
+
+    # ── What the camera has to hold ───────────────────────────
+
+    def _plates_to_hold(self, numbers=None, without=None, also_over=False):
+        """What this camera has to hold for these plates as things stand now.
+
+        A plate on both lists is refused. A plate on the white list is there
+        only while its card is in use and its term is not over.
+
+        :param numbers: the plates asked about; all of the camera by default
+        :param without: relations to be left out
+        :param also_over: a term that has ended counts as well - the camera
+            still holds the plate until it is told otherwise
+        :return: {plate number: request data}, only the plates it has to hold
+        """
+        self.ensure_one()
+        domain = [('camera_id', '=', self.id)]
+        if numbers is not None:
+            domain.append(('card_id.number', 'in', list(numbers)))
+        rels = self.env['cctv.camera.rfid.rel'].sudo().search(domain, order='id')
+        now = fields.Datetime.now()
+        hold = {}
+        for rel in rels - (without or rels.browse()):
+            card, black = rel.card_id, rel.list_category == 'blacklist'
+            over = card.deactivate_on and card.deactivate_on <= now and not also_over
+            if not black and (over or not card.active):
+                continue
+            data = rel._hv_get_request_data()
+            if data and (black or card.number not in hold):
+                hold[card.number] = data
+        return hold
+
+    def _plates_told_wrong(self):
+        """The plates this camera was told of in a way that lets them in when
+        they should not be: before 19.0.1.21.0 a stopped card was not taken
+        off, and a term was sent only with both its ends."""
+        self.ensure_one()
+        now = fields.Datetime.now()
+        cards = self.env['cctv.camera.rfid.rel'].sudo().search(
+            [('camera_id', '=', self.id)]).card_id
+        return set(cards.filtered(
+            lambda card: not card.active
+            or card.deactivate_on and (not card.activate_on or card.deactivate_on <= now)
+            or not card.deactivate_on and card.activate_on and card.activate_on > now
+        ).mapped('number'))
+
+    # ── A camera that does not answer ─────────────────────────
+
+    def _note_plates_outcome(self, outcome, reason=False, shape=False):
+        """What sending one plate command showed of this camera.
+
+        :param outcome: 'answered', 'silent' or 'failing'
+        :param reason: the words of a camera that is not ready, or why it could
+            not be asked
+        :param shape: the form of the record it took
+        """
+        if outcome == 'silent':
+            self._note_plates_silence(reason)
+        elif outcome == 'failing':
+            self._note_plates_failure(reason)
+        else:
+            self._note_plates_answer()
+        if shape:
+            self._note_record_shape(shape)
+
+    @staticmethod
+    def _plates_pause(since, now):
+        """When a camera whose plates do not go since ``since`` is tried again:
+        the longer it lasts, the more seldom."""
+        return now + min(max(now - since, SILENCE_PAUSE_MIN), SILENCE_PAUSE_MAX)
+
+    def _note_plates_silence(self, reason=False):
+        """The camera did not answer when it was sent plates.
+
+        :param reason: what it said, when it did, but only that it is not ready
+        """
+        self.ensure_one()
+        now = fields.Datetime.now()
+        since = self.plates_silent_since or now
+        self.write({
+            'plates_silent_since': since,
+            'plates_next_try': self._plates_pause(since, now),
+            'plates_reason': reason,
+            'plates_failing_since': False,
+        })
+
+    def _note_plates_answer(self):
+        """The camera answered, whatever it said."""
+        self.ensure_one()
+        if self.plates_silent_since:
+            self.write({'plates_silent_since': False, 'plates_next_try': False,
+                        'plates_silence_told': False, 'plates_reason': False})
+
+    def _note_plates_failure(self, reason=False):
+        """The plates could not be sent, and the camera has no part in it.
+
+        :param reason: why no request could be made; without it, it is an error
+            in the program
+        """
+        self.ensure_one()
+        now = fields.Datetime.now()
+        since = self.plates_failing_since or now
+        self.write({
+            'plates_failing_since': since,
+            'plates_next_try': self._plates_pause(since, now),
+            'plates_reason': reason,
+        })
+
+    def _note_plates_go(self):
+        """Nothing here stands in the way of the plates."""
+        self.ensure_one()
+        if self.plates_failing_since:
+            self.write({'plates_failing_since': False, 'plates_next_try': False,
+                        'plates_reason': False})
+
+    def _note_record_shape(self, shape):
+        """The camera refused a detail of the plate record and took it without:
+        kept, so the other plates go straight through instead of re-earning the
+        same refusals."""
+        self.ensure_one()
+        if shape == self.lp_record_shape:
+            return
+        self.lp_record_shape = shape
+        self.message_post(body=self.env._(
+            "The camera refused part of the plate record and the "
+            "record was sent again without it. From now on plates "
+            "go to this camera as: %(shape)s. Entry and exit "
+            "decisions are unaffected.",
+            shape=dict(self._fields['lp_record_shape']
+                       .get_description(self.env)['selection'])[shape]))
+
+    def _silence_in_words(self):
+        if self.plates_reason:
+            return self.env._(
+                "The camera is not ready and answers \"%(answer)s\", so the latest "
+                "changes of its plates have not reached it: a stopped plate may "
+                "still open, and a plate with access may not be let in. If this "
+                "goes on, restart the camera; the changes are sent by themselves "
+                "when it is ready.", answer=self.plates_reason)
+        return self.env._(
+            "The camera does not answer, so the latest changes of its plates have "
+            "not reached it: a stopped plate may still open, and a plate with "
+            "access may not be let in. Check its power, network and address; the "
+            "changes are sent by themselves when it answers.")
+
+    def _refusal_in_words(self):
+        return self.env._(
+            "The camera answers, but refuses the latest changes of its plates: a "
+            "stopped plate may still open, and a plate with access may not be let "
+            "in. Press Show Plates on the camera to read what it answered, put it "
+            "right and press Send Now. By itself a refused plate is sent only a "
+            "few times more.")
+
+    def _failure_in_words(self):
+        if self.plates_reason:
+            return self.env._(
+                "The latest changes of the plates cannot be sent, because the camera "
+                "cannot be asked: %(reason)s. A stopped plate may still open, and a "
+                "plate with access may not be let in. Check its address and port; "
+                "the changes are sent by themselves once they are right.",
+                reason=self.plates_reason)
+        return self.env._(
+            "The latest changes of the plates cannot be sent to the camera because "
+            "of an error in the program: a stopped plate may still open, and a "
+            "plate with access may not be let in. Tell your administrator; the "
+            "error is in the server log. The changes are tried again every few "
+            "minutes.")
+
+    def _tell_of_the_plates(self, in_words):
+        """A warning for the users who follow the camera, as hr_rfid does for a
+        module that went silent; without any, for the managers of the cameras.
+        Only for who may open the camera. A warning that somebody still has is
+        brought up to date; what else he has to do there does not matter.
+
+        :param in_words: the method that says what happened, asked in the
+            language of each user
+        :return: whether anybody was told
+        """
+        self.ensure_one()
+
+        def may_look(user):
+            return user.active and not user.share and self.with_user(user).has_access('read')
+
+        users = self.message_partner_ids.user_ids.filtered(may_look)
+        if not users:
+            managers = self.env.ref('polimex_ip_cam.group_cctv_manager').all_user_ids
+            users = (managers - self.env.ref('base.user_root')).filtered(may_look)
+        for user in users:
+            camera = self.with_context(lang=user.lang or 'en_US')
+            warning = {
+                'summary': camera.env._("The camera does not take its plates"),
+                'note': in_words.__func__(camera)}
+            given = camera.activity_search([PLATES_WARNING], user_id=user.id)
+            if given:
+                given.write(warning)
+            else:
+                camera.activity_schedule(PLATES_WARNING, user_id=user.id, **warning)
+        if users:
+            self.plates_nobody_told_on = False
+        else:
+            self._note_that_nobody_was_told(in_words)
+        return bool(users)
+
+    def _note_that_nobody_was_told(self, in_words):
+        """On the camera and in the log, once in a while and not every minute."""
+        now = fields.Datetime.now()
+        noted = self.plates_nobody_told_on
+        if noted and now - noted < NOBODY_TOLD_IS_NOTED_EVERY:
+            return
+        self.plates_nobody_told_on = now
+        _logger.warning(
+            "Camera %s does not take its plates and there is nobody to tell: no "
+            "user follows it and no CCTV manager may open it.", self.id)
+        self.message_post(body=in_words() + ' ' + self.env._(
+            "Of this nobody could be told: no user follows the camera and no CCTV "
+            "manager may open it. Add a follower."))
+
+    def action_send_waiting_plates(self):
+        """Send now what has not reached the camera, the refused included."""
+        self.check_access('write')
+        self.env['cctv.camera.command'].search([
+            ('camera_id', 'in', self.ids), ('waiting_since', '!=', False)]).action_send_again()
+
+    def action_show_waiting_plates(self):
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id(
+            'polimex_ip_cam.action_cctv_camera_command')
+        action.update({
+            'domain': [('camera_id', '=', self.id), ('waiting_since', '!=', False)],
+            'context': {},
+        })
+        return action
 
     def _read_camera_plates(self, cam_api):
         """Every plate currently stored on the camera, across all pages.
 
-        Returns a set of plate strings, or None when the camera's list
-        cannot be read - the caller must then leave removals alone rather
-        than guess.
+        :return: a set of plate strings, or None unless all of the list was
+            read: every page, with as many plates as the camera says it holds.
+            The caller must then leave removals alone rather than guess; what
+            the camera answered, when it refused to show the list
         """
         plates = set()
         position = 0
-        while True:
+        total = None
+        while total is None or position < total:
             page = cam_api.search_lp_audit(max_results=100, position=position)
-            if page.get('status') != 'success':
-                return None
+            if page.get('status') != 'success' and not page.get('unreachable'):
+                return None, self._without_event_secret(page.get('error'))
+            if page.get('total') is None:
+                return None, None
+            if total is None:
+                total = page['total']
+            if page['total'] != total or total and not page.get('records'):
+                return None, None
             plates.update(page.get('plates') or [])
-            total = page.get('total') or 0
             position += len(page.get('records') or [])
-            if position >= total or not page.get('records'):
-                return plates
+        return plates if len(plates) == total else None, None
 
     def action_reload_whitelist(self):
         """Make the camera's list EQUAL to the list kept here.
@@ -1317,8 +1619,21 @@ class CctvCamera(models.Model):
         errors for one communication problem.
         """
         cmd_env = self.env['cctv.camera.command'].sudo()
-        unreachable = []
+        unreachable, not_read, not_shown, not_queued = [], [], [], []
         queued = removed = 0
+
+        def queue(cam, command_type, entries):
+            """How many plates were queued; a mistake at one camera is its own."""
+            try:
+                with self.env.cr.savepoint():
+                    cmd_env._create_for_plates(cam, {command_type: entries})
+                return len(entries)
+            except Exception:
+                _logger.exception(
+                    "Camera %s: its %s commands were not created.", cam.name, command_type)
+                not_queued.append(cam.name)
+                return 0
+
         for cam in self:
             if cam.brand != 'hikvision':
                 continue
@@ -1326,58 +1641,64 @@ class CctvCamera(models.Model):
                 if cam_api.check_connection().get('status') != 'connected':
                     unreachable.append(cam.name)
                     continue
-                on_camera = self._read_camera_plates(cam_api)
-            ours = {(rel.card_id.number or '').strip(): rel
-                    for rel in cam.rfid_rel_ids if rel.card_id.number}
-            entries = []
-            for rel in ours.values():
-                request_data = rel._hv_get_request_data()
-                if request_data:
-                    entries.append(cmd_env._parse_request_data(request_data))
-            for start in range(0, len(entries), PLATE_SYNC_BATCH):
-                chunk = entries[start:start + PLATE_SYNC_BATCH]
-                try:
-                    cmd_env.create([{
-                        'camera_id': cam.id,
-                        'command_type': 'add_plate',
-                        'request_data': json.dumps(chunk),
-                    }])
-                    queued += len(chunk)
-                except Exception as e:
-                    _logger.error("Error creating add_plate batch for camera %s: %s", cam.name, e)
+                on_camera, refusal = cam._read_camera_plates(cam_api)
+            ours = {number.strip(): data for number, data in cam._plates_to_hold().items()}
+            queued += queue(
+                cam, 'add_plate', [cmd_env._parse_request_data(data) for data in ours.values()])
             if on_camera is None:
                 _logger.warning(
                     "Camera %s: its stored plate list could not be read - "
                     "our plates were sent, foreign ones were left in place.",
                     cam.name)
+                if refusal:
+                    not_shown.append("%s (%s)" % (cam.name, refusal))
+                else:
+                    not_read.append(cam.name)
                 continue
-            foreign_plates = sorted(on_camera - set(ours))
-            for start in range(0, len(foreign_plates), PLATE_SYNC_BATCH):
-                chunk = [{'plateNum': plate}
-                         for plate in foreign_plates[start:start + PLATE_SYNC_BATCH]]
-                try:
-                    cmd_env.create([{
-                        'camera_id': cam.id,
-                        'command_type': 'remove_plate',
-                        'request_data': json.dumps(chunk),
-                    }])
-                    removed += len(chunk)
-                except Exception as e:
-                    _logger.error("Error creating remove_plate batch for camera %s: %s", cam.name, e)
+            removed += queue(
+                cam, 'remove_plate',
+                [{'plateNum': plate} for plate in sorted(on_camera - set(ours))])
+        warnings = []
         if unreachable:
-            return self.balloon_warning_sticky(
-                title=_("Camera not reachable"),
-                message=_(
-                    "%(cameras)s did not answer, so nothing was sent there - "
-                    "try again when the connection is back. %(queued)s "
-                    "plate(s) were queued to the reachable cameras.",
-                    cameras=', '.join(unreachable), queued=queued))
-        return self.balloon_success(
-            title=_("Plate list sync"),
-            message=_(
-                "%(queued)s plate(s) queued for sending; %(removed)s foreign "
-                "plate(s) queued for removal - the camera will hold exactly "
-                "the list kept here.", queued=queued, removed=removed))
+            warnings.append(self.env._(
+                "%(cameras)s did not answer, so nothing was sent there - "
+                "try again when the connection is back. %(queued)s "
+                "plate(s) were queued to the reachable cameras.",
+                cameras=', '.join(unreachable), queued=queued))
+        if not_read:
+            warnings.append(self.env._(
+                "The plate list of %(cameras)s could not be read to its end. "
+                "The plates kept here are being sent, but others may be left "
+                "in the camera and still open - reload the list again later.",
+                cameras=', '.join(not_read)))
+        if not_shown:
+            warnings.append(self.env._(
+                "These cameras do not show their plate list: %(cameras)s. The "
+                "plates kept here are being sent, but others may be left in the "
+                "camera and still open - look at the list in the camera itself and "
+                "take off what is not kept here.",
+                cameras=', '.join(not_shown)))
+        if not_queued:
+            warnings.append(self.env._(
+                "Because of an error in the program not all plates of %(cameras)s "
+                "are being sent. Tell your administrator; the error is in the "
+                "server log.",
+                cameras=', '.join(dict.fromkeys(not_queued))))
+        if warnings:
+            said = self.balloon_warning_sticky(
+                title=self.env._("Camera not reachable") if unreachable else self.env._("Plate list sync"),
+                message=' '.join(warnings))
+        else:
+            said = self.balloon_success(
+                title=self.env._("Plate list sync"),
+                message=self.env._(
+                    "%(queued)s plate(s) queued for sending; %(removed)s foreign "
+                    "plate(s) queued for removal - the camera will hold exactly "
+                    "the list kept here.", queued=queued, removed=removed))
+        # The numbers on the screen are read anew; a full reload of the page
+        # would take the message away before it is read.
+        said['params']['next'] = {'type': 'ir.actions.client', 'tag': 'soft_reload'}
+        return said
 
     # ── Self-test ──────────────────────────────────────────────
     #
@@ -1622,8 +1943,13 @@ class CctvCamera(models.Model):
                         "The plate list on the camera cannot be read: %(error)s",
                         error=result.get('error')))
                     return
-                on_camera = result.get('total', 0)
-                here = len(self.rfid_rel_ids)
+                on_camera = result.get('total')
+                if on_camera is None:
+                    problems.append(self.env._(
+                        "The plate list on the camera cannot be read: %(error)s",
+                        error=self.env._("the answer does not say how many plates it holds")))
+                    return
+                here = len(self._plates_to_hold())
                 details.append('  %s' % self.env._(
                     "plates on the camera: %(cam)s / recorded here: %(odoo)s",
                     cam=on_camera, odoo=here))

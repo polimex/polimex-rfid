@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 16:33+0000\n"
-"PO-Revision-Date: 2026-12-25 21:10\n"
+"PO-Revision-Date: 2026-12-26 01:51\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: Polimex Team\n"
 "Language: el_GR\n"
@@ -59,6 +59,40 @@ msgstr "%s Αναγνώστες"
 
 #. module: polimex_ip_cam
 #: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid ". Check its address and port; then the plates are sent by themselves."
+msgstr ""
+". Ελέγξτε τη διεύθυνση και τη θύρα της· στη συνέχεια οι πινακίδες "
+"αποστέλλονται αυτόματα."
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "; tell your administrator."
+msgstr "· ενημερώστε τον διαχειριστή σας."
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid ""
+"<span invisible=\"plates_failing_since or not plates_silent_since or plates_stopped_count or plates_reason\">They are sent by themselves when it does.</span>\n"
+"                            <span invisible=\"plates_failing_since or not plates_silent_since or plates_stopped_count or not plates_reason\">They are sent by themselves when it is ready.</span>\n"
+"                            <span invisible=\"plates_failing_since or plates_silent_since or plates_stopped_count\">They are sent by themselves; if the camera refuses a plate, Show Plates says why.</span>"
+msgstr ""
+"<span invisible=\"plates_failing_since or not plates_silent_since or plates_stopped_count or plates_reason\">Αποστέλλονται αυτόματα μόλις απαντήσει.</span>\n"
+"                            <span invisible=\"plates_failing_since or not plates_silent_since or plates_stopped_count or not plates_reason\">Αποστέλλονται αυτόματα μόλις είναι έτοιμη.</span>\n"
+"                            <span invisible=\"plates_failing_since or plates_silent_since or plates_stopped_count\">Αποστέλλονται αυτόματα. Αν η κάμερα απορρίψει μια πινακίδα, η «Εμφάνιση πινακίδων» δείχνει τον λόγο.</span>"
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid ""
+"<span invisible=\"plates_failing_since or not plates_stopped_count or "
+"plates_stopped_count == plates_waiting_count\">The others are sent by "
+"themselves.</span>"
+msgstr ""
+"<span invisible=\"plates_failing_since or not plates_stopped_count or "
+"plates_stopped_count == plates_waiting_count\">Οι υπόλοιπες αποστέλλονται "
+"αυτόματα.</span>"
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
 msgid "<span>Last online: </span>"
 msgstr "<span>Τελευταία σύνδεση: </span>"
 
@@ -71,6 +105,15 @@ msgid ""
 msgstr ""
 "Μια ΔΙΑΦΟΡΕΤΙΚΗ συσκευή απαντά σε αυτή τη διεύθυνση: αναφέρει σειριακό "
 "αριθμό %(got)s, ενώ αυτή η εγγραφή αναφέρει %(want)s."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__plates_next_try
+msgid ""
+"A camera that does not answer, or cannot be asked, is not sent plates before"
+" this."
+msgstr ""
+"Σε μια κάμερα που δεν απαντά ή δεν μπορεί να ερωτηθεί δεν αποστέλλονται "
+"πινακίδες πριν από αυτή τη χρονική στιγμή."
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -1323,6 +1366,16 @@ msgid "America/Yellowknife"
 msgstr "America/Yellowknife"
 
 #. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "An error in the program stops them since"
+msgstr "Ένα σφάλμα στο πρόγραμμα τις διακόπτει από"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__plates_answer
+msgid "Answer of the Camera"
+msgstr "Απάντηση της κάμερας"
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__tz__antarctica/casey
 msgid "Antarctica/Casey"
 msgstr "Antarctica/Casey"
@@ -1889,6 +1942,11 @@ msgid "Asia/Yerevan"
 msgstr "Asia/Yerevan"
 
 #. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "Ask a CCTV manager to put it right and send them."
+msgstr "Ζητήστε από έναν διαχειριστή CCTV να το διορθώσει και να τις στείλει."
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__tz__atlantic/azores
 msgid "Atlantic/Azores"
 msgstr "Atlantic/Azores"
@@ -2092,6 +2150,17 @@ msgstr "Αυθεντικοποίηση"
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera_command__command_type__barrier_control
 msgid "Barrier Control"
 msgstr "Έλεγχος φράγματος"
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
+"Because of an error in the program not all plates of %(cameras)s are being "
+"sent. Tell your administrator; the error is in the server log."
+msgstr ""
+"Λόγω σφάλματος στο πρόγραμμα δεν αποστέλλονται όλες οι πινακίδες των "
+"%(cameras)s. Ενημερώστε τον διαχειριστή σας· το σφάλμα βρίσκεται στο αρχείο "
+"καταγραφής του διακομιστή."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__behind_nat
@@ -3388,6 +3457,19 @@ msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Εικονίδιο Font Awesome π.χ. fa-tasks"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__waiting_told
+msgid ""
+"For which reason somebody was already told that this change does not reach "
+"the camera: it does not answer about it or is not ready, it refuses it, or "
+"the sending itself fails. For another reason he is told again. Restart "
+"Sending begins anew."
+msgstr ""
+"Ο λόγος για τον οποίο έχει ήδη ενημερωθεί κάποιος ότι αυτή η αλλαγή δεν "
+"φτάνει στην κάμερα: η κάμερα δεν απαντά σχετικά ή δεν είναι έτοιμη, την "
+"απορρίπτει ή αποτυγχάνει η ίδια η αποστολή. Για διαφορετικό λόγο "
+"ενημερώνεται ξανά. Η «Επανεκκίνηση Αποστολής» ξεκινά από την αρχή."
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__lp_record_shape__full
 msgid "Full record"
 msgstr "Πλήρης εγγραφή"
@@ -3524,12 +3606,14 @@ msgstr "Hongkong"
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__retry_count
 msgid ""
-"How many times this command has been retried. Capped at 5 - beyond that the "
-"command stays in Error state and must be re-sent manually."
+"How many times the camera refused this command. After the last automatic try"
+" the command stays in Error state and must be re-sent manually. A camera "
+"that does not answer is not counted: the command waits for it."
 msgstr ""
-"Πόσες φορές έχει γίνει νέα προσπάθεια για αυτήν την εντολή. Το όριο είναι 5 "
-"- πέρα από αυτό η εντολή παραμένει σε κατάσταση σφάλματος και πρέπει να "
-"σταλεί ξανά χειροκίνητα."
+"Πόσες φορές η κάμερα απέρριψε αυτή την εντολή. Μετά την τελευταία αυτόματη "
+"προσπάθεια η εντολή παραμένει στην κατάσταση «Σφάλμα» και πρέπει να σταλεί "
+"ξανά χειροκίνητα. Μια κάμερα που δεν απαντά δεν προσμετράται: η εντολή την "
+"περιμένει."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_discovery_line__http_port
@@ -3567,6 +3651,11 @@ msgstr "IP Κάμερα CCTV"
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__integration_type__cctv_nvr
 msgid "IP CCTV Network Video Recorder"
 msgstr "IP Καταγραφικό Δικτύου CCTV"
+
+#. module: polimex_ip_cam
+#: model:ir.actions.server,name:polimex_ip_cam.ir_cron_send_waiting_plates_ir_actions_server
+msgid "IP cameras: send the plates that are waiting"
+msgstr "Κάμερες IP: αποστολή των πινακίδων που περιμένουν"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__tz__iceland
@@ -3784,14 +3873,17 @@ msgstr ""
 msgid ""
 "Lifecycle of the command - New: queued, not yet sent. In Progress: handler "
 "is currently delivering. Done: camera acknowledged. Error: delivery failed "
-"(see Response Data). Use the Restart Sending server action to requeue an "
-"Error command."
+"(see Response Data). Replaced: never sent, a newer command took its place. A"
+" plate that did not reach the camera is sent again by itself; use the "
+"Restart Sending server action to requeue any other Error command."
 msgstr ""
 "Κύκλος ζωής της εντολής - Νέα: σε ουρά, δεν έχει σταλεί ακόμη. Σε εξέλιξη: ο"
-" χειριστής την παραδίδει αυτήν τη στιγμή. Ολοκληρωμένη: η κάμερα επιβεβαίωσε"
-" τη λήψη. Σφάλμα: αποτυχία παράδοσης (βλ. Δεδομένα απόκρισης). "
-"Χρησιμοποιήστε την ενέργεια διακομιστή Επανεκκίνηση Αποστολής για να θέσετε "
-"ξανά σε ουρά μια εντολή με σφάλμα."
+" χειριστής την παραδίδει αυτή τη στιγμή. Ολοκληρωμένη: η κάμερα την "
+"επιβεβαίωσε. Σφάλμα: αποτυχία παράδοσης (δείτε τα Δεδομένα απόκρισης). "
+"Αντικαταστάθηκε: δεν στάλθηκε ποτέ, τη θέση της πήρε μια νεότερη εντολή. Μια"
+" πινακίδα που δεν έφτασε στην κάμερα αποστέλλεται ξανά αυτόματα· "
+"χρησιμοποιήστε την ενέργεια διακομιστή «Επανεκκίνηση Αποστολής» για να "
+"βάλετε ξανά σε ουρά οποιαδήποτε άλλη εντολή με σφάλμα."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_rfid_rel__card_id
@@ -3989,6 +4081,16 @@ msgid "Next Activity Type"
 msgstr "Τύπος επόμενης δραστηριότητας"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__retry_on
+msgid "Next Try"
+msgstr "Επόμενη προσπάθεια"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera_command__waiting_told__silent
+msgid "No Answer"
+msgstr "Καμία απάντηση"
+
+#. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid "No camera API for brand '%s'."
@@ -4034,6 +4136,11 @@ msgstr ""
 "Δεν βρέθηκαν προβλήματα - όλα όσα χρειάζεται η ενότητα απάντησαν σωστά."
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__plates_nobody_told_on
+msgid "Nobody Told On"
+msgstr "Κανείς δεν ενημερώθηκε στις"
+
+#. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid ""
@@ -4041,6 +4148,11 @@ msgid ""
 msgstr ""
 "Κανένα από τα απλοποιημένα παραλλαγές δεν πέρασε επίσης - στείλτε αυτή την "
 "αναφορά στην υποστήριξη."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera_command__waiting_told__failing
+msgid "Not Sent"
+msgstr "Δεν στάλθηκε"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__connection_status__unknown
@@ -4108,6 +4220,29 @@ msgstr "Αριθμός μηνυμάτων με σφάλμα παράδοσης"
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera_discovery_line__brand__onvif_generic
 msgid "ONVIF (generic)"
 msgstr "ONVIF (γενικό)"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__plates_stopped_count
+msgid ""
+"Of the Plates Not Sent Yet, those the camera refused too many times: they "
+"wait for Send Now. Computed from the Camera Commands without a Next Try; it "
+"cannot be searched or summed."
+msgstr ""
+"Από τις πινακίδες που δεν έχουν σταλεί ακόμη, όσες η κάμερα απέρριψε "
+"υπερβολικά πολλές φορές: αυτές περιμένουν την «Αποστολή τώρα». Υπολογίζεται "
+"από τις Εντολές κάμερας χωρίς Επόμενη προσπάθεια· δεν είναι δυνατή η "
+"αναζήτηση ή η άθροισή του."
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
+"Of this nobody could be told: no user follows the camera and no CCTV manager"
+" may open it. Add a follower."
+msgstr ""
+"Για αυτό δεν ήταν δυνατό να ενημερωθεί κανείς: κανένας χρήστης δεν ακολουθεί"
+" την κάμερα και κανένας διαχειριστής CCTV δεν έχει δικαίωμα να την ανοίξει. "
+"Προσθέστε έναν ακόλουθο."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__event_address_key__serial
@@ -4433,6 +4568,11 @@ msgid "Plate Removed from List"
 msgstr "Πινακίδα αφαιρέθηκε από τη λίστα"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__taken_off
+msgid "Plate Taken Off"
+msgstr "Η πινακίδα αφαιρέθηκε"
+
+#. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid "Plate list sync"
@@ -4457,6 +4597,48 @@ msgid "Plate number removed from list successfully."
 msgstr "Η πινακίδα κυκλοφορίας αφαιρέθηκε από τη λίστα επιτυχώς."
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__plate_numbers
+msgid "Plates"
+msgstr "Πινακίδες"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__plates_next_try
+msgid "Plates Next Try"
+msgstr "Επόμενη προσπάθεια πινακίδων"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__plates_silent_since
+msgid "Plates Not Answered Since"
+msgstr "Πινακίδες χωρίς απάντηση από"
+
+#. module: polimex_ip_cam
+#: model:mail.activity.type,name:polimex_ip_cam.mail_activity_plates_not_sent
+msgid "Plates Not Sent"
+msgstr "Πινακίδες που δεν στάλθηκαν"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__plates_stopped_count
+msgid "Plates Not Sent Any More"
+msgstr "Πινακίδες που δεν αποστέλλονται πλέον"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__plates_waiting_count
+msgid "Plates Not Sent Yet"
+msgstr "Πινακίδες που δεν έχουν σταλεί ακόμη"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__plates_waiting_count
+msgid ""
+"Plates whose latest change has not reached the camera yet. Until then the "
+"camera goes by what it was told before. Computed from the Camera Commands "
+"that have a Waiting Since; it cannot be searched or summed."
+msgstr ""
+"Πινακίδες των οποίων η τελευταία αλλαγή δεν έχει φτάσει ακόμη στην κάμερα. "
+"Μέχρι τότε η κάμερα λειτουργεί με βάση όσα της είχαν σταλεί προηγουμένως. "
+"Υπολογίζεται από τις Εντολές κάμερας που έχουν τιμή «Σε αναμονή από»· δεν "
+"είναι δυνατή η αναζήτηση ή η άθροισή του."
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__tz__poland
 msgid "Poland"
 msgstr "Poland"
@@ -4479,6 +4661,11 @@ msgid ""
 msgstr ""
 "Τα προβλήματα εμφανίζονται πρώτα, με τις λεπτομέρειες από κάτω τους. "
 "Αντιγράψτε την αναφορά αν χρειάζεται να την κρατήσετε ή να την αποστείλετε."
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "Put it right and press Send Now."
+msgstr "Διορθώστε το και πατήστε «Αποστολή τώρα»."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_rfid_rel__card_id
@@ -4540,13 +4727,6 @@ msgstr ""
 "σύνδεσης (για υποστήριξη/διάγνωση)."
 
 #. module: polimex_ip_cam
-#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__response_data
-msgid "Raw response returned by the camera, kept for audit / debugging."
-msgstr ""
-"Ανεπεξέργαστη απόκριση που επέστρεψε η κάμερα, διατηρείται για έλεγχο / "
-"αποσφαλμάτωση."
-
-#. module: polimex_ip_cam
 #: model:ir.model,name:polimex_ip_cam.model_hr_rfid_reader
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__reader_ids
 msgid "Reader"
@@ -4556,6 +4736,11 @@ msgstr "Αναγνώστης"
 #: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
 msgid "Readers"
 msgstr "Αναγνώστες"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera_command__waiting_told__refused
+msgid "Refused"
+msgstr "Απορρίφθηκε"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__old_address_refused_at
@@ -4583,6 +4768,11 @@ msgstr "Επαναφόρτωση Λευκής Λίστας"
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera_command__command_type__remove_plate
 msgid "Remove Plate"
 msgstr "Αφαίρεση πινακίδας"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera_command__state__replaced
+msgid "Replaced"
+msgstr "Αντικαταστάθηκε"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_diagnostic__report
@@ -4620,8 +4810,8 @@ msgstr "Αριθμός επαναλήψεων"
 #. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera_command.py:0
-msgid "Retry count cannot exceed 5."
-msgstr "Ο αριθμός επαναλήψεων δεν μπορεί να υπερβεί το 5."
+msgid "Retry count cannot exceed %(limit)s."
+msgstr "Ο αριθμός επαναλήψεων δεν μπορεί να υπερβαίνει το %(limit)s."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__message_has_sms_error
@@ -4639,6 +4829,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
 msgid "Self-Test"
 msgstr "Αυτοδιάγνωση"
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "Send Now"
+msgstr "Αποστολή τώρα"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__plates_failing_since
+msgid "Sending Plates Fails Since"
+msgstr "Αποτυχία αποστολής πινακίδων από"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__event_address_key
@@ -4660,6 +4860,11 @@ msgstr "Ρυθμίσεις διακομιστή"
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__server_setup
 msgid "Server Setup"
 msgstr "Ρύθμιση διακομιστή"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__set_back
+msgid "Set Back"
+msgstr "Επαναφορά"
 
 #. module: polimex_ip_cam
 #: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
@@ -4704,8 +4909,47 @@ msgstr ""
 
 #. module: polimex_ip_cam
 #: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "Show Plates"
+msgstr "Εμφάνιση πινακίδων"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__plates_silence_told
+msgid "Silence Told"
+msgstr "Ενημέρωση για μη απόκριση"
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
 msgid "Since"
 msgstr "Από"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__plates_failing_since
+msgid ""
+"Since when an error in the program stops the sending of plates to this "
+"camera, or its address cannot be used. Empty while they are sent."
+msgstr ""
+"Από πότε ένα σφάλμα στο πρόγραμμα σταματά την αποστολή πινακίδων σε αυτή την"
+" κάμερα ή δεν μπορεί να χρησιμοποιηθεί η διεύθυνσή της. Κενό όσο οι "
+"πινακίδες αποστέλλονται."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__plates_silent_since
+msgid ""
+"Since when the camera does not answer when it is sent plates. Empty while it"
+" answers."
+msgstr ""
+"Από πότε η κάμερα δεν απαντά όταν της αποστέλλονται πινακίδες. Κενό όσο "
+"απαντά."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__waiting_since
+msgid ""
+"Since when this change of the plate list is waiting to reach the camera. "
+"Empty once the camera has it or a newer command took its place."
+msgstr ""
+"Από πότε αυτή η αλλαγή της λίστας πινακίδων περιμένει να φτάσει στην κάμερα."
+" Κενό μόλις την παραλάβει η κάμερα ή μόλις πάρει τη θέση της μια νεότερη "
+"εντολή."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__tz__singapore
@@ -4745,12 +4989,20 @@ msgid "Snapshot retrieved and stored successfully."
 msgstr "Το στιγμιότυπο ανακτήθηκε και αποθηκεύτηκε επιτυχώς."
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__plates_silence_told
+msgid ""
+"Somebody was already told that the camera does not answer when it is sent "
+"plates. Begins anew when it answers."
+msgstr ""
+"Κάποιος έχει ήδη ενημερωθεί ότι η κάμερα δεν απαντά όταν της αποστέλλονται "
+"πινακίδες. Μηδενίζεται όταν η κάμερα απαντήσει."
+
+#. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera_command.py:0
-msgid "Split into two smaller commands to isolate the refused plate(s)."
+msgid "Split into two smaller commands, which are sent in its place."
 msgstr ""
-"Διαχωρίστε σε δύο μικρότερες εντολές για να απομονώσετε την "
-"πινακίδα/πινακίδες που απορρίφθηκαν."
+"Διαιρέθηκε σε δύο μικρότερες εντολές, οι οποίες αποστέλλονται στη θέση της."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__state
@@ -4820,6 +5072,22 @@ msgstr "Η κάμερα απάντησε στο αίτημα εικόνας με
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid ""
+"The camera answers, but refuses the latest changes of its plates: a stopped "
+"plate may still open, and a plate with access may not be let in. Press Show "
+"Plates on the camera to read what it answered, put it right and press Send "
+"Now. By itself a refused plate is sent only a few times more."
+msgstr ""
+"Η κάμερα απαντά, αλλά απορρίπτει τις τελευταίες αλλαγές στις πινακίδες της: "
+"μια πινακίδα που έχει διακοπεί μπορεί να ανοίγει ακόμη και μια πινακίδα με "
+"πρόσβαση μπορεί να μη γίνεται δεκτή. Πατήστε «Εμφάνιση πινακίδων» στην "
+"κάμερα για να διαβάσετε τι απάντησε, διορθώστε το και πατήστε «Αποστολή "
+"τώρα». Αυτόματα, μια πινακίδα που απορρίφθηκε αποστέλλεται μόνο λίγες φορές "
+"ακόμη."
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
 "The camera clock is off by about %(sec)s seconds - recognitions will carry "
 "the wrong time."
 msgstr ""
@@ -4842,10 +5110,59 @@ msgstr ""
 "γραμμή ipAddress, ώστε να χρησιμοποιηθεί η διεύθυνση αυτού του διακομιστή)."
 
 #. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "The camera could not be asked since"
+msgstr "Η κάμερα δεν μπορεί να ερωτηθεί από"
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera_command.py:0
+msgid "The camera could not be asked: %(error)s"
+msgstr "Δεν ήταν δυνατή η υποβολή ερωτήματος στην κάμερα: %(error)s"
+
+#. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid "The camera did not answer as expected: %(status)s %(error)s"
 msgstr "Η κάμερα δεν απάντησε όπως αναμενόταν: %(status)s %(error)s"
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera_command.py:0
+msgid "The camera did not answer: %(error)s"
+msgstr "Η κάμερα δεν απάντησε: %(error)s"
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "The camera does not answer since"
+msgstr "Η κάμερα δεν απαντά από"
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
+"The camera does not answer, so the latest changes of its plates have not "
+"reached it: a stopped plate may still open, and a plate with access may not "
+"be let in. Check its power, network and address; the changes are sent by "
+"themselves when it answers."
+msgstr ""
+"Η κάμερα δεν απαντά, επομένως οι τελευταίες αλλαγές στις πινακίδες της δεν "
+"έχουν φτάσει σε αυτήν: μια πινακίδα που έχει διακοπεί μπορεί να ανοίγει "
+"ακόμη και μια πινακίδα με πρόσβαση μπορεί να μη γίνεται δεκτή. Ελέγξτε την "
+"τροφοδοσία, το δίκτυο και τη διεύθυνσή της· οι αλλαγές αποστέλλονται "
+"αυτόματα μόλις απαντήσει."
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera_command.py:0
+msgid "The camera does not hold these plates."
+msgstr "Η κάμερα δεν διαθέτει αυτές τις πινακίδες."
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid "The camera does not take its plates"
+msgstr "Η κάμερα δεν δέχεται τις πινακίδες της"
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -4867,6 +5184,32 @@ msgstr ""
 "Η κάμερα διατηρεί %(cam)s πινακίδα(ες) ενώ αυτό το σύστημα καταγράφει "
 "%(odoo)s - ανανεώστε τη λίστα πινακίδων μόλις λειτουργήσει η διαδρομή "
 "εγγραφής."
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
+"The camera is not ready and answers \"%(answer)s\", so the latest changes of"
+" its plates have not reached it: a stopped plate may still open, and a plate"
+" with access may not be let in. If this goes on, restart the camera; the "
+"changes are sent by themselves when it is ready."
+msgstr ""
+"Η κάμερα δεν είναι έτοιμη και απαντά «%(answer)s», επομένως οι τελευταίες "
+"αλλαγές των πινακίδων της δεν έχουν φτάσει σε αυτήν: μια πινακίδα που έχει "
+"διακοπεί μπορεί να εξακολουθεί να ανοίγει και σε μια πινακίδα με πρόσβαση "
+"μπορεί να μην επιτραπεί η είσοδος. Αν αυτό συνεχιστεί, επανεκκινήστε την "
+"κάμερα· οι αλλαγές αποστέλλονται αυτόματα μόλις είναι έτοιμη."
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "The camera is not ready since"
+msgstr "Η κάμερα δεν είναι έτοιμη από"
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera_command.py:0
+msgid "The camera is not ready: %(error)s"
+msgstr "Η κάμερα δεν είναι έτοιμη: %(error)s"
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -4904,8 +5247,13 @@ msgstr ""
 "από τη σάρωση· μια τέτοια συσκευή δεν θα προστεθεί δεύτερη φορά."
 
 #. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "The camera refused"
+msgstr "Η κάμερα απέρριψε"
+
+#. module: polimex_ip_cam
 #. odoo-python
-#: code:addons/polimex_ip_cam/models/cctv_camera_command.py:0
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid ""
 "The camera refused part of the plate record and the record was sent again "
 "without it. From now on plates go to this camera as: %(shape)s. Entry and "
@@ -4931,6 +5279,17 @@ msgstr ""
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_diagnostic__camera_id
 msgid "The camera this self-test was run against."
 msgstr "Η κάμερα στην οποία εκτελέστηκε αυτή η αυτοδιάγνωση."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__taken_off
+msgid ""
+"The camera took the plate off in order to change it and did not take the new"
+" record, so a plate with access is not let in. Such a command is sent again "
+"a minute later, once."
+msgstr ""
+"Η κάμερα αφαίρεσε την πινακίδα για να την αλλάξει και δεν δέχτηκε τη νέα "
+"εγγραφή, επομένως μια πινακίδα με πρόσβαση δεν γίνεται δεκτή. Μια τέτοια "
+"εντολή αποστέλλεται ξανά μετά από ένα λεπτό, μία φορά."
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -4985,6 +5344,50 @@ msgid "The event destination cannot be read: %(error)s"
 msgstr "Ο προορισμός συμβάντων δεν μπορεί να διαβαστεί: %(error)s"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__set_back
+msgid ""
+"The last try of this command came to no end: the camera took it and gave no "
+"answer or was not ready, or it could not be sent. The other commands go "
+"before it, and a list of plates the camera does not answer about for a "
+"second time is sent in two halves."
+msgstr ""
+"Η τελευταία προσπάθεια αυτής της εντολής δεν κατέληξε σε αποτέλεσμα: η "
+"κάμερα την παρέλαβε και δεν έδωσε απάντηση ή δεν ήταν έτοιμη, ή η εντολή δεν"
+" μπόρεσε να αποσταλεί. Οι άλλες εντολές προηγούνται αυτής και μια λίστα "
+"πινακίδων για την οποία η κάμερα δεν απαντά για δεύτερη φορά αποστέλλεται σε"
+" δύο μισά."
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
+"The latest changes of the plates cannot be sent to the camera because of an "
+"error in the program: a stopped plate may still open, and a plate with "
+"access may not be let in. Tell your administrator; the error is in the "
+"server log. The changes are tried again every few minutes."
+msgstr ""
+"Οι τελευταίες αλλαγές στις πινακίδες δεν μπορούν να σταλούν στην κάμερα λόγω"
+" σφάλματος στο πρόγραμμα: μια πινακίδα που έχει διακοπεί μπορεί να ανοίγει "
+"ακόμη και μια πινακίδα με πρόσβαση μπορεί να μη γίνεται δεκτή. Ενημερώστε "
+"τον διαχειριστή σας· το σφάλμα βρίσκεται στο αρχείο καταγραφής του "
+"διακομιστή. Γίνεται νέα προσπάθεια αποστολής των αλλαγών κάθε λίγα λεπτά."
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
+"The latest changes of the plates cannot be sent, because the camera cannot "
+"be asked: %(reason)s. A stopped plate may still open, and a plate with "
+"access may not be let in. Check its address and port; the changes are sent "
+"by themselves once they are right."
+msgstr ""
+"Οι τελευταίες αλλαγές των πινακίδων δεν μπορούν να αποσταλούν, επειδή η "
+"κάμερα δεν μπορεί να ερωτηθεί: %(reason)s. Μια πινακίδα που έχει διακοπεί "
+"μπορεί να εξακολουθεί να ανοίγει και σε μια πινακίδα με πρόσβαση μπορεί να "
+"μην επιτραπεί η είσοδος. Ελέγξτε τη διεύθυνση και τη θύρα της· οι αλλαγές "
+"αποστέλλονται αυτόματα μόλις αυτές είναι σωστές."
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_hr_rfid_event_system__license_plate
 #: model:ir.model.fields,help:polimex_ip_cam.field_hr_rfid_event_user__license_plate
 #: model:ir.model.fields,help:polimex_ip_cam.field_hr_rfid_vending_event__license_plate
@@ -4994,8 +5397,31 @@ msgstr "Η πινακίδα κυκλοφορίας που αναγνωρίστη
 #. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
+"The plate list of %(cameras)s could not be read to its end. The plates kept "
+"here are being sent, but others may be left in the camera and still open - "
+"reload the list again later."
+msgstr ""
+"Δεν ήταν δυνατή η ανάγνωση της λίστας πινακίδων των %(cameras)s έως το τέλος"
+" της. Οι πινακίδες που τηρούνται εδώ αποστέλλονται, αλλά ενδέχεται να έχουν "
+"μείνει άλλες στην κάμερα, οι οποίες ανοίγουν ακόμη - φορτώστε ξανά τη λίστα "
+"αργότερα."
+
+#. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid "The plate list on the camera cannot be read: %(error)s"
 msgstr "Η λίστα πινακίδων στην κάμερα δεν μπορεί να διαβαστεί: %(error)s"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__plate_numbers
+msgid ""
+"The plates this command adds or removes. Computed from the Request Data; it "
+"cannot be searched, the search box looks in the Request Data."
+msgstr ""
+"Οι πινακίδες που προσθέτει ή αφαιρεί αυτή η εντολή. Υπολογίζεται από τα "
+"Δεδομένα αιτήματος· δεν είναι δυνατή η αναζήτησή του, το πλαίσιο αναζήτησης "
+"ψάχνει στα Δεδομένα αιτήματος."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__event_secret
@@ -5070,6 +5496,19 @@ msgid "The type of list this relation represents"
 msgstr "Ο τύπος λίστας που αντιπροσωπεύει αυτή η σχέση"
 
 #. module: polimex_ip_cam
+#. odoo-python
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid ""
+"These cameras do not show their plate list: %(cameras)s. The plates kept "
+"here are being sent, but others may be left in the camera and still open - "
+"look at the list in the camera itself and take off what is not kept here."
+msgstr ""
+"Αυτές οι κάμερες δεν εμφανίζουν τη λίστα πινακίδων τους: %(cameras)s. Οι "
+"πινακίδες που τηρούνται εδώ αποστέλλονται, αλλά ενδέχεται να έχουν μείνει "
+"άλλες στην κάμερα, οι οποίες ανοίγουν ακόμη - ελέγξτε τη λίστα στην ίδια την"
+" κάμερα και αφαιρέστε όσες δεν τηρούνται εδώ."
+
+#. module: polimex_ip_cam
 #: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
 msgid ""
 "This camera still sends its plates to its old address, which can be guessed "
@@ -5114,6 +5553,11 @@ msgstr "Ζώνη ώρας"
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__tz_offset
 msgid "Timezone offset"
 msgstr "Μετατόπιση ζώνης ώρας"
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__waiting_told
+msgid "Told Of"
+msgstr "Ενημερώθηκε για"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__tz__turkey
@@ -5271,6 +5715,11 @@ msgid "WET"
 msgstr "WET"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__waiting_since
+msgid "Waiting Since"
+msgstr "Σε αναμονή από"
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__website_message_ids
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__website_message_ids
 msgid "Website Messages"
@@ -5301,6 +5750,35 @@ msgstr ""
 "λεπτομέρειες."
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__plates_answer
+msgid ""
+"What the camera answered about the plates, or why they were not sent. "
+"Computed from the Response Data; it cannot be searched, the search box looks"
+" in the Response Data."
+msgstr ""
+"Τι απάντησε η κάμερα για τις πινακίδες ή γιατί δεν στάλθηκαν. Υπολογίζεται "
+"από τα Δεδομένα απόκρισης· δεν είναι δυνατή η αναζήτησή του, το πλαίσιο "
+"αναζήτησης ψάχνει στα Δεδομένα απόκρισης."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__plates_reason
+msgid ""
+"What the camera answered instead of taking the plates because it is not "
+"ready, or why it could not be asked at all. Empty when it gives no answer, "
+"and when an error in the program stops the sending: that is in the server "
+"log."
+msgstr ""
+"Τι απάντησε η κάμερα αντί να παραλάβει τις πινακίδες επειδή δεν είναι έτοιμη"
+" ή γιατί δεν ήταν καθόλου δυνατό να ερωτηθεί. Κενό όταν δεν δίνει απάντηση "
+"και όταν ένα σφάλμα στο πρόγραμμα σταματά την αποστολή: αυτό καταγράφεται "
+"στο αρχείο καταγραφής του διακομιστή."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__response_data
+msgid "What the camera answered, or why the command was not sent."
+msgstr "Τι απάντησε η κάμερα ή γιατί δεν στάλθηκε η εντολή."
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__command_type
 msgid ""
 "What the camera is asked to do: where to send its events (Set HTTP Host), "
@@ -5313,6 +5791,16 @@ msgstr ""
 "προσθέσει ή να αφαιρέσει πινακίδες ή να ρυθμίσει το ρολόι της. Η Ενημέρωση "
 "λίστας δεν υποστηρίζεται και απορρίπτεται: η λίστα πινακίδων της κάμερας "
 "διατηρείται ενημερωμένη στην ίδια την κάμερα."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__plates_nobody_told_on
+msgid ""
+"When it was last written on the camera that it does not take its plates and "
+"that there is nobody to tell. Empty once somebody was told."
+msgstr ""
+"Πότε καταγράφηκε τελευταία φορά στην κάμερα ότι δεν δέχεται τις πινακίδες "
+"της και ότι δεν υπάρχει κανείς για να ενημερωθεί. Κενό μόλις ενημερωθεί "
+"κάποιος."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__old_address_refused_at
@@ -5329,6 +5817,16 @@ msgstr ""
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__last_seen
 msgid "When the camera last answered a connection check successfully."
 msgstr "Πότε απάντησε η κάμερα τελευταία φορά επιτυχώς σε έλεγχο σύνδεσης."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__retry_on
+msgid ""
+"When this command is sent again by itself. Empty when it is not: it is done,"
+" or the camera refused it too many times and it waits for Restart Sending."
+msgstr ""
+"Πότε αποστέλλεται ξανά αυτόματα αυτή η εντολή. Κενό όταν δεν αποστέλλεται: "
+"έχει ολοκληρωθεί ή η κάμερα την απέρριψε υπερβολικά πολλές φορές και "
+"περιμένει την «Επανεκκίνηση Αποστολής»."
 
 #. module: polimex_ip_cam
 #: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
@@ -5391,6 +5889,11 @@ msgstr ""
 "Οι πινακίδες στη Λευκή Λίστα εγκρίνονται αυτόματα κατά την ανίχνευση. "
 "Προσθέστε μια εγγραφή επιλέγοντας κάρτα της οποίας ο αριθμός αντιστοιχεί "
 "στην πινακίδα που πρέπει να αποδέχεται η κάμερα."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__plates_reason
+msgid "Why Plates Are Not Sent"
+msgstr "Γιατί δεν αποστέλλονται οι πινακίδες"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera__lp_record_shape__no_card
@@ -5514,6 +6017,11 @@ msgstr ""
 "firmware αρνείται τις απευθείας αντικαταστάσεις"
 
 #. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid "and answers:"
+msgstr "και απαντά:"
+
+#. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid "beginning of the camera's own export (its exact import format):"
@@ -5592,10 +6100,29 @@ msgid "nor in camera memory. "
 msgstr "ούτε στη μνήμη της κάμερας."
 
 #. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid ""
+"of them too many times. Refused plates are not sent by themselves any more; "
+"Show Plates says why."
+msgstr ""
+"από αυτές υπερβολικά πολλές φορές. Οι πινακίδες που απορρίφθηκαν δεν "
+"αποστέλλονται πλέον αυτόματα· η «Εμφάνιση πινακίδων» δείχνει τον λόγο."
+
+#. module: polimex_ip_cam
 #. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid "picture received (about %(size)s bytes)"
 msgstr "λήφθηκε εικόνα (περίπου %(size)s bytes)"
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.view_cctv_camera_form
+msgid ""
+"plate(s) are changed here but not in the camera yet, so a stopped plate may "
+"still open and a plate with access may not be let in."
+msgstr ""
+"πινακίδα(-ες) έχουν αλλάξει εδώ αλλά όχι ακόμη στην κάμερα, επομένως μια "
+"πινακίδα που έχει διακοπεί μπορεί να ανοίγει ακόμη και μια πινακίδα με "
+"πρόσβαση μπορεί να μη γίνεται δεκτή."
 
 #. module: polimex_ip_cam
 #. odoo-python
@@ -5616,9 +6143,9 @@ msgstr "Συμβολοσειρά"
 
 #. module: polimex_ip_cam
 #. odoo-python
-#: code:addons/polimex_ip_cam/models/cctv_camera_command.py:0
-msgid "the camera is not reachable on the network"
-msgstr "η κάμερα δεν είναι προσβάσιμη στο δίκτυο"
+#: code:addons/polimex_ip_cam/models/cctv_camera.py:0
+msgid "the answer does not say how many plates it holds"
+msgstr "η απάντηση δεν αναφέρει πόσες πινακίδες περιέχει"
 
 #. module: polimex_ip_cam
 #. odoo-python

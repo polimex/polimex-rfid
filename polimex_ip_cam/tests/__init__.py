@@ -21,3 +21,10 @@ from . import test_plates_are_changed_by_their_company
 from . import test_rules_are_given_back_at_uninstall
 from . import test_barcode_readers_beside_cameras
 from . import test_a_camera_is_known_by_its_own_key
+from . import test_the_list_on_the_camera_follows_odoo
+from . import test_what_did_not_reach_the_camera_goes_again
+from . import test_no_old_order_wins
+from . import test_what_was_sent_is_not_forgotten
+from . import test_somebody_is_told_of_waiting_plates
+from . import test_reload_brings_the_camera_in_step
+from . import test_waiting_plates_tour

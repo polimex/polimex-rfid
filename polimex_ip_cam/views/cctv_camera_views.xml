@@ -109,6 +109,32 @@
                         <button name="action_set_http_host" type="object" class="btn-primary"
                                 string="Set Push Server Information"/>
                     </div>
+                    <field name="plates_silent_since" invisible="1"/>
+                    <field name="plates_failing_since" invisible="1"/>
+                    <field name="plates_reason" invisible="1"/>
+                    <div class="alert alert-warning" role="alert" name="waiting_plates"
+                         invisible="not plates_waiting_count">
+                        <p class="mb-2">
+                            <field name="plates_waiting_count" class="oe_inline fw-bold"/> plate(s) are changed here but not in the camera yet, so a stopped plate may still open and a plate with access may not be let in.
+                            <span invisible="not plates_failing_since or not plates_reason">The camera could not be asked since <field name="plates_failing_since" class="oe_inline"/>: <field name="plates_reason" class="oe_inline"/>. Check its address and port; then the plates are sent by themselves.</span>
+                            <span invisible="not plates_failing_since or plates_reason">An error in the program stops them since <field name="plates_failing_since" class="oe_inline"/>; tell your administrator.</span>
+                            <span invisible="plates_failing_since or not plates_silent_since or not plates_reason">The camera is not ready since <field name="plates_silent_since" class="oe_inline"/> and answers: <field name="plates_reason" class="oe_inline"/>.</span>
+                            <span invisible="plates_failing_since or not plates_silent_since or plates_reason">The camera does not answer since <field name="plates_silent_since" class="oe_inline"/>.</span>
+                            <span invisible="plates_failing_since or not plates_silent_since or plates_stopped_count or plates_reason">They are sent by themselves when it does.</span>
+                            <span invisible="plates_failing_since or not plates_silent_since or plates_stopped_count or not plates_reason">They are sent by themselves when it is ready.</span>
+                            <span invisible="plates_failing_since or plates_silent_since or plates_stopped_count">They are sent by themselves; if the camera refuses a plate, Show Plates says why.</span>
+                            <span invisible="not plates_stopped_count">The camera refused <field name="plates_stopped_count" class="oe_inline fw-bold"/> of them too many times. Refused plates are not sent by themselves any more; Show Plates says why.</span>
+                            <span invisible="not plates_stopped_count" groups="polimex_ip_cam.group_cctv_manager">Put it right and press Send Now.</span>
+                            <span invisible="not plates_stopped_count" groups="!polimex_ip_cam.group_cctv_manager">Ask a CCTV manager to put it right and send them.</span>
+                            <span invisible="plates_failing_since or not plates_stopped_count or plates_stopped_count == plates_waiting_count">The others are sent by themselves.</span>
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button name="action_send_waiting_plates" type="object" class="btn-primary"
+                                    string="Send Now" groups="polimex_ip_cam.group_cctv_manager"/>
+                            <button name="action_show_waiting_plates" type="object" class="btn-secondary"
+                                    string="Show Plates"/>
+                        </div>
+                    </div>
                     <div class="oe_button_box" name="button_box">
                         <!-- Smart button for Whitelist -->
                         <button class="oe_stat_button" name="%(action_cctv_camera_whitelist)d" type="action"
@@ -267,8 +293,7 @@
         <field name="state">code</field>
         <field name="code">
 # Author: Polimex Dev Team
-records.action_reload_whitelist()
-action = {'type': 'ir.actions.client', 'tag': 'reload'}
+action = records.action_reload_whitelist()
         </field>
     </record>
 

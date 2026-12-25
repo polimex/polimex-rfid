@@ -1,8 +1,4 @@
-from odoo import models, fields, api, _
-from odoo.exceptions import UserError
-import logging
-
-_logger = logging.getLogger(__name__)
+from odoo import api, fields, models
 
 # Mapping from the Odoo list_category to the numeric listType value the camera
 # API expects. Matches the Hikvision ISAPI standard: 0 = whitelist (allow),
@@ -11,6 +7,9 @@ LIST_TYPE_MAP = {
     'whitelist': '0',
     'blacklist': '1',
 }
+#: Context key: ids of cards whose cameras are told by the caller, once, when
+#: everything the change of the card brings with it is done.
+CARDS_TOLD_BY_THE_CALLER = 'camera_cards_told_by_the_caller'
 
 
 class CctvCameraRfidRel(models.Model):
@@ -45,11 +44,6 @@ class CctvCameraRfidRel(models.Model):
                 other_card_ids = rec.card_id.get_owner().hr_rfid_card_ids.filtered(
                     lambda c: c.card_type != self.env.ref('hr_rfid.hr_rfid_card_type_8'))
                 card_no = other_card_ids[0].number if other_card_ids else ''
-                # Полетата validity_start и validity_end са винаги в UTC в Odoo.
-                validity_start = rec.card_id.activate_on and (
-                        rec.card_id.activate_on.isoformat() + "Z") or "0000-00-00T00:00:00Z"
-                validity_end = rec.card_id.deactivate_on and (
-                            rec.card_id.deactivate_on.isoformat() + "Z") or "0000-00-00T00:00:00Z"
                 # Изграждаме request_data като редове с формат param=value
                 lines = [
                     "plateNum=" + plate_number,
@@ -57,52 +51,111 @@ class CctvCameraRfidRel(models.Model):
                 ]
                 if card_no:
                     lines.append("cardNo=" + card_no)
-                if rec.card_id.activate_on and rec.card_id.deactivate_on:
-                    lines.append("startTime=" + rec.card_id.activate_on.isoformat() + "Z")
-                    lines.append("endTime=" + rec.card_id.deactivate_on.isoformat() + "Z")
+                start, end = rec.card_id.activate_on, rec.card_id.deactivate_on
+                if end:
+                    # Without a start the card works since it was made. Every
+                    # camera takes a term with two real ends; what each makes
+                    # of an end alone is not known.
+                    start = start or rec.card_id.create_date.replace(microsecond=0)
+                    lines.append("startTime=" + start.isoformat() + "Z")
+                    lines.append("endTime=" + end.isoformat() + "Z")
+                elif start and start > fields.Datetime.now():
+                    lines.append("startTime=" + start.isoformat() + "Z")
                 return "\n".join(lines)
 
-    @api.model_create_multi
-    def create(self, vals_list):
-        records = super().create(vals_list)
+    # What the cameras are told --------------------------------------------
+
+    def _to_be_told(self):
+        """The rows whose cameras hear of a change here and now."""
         if self.env.context.get('no_hardware_commands'):
             # Migration writes the picture as it already is on the camera - it
             # must not talk to the device. Same convention as hr_rfid
             # (hr_rfid_door.py:840): without it, moving a few hundred plates
             # fires a few hundred HTTP requests at cameras that are guarding a
             # live site.
-            return records
-        # For each created relation, create an "add_plate" command
-        cmd_env = self.env['cctv.camera.command'].sudo()
-        for rec in records:
-            request_data = rec._hv_get_request_data()
-            if request_data:
-                try:
-                    cmd_env.create([{
-                        'camera_id': rec.camera_id.id,
-                        'command_type': 'add_plate',
-                        'request_data': request_data,
-                    }])
-                except Exception as e:
-                    _logger.error("Error creating add_plate command for relation ID %s: %s", rec.id, e)
+            return self.browse()
+        later = self.env.context.get(CARDS_TOLD_BY_THE_CALLER, ())
+        return self.filtered(lambda rel: rel.card_id.id not in later)
+
+    def _numbers_by_camera(self):
+        """{camera: [plate number]} of the rows a camera can be told of."""
+        plate = self.env.ref("hr_rfid.hr_rfid_card_type_8")
+        rows = self.sudo().filtered(
+            lambda rel: rel.camera_id.brand == "hikvision"
+            and rel.card_id.card_type == plate
+            and rel.card_id.number
+        )
+        return {
+            camera: list(dict.fromkeys(rels.mapped("card_id.number")))
+            for camera, rels in rows.grouped("camera_id").items()
+        }
+
+    def _told_so_far(self, without=None):
+        """What the cameras of these rows were told of their plates.
+
+        :param without: rows to be left out, those only being made now
+        :return: {camera: {plate number: request data or None}}
+        """
+        told = {}
+        for camera, numbers in self._numbers_by_camera().items():
+            hold = camera._plates_to_hold(numbers, without=without, also_over=True)
+            told[camera] = {number: hold.get(number) for number in numbers}
+        return told
+
+    @api.model
+    def _tell_the_cameras(self, told, rows):
+        """Tell each camera, once for each plate, what is different now.
+
+        :param told: what `_told_so_far` returned before the change
+        :param rows: the rows after the change
+        """
+        numbers_now = rows._numbers_by_camera()
+        commands = []
+        for camera in dict.fromkeys([*told, *numbers_now]):
+            before = told.get(camera, {})
+            numbers = dict.fromkeys([*before, *numbers_now.get(camera, ())])
+            hold = camera._plates_to_hold(numbers)
+            for number in numbers:
+                old, new = before.get(number), hold.get(number)
+                if new and new != old:
+                    # Some cameras refuse a plate they hold already.
+                    data = new + "\nreplace=1" if old else new
+                    commands.append((camera, "add_plate", data))
+                elif old and not new:
+                    commands.append((camera, "remove_plate", "plateNum=%s" % number))
+        # sudo: who may change a card or a list need not write commands.
+        self.env["cctv.camera.command"].sudo().create(
+            [
+                {
+                    "camera_id": camera.id,
+                    "command_type": command_type,
+                    "request_data": data,
+                }
+                for camera, command_type, data in commands
+            ]
+        )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        rows = records._to_be_told()
+        self._tell_the_cameras(rows._told_so_far(without=rows), rows)
         return records
 
+    def write(self, vals):
+        rows = self._to_be_told()
+        told = rows._told_so_far()
+        res = super().write(vals)
+        self._tell_the_cameras(told, rows)
+        return res
+
     def unlink(self):
-        if self.env.context.get('no_hardware_commands'):
-            return super().unlink()
-        # Before deletion, for each relation, create a "remove_plate" command if applicable.
-        cmd_env = self.env['cctv.camera.command'].sudo()
-        for rec in self:
-            if rec.camera_id and rec.camera_id.brand == 'hikvision' and rec.card_id.card_type==self.env.ref('hr_rfid.hr_rfid_card_type_8'):
-                plate_number = rec.card_id.number or ''
-                if plate_number:
-                    request_data = "plateNum={}".format(plate_number)
-                    try:
-                        cmd_env.create([{
-                            'camera_id': rec.camera_id.id,
-                            'command_type': 'remove_plate',
-                            'request_data': request_data,
-                        }])
-                    except Exception as e:
-                        _logger.error("Error creating remove_plate command for relation ID %s: %s", rec.id, e)
-        return super().unlink()
+        # A camera may hold a plate Odoo no longer counts on (a stopped card);
+        # taking its row away takes it off in any case.
+        told = {
+            camera: {number: data or "unknown" for number, data in plates.items()}
+            for camera, plates in self._to_be_told()._told_so_far().items()
+        }
+        res = super().unlink()
+        self._tell_the_cameras(told, self.browse())
+        return res

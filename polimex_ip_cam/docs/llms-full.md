@@ -2,7 +2,7 @@
 id: polimex_ip_cam
 title: IP Camera Management
 module: polimex_ip_cam
-module_version: 19.0.1.20.11
+module_version: 19.0.1.21.0
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Module for managing IP cameras via manufacturers integration integration
 last_updated: '2026-12-25'
-source_digest: sha256:b9e56b72318558c3fa56bc9d43b46d6cf4d72132f4bc9838f7ada903976b16d7
+source_digest: sha256:5c25c8ede6a85b02e393051e1bc6ec03ade52d93b036230df1b0ffbb8f741881
 depends:
 - hr_rfid
 entities:
@@ -55,7 +55,7 @@ counts:
   views: 18
   access_rules: 9
   record_rules: 7
-  crons: 0
+  crons: 1
   images: 2
 images:
 - path: static/description/icon.png
@@ -76,7 +76,7 @@ chunking:
 ---
 
 
-# IP Camera Management - `polimex_ip_cam` v19.0.1.20.11
+# IP Camera Management - `polimex_ip_cam` v19.0.1.21.0
 
 Module for managing IP cameras via manufacturers integration integration
 
@@ -88,7 +88,7 @@ Module for managing IP cameras via manufacturers integration integration
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `polimex_ip_cam`
-- **Version**: `19.0.1.20.11`
+- **Version**: `19.0.1.21.0`
 - **Category**: Hidden/Tools
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -130,8 +130,9 @@ Key features include:
   A camera that refuses to have its clock set (a wrong password is the
   usual reason) is asked again an hour later, not on every heartbeat; the
   refused request and the camera's answer are in the camera's commands.
-- **RFID & ANPR Integration:** Link HR RFID cards (whose number is the license plate) to cameras; creating/removing a relation queues the matching add/remove command automatically.
-- **Asynchronous Command Execution:** A dedicated command model queues and executes operations (retry + state tracking), serialising commands per camera.
+- **RFID & ANPR Integration:** Link HR RFID cards (whose number is the license plate) to cameras; whatever changes for a plate - its access, term, number or list, a card that is stopped, deleted or comes back - queues the matching command automatically.
+- **Plates Always Arrive:** A plate change that did not reach its camera is sent again until it does, and the camera shows what it does not have yet. See *A camera that was off* below.
+- **Asynchronous Command Execution:** A dedicated command model queues and executes operations (state tracking), one sender at a time for each camera's plates.
 
 Table of Contents
 -----------------
@@ -172,14 +173,20 @@ Configuration
 3. **Plate List Management:**
 
    - Link HR RFID cards with cameras via the ``cctv.camera.rfid.rel`` model.
-   - When a relation is created or removed, the module automatically creates and executes a corresponding command
-     (e.g., add_plate or remove_plate).
+   - When what a camera has to hold changes, the module creates and executes a command (add_plate or
+     remove_plate), once for each camera and plate, and only when the camera would be told something different.
+   - A plate on the white list is in the camera only while its card is in use and its term is not over. A plate
+     on both lists is refused. One put on the black list stays there while its card is archived, but leaves it
+     when the access of the card to the camera ends.
+   - A term with only an end is sent with the moment the card was made as its start. A start in the future with
+     no end is sent to the newer cameras; the older ones (VCL) let such a plate in at once, as before.
 
 4. **Command Processing:**
 
    - Commands are recorded in the ``cctv.camera.command`` model.
-   - Each command includes type, request/response data, execution time, retry count (max 5), and state (new, in_progress, done, error).
-   - Commands execute automatically upon creation and can be re-executed manually if needed.
+   - Each command includes type, request/response data, execution time, retry count (max 5), and state (new, in_progress, done, error, replaced).
+   - Commands execute automatically upon creation. Only plate changes are sent again by themselves; the barrier,
+     a snapshot and the rest happen once. *Restart sending* sends any of them again by hand.
 
 Usage
 -----
@@ -188,6 +195,53 @@ Usage
 - **Plate List Synchronization:** When you link an RFID card to a camera, the module automatically updates the camera’s plate list.
 - **Command Monitoring:** Use the provided form and tree views for camera commands to monitor, review, and re-execute commands.
 - **More than one company:** What a camera reports about itself in the system events is seen only by the company of the camera. The reports of a camera with no company set are seen by every company, like the camera itself.
+
+A camera that was off
+~~~~~~~~~~~~~~~~~~~~~
+
+A plate stopped while its camera was off keeps opening until the camera is told.
+The scheduled action *IP cameras: send the plates that are waiting* takes care of
+that every minute:
+
+- A camera that does not answer is asked once, not once for every plate, and
+  after 1 to 5 minutes again, for as long as it takes. The other cameras do not
+  wait for it. So it is with a camera that says that it is busy or still starting.
+- When the address of the camera cannot be used, nothing is asked and nothing counts
+  as refused. The form of the camera says so; once the address is corrected the
+  plates are sent by themselves.
+- A camera that answers and refuses a plate is offered it again after 1, 4, 12 and
+  24 hours. After the fifth refusal the command waits for a person. When it
+  refuses several plates in a row the same way (a wrong password), the rest wait
+  an hour.
+- A list of plates the camera takes and gives no answer about does not hold the
+  others: they go before it, and of them the removals first. When it is not
+  answered a second time, it is sent in two halves.
+- When a camera took a plate off in order to change it and then refused the new
+  record or gave no answer, that plate is offered again after a minute, once.
+- Only the newest change of a plate is sent; the older ones become *Replaced*.
+  What is sent is always what holds at that moment, not what was once ordered.
+- The form of the camera says how many plates it does not have yet, since when it
+  does not answer or is not ready, and how many it refused too many times and are not sent by
+  themselves any more. *Show Plates* lists the plates and what the camera answered.
+  A manager presses *Send Now* instead of waiting; it sends all of them, those put
+  off for an hour too.
+- When changes do not get through for 30 minutes, the users who follow the camera
+  get an activity *Plates Not Sent*, whether the camera is silent, refuses them or
+  the sending itself fails. When no user who may open the camera follows it, the
+  CCTV managers who may open it get it. With nobody to tell, it is written on the
+  camera and in the server log, at most once a day.
+
+An archived camera is not sent anything by the scheduled action.
+
+*Reload Whitelist* sends all plates and takes off those that are not kept here. When
+it could not read the whole list of the camera, it takes nothing off and says so:
+reload again later, or, when the camera does not show its list at all, look at the
+list in the camera itself.
+
+**When upgrading from a version before 19.0.1.21.0:** commands that failed in the
+past are not sent as they were. For their plates, for stopped cards and for terms
+with one end only, each camera is sent what it has to hold today. For anything
+older use *Reload Whitelist* on the camera.
 
 While data is being brought over from another system
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -225,8 +279,8 @@ zone offset the camera claims is ignored, because these firmwares misstate
 it.
 
 If a plate-list reload keeps failing, the queue stops itself after three
-identical refusals from the same camera and marks the remaining commands
-with one explanation, instead of repeating the same error for every plate.
+identical refusals from the same camera and leaves the remaining plates for an
+hour later, instead of repeating the same error for every plate.
 
 API Details
 -----------
@@ -357,7 +411,7 @@ Installation requirements and configuration entry points. Use this section to an
 Each model below is an atomic concept: one H3 per model. Inherited models (extending core) are marked explicitly.
 
 ### `cctv.camera` <a id='model-cctv-camera'></a>
-Python class `CctvCamera` in `models/cctv_camera.py:55`.  Model.  Inherits: `mail.thread`, `mail.activity.mixin`, `balloon.mixin`.  Description: *CCTV Camera Management*.
+Python class `CctvCamera` in `models/cctv_camera.py:65`.  Model.  Inherits: `mail.thread`, `mail.activity.mixin`, `balloon.mixin`.  Description: *CCTV Camera Management*.
 
 #### Fields
 
@@ -397,6 +451,14 @@ Python class `CctvCamera` in `models/cctv_camera.py:55`.  Model.  Inherits: `mai
 | `rfid_card_ids` | Many2many → \`hr.rfid.card\` | RFID Cards |  | - | Flat view of every RFID card registered with this camera, across all list categories. Convenience field for searches and reports. |
 | `rfid_whitelist_count` | Integer | Whitelist Count |  | ✓ | Live count of plates classified as Whitelist (auto-grant). Used by the smart button on the form. |
 | `rfid_blacklist_count` | Integer | Blacklist Count |  | ✓ | Live count of plates classified as Blacklist (auto-deny). Used by the smart button on the form. |
+| `plates_waiting_count` | Integer | Plates Not Sent Yet |  | - | Plates whose latest change has not reached the camera yet. Until then the camera goes by what it was told before. Computed from the Camera Commands that have a Waiting Since; it cannot be searched or summed. |
+| `plates_stopped_count` | Integer | Plates Not Sent Any More |  | - | Of the Plates Not Sent Yet, those the camera refused too many times: they wait for Send Now. Computed from the Camera Commands without a Next Try; it cannot be searched or summed. |
+| `plates_silent_since` | Datetime | Plates Not Answered Since |  | ✓ | Since when the camera does not answer when it is sent plates. Empty while it answers. |
+| `plates_next_try` | Datetime | Plates Next Try |  | ✓ | A camera that does not answer, or cannot be asked, is not sent plates before this. |
+| `plates_silence_told` | Boolean | Silence Told |  | ✓ | Somebody was already told that the camera does not answer when it is sent plates. Begins anew when it answers. |
+| `plates_failing_since` | Datetime | Sending Plates Fails Since |  | ✓ | Since when an error in the program stops the sending of plates to this camera, or its address cannot be used. Empty while they are sent. |
+| `plates_reason` | Char | Why Plates Are Not Sent |  | ✓ | What the camera answered instead of taking the plates because it is not ready, or why it could not be asked at all. Empty when it gives no answer, and when an error in the program stops the sending: that is in the server log. |
+| `plates_nobody_told_on` | Datetime | Nobody Told On |  | ✓ | When it was last written on the camera that it does not take its plates and that there is nobody to tell. Empty once somebody was told. |
 | `lp_record_shape` | Selection | Lp Record Shape | ✓ | ✓ | What a plate record sent to this camera may contain. Filled in automatically: when the camera refuses a detail (some firmware versions do), the record is retried without it and the accepted form is remembered here, so every later plate goes straight through. Entry and exit decisions are unaffected - they are taken by the lists in this system, not by these details. |
 
 #### Notable methods
@@ -442,10 +504,10 @@ Python class `CctvCamera` in `models/cctv_camera.py:55`.  Model.  Inherits: `mai
   - Change the type in the list for a given registration number.
 - **`notify_by_discuss(self, recipients, msg, attachments=None)`** - decorators: -
   - touches: `hr.rfid.notification`
-- *7 more not listed*
+- *9 more not listed*
 
 ### `cctv.camera.command` <a id='model-cctv-camera-command'></a>
-Python class `CctvCameraCommand` in `models/cctv_camera_command.py:12`.  Model.  Inherits: `mail.thread`, `mail.activity.mixin`.  Description: *Camera Command for Execution*.  Default order: `create_date desc`.
+Python class `CctvCameraCommand` in `models/cctv_camera_command.py:40`.  Model.  Inherits: `mail.thread`, `mail.activity.mixin`.  Description: *Camera Command for Execution*.  Default order: `create_date desc`.
 
 #### Fields
 
@@ -455,25 +517,59 @@ Python class `CctvCameraCommand` in `models/cctv_camera_command.py:12`.  Model. 
 | `command_type` | Selection | Command Type | ✓ | ✓ | What the camera is asked to do: where to send its events (Set HTTP Host), take a picture, open or close the barrier, add or remove plates, or set its clock. Update List is not supported and is refused: the camera's plate list is kept in step on the camera itself. |
 | `execution_time` | Datetime | Execution Time |  | ✓ | Timestamp the command was successfully delivered to the camera. Empty while the command is queued or has failed. |
 | `request_data` | Text | Request Data |  | ✓ | Data sent to the camera as part of the command, e.g. in param=value per line format. |
-| `response_data` | Text | Response Data |  | ✓ | Raw response returned by the camera, kept for audit / debugging. |
+| `response_data` | Text | Response Data |  | ✓ | What the camera answered, or why the command was not sent. |
+| `plate_numbers` | Char | Plates |  | - | The plates this command adds or removes. Computed from the Request Data; it cannot be searched, the search box looks in the Request Data. |
+| `plates_answer` | Text | Answer of the Camera |  | - | What the camera answered about the plates, or why they were not sent. Computed from the Response Data; it cannot be searched, the search box looks in the Response Data. |
 | `camera_id` | Many2one → \`cctv.camera\` | Camera | ✓ | ✓ | Camera this command targets. If the camera is deleted, queued commands cascade-delete with it. |
-| `retry_count` | Integer | Retry Count |  | ✓ | How many times this command has been retried. Capped at 5 - beyond that the command stays in Error state and must be re-sent manually. |
-| `state` | Selection | State |  | ✓ | Lifecycle of the command - New: queued, not yet sent. In Progress: handler is currently delivering. Done: camera acknowledged. Error: delivery failed (see Response Data). Use the Restart Sending server action to requeue an Error command. |
+| `retry_count` | Integer | Retry Count |  | ✓ | How many times the camera refused this command. After the last automatic try the command stays in Error state and must be re-sent manually. A camera that does not answer is not counted: the command waits for it. |
+| `state` | Selection | State |  | ✓ | Lifecycle of the command - New: queued, not yet sent. In Progress: handler is currently delivering. Done: camera acknowledged. Error: delivery failed (see Response Data). Replaced: never sent, a newer command took its place. A plate that did not reach the camera is sent again by itself; use the Restart Sending server action to requeue any other Error command. |
+| `waiting_since` | Datetime | Waiting Since |  | ✓ | Since when this change of the plate list is waiting to reach the camera. Empty once the camera has it or a newer command took its place. |
+| `retry_on` | Datetime | Next Try |  | ✓ | When this command is sent again by itself. Empty when it is not: it is done, or the camera refused it too many times and it waits for Restart Sending. |
+| `waiting_told` | Selection | Told Of |  | ✓ | For which reason somebody was already told that this change does not reach the camera: it does not answer about it or is not ready, it refuses it, or the sending itself fails. For another reason he is told again. Restart Sending begins anew. |
+| `taken_off` | Boolean | Plate Taken Off |  | ✓ | The camera took the plate off in order to change it and did not take the new record, so a plate with access is not let in. Such a command is sent again a minute later, once. |
+| `set_back` | Boolean | Set Back |  | ✓ | The last try of this command came to no end: the camera took it and gave no answer or was not ready, or it could not be sent. The other commands go before it, and a list of plates the camera does not answer about for a second time is sent in two halves. |
 
 #### Notable methods
 
 - **`_check_retry_count(self)`** - decorators: `@api.constrains`
   - effects: `raise:UserError`
+- **`_compute_what_of_the_plates(self)`** - decorators: `@api.depends`
+  - Of plates only: the answer to Get Snapshot is a whole picture.
 - **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
   - calls `super() `create``
-- **`queue_send(self)`** - decorators: -
-  - effects: `sudo`
+- **`queue_send(self, now=False)`** - decorators: -
+  - Send the commands once this transaction is saved.
+- **`_cron_send_waiting_plates(self)`** - decorators: `@api.model`
+  - Every minute: the plates that have not reached their camera yet.
+  - touches: `cctv.camera`, `ir.cron`
+- **`_tell_of_long_waits(self)`** - decorators: `@api.model`
+  - Tell somebody of the cameras whose plates do not get through, after what could be sent was sent. A mistake at one is that camera's only.
+  - effects: `log_exception`, `sudo`
+- **`_take_a_turn(self, camera, now=False)`** - decorators: `@api.model`
+  - One turn of one camera: its waiting commands one after another.
+  - effects: `log_info`, `log_warn`, `sudo`
+  - touches: `ir.cron`
+- **`_on_its_own(self, write)`** - decorators: `@api.model`
+  - A short transaction that writes on a camera. When the camera reported itself at that very moment, once more, as Odoo does with a request.
+  - touches: `ir.cron`
+- **`_due_for(self, camera)`** - decorators: `@api.model`
+- **`_send_next(self, camera, refusals, tried, among)`** - decorators: `@api.model`
+  - Send the first of what is due for one camera.
+  - effects: `with_context`
+- **`_create_for_plates(self, camera, plates)`** - decorators: `@api.model`
+  - Commands for one camera, as many plates in each as go together.
+  - effects: `create`
+- **`action_send_again(self)`** - decorators: -
+  - Restart Sending: what the camera has not carried out goes now. A plate is sent as it stands today, not as it was once ordered.
+- **`_settle_old_plate_commands(self)`** - decorators: `@api.model`
+  - Once, at the upgrade: commands were sent a single time until now, and what failed was left behind.
+  - effects: `with_context`
+  - touches: `cctv.camera`
 - **`_queue_time_sync(self, camera, time_config)`** - decorators: `@api.model`
   - Queue setting the camera's clock, unless that is already under way or the camera refused it a short while ago.
   - effects: `create`, `log_debug`
 - **`action_execute(self)`** - decorators: -
-  - Изпълнява командата. Методът променя състоянието на командата на 'in_progress', записва времето на изпълнение и извиква съответния API метод според command_type. При успех, състоянието се задава на…
-  - effects: `log_error`, `log_warn`, `message_post`, `raise:UserError`, `sudo`
+  - Carry out the commands that are new. Plates are only put in line: they go in the turn of their camera, after this transaction is saved. Any other command is sent here and now, and is Done or Error…
 
 ### `cctv.camera.diagnostic` <a id='model-cctv-camera-diagnostic'></a>
 Python class `CctvCameraDiagnostic` in `models/cctv_camera_diagnostic.py:5`.  TransientModel (wizard).  Description: *Camera Self-Test Report*.
@@ -524,7 +620,7 @@ Python class `CctvCameraDiscovery` in `models/cctv_camera_discovery_wizard.py:68
   - touches: `cctv.camera`, `ir.actions.actions`
 
 ### `cctv.camera.rfid.rel` <a id='model-cctv-camera-rfid-rel'></a>
-Python class `CctvCameraRfidRel` in `models/cctv_camera_rfid_rel.py:16`.  Model.  Description: *CCTV Camera - RFID Card Relation*.
+Python class `CctvCameraRfidRel` in `models/cctv_camera_rfid_rel.py:15`.  Model.  Description: *CCTV Camera - RFID Card Relation*.
 
 #### Fields
 
@@ -536,17 +632,19 @@ Python class `CctvCameraRfidRel` in `models/cctv_camera_rfid_rel.py:16`.  Model.
 
 #### Notable methods
 
+- **`_tell_the_cameras(self, told, rows)`** - decorators: `@api.model`
+  - Tell each camera, once for each plate, what is different now.
+  - effects: `sudo`
+  - touches: `cctv.camera.command`
 - **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
-  - super-split (super `create`): pre=- · post=`log_error`
-  - effects: `log_error`
-  - touches: `cctv.camera.command`
+  - calls `super() `create``
+- **`write(self, vals)`** - decorators: -
+  - calls `super() `write``
 - **`unlink(self)`** - decorators: -
-  - super-split (super `unlink`): pre=- · post=`log_error`
-  - effects: `log_error`
-  - touches: `cctv.camera.command`
+  - calls `super() `unlink``
 
 ### `hr.rfid.card` <a id='model-hr-rfid-card'></a>
-Python class `HrRfidCard` in `models/hr_rfid_card.py:3`.  Model.  Inherits: `hr.rfid.card`.
+Python class `HrRfidCard` in `models/hr_rfid_card.py:6`.  Model.  Inherits: `hr.rfid.card`.
 
 #### Fields
 
@@ -558,6 +656,12 @@ Python class `HrRfidCard` in `models/hr_rfid_card.py:3`.  Model.  Inherits: `hr.
 #### Notable methods
 
 - **`_compute_camera_count(self)`** - decorators: `@api.depends`
+- **`write(self, vals)`** - decorators: -
+  - A new term or number, a card that stops or comes back: each camera is told once, of what is different when all of it is done.
+  - super-split (super `write`): pre=- · post=`with_context`
+  - effects: `with_context`
+- **`unlink(self)`** - decorators: -
+  - calls `super() `unlink``
 
 ### `hr.rfid.command` <a id='model-hr-rfid-command'></a>
 Python class `HrRfidCommands` in `models/hr_rfid_command.py:5`.  Model.  Inherits: `hr.rfid.command`.
@@ -601,6 +705,7 @@ Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:28`.  Model.  Inheri
 
 - **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
   - calls `super() `create``
+  - effects: `sudo`
   - touches: `hr.rfid.card.door.rel`, `hr.rfid.door`
 - **`write(self, vals)`** - decorators: -
   - calls `super() `write``
@@ -643,16 +748,16 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `helpers/camera_api.py`
 
-- **`ISAPI_VER20_NS`** *(scalar)* = `'http://www.isapi.org/ver20/XMLSchema'`  - line 24
-- **`DEFAULT_HEARTBEAT`** *(scalar)* = `30`  - line 31
-- **`FALLBACK_MAX_HEARTBEAT`** *(scalar)* = `180`  - line 32
-- **`LP_AUDIT_CHANNEL`** *(scalar)* = `1`  - line 40
-- **`LP_RECORD_LISTTYPE`** *(collection)* = `{'0': 'allowList', '1': 'blockList'}`  - line 46
-- **`LP_READ_TYPE_TO_CATEGORY`** *(collection)* = `{'whiteList': 'whitelist', 'blackList': 'blacklist'}`  - line 47
-- **`LP_DEFAULT_START_TIME`** *(scalar)* = `'2000-01-01T00:00:00'`  - line 51
-- **`LP_DEFAULT_END_TIME`** *(scalar)* = `'2099-12-31T23:59:59'`  - line 52
-- **`LP_RECORD_SHAPES`** *(collection)* = `('full', 'no_card', 'no_times')`  - line 60
-- **`VEHICLE_LOGO_MAP`** *(collection)* = `{1026: 'ALFAROMEO', 1027: 'ASTONMARTIN', 1028: 'AUDI', 1030: 'PORSCHE', 1031: 'BUICK', 1032: 'BJQICHE', 1033: 'BQZHIDAO', 1034: 'BQWEIWANG', 1035: 'BQYINXIANG', 1036: 'BENZ', 1037: 'BMW', 1038: 'BAOJUN', 1039: 'BAOLONG', 1040: 'BENTLEY', 10  # ...truncated`  - line 67
+- **`ISAPI_VER20_NS`** *(scalar)* = `'http://www.isapi.org/ver20/XMLSchema'`  - line 25
+- **`DEFAULT_HEARTBEAT`** *(scalar)* = `30`  - line 32
+- **`FALLBACK_MAX_HEARTBEAT`** *(scalar)* = `180`  - line 33
+- **`LP_AUDIT_CHANNEL`** *(scalar)* = `1`  - line 41
+- **`LP_RECORD_LISTTYPE`** *(collection)* = `{'0': 'allowList', '1': 'blockList'}`  - line 47
+- **`LP_READ_TYPE_TO_CATEGORY`** *(collection)* = `{'whiteList': 'whitelist', 'blackList': 'blacklist'}`  - line 48
+- **`LP_DEFAULT_START_TIME`** *(scalar)* = `'2000-01-01T00:00:00'`  - line 52
+- **`LP_DEFAULT_END_TIME`** *(scalar)* = `'2099-12-31T23:59:59'`  - line 53
+- **`LP_RECORD_SHAPES`** *(collection)* = `('full', 'no_card', 'no_times')`  - line 61
+- **`VEHICLE_LOGO_MAP`** *(collection)* = `{1026: 'ALFAROMEO', 1027: 'ASTONMARTIN', 1028: 'AUDI', 1030: 'PORSCHE', 1031: 'BUICK', 1032: 'BJQICHE', 1033: 'BQZHIDAO', 1034: 'BQWEIWANG', 1035: 'BQYINXIANG', 1036: 'BENZ', 1037: 'BMW', 1038: 'BAOJUN', 1039: 'BAOLONG', 1040: 'BENTLEY', 10  # ...truncated`  - line 68
 
 ### `helpers/ipcam_discovery.py`
 
@@ -669,15 +774,32 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/cctv_camera.py`
 
-- **`BARRIER_GATE_IN_LIST`** *(scalar)* = `'1'`  - line 32
-- **`EVENT_PATH`** *(scalar)* = `'/ipcam/anpr/event'`  - line 40
-- **`OWN_EVENT_ADDRESS`** *(expression)* = `re.compile(re.escape(EVENT_PATH) + '(?:/[^/?#]*)?(?=[?#]|$)')`  - line 43
-- **`KEY_NOT_SHOWN`** *(scalar)* = `'***'`  - line 44
-- **`PLATE_SYNC_BATCH`** *(scalar)* = `50`  - line 52
+- **`BARRIER_GATE_IN_LIST`** *(scalar)* = `'1'`  - line 31
+- **`EVENT_PATH`** *(scalar)* = `'/ipcam/anpr/event'`  - line 39
+- **`OWN_EVENT_ADDRESS`** *(expression)* = `re.compile(re.escape(EVENT_PATH) + '(?:/[^/?#]*)?(?=[?#]|$)')`  - line 42
+- **`KEY_NOT_SHOWN`** *(scalar)* = `'***'`  - line 43
+- **`PLATE_SYNC_BATCH`** *(scalar)* = `50`  - line 51
+- **`SILENCE_PAUSE_MIN`** *(expression)* = `timedelta(minutes=1)`  - line 55
+- **`SILENCE_PAUSE_MAX`** *(expression)* = `timedelta(minutes=5)`  - line 56
+- **`WAITING_IS_TOLD_AFTER`** *(expression)* = `timedelta(minutes=30)`  - line 58
+- **`NOBODY_TOLD_IS_NOTED_EVERY`** *(expression)* = `timedelta(days=1)`  - line 60
+- **`PLATES_WARNING`** *(scalar)* = `'polimex_ip_cam.mail_activity_plates_not_sent'`  - line 62
+
+### `models/cctv_camera_command.py`
+
+- **`PLATE_COMMANDS`** *(collection)* = `('add_plate', 'remove_plate')`  - line 22
+- **`REFUSAL_PAUSES`** *(expression)* = `tuple((timedelta(hours=hours) for hours in (1, 4, 12, 24)))`  - line 25
+- **`MAX_REFUSALS`** *(expression)* = `len(REFUSAL_PAUSES) + 1`  - line 26
+- **`TAKEN_OFF_PAUSE`** *(expression)* = `timedelta(minutes=1)`  - line 29
+- **`STARTING_TAKES`** *(expression)* = `timedelta(minutes=10)`  - line 32
+- **`PLATE_COMMANDS_PER_TURN`** *(scalar)* = `50`  - line 34
+- **`TURNS_AFTER_A_SAVE`** *(scalar)* = `20`  - line 36
+- **`SENT_BY_THE_CALLER`** *(scalar)* = `'camera_commands_sent_by_the_caller'`  - line 38
 
 ### `models/cctv_camera_rfid_rel.py`
 
-- **`LIST_TYPE_MAP`** *(collection)* = `{'whitelist': '0', 'blacklist': '1'}`  - line 10
+- **`LIST_TYPE_MAP`** *(collection)* = `{'whitelist': '0', 'blacklist': '1'}`  - line 6
+- **`CARDS_TOLD_BY_THE_CALLER`** *(scalar)* = `'camera_cards_told_by_the_caller'`  - line 12
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -698,60 +820,60 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`IpcamController.receive_anpr_event(self, camera_token=None, **kwargs)`** (`@route`) - `controllers/anpr_controller.py:88`
   - effects: `log_debug`, `log_error`, `log_info`, `log_warn`, `sudo`
   - touches: `cctv.camera`, `cctv.camera.command`
-- **`BaseCamera.check_connection(self)`** - `helpers/camera_api.py:335`
-- **`BaseCamera.set_http_host(self, host_ip, port_no, url_path)`** - `helpers/camera_api.py:338`
-- **`BaseCamera.add_plate_to_list(self, plate_number, list_type)`** - `helpers/camera_api.py:341`
-- **`BaseCamera.delete_plate_from_list(self, plate_number)`** - `helpers/camera_api.py:344`
-- **`BaseCamera.barrier_gate_control(self, operation, gate_num)`** - `helpers/camera_api.py:347`
-- **`BaseCamera.get_snapshot(self)`** - `helpers/camera_api.py:350`
-- **`HikvisionCamera.check_connection(self)`** - `helpers/camera_api.py:382`
+- **`BaseCamera.check_connection(self)`** - `helpers/camera_api.py:336`
+- **`BaseCamera.set_http_host(self, host_ip, port_no, url_path)`** - `helpers/camera_api.py:339`
+- **`BaseCamera.add_plate_to_list(self, plate_number, list_type)`** - `helpers/camera_api.py:342`
+- **`BaseCamera.delete_plate_from_list(self, plate_number)`** - `helpers/camera_api.py:345`
+- **`BaseCamera.barrier_gate_control(self, operation, gate_num)`** - `helpers/camera_api.py:348`
+- **`BaseCamera.get_snapshot(self)`** - `helpers/camera_api.py:351`
+- **`HikvisionCamera.check_connection(self)`** - `helpers/camera_api.py:383`
   - Проверява връзката към камерата и извлича основна информация за устройството.
   - effects: `http_get`, `log_debug`
-- **`HikvisionCamera.get_http_host(self)`** - `helpers/camera_api.py:457`
+- **`HikvisionCamera.get_http_host(self)`** - `helpers/camera_api.py:458`
   - Извлича текущата HTTP host конфигурация от камерата.
   - effects: `http_get`, `log_debug`, `log_error`
-- **`HikvisionCamera.set_http_host(self, config)`** - `helpers/camera_api.py:516`
+- **`HikvisionCamera.set_http_host(self, config)`** - `helpers/camera_api.py:517`
   - Конфигурира HTTP host настройките на камерата.
   - effects: `http_put`, `log_debug`, `log_error`, `log_warn`
-- **`HikvisionCamera.get_http_host_capabilities(self)`** - `helpers/camera_api.py:680`
+- **`HikvisionCamera.get_http_host_capabilities(self)`** - `helpers/camera_api.py:681`
   - Read the allowed HTTP-host configuration ranges from the camera.
   - effects: `http_get`, `log_warn`
-- **`HikvisionCamera.add_plate_to_list(self, plate_entries)`** - `helpers/camera_api.py:765`
+- **`HikvisionCamera.add_plate_to_list(self, plate_entries)`** - `helpers/camera_api.py:766`
   - Add/update one or more plates on the camera's white/black list.
-- **`HikvisionCamera.delete_plate_from_list(self, plate_entries)`** - `helpers/camera_api.py:971`
+- **`HikvisionCamera.delete_plate_from_list(self, plate_entries)`** - `helpers/camera_api.py:1053`
   - Remove one or more plates. Routes to the LP-audit JSON delete (DelLicensePlateAuditData) or the legacy VCL delete (VCLDelCond). Entry dict requires 'plateNum'.
-- **`HikvisionCamera.search_lp_audit(self, max_results=50, position=0, search_id='0')`** - `helpers/camera_api.py:1030`
+- **`HikvisionCamera.search_lp_audit(self, max_results=50, position=0, search_id='0')`** - `helpers/camera_api.py:1126`
   - Read the plates currently stored on the camera's LP-audit list.
   - effects: `http_post`, `log_debug`, `log_error`
-- **`HikvisionCamera.probe_vcl_capabilities(self)`** - `helpers/camera_api.py:1107`
+- **`HikvisionCamera.probe_vcl_capabilities(self)`** - `helpers/camera_api.py:1206`
   - SAFE read-only probe of the legacy VCL capabilities, kept verbatim.
   - effects: `http_get`
-- **`HikvisionCamera.export_lp_list_xml(self)`** - `helpers/camera_api.py:1124`
+- **`HikvisionCamera.export_lp_list_xml(self)`** - `helpers/camera_api.py:1223`
   - SAFE read-only export of the plate list as the camera's own XML.
   - effects: `http_get`
-- **`HikvisionCamera.barrier_gate_control(self, operation, gate_num)`** - `helpers/camera_api.py:1144`
+- **`HikvisionCamera.barrier_gate_control(self, operation, gate_num)`** - `helpers/camera_api.py:1243`
   - Управлява бариерната врата чрез изпращане на команда към камерата.
   - effects: `http_put`, `log_debug`, `log_error`
-- **`HikvisionCamera.get_snapshot(self)`** - `helpers/camera_api.py:1183`
+- **`HikvisionCamera.get_snapshot(self)`** - `helpers/camera_api.py:1282`
   - Извлича снимка от камерата.
   - effects: `http_get`, `log_debug`, `log_error`
-- **`HikvisionCamera.get_plate_list(self, list_type='whitelist')`** - `helpers/camera_api.py:1209`
-- **`HikvisionCamera.set_time_config(self, time_config)`** - `helpers/camera_api.py:1213`
+- **`HikvisionCamera.get_plate_list(self, list_type='whitelist')`** - `helpers/camera_api.py:1308`
+- **`HikvisionCamera.set_time_config(self, time_config)`** - `helpers/camera_api.py:1312`
   - Задава конфигурация на времето на камерата чрез /ISAPI/System/time.
   - effects: `http_put`, `log_debug`, `log_error`
-- **`HikvisionCamera.get_time_config(self)`** - `helpers/camera_api.py:1281`
+- **`HikvisionCamera.get_time_config(self)`** - `helpers/camera_api.py:1380`
   - Извлича конфигурацията на времето от камерата чрез /ISAPI/System/time.
   - effects: `http_get`, `log_error`
-- **`HikvisionCamera.get_dst_config(self)`** - `helpers/camera_api.py:1312`
+- **`HikvisionCamera.get_dst_config(self)`** - `helpers/camera_api.py:1411`
   - Прочита DST (Daylight Saving Time) настройките на камерата.
   - effects: `http_get`, `log_error`
-- **`HikvisionCamera.set_dst_config(self, enable=False, mode='Offset', offset_minutes=60, start_time='2025-03-31T02:00:00', end_time='2025-10-30T03:00:00')`** - `helpers/camera_api.py:1389`
+- **`HikvisionCamera.set_dst_config(self, enable=False, mode='Offset', offset_minutes=60, start_time='2025-03-31T02:00:00', end_time='2025-10-30T03:00:00')`** - `helpers/camera_api.py:1488`
   - Активира/деактивира DST (Daylight Saving Time) в камерата.
   - effects: `http_put`, `log_debug`, `log_error`
-- **`HikvisionCamera.get_entrance_param(self)`** - `helpers/camera_api.py:1457`
+- **`HikvisionCamera.get_entrance_param(self)`** - `helpers/camera_api.py:1556`
   - Извлича конфигурацията на Entrance параметрите. Използва GET заявка към: /ISAPI/ITC/Entrance/entranceParam Връща речник с парсирана информация.
   - effects: `http_get`, `log_error`
-- **`HikvisionCamera.set_entrance_param(self, config)`** - `helpers/camera_api.py:1557`
+- **`HikvisionCamera.set_entrance_param(self, config)`** - `helpers/camera_api.py:1656`
   - Задава Entrance параметрите. Параметър config трябва да е речник със структура, съответстваща на EntranceParamList. Използва PUT заявка към: /ISAPI/ITC/Entrance/entranceParam
   - effects: `http_put`, `log_error`
 - **`CameraDiscoverer.parse_sadp(cls, payload, src_ip=None)`** (`@classmethod`) - `helpers/ipcam_discovery.py:121`
@@ -779,45 +901,51 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`IpcamController._verify_camera_source(self, camera)`** - `controllers/anpr_controller.py:48`
   - Authenticate the webhook: the request must originate from the camera's configured IP.
   - effects: `log_warn`
-- **`_ver20_tag(tag)`** - `helpers/camera_api.py:63`
+- **`_ver20_tag(tag)`** - `helpers/camera_api.py:64`
   - Qualify a local tag name with the ISAPI ver20 namespace.
-- **`BaseCamera.__init__(self, ip_address, port, username, password, timeout=5, tz=None, record_shape='full')`** - `helpers/camera_api.py:310`
-- **`BaseCamera.__enter__(self)`** - `helpers/camera_api.py:327`
-- **`HikvisionCamera._extract_error(self, response_text)`** - `helpers/camera_api.py:363`
+- **`BaseCamera.__init__(self, ip_address, port, username, password, timeout=5, tz=None, record_shape='full')`** - `helpers/camera_api.py:311`
+- **`BaseCamera.__enter__(self)`** - `helpers/camera_api.py:328`
+- **`HikvisionCamera._extract_error(self, response_text)`** - `helpers/camera_api.py:364`
   - Опитва се да извлече детайлите за грешката от XML отговора на камерата. Ако успее, връща низ с информация за statusCode, statusString и subStatusCode. В противен случай, връща оригиналния текст.
-- **`HikvisionCamera._clamp_heartbeat(value, min_v, max_v)`** (`@staticmethod`) - `helpers/camera_api.py:623`
+- **`HikvisionCamera._clamp_heartbeat(value, min_v, max_v)`** (`@staticmethod`) - `helpers/camera_api.py:624`
   - Clamp a desired heartbeat (seconds) into the camera's [min, max].
-- **`HikvisionCamera._parse_heartbeat_capabilities(xml_text)`** (`@staticmethod`) - `helpers/camera_api.py:636`
+- **`HikvisionCamera._parse_heartbeat_capabilities(xml_text)`** (`@staticmethod`) - `helpers/camera_api.py:637`
   - Parse the httpHosts/capabilities document for the heartbeat range.
-- **`HikvisionCamera._set_child(parent, tag, text)`** (`@staticmethod`) - `helpers/camera_api.py:661`
+- **`HikvisionCamera._set_child(parent, tag, text)`** (`@staticmethod`) - `helpers/camera_api.py:662`
   - Upsert a ver20-namespaced child element under ``parent``.
-- **`HikvisionCamera._get_or_create_child(parent, tag)`** (`@staticmethod`) - `helpers/camera_api.py:672`
+- **`HikvisionCamera._get_or_create_child(parent, tag)`** (`@staticmethod`) - `helpers/camera_api.py:673`
   - Return the ver20-namespaced child ``tag``, creating it if absent.
-- **`HikvisionCamera._fetch_current_http_host_tree(self)`** - `helpers/camera_api.py:706`
+- **`HikvisionCamera._fetch_current_http_host_tree(self)`** - `helpers/camera_api.py:707`
   - Return the camera's current httpHosts/1 document as an Element.
   - effects: `http_get`, `log_warn`
-- **`HikvisionCamera._uses_lp_audit_api(self)`** - `helpers/camera_api.py:731`
-  - True when this camera manages the plate list via the newer LP-audit API (Traffic channel) rather than the legacy VCL endpoint.
-  - effects: `http_get`, `log_warn`
-- **`HikvisionCamera._lp_time(self, value)`** - `helpers/camera_api.py:777`
+- **`HikvisionCamera._find_plate_list(self)`** - `helpers/camera_api.py:732`
+  - Learn which plate list this camera has: the newer LP-audit API (Traffic channel) or the legacy VCL endpoint.
+  - effects: `http_get`
+- **`HikvisionCamera._uses_lp_audit_api(self)`** - `helpers/camera_api.py:762`
+  - Whether this camera is known to have the newer plate list.
+- **`HikvisionCamera._lp_time(self, value)`** - `helpers/camera_api.py:782`
   - A validity moment in the camera's own wall clock, no zone suffix.
-- **`HikvisionCamera._lp_record_info(self, entry, shape='full')`** - `helpers/camera_api.py:802`
+- **`HikvisionCamera._lp_record_info(self, entry, shape='full')`** - `helpers/camera_api.py:807`
   - Build one LicensePlateInfoList element for the JSON record upsert, mirroring the field set the camera web UI sends. Optional fields are passed as empty strings (the firmware rejects a record with keys omitted); the…
-- **`HikvisionCamera._request_failed(operation, exc)`** (`@staticmethod`) - `helpers/camera_api.py:846`
-  - The failure dict for a request that never got an answer.
+- **`HikvisionCamera._request_failed(operation, exc, taken_off=False)`** (`@staticmethod`) - `helpers/camera_api.py:851`
+  - The failure dict for a request that never got a whole answer.
   - effects: `log_error`, `log_warn`
-- **`HikvisionCamera._lp_audit_json_ok(response)`** (`@staticmethod`) - `helpers/camera_api.py:866`
+- **`HikvisionCamera._not_ready(self, operation, response, taken_off=False)`** - `helpers/camera_api.py:895`
+  - The failure dict when the camera says that it cannot do it NOW: it is still starting, or busy. That is no refusal of what it was asked.
+  - effects: `log_warn`
+- **`HikvisionCamera._lp_audit_json_ok(response)`** (`@staticmethod`) - `helpers/camera_api.py:915`
   - An LP-audit JSON endpoint reports success as HTTP 200 + statusCode 1. Returns True only when both hold.
-- **`HikvisionCamera._lp_audit_add(self, plate_entries)`** - `helpers/camera_api.py:876`
+- **`HikvisionCamera._lp_audit_add(self, plate_entries)`** - `helpers/camera_api.py:926`
   - JSON record upsert, walking the shape ladder when refused.
   - effects: `http_put`, `log_debug`, `log_error`, `log_info`, `log_warn`
-- **`HikvisionCamera._vcl_add(self, plate_entries)`** - `helpers/camera_api.py:943`
+- **`HikvisionCamera._vcl_add(self, plate_entries)`** - `helpers/camera_api.py:1006`
+  - The older list. A failure says with ``taken_off`` that plates were withdrawn on the way.
   - effects: `http_put`, `log_debug`, `log_error`
-- **`HikvisionCamera._lp_audit_delete(self, plate_entries)`** - `helpers/camera_api.py:979`
+- **`HikvisionCamera._lp_audit_delete(self, plate_entries)`** - `helpers/camera_api.py:1064`
   - effects: `http_put`, `log_debug`, `log_error`
-- **`HikvisionCamera._vcl_delete(self, plate_entries)`** - `helpers/camera_api.py:1004`
+- **`HikvisionCamera._vcl_delete(self, plate_entries)`** - `helpers/camera_api.py:1097`
   - effects: `http_delete`, `log_debug`, `log_error`
-- **`HikvisionCamera._parse_lp_search(body)`** (`@staticmethod`) - `helpers/camera_api.py:1068`
+- **`HikvisionCamera._parse_lp_search(body)`** (`@staticmethod`) - `helpers/camera_api.py:1167`
   - Parse an LP-audit search response into (records, total_matches).
 - **`CameraDiscoverer.__init__(self, timeout=MULTICAST_LISTEN)`** - `helpers/ipcam_discovery.py:57`
 - **`CameraDiscoverer._record(ip, brand, model=None, serial=None, mac=None, http_port=None, onvif_url=None, activated=None, method=None)`** (`@staticmethod`) - `helpers/ipcam_discovery.py:64`
@@ -835,7 +963,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `log_warn`
 - **`_safe_parser()`** - `helpers/safe_xml.py:18`
   - Build a hardened lxml parser.
-- **`_tz_get(self)`** - `models/cctv_camera.py:36`
+- **`_tz_get(self)`** - `models/cctv_camera.py:35`
 
 
 ## Views & Inheritance <a id='views'></a>
@@ -1023,6 +1151,10 @@ Who can do what. Answer access-related questions from this section.
 XML records seeded at install and scheduled actions.
 
 
+### Cron jobs
+
+- **`ir_cron_send_waiting_plates`** (IP cameras: send the plates that are waiting) on `model_cctv_camera_command`, runs every 1 minutes, active=True
+
 ### Data records summary
 
 - `ir.actions.act_window`: 6 record(s)
@@ -1031,6 +1163,8 @@ XML records seeded at install and scheduled actions.
 - `cctv.camera.rfid.rel`: 3 record(s)
 - `ir.actions.server`: 3 record(s)
 - `cctv.camera.command`: 2 record(s)
+- `ir.cron`: 1 record(s)
+- `mail.activity.type`: 1 record(s)
 
 
 ## UI & Frontend <a id='assets'></a>
@@ -1041,7 +1175,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (2): `static/tests/tours/ipcam_address_tours.js`, `static/tests/tours/ipcam_discovery_tour.js`
+**Other static JS/SCSS loaded by these bundles** (3): `static/tests/tours/ipcam_address_tours.js`, `static/tests/tours/ipcam_discovery_tour.js`, `static/tests/tours/ipcam_waiting_plates_tours.js`
 
 
 
@@ -1148,7 +1282,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: - set a default image
 
-**TODO** in `models/cctv_camera.py:159`
+**TODO** in `models/cctv_camera.py:169`
 
 > - set a default image
 
@@ -1226,6 +1360,6 @@ Commit `5613cc9c06` (2025-03-28): Fix typo in method name for danger balloon not
 ## Source provenance <a id='provenance'></a>
 
 - Module: `polimex_ip_cam`
-- Source digest: `sha256:b9e56b72318558c3fa56bc9d43b46d6cf4d72132f4bc9838f7ada903976b16d7`
-- Generated at: `2026-12-25T21:19:28+00:00`
+- Source digest: `sha256:5c25c8ede6a85b02e393051e1bc6ec03ade52d93b036230df1b0ffbb8f741881`
+- Generated at: `2026-12-25T23:53:02+00:00`
 - Generator: `polimex_module_knowledge`
