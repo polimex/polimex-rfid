@@ -133,6 +133,8 @@ class ResPartner(models.Model):
         }
 
     def add_acc_gr(self, access_groups, expiration=None):
+        """The twin of hr.employee.add_acc_gr: an expiration that is not given
+        (None) keeps the end date already there, False removes it."""
         rel_env = self.env['hr.rfid.access.group.contact.rel']
         for cont in self:
             for acc_gr in access_groups:
@@ -141,7 +143,8 @@ class ResPartner(models.Model):
                     ('access_group_id', '=', acc_gr.id),
                 ])
                 if rel:
-                    rel.expiration = expiration
+                    if expiration is not None:
+                        rel.expiration = expiration
                     continue
                 cont.check_for_ts_inconsistencies_when_adding(acc_gr)
                 creation_dict = {
@@ -541,10 +544,8 @@ class HrPartnerMassAccGrsWiz(models.TransientModel):
             rel_env.search([
                 ('contact_id', 'in', self.partner_ids.ids),
             ]).unlink()
-        if self.expiration is False:
-            self.partner_ids.add_acc_gr(self.acc_gr_ids)
-        else:
-            self.partner_ids.add_acc_gr(self.acc_gr_ids, self.expiration)
+        # Left empty it is False: permanent access, as the field says.
+        self.partner_ids.add_acc_gr(self.acc_gr_ids, self.expiration)
 
     def remove_acc_grs(self):
         self.ensure_one()

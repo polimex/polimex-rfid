@@ -4,11 +4,14 @@ from collections import Counter
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models, exceptions, _
+from odoo.fields import Domain
 from ..controllers import polimex
 import logging
 import queue
 
 from odoo.exceptions import ValidationError
+
+from .each_by_itself import each_by_itself
 
 _logger = logging.getLogger(__name__)
 
@@ -761,7 +764,6 @@ class HrRfidAccessGroupRelations(models.AbstractModel):
         ondelete='cascade',
         required=True,
     )
-    # TODO New field. Need to implemented in cron job tasks!!!
     activate_on = fields.Datetime(
         string='Activation Date',
         help='The date and time when this access group becomes active for the user. Access will not be granted before this date. Useful for scheduling future access or managing new employee start dates.',
@@ -839,41 +841,40 @@ class HrRfidAccessGroupRelations(models.AbstractModel):
                 agr._active_state_change(all(res))
             agr.state = all(res)
 
+    def _holder(self):
+        """The person this access is given to."""
+        raise NotImplementedError()
+
+    @api.model
+    def _gives_access(self, vals):
+        """Whether these values may let the person in, so that all their groups
+        are checked. The end of an access and a counted visit let nobody in:
+        refused, they would keep the doors open."""
+        return bool(vals.get('internal_state')
+                    or vals.keys() - {'internal_state', 'state', 'visits_counter'})
+
     @api.model
     def _check_expirations(self):
-        # _logger.info('Checking access group expirations...')
-
-        expired_records = self.search_read([('state', '=', False), ('expiration', '<', fields.Datetime.now())], ['id'])
-        # _logger.info('Expired records: %d', len(expired_records))
-
-        future_records = self.search_read([('state', '=', False), ('activate_on', '>', fields.Datetime.now())], ['id'])
-        # _logger.info('Future records: %d', len(future_records))
-
-        active_records = self.search_read([
-            ('state', '=', True),
-            '|',
-            ('expiration', '=', False),
-            ('expiration', '>', fields.Datetime.now())],
-            ['id'])
-        # _logger.info('Active records: %d', len(active_records))
-
-        finished_count_records = self.search_read([
+        """Every minute: the accesses that end, then those that begin."""
+        now = fields.Datetime.now()
+        ends = Domain([('state', '=', True), ('expiration', '<', now)])
+        begins = Domain([
             ('state', '=', False),
-            ('visits_counting', '=', True)],
-            fields=['id', 'permitted_visits', 'visits_counter']
-        )
-        finished_count_records = [{'id': r['id']} for r in finished_count_records if
-                                  r['permitted_visits'] == r['visits_counter']]
-        # _logger.info('Active records: %d', len(active_records))
-
-        records_for_check = self.search([
-            ('id',
-             'not in',
-             [r['id'] for r in expired_records + future_records + active_records + finished_count_records])
+            ('activate_on', '<=', now),
+            '|', ('expiration', '=', False), ('expiration', '>=', now),
         ])
-        # _logger.info('Records for check: %d', len(records_for_check))
 
-        records_for_check._compute_state()
+        def told_on(rel):
+            return rel._holder(), rel.access_group_id.name
+
+        each_by_itself(
+            self.search(ends), lambda rels: rels.filtered_domain(ends),
+            lambda rel: rel._compute_state(), told_on)
+        each_by_itself(
+            self.search(begins),
+            # With its visits used up it does not begin.
+            lambda rels: rels.filtered_domain(begins).filtered(lambda rel: rel.active_for_visits()),
+            lambda rel: rel._compute_state(), told_on)
 
     def filter_by_door(self, door_id, active_only=True):
         """The memberships that give ``door_id``, inherited doors included:
@@ -931,6 +932,9 @@ class HrRfidAccessGroupEmployeeRel(models.Model):
                     raise ValidationError(
                         _('Overlap found between access group(%s) active period ranges for (%s)', ag_id.name, p.name))
 
+    def _holder(self):
+        return self.employee_id
+
     def _deactivate(self):
         for rel in self:
             cards = rel.employee_id.hr_rfid_card_ids.filtered(lambda c: c.card_ready())
@@ -970,7 +974,8 @@ class HrRfidAccessGroupEmployeeRel(models.Model):
             super(HrRfidAccessGroupEmployeeRel, rel).write(vals)
             new_acc_gr = rel.access_group_id
 
-            rel.employee_id.check_access_group()
+            if rel._gives_access(vals):
+                rel.employee_id.check_access_group()
 
             if new_acc_gr != old_acc_gr:
                 # Potentially remove old rels
@@ -1014,6 +1019,9 @@ class HrRfidAccessGroupContactRel(models.Model):
                     raise ValidationError(
                         _('Overlap found between access group(%s) active period ranges for (%s)', ag_id.name, p.name))
 
+    def _holder(self):
+        return self.contact_id
+
     def _deactivate(self):
         for rel in self:
             cards = rel.contact_id.hr_rfid_card_ids.filtered(lambda c: c.card_ready())
@@ -1055,7 +1063,8 @@ class HrRfidAccessGroupContactRel(models.Model):
             super(HrRfidAccessGroupContactRel, rel).write(vals)
             new_acc_gr = rel.access_group_id
 
-            rel.contact_id.check_access_group()
+            if rel._gives_access(vals):
+                rel.contact_id.check_access_group()
 
             if (new_acc_gr != old_acc_gr):
                 # Potentially remove old rels

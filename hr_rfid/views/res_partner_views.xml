@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 
 <odoo>
-    <data>
         <record id="hr_view_partner_form_inherit_hr_rfid" model="ir.ui.view">
             <field name="name">res.partner.rfid.info</field>
             <field name="model">res.partner</field>
@@ -51,6 +50,7 @@
                                           decoration-success="active"
                                           decoration-danger="not active">
                                         <field name="active" widget="boolean_toggle"/>
+                                        <field name="waits_for_start" column_invisible="1"/>
                                         <field name="number"/>
                                         <field name="card_reference"/>
                                         <field name="activate_on"/>
@@ -143,6 +143,4 @@
                 </p>
             </field>
         </record>
-
-    </data>
 </odoo>

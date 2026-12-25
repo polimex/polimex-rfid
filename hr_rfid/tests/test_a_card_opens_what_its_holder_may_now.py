@@ -8,13 +8,11 @@ schedule on the doors both may open.
 """
 
 from datetime import timedelta
-from importlib.util import module_from_spec, spec_from_file_location
 
 from odoo import fields
 from odoo.tests.common import TransactionCase, tagged
-from odoo.tools.misc import file_path
 
-from odoo.addons.hr_rfid.tests.hardware import one_door
+from odoo.addons.hr_rfid.tests.hardware import one_door, run_post_migration
 
 
 @tagged("standard", "at_install", "rfid", "rfid_card", "rfid_new_holder")
@@ -173,15 +171,7 @@ class TestACardOpensWhatItsHolderMayNow(TransactionCase):
                 "time_schedule_id": self.always.id,
             }
         )
-        self.env.flush_all()
-        spec = spec_from_file_location(
-            "holder_migration",
-            file_path("hr_rfid/migrations/19.0.2.37.8/post-migrate.py"),
-        )
-        migration = module_from_spec(spec)
-        spec.loader.exec_module(migration)
 
-        migration.migrate(self.env.cr, "19.0.2.37.7")
-        self.env.invalidate_all()
+        run_post_migration(self.env, "19.0.2.37.8", "19.0.2.37.7")
 
         self.assertEqual(self._doors(), self.hall)

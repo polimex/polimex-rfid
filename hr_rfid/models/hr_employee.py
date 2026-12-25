@@ -146,10 +146,13 @@ class HrEmployee(models.Model):
         
         This method assigns RFID access groups to employees, allowing them to access
         specific doors according to the group's permissions and time schedules.
-        If the employee already has the access group, it updates the expiration date.
-        
+        If the employee already has the access group, only an expiration that is
+        given changes the one that is there.
+
         :param access_groups: hr.rfid.access.group recordset to assign
-        :param expiration: Optional expiration date for the access group membership
+        :param expiration: when the access ends; False - it never ends, an end
+            date already there is removed; not given (None) - an end date
+            already there is kept
         """
         rel_env = self.env['hr.rfid.access.group.employee.rel']
         for emp in self:
@@ -159,7 +162,8 @@ class HrEmployee(models.Model):
                     ('access_group_id', '=', acc_gr.id),
                 ])
                 if rel:
-                    rel.expiration = expiration
+                    if expiration is not None:
+                        rel.expiration = expiration
                     continue
                 emp.check_for_ts_inconsistencies_when_adding(acc_gr)
                 creation_dict = {
@@ -235,8 +239,8 @@ class HrEmployee(models.Model):
             for acc_gr_rel in user.hr_rfid_access_group_ids:
                 acc_gr = acc_gr_rel.access_group_id
                 if acc_gr not in user.department_id.hr_rfid_allowed_access_groups:
-                    raise exceptions.ValidationError('Access group must be one of the access '
-                                                     'groups assigned to the department!')
+                    raise exceptions.ValidationError(self.env._(
+                        'Access group must be one of the access groups assigned to the department!'))
 
             doors = user.hr_rfid_access_group_ids.mapped('access_group_id') \
                 .mapped('all_door_ids').mapped('door_id')
@@ -262,14 +266,14 @@ class HrEmployee(models.Model):
         for user in self:
             pin = user.hr_rfid_pin_code
             if len(pin) != 4:
-                raise exceptions.ValidationError('Pin code must have exactly 4 characters')
+                raise exceptions.ValidationError(self.env._('Pin code must have exactly 4 characters'))
 
             # If char is not a valid decimal number, int(char, 10) will raise an error
             try:
                 for char in str(pin):
                     int(char, 10)
             except ValueError:
-                raise exceptions.ValidationError('Invalid pin code, digits must be from 0 to 9')
+                raise exceptions.ValidationError(self.env._('Invalid pin code, digits must be from 0 to 9')) from None
 
     def generate_random_barcode_card(self):
         """
@@ -297,6 +301,27 @@ class HrEmployee(models.Model):
             group = user.department_id.hr_rfid_default_access_group
             if employee.env.su or not group.company_id or group.company_id in employee.env.companies:
                 user.add_acc_gr(group)
+
+    def _whose_access_has_expired(self, group):
+        """Those who have the group only until a date that has passed. Giving it
+        to them again keeps the date, so they are still let in nowhere."""
+        now = fields.Datetime.now()
+
+        def expired(employee):
+            given = employee.hr_rfid_access_group_ids.filtered(lambda rel: rel.access_group_id == group)
+            return given and all(rel.expiration and rel.expiration <= now for rel in given)
+
+        return self.filtered(expired)
+
+    def _note_expired_department_access(self):
+        for employee in self:
+            group = employee.department_id.hr_rfid_default_access_group
+            if group and employee._whose_access_has_expired(group):
+                employee._message_log(body=self.env._(
+                    'The access to "%(group)s", the default access group of the new department, '
+                    'has expired. To let the person in again, set a new expiration date in '
+                    'their access groups, or clear it for permanent access.',
+                    group=group.name))
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -333,6 +358,7 @@ class HrEmployee(models.Model):
                     if acc_gr_rel.access_group_id not in new_dep_acc_grs:
                         acc_gr_rel.unlink()
                 employee._give_department_access()
+                user._note_expired_department_access()
 
             if old_pin_code != new_pin_code:
                 user.hr_rfid_card_ids.mapped('door_rel_ids').pin_code_changed()

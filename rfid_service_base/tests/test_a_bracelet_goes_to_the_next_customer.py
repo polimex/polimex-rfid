@@ -168,6 +168,19 @@ class TestABraceletGoesToTheNextCustomer(_AtTheTill):
             self.env["hr.rfid.card"].do_cron_jobs()
             self.assertTrue(sale.card_id.door_rel_ids)
 
+    def test_sold_again_for_the_very_same_period_it_opens_too(self):
+        """The first customer changed their mind about tomorrow."""
+        tomorrow, day = self._now(days=1), {}
+        day.update(start_date=tomorrow, end_date=self._now(days=2))
+        self._sell(self.customer, **day).cancel_sale()
+
+        sale = self._sell(self.next_customer, **day)
+        self.assertFalse(sale.card_id.door_rel_ids)
+
+        with freeze_time(tomorrow + timedelta(minutes=1)):
+            self.env["hr.rfid.card"].do_cron_jobs()
+            self.assertTrue(sale.card_id.door_rel_ids)
+
     def test_an_old_service_of_the_next_customer_opens_nothing(self):
         """Their sauna service is over; the bracelet opens only the pool."""
         sauna, _reader_in, _reader_out = one_door(self.env, "Sauna", 8862, 22)

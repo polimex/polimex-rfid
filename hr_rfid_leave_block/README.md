@@ -7,7 +7,7 @@ Suspend an employee's RFID cards automatically while their approved time off goe
 
 ## 🎯 Overview
 
-When an approved time off begins, this module deactivates the employee's currently-active RFID cards so they cannot enter while away; a leave approved ahead of time leaves the person working until it begins. It remembers the exact set of cards it suspended and re-activates only those when access is restored - when the leave ends, or immediately if the leave is refused or cancelled. A card the employee had already disabled before the leave, or added during it, is intentionally left untouched.
+When an approved time off begins, this module deactivates the employee's currently-active RFID cards so they cannot enter while away; a leave approved ahead of time leaves the person working until it begins. It remembers the exact set of cards it suspended and re-activates only those when access is restored - when the leave ends, or immediately if the leave is refused or cancelled. A card the employee had already disabled before the leave, or one added during it that works at once, is intentionally left untouched. A card whose *Activate on* comes while the employee is away begins to work when the leave is over.
 
 ## ✨ Key Features
 

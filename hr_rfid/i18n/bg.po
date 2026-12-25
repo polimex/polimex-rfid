@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-24 17:53\n"
+"PO-Revision-Date: 2026-12-25 19:19\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -1410,6 +1410,14 @@ msgstr ""
 "отстраняване на проблеми с достъпа."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid ""
+"Access group must be one of the access groups assigned to the department!"
+msgstr ""
+"Групата за достъп трябва да е една от групите за достъп, зададени на отдела!"
+
+#. module: hr_rfid
 #: model:onboarding.onboarding.step,done_text:hr_rfid.onboarding_step_create_access_group
 msgid "Access group ready!"
 msgstr "Групата за достъп е готова!"
@@ -2644,6 +2652,17 @@ msgstr "Отмяна"
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid ""
+"Cannot delete the default card type or a card type that is already used by "
+"doors or cards. Please change the doors/cards types first."
+msgstr ""
+"Типът карта по подразбиране или тип карта, който вече се използва от врати "
+"или карти, не може да бъде изтрит. Първо променете типовете на "
+"вратите/картите."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "Cannot delete time schedules!"
 msgstr "Не може да се изтриват времеви графици!"
@@ -2837,6 +2856,12 @@ msgstr ""
 #: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_card_card_uniq
 msgid "Card number already exists!"
 msgstr "Номерът на картата вече съществува!"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Card number digits must be from 0 to 9"
+msgstr "Цифрите в номера на картата трябва да са от 0 до 9"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__card_number
@@ -4504,6 +4529,16 @@ msgid "Default Io Table"
 msgstr "Таблица за входове/изходи по подразбиране"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_department.py:0
+msgid ""
+"Default access group must be one of the access groups in the list of allowed"
+" access groups!"
+msgstr ""
+"Групата по подразбиране за достъп трябва да е една от групите за достъп в "
+"списъка с разрешени групи за достъп!"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_kanban
 msgid "Default for departments"
 msgstr "По подразбиране за отдели"
@@ -6092,6 +6127,12 @@ msgid "Expired"
 msgstr "Изтекло"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_department.py:0
+msgid "Expired access"
+msgstr "Изтекъл достъп"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__29
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__29
 msgid "External Control"
@@ -7557,6 +7598,12 @@ msgstr ""
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "Invalid IO line number"
 msgstr "Невалиден номер на IO линия"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid "Invalid pin code, digits must be from 0 to 9"
+msgstr "Невалиден ПИН код, цифрите трябва да са от 0 до 9"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__is_barcode
@@ -9962,6 +10009,12 @@ msgid "Pin Code (debug info)"
 msgstr "ПИН код (отладъчна информация)"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid "Pin code must have exactly 4 characters"
+msgstr "ПИН кодът трябва да съдържа точно 4 знака"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__bos
 msgid ""
 "Place of the event in the memory of the controller. The memory is reused in "
@@ -11705,6 +11758,17 @@ msgstr ""
 "включени. Празно, когато редът само се чете."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__waits_for_start
+msgid ""
+"Set on the form while the chosen start is ahead. It tells a card that waits "
+"for its start from one that somebody stopped, also when the start comes "
+"before the form is saved."
+msgstr ""
+"Задава се във формуляра, докато избраното начало предстои. Отличава карта, "
+"която чака своето начало, от карта, която някой е спрял, включително когато "
+"началото настъпи преди запазването на формуляра."
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_department_change_default_access_group_action
 msgid ""
 "Set the default RFID access group for new employees in this department.\n"
@@ -12687,6 +12751,30 @@ msgid ""
 msgstr ""
 "Групата за достъп, която конфигурирате в момента. Това поле се задава "
 "автоматично въз основа на групата, която редактирате."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_department.py:0
+msgid ""
+"The access to \"%(group)s\" has expired for: %(names)s. To let them in "
+"again, set a new date with \"Mass Add/Remove\", or leave the date empty "
+"there for permanent access."
+msgstr ""
+"Достъпът до „%(group)s“ е изтекъл за: %(names)s. За да ги допуснете отново, "
+"задайте нова дата чрез „Масово Добавяне/Премахване“ или оставете датата там "
+"празна за постоянен достъп."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid ""
+"The access to \"%(group)s\", the default access group of the new department,"
+" has expired. To let the person in again, set a new expiration date in their"
+" access groups, or clear it for permanent access."
+msgstr ""
+"Достъпът до „%(group)s“, групата по подразбиране за достъп на новия отдел, е"
+" изтекъл. За да допуснете лицето отново, задайте нова дата на изтичане в "
+"неговите групи за достъп или я изчистете за постоянен достъп."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_auth_fail__ip
@@ -13918,6 +14006,16 @@ msgstr ""
 "Конкретната врата, участваща в това системно събитие (напр. принудително "
 "отваряне, извънработно време). Може да е празно за събития на ниво "
 "контролер."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/each_by_itself.py:0
+msgid ""
+"The start or the end of %(name)s has come, but it was refused: %(reason)s\n"
+"It is tried again every minute."
+msgstr ""
+"Настъпи началото или краят на %(name)s, но промяната беше отказана: %(reason)s\n"
+"Нов опит се прави всяка минута."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -15205,6 +15303,11 @@ msgstr ""
 "Неотворена: отговорът е бил за отваряне, но вратата е останала затворена: отговорът е достигнал четеца твърде късно или модулът не е могъл да го изпълни (вижте резултата от модула).\n"
 "Непотвърдено: модулът не е докладвал обратно; вратата може да се е отворила, а може и да не е.\n"
 "История: старо сканиране от паметта на модула, само записано."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__waits_for_start
+msgid "Waits For Start"
+msgstr "Чака начало"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_input_mask__waits_to_be_sent

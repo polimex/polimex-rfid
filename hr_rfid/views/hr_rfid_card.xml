@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
 
         <record id="hr_rfid_card_action" model="ir.actions.act_window">
             <field name="name">Cards</field>
@@ -85,6 +84,7 @@
                             </group>
                             <group string="Setup">
                                 <field name="active" invisible="1"/>
+                                <field name="waits_for_start" invisible="1"/>
                                 <field name="card_type"/>
                                 <field name="cloud_card"/>
                             </group>
@@ -230,5 +230,4 @@
         </record>
 
 
-    </data>
 </odoo>

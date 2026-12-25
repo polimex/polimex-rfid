@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo import api, fields, models, exceptions
+from odoo.tools import format_list
 import logging
 
 _logger = logging.getLogger(__name__)
@@ -35,8 +36,7 @@ class HrDepartment(models.Model):
             allowed_acc_gr_ids = dep.hr_rfid_allowed_access_groups
 
             if (len(cur_acc_gr) != 0) and (cur_acc_gr not in allowed_acc_gr_ids):
-                raise exceptions.ValidationError('Default access group must be one of the access '
-                                                 'groups in the list of allowed access groups!')
+                raise exceptions.ValidationError(self.env._('Default access group must be one of the access groups in the list of allowed access groups!'))
 
     @api.onchange('hr_rfid_allowed_access_groups')
     def _hr_rfid_allowed_access_groups_onchange(self):
@@ -130,6 +130,7 @@ class HrDepartmentAccGrWizard(models.TransientModel):
 
 class HrDepartmentDefAccGrWizard(models.TransientModel):
     _name = 'hr.department.def.acc.gr'
+    _inherit = ['balloon.mixin']
     _description = 'Set Department Default Access Group'
 
     def _default_dep(self):
@@ -163,8 +164,25 @@ class HrDepartmentDefAccGrWizard(models.TransientModel):
         self.ensure_one()
         self.dep_id.hr_rfid_default_access_group = self.def_acc_gr
 
-        for emp in self.dep_id.member_ids:
-            emp.add_acc_gr(self.def_acc_gr)
+        members = self.dep_id.member_ids
+        members.add_acc_gr(self.def_acc_gr)
+        return self._name_those_without_access(members)
+
+    def _name_those_without_access(self, members):
+        """Who already had the group keeps the date until which it was given.
+        When that date has passed they are still let in nowhere: say so."""
+        expired = members._whose_access_has_expired(self.def_acc_gr)
+        if not expired:
+            return None
+        action = self.balloon_warning_sticky(
+            self.env._('Expired access'),
+            self.env._(
+                'The access to "%(group)s" has expired for: %(names)s. To let them in again, '
+                'set a new date with "Mass Add/Remove", or leave the date empty there for '
+                'permanent access.',
+                group=self.def_acc_gr.name, names=format_list(self.env, expired.mapped('name'))))
+        action['params']['next'] = {'type': 'ir.actions.act_window_close'}
+        return action
 
 
 class HrDepartmentMassAccGrsWiz(models.TransientModel):
@@ -211,10 +229,8 @@ class HrDepartmentMassAccGrsWiz(models.TransientModel):
         # if self.exclude_employees is True:
         employees = employees - self.exclude_ids
 
-        if self.expiration is False:
-            employees.add_acc_gr(self.acc_gr_ids)
-        else:
-            employees.add_acc_gr(self.acc_gr_ids, self.expiration)
+        # Left empty it is False: permanent access, as the field says.
+        employees.add_acc_gr(self.acc_gr_ids, self.expiration)
 
     def remove_acc_grs(self):
         self.ensure_one()

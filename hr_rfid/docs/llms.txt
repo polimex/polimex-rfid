@@ -7,7 +7,7 @@ audience:
 - user
 summary: Manage employee access control
 last_updated: '2026-12-25'
-source_digest: sha256:db1038dac6695f1f6c261c2f038cf3a2c8717645379ed3e5fa5e599ecc0baf99
+source_digest: sha256:b3ce3ef8d3cb4e8f22852b66db3ac883d380fc4e625af1618e3715b61ea64376
 companion_doc: llms-full.md
 ---
 
@@ -65,11 +65,12 @@ HR RFID is the core module of the Polimex RFID Suite, offering enterprise-grade 
 - **Time Schedules**: Configure access based on time periods
 - **Zone Management**: Group doors into logical zones
 - **Emergency Groups**: Special access during emergencies
-- **Anti-passback**: Prevent card sharing and enforce area occupancy
+- **Anti-passback**: Prevent card sharing and enforce area occupancy. The doors follow their zone: a door added to a zone with anti-passback refuses a second entry like the others, and one taken out, or whose zone is deleted, stops refusing it unless another such zone still holds it
 
 ##### Card Management
 - **Multiple Card Types**: RFID, Barcode, PIN support
-- **Card Lifecycle**: Issue, activate, deactivate, expire. The working cards of a person stop when the person is archived and come back with them; a card stopped by hand stays stopped until it is switched on or given new dates
+- **Card Lifecycle**: Issue, activate, deactivate, expire. The working cards of a person stop when the person is archived and come back with them; a card stopped by hand stays stopped until it is switched on or given new dates. A card with a later start begins to work at that moment, with or without an end date; one that is lost before its start is archived from the list of cards (filter **Archived**) and does not start. A card or an access that cannot be switched when its time comes does not hold the others, and the reason is written in the history of the card or the person. After the upgrade to 19.0.2.38.5 the switched off cards with no end date whose start has passed count as stopped by hand: one that should have started by itself is switched on from its form
+- **Temporary Access**: An access group given until a date ends on that date. Moving the person to another department or applying the department's default group keeps the date, and whose access has already expired is shown after the default group is applied to everyone; the bulk change of access groups sets the date chosen there, and left empty it makes the access permanent
 - **Bulk Operations**: Import/export card data
 - **Card Templates**: Predefined card configurations
 

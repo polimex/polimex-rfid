@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-24 18:09\n"
+"PO-Revision-Date: 2026-12-25 19:32\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -1420,6 +1420,15 @@ msgstr ""
 "auditoría de seguridad y la resolución de problemas de acceso."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid ""
+"Access group must be one of the access groups assigned to the department!"
+msgstr ""
+"¡El grupo de acceso debe ser uno de los grupos de acceso asignados al "
+"departamento!"
+
+#. module: hr_rfid
 #: model:onboarding.onboarding.step,done_text:hr_rfid.onboarding_step_create_access_group
 msgid "Access group ready!"
 msgstr "¡Grupo de acceso listo!"
@@ -2657,6 +2666,17 @@ msgstr "Cancelar"
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid ""
+"Cannot delete the default card type or a card type that is already used by "
+"doors or cards. Please change the doors/cards types first."
+msgstr ""
+"No se puede eliminar el tipo de tarjeta predeterminado ni un tipo de tarjeta"
+" que ya esté en uso en puertas o tarjetas. Cambie primero los tipos de las "
+"puertas o tarjetas."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "Cannot delete time schedules!"
 msgstr "¡No se pueden eliminar los horarios!"
@@ -2851,6 +2871,12 @@ msgstr ""
 #: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_card_card_uniq
 msgid "Card number already exists!"
 msgstr "¡El número de tarjeta ya existe!"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Card number digits must be from 0 to 9"
+msgstr "Los dígitos del número de tarjeta deben ir de 0 a 9"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__card_number
@@ -4513,6 +4539,16 @@ msgid "Default Io Table"
 msgstr "Tabla Io Predeterminada"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_department.py:0
+msgid ""
+"Default access group must be one of the access groups in the list of allowed"
+" access groups!"
+msgstr ""
+"¡El grupo de acceso predeterminado debe ser uno de los grupos de acceso de "
+"la lista de grupos de acceso permitidos!"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_kanban
 msgid "Default for departments"
 msgstr "Predeterminado para departamentos"
@@ -6109,6 +6145,12 @@ msgid "Expired"
 msgstr "Caducado"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_department.py:0
+msgid "Expired access"
+msgstr "Acceso caducado"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__29
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__29
 msgid "External Control"
@@ -7587,6 +7629,12 @@ msgstr ""
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "Invalid IO line number"
 msgstr "Número de línea de E/S no válido"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid "Invalid pin code, digits must be from 0 to 9"
+msgstr "Código PIN no válido, los dígitos deben ir de 0 a 9"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__is_barcode
@@ -10023,6 +10071,12 @@ msgid "Pin Code (debug info)"
 msgstr "Código PIN (información de depuración)"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid "Pin code must have exactly 4 characters"
+msgstr "El código PIN debe tener exactamente 4 caracteres"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__bos
 msgid ""
 "Place of the event in the memory of the controller. The memory is reused in "
@@ -11766,6 +11820,18 @@ msgstr ""
 "activadas. Vacío cuando la fila solo se lee."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__waits_for_start
+msgid ""
+"Set on the form while the chosen start is ahead. It tells a card that waits "
+"for its start from one that somebody stopped, also when the start comes "
+"before the form is saved."
+msgstr ""
+"Se activa en el formulario mientras el inicio elegido aún no ha llegado. "
+"Permite distinguir una tarjeta que espera su inicio de una que alguien ha "
+"detenido, también cuando el inicio llega antes de que se guarde el "
+"formulario."
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_department_change_default_access_group_action
 msgid ""
 "Set the default RFID access group for new employees in this department.\n"
@@ -12756,6 +12822,31 @@ msgid ""
 msgstr ""
 "El grupo de acceso que está configurando actualmente. Este campo se "
 "establece automáticamente según el grupo que está editando."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_department.py:0
+msgid ""
+"The access to \"%(group)s\" has expired for: %(names)s. To let them in "
+"again, set a new date with \"Mass Add/Remove\", or leave the date empty "
+"there for permanent access."
+msgstr ""
+"El acceso a \"%(group)s\" ha caducado para: %(names)s. Para permitirles "
+"entrar de nuevo, establezca una nueva fecha con \"Añadir/Eliminar "
+"Masivamente\" o deje allí la fecha vacía para un acceso permanente."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid ""
+"The access to \"%(group)s\", the default access group of the new department,"
+" has expired. To let the person in again, set a new expiration date in their"
+" access groups, or clear it for permanent access."
+msgstr ""
+"El acceso a \"%(group)s\", el grupo de acceso predeterminado del nuevo "
+"departamento, ha caducado. Para permitir que la persona entre de nuevo, "
+"establezca una nueva fecha de caducidad en sus grupos de acceso o bórrela "
+"para un acceso permanente."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_auth_fail__ip
@@ -14001,6 +14092,16 @@ msgstr ""
 "La puerta específica involucrada en este evento del sistema (p. ej., "
 "apertura forzada, tiempo excedido). Puede estar vacío para eventos a nivel "
 "de controlador."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/each_by_itself.py:0
+msgid ""
+"The start or the end of %(name)s has come, but it was refused: %(reason)s\n"
+"It is tried again every minute."
+msgstr ""
+"Ha llegado el inicio o el fin de %(name)s, pero se ha rechazado: %(reason)s\n"
+"Se vuelve a intentar cada minuto."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -15295,6 +15396,11 @@ msgstr ""
 "No abierta: la respuesta era abrir, pero la puerta permaneció cerrada: la respuesta llegó demasiado tarde al lector o el módulo no pudo ejecutarla (consulte el resultado del módulo).\n"
 "No confirmada: el módulo nunca informó; la puerta puede haberse abierto o no.\n"
 "Historial: una lectura antigua de la memoria del módulo, solo registrada."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__waits_for_start
+msgid "Waits For Start"
+msgstr "Espera su inicio"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_input_mask__waits_to_be_sent

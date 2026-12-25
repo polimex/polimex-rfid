@@ -262,3 +262,29 @@ class TestAReaderFacesOneWay(RFIDAppCase):
         """NEGATIVE: both directions are accepted as they are given."""
         self.assertEqual(self._reader(reader_type='1').reader_type, '1')
 
+
+
+@tagged('standard', 'at_install', 'rfid', 'rfid_constraints')
+class TestDeletingACardType(RFIDAppCase):
+    """A card type goes only when nothing uses it."""
+
+    def test_the_default_type_stays(self):
+        with self.assertRaisesRegex(ValidationError, 'default card type'):
+            self.env.ref('hr_rfid.hr_rfid_card_type_def').unlink()
+
+    def test_a_type_on_a_card_stays(self):
+        used = self.env['hr.rfid.card.type'].create({'name': 'On a card'})
+        self.env['hr.rfid.card'].create({
+            'number': '0000099998',
+            'card_type': used.id,
+            'employee_id': self.test_employee_2_id.id,
+            'company_id': self.test_company_id,
+        })
+        with self.assertRaisesRegex(ValidationError, 'already used'):
+            used.unlink()
+
+    def test_a_type_nothing_uses_goes(self):
+        """NEGATIVE: the refusal is only for a type in use."""
+        free = self.env['hr.rfid.card.type'].create({'name': 'On nothing'})
+        free.unlink()
+        self.assertFalse(free.exists())

@@ -45,6 +45,7 @@
                                           decoration-danger="not active"
                                           help="List of all RFID/Barcode cards assigned to this employee. Active cards are shown in green, inactive in red.">
                                         <field name="active" invisible="1"/>
+                                        <field name="waits_for_start" column_invisible="1"/>
                                         <field name="number" help="Unique card identifier (hexadecimal format for RFID, numeric for Barcode)"/>
                                         <field name="card_reference" help="Optional reference label for easy identification"/>
                                         <field name="activate_on" help="Date when this card becomes active (leave empty for immediate activation)"/>

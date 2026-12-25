@@ -194,6 +194,32 @@ controllers - for whoever maintains or supports this module.
 
 ### Cards and their schedules
 
+- **`hr.rfid.card._update_cards()`** (every minute)
+  - Switches on the cards whose start has come (the same moment as in
+    `card_ready()`), with or without an end and however long ago, gives their
+    doors to those that were on before their start, and stops the ones whose end
+    has passed. Each card is changed by itself
+    (`models/each_by_itself.py`, `each_by_itself()`), in its own savepoint and
+    under its own lock; the scheduled run commits after each. A refusal is
+    written once in the history of the card, a clash with another run is only
+    tried again the next minute.
+  - `hr.rfid.access.group.*.rel._check_expirations()` goes the same way: the
+    accesses that end first, then those that begin; a refusal is written in the
+    history of the person. The steps of `do_cron_jobs()` do not stop one another.
+  - A card created with `active=False` and a start not ahead gets
+    `stopped_by='hand'`, and is not switched on by time. The same for one that
+    waits for its start and is archived, or written `active=False` without new
+    dates.
+  - Only a date that really changes takes the `hand` mark away; the same dates
+    written again, another number or an end date that is cleared do not.
+  - A start chosen on the form sends `waits_for_start`: whether the card is on
+    is then decided when it is saved, not when the date was chosen.
+- **`add_acc_gr(access_groups, expiration=None)`** on the employee and the contact
+  - A group the person already has keeps its end date when `expiration` is not
+    given; `False` removes the date, a date replaces it. A date already passed
+    stays too: applying the default group of a department to everyone names the
+    people whose access has expired.
+
 - **`hr.rfid.card._take_the_doors_of_the_holder(old_pin)`**
   - A card given to another person opens what that person may open NOW: access
     expired, not started or with its visits used up gives no door

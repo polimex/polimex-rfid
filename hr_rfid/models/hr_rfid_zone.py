@@ -337,34 +337,32 @@ class HrRfidZone(models.Model):
         return res
 
     def write(self, vals):
-        apb_changed = 'anti_pass_back' in vals.keys()
-        doors_changed = 'door_ids' in vals.keys()
-        new_apb = vals.get('anti_pass_back', None)
+        apb_changed = 'anti_pass_back' in vals
+        doors_changed = 'door_ids' in vals
         res = []
         for z in self:
             old_door_ids = z.door_ids
-            old_apb = z.anti_pass_back
-            # Clear employees in zone
-            if apb_changed or (z.anti_pass_back and doors_changed):
-                vals['employee_ids'] = [(5, 0, 0)]
-                vals['contact_ids'] = [(5, 0, 0)]
-            res.append(super(HrRfidZone, z).write(vals))
-            new_door_ids = z.door_ids
+            follow = apb_changed or (z.anti_pass_back and doors_changed)
+            # Who is inside is worked out again below, for this zone only.
+            z_vals = dict(vals, employee_ids=[(5, 0, 0)], contact_ids=[(5, 0, 0)]) if follow else vals
+            res.append(super(HrRfidZone, z).write(z_vals))
+            if not follow:
+                continue
 
-            if apb_changed or (z.anti_pass_back and doors_changed):
-                if new_door_ids != old_door_ids:
-                    excluded_door_ids = old_door_ids - new_door_ids
-                    # excluded_door_ids = new_door_ids.filtered(lambda d: d.id not in old_door_ids.ids)
-                else:
-                    excluded_door_ids = self.env['hr.rfid.door']
-                included_door_ids = new_door_ids - excluded_door_ids
-                # Apply new APB to all doors
-                included_door_ids.apb_mode = new_apb
-                excluded_door_ids.apb_mode = False
-                if new_apb:
-                    self._add_and_fix(z)
+            if z.anti_pass_back:
+                z.door_ids.apb_mode = True
+                (old_door_ids - z.door_ids)._leave_anti_passback()
+                self._add_and_fix(z)
+            else:
+                (old_door_ids | z.door_ids)._leave_anti_passback()
 
         return all(res)
+
+    def unlink(self):
+        doors = self.filtered('anti_pass_back').door_ids
+        res = super().unlink()
+        doors._leave_anti_passback()
+        return res
 
     def process_event(self, event):
         is_employee_event = isinstance(event, HrRfidUserEvent) and event.employee_id

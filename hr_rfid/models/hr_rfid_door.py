@@ -648,6 +648,15 @@ class HrRfidDoor(models.Model):
             'type': 'ir.actions.act_window',
         }
 
+    def _leave_anti_passback(self):
+        """A zone lets go of these doors: they stop refusing a second entry,
+        except where another zone with anti-passback still holds the door."""
+        # sudo: a zone the user does not see holds its doors all the same.
+        held = self.env['hr.rfid.zone'].sudo().search([
+            ('anti_pass_back', '=', True), ('door_ids', 'in', self.ids),
+        ]).door_ids
+        self.filtered(lambda door: door.id not in held.ids).apb_mode = False
+
     def change_apb_flag(self, card, can_exit=True):
         for door in self:
             if not door.controller_id:

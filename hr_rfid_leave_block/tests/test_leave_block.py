@@ -9,7 +9,6 @@ working are stopped and given back: one the person had switched off before
 stays off.
 """
 
-import importlib.util
 from datetime import date, timedelta
 
 from freezegun import freeze_time
@@ -17,7 +16,8 @@ from freezegun import freeze_time
 from odoo import fields
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
-from odoo.tools.misc import file_path
+
+from odoo.addons.hr_rfid.tests.hardware import one_door, run_post_migration
 
 # Tuesday 1 December 2026, 12:00 in Sofia: a working day in progress.
 NOW = "2026-12-01 10:00:00"
@@ -45,7 +45,7 @@ class TestRfidLeaveBlock(TransactionCase):
         cls.Card = cls.env["hr.rfid.card"]
         cls.Block = cls.env["hr.rfid.leave.block"]
 
-    def _card(self, number, active=True):
+    def _card(self, number, active=True, **values):
         return self.Card.create(
             {
                 "number": number,
@@ -53,6 +53,7 @@ class TestRfidLeaveBlock(TransactionCase):
                 "employee_id": self.employee.id,
                 "company_id": self.company.id,
                 "active": active,
+                **values,
             }
         )
 
@@ -139,6 +140,63 @@ class TestRfidLeaveBlock(TransactionCase):
 
         self.assertTrue(card.active)
         self.assertEqual(leave.rfid_block_ids.state, "restored")
+
+    def _begins_during_the_leave(self, *working):
+        """A second card, made before the leave to begin in the middle of it."""
+        with freeze_time(NOW):
+            leave = self._leave()
+            begins = leave.date_from + timedelta(days=1)
+            card = self._card("0000000044", active=False)
+            card.write({"activate_on": begins, "active": False})
+            self.assertFalse(card.stopped_by)
+            self._approve(leave)
+            self.assertEqual(
+                leave.rfid_block_ids.blocked_card_ids, self.Card.union(*working)
+            )
+        with freeze_time(begins + timedelta(minutes=1)):
+            self.Card.do_cron_jobs()
+        self.assertFalse(card.active, "The person is away")
+
+        with freeze_time(leave.date_to + timedelta(minutes=10)):
+            self.Block._cron_follow_the_leaves()
+            self.Card.do_cron_jobs()
+        self.assertTrue(card.active)
+
+    def test_a_card_that_begins_during_the_leave_waits_for_its_end(self):
+        self._begins_during_the_leave(self._card("0000000043"))
+
+    def test_the_first_card_of_a_person_on_leave_waits_too(self):
+        self._begins_during_the_leave()
+
+    def test_a_card_already_on_gets_its_doors_after_the_leave(self):
+        """Entered from a list during the leave: on, to begin in the middle of it."""
+        door = one_door(self.env, "Office", 7181, 12)[0]
+        group = self.env["hr.rfid.access.group"].create({"name": "Office"})
+        group.add_doors(door)
+        with freeze_time(NOW):
+            self.employee.department_id = self.env["hr.department"].create(
+                {
+                    "name": "Office",
+                    "hr_rfid_allowed_access_groups": group.ids,
+                    "hr_rfid_default_access_group": group.id,
+                }
+            )
+            self.assertEqual(self._card("0000000045").door_rel_ids.door_id, door)
+            leave = self._leave()
+            self._approve(leave)
+            begins = leave.date_from + timedelta(days=1)
+            card = self._card("0000000046", activate_on=begins)
+            self.assertTrue(card.active)
+        with freeze_time(begins + timedelta(minutes=1)):
+            self.Card.do_cron_jobs()
+        self.assertFalse(card.door_rel_ids, "The person is away")
+        self.assertFalse(card.active, "It waits, so nothing else lets it in")
+        self.assertFalse(card.stopped_by)
+
+        with freeze_time(leave.date_to + timedelta(minutes=10)):
+            self.Block._cron_follow_the_leaves()
+            self.Card.do_cron_jobs()
+        self.assertEqual(card.door_rel_ids.door_id, door)
 
     @freeze_time(NOW)
     def test_a_leave_approved_after_it_ended_stops_nothing(self):
@@ -255,11 +313,9 @@ class TestRfidLeaveBlock(TransactionCase):
         return cron
 
     def _run_upgrade(self, version, from_version):
-        path = file_path(f"hr_rfid_leave_block/migrations/{version}/post-migrate.py")
-        spec = importlib.util.spec_from_file_location("leave_block_upgrade", path)
-        script = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(script)
-        script.migrate(self.env.cr, from_version)
+        run_post_migration(
+            self.env, version, from_version, module="hr_rfid_leave_block"
+        )
 
     def _assert_cron_shows_its_name_and_runs_now(self, cron):
         name = "RFID: Follow time off (stop and give back access)"

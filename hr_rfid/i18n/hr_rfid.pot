@@ -1167,6 +1167,13 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid ""
+"Access group must be one of the access groups assigned to the department!"
+msgstr ""
+
+#. module: hr_rfid
 #: model:onboarding.onboarding.step,done_text:hr_rfid.onboarding_step_create_access_group
 msgid "Access group ready!"
 msgstr ""
@@ -2290,6 +2297,14 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid ""
+"Cannot delete the default card type or a card type that is already used by "
+"doors or cards. Please change the doors/cards types first."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "Cannot delete time schedules!"
 msgstr ""
@@ -2475,6 +2490,12 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_card_card_uniq
 msgid "Card number already exists!"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Card number digits must be from 0 to 9"
 msgstr ""
 
 #. module: hr_rfid
@@ -3954,6 +3975,14 @@ msgid "Default Io Table"
 msgstr ""
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_department.py:0
+msgid ""
+"Default access group must be one of the access groups in the list of allowed"
+" access groups!"
+msgstr ""
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_kanban
 msgid "Default for departments"
 msgstr ""
@@ -5347,6 +5376,12 @@ msgid "Expired"
 msgstr ""
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_department.py:0
+msgid "Expired access"
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__29
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__29
 msgid "External Control"
@@ -6642,6 +6677,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "Invalid IO line number"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid "Invalid pin code, digits must be from 0 to 9"
 msgstr ""
 
 #. module: hr_rfid
@@ -8782,6 +8823,12 @@ msgid "Pin Code (debug info)"
 msgstr ""
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid "Pin code must have exactly 4 characters"
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__bos
 msgid ""
 "Place of the event in the memory of the controller. The memory is reused in "
@@ -10329,6 +10376,14 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__waits_for_start
+msgid ""
+"Set on the form while the chosen start is ahead. It tells a card that waits "
+"for its start from one that somebody stopped, also when the start comes "
+"before the form is saved."
+msgstr ""
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_department_change_default_access_group_action
 msgid ""
 "Set the default RFID access group for new employees in this department.\n"
@@ -11172,6 +11227,24 @@ msgstr ""
 msgid ""
 "The access group you are currently configuring. This field is automatically "
 "set based on the group you are editing."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_department.py:0
+msgid ""
+"The access to \"%(group)s\" has expired for: %(names)s. To let them in "
+"again, set a new date with \"Mass Add/Remove\", or leave the date empty "
+"there for permanent access."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_employee.py:0
+msgid ""
+"The access to \"%(group)s\", the default access group of the new department,"
+" has expired. To let the person in again, set a new expiration date in their"
+" access groups, or clear it for permanent access."
 msgstr ""
 
 #. module: hr_rfid
@@ -12149,6 +12222,14 @@ msgstr ""
 msgid ""
 "The specific door involved in this system event (e.g., forced open, "
 "overtime). May be empty for controller-wide events."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/each_by_itself.py:0
+msgid ""
+"The start or the end of %(name)s has come, but it was refused: %(reason)s\n"
+"It is tried again every minute."
 msgstr ""
 
 #. module: hr_rfid
@@ -13243,6 +13324,11 @@ msgid ""
 "Not opened: the answer was to open, but the door stayed shut: the answer reached the reader too late, or the module could not carry it out (see the module result).\n"
 "Not confirmed: the module never reported back; the door may or may not have opened.\n"
 "History: an old scan from the memory of the module, recorded only."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__waits_for_start
+msgid "Waits For Start"
 msgstr ""
 
 #. module: hr_rfid

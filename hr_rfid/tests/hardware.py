@@ -7,6 +7,17 @@ test only needs it to exist. Shared with the modules built on this one.
 """
 
 from odoo import Command
+from odoo.modules.module import load_script
+
+
+def run_post_migration(env, version, from_version, module="hr_rfid"):
+    """The update of the module to ``version``, on the data as they are now."""
+    migration = load_script(
+        f"{module}/migrations/{version}/post-migrate.py", f"{module}_post_migration"
+    )
+    env.flush_all()
+    migration.migrate(env.cr, from_version)
+    env.invalidate_all()
 
 
 def one_door(

@@ -327,8 +327,12 @@ class RfidServiceBaseSaleWiz(models.TransientModel):
             }
             if not deactivate_on or activate_on <= fields.Datetime.now():
                 # The customer is at the door now. The scheduler comes once a
-                # minute, and never for a card with no end date.
+                # minute.
                 vals['active'] = True
+            else:
+                # Sold, it is to be used: it waits for its start, whoever
+                # stopped it before.
+                vals['stopped_by'] = False
             existing_card_id.sudo().write(vals)
             card_id = existing_card_id
 
