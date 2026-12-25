@@ -698,6 +698,27 @@ class TestAccessGroupsOfSites(TransactionCase):
         module.shared_company_ids = False
         self.assertEqual(self._doors(group), self.spare)
 
+    def test_a_door_without_a_module_is_in_the_group_of_its_company(self):
+        """The barrier behind a camera belongs to no module, only to a company."""
+        other = self.env["res.company"].create({"name": "Other Company"})
+        barrier, foreign = self.env["hr.rfid.door"].create(
+            [{"name": name, "number": 1} for name in ("Barrier", "Foreign")]
+        )
+        self.env.flush_all()
+        # As the module of the cameras fills it in.
+        barrier.company_id, foreign.company_id = self.env.company, other
+
+        self.floor1.door_ids = [Command.link(barrier.id), Command.link(foreign.id)]
+        self.assertEqual(self._doors(self.floor1), self.door1 | barrier)
+        self.assertEqual(
+            self._doors(self.building),
+            self.lobby | self.door1 | self.door2 | barrier,
+        )
+
+        # Any other change of the structure leaves it there.
+        self.floor1.door_ids = [Command.link(self.spare.id)]
+        self.assertIn(barrier, self._doors(self.building))
+
     def test_the_doors_of_a_module_given_to_another_company_leave_the_group(self):
         other = self.env["res.company"].create({"name": "Other Site Company"})
         self.env.user.company_ids |= other

@@ -33,6 +33,7 @@ class HrRFIDAccessGroup(models.Model):
         return doors.filtered(
             lambda door: not company
             or not door.company_id
+            or door.company_id == company
             or company in door._module_of_the_door()._companies_served())
 
     def write(self, vals):
