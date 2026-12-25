@@ -43,6 +43,11 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid_leave_block
+#: model:ir.model,name:hr_rfid_leave_block.model_hr_rfid_card
+msgid "Card"
+msgstr ""
+
+#. module: hr_rfid_leave_block
 #: model:ir.model.fields,field_description:hr_rfid_leave_block.field_hr_rfid_leave_block__company_id
 msgid "Company"
 msgstr ""
@@ -64,6 +69,7 @@ msgstr ""
 
 #. module: hr_rfid_leave_block
 #: model:ir.model.fields,field_description:hr_rfid_leave_block.field_hr_leave__display_name
+#: model:ir.model.fields,field_description:hr_rfid_leave_block.field_hr_rfid_card__display_name
 #: model:ir.model.fields,field_description:hr_rfid_leave_block.field_hr_rfid_leave_block__display_name
 msgid "Display Name"
 msgstr ""
@@ -87,7 +93,24 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid_leave_block
+#. odoo-python
+#: code:addons/hr_rfid_leave_block/models/hr_rfid_card.py:0
+msgid ""
+"Found, and still off: its owner is on leave and archived. It starts by "
+"itself when both are over."
+msgstr ""
+
+#. module: hr_rfid_leave_block
+#. odoo-python
+#: code:addons/hr_rfid_leave_block/models/hr_rfid_card.py:0
+msgid ""
+"Found, and still off: its owner is on leave. It starts by itself when the "
+"leave is over."
+msgstr ""
+
+#. module: hr_rfid_leave_block
 #: model:ir.model.fields,field_description:hr_rfid_leave_block.field_hr_leave__id
+#: model:ir.model.fields,field_description:hr_rfid_leave_block.field_hr_rfid_card__id
 #: model:ir.model.fields,field_description:hr_rfid_leave_block.field_hr_rfid_leave_block__id
 msgid "ID"
 msgstr ""
@@ -121,6 +144,11 @@ msgstr ""
 #. module: hr_rfid_leave_block
 #: model:ir.model,name:hr_rfid_leave_block.model_hr_rfid_leave_block
 msgid "RFID Access Block for Leave"
+msgstr ""
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_leave_block
+msgid "RFID Access Block on Leave"
 msgstr ""
 
 #. module: hr_rfid_leave_block
@@ -169,6 +197,11 @@ msgstr ""
 #. module: hr_rfid_leave_block
 #: model_terms:ir.ui.view,arch_db:hr_rfid_leave_block.hr_rfid_leave_block_view_search
 msgid "Status"
+msgstr ""
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_leave_block
+msgid "Suspend RFID cards while an employee is on approved leave"
 msgstr ""
 
 #. module: hr_rfid_leave_block

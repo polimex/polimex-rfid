@@ -176,6 +176,17 @@ class TestARoomCardIsNotTakenFromItsHolder(_TheReception):
         self.assertEqual(self._card().contact_id, guest)
         self.assertTrue(self._card().active)
 
+    def test_a_lost_card_is_not_encoded(self):
+        """NEGATIVE: whoever found it would enter the room of the next guest."""
+        guest = self._encode(self.room)
+        self._card().action_report_lost()
+
+        with self.assertRaisesRegex(UserError, "was reported lost"):
+            self._encode(self.other_room)
+
+        self.assertFalse(self._card().active)
+        self.assertEqual(self._card().contact_id, guest)
+
     def _assert_opens_from_tomorrow(self):
         card = self._card()
         self.assertFalse(card.door_rel_ids)

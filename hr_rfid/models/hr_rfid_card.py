@@ -116,11 +116,19 @@ class HrRfidCard(models.Model):
 
     stopped_by = fields.Selection(
         [('hand', 'By hand'), ('owner', 'With its owner')],
-        help='Why a card that was working no longer works. By hand: somebody stopped it, for example a lost card, '
+        help='Why a card that was working no longer works. By hand: somebody stopped it, '
              'and it works again only when switched on or given new dates. With its owner: the person was archived, '
-             'and it works again when the person is restored. Empty when the card works or waits for its dates.',
+             'and it works again when the person is restored. Empty when the card works, waits for its dates, or is off only because it is lost.',
         copy=False,
         readonly=True,
+    )
+
+    lost = fields.Boolean(
+        help='The card was reported lost. It stays off whatever happens to its dates, its owner or a leave, '
+             'until somebody presses "Card Found"; then it does what it would do had it not been lost.',
+        copy=False,
+        readonly=True,
+        tracking=True,
     )
 
     waits_for_start = fields.Boolean(
@@ -288,19 +296,15 @@ class HrRfidCard(models.Model):
         return self.card_type == door_id.card_type \
             and not (self.cloud_card and door_id.controller_id and door_id.controller_id.external_db)
 
+    def _in_its_time(self):
+        """The cards whose start has come and whose end has not, on or off."""
+        now = fields.Datetime.now()
+        return self.filtered(
+            lambda card: (not card.activate_on or card.activate_on <= now)
+            and (not card.deactivate_on or card.deactivate_on > now))
+
     def card_ready(self):
-        res = []
-        for c in self:
-            res.append(c.active)
-            if c.activate_on:
-                res.append(c.activate_on <= fields.Datetime.now())
-            else:
-                res.append(True)
-            if c.deactivate_on:
-                res.append(c.deactivate_on > fields.Datetime.now())
-            else:
-                res.append(True)
-        return len(res) > 0 and all(res)
+        return bool(self) and self._in_its_time().filtered('active') == self
 
     @api.model
     def _with_number(self, number, company):
@@ -310,12 +314,25 @@ class HrRfidCard(models.Model):
         that belongs to no company. Another company's card with the same number
         is not it. Found with full rights - a card hidden from the user is not
         a free one - so tell the user nothing but the name of its holder.
+
+        :raise UserError: when the card was reported lost
         """
         cards = self.sudo().with_context(active_test=False).search([
             ('number', '=', number),
             ('company_id', 'in', [company.id, False]),
         ], order='id')
-        return cards.filtered(lambda card: card.company_id == company)[:1] or cards[:1]
+        card = cards.filtered(lambda card: card.company_id == company)[:1] or cards[:1]
+        card._refuse_the_lost()
+        return card
+
+    def _refuse_the_lost(self):
+        """Before a card found by its number is given to somebody."""
+        lost = self.filtered('lost')
+        if lost:
+            raise exceptions.UserError(self.env._(
+                'The card %(number)s was reported lost. Use another card. If this one is back, '
+                'somebody who manages the cards has to press "Card Found" on it first.',
+                number=lost[0].number))
 
     def _hand_over_to(self, contact):
         """Off before it changes hands: a card that works takes over the doors
@@ -381,7 +398,8 @@ class HrRfidCard(models.Model):
         card = self._origin
         if not card or card.active:
             return True
-        return not self._goes_to_another() and card.sudo().get_owner().active and bool(card._that_may_begin())
+        return (not card.lost and not self._goes_to_another()
+                and card.sudo().get_owner().active and bool(card._that_may_begin()))
 
     def _goes_to_another(self):
         """Another person is chosen in the form, or none yet."""
@@ -527,7 +545,11 @@ class HrRfidCard(models.Model):
         """The owner is archived or restored: the working cards stop with them,
         and only those come back."""
         if active:
-            self.filtered(lambda card: card.stopped_by == 'owner').write({'active': True})
+            stopped = self.filtered(lambda card: card.stopped_by == 'owner')
+            begin = stopped._that_may_begin()
+            begin.write({'active': True})
+            # The others wait, and the check of every minute starts them.
+            (stopped - begin).write({'stopped_by': False})
         else:
             self.filtered('active').write({'active': False, 'stopped_by': 'owner'})
 
@@ -551,11 +573,56 @@ class HrRfidCard(models.Model):
 
     def _note_made_stopped(self):
         """A card created switched off, with no start to wait for, is a stopped
-        one: an import brings the lost cards of the other system this way."""
+        one: an import brings the stopped cards of the other system this way."""
         now = fields.Datetime.now()
         for card in self:
             if not card.active and not card.stopped_by and (card.activate_on or now) <= now:
                 card.write({'stopped_by': 'hand'})
+
+    def action_report_lost(self):
+        """The card stops at once and stays off until it is found. What stopped
+        it before, if anything did, is kept: found, it is stopped as it was."""
+        cards = self.filtered(lambda card: not card.lost)
+        working = cards.filtered('active')
+        working.write({'active': False, 'stopped_by': False, 'lost': True})
+        (cards - working).write({'lost': True})
+        return True
+
+    def action_found(self):
+        """The card is here again and does what it would do had it not been
+        lost: it works, or it waits, or it stays stopped."""
+        cards = self.filtered('lost')
+        cards.write({'lost': False})
+        cards.filtered(
+            lambda card: not card.stopped_by and not card.sudo().get_owner().active
+        ).write({'stopped_by': 'owner'})
+        free = cards.filtered(lambda card: not card.stopped_by)
+        free._in_its_time()._that_may_begin().write({'active': True})
+        for card in cards.filtered(lambda card: not card.active):
+            card._message_log(body=card._why_it_is_still_off())
+        return True
+
+    def _why_it_is_still_off(self):
+        """For the history of a card that was found and does not work yet."""
+        self.ensure_one()
+        now = fields.Datetime.now()
+        if self.stopped_by == 'owner':
+            return self.env._('Found, and still off: its owner is archived. It works again with the owner.')
+        if self.deactivate_on and self.deactivate_on <= now:
+            return self.env._('Found, and still off: its period is over. Give it a new end date if it is to be used.')
+        if self.stopped_by:
+            return self.env._('Found, and still off: it had been stopped before that. Switch it on if it is to be used.')
+        if self.activate_on and self.activate_on > now:
+            return self.env._('Found, and still off: it starts by itself on its start date.')
+        return self.env._('Found, and still off: its owner may not use it now. It starts by itself when that is over.')
+
+    def action_unarchive(self):
+        lost = self.filtered('lost')
+        if lost:
+            raise exceptions.UserError(self.env._(
+                'Reported lost: %(cards)s. If a card is back, open it and press "Card Found".',
+                cards=', '.join(lost.mapped('name'))))
+        return super().action_unarchive()
 
     def action_archive(self):
         """Core archives the cards that are on. One that waits for its start is
@@ -594,7 +661,7 @@ class HrRfidCard(models.Model):
                 lambda card: start and start > now
                 and (card in new_start or not (card.active or card.stopped_by)))
             # Its time was over and it gets a new end: it is to be used again.
-            # Not so a card stopped by hand: written as off, it stays lost.
+            # Not so a card stopped by hand: written as off, it stays stopped.
             waits |= new_end.filtered(
                 lambda card: end > now and not card.active and not card.stopped_by)
             note(waits.filtered(lambda card: card.stopped_by == 'hand' or card in of_the_one_before), False)
@@ -617,6 +684,16 @@ class HrRfidCard(models.Model):
         rel_env = self.env['hr.rfid.card.door.rel']
         invalid_user_and_contact_msg = self.env._(
             'Card user and contact cannot both be set in the same time, and cannot both be empty.')
+
+        lost = self.filtered('lost') if vals.get('active') else self.browse()
+        if lost:
+            # Whatever switches cards on - the end of a leave, a sale, an import -
+            # does not switch on a card that is not here. It is noted that
+            # nothing else stops it any more, for when it is found.
+            lost.write({**{name: value for name, value in vals.items() if name != 'active'}, 'stopped_by': False})
+            if self - lost:
+                (self - lost).write(vals)
+            return
 
         vals = self._on_when_saved(vals)
         if vals.get('number'):
@@ -714,6 +791,7 @@ class HrRfidCard(models.Model):
         ])
         to_start = in_their_time & Domain([
             ('active', '=', False),
+            ('lost', '=', False),
             # A card stopped by hand stays stopped.
             '|', ('stopped_by', '=', False), ('stopped_by', '!=', 'hand'),
         ])

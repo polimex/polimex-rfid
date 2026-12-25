@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.13
+module_version: 19.0.2.38.14
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-25'
-source_digest: sha256:e40d7c480adb641e22eaf1a2c479b15da38ca628318b7077e8dfd138fcdec1a1
+source_digest: sha256:1efa30445e0b9fec6113b403c63bfb249397796cfec019831a557e60c3e73911
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.13
+# RFID Access Control - `hr_rfid` v19.0.2.38.14
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.13`
+- **Version**: `19.0.2.38.14`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -163,7 +163,7 @@ HR RFID is the core module of the Polimex RFID Suite, offering enterprise-grade 
 
 ###### Card Management
 - **Multiple Card Types**: RFID, Barcode, PIN support
-- **Card Lifecycle**: Issue, activate, deactivate, expire. The working cards of a person stop when the person is archived and come back with them; a card stopped by hand stays stopped until it is switched on or given new dates. A card with a later start begins to work at that moment, with or without an end date; one that is lost before its start is archived from the list of cards (filter **Archived**) and does not start. A card or an access that cannot be switched when its time comes does not hold the others, and the reason is written in the history of the card or the person. After the upgrade to 19.0.2.38.5 the switched off cards with no end date whose start has passed count as stopped by hand: one that should have started by itself is switched on from its form
+- **Card Lifecycle**: Issue, activate, deactivate, expire. The working cards of a person stop when the person is archived and come back with them; a card stopped by hand stays stopped until it is switched on or given new dates. A lost card is reported with **Report Lost** on its form: it stops at once and stays off - the end of a leave, new dates, a sale at the till or the person coming back do not switch it on. When it is back, **Card Found** makes it do what it would do had it not been lost: it works, or, when somebody had stopped it, its period is over or its owner is on leave, it stays off and its history says why. The filter **Lost** in the list of cards shows the cards reported lost. A card with a later start begins to work at that moment, with or without an end date; one that should not start after all is archived from the list of cards (filter **Archived**). A card or an access that cannot be switched when its time comes does not hold the others, and the reason is written in the history of the card or the person. After the upgrade to 19.0.2.38.5 the switched off cards with no end date whose start has passed count as stopped by hand: one that should have started by itself is switched on from its form
 - **Temporary Access**: An access group given until a date ends on that date. Moving the person to another department or applying the department's default group keeps the date, and whose access has already expired is shown after the default group is applied to everyone; the bulk change of access groups sets the date chosen there, and left empty it makes the access permanent
 - **Planned change of department**: When a new department is entered ahead in the employee's history, the access follows on the day it takes effect, normally within a minute after the employee is shown in the new department: what the new department does not allow is taken away and its default access group is given, the same as when the department is changed by hand. If the change is refused for somebody, that person keeps the old access, the reason is written in their history, and the others go on. An upgrade changes nobody's access: where a planned change had already taken effect before the upgrade that brought this, the access was never moved and is not moved now either. Check those people by hand: on the form of the employee, **History** shows since when each department holds; under **RFID Info**, **Access Groups**, remove the groups of the old department and add the default access group of the new one
 - **Bulk Operations**: Import/export card data
@@ -916,7 +916,7 @@ Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:744
   - calls `super() `write``
 
 ### `hr.rfid.access.group.employee.rel` <a id='model-hr-rfid-access-group-employee-rel'></a>
-Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:934`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and employees*.
+Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:935`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and employees*.
 
 #### Fields
 
@@ -938,7 +938,7 @@ Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:9
   - calls `super() `unlink``
 
 ### `hr.rfid.access.group.contact.rel` <a id='model-hr-rfid-access-group-contact-rel'></a>
-Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:1021`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and contacts*.
+Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:1023`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and contacts*.
 
 #### Fields
 
@@ -960,7 +960,7 @@ Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:10
   - calls `super() `unlink``
 
 ### `hr.rfid.access.group.wizard` <a id='model-hr-rfid-access-group-wizard'></a>
-Python class `HrRfidAccessGroupWizard` in `models/hr_rfid_access_group.py:1110`.  TransientModel (wizard).  Description: *Add or remove doors to the access group*.
+Python class `HrRfidAccessGroupWizard` in `models/hr_rfid_access_group.py:1113`.  TransientModel (wizard).  Description: *Add or remove doors to the access group*.
 
 #### Fields
 
@@ -1145,7 +1145,8 @@ Python class `HrRfidCard` in `models/hr_rfid_card.py:21`.  Model.  Inherits: `ma
 | `activate_on` | Datetime | Activate on |  | ✓ | The date and time when this card becomes active and can be used. Perfect for temporary access or scheduled start dates. For example, set this to Monday 8:00 AM for a new employee starting that day. |
 | `deactivate_on` | Datetime | Deactivate on |  | ✓ | The date and time when this card will automatically expire and stop working. Useful for temporary visitors, contractors with end dates, or trial periods. Leave empty for cards that should not expire. |
 | `active` | Boolean | Active |  | ✓ | Controls whether this card is currently enabled. Inactive cards will not open any doors, even if they have access rights. Use this to temporarily disable a card without deleting it (e.g., during employee leave). |
-| `stopped_by` | Selection | Stopped By |  | ✓ | Why a card that was working no longer works. By hand: somebody stopped it, for example a lost card, and it works again only when switched on or given new dates. With its owner: the person was archived, and it works again when the person is restored. Empty when the card works or waits for its dates. |
+| `stopped_by` | Selection | Stopped By |  | ✓ | Why a card that was working no longer works. By hand: somebody stopped it, and it works again only when switched on or given new dates. With its owner: the person was archived, and it works again when the person is restored. Empty when the card works, waits for its dates, or is off only because it is lost. |
+| `lost` | Boolean | Lost |  | ✓ | The card was reported lost. It stays off whatever happens to its dates, its owner or a leave, until somebody presses "Card Found"; then it does what it would do had it not been lost. |
 | `waits_for_start` | Boolean | Waits For Start |  | - | Set on the form while the card has to wait: its start is ahead, or its holder may not use it yet. It tells such a card from one that somebody stopped, also when the start comes before the form is saved. |
 | `cloud_card` | Boolean | Cloud Card | ✓ | ✓ | Cloud cards are managed centrally by the system and work with online controllers. Non-cloud cards are for offline/standalone controllers with their own database. Most cards should be cloud cards unless you have specific offline requirements. |
 | `door_rel_ids` | One2many → \`hr.rfid.card.door.rel\` | Door list |  | ✓ | Technical field linking this card to doors. The actual door access is determined by the card owner's access groups, not by direct card-to-door relationships. |
@@ -1186,20 +1187,21 @@ Python class `HrRfidCard` in `models/hr_rfid_card.py:21`.  Model.  Inherits: `ma
   - calls `super() `create``
   - effects: `raise:ValidationError`
   - touches: `hr.rfid.card`, `hr.rfid.card.door.rel`, `hr.rfid.card.type`
+- **`action_report_lost(self)`** - decorators: -
+  - The card stops at once and stays off until it is found. What stopped it before, if anything did, is kept: found, it is stopped as it was.
+- **`action_found(self)`** - decorators: -
+  - The card is here again and does what it would do had it not been lost: it works, or it waits, or it stays stopped.
+  - effects: `sudo`
+- **`action_unarchive(self)`** - decorators: -
+  - super-split (super `action_unarchive`): pre=`raise:UserError` · post=-
+  - effects: `raise:UserError`
 - **`action_archive(self)`** - decorators: -
   - Core archives the cards that are on. One that waits for its start is off already, and without this it would begin to open at its start.
   - calls `super() `action_archive``
-- **`write(self, vals)`** - decorators: -
-  - super-split (super `write`): pre=- · post=`raise:ValidationError`
-  - effects: `raise:ValidationError`
-  - touches: `hr.rfid.card.door.rel`, `hr.rfid.card.type`
-- **`unlink(self)`** - decorators: -
-  - calls `super() `unlink``
-- **`hex_to_w34(self, bc)`** - decorators: `@api.model`
-- *5 more not listed*
+- *8 more not listed*
 
 ### `hr.rfid.card.type` <a id='model-hr-rfid-card-type'></a>
-Python class `HrRfidCardType` in `models/hr_rfid_card.py:805`.  Model.  Inherits: `mail.thread`.  Description: *Card Type*.
+Python class `HrRfidCardType` in `models/hr_rfid_card.py:883`.  Model.  Inherits: `mail.thread`.  Description: *Card Type*.
 
 #### Fields
 
@@ -2514,7 +2516,7 @@ Python class `ResPartner` in `models/res_partner.py:27`.  Model.  Inherits: `res
   - This function receives a string containing the Machine Readable Zone (MRZ) data of a personal document, decodes the MRZ data and returns it as a dictionary. The function also performs basic…
 
 ### `res.partner.mass.wiz` <a id='model-res-partner-mass-wiz'></a>
-Python class `HrPartnerMassAccGrsWiz` in `models/res_partner.py:502`.  TransientModel (wizard).  Description: *Bulk Access Group Management for Contacts*.
+Python class `HrPartnerMassAccGrsWiz` in `models/res_partner.py:503`.  TransientModel (wizard).  Description: *Bulk Access Group Management for Contacts*.
 
 #### Fields
 
@@ -3411,7 +3413,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.report_assets_common`, `web.report_assets_pdf`, `web.assets_unit_tests` (tests only), `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (20): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/department_default_group_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/lists_open_from_hardware_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/module_is_replaced_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/public_holidays_tour.js`, `static/tests/tours/realtime_channel_tour.js`, `static/tests/tours/who_may_command_tours.js`
+**Other static JS/SCSS loaded by these bundles** (21): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/department_default_group_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/lists_open_from_hardware_tour.js`, `static/tests/tours/lost_card_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/module_is_replaced_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/public_holidays_tour.js`, `static/tests/tours/realtime_channel_tour.js`
 
 
 
@@ -3925,13 +3927,13 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Debug and test relay controller with this event
 
-**TODO** in `models/hr_rfid_webstack_hw_events.py:245`
+**TODO** in `models/hr_rfid_webstack_hw_events.py:246`
 
 > Debug and test relay controller with this event
 
 #### TODO: Reader number in relay controller hold the door 1 or 2!!!!!
 
-**TODO** in `models/hr_rfid_webstack_hw_events.py:366`
+**TODO** in `models/hr_rfid_webstack_hw_events.py:367`
 
 > Reader number in relay controller hold the door 1 or 2!!!!!
 
@@ -3955,7 +3957,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: move view to actions
 
-**TODO** in `views/hr_rfid_card.xml:198`
+**TODO** in `views/hr_rfid_card.xml:212`
 
 > move view to actions
 
@@ -4077,6 +4079,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:e40d7c480adb641e22eaf1a2c479b15da38ca628318b7077e8dfd138fcdec1a1`
-- Generated at: `2026-12-25T23:16:16+00:00`
+- Source digest: `sha256:1efa30445e0b9fec6113b403c63bfb249397796cfec019831a557e60c3e73911`
+- Generated at: `2026-12-25T23:29:28+00:00`
 - Generator: `polimex_module_knowledge`

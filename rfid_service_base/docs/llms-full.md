@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: "\n        Base module for visitor management and temporary RFID access control\n    "
 last_updated: '2026-12-25'
-source_digest: sha256:fce33d75807f403fa01e935da8b17f50884c13b9353b0ca475b58de0dded134c
+source_digest: sha256:1116ef5f2eb33578dd7bb7a3381de8fb730f1d504b692610d1ef4d30a98018cf
 depends:
 - hr_rfid
 - onboarding
@@ -925,6 +925,6 @@ Commit `9fe5aa23d7` (2023-09-26): fix demo data
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_service_base`
-- Source digest: `sha256:fce33d75807f403fa01e935da8b17f50884c13b9353b0ca475b58de0dded134c`
-- Generated at: `2026-12-25T22:54:08+00:00`
+- Source digest: `sha256:1116ef5f2eb33578dd7bb7a3381de8fb730f1d504b692610d1ef4d30a98018cf`
+- Generated at: `2026-12-25T23:29:28+00:00`
 - Generator: `polimex_module_knowledge`

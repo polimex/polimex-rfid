@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-26 00:13\n"
+"PO-Revision-Date: 2026-12-26 00:52\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -2287,6 +2287,11 @@ msgstr "Картата е отказана T/S"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__9
 msgid "Card Ejected"
 msgstr "Картата е извадена"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
+msgid "Card Found"
+msgstr "Намерена карта"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__1
@@ -5256,6 +5261,36 @@ msgid "Found modules"
 msgstr "Намерени модули"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Found, and still off: it had been stopped before that. Switch it on if it is to be used."
+msgstr "Намерена, но все още изключена: била е спряна преди това. Включете я, ако ще се използва."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Found, and still off: it starts by itself on its start date."
+msgstr "Намерена, но все още изключена: ще се включи сама на началната си дата."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Found, and still off: its owner is archived. It works again with the owner."
+msgstr "Намерена, но все още изключена: притежателят ѝ е архивиран. Тя ще заработи отново заедно с притежателя си."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Found, and still off: its owner may not use it now. It starts by itself when that is over."
+msgstr "Намерена, но все още изключена: притежателят ѝ няма право да я използва в момента. Тя ще се включи сама, когато това отмине."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Found, and still off: its period is over. Give it a new end date if it is to be used."
+msgstr "Намерена, но все още изключена: периодът ѝ е изтекъл. Задайте нова крайна дата, ако ще се използва."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_4__4
 msgid "Four doors"
 msgstr "Четири врати"
@@ -6688,6 +6723,13 @@ msgstr "Логирай всички JSON данни от комуникация�
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__log_out_on_exit
 msgid "Logout on Exit"
 msgstr "Изходно излизане"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__lost
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
+msgid "Lost"
+msgstr "Изгубена"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__low_temperature
@@ -9220,6 +9262,17 @@ msgid "Reply"
 msgstr "Отговорете"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
+msgid "Report Lost"
+msgstr "Обявяване за изгубена"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Reported lost: %(cards)s. If a card is back, open it and press \"Card Found\"."
+msgstr "Обявени за изгубени: %(cards)s. Ако някоя карта бъде намерена, отворете я и натиснете „Намерена карта“."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__turnstile_reports_passage
 msgid "Reports the arms turned"
 msgstr "Отчита завъртането на рамената"
@@ -10526,6 +10579,12 @@ msgid "The begin time have to be before end time"
 msgstr "Началният час трябва да бъде преди крайния час"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "The card %(number)s was reported lost. Use another card. If this one is back, somebody who manages the cards has to press \"Card Found\" on it first."
+msgstr "Картата %(number)s е обявена за изгубена. Използвайте друга карта. Ако тази е намерена, човек, който управлява картите, трябва първо да натисне „Намерена карта“ върху нея."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__reason__no_access_now
 msgid "The card does not open this door now"
 msgstr "Картата не отваря тази врата в момента"
@@ -10541,10 +10600,20 @@ msgid "The card is ready for use. All is Done"
 msgstr "Картата е готова за употреба. Всичко е завършено"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
+msgid "The card stops opening doors at once and stays off until somebody presses \"Card Found\" on it."
+msgstr "Картата веднага спира да отваря врати и остава изключена, докато някой не натисне „Намерена карта“ върху нея."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_card.py:0
 msgid "The card was off without a start date and without a note of who stopped it. It is noted as stopped by hand and stays off. If the person uses it, switch it on."
 msgstr "Картата беше изключена без начална дата и без отбелязано кой я е спрял. Тя е отбелязана като спряна ръчно и остава изключена. Ако лицето я използва, включете я."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__lost
+msgid "The card was reported lost. It stays off whatever happens to its dates, its owner or a leave, until somebody presses \"Card Found\"; then it does what it would do had it not been lost."
+msgstr "Картата е обявена за изгубена. Тя остава изключена независимо какво се случва с датите ѝ, с притежателя ѝ или с отпуск, докато някой не натисне „Намерена карта“; след това се държи така, както би се държала, ако не е била изгубвана."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12604,8 +12673,8 @@ msgstr "Кой: %s"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__stopped_by
-msgid "Why a card that was working no longer works. By hand: somebody stopped it, for example a lost card, and it works again only when switched on or given new dates. With its owner: the person was archived, and it works again when the person is restored. Empty when the card works or waits for its dates."
-msgstr "Защо карта, която е работила, вече не работи. Ръчно: някой я е спрял, например при изгубена карта, и тя заработва отново само когато бъде включена или получи нови дати. Заедно с притежателя: лицето е архивирано и картата заработва отново, когато то бъде възстановено. Празно, когато картата работи или изчаква датите си."
+msgid "Why a card that was working no longer works. By hand: somebody stopped it, and it works again only when switched on or given new dates. With its owner: the person was archived, and it works again when the person is restored. Empty when the card works, waits for its dates, or is off only because it is lost."
+msgstr "Защо карта, която е работела, вече не работи. Ръчно: някой я е спрял и тя заработва отново само когато бъде включена или получи нови дати. Заедно с притежателя: лицето е архивирано и картата заработва отново, когато то бъде възстановено. Празно, когато картата работи, чака датите си или е изключена само защото е изгубена."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__reason

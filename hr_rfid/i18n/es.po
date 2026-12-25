@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-26 00:36\n"
+"PO-Revision-Date: 2026-12-26 00:59\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -2296,6 +2296,11 @@ msgstr "Tarjeta Denegada T/S"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__9
 msgid "Card Ejected"
 msgstr "Tarjeta Expulsada"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
+msgid "Card Found"
+msgstr "Tarjeta encontrada"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__1
@@ -5269,6 +5274,36 @@ msgid "Found modules"
 msgstr "Módulos encontrados"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Found, and still off: it had been stopped before that. Switch it on if it is to be used."
+msgstr "Encontrada, pero sigue desactivada: ya había sido detenida antes. Actívela si se va a utilizar."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Found, and still off: it starts by itself on its start date."
+msgstr "Encontrada, pero sigue desactivada: se activa sola en su fecha de inicio."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Found, and still off: its owner is archived. It works again with the owner."
+msgstr "Encontrada, pero sigue desactivada: su propietario está archivado. Vuelve a funcionar junto con el propietario."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Found, and still off: its owner may not use it now. It starts by itself when that is over."
+msgstr "Encontrada, pero sigue desactivada: su propietario no puede usarla ahora. Se activa sola cuando eso termine."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Found, and still off: its period is over. Give it a new end date if it is to be used."
+msgstr "Encontrada, pero sigue desactivada: su período ha finalizado. Asígnele una nueva fecha de fin si se va a utilizar."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_4__4
 msgid "Four doors"
 msgstr "Cuatro puertas"
@@ -6701,6 +6736,13 @@ msgstr "Registrar todos los datos JSON de la comunicación en                   
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__log_out_on_exit
 msgid "Logout on Exit"
 msgstr "Cerrar Sesión al Salir"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__lost
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
+msgid "Lost"
+msgstr "Perdida"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__low_temperature
@@ -9229,6 +9271,17 @@ msgid "Reply"
 msgstr "Responder"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
+msgid "Report Lost"
+msgstr "Notificar pérdida"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Reported lost: %(cards)s. If a card is back, open it and press \"Card Found\"."
+msgstr "Notificadas como perdidas: %(cards)s. Si alguna tarjeta aparece, ábrala y pulse \"Tarjeta encontrada\"."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__turnstile_reports_passage
 msgid "Reports the arms turned"
 msgstr "Informa de que los brazos han girado"
@@ -10555,6 +10608,12 @@ msgid "The begin time have to be before end time"
 msgstr "La hora de inicio debe ser anterior a la hora de fin"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "The card %(number)s was reported lost. Use another card. If this one is back, somebody who manages the cards has to press \"Card Found\" on it first."
+msgstr "La tarjeta %(number)s se notificó como perdida. Utilice otra tarjeta. Si esta ha aparecido, alguien que gestione las tarjetas debe pulsar primero \"Tarjeta encontrada\" en ella."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__reason__no_access_now
 msgid "The card does not open this door now"
 msgstr "La tarjeta no abre esta puerta en este momento"
@@ -10570,10 +10629,20 @@ msgid "The card is ready for use. All is Done"
 msgstr "La tarjeta está lista para su uso. Todo listo"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
+msgid "The card stops opening doors at once and stays off until somebody presses \"Card Found\" on it."
+msgstr "La tarjeta deja de abrir puertas de inmediato y permanece desactivada hasta que alguien pulse \"Tarjeta encontrada\" en ella."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_card.py:0
 msgid "The card was off without a start date and without a note of who stopped it. It is noted as stopped by hand and stays off. If the person uses it, switch it on."
 msgstr "La tarjeta estaba desactivada sin fecha de inicio y sin constancia de quién la detuvo. Se registra como detenida manualmente y permanece desactivada. Si la persona la utiliza, actívela."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__lost
+msgid "The card was reported lost. It stays off whatever happens to its dates, its owner or a leave, until somebody presses \"Card Found\"; then it does what it would do had it not been lost."
+msgstr "La tarjeta se notificó como perdida. Permanece desactivada pase lo que pase con sus fechas, su propietario o una ausencia, hasta que alguien pulse \"Tarjeta encontrada\"; entonces hace lo que haría si no se hubiera perdido."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12641,8 +12710,8 @@ msgstr "Quién: %s"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__stopped_by
-msgid "Why a card that was working no longer works. By hand: somebody stopped it, for example a lost card, and it works again only when switched on or given new dates. With its owner: the person was archived, and it works again when the person is restored. Empty when the card works or waits for its dates."
-msgstr "Por qué una tarjeta que funcionaba ha dejado de funcionar. Manualmente: alguien la detuvo, por ejemplo por tratarse de una tarjeta perdida, y vuelve a funcionar solo cuando se activa o se le asignan fechas nuevas. Con su titular: la persona fue archivada, y la tarjeta vuelve a funcionar cuando se restaura a la persona. Vacío cuando la tarjeta funciona o está a la espera de sus fechas."
+msgid "Why a card that was working no longer works. By hand: somebody stopped it, and it works again only when switched on or given new dates. With its owner: the person was archived, and it works again when the person is restored. Empty when the card works, waits for its dates, or is off only because it is lost."
+msgstr "Por qué una tarjeta que funcionaba ya no funciona. Manualmente: alguien la detuvo, y vuelve a funcionar solo cuando se activa o se le asignan nuevas fechas. Con su propietario: la persona fue archivada, y la tarjeta vuelve a funcionar cuando se restaura a la persona. Vacío cuando la tarjeta funciona, espera sus fechas o está desactivada solo porque se ha perdido."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__reason

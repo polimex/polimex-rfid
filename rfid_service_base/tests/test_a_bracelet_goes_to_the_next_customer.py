@@ -234,6 +234,23 @@ class TestABraceletGoesToTheNextCustomer(_AtTheTill):
 
         self.assertEqual(sale.card_id.contact_id, self.next_customer)
 
+    def test_a_lost_bracelet_is_not_sold(self):
+        """NEGATIVE: who has it now is not known; it is sold when it is back."""
+        card = self._sell(self.customer).card_id
+        card.action_report_lost()
+
+        # Not assertRaisesRegex: here the refused sale is undone, as on the screen.
+        with self.assertRaises(UserError) as refused:
+            self._sell(self.next_customer)
+        self.assertIn("was reported lost", str(refused.exception))
+
+        self.assertFalse(card.active)
+        self.assertEqual(card.contact_id, self.customer)
+
+        card.action_found()
+        card.active = False
+        self.assertEqual(self._sell(self.next_customer).card_id, card)
+
     def test_a_card_given_by_hand_after_a_sale_is_refused(self):
         """NEGATIVE: once a bracelet, now the card of somebody it was not sold to."""
         card = self._sell(self.customer).card_id

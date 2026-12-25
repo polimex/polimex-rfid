@@ -66,6 +66,7 @@ from . import test_hr_officer_keeps_employees
 from . import test_hotel_readers
 from . import test_a_module_is_approved_once
 from . import test_barcode_processes
+from . import test_one_subscription_card_and_code
 from . import test_barcode_security
 from . import test_barcode_validators
 from . import test_barcode_door_and_module
@@ -81,6 +82,7 @@ from . import test_a_card_opens_what_its_holder_may_now
 from . import test_vending_texts_are_in_the_catalog
 from . import test_every_role_opens_what_it_is_shown
 from . import test_dates_of_access_tours
+from . import test_a_lost_card
 from . import test_a_planned_change_of_department
 from . import test_the_emergency_of_a_relay_controller
 from . import test_reading_a_controller_changes_nothing_in_it

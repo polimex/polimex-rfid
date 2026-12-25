@@ -650,7 +650,7 @@ class TestACardOnItsForm(CardsAndTheClock):
                 self._minute()
                 self._works(card)
 
-    def test_a_lost_card_written_as_off_stays_off_whatever_its_end(self):
+    def test_a_stopped_card_written_as_off_stays_off_whatever_its_end(self):
         """The list of all cards is imported again, with the column for on and off."""
         lost = self._card(1)
         lost.active = False
@@ -812,7 +812,7 @@ class TestACardWorksFromItsStart(CardsAndTheClock):
 
 @tagged('post_install', '-at_install', 'rfid', 'rfid_card', 'rfid_card_stopped')
 class TestAStoppedCardIsNotStartedByTheClock(CardsAndTheClock):
-    """A lost card has no end date either: the clock must not open doors for it."""
+    """A card stopped by hand has no end date either: the clock must not open doors for it."""
 
     def test_a_card_stopped_by_hand_stays_stopped(self):
         card = self._card(1)
@@ -822,8 +822,8 @@ class TestAStoppedCardIsNotStartedByTheClock(CardsAndTheClock):
 
         self._does_not_work(card)
 
-    def test_a_card_lost_while_it_waits_for_its_start_stays_stopped(self):
-        """Issued on Friday for Monday, lost on Saturday."""
+    def test_a_card_stopped_while_it_waits_for_its_start_stays_stopped(self):
+        """Issued on Friday for Monday, stopped on Saturday."""
         start = self.now + timedelta(days=2)
         archived, written, on, waits = (
             self._waiting_card(1, start),
@@ -917,7 +917,7 @@ class TestAStoppedCardIsNotStartedByTheClock(CardsAndTheClock):
         self.assertEqual(lost.stopped_by, 'hand')
 
     def test_a_card_brought_over_stopped_stays_stopped(self):
-        """An import creates the lost cards of the other system stopped."""
+        """An import creates the stopped cards of the other system stopped."""
         past = self.now - timedelta(days=90)
         cards = self.env['hr.rfid.card'].union(
             self._card(1, active=False),
@@ -953,7 +953,7 @@ class TestAStoppedCardIsNotStartedByTheClock(CardsAndTheClock):
 
     def test_the_update_starts_no_card_without_a_start(self):
         """The clock looks at them from now on. One stopped long ago, with an
-        end still ahead, may be a lost card: it stays off until its dates
+        end still ahead, may be stopped by hand: it stays off until its dates
         change or somebody switches it on."""
         ahead = self.now + timedelta(days=30)
         lost = self._card(1, activate_on=False, deactivate_on=ahead)
@@ -1133,7 +1133,7 @@ class TestOneCardDoesNotHoldTheOthers(CardsAndTheClock):
         self._does_not_work(bad)
 
     def test_a_card_stopped_meanwhile_is_left_alone(self):
-        """Somebody reports it lost while the run is at the card before it."""
+        """Somebody stops it while the run is at the card before it."""
         start = self.now + timedelta(hours=1)
         first, lost = (self._waiting_card(number, start) for number in (1, 2))
         original = type(first).write

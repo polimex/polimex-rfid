@@ -299,6 +299,7 @@ class ResPartner(models.Model):
             card_number = ('0000000000' + card_number)[-10:]
             existing_card = self.env['hr.rfid.card'].with_context(active_test=False).search(
                 [('number', '=', card_number)])
+            existing_card._refuse_the_lost()
             if unlink_card_if_exsist:
                 existing_card.unlink()
                 existing_card = None

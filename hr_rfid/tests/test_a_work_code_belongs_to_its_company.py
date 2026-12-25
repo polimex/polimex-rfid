@@ -9,6 +9,7 @@ reader takes the code of the company of the person who typed it.
 
 from psycopg2.errors import UniqueViolation
 
+from odoo import fields
 from odoo.tests import TransactionCase, tagged
 from odoo.tools import mute_logger
 
@@ -23,7 +24,8 @@ class TestAWorkCodeBelongsToItsCompany(TransactionCase):
         cls.ours, cls.theirs = cls.env["res.company"].create(
             [{"name": "Work codes A"}, {"name": "Work codes B"}]
         )
-        cls.module = one_door(cls.env, "Codes", 7304, 8)[0].controller_id.webstack_id
+        cls.door, cls.reader, _out = one_door(cls.env, "Codes", 7304, 8)
+        cls.module = cls.door.controller_id.webstack_id
         cls.module.company_id = cls.ours
 
     def _code(self, company, number="4821", action="start"):
@@ -106,6 +108,49 @@ class TestAWorkCodeBelongsToItsCompany(TransactionCase):
             self._typed(self._card(self.theirs, "0730400006")),
             {"workcode_id": ours.id},
         )
+
+    def test_a_code_for_every_company_is_taken_last(self):
+        everybodys = self._code(self.env["res.company"])
+        card = self._card(self.theirs, "0730400007")
+        nobodys_card = self._card(self.env["res.company"], "0730400008")
+        self.assertEqual(self._typed(card), {"workcode_id": everybodys.id})
+
+        ours = self._code(self.ours)
+        self.assertEqual(self._typed(card), {"workcode_id": ours.id})
+        self.assertEqual(self._typed(nobodys_card), {"workcode_id": ours.id})
+
+        theirs = self._code(self.theirs)
+        self.assertEqual(self._typed(card), {"workcode_id": theirs.id})
+
+    def test_a_code_for_every_company_typed_at_a_reader(self):
+        everybodys = self._code(self.env["res.company"])
+        card = self._card(self.ours, "0730400009")
+        self.reader.mode = "03"
+        now = fields.Datetime.now()
+
+        self.module._hw_parse_event(
+            {
+                "convertor": self.module.serial,
+                "key": self.module.key,
+                "event": {
+                    "bos": 1,
+                    "tos": 1,
+                    "card": card.number,
+                    "cmd": "FA",
+                    "date": now.strftime("%m.%d.%y"),
+                    "time": now.strftime("%H:%M:%S"),
+                    "day": now.isoweekday(),
+                    "dt": "4821",
+                    "err": 0,
+                    "event_n": 3,
+                    "id": self.door.controller_id.ctrl_id,
+                    "reader": 1,
+                },
+            }
+        )
+
+        event = self.env["hr.rfid.event.user"].search([("card_id", "=", card.id)])
+        self.assertEqual(event.workcode_id, everybodys)
 
     def test_the_common_uniqueness_is_gone_from_the_database(self):
         self.env.cr.execute(

@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-26 00:29\n"
+"PO-Revision-Date: 2026-12-26 00:52\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -2291,6 +2291,11 @@ msgstr "Άρνηση Κάρτας T/S"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__9
 msgid "Card Ejected"
 msgstr "Εξαγωγή Κάρτας"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
+msgid "Card Found"
+msgstr "Η κάρτα βρέθηκε"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__1
@@ -5264,6 +5269,36 @@ msgid "Found modules"
 msgstr "Βρέθηκαν modules"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Found, and still off: it had been stopped before that. Switch it on if it is to be used."
+msgstr "Βρέθηκε, αλλά παραμένει ανενεργή: είχε διακοπεί πριν από αυτό. Ενεργοποιήστε την, αν πρόκειται να χρησιμοποιηθεί."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Found, and still off: it starts by itself on its start date."
+msgstr "Βρέθηκε, αλλά παραμένει ανενεργή: ενεργοποιείται αυτόματα την ημερομηνία έναρξής της."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Found, and still off: its owner is archived. It works again with the owner."
+msgstr "Βρέθηκε, αλλά παραμένει ανενεργή: ο κάτοχός της είναι αρχειοθετημένος. Θα λειτουργήσει ξανά μαζί με τον κάτοχο."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Found, and still off: its owner may not use it now. It starts by itself when that is over."
+msgstr "Βρέθηκε, αλλά παραμένει ανενεργή: ο κάτοχός της δεν επιτρέπεται να τη χρησιμοποιήσει τώρα. Ενεργοποιείται αυτόματα όταν αυτό λήξει."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Found, and still off: its period is over. Give it a new end date if it is to be used."
+msgstr "Βρέθηκε, αλλά παραμένει ανενεργή: η περίοδός της έχει λήξει. Ορίστε νέα ημερομηνία λήξης, αν πρόκειται να χρησιμοποιηθεί."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_4__4
 msgid "Four doors"
 msgstr "Τέσσερις πόρτες"
@@ -6696,6 +6731,13 @@ msgstr "Καταγραφή όλων των δεδομένων JSON από την
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__log_out_on_exit
 msgid "Logout on Exit"
 msgstr "Αποσύνδεση κατά την Έξοδο"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__lost
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
+msgid "Lost"
+msgstr "Απολεσθείσα"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__low_temperature
@@ -9223,6 +9265,17 @@ msgid "Reply"
 msgstr "Απάντηση"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
+msgid "Report Lost"
+msgstr "Δήλωση απώλειας"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "Reported lost: %(cards)s. If a card is back, open it and press \"Card Found\"."
+msgstr "Δηλώθηκαν ως απολεσθείσες: %(cards)s. Αν κάποια κάρτα βρεθεί, ανοίξτε την και πατήστε «Η κάρτα βρέθηκε»."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__turnstile_reports_passage
 msgid "Reports the arms turned"
 msgstr "Αναφέρει τους βραχίονες που περιστράφηκαν"
@@ -10525,6 +10578,12 @@ msgid "The begin time have to be before end time"
 msgstr "Η ώρα έναρξης πρέπει να είναι πριν από την ώρα λήξης"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+msgid "The card %(number)s was reported lost. Use another card. If this one is back, somebody who manages the cards has to press \"Card Found\" on it first."
+msgstr "Η κάρτα %(number)s έχει δηλωθεί ως απολεσθείσα. Χρησιμοποιήστε άλλη κάρτα. Αν αυτή έχει βρεθεί, κάποιος που διαχειρίζεται τις κάρτες πρέπει πρώτα να πατήσει «Η κάρτα βρέθηκε» σε αυτήν."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__reason__no_access_now
 msgid "The card does not open this door now"
 msgstr "Η κάρτα δεν ανοίγει αυτή την πόρτα τώρα"
@@ -10540,10 +10599,20 @@ msgid "The card is ready for use. All is Done"
 msgstr "Η κάρτα είναι έτοιμη για χρήση. Όλα ολοκληρώθηκαν."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
+msgid "The card stops opening doors at once and stays off until somebody presses \"Card Found\" on it."
+msgstr "Η κάρτα σταματά αμέσως να ανοίγει πόρτες και παραμένει ανενεργή μέχρι κάποιος να πατήσει «Η κάρτα βρέθηκε» σε αυτήν."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_card.py:0
 msgid "The card was off without a start date and without a note of who stopped it. It is noted as stopped by hand and stays off. If the person uses it, switch it on."
 msgstr "Η κάρτα ήταν ανενεργή χωρίς ημερομηνία έναρξης και χωρίς σημείωση για το ποιος τη διέκοψε. Σημειώνεται ως διακομμένη χειροκίνητα και παραμένει ανενεργή. Αν το άτομο τη χρησιμοποιεί, ενεργοποιήστε την."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__lost
+msgid "The card was reported lost. It stays off whatever happens to its dates, its owner or a leave, until somebody presses \"Card Found\"; then it does what it would do had it not been lost."
+msgstr "Η κάρτα έχει δηλωθεί ως απολεσθείσα. Παραμένει ανενεργή ό,τι κι αν συμβεί με τις ημερομηνίες της, τον κάτοχό της ή κάποια άδεια, μέχρι κάποιος να πατήσει «Η κάρτα βρέθηκε»· τότε κάνει ό,τι θα έκανε αν δεν είχε χαθεί."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12606,8 +12675,8 @@ msgstr "Ποιος: %s"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__stopped_by
-msgid "Why a card that was working no longer works. By hand: somebody stopped it, for example a lost card, and it works again only when switched on or given new dates. With its owner: the person was archived, and it works again when the person is restored. Empty when the card works or waits for its dates."
-msgstr "Γιατί μια κάρτα που λειτουργούσε δεν λειτουργεί πλέον. Χειροκίνητα: κάποιος τη διέκοψε, για παράδειγμα λόγω απώλειας της κάρτας, και λειτουργεί ξανά μόνο όταν ενεργοποιηθεί ή της δοθούν νέες ημερομηνίες. Μαζί με τον κάτοχό της: το άτομο αρχειοθετήθηκε και η κάρτα λειτουργεί ξανά όταν το άτομο επαναφερθεί. Κενό όταν η κάρτα λειτουργεί ή αναμένει τις ημερομηνίες της."
+msgid "Why a card that was working no longer works. By hand: somebody stopped it, and it works again only when switched on or given new dates. With its owner: the person was archived, and it works again when the person is restored. Empty when the card works, waits for its dates, or is off only because it is lost."
+msgstr "Γιατί μια κάρτα που λειτουργούσε δεν λειτουργεί πλέον. Χειροκίνητα: κάποιος τη διέκοψε και λειτουργεί ξανά μόνο όταν ενεργοποιηθεί ή της δοθούν νέες ημερομηνίες. Μαζί με τον κάτοχό της: το άτομο αρχειοθετήθηκε και η κάρτα λειτουργεί ξανά όταν το άτομο επαναφερθεί. Κενό όταν η κάρτα λειτουργεί, αναμένει τις ημερομηνίες της ή είναι ανενεργή μόνο επειδή έχει χαθεί."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__reason

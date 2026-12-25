@@ -7,7 +7,7 @@ audience:
 - user
 summary: Suspend RFID cards while an employee is on approved leave
 last_updated: '2026-12-25'
-source_digest: sha256:39d099452b0caecadd7ec0b0a95658680eb86dd9ba7ca070ba17ed994b475b84
+source_digest: sha256:4263cf7c8549dd71624f69b522fc0cd0a904bdcc12dd0964d74260990d55d2c8
 companion_doc: llms-full.md
 ---
 
@@ -35,7 +35,7 @@ Suspend an employee's RFID cards automatically while their approved time off goe
 
 #### 🎯 Overview
 
-When an approved time off begins, this module deactivates the employee's currently-active RFID cards so they cannot enter while away; a leave approved ahead of time leaves the person working until it begins. It remembers the exact set of cards it suspended and re-activates only those when access is restored - when the leave ends, or immediately if the leave is refused or cancelled. A card the employee had already disabled before the leave, or one added during it that works at once, is intentionally left untouched. A card whose *Activate on* comes while the employee is away begins to work when the leave is over.
+When an approved time off begins, this module deactivates the employee's currently-active RFID cards so they cannot enter while away; a leave approved ahead of time leaves the person working until it begins. It remembers the exact set of cards it suspended and re-activates only those when access is restored - when the leave ends, or immediately if the leave is refused or cancelled. A card reported lost during the leave (**Report Lost** on the card) stays off when the leave ends. A card the employee had already disabled before the leave, or one added during it that works at once, is intentionally left untouched. A card whose *Activate on* comes while the employee is away begins to work when the leave is over.
 
 #### ✨ Key Features
 

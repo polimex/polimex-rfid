@@ -44,6 +44,8 @@ class TestTheCardsFollowTheModeOfTheController(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.Command = cls.env["hr.rfid.command"]
+        # Off in a copy of a live database, where nothing may go out by itself.
+        cls.env.ref("hr_rfid.hr_rfid_write_cards_cron").active = True
         cls.module = cls.env["hr.rfid.webstack"].create(
             {"name": "Mode WS", "serial": "234813", "key": "A1B2", "tz": "Europe/Sofia"}
         )

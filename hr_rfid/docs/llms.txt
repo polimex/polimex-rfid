@@ -7,7 +7,7 @@ audience:
 - user
 summary: Manage employee access control
 last_updated: '2026-12-25'
-source_digest: sha256:e40d7c480adb641e22eaf1a2c479b15da38ca628318b7077e8dfd138fcdec1a1
+source_digest: sha256:1efa30445e0b9fec6113b403c63bfb249397796cfec019831a557e60c3e73911
 companion_doc: llms-full.md
 ---
 
@@ -69,7 +69,7 @@ HR RFID is the core module of the Polimex RFID Suite, offering enterprise-grade 
 
 ##### Card Management
 - **Multiple Card Types**: RFID, Barcode, PIN support
-- **Card Lifecycle**: Issue, activate, deactivate, expire. The working cards of a person stop when the person is archived and come back with them; a card stopped by hand stays stopped until it is switched on or given new dates. A card with a later start begins to work at that moment, with or without an end date; one that is lost before its start is archived from the list of cards (filter **Archived**) and does not start. A card or an access that cannot be switched when its time comes does not hold the others, and the reason is written in the history of the card or the person. After the upgrade to 19.0.2.38.5 the switched off cards with no end date whose start has passed count as stopped by hand: one that should have started by itself is switched on from its form
+- **Card Lifecycle**: Issue, activate, deactivate, expire. The working cards of a person stop when the person is archived and come back with them; a card stopped by hand stays stopped until it is switched on or given new dates. A lost card is reported with **Report Lost** on its form: it stops at once and stays off - the end of a leave, new dates, a sale at the till or the person coming back do not switch it on. When it is back, **Card Found** makes it do what it would do had it not been lost: it works, or, when somebody had stopped it, its period is over or its owner is on leave, it stays off and its history says why. The filter **Lost** in the list of cards shows the cards reported lost. A card with a later start begins to work at that moment, with or without an end date; one that should not start after all is archived from the list of cards (filter **Archived**). A card or an access that cannot be switched when its time comes does not hold the others, and the reason is written in the history of the card or the person. After the upgrade to 19.0.2.38.5 the switched off cards with no end date whose start has passed count as stopped by hand: one that should have started by itself is switched on from its form
 - **Temporary Access**: An access group given until a date ends on that date. Moving the person to another department or applying the department's default group keeps the date, and whose access has already expired is shown after the default group is applied to everyone; the bulk change of access groups sets the date chosen there, and left empty it makes the access permanent
 - **Planned change of department**: When a new department is entered ahead in the employee's history, the access follows on the day it takes effect, normally within a minute after the employee is shown in the new department: what the new department does not allow is taken away and its default access group is given, the same as when the department is changed by hand. If the change is refused for somebody, that person keeps the old access, the reason is written in their history, and the others go on. An upgrade changes nobody's access: where a planned change had already taken effect before the upgrade that brought this, the access was never moved and is not moved now either. Check those people by hand: on the form of the employee, **History** shows since when each department holds; under **RFID Info**, **Access Groups**, remove the groups of the old department and add the default access group of the new one
 - **Bulk Operations**: Import/export card data
@@ -484,6 +484,8 @@ For more information, visit [polimex.co](https://polimex.co)
 
 - **Open the Access Group** - Open the access group that stands at this place.
 - **Handle again** - Handle a failed request again. The module was answered long ago, so its scans are recorded as history and no answer is given to them.
+- **Report Lost** - The card stops at once and stays off until it is found. What stopped it before, if anything did, is kept: found, it is stopped as it was.
+- **Card Found** - The card is here again and does what it would do had it not been lost: it works, or it waits, or it stays stopped.
 - **Public holidays** - The list the company keeps its public holidays in.
 - **Setup module for this odoo** - Set webstack settings for the module.
 - **Test module connection**
@@ -495,6 +497,7 @@ For more information, visit [polimex.co](https://polimex.co)
 
 Actions in this list display a message dialog when something is wrong (missing data, invalid configuration, server unreachable, etc.). If an action fails, read the dialog message and check the configuration described above.
 
+- **Unarchive** (on `hr.rfid.card`)
 - **Set webstack settings** (on `hr.rfid.webstack`) - Set webstack settings for the module.
 - **Check if ws available** (on `hr.rfid.webstack`)
 

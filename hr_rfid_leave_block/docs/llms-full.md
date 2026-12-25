@@ -2,7 +2,7 @@
 id: hr_rfid_leave_block
 title: RFID Access Block on Leave
 module: hr_rfid_leave_block
-module_version: 19.0.1.0.6
+module_version: 19.0.1.0.7
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Suspend RFID cards while an employee is on approved leave
 last_updated: '2026-12-25'
-source_digest: sha256:39d099452b0caecadd7ec0b0a95658680eb86dd9ba7ca070ba17ed994b475b84
+source_digest: sha256:4263cf7c8549dd71624f69b522fc0cd0a904bdcc12dd0964d74260990d55d2c8
 depends:
 - hr_rfid
 - hr_holidays
@@ -53,7 +53,7 @@ chunking:
 ---
 
 
-# RFID Access Block on Leave - `hr_rfid_leave_block` v19.0.1.0.6
+# RFID Access Block on Leave - `hr_rfid_leave_block` v19.0.1.0.7
 
 Suspend RFID cards while an employee is on approved leave
 
@@ -65,7 +65,7 @@ Suspend RFID cards while an employee is on approved leave
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_leave_block`
-- **Version**: `19.0.1.0.6`
+- **Version**: `19.0.1.0.7`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -85,7 +85,7 @@ Suspend an employee's RFID cards automatically while their approved time off goe
 
 ##### 🎯 Overview
 
-When an approved time off begins, this module deactivates the employee's currently-active RFID cards so they cannot enter while away; a leave approved ahead of time leaves the person working until it begins. It remembers the exact set of cards it suspended and re-activates only those when access is restored - when the leave ends, or immediately if the leave is refused or cancelled. A card the employee had already disabled before the leave, or one added during it that works at once, is intentionally left untouched. A card whose *Activate on* comes while the employee is away begins to work when the leave is over.
+When an approved time off begins, this module deactivates the employee's currently-active RFID cards so they cannot enter while away; a leave approved ahead of time leaves the person working until it begins. It remembers the exact set of cards it suspended and re-activates only those when access is restored - when the leave ends, or immediately if the leave is refused or cancelled. A card reported lost during the leave (**Report Lost** on the card) stays off when the leave ends. A card the employee had already disabled before the leave, or one added during it that works at once, is intentionally left untouched. A card whose *Activate on* comes while the employee is away begins to work when the leave is over.
 
 ##### ✨ Key Features
 
@@ -281,6 +281,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_leave_block`
-- Source digest: `sha256:39d099452b0caecadd7ec0b0a95658680eb86dd9ba7ca070ba17ed994b475b84`
-- Generated at: `2026-12-25T22:54:08+00:00`
+- Source digest: `sha256:4263cf7c8549dd71624f69b522fc0cd0a904bdcc12dd0964d74260990d55d2c8`
+- Generated at: `2026-12-25T23:29:28+00:00`
 - Generator: `polimex_module_knowledge`

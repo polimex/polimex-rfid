@@ -49,6 +49,15 @@
             <field name="model">hr.rfid.card</field>
             <field name="arch" type="xml">
                 <form string="RFID Card">
+                    <header>
+                        <button name="action_report_lost" type="object" string="Report Lost"
+                                invisible="not id or lost"
+                                groups="hr_rfid.hr_rfid_group_officer"
+                                confirm="The card stops opening doors at once and stays off until somebody presses &quot;Card Found&quot; on it."/>
+                        <button name="action_found" type="object" string="Card Found" class="oe_highlight"
+                                invisible="not lost"
+                                groups="hr_rfid.hr_rfid_group_officer"/>
+                    </header>
                     <sheet>
                         <field name="door_ids" invisible="1"/>
                         <div class="oe_button_box" name="button_box" modifiers="{}">
@@ -61,7 +70,9 @@
                         </div>
 
                         <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
-                                invisible="active"/>
+                                invisible="active or lost"/>
+                        <widget name="web_ribbon" title="Lost" bg_color="bg-danger"
+                                invisible="not lost"/>
                         <div class="oe_title">
                             <label for="number" class="oe_edit_only"/>
                             <h1>
@@ -84,6 +95,7 @@
                             </group>
                             <group string="Setup">
                                 <field name="active" invisible="1"/>
+                                <field name="lost" invisible="1"/>
                                 <field name="waits_for_start" invisible="1"/>
                                 <field name="card_type"/>
                                 <field name="cloud_card"/>
@@ -119,6 +131,7 @@
                     <field name="card_type" optional="show"/>
                     <field name="activate_on" optional="show"/>
                     <field name="deactivate_on" optional="show"/>
+                    <field name="lost" optional="hide"/>
                     <field name="company_id" groups="base.group_multi_company"/>
 
                 </list>
@@ -137,6 +150,7 @@
                     <field name="contact_id" operator="child_of"/>
                     <filter string="Show all" name="filter_showall" context="{'active_test': False}"/>
                     <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                    <filter name="filter_lost" string="Lost" domain="[('active', '=', False), ('lost', '=', True)]"/>
                     <separator/>
                     <filter name="filter_cloud" string="Cloud Cards" domain="[('cloud_card', '=', True)]"/>
                     <filter name="filter_non_cloud" string="Non Cloud Cards" domain="[('cloud_card', '=', False)]"/>

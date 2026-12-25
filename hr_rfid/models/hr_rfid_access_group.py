@@ -763,6 +763,7 @@ class HrRfidAccessGroupRelations(models.AbstractModel):
         help='The access group that provides door permissions to the employee or contact. Multiple groups can be assigned with different time periods.',
         ondelete='cascade',
         required=True,
+        index=True,
     )
     activate_on = fields.Datetime(
         string='Activation Date',
@@ -941,6 +942,7 @@ class HrRfidAccessGroupEmployeeRel(models.Model):
         string='Employee',
         help='The employee who is assigned to this access group. Access rights are synchronized with all active RFID cards belonging to this employee.',
         required=True,
+        index=True,
     )
 
     @api.constrains('access_group_id', 'employee_id', 'activate_on', 'expiration')
@@ -1028,6 +1030,7 @@ class HrRfidAccessGroupContactRel(models.Model):
         string='Contact',
         help='The external contact (visitor, contractor, service provider) who is assigned to this access group. Access rights are synchronized with all active RFID cards belonging to this contact.',
         required=True,
+        index=True,
     )
 
     @api.constrains('access_group_id', 'contact_id', 'activate_on', 'expiration')

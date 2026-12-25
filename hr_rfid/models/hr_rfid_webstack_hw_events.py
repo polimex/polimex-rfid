@@ -72,15 +72,16 @@ class HrRfidWebstackHwEvents(models.Model):
 
         Work codes belong to a company, and two companies may use one number.
         On a shared module the badging person may belong to a sharing company:
-        the code of the card owner's company is taken, and only without one
-        that of the module owner's.
+        the code of the card owner's company is taken, only without one that
+        of the module owner's, and last a code that is for every company.
         """
         own_company = card_id.company_id if card_id else self.company_id
         codes = self.env['hr.rfid.workcode'].sudo().with_user(SUPERUSER_ID).search([
             ('workcode', '=', dt),
-            ('company_id', 'in', (own_company | self.company_id).ids),
+            ('company_id', 'in', [*(own_company | self.company_id).ids, False]),
         ])
-        wc = codes.filtered(lambda code: code.company_id == own_company) or codes
+        of = codes.grouped('company_id')
+        wc = own_company and of.get(own_company) or of.get(self.company_id) or codes
         if wc:
             event_dict['workcode_id'] = wc.id
         else:
