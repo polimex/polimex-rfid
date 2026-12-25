@@ -18,8 +18,8 @@ msgstr ""
 
 #. module: refresh_mixin
 #: model:ir.model,name:refresh_mixin.model_res_company
-msgid "Companies"
-msgstr "Фирми"
+msgid "Company"
+msgstr "Фирма"
 
 #. module: refresh_mixin
 #: model:ir.model.fields,field_description:refresh_mixin.field_ir_websocket__display_name
@@ -76,12 +76,12 @@ msgstr "Опресняване на изгледите в реално врем�
 msgid "websocket message handling"
 msgstr "обработка на съобщения през websocket"
 
-#. module: base
+#. module: refresh_mixin
 #: model:ir.module.module,shortdesc:base.module_refresh_mixin
 msgid "Polimex Refresh Mixin"
 msgstr "Polimex миксин за опресняване"
 
-#. module: base
+#. module: refresh_mixin
 #: model:ir.module.module,summary:base.module_refresh_mixin
 msgid "Refresh Mixin for Odoo models"
 msgstr "Миксин за опресняване за модели на Odoo"

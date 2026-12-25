@@ -1,10 +1,14 @@
 import logging
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
-from odoo.exceptions import AccessError
-from odoo.service.model import get_public_method
+import psycopg2
+
+from odoo.exceptions import AccessError, ConcurrencyError
+from odoo.models import get_public_method
 from odoo.tests import common, tagged
+
+from .common import a_consumer
 
 
 @tagged("post_install", "-at_install", "refresh_mixin")
@@ -21,8 +25,15 @@ class TestRefreshMixin(common.TransactionCase):
         bus_cls = type(self.env["bus.bus"])
         return patch.object(bus_cls, "_sendone")
 
-    def _make_stub(self, *, has_company=True, realtime_refresh=True,
-                   ids=(1, 2), extra_payload=None, companies=None):
+    def _make_stub(
+        self,
+        *,
+        has_company=True,
+        realtime_refresh=True,
+        ids=(1, 2),
+        extra_payload=None,
+        companies=None,
+    ):
         """Stub a recordset shape for send_notice().
 
         The company is a REAL res.company recordset: send_notice works on
@@ -42,11 +53,14 @@ class TestRefreshMixin(common.TransactionCase):
             ids=list(ids),
             company_id=company if has_company else False,
             env=self.env,
-            get_company_id=lambda: (company if has_company else self.env["res.company"]),
+            get_company_id=lambda: (
+                company if has_company else self.env["res.company"]
+            ),
             _get_refresh_payload_extra=lambda: (extra_payload or {}),
         )
         stub.get_company_ids = (
-            (lambda: companies) if companies is not None
+            (lambda: companies)
+            if companies is not None
             else (lambda: Mixin.get_company_ids.__func__(stub))
         )
         self.company = company
@@ -89,11 +103,10 @@ class TestRefreshMixin(common.TransactionCase):
     def test_unresolvable_company_does_not_warn(self):
         # A record whose company cannot be resolved is expected control flow
         # (global record, camera event with no populated relations, ...): the
-        # refresh is skipped silently. It must NOT be logged at WARNING — that
+        # refresh is skipped silently. It must NOT be logged at WARNING - that
         # floods the operator log on a normal create/write path.
         stub, Mixin = self._make_stub(has_company=False)
-        logger = logging.getLogger(
-            "odoo.addons.refresh_mixin.models.refresh_mixin")
+        logger = logging.getLogger("odoo.addons.refresh_mixin.models.refresh_mixin")
         with self._patch_bus(), self.assertNoLogs(logger, level="WARNING"):
             Mixin.send_notice.__func__(stub, "write")
 
@@ -148,18 +161,22 @@ class TestRefreshMixin(common.TransactionCase):
         """A device reporting 'still alive' every minute must not persist a
         bus row per report - that is what flooded bus_bus on a fleet of devices
         (~200K rows/day). A write touching ONLY ignored fields is silent."""
-        self.assertFalse(self._notice_required(
-            {"last_heartbeat": "2026-08-10 10:00:00"},
-            ignore=frozenset({"last_heartbeat"}),
-        ))
+        self.assertFalse(
+            self._notice_required(
+                {"last_heartbeat": "2026-08-10 10:00:00"},
+                ignore=frozenset({"last_heartbeat"}),
+            )
+        )
 
     def test_real_change_still_notifies_even_with_telemetry_aboard(self):
         """The dispatcher must learn IMMEDIATELY when a guard's phone loses
         GPS - a write mixing telemetry with a real state change notifies."""
-        self.assertTrue(self._notice_required(
-            {"last_heartbeat": "2026-08-10 10:00:00", "app_gps": False},
-            ignore=frozenset({"last_heartbeat"}),
-        ))
+        self.assertTrue(
+            self._notice_required(
+                {"last_heartbeat": "2026-08-10 10:00:00", "app_gps": False},
+                ignore=frozenset({"last_heartbeat"}),
+            )
+        )
 
     def test_models_without_ignore_fields_keep_notifying(self):
         """Every existing consumer (hr_rfid doors, events, areas...) declares
@@ -170,28 +187,13 @@ class TestRefreshMixin(common.TransactionCase):
         """A model that opted out of write notifications entirely
         (_refresh_on_write = False, e.g. NFC tags) must stay silent no
         matter what is written."""
-        self.assertFalse(self._notice_required(
-            {"name": "Tag"}, on_write=False))
+        self.assertFalse(self._notice_required({"name": "Tag"}, on_write=False))
 
     def test_empty_write_keeps_notifying(self):
         """Deliberately pinned boundary: write({}) notified before this
         change and still does - the ignore set only silences writes that
         actually name ignored fields."""
-        self.assertTrue(self._notice_required(
-            {}, ignore=frozenset({"last_heartbeat"})))
-
-    def _a_consumer(self):
-        """The name of an installed model that inherits the mixin."""
-        MixinCls = type(self.env["refresh.mixin"])
-        consumer = next(
-            (name for name in self.env.registry
-             if name != "refresh.mixin"
-             and issubclass(self.env.registry[name], MixinCls)
-             and not self.env[name]._abstract),
-            None)
-        if consumer is None:
-            self.skipTest("no refresh.mixin consumer model installed")
-        return consumer
+        self.assertTrue(self._notice_required({}, ignore=frozenset({"last_heartbeat"})))
 
     def test_a_client_cannot_send_the_notice(self):
         """The notice makes every open dashboard of the model reload, so
@@ -201,7 +203,7 @@ class TestRefreshMixin(common.TransactionCase):
         model that inherits it; the model's ordinary methods stay open."""
         with self.assertRaises(AccessError):
             get_public_method(self.env["refresh.mixin"], "send_notice")
-        consumer = self._a_consumer()
+        consumer = a_consumer(self.env)
         with self.assertRaises(AccessError):
             get_public_method(self.env[consumer], "send_notice")
         self.assertTrue(get_public_method(self.env[consumer], "write"))
@@ -211,16 +213,53 @@ class TestRefreshMixin(common.TransactionCase):
         _refresh_notice_required and honor its verdict. A merge that
         reverts write() to the unconditional `if self._refresh_on_write`
         form keeps every stub test green - only this test catches it."""
-        consumer = self._a_consumer()
+        consumer = a_consumer(self.env)
         cls = type(self.env[consumer])
-        with patch.object(cls, "_refresh_notice_required",
-                          return_value=False) as gate, \
-                patch.object(cls, "send_notice") as notice:
+        with (
+            patch.object(cls, "_refresh_notice_required", return_value=False) as gate,
+            patch.object(cls, "send_notice") as notice,
+        ):
             self.env[consumer].browse().write({})
         gate.assert_called_once_with({})
         notice.assert_not_called()
-        with patch.object(cls, "_refresh_notice_required",
-                          return_value=True), \
-                patch.object(cls, "send_notice") as notice:
+        with (
+            patch.object(cls, "_refresh_notice_required", return_value=True),
+            patch.object(cls, "send_notice") as notice,
+        ):
             self.env[consumer].browse().write({})
         notice.assert_called_once_with("write")
+
+    def test_a_new_record_is_announced_only_when_the_model_asks(self):
+        """A list of events shows the new ones at once; a list of cards does
+        not reload for each new card."""
+        consumer = a_consumer(self.env)
+        cls = type(self.env[consumer])
+        for asks in (True, False):
+            with (
+                self.subTest(asks=asks),
+                patch.object(cls, "_refresh_on_create", asks),
+                patch.object(cls, "send_notice") as notice,
+            ):
+                self.env[consumer].create([])
+                self.assertEqual(notice.mock_calls, [call("create")] if asks else [])
+
+    def test_a_lost_transaction_is_repeated_not_logged(self):
+        """The extra data reads the database. When two people save at once the
+        whole request is repeated by the server; the person sees no error."""
+        stub, Mixin = self._make_stub()
+        for error in (psycopg2.errors.SerializationFailure(), ConcurrencyError()):
+            stub._get_refresh_payload_extra = Mock(side_effect=error)
+            with (
+                self.subTest(error=error),
+                self._patch_bus(),
+                self.assertRaises(type(error)),
+            ):
+                Mixin.send_notice.__func__(stub, "write")
+
+    def test_a_faulty_extra_does_not_stop_the_refresh(self):
+        stub, Mixin = self._make_stub()
+        stub._get_refresh_payload_extra = Mock(side_effect=ValueError("broken"))
+        logger = "odoo.addons.refresh_mixin.models.refresh_mixin"
+        with self._patch_bus() as mock_send, self.assertLogs(logger, "WARNING"):
+            Mixin.send_notice.__func__(stub, "write")
+        self.assertEqual(mock_send.call_count, 1)

@@ -1,5 +1,10 @@
-from odoo import fields, models, api
 import logging
+
+import psycopg2
+
+from odoo import api, models
+from odoo.exceptions import ConcurrencyError
+
 _logger = logging.getLogger(__name__)
 
 
@@ -30,15 +35,16 @@ class RefreshMixin(models.AbstractModel):
             def _get_refresh_payload_extra(self):
                 return {'is_alert': self.is_urgent, 'priority': self.priority}
     """
-    _name = 'refresh.mixin'
-    _description = 'Model Refresh Mixin'
+
+    _name = "refresh.mixin"
+    _description = "Model Refresh Mixin"
     _refresh_on_create = False
     _refresh_on_write = True
     _refresh_ignore_fields = frozenset()
 
     def get_company_id(self):
         """Get company_id for the record(s). Returns first company if multiple records."""
-        if 'company_id' in self._fields:
+        if "company_id" in self._fields:
             return self.company_id
         return False
 
@@ -48,7 +54,7 @@ class RefreshMixin(models.AbstractModel):
         override when a record concerns more than one company (e.g. hardware
         shared between companies)."""
         company_id = self.get_company_id()
-        return company_id or self.env['res.company']
+        return company_id or self.env["res.company"]
 
     def _get_refresh_payload_extra(self):
         """
@@ -81,55 +87,68 @@ class RefreshMixin(models.AbstractModel):
             operation (str): 'create' or 'write'
         """
         # Resolve the companies these records concern. An empty result is
-        # expected control flow — a global record, or an event whose
-        # company-bearing relations are all empty — for which the realtime
+        # expected control flow - a global record, or an event whose
+        # company-bearing relations are all empty - for which the realtime
         # refresh is simply skipped. That is not an operator-actionable
         # problem, so it is logged at debug (silent by default) rather than
         # flooding the log with a WARNING on every such create/write.
         companies = self.get_company_ids()
         if not companies:
             _logger.debug(
-                'No company resolved for %s %s; skipping realtime refresh',
-                self._name, self.ids)
+                "No company resolved for %s %s; skipping realtime refresh",
+                self._name,
+                self.ids,
+            )
             return
 
         # Notify only the companies that have realtime refresh enabled.
         # sudo: a shared record legitimately concerns companies the acting
         # user is not allowed to read (res.company is restricted to the
         # user's own companies), and reading their flag must not raise.
-        companies = companies.sudo().filtered('realtime_refresh')
+        companies = companies.sudo().filtered("realtime_refresh")
         if not companies:
             return
 
         # Build base payload. `company_id` stays for backward compatibility
         # with clients that predate the multi-company `company_ids` list.
         payload = {
-            'record_ids': self.ids,
-            'company_id': companies[0].id,
-            'company_ids': companies.ids,
-            'model': self._name,
-            'operation': operation,
+            "record_ids": self.ids,
+            "company_id": companies[0].id,
+            "company_ids": companies.ids,
+            "model": self._name,
+            "operation": operation,
         }
 
         # Add extra payload data from model (e.g., alert info). A faulty
         # override must not block the core refresh, but the traceback has to
-        # survive — otherwise a broken _get_refresh_payload_extra() silently
+        # survive - otherwise a broken _get_refresh_payload_extra() silently
         # drops its enrichment (is_alert/priority/...) with no way to diagnose.
         try:
             extra = self._get_refresh_payload_extra()
             if extra:
                 payload.update(extra)
+        except (psycopg2.Error, ConcurrencyError):
+            # The transaction is lost: core decides whether to repeat the request.
+            raise
         except Exception:
             _logger.warning(
-                'Error building extra refresh payload for %s %s; '
-                'sending base payload only', self._name, self.ids, exc_info=True)
+                "Error building extra refresh payload for %s %s; "
+                "sending base payload only",
+                self._name,
+                self.ids,
+                exc_info=True,
+            )
 
         # Send bus notification
-        channel = f'polimex.{self._name}'
-        notification_type = f'polimex.{self._name}.record_changed' if operation == 'write' else f'polimex.{self._name}.record_created'
+        channel = f"polimex.{self._name}"
+        notification_type = (
+            f"polimex.{self._name}.record_changed"
+            if operation == "write"
+            else f"polimex.{self._name}.record_created"
+        )
 
-        self.env['bus.bus']._sendone(channel, notification_type, payload)
-        _logger.debug('Refresh notification sent: %s -> %s', notification_type, payload)
+        self.env["bus.bus"]._sendone(channel, notification_type, payload)
+        _logger.debug("Refresh notification sent: %s -> %s", notification_type, payload)
 
     def _refresh_notice_required(self, vals):
         """Does a write of ``vals`` warrant a realtime refresh?
@@ -150,14 +169,12 @@ class RefreshMixin(models.AbstractModel):
     def write(self, vals):
         res = super().write(vals)
         if self._refresh_notice_required(vals):
-            self.send_notice('write')
+            self.send_notice("write")
         return res
 
     @api.model_create_multi
     def create(self, vals_list):
         res = super().create(vals_list)
         if self._refresh_on_create:
-            res.send_notice('create')
+            res.send_notice("create")
         return res
-
-

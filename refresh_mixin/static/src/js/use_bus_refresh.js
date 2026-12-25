@@ -1,21 +1,20 @@
 /** @odoo-module **/
 
-import {onWillDestroy, status, useComponent} from "@odoo/owl";
+import {onWillDestroy, useScope} from "@odoo/owl";
 import {browser} from "@web/core/browser/browser";
 import {patch} from "@web/core/utils/patch";
-import {Deferred} from "@web/core/utils/concurrency";
 import {useService} from "@web/core/utils/hooks";
 import {user} from "@web/core/user";
 
 /**
  * Subscribe a view controller to the `polimex.<resModel>` bus channel and reload
- * its model when records change or are created. Returns nothing — meant to be
+ * its model when records change or are created. Returns nothing - meant to be
  * called from a controller `setup()`.
  *
  * Behaviour:
  *  - record_changed: reload only when one of the visible records is affected
- *    (or always, when `reloadOnAnyChange` is true — for hierarchy where
- *    visible-id matching is unreliable across the tree).
+ *    (or always, when `reloadOnAnyChange` is true - for a view whose
+ *    `model.root.records` are not all the records it shows).
  *  - record_created: reload when one of the active companies is in the payload.
  *
  * Concurrent notifications are serialized: a burst of bus events triggers at
@@ -37,7 +36,7 @@ export function useBusRefresh({
     minInterval = 0,
     reload = null,
 }) {
-    const component = useComponent();
+    const scope = useScope();
     const busService = useService("bus_service");
     const channelName = `polimex.${resModel}`;
 
@@ -47,7 +46,7 @@ export function useBusRefresh({
     let holdBack = null;
     let previousFailed = false;
 
-    const isAlive = () => status(component) !== "destroyed";
+    const isAlive = () => !scope.isDestroyed();
 
     // The last read of the model, not only ours. The search loads it with a new
     // domain, and core runs only the LAST read started (keepLast) while it
@@ -58,8 +57,9 @@ export function useBusRefresh({
     // is over when it lands OR when the next one starts.
     let lastRead = null;
     const startRead = (isLoad) => {
-        lastRead?.replaced.resolve(true);
-        lastRead = {isLoad, landed: null, replaced: new Deferred()};
+        lastRead?.markReplaced(true);
+        const {promise, resolve} = Promise.withResolvers();
+        lastRead = {isLoad, landed: null, replaced: promise, markReplaced: resolve};
         return lastRead;
     };
     const unpatches = [
@@ -89,6 +89,21 @@ export function useBusRefresh({
         );
     }
 
+    // Asked when the reload is about to start, after the reads on their way have
+    // landed: until then the model holds the records of the search before.
+    const isShown = (ids) => {
+        const shown = model.root?.records;
+        return (
+            Boolean(reload) ||
+            reloadOnAnyChange ||
+            previousFailed ||
+            // The first load of the view failed: nothing is on the screen yet.
+            model.isReady?.() === false ||
+            !shown ||
+            shown.some((record) => ids.has(record.resId))
+        );
+    };
+
     const isReplaced = ({replaced}, reloaded) =>
         Promise.race([Promise.resolve(reloaded).then(() => false), replaced]);
 
@@ -107,6 +122,10 @@ export function useBusRefresh({
             if (!isAlive()) {
                 return;
             }
+            if (!wanted.everything && !isShown(wanted.ids)) {
+                wanted = null;
+                return;
+            }
             const recordIds =
                 wanted.everything || previousFailed ? null : [...wanted.ids];
             wanted = null;
@@ -116,6 +135,7 @@ export function useBusRefresh({
                     run();
                 }, minInterval);
             }
+            const hadFailed = previousFailed;
             previousFailed = true;
             const before = lastRead;
             const reloaded = reload ? reload(recordIds) : model.load();
@@ -123,9 +143,16 @@ export function useBusRefresh({
                 await reloaded;
             } else if (await isReplaced(lastRead, reloaded)) {
                 // Its data never came: once more, after the read that won.
+                previousFailed = hadFailed;
                 request(recordIds);
+                return;
             }
             previousFailed = false;
+            if (!reload && model.isReady?.() === false) {
+                // The first load of the view failed; core shows no records
+                // before one has succeeded.
+                model.whenReady.resolve();
+            }
         } finally {
             running = false;
             if (isAlive()) {
@@ -149,15 +176,8 @@ export function useBusRefresh({
         if (!isAlive()) {
             return;
         }
+        // One write on several records is one notice.
         const changedIds = payload.record_ids || [];
-        if (!reload && !reloadOnAnyChange) {
-            // One write on several records is one notice.
-            // Nothing is shown yet during the first load: read after it.
-            const shown = model.root?.records;
-            if (shown && !shown.some((r) => changedIds.includes(r.resId))) {
-                return;
-            }
-        }
         request(changedIds.length ? changedIds : null);
     };
 

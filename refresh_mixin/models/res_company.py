@@ -15,5 +15,5 @@ class Company(models.Model):
 • Use cases: Control rooms, monitoring, real-time dashboards
 
 Note: Requires modern browser with WebSocket support.""",
-        default=False
+        default=False,
     )

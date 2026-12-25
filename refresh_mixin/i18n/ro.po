@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-05 16:24+0000\n"
-"PO-Revision-Date: 2026-03-06 16:23\n"
+"PO-Revision-Date: 2026-12-25 23:55\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -18,10 +18,11 @@ msgstr ""
 
 #. module: refresh_mixin
 #: model:ir.model,name:refresh_mixin.model_res_company
-msgid "Companies"
-msgstr "Companii"
+msgid "Company"
+msgstr "Companie"
 
 #. module: refresh_mixin
+#: model:ir.model.fields,field_description:refresh_mixin.field_ir_websocket__display_name
 #: model:ir.model.fields,field_description:refresh_mixin.field_refresh_mixin__display_name
 #: model:ir.model.fields,field_description:refresh_mixin.field_res_company__display_name
 msgid "Display Name"
@@ -49,6 +50,7 @@ msgstr ""
 "Notă: Necesită un browser modern cu suport WebSocket."
 
 #. module: refresh_mixin
+#: model:ir.model.fields,field_description:refresh_mixin.field_ir_websocket__id
 #: model:ir.model.fields,field_description:refresh_mixin.field_refresh_mixin__id
 #: model:ir.model.fields,field_description:refresh_mixin.field_res_company__id
 msgid "ID"
@@ -60,6 +62,11 @@ msgid "Model Refresh Mixin"
 msgstr "Mixin de Reîmprospătare Model"
 
 #. module: refresh_mixin
+#: model:ir.module.module,shortdesc:base.module_refresh_mixin
+msgid "Polimex Refresh Mixin"
+msgstr "Polimex Refresh Mixin"
+
+#. module: refresh_mixin
 #: model_terms:ir.ui.view,arch_db:refresh_mixin.view_company_form_realtime_refresh
 msgid "Real-time Updates"
 msgstr "Actualizări în timp real"
@@ -68,3 +75,13 @@ msgstr "Actualizări în timp real"
 #: model:ir.model.fields,field_description:refresh_mixin.field_res_company__realtime_refresh
 msgid "Real-time View Refresh"
 msgstr "Reîmprospătare vizualizare în timp real"
+
+#. module: refresh_mixin
+#: model:ir.module.module,summary:base.module_refresh_mixin
+msgid "Refresh Mixin for Odoo models"
+msgstr "Mixin de reîmprospătare pentru modelele Odoo"
+
+#. module: refresh_mixin
+#: model:ir.model,name:refresh_mixin.model_ir_websocket
+msgid "websocket message handling"
+msgstr "gestionarea mesajelor WebSocket"

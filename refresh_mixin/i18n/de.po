@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-05 16:24+0000\n"
-"PO-Revision-Date: 2026-03-06 16:47\n"
+"PO-Revision-Date: 2026-12-25 23:53\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -18,10 +18,11 @@ msgstr ""
 
 #. module: refresh_mixin
 #: model:ir.model,name:refresh_mixin.model_res_company
-msgid "Companies"
+msgid "Company"
 msgstr "Unternehmen"
 
 #. module: refresh_mixin
+#: model:ir.model.fields,field_description:refresh_mixin.field_ir_websocket__display_name
 #: model:ir.model.fields,field_description:refresh_mixin.field_refresh_mixin__display_name
 #: model:ir.model.fields,field_description:refresh_mixin.field_res_company__display_name
 msgid "Display Name"
@@ -49,6 +50,7 @@ msgstr ""
 "Hinweis: Erfordert einen modernen Browser mit WebSocket-Unterstützung."
 
 #. module: refresh_mixin
+#: model:ir.model.fields,field_description:refresh_mixin.field_ir_websocket__id
 #: model:ir.model.fields,field_description:refresh_mixin.field_refresh_mixin__id
 #: model:ir.model.fields,field_description:refresh_mixin.field_res_company__id
 msgid "ID"
@@ -60,6 +62,11 @@ msgid "Model Refresh Mixin"
 msgstr "Modell-Aktualisierungs-Mixin"
 
 #. module: refresh_mixin
+#: model:ir.module.module,shortdesc:base.module_refresh_mixin
+msgid "Polimex Refresh Mixin"
+msgstr "Polimex Refresh Mixin"
+
+#. module: refresh_mixin
 #: model_terms:ir.ui.view,arch_db:refresh_mixin.view_company_form_realtime_refresh
 msgid "Real-time Updates"
 msgstr "Echtzeit-Aktualisierungen"
@@ -68,3 +75,13 @@ msgstr "Echtzeit-Aktualisierungen"
 #: model:ir.model.fields,field_description:refresh_mixin.field_res_company__realtime_refresh
 msgid "Real-time View Refresh"
 msgstr "Echtzeit-Ansichts-Aktualisierung"
+
+#. module: refresh_mixin
+#: model:ir.module.module,summary:base.module_refresh_mixin
+msgid "Refresh Mixin for Odoo models"
+msgstr "Refresh-Mixin für Odoo-Modelle"
+
+#. module: refresh_mixin
+#: model:ir.model,name:refresh_mixin.model_ir_websocket
+msgid "websocket message handling"
+msgstr "Websocket-Nachrichtbearbeitung"

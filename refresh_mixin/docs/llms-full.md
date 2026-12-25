@@ -2,8 +2,8 @@
 id: refresh_mixin
 title: Polimex Refresh Mixin
 module: refresh_mixin
-module_version: 19.0.1.6.1
-odoo_version: '19.0'
+module_version: 20.0.1.6.1
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Refresh Mixin for Odoo models
-last_updated: '2026-12-24'
-source_digest: sha256:13e4658dc948db4322bb48e00d6a3760f01fa18fcd275dc1ffd5c2df55488498
+last_updated: '2026-12-25'
+source_digest: sha256:ae5691e63d4aa1d372c004ce09e8a58cab8a14b1c3fdda649bb39f549b17ec07
 depends:
 - web
 - bus
@@ -31,7 +31,7 @@ keywords:
 - res
 - websocket
 license: LGPL-3
-author: Polimex Team <software@polimex.co>
+author: Polimex Dev Team
 category: Technical
 installable: true
 application: false
@@ -62,7 +62,7 @@ chunking:
 ---
 
 
-# Polimex Refresh Mixin - `refresh_mixin` v19.0.1.6.1
+# Polimex Refresh Mixin - `refresh_mixin` v20.0.1.6.1
 
 Refresh Mixin for Odoo models
 
@@ -74,10 +74,10 @@ Refresh Mixin for Odoo models
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `refresh_mixin`
-- **Version**: `19.0.1.6.1`
+- **Version**: `20.0.1.6.1`
 - **Category**: Technical
 - **License**: LGPL-3
-- **Author**: Polimex Team <software@polimex.co>
+- **Author**: Polimex Dev Team
 - **Application**: no
 - **Auto-install**: no
 - **Installable**: yes
@@ -191,7 +191,7 @@ Each model below is an atomic concept: one H3 per model. Inherited models (exten
 Python class `IrWebsocket` in `models/ir_websocket.py:6`.  AbstractModel.  Inherits: `ir.websocket`.
 
 ### `refresh.mixin` <a id='model-refresh-mixin'></a>
-Python class `RefreshMixin` in `models/refresh_mixin.py:6`.  AbstractModel.  Description: *Model Refresh Mixin*.
+Python class `RefreshMixin` in `models/refresh_mixin.py:11`.  AbstractModel.  Description: *Model Refresh Mixin*.
 
 > A mixin for models that need to refresh dashboard views via bus notifications.
 
@@ -272,7 +272,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.assets_backend_lazy`, `web.assets_unit_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (2): `static/tests/hierarchy_refresh_view.test.js`, `static/tests/use_bus_refresh.test.js`
+**Other static JS/SCSS loaded by these bundles** (4): `static/tests/bus_service_mock.js`, `static/tests/hierarchy_refresh_view.test.js`, `static/tests/record_refresh_views.test.js`, `static/tests/use_bus_refresh.test.js`
 
 
 
@@ -323,6 +323,6 @@ Commit `b44350f777` (2025-12-19): [FIX] refresh_mixin: Add missing res_company m
 ## Source provenance <a id='provenance'></a>
 
 - Module: `refresh_mixin`
-- Source digest: `sha256:13e4658dc948db4322bb48e00d6a3760f01fa18fcd275dc1ffd5c2df55488498`
-- Generated at: `2026-12-24T20:32:29+00:00`
+- Source digest: `sha256:ae5691e63d4aa1d372c004ce09e8a58cab8a14b1c3fdda649bb39f549b17ec07`
+- Generated at: `2026-12-25T22:01:54+00:00`
 - Generator: `polimex_module_knowledge`
