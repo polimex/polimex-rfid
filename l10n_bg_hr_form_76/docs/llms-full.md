@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Form 76 for Bulgaria
-last_updated: '2026-12-24'
-source_digest: sha256:9bdc52e08fda8f29701b04dd62f5b80c971e0b5d04992d02ffa8ac1eaf0d7e81
+last_updated: '2026-12-25'
+source_digest: sha256:18e7de5d63dcdc13ab8dc048f27362c874464e40fb678bec5ebdfeef41fe3ed2
 depends:
 - hr_attendance_late
 - hr_holidays
@@ -100,7 +100,7 @@ Configuration
    every employee: they decide who is on the sheet and which days are days
    off.
 3. Fill in the internal number of the employee, if the company uses one: it
-   is printed beside the name.
+   is printed beside the name. Only the people of HR see it and fill it in.
 
 Usage
 =====
@@ -370,6 +370,6 @@ Commit `9a3d488b20` (2026-04-21): [FIX] manifest validator issues flagged by Odo
 ## Source provenance <a id='provenance'></a>
 
 - Module: `l10n_bg_hr_form_76`
-- Source digest: `sha256:9bdc52e08fda8f29701b04dd62f5b80c971e0b5d04992d02ffa8ac1eaf0d7e81`
-- Generated at: `2026-12-24T12:58:04+00:00`
+- Source digest: `sha256:18e7de5d63dcdc13ab8dc048f27362c874464e40fb678bec5ebdfeef41fe3ed2`
+- Generated at: `2026-12-25T16:43:31+00:00`
 - Generator: `polimex_module_knowledge`

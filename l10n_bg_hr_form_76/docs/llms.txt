@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Form 76 for Bulgaria
-last_updated: '2026-12-24'
-source_digest: sha256:9bdc52e08fda8f29701b04dd62f5b80c971e0b5d04992d02ffa8ac1eaf0d7e81
+last_updated: '2026-12-25'
+source_digest: sha256:18e7de5d63dcdc13ab8dc048f27362c874464e40fb678bec5ebdfeef41fe3ed2
 companion_doc: llms-full.md
 ---
 
@@ -42,7 +42,7 @@ absence, and the totals the NSI template asks for.
    every employee: they decide who is on the sheet and which days are days
    off.
 3. Fill in the internal number of the employee, if the company uses one: it
-   is printed beside the name.
+   is printed beside the name. Only the people of HR see it and fill it in.
 
 #### Usage
 

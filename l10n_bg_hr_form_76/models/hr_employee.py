@@ -13,6 +13,9 @@ class HrEmployee(models.Model):
     _inherit = 'hr.employee'
 
     corporate_internal_number = fields.Char(
+        # Not on the public profile: without a group core refuses the whole
+        # employee to whoever is not from HR (hr.employee._check_private_fields).
+        groups="hr.group_hr_user",
         help="Вътрешен корпоративен номер на служителя в дружеството (например табелен/служебен №). Излиза в съответната колона на Форма 76, ако е попълнен.",
     )
 

@@ -17,7 +17,7 @@ Configuration
    every employee: they decide who is on the sheet and which days are days
    off.
 3. Fill in the internal number of the employee, if the company uses one: it
-   is printed beside the name.
+   is printed beside the name. Only the people of HR see it and fill it in.
 
 Usage
 =====
