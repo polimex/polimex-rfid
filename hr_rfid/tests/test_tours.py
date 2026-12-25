@@ -1,6 +1,7 @@
 # Copyright 2026 Polimex Holding Ltd.
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 from odoo import fields
+from odoo.fields import Command
 from odoo.tests import HttpCase, new_test_user, tagged
 
 from .test_a_module_is_approved_once import Firmware
@@ -217,6 +218,43 @@ class TestHrRfidTours(HttpCase):
             "hr_rfid_onboarding_panel_tour",
             login="admin",
         )
+
+    def _opened_hardware(self):
+        controller = self.env["hr.rfid.ctrl"].create({
+            "name": "OpenTour Controller", "ctrl_id": 83, "hw_version": "6", "outputs": 4,
+            "time_schedules": 15, "webstack_id": self.webstack.id,
+        })
+        door = self.env["hr.rfid.door"].create({
+            "name": "OpenTour Door", "number": 1, "controller_id": controller.id, "company_id": self.company.id,
+        })
+        self.env["hr.rfid.zone"].create({
+            "name": "OpenTour Zone", "company_id": self.company.id, "door_ids": [Command.set(door.ids)],
+        })
+        schedule = self.env["hr.rfid.time.schedule"].search(
+            [("company_id", "=", self.company.id), ("number", ">", 0)], limit=1)
+        schedule.name = "OpenTour Schedule"
+        self.env["hr.rfid.ctrl.output.ts"].create({
+            "controller_id": controller.id, "output_number": 1, "time_schedule_id": schedule.id,
+        })
+
+    def _role(self, role):
+        login = f"opentour_{role}"
+        new_test_user(
+            self.env, login=login, groups=f"base.group_user,hr_rfid.hr_rfid_group_{role}",
+            company_id=self.company.id, lang="en_US", tz="Europe/Sofia")
+        return login
+
+    def test_an_officer_opens_a_controller_tour(self):
+        self._opened_hardware()
+        self.start_tour(
+            "/odoo/action-hr_rfid.hr_rfid_ctrl_action", "hr_rfid_officer_opens_a_controller_tour",
+            login=self._role("officer"))
+
+    def test_a_viewer_opens_a_door_tour(self):
+        self._opened_hardware()
+        self.start_tour(
+            "/odoo/action-hr_rfid.hr_rfid_door_action", "hr_rfid_viewer_opens_a_door_tour",
+            login=self._role("viewer"))
 
     def test_card_assign_tour(self):
         """Process 3: admin issues a card to a contact."""

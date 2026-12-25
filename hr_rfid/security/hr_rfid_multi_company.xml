@@ -191,6 +191,51 @@
             <field name="perm_unlink" eval="True"/>
         </record>
 
+        <!-- What a controller switches and listens to is seen with the controller. -->
+        <record id="ir_rule_hr_rfid_output_ts_multi_company" model="ir.rule">
+            <field name="name">HR RFID Output Schedules: Multi Company</field>
+            <field name="model_id" ref="model_hr_rfid_ctrl_output_ts"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="ir_rule_hr_rfid_output_ts_multi_company_write" model="ir.rule">
+            <field name="name">HR RFID Output Schedules: Multi Company (change)</field>
+            <field name="model_id" ref="model_hr_rfid_ctrl_output_ts"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('controller_id.webstack_id.company_id', 'in', company_ids)]</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="ir_rule_hr_rfid_input_mask_multi_company" model="ir.rule">
+            <field name="name">HR RFID Inputs: Multi Company</field>
+            <field name="model_id" ref="model_hr_rfid_ctrl_input_mask"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="ir_rule_hr_rfid_input_mask_multi_company_write" model="ir.rule">
+            <field name="name">HR RFID Inputs: Multi Company (change)</field>
+            <field name="model_id" ref="model_hr_rfid_ctrl_input_mask"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('controller_id.webstack_id.company_id', 'in', company_ids)]</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
         <record id="ir_rule_hr_rfid_th_multi_company" model="ir.rule">
             <field name="name">HR RFID Temperature and Humidity: Multi Company</field>
             <field name="model_id" ref="model_hr_rfid_ctrl_th"/>

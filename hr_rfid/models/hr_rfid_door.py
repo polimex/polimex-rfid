@@ -244,11 +244,12 @@ class HrRfidDoor(models.Model):
 
     @api.depends('access_group_ids', 'reader_ids', 'card_rel_ids', 'zone_ids', 'alarm_line_ids')
     def _compute_counts(self):
+        sees_zones = self.env['hr.rfid.zone'].has_access('read')
         for r in self:
             r.access_group_count = len(r.access_group_ids)
             r.reader_count = len(r.reader_ids)
             r.card_count = len(r.card_rel_ids)
-            r.zone_count = len(r.zone_ids)
+            r.zone_count = len(r.zone_ids) if sees_zones else 0
             r.alarm_lines_count = len(r.alarm_line_ids)
             r.user_event_count = self.env['hr.rfid.event.user'].search_count([('door_id', '=', r.id)])
             r.system_event_count = self.env['hr.rfid.event.system'].search_count([('door_id', '=', r.id)])

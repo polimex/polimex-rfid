@@ -68,7 +68,8 @@ class HrRfidControllerOutputTS(models.Model):
         for rel in self:
             rel.display_name = rel.env._(
                 'Output %(output)d working with TS %(schedule)s',
-                output=rel.output_number, schedule=rel.time_schedule_id.name or '',
+                # sudo: a viewer sees when the output works, not the schedules themselves.
+                output=rel.output_number, schedule=rel.sudo().time_schedule_id.name or '',
             )
 
 
@@ -732,8 +733,10 @@ class HrRfidController(models.Model):
 
     @api.depends('reader_ids', 'door_ids', 'alarm_line_ids')
     def _compute_counts(self):
+        commands = self.env['hr.rfid.command']
+        sees_commands = commands.has_access('read')
         for a in self:
-            a.commands_count = self.env['hr.rfid.command'].search_count([('controller_id', '=', a.id)])
+            a.commands_count = commands.search_count([('controller_id', '=', a.id)]) if sees_commands else 0
             a.system_event_count = self.env['hr.rfid.event.system'].search_count([('controller_id', '=', a.id)])
             a.readers_count = len(a.reader_ids)
             a.doors_count = len(a.door_ids)

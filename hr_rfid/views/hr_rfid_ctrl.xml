@@ -39,6 +39,7 @@
                             <button name="return_action_to_open" type="object" class="oe_stat_button" icon="fa-list"
                                     context="{'xml_id':'hr_rfid_command_action'}"
                                     help="List Commands"
+                                    groups="hr_rfid.hr_rfid_group_officer"
                                     invisible="commands_count==0">
                                 <field name="commands_count" widget="statinfo" string="Commands"/>
                             </button>

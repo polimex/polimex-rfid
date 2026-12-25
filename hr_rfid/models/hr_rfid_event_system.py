@@ -85,6 +85,8 @@ class HrRfidSystemEvent(models.Model):
 
     name = fields.Char(
         compute='_compute_sys_ev_name',
+        # It says where it happened also to those who may not open the module.
+        compute_sudo=True,
         help="Auto-generated system event description combining event type and location"
     )
 
@@ -321,8 +323,8 @@ class HrRfidSystemEvent(models.Model):
     def _compute_sys_ev_name(self):
         for record in self:
             key_val_dict = dict(record._fields['event_action'].selection)
-            record.name = key_val_dict[record.event_action] + ' on ' + str(record.webstack_id.name) + '/' + str(
-                record.controller_id.name)
+            where = '/'.join(filter(None, (record.webstack_id.name, record.controller_id.name)))
+            record.name = ' on '.join(filter(None, (key_val_dict[record.event_action], where)))
             #               ' at ' + str(record.timestamp)
 
     @api.model

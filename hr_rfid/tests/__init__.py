@@ -79,3 +79,4 @@ from . import test_a_command_the_controller_did_not_get_is_not_lost
 from . import test_inputs_eight_and_up
 from . import test_a_card_opens_what_its_holder_may_now
 from . import test_vending_texts_are_in_the_catalog
+from . import test_every_role_opens_what_it_is_shown
