@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-26'
-source_digest: sha256:94322400474c8cca0db9b48db40bfe0f716a0b4933cea141f21d3df51cd88228
+source_digest: sha256:1653216ba79ec36d35540d08ae4e6a8c439d00336d846aa4ac59f1c5b7d7a8a6
 depends:
 - hr
 - contacts
@@ -4092,6 +4092,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:94322400474c8cca0db9b48db40bfe0f716a0b4933cea141f21d3df51cd88228`
-- Generated at: `2026-12-26T00:39:59+00:00`
+- Source digest: `sha256:1653216ba79ec36d35540d08ae4e6a8c439d00336d846aa4ac59f1c5b7d7a8a6`
+- Generated at: `2026-12-26T11:01:14+00:00`
 - Generator: `polimex_module_knowledge`

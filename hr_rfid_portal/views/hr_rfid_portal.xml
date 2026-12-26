@@ -110,7 +110,7 @@
                             </div>
                             <div class="text-center mb-3">
                                 <img alt="QR Code"
-                                     t-att-src="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s&amp;humanreadable=1&amp;quiet=0&amp;mask=polimex_logo&amp;barLevel=M' % ('QR', card.barcode_number, 200, 200)"
+                                     t-att-src="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s&amp;humanreadable=1&amp;quiet=0&amp;mask=polimex_logo&amp;barLevel=H' % ('QR', card.barcode_number, 200, 200)"
                                      class="img-fluid border border-secondary rounded" style="max-width: 180px;"/>
                             </div>
                         </div>

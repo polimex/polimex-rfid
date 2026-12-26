@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: "\n        RFID System Portal plugin\n    "
-last_updated: '2026-12-25'
-source_digest: sha256:f27bc6a6653673ce45e9e861114a5da236971d427129ac7b97c2dcb9bc591293
+last_updated: '2026-12-26'
+source_digest: sha256:de1f5ae8825d71c805d386118983d464c2c4b60a3455f08046cd01605838f58d
 depends:
 - hr_rfid
 - portal
@@ -528,6 +528,6 @@ Commit `0456b88c40` (2024-10-07): fix portal views for 18.0
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_portal`
-- Source digest: `sha256:f27bc6a6653673ce45e9e861114a5da236971d427129ac7b97c2dcb9bc591293`
-- Generated at: `2026-12-25T22:54:08+00:00`
+- Source digest: `sha256:de1f5ae8825d71c805d386118983d464c2c4b60a3455f08046cd01605838f58d`
+- Generated at: `2026-12-26T11:01:14+00:00`
 - Generator: `polimex_module_knowledge`
