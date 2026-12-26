@@ -2,7 +2,7 @@
 id: refresh_mixin
 title: Polimex Refresh Mixin
 module: refresh_mixin
-module_version: 20.0.1.6.1
+module_version: 20.0.1.6.2
 odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Refresh Mixin for Odoo models
-last_updated: '2026-12-25'
-source_digest: sha256:ae5691e63d4aa1d372c004ce09e8a58cab8a14b1c3fdda649bb39f549b17ec07
+last_updated: '2026-12-26'
+source_digest: sha256:f5c3122e34f9feca299d9408884d66a0e67cfabd8d4b7e3aa1898d8d688591b5
 depends:
 - web
 - bus
@@ -62,7 +62,7 @@ chunking:
 ---
 
 
-# Polimex Refresh Mixin - `refresh_mixin` v20.0.1.6.1
+# Polimex Refresh Mixin - `refresh_mixin` v20.0.1.6.2
 
 Refresh Mixin for Odoo models
 
@@ -74,7 +74,7 @@ Refresh Mixin for Odoo models
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `refresh_mixin`
-- **Version**: `20.0.1.6.1`
+- **Version**: `20.0.1.6.2`
 - **Category**: Technical
 - **License**: LGPL-3
 - **Author**: Polimex Dev Team
@@ -172,7 +172,15 @@ Any other view calls the hook in the ``setup()`` of its controller:
   promise it returns must settle; when it calls ``model.load()``, it does so
   before any ``await``.
 * ``minInterval`` is the least time in milliseconds between the starts of two
-  reloads. A change that comes earlier waits and is not lost.
+  reloads. A change that comes earlier waits and is not lost. Without it a
+  screen reloads at most once in two seconds and waits up to one second more
+  before each reload, a different time on every screen: many open screens hear
+  the same change at once and must not all ask the server at once.
+
+A reload that finds no connection to the server is tried again by itself, at
+growing intervals of up to a minute, so the screen catches up when the server is
+back even if nothing else changes. A view that already does this on its own
+passes ``retriesItself: true``.
 
 
 ## Installation & Configuration <a id='install'></a>
@@ -323,6 +331,6 @@ Commit `b44350f777` (2025-12-19): [FIX] refresh_mixin: Add missing res_company m
 ## Source provenance <a id='provenance'></a>
 
 - Module: `refresh_mixin`
-- Source digest: `sha256:ae5691e63d4aa1d372c004ce09e8a58cab8a14b1c3fdda649bb39f549b17ec07`
-- Generated at: `2026-12-25T22:01:54+00:00`
+- Source digest: `sha256:f5c3122e34f9feca299d9408884d66a0e67cfabd8d4b7e3aa1898d8d688591b5`
+- Generated at: `2026-12-26T15:50:46+00:00`
 - Generator: `polimex_module_knowledge`

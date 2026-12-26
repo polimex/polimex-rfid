@@ -1,16 +1,21 @@
 /** @odoo-module **/
 
-import {expect, test} from "@odoo/hoot";
-import {advanceTime, animationFrame} from "@odoo/hoot-mock";
+import {describe, expect, test} from "@odoo/hoot";
+import {advanceTime, animationFrame, freezeTime} from "@odoo/hoot-mock";
+import {ConnectionLostError} from "@web/core/network/rpc";
 import {KeepLast} from "@web/core/utils/concurrency";
 import {Component, proxy, t, useProps, xml} from "@odoo/owl";
 import {
+    mockOffline,
     mountWithCleanup,
     patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
+import {browser} from "@web/core/browser/browser";
 import {user} from "@web/core/user";
 import {mockBusService} from "./bus_service_mock";
 import {useBusRefresh} from "@refresh_mixin/js/use_bus_refresh";
+
+describe.current.tags("desktop", "refresh_mixin");
 
 class FakeModel {
     constructor() {
@@ -29,7 +34,8 @@ class HostComponent extends Component {
         resModel: t.string(),
         model: t.object(),
         reloadOnAnyChange: t.boolean().optional(),
-        minInterval: t.number().optional(),
+        // At once, unless a test is about the waiting itself.
+        minInterval: t.number().optional(0),
         reload: t.any().optional(),
     });
     setup() {
@@ -528,4 +534,294 @@ test("a view closed during a reload does not read again", async () => {
     await animationFrame();
     await model.answerAll();
     expect(model.loadCount).toBe(1);
+});
+
+/**
+ * A screen that chose no interval of its own, as the lists and cards do.
+ * `random` stands for the part of the spread this screen drew.
+ */
+async function mountWithDefaults(random) {
+    const sendNotice = mockBusService();
+    patchWithCleanup(Math, {random: () => random});
+    class DefaultsComponent extends HostComponent {
+        props = useProps({
+            resModel: t.string(),
+            model: t.object(),
+            minInterval: t.number().optional(),
+            reload: t.any().optional(),
+        });
+    }
+    await mountWithCleanup(DefaultsComponent, {
+        props: {
+            resModel: "hr.rfid.door",
+            model: new FakeModel(),
+            reload: async (recordIds) => expect.step(JSON.stringify(recordIds)),
+        },
+    });
+    return (...ids) =>
+        sendNotice("polimex.hr.rfid.door.record_changed", {record_ids: ids});
+}
+
+test("screens that hear the same notice do not all reload at once", async () => {
+    const notify = await mountWithDefaults(0.4);
+    notify(1);
+    await advanceTime(300);
+    await expect.waitForSteps([]);
+    await advanceTime(200);
+    await expect.waitForSteps(["[1]"]);
+});
+
+test("a stream of notices reloads a screen no more than once in two seconds", async () => {
+    const notify = await mountWithDefaults(0.5);
+    freezeTime();
+    notify(1);
+    await advanceTime(500);
+    expect.verifySteps(["[1]"]);
+
+    // A notice every fifth of a second, for almost two seconds.
+    for (let id = 2; id < 11; id++) {
+        notify(id);
+        await advanceTime(200);
+    }
+    expect.verifySteps([]);
+    await advanceTime(600);
+    expect.verifySteps([]); // 2400 after the first one started
+    await advanceTime(100);
+    // 2000 after the first one started, and this screen's own 500.
+    expect.verifySteps(["[2,3,4,5,6,7,8,9,10]"]);
+});
+
+test("the last change of a stream is shown, also when nothing follows it", async () => {
+    const notify = await mountWithDefaults(0);
+    notify(1);
+    await advanceTime(0);
+    await expect.waitForSteps(["[1]"]);
+    notify(2);
+    await advanceTime(1800);
+    await expect.waitForSteps([]);
+    await advanceTime(200);
+    await expect.waitForSteps(["[2]"]);
+    await advanceTime(20000);
+    await expect.waitForSteps([]);
+});
+
+test("a view that chose its own interval gets nothing added to it", async () => {
+    const sendNotice = mockBusService();
+    freezeTime();
+    patchWithCleanup(Math, {random: () => 0.9});
+    await mountWithCleanup(HostComponent, {
+        props: {
+            resModel: "fleet.vehicle",
+            model: new FakeModel(),
+            minInterval: 1000,
+            reload: async (recordIds) => expect.step(JSON.stringify(recordIds)),
+        },
+    });
+    const notify = (...ids) =>
+        sendNotice("polimex.fleet.vehicle.record_changed", {record_ids: ids});
+
+    notify(1);
+    await animationFrame();
+    expect.verifySteps(["[1]"]);
+    notify(2);
+    await advanceTime(1000);
+    expect.verifySteps(["[2]"]);
+});
+
+test("a change that met no connection is read when the server is back", async () => {
+    expect.errors(8);
+    const sendNotice = mockBusService();
+    freezeTime();
+    let isDown = true;
+    await mountWithCleanup(HostComponent, {
+        props: {
+            resModel: "fleet.vehicle",
+            model: new FakeModel(),
+            reload: async (recordIds) => {
+                expect.step(JSON.stringify(recordIds));
+                if (isDown) {
+                    throw new ConnectionLostError("/web/dataset/call_kw");
+                }
+            },
+        },
+    });
+    sendNotice("polimex.fleet.vehicle.record_changed", {record_ids: [1]});
+    await animationFrame();
+    expect.verifySteps(["[1]"]);
+
+    // Later and later, but at least once a minute.
+    for (const wait of [2000, 4000, 8000, 16000, 32000, 60000]) {
+        await advanceTime(wait - 10);
+        expect.verifySteps([]);
+        await advanceTime(10);
+        await animationFrame();
+        expect.verifySteps(["[1]"]);
+    }
+    isDown = false;
+    await advanceTime(60000);
+    expect.verifySteps(["[1]"]);
+    await advanceTime(200000);
+    expect.verifySteps([]);
+
+    // The next loss starts from the shortest wait again.
+    isDown = true;
+    sendNotice("polimex.fleet.vehicle.record_changed", {record_ids: [2]});
+    await animationFrame();
+    expect.verifySteps(["[2]"]);
+    expect.verifyErrors(Array(8).fill(/couldn't be established/));
+    isDown = false;
+    await advanceTime(2000);
+    expect.verifySteps(["[2]"]);
+});
+
+test("a change that waited for a search which lost the connection is read later", async () => {
+    const setOffline = mockOffline();
+    const sendNotice = mockBusService();
+    const model = new FakeModel();
+    const search = Promise.withResolvers();
+    model.load = () => search.promise;
+    freezeTime();
+    await mountWithCleanup(HostComponent, {
+        props: {resModel: "fleet.vehicle", model},
+    });
+    const searched = model.load().catch(() => expect.step("search failed"));
+    sendNotice("polimex.fleet.vehicle.record_changed", {record_ids: [11]});
+    await animationFrame();
+    model.load = () => {
+        expect.step("load");
+    };
+    await setOffline(true);
+    search.reject(new ConnectionLostError("/web/dataset/call_kw"));
+    await searched;
+    await animationFrame();
+    await advanceTime(1000);
+    expect.verifySteps(["search failed"]);
+
+    await setOffline(false);
+    await advanceTime(2000);
+    await animationFrame();
+    expect.verifySteps(["load"]);
+});
+
+test("a change is read also when another search was shown from the cache meanwhile", async () => {
+    const setOffline = mockOffline();
+    const sendNotice = mockBusService();
+    const model = new FakeModel();
+    freezeTime();
+    await mountWithCleanup(HostComponent, {
+        props: {resModel: "fleet.vehicle", model},
+    });
+    await setOffline(true);
+    sendNotice("polimex.fleet.vehicle.record_changed", {record_ids: [11]});
+    await animationFrame();
+    model.root = {records: [{resId: 40}]};
+    await setOffline(false);
+    await advanceTime(2000);
+    await animationFrame();
+    expect.verifySteps(["load"]);
+
+    // Once read, the usual rule holds again.
+    sendNotice("polimex.fleet.vehicle.record_changed", {record_ids: [11]});
+    await advanceTime(2000);
+    await animationFrame();
+    expect.verifySteps([]);
+});
+
+test("a notice after the connection is back reads what a cached search left old", async () => {
+    const setOffline = mockOffline();
+    const sendNotice = mockBusService();
+    const model = new FakeModel();
+    freezeTime();
+    await mountWithCleanup(HostComponent, {
+        props: {resModel: "fleet.vehicle", model},
+    });
+    await setOffline(true);
+    await model.load(); // the user searches
+    expect.verifySteps(["load"]);
+    await setOffline(false);
+    sendNotice("polimex.fleet.vehicle.record_changed", {record_ids: [99]});
+    await animationFrame();
+    expect.verifySteps(["load"]);
+});
+
+test("a screen closed before its lost reload is known does not try again", async () => {
+    expect.errors(1);
+    const sendNotice = mockBusService();
+    freezeTime();
+    const answer = Promise.withResolvers();
+    class Parent extends Component {
+        static components = {HostComponent};
+        static template = xml`<HostComponent t-if="this.state.open" t-props="this.hostProps"/>`;
+        setup() {
+            this.state = proxy({open: true});
+            this.hostProps = {
+                resModel: "fleet.vehicle",
+                model: new FakeModel(),
+                minInterval: 7000,
+                reload: () => {
+                    expect.step("reload");
+                    return answer.promise;
+                },
+            };
+        }
+    }
+    const parent = await mountWithCleanup(Parent);
+    sendNotice("polimex.fleet.vehicle.record_changed", {record_ids: [1]});
+    await animationFrame();
+    expect.verifySteps(["reload"]);
+    parent.state.open = false;
+    await animationFrame();
+    patchWithCleanup(browser, {
+        setTimeout(callback, delay) {
+            if (delay === 7000) {
+                expect.step("one more try"); // core has timers of its own
+            }
+            return super.setTimeout(callback, delay);
+        },
+    });
+    answer.reject(new ConnectionLostError("/web/dataset/call_kw"));
+    await animationFrame();
+    expect.verifyErrors([/couldn't be established/]);
+    expect.verifySteps([]);
+});
+
+test("a screen closed while it waits leaves no timer behind", async () => {
+    const sendNotice = mockBusService();
+    freezeTime();
+    patchWithCleanup(Math, {random: () => 0.5});
+    const waiting = new Set();
+    patchWithCleanup(browser, {
+        setTimeout(callback, delay) {
+            const timer = super.setTimeout(callback, delay);
+            if (delay === 500) {
+                waiting.add(timer);
+            }
+            return timer;
+        },
+        clearTimeout(timer) {
+            waiting.delete(timer);
+            return super.clearTimeout(timer);
+        },
+    });
+    class DefaultsHost extends Component {
+        static template = xml`<div class="host"/>`;
+        setup() {
+            useBusRefresh({resModel: "fleet.vehicle", model: new FakeModel()});
+        }
+    }
+    class Parent extends Component {
+        static components = {DefaultsHost};
+        static template = xml`<DefaultsHost t-if="this.state.open"/>`;
+        setup() {
+            this.state = proxy({open: true});
+        }
+    }
+    const parent = await mountWithCleanup(Parent);
+    sendNotice("polimex.fleet.vehicle.record_changed", {record_ids: [11]});
+    expect(waiting.size).toBe(1);
+    parent.state.open = false;
+    await animationFrame();
+    expect(waiting.size).toBe(0);
+    await advanceTime(20000);
+    expect.verifySteps([]);
 });

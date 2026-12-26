@@ -1,10 +1,16 @@
 /** @odoo-module **/
 
-import {onWillDestroy, useScope} from "@odoo/owl";
+import {onWillDestroy, usePlugin, useScope} from "@odoo/owl";
+import {ConnectionLostError} from "@web/core/network/rpc";
+import {OfflinePlugin} from "@web/core/offline/offline_plugin";
 import {browser} from "@web/core/browser/browser";
 import {patch} from "@web/core/utils/patch";
 import {useService} from "@web/core/utils/hooks";
 import {user} from "@web/core/user";
+
+const DEFAULT_INTERVAL = 2000;
+const DEFAULT_SPREAD = 1000;
+const MAX_RETRY_INTERVAL = 60000;
 
 /**
  * Subscribe a view controller to the `polimex.<resModel>` bus channel and reload
@@ -18,33 +24,53 @@ import {user} from "@web/core/user";
  *  - record_created: reload when one of the active companies is in the payload.
  *
  * Concurrent notifications are serialized: a burst of bus events triggers at
- * most one extra reload after the current one completes.
+ * most one extra reload after the current one completes. A screen waits
+ * DEFAULT_INTERVAL between two reloads, and before each one up to DEFAULT_SPREAD
+ * more, different for every screen: all of them hear the same notice at once and
+ * must not all ask the server at once.
+ *
+ * A reload that found no connection is tried again by itself, later and later up
+ * to MAX_RETRY_INTERVAL: nobody announces the change it was for a second time.
+ * Until the server answers nothing is read: without a connection core answers a
+ * read with the data of the last one, as if it had succeeded.
  *
  * Options for a view that is not a list of records (a map, a dashboard):
  *  - minInterval: milliseconds between the starts of two reloads. What arrives
- *    earlier is held back and reloaded once, when the time is up.
+ *    earlier is held back and reloaded once, when the time is up. It takes the
+ *    place of DEFAULT_INTERVAL, and nothing is added to it.
  *  - reload(recordIds): called instead of `model.load()` with the ids of all
  *    records changed since the last call, visible or not. `null` means "read
  *    everything": a record was created, or the previous reload failed. Its
  *    promise must settle; when it loads the model, it starts that load at once
  *    (before any await), so a search that replaces the load is noticed.
+ *  - retriesItself: true for a view that already tries again after a lost
+ *    connection.
  */
 export function useBusRefresh({
     resModel,
     model,
     reloadOnAnyChange = false,
-    minInterval = 0,
+    minInterval,
     reload = null,
+    retriesItself = false,
 }) {
     const scope = useScope();
+    // Who chose an interval decided how often: nothing is added to it.
+    const [interval, spread] =
+        minInterval === undefined ? [DEFAULT_INTERVAL, DEFAULT_SPREAD] : [minInterval, 0];
     const busService = useService("bus_service");
+    const offline = usePlugin(OfflinePlugin);
     const channelName = `polimex.${resModel}`;
 
     // What the notices asked for and no reload has started on yet.
     let wanted = null;
     let running = false;
     let holdBack = null;
+    let spreadIsOver = false;
     let previousFailed = false;
+    let lostConnections = 0;
+    // Without a connection the search too is answered from core's cache.
+    let shownMayBeCached = false;
 
     const isAlive = () => !scope.isDestroyed();
 
@@ -66,6 +92,7 @@ export function useBusRefresh({
         patch(model, {
             load(...args) {
                 const read = startRead(true);
+                shownMayBeCached ||= offline.isOffline();
                 read.landed = super.load(...args);
                 return read.landed;
             },
@@ -97,6 +124,7 @@ export function useBusRefresh({
             Boolean(reload) ||
             reloadOnAnyChange ||
             previousFailed ||
+            shownMayBeCached ||
             // The first load of the view failed: nothing is on the screen yet.
             model.isReady?.() === false ||
             !shown ||
@@ -107,35 +135,79 @@ export function useBusRefresh({
     const isReplaced = ({replaced}, reloaded) =>
         Promise.race([Promise.resolve(reloaded).then(() => false), replaced]);
 
+    const runAfter = (delay) => {
+        holdBack = browser.setTimeout(() => {
+            holdBack = null;
+            run();
+        }, delay);
+    };
+
+    const runAfterLostConnection = () => {
+        shownMayBeCached = true;
+        const later = DEFAULT_INTERVAL * 2 ** lostConnections;
+        lostConnections++;
+        browser.clearTimeout(holdBack);
+        runAfter(Math.max(interval, Math.min(later, MAX_RETRY_INTERVAL)));
+    };
+
+    const isServerAway = async () => {
+        if (!retriesItself && offline.isOffline()) {
+            shownMayBeCached = true;
+            await offline.checkConnection();
+            return offline.isOffline();
+        }
+        return false;
+    };
+
+    // Whatever is already on its way lands first, so the reload starts from
+    // what the user asked for last.
+    const readsLanded = async () => {
+        for (let read = null; read !== lastRead; ) {
+            read = lastRead;
+            await Promise.allSettled([Promise.race([read.landed, read.replaced])]);
+        }
+    };
+
     const run = async () => {
         if (running || holdBack || !wanted) {
             return;
         }
+        if (spread && !spreadIsOver) {
+            spreadIsOver = true;
+            runAfter(Math.random() * spread);
+            return;
+        }
+        spreadIsOver = false;
         running = true;
+        const hadFailed = previousFailed;
+        let recordIds = null;
         try {
-            // Whatever is already on its way lands first, so the reload
-            // starts from what the user asked for last.
-            for (let read = null; read !== lastRead; ) {
+            // The connection may be lost by the very read that is waited for,
+            // and a read may start while the server is asked.
+            for (let read = undefined; read !== lastRead; ) {
+                await readsLanded();
+                if (!isAlive()) {
+                    return;
+                }
                 read = lastRead;
-                await Promise.allSettled([Promise.race([read.landed, read.replaced])]);
-            }
-            if (!isAlive()) {
-                return;
+                const isAway = await isServerAway();
+                if (!isAlive()) {
+                    return;
+                }
+                if (isAway) {
+                    runAfterLostConnection();
+                    return;
+                }
             }
             if (!wanted.everything && !isShown(wanted.ids)) {
                 wanted = null;
                 return;
             }
-            const recordIds =
-                wanted.everything || previousFailed ? null : [...wanted.ids];
+            recordIds = wanted.everything || previousFailed ? null : [...wanted.ids];
             wanted = null;
-            if (minInterval) {
-                holdBack = browser.setTimeout(() => {
-                    holdBack = null;
-                    run();
-                }, minInterval);
+            if (interval) {
+                runAfter(interval);
             }
-            const hadFailed = previousFailed;
             previousFailed = true;
             const before = lastRead;
             const reloaded = reload ? reload(recordIds) : model.load();
@@ -148,11 +220,20 @@ export function useBusRefresh({
                 return;
             }
             previousFailed = false;
+            lostConnections = 0;
+            shownMayBeCached = false;
             if (!reload && model.isReady?.() === false) {
                 // The first load of the view failed; core shows no records
                 // before one has succeeded.
                 model.whenReady.resolve();
             }
+        } catch (error) {
+            if (error instanceof ConnectionLostError && !retriesItself && isAlive()) {
+                previousFailed = hadFailed;
+                runAfterLostConnection();
+                request(recordIds);
+            }
+            throw error;
         } finally {
             running = false;
             if (isAlive()) {

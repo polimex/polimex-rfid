@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
-import {expect, test} from "@odoo/hoot";
-import {animationFrame} from "@odoo/hoot-mock";
+import {describe, expect, test} from "@odoo/hoot";
+import {advanceTime, animationFrame, freezeTime} from "@odoo/hoot-mock";
 import {
     MockServer,
     defineModels,
@@ -9,11 +9,14 @@ import {
     models,
     mountView,
     onRpc,
+    patchWithCleanup,
     webModels,
 } from "@web/../tests/web_test_helpers";
 import {mockBusService} from "./bus_service_mock";
 import "@refresh_mixin/js/kanban_refresh_view";
 import "@refresh_mixin/js/list_refresh_view";
+
+describe.current.tags("desktop", "refresh_mixin");
 
 class Door extends models.Model {
     _name = "x.door";
@@ -51,6 +54,7 @@ for (const [type, {arch, record}] of Object.entries(screens)) {
 
         MockServer.env["x.door"].write([2], {name: "Back door"});
         notify("polimex.x.door.record_changed", {record_ids: [2]});
+        await advanceTime(1000); // within a second of the change
         await animationFrame();
         await animationFrame();
         expect(`${record}:contains(Back door)`).toHaveCount(1);
@@ -58,9 +62,73 @@ for (const [type, {arch, record}] of Object.entries(screens)) {
 
         MockServer.env["x.door"].create({name: "Roof"});
         notify("polimex.x.door.record_created", {company_ids: []});
+        await advanceTime(3000); // two seconds after the last reload, one more
         await animationFrame();
         await animationFrame();
         expect(record).toHaveCount(3);
+    });
+
+    test(`a stream of changes makes an open ${type} read once in two seconds`, async () => {
+        const notify = mockBusService();
+        onRpc("x.door", "web_search_read", () => expect.step("read"));
+        await mountView({type, resModel: "x.door", arch});
+        expect.verifySteps(["read"]);
+        freezeTime();
+        patchWithCleanup(Math, {random: () => 0});
+
+        for (let turn = 1; turn < 10; turn++) {
+            MockServer.env["x.door"].write([2], {name: `Door ${turn}`});
+            notify("polimex.x.door.record_changed", {record_ids: [2]});
+            await advanceTime(200);
+        }
+        expect.verifySteps(["read"]); // the first change; 1800 ms have passed
+        await advanceTime(500);
+        await advanceTime(100); // the wait of this screen's own, here zero
+        await animationFrame();
+        await animationFrame();
+        expect.verifySteps(["read"]);
+        expect(`${record}:contains(Door 9)`).toHaveCount(1);
+    });
+
+    test(`an open ${type} catches up by itself when the server is back`, async () => {
+        expect.errors(1);
+        const notify = mockBusService();
+        let isDown = false;
+        const badGateway = () => new Response("Bad Gateway", {status: 502});
+        onRpc("/web/dataset/call_kw/x.door/web_search_read", () => {
+            expect.step("read");
+            if (isDown) {
+                return badGateway();
+            }
+        });
+        onRpc("/web/webclient/version_info", () => (isDown ? badGateway() : {}), {
+            pure: true,
+        });
+        await mountView({type, resModel: "x.door", arch});
+        MockServer.env["x.door"].write([2], {name: "Back door"});
+        isDown = true;
+        notify("polimex.x.door.record_changed", {record_ids: [2]});
+        await advanceTime(1000);
+        await animationFrame();
+        expect.verifyErrors([/couldn't be established/]);
+        expect(`${record}:contains(Back door)`).toHaveCount(0);
+        expect.verifySteps(["read", "read"]);
+
+        // Core would answer from its cache now, so nothing is read.
+        for (let second = 0; second < 30; second++) {
+            await advanceTime(1000);
+        }
+        expect.verifySteps([]);
+
+        // Nothing else changes and nobody touches the screen.
+        isDown = false;
+        for (let second = 0; second < 62; second++) {
+            await advanceTime(1000);
+        }
+        expect.verifySteps(["read"]);
+        await animationFrame();
+        await animationFrame();
+        expect(`${record}:contains(Back door)`).toHaveCount(1);
     });
 }
 
@@ -80,6 +148,7 @@ test("a list whose first reading failed shows its records at the next change", a
     expect(".o_data_row").toHaveCount(0);
 
     notify("polimex.x.door.record_changed", {record_ids: [2]});
+    await advanceTime(1000);
     await animationFrame();
     await animationFrame();
     expect(".o_data_row").toHaveCount(2);
@@ -110,6 +179,7 @@ test("a change during the first reading of the list is shown", async () => {
     firstAnswer.resolve();
     await opened;
     await animationFrame();
+    await advanceTime(1000);
     await animationFrame();
     expect(".o_data_row:contains(Back door)").toHaveCount(1);
 });
