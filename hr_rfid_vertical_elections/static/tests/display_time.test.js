@@ -1,10 +1,15 @@
 /** @odoo-module **/
 
-import {expect, test} from "@odoo/hoot";
+import {describe, expect, test} from "@odoo/hoot";
 import {advanceTime} from "@odoo/hoot-dom";
 import {animationFrame} from "@odoo/hoot-mock";
+import {defineMailModels} from "@mail/../tests/mail_test_helpers";
 import {mountWithCleanup} from "@web/../tests/web_test_helpers";
 import {DisplayTime} from "@hr_rfid_vertical_elections/display/display_time";
+
+describe.current.tags("desktop", "hr_rfid_vertical_elections");
+
+defineMailModels();
 
 test("DisplayTime renders current time and date", async () => {
     await mountWithCleanup(DisplayTime);

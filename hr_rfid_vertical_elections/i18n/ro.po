@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-12-25 21:34\n"
+"PO-Revision-Date: 2026-12-26 02:08\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -265,10 +265,10 @@ msgstr "Adăugați primul element de vot"
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_session__final_vote
 msgid ""
 "Aggregate outcome computed from the running tally. Yes if Yes > No; No "
-"otherwise; No Vote if no ballots were cast."
+"otherwise; No votes cast if nobody voted."
 msgstr ""
-"Rezultat agregat calculat din numărătoarea curentă. Da dacă Da > Nu; Nu în "
-"caz contrar; Fără vot dacă nu a fost exprimat niciun vot."
+"Rezultatul agregat, calculat din numărătoarea curentă. Da, dacă Da > Nu; Nu, "
+"în caz contrar; Niciun vot exprimat, dacă nu a votat nimeni."
 
 #. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_session__vote_total
@@ -477,6 +477,7 @@ msgstr "Afișaj"
 #. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_hr_rfid_event_user__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_hr_rfid_workcode__display_name
+#: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_ir_http__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_onboarding_onboarding__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_onboarding_onboarding_step__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_display__display_name
@@ -631,6 +632,11 @@ msgstr ""
 "Utilizați-l pentru reguli, program de funcționare sau un mesaj de bun venit."
 
 #. module: hr_rfid_vertical_elections
+#: model:ir.model,name:hr_rfid_vertical_elections.model_ir_http
+msgid "HTTP Routing"
+msgstr "Rutare HTTP"
+
+#. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_display__has_message
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_item__has_message
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_participants__has_message
@@ -658,6 +664,7 @@ msgstr ""
 #. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_hr_rfid_event_user__id
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_hr_rfid_workcode__id
+#: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_ir_http__id
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_onboarding_onboarding__id
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_onboarding_onboarding_step__id
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_display__id
@@ -727,16 +734,6 @@ msgstr ""
 "genera una nouă."
 
 #. module: hr_rfid_vertical_elections
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_session__vote_ids
-msgid ""
-"Individual ballots cast in this session. Each row links a participant (or "
-"anonymous slot) to the voting item and their answer."
-msgstr ""
-"Voturile individuale exprimate în această sesiune. Fiecare rând leagă un "
-"participant (sau un slot anonim) de elementul de vot și de răspunsul "
-"acestuia."
-
-#. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_display__access_token
 msgid ""
 "Internal UUID used by the bus to route real-time events to this display. Not "
@@ -750,11 +747,10 @@ msgstr ""
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_display__name
 msgid ""
 "Internal name of the kiosk display (e.g. 'Main Hall Kiosk', 'Board Room "
-"Tablet'). Not shown publicly — the kiosk page uses the session title instead."
+"Tablet'). Shown at the side of the screen in the hall."
 msgstr ""
-"Numele intern al afișajului chioșcului de vot (de ex. „Chioșc Sala "
-"Principală”, „Tabletă Sală de Consiliu”). Nu este afișat public - pagina "
-"chioșcului folosește în schimb titlul sesiunii."
+"Numele intern al afișajului de chioșc (de ex. „Chioșc sala principală”, "
+"„Tabletă sala de consiliu”). Se afișează într-o parte a ecranului din sală."
 
 #. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_display__message_is_follower
@@ -913,16 +909,13 @@ msgid "Next Activity Type"
 msgstr "Tipul următoarei activități"
 
 #. module: hr_rfid_vertical_elections
+#. odoo-javascript
+#: code:addons/hr_rfid_vertical_elections/static/src/display/final_vote.js:0
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_session__vote_no
 #: model:ir.model.fields.selection,name:hr_rfid_vertical_elections.selection__voting_session__final_vote__no
 #: model:ir.model.fields.selection,name:hr_rfid_vertical_elections.selection__voting_vote__vote__no
 msgid "No"
 msgstr "Nu"
-
-#. module: hr_rfid_vertical_elections
-#: model:ir.model.fields.selection,name:hr_rfid_vertical_elections.selection__voting_session__final_vote__no_vote
-msgid "No Vote"
-msgstr "Fără vot"
 
 #. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_display__no_voting_background_color
@@ -939,6 +932,13 @@ msgstr "Niciun vot exprimat încă"
 #: code:addons/hr_rfid_vertical_elections/static/src/display/display_view/display_view.xml:0
 msgid "No scheduled voting sessions"
 msgstr "Nicio sesiune de vot programată"
+
+#. module: hr_rfid_vertical_elections
+#. odoo-javascript
+#: code:addons/hr_rfid_vertical_elections/static/src/display/final_vote.js:0
+#: model:ir.model.fields.selection,name:hr_rfid_vertical_elections.selection__voting_session__final_vote__no_vote
+msgid "No votes cast"
+msgstr "Niciun vot exprimat"
 
 #. module: hr_rfid_vertical_elections
 #. odoo-javascript
@@ -1006,14 +1006,12 @@ msgid "Onboarding Step"
 msgstr "Pas de înrolare"
 
 #. module: hr_rfid_vertical_elections
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_session__item_ids
-msgid ""
-"One or more questions presented to voters in this session. Items are shown "
-"sequentially on the kiosk; each voter casts one ballot per item."
+#. odoo-python
+#: code:addons/hr_rfid_vertical_elections/models/voting_session.py:0
+msgid "Only one session can be open for a given display at a time."
 msgstr ""
-"Una sau mai multe întrebări prezentate votanților în această sesiune. "
-"Elementele sunt afișate secvențial pe chioșc; fiecare votant votează câte o "
-"dată pentru fiecare element."
+"Doar o singură sesiune poate fi deschisă pentru un afișaj dat la un moment "
+"dat."
 
 #. module: hr_rfid_vertical_elections
 #: model:ir.model.fields.selection,name:hr_rfid_vertical_elections.selection__voting_session__state__open
@@ -1074,9 +1072,11 @@ msgstr ""
 #. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_session__description
 msgid ""
-"Optional long-form description of the session shown on the kiosk between "
-"voting items."
-msgstr "Descrierea sesiunii de vot"
+"Optional notes about the session. Printed in the report with the result, not "
+"shown on the screen in the hall."
+msgstr ""
+"Note opționale despre sesiune. Se tipăresc în raport împreună cu rezultatul "
+"și nu se afișează pe ecranul din sală."
 
 #. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_participants__description
@@ -1368,6 +1368,15 @@ msgstr "Întrebarea sau moțiunea la care răspunde acest vot."
 #: model:ir.model.constraint,message:hr_rfid_vertical_elections.constraint_voting_display_uniq_short_code
 msgid "The short code must be unique."
 msgstr "Codul scurt trebuie să fie unic."
+
+#. module: hr_rfid_vertical_elections
+#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_session__vote_ids
+msgid ""
+"The votes cast in this session: who voted, for what and how. The voting is "
+"not secret."
+msgstr ""
+"Voturile exprimate în această sesiune: cine a votat, pentru ce și în ce mod. "
+"Votul nu este secret."
 
 #. module: hr_rfid_vertical_elections
 #. odoo-javascript
@@ -1690,6 +1699,17 @@ msgstr ""
 "a vota."
 
 #. module: hr_rfid_vertical_elections
+#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_session__item_ids
+msgid ""
+"What is voted for in this session. The votes are counted for the first one "
+"of the list; for another question create another session."
+msgstr ""
+"Ceea ce se supune la vot în această sesiune. Voturile se numără pentru "
+"primul punct din listă; pentru o altă întrebare, creați o altă sesiune."
+
+#. module: hr_rfid_vertical_elections
+#. odoo-javascript
+#: code:addons/hr_rfid_vertical_elections/static/src/display/final_vote.js:0
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_session__vote_yes
 #: model:ir.model.fields.selection,name:hr_rfid_vertical_elections.selection__voting_session__final_vote__yes
 #: model:ir.model.fields.selection,name:hr_rfid_vertical_elections.selection__voting_vote__vote__yes

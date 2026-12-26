@@ -3,8 +3,9 @@
 from datetime import datetime
 from werkzeug import exceptions
 
-from odoo import http
+from odoo import fields, http
 from odoo.http import request
+from odoo.tools import is_html_empty
 
 class VoteController(http.Controller):
 
@@ -17,7 +18,13 @@ class VoteController(http.Controller):
         display_sudo = request.env["voting.display"].sudo().search([("short_code", "=", short_code)])
         if not display_sudo:
             raise exceptions.NotFound()
-        return request.render("hr_rfid_vertical_elections.voting_display", {"display": display_sudo})
+        # The screen speaks the language of who made it, the announcements too.
+        display_sudo = display_sudo.with_context(lang=display_sudo.create_uid.lang)
+        announcements = display_sudo.description
+        return request.render("hr_rfid_vertical_elections.voting_display", {
+            "display": display_sudo,
+            "announcements": "" if is_html_empty(announcements) else announcements,
+        })
 
     @http.route("/voting_display/<string:access_token>/background", type="http", auth="public", sitemap=False)
     def display_background_image(self, access_token):
@@ -30,10 +37,11 @@ class VoteController(http.Controller):
     @http.route("/voting_display/<string:access_token>/get_existing_sessions", type="jsonrpc", auth="public", sitemap=False)
     def get_existing_sessions(self, access_token):
         display_sudo = self._fetch_display_from_access_token(access_token)
-        # Use the active environment language; bg is installed as part of the
-        # localisation pack but its full code is "bg", not "bg_BG".
+        # Today is a day of the hall, not of the server. One opened on another day
+        # than planned is on the screen all the same: people are voting in it.
+        today = fields.Date.context_today(display_sudo.with_context(tz=display_sudo.create_uid.tz))
         return request.env["voting.session"].sudo().search_read(
-            [("display_id", "=", display_sudo.id), ("planned_date", "=", datetime.today())],
+            [("display_id", "=", display_sudo.id), "|", ("planned_date", "=", today), ("state", "=", "open")],
             ["name", "create_uid", "planned_date", "start_datetime", "end_datetime", "state",
              'voting_time', 'vote_results_time', 'vote_total', 'vote_yes', 'vote_no', 'vote_abstain', 'final_vote'],
             order="start_datetime asc",

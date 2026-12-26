@@ -7,7 +7,7 @@
     'author': "Polimex Dev Team",
     'website': "https://polimex.co",
     'category': 'Human Resources',
-    'version': '19.0.1.8.7',
+    'version': '19.0.1.8.8',
     'license': 'AGPL-3',
     'depends': ['hr_rfid', 'bus', 'onboarding'],
     'data': [
@@ -43,16 +43,19 @@
             ('include', 'web._assets_backend_helpers'),
             'web/static/src/scss/pre_variables.scss',
             'web/static/lib/bootstrap/scss/_variables.scss',
+            'web/static/lib/bootstrap/scss/_variables-dark.scss',
+            'web/static/lib/bootstrap/scss/_maps.scss',
             ('include', 'web._assets_bootstrap_backend'),
             "web/static/src/libs/fontawesome/css/font-awesome.css",
             "web/static/lib/odoo_ui_icons/*",
-            'web/static/src/legacy/scss/ui.scss',
             'web/static/src/scss/base_frontend.scss',
 
             # Display's specific assets
             'hr_rfid_vertical_elections/static/src/display/**/*',
         ],
         'web.assets_unit_tests': [
+            'hr_rfid_vertical_elections/static/src/display/**/*.js',
+            'hr_rfid_vertical_elections/static/src/display/**/*.xml',
             'hr_rfid_vertical_elections/static/tests/**/*.test.js',
         ],
         'web.assets_tests': [
