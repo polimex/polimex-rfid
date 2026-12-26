@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-26 14:23\n"
+"PO-Revision-Date: 2026-12-26 15:54\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -2539,6 +2539,16 @@ msgid "Cards Count"
 msgstr "Брой карти"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__cards_counted_at
+msgid "Cards Counted On"
+msgstr "Дата на преброяване на картите"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__cards_difference_told
+msgid "Cards Difference Told"
+msgstr "Съобщена разлика в картите"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__7
 msgid "Cards Overflow"
 msgstr "Препълване на карти"
@@ -4056,6 +4066,11 @@ msgid "Detailed explanation of the error or event condition. Provides context fo
 msgstr "Подробно обяснение на грешката или състоянието на събитието. Предоставя контекст за отстраняване на проблеми в системата."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__cards_difference
+msgid "Difference in Cards"
+msgstr "Разлика в картите"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_key_conflict
 msgid "Different Keys Received"
 msgstr "Получени са различни ключове"
@@ -5482,6 +5497,11 @@ msgstr "HR RFID: Проверка дали някоя карта трябва д
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_check_module_presence_cron_ir_actions_server
 msgid "HR RFID: Check module presence"
 msgstr "HR RFID: Проверка за наличие на модул"
+
+#. module: hr_rfid
+#: model:ir.actions.server,name:hr_rfid.hr_rfid_count_cards_cron_ir_actions_server
+msgid "HR RFID: Count the cards in the controllers"
+msgstr "HR RFID: Преброяване на картите в контролерите"
 
 #. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_write_holidays_cron_ir_actions_server
@@ -10669,6 +10689,11 @@ msgid "The card was reported lost. It stays off whatever happens to its dates, i
 msgstr "Картата е обявена за изгубена. Тя остава изключена независимо какво се случва с датите ѝ, с притежателя ѝ или с отпуск, докато някой не натисне „Намерена карта“; след това се държи така, както би се държала, ако не е била изгубвана."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__cards_difference
+msgid "The cards the controller holds less the cards that have access to its doors, when they were last counted. Below zero: cards are missing and their holders may not be let in. Above zero: the controller also holds cards without access. \"Reload cards\" in the Actions menu puts it right. Not shown while cards were still on their way to the controller."
+msgstr "Картите, които контролерът съхранява, минус картите с достъп до неговите врати, към последното преброяване. Под нулата: липсват карти и притежателите им може да не бъдат допуснати. Над нулата: контролерът съхранява и карти без достъп. „Презареди карти“ в менюто Действия отстранява проблема. Не се показва, ако по време на преброяването към контролера все още са се изпращали карти."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The clock of the controller is wrong. A card shown at it was answered, and its request is written with the time of the server."
@@ -10798,6 +10823,18 @@ msgstr "Контролерът е съобщил как са настроени 
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The controller holds %(held)s cards and should hold %(expected)s. Cards are missing, so their holders may not be let in. Press \"Reload cards\" in the Actions menu of the controller."
+msgstr "Контролерът съхранява %(held)s карти, а трябва да съхранява %(expected)s. Липсват карти, затова притежателите им може да не бъдат допуснати. Натиснете „Презареди карти“ в менюто Действия на контролера."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The controller holds %(held)s cards and should hold %(expected)s. It also holds cards without access, and they may open its doors. Press \"Reload cards\" in the Actions menu of the controller."
+msgstr "Контролерът съхранява %(held)s карти, а трябва да съхранява %(expected)s. Той съхранява и карти без достъп, които може да отварят вратите му. Натиснете „Презареди карти“ в менюто Действия на контролера."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The controller mode value is invalid. Please check it!"
 msgstr "Стойността на режима на контролера е невалидна. Моля, проверете я!"
 
@@ -10810,6 +10847,18 @@ msgstr "Контролерът на вратата може да откаже п
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__not_managed
 msgid "The controller said it is of a type that is not managed from Odoo (fire, temperature, power or input-output). It has no doors here, and only the question what it is goes to it."
 msgstr "Контролерът е съобщил, че е от тип, който не се управлява от Odoo (пожарен, температурен, захранващ или входно-изходен). Той няма врати тук и към него се изпраща само въпросът какво представлява."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "The controller was asked how many cards it holds, but its answers came damaged. Check the cable between the module and the controller. It is asked again tomorrow."
+msgstr "Към контролера е изпратена заявка колко карти съхранява, но отговорите му са получени повредени. Проверете кабела между модула и контролера. Заявката ще бъде изпратена отново утре."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "The controller was asked how many cards it holds, but the number did not arrive. A number shown on its form is from an earlier count. It is asked again tomorrow."
+msgstr "Към контролера е изпратена заявка колко карти съхранява, но броят не е получен. Ако във формуляра му е показан брой, той е от по-ранно преброяване. Заявката ще бъде изпратена отново утре."
 
 #. module: hr_rfid
 #. odoo-python
@@ -10878,6 +10927,11 @@ msgstr "Устройството все още е без защитен ключ
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_online
 msgid "The device is currently connected in real time (activity within the last two heartbeat intervals). Computed from the time of the last real-time activity, not stored."
 msgstr "Устройството в момента е свързано в реално време (има активност в рамките на последните два интервала на сигнала за живот (heartbeat)). Изчислява се от времето на последната активност в реално време, не се съхранява."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__cards_difference_told
+msgid "The difference in cards last written in the system events of the controller, so that the same one is not written every day. Back to zero when the cards are there or are reloaded."
+msgstr "Разликата в картите, последно записана в системните събития на контролера, за да не се записва една и съща разлика всеки ден. Връща се на нула, когато картите са налице или бъдат презаредени."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12652,6 +12706,11 @@ msgstr "Кога командата е заявена за последно: к�
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__sent_at
 msgid "When the command was last handed to the module. A command that gets no answer shortly after that is handed over again, or closed as failed."
 msgstr "Кога командата е била предадена на модула за последен път. Команда, която не получи отговор скоро след това, се предава отново или се затваря като неуспешна."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__cards_counted_at
+msgid "When the controller last said how many cards it holds. A controller with doors is asked once a day and after its cards are reloaded. Empty until its first answer."
+msgstr "Кога контролерът за последно е съобщил колко карти съхранява. Контролер с врати получава заявка веднъж дневно и след презареждане на картите му. Полето е празно до първия му отговор."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since

@@ -1602,11 +1602,9 @@ class HrRfidWebstack(models.Model):
 
         if response['c'] == 'F2':
             if len(response['d']) == 10:  # card counter only
-                controller.cards_count = polimex.bytes_to_num(response['d'], 0, 5)
+                controller._cards_were_counted(polimex.bytes_to_num(response['d'], 0, 5))
                 if controller.is_temperature_ctrl():
                     controller.read_cards_cmd(position=1, count=controller.cards_count)
-                else:
-                    pass
             else:  # card list
                 if controller.is_temperature_ctrl():
                     sensors = []

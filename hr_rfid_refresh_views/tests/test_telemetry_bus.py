@@ -55,10 +55,13 @@ class BusWatchCase(RFIDController, HttpCase):
     def _poll_status(self, ctrl, data):
         """Drive one real status poll to the controller and answer it."""
         ctrl.read_status()
+        return self._answer_when_asked(ctrl, 'B3', data)
+
+    def _answer_when_asked(self, ctrl, cmd, data):
         response = self._hearbeat(ctrl.webstack_id)
-        while response and response.get('cmd', {}).get('c') != 'B3':
+        while response and response.get('cmd', {}).get('c') != cmd:
             response = self._send_cmd_response(response)
-        self.assertTrue(response, 'the controller must have been asked for its status')
+        self.assertTrue(response, f'the controller must have been asked with {cmd}')
         return self._send_cmd_response(response, data)
 
 
@@ -151,6 +154,18 @@ class TestControllerStatusPoll(BusWatchCase):
         self.assertEqual(
             len(self._refresh_calls(send, 'hr.rfid.ctrl')), 1,
             'a zone in alarm must reach the dispatcher on the poll that saw it')
+
+    def test_the_daily_count_of_the_cards_is_not_news(self):
+        """That cards are missing or left over is news; that they still are,
+        a day later, is not."""
+        self._add_iCon110()
+        for shown, times in (('0000000002', 1), ('0000000002', 0)):
+            self.c_110._ask_how_many_cards()
+            with self._patch_bus() as send:
+                self._answer_when_asked(self.c_110, 'F2', shown)
+            self.assertEqual(self.c_110.cards_count, 2)
+            self.assertEqual(
+                len(self._refresh_calls(send, 'hr.rfid.ctrl')), times)
 
     def test_a_temperature_reading_is_not_news(self):
         """The sensor mirror is telemetry too - and both readings must still be

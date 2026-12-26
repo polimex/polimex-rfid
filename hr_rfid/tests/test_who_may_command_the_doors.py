@@ -635,7 +635,9 @@ class TestWhoMayCommandTheDoors(CommandedHardwareCase):
         before = self._commands()
         self.lobby.with_user(self.officer).button_reload_cards()
         self.assertEqual(
-            (self._commands() - before).mapped("cmd_data"),
+            (self._commands() - before)
+            .filtered(lambda command: command.cmd == "DC")
+            .mapped("cmd_data"),
             ["0303"],
             "the cards, and not the events it has not reported yet",
         )

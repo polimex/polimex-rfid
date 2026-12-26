@@ -123,4 +123,16 @@
             <field name="priority">10</field>
         </record>
 
+        <!-- Once a day; "Reload cards" and a change of the mode ask at once. -->
+        <record id="hr_rfid_count_cards_cron" model="ir.cron" forcecreate="True">
+            <field name="name">HR RFID: Count the cards in the controllers</field>
+            <field name="model_id" ref="model_hr_rfid_ctrl"/>
+            <field name="code">model._cron_count_the_cards()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now() + timedelta(hours=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="priority">10</field>
+        </record>
+
 </odoo>

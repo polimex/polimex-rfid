@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-26 14:59\n"
+"PO-Revision-Date: 2026-12-26 16:07\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -2548,6 +2548,16 @@ msgid "Cards Count"
 msgstr "Număr carduri"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__cards_counted_at
+msgid "Cards Counted On"
+msgstr "Carduri numărate la"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__cards_difference_told
+msgid "Cards Difference Told"
+msgstr "Diferență de carduri semnalată"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__7
 msgid "Cards Overflow"
 msgstr "Depășire carduri"
@@ -4065,6 +4075,11 @@ msgid "Detailed explanation of the error or event condition. Provides context fo
 msgstr "Explicație detaliată a erorii sau a condiției evenimentului. Oferă context pentru depanarea problemelor de sistem."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__cards_difference
+msgid "Difference in Cards"
+msgstr "Diferență de carduri"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_key_conflict
 msgid "Different Keys Received"
 msgstr "Chei diferite primite"
@@ -5495,6 +5510,11 @@ msgstr "HR RFID: Verificare stare activare card"
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_check_module_presence_cron_ir_actions_server
 msgid "HR RFID: Check module presence"
 msgstr "HR RFID: Verificare prezență modul"
+
+#. module: hr_rfid
+#: model:ir.actions.server,name:hr_rfid.hr_rfid_count_cards_cron_ir_actions_server
+msgid "HR RFID: Count the cards in the controllers"
+msgstr "HR RFID: Numărarea cardurilor din controlere"
 
 #. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_write_holidays_cron_ir_actions_server
@@ -10702,6 +10722,11 @@ msgid "The card was reported lost. It stays off whatever happens to its dates, i
 msgstr "Cardul a fost raportat pierdut. Rămâne dezactivat indiferent ce se întâmplă cu datele sale, cu titularul sau cu un concediu, până când cineva apasă „Card găsit\"; apoi se comportă așa cum s-ar fi comportat dacă nu ar fi fost pierdut."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__cards_difference
+msgid "The cards the controller holds less the cards that have access to its doors, when they were last counted. Below zero: cards are missing and their holders may not be let in. Above zero: the controller also holds cards without access. \"Reload cards\" in the Actions menu puts it right. Not shown while cards were still on their way to the controller."
+msgstr "Cardurile stocate în controler minus cardurile care au acces la ușile acestuia, la ultima numărare. Sub zero: lipsesc carduri și este posibil ca deținătorii lor să nu fie lăsați să intre. Peste zero: controlerul conține și carduri fără acces. „Reîncărcați cardurile” din meniul Acțiuni remediază problema. Nu se afișează cât timp cardurile erau încă în curs de trimitere către controler."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The clock of the controller is wrong. A card shown at it was answered, and its request is written with the time of the server."
@@ -10831,6 +10856,18 @@ msgstr "Controlerul a comunicat cum sunt setate intrările sale. Până atunci, 
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The controller holds %(held)s cards and should hold %(expected)s. Cards are missing, so their holders may not be let in. Press \"Reload cards\" in the Actions menu of the controller."
+msgstr "Controlerul conține %(held)s carduri și ar trebui să conțină %(expected)s. Lipsesc carduri, astfel încât este posibil ca deținătorii lor să nu fie lăsați să intre. Apăsați „Reîncărcați cardurile” din meniul Acțiuni al controlerului."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The controller holds %(held)s cards and should hold %(expected)s. It also holds cards without access, and they may open its doors. Press \"Reload cards\" in the Actions menu of the controller."
+msgstr "Controlerul conține %(held)s carduri și ar trebui să conțină %(expected)s. Conține și carduri fără acces, care îi pot deschide ușile. Apăsați „Reîncărcați cardurile” din meniul Acțiuni al controlerului."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The controller mode value is invalid. Please check it!"
 msgstr "Valoarea modului controlerului este invalidă. Vă rugăm să o verificați!"
 
@@ -10843,6 +10880,18 @@ msgstr "Controlerul ușii poate refuza o a doua intrare fără o ieșire. Se cal
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__not_managed
 msgid "The controller said it is of a type that is not managed from Odoo (fire, temperature, power or input-output). It has no doors here, and only the question what it is goes to it."
 msgstr "Controlerul a declarat că este de un tip care nu este gestionat din Odoo (incendiu, temperatură, alimentare sau intrări-ieșiri). Nu are uși aici și i se trimite doar întrebarea ce este."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "The controller was asked how many cards it holds, but its answers came damaged. Check the cable between the module and the controller. It is asked again tomorrow."
+msgstr "Controlerul a fost interogat câte carduri conține, dar răspunsurile sale au ajuns deteriorate. Verificați cablul dintre modul și controler. Interogarea se repetă mâine."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "The controller was asked how many cards it holds, but the number did not arrive. A number shown on its form is from an earlier count. It is asked again tomorrow."
+msgstr "Controlerul a fost interogat câte carduri conține, dar numărul nu a ajuns. Un număr afișat în formularul său provine dintr-o numărare anterioară. Interogarea se repetă mâine."
 
 #. module: hr_rfid
 #. odoo-python
@@ -10916,6 +10965,11 @@ msgstr "Dispozitivul nu are încă o cheie securizată (goală sau substituentul
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_online
 msgid "The device is currently connected in real time (activity within the last two heartbeat intervals). Computed from the time of the last real-time activity, not stored."
 msgstr "Dispozitivul este conectat în prezent în timp real (activitate în ultimele două intervale heartbeat). Calculat din momentul în care a avut loc ultima activitate real-time, nu este stocat."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__cards_difference_told
+msgid "The difference in cards last written in the system events of the controller, so that the same one is not written every day. Back to zero when the cards are there or are reloaded."
+msgstr "Ultima diferență de carduri înregistrată în evenimentele sistem ale controlerului, astfel încât aceeași diferență să nu fie înregistrată zilnic. Revine la zero când cardurile sunt prezente sau sunt reîncărcate."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12693,6 +12747,11 @@ msgstr "Momentul în care comanda a fost solicitată ultima dată: când a fost 
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__sent_at
 msgid "When the command was last handed to the module. A command that gets no answer shortly after that is handed over again, or closed as failed."
 msgstr "Momentul în care comanda a fost transmisă ultima dată modulului. O comandă care nu primește răspuns la scurt timp după aceea este transmisă din nou sau închisă ca eșuată."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__cards_counted_at
+msgid "When the controller last said how many cards it holds. A controller with doors is asked once a day and after its cards are reloaded. Empty until its first answer."
+msgstr "Momentul în care controlerul a comunicat ultima dată câte carduri conține. Un controler cu uși este interogat o dată pe zi și după reîncărcarea cardurilor sale. Gol până la primul răspuns."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since

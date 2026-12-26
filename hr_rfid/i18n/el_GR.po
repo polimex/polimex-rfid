@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-26 14:45\n"
+"PO-Revision-Date: 2026-12-26 15:58\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -2543,6 +2543,16 @@ msgid "Cards Count"
 msgstr "Πλήθος καρτών"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__cards_counted_at
+msgid "Cards Counted On"
+msgstr "Ημερομηνία καταμέτρησης καρτών"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__cards_difference_told
+msgid "Cards Difference Told"
+msgstr "Αναφερθείσα διαφορά καρτών"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__7
 msgid "Cards Overflow"
 msgstr "Υπερχείλιση Καρτών"
@@ -4060,6 +4070,11 @@ msgid "Detailed explanation of the error or event condition. Provides context fo
 msgstr "Αναλυτική εξήγηση του σφάλματος ή της κατάστασης συμβάντος. Παρέχει πλαίσιο για αντιμετώπιση προβλημάτων συστήματος."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__cards_difference
+msgid "Difference in Cards"
+msgstr "Διαφορά καρτών"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_key_conflict
 msgid "Different Keys Received"
 msgstr "Ελήφθησαν διαφορετικά κλειδιά"
@@ -5490,6 +5505,11 @@ msgstr "HR RFID: Έλεγχος κατάστασης ενεργοποίησης 
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_check_module_presence_cron_ir_actions_server
 msgid "HR RFID: Check module presence"
 msgstr "HR RFID: Έλεγχος παρουσίας μονάδας"
+
+#. module: hr_rfid
+#: model:ir.actions.server,name:hr_rfid.hr_rfid_count_cards_cron_ir_actions_server
+msgid "HR RFID: Count the cards in the controllers"
+msgstr "HR RFID: Καταμέτρηση των καρτών στους ελεγκτές"
 
 #. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_write_holidays_cron_ir_actions_server
@@ -10668,6 +10688,11 @@ msgid "The card was reported lost. It stays off whatever happens to its dates, i
 msgstr "Η κάρτα έχει δηλωθεί ως απολεσθείσα. Παραμένει ανενεργή ό,τι κι αν συμβεί με τις ημερομηνίες της, τον κάτοχό της ή κάποια άδεια, μέχρι κάποιος να πατήσει «Η κάρτα βρέθηκε»· τότε κάνει ό,τι θα έκανε αν δεν είχε χαθεί."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__cards_difference
+msgid "The cards the controller holds less the cards that have access to its doors, when they were last counted. Below zero: cards are missing and their holders may not be let in. Above zero: the controller also holds cards without access. \"Reload cards\" in the Actions menu puts it right. Not shown while cards were still on their way to the controller."
+msgstr "Οι κάρτες που διατηρεί ο ελεγκτής μείον τις κάρτες που έχουν πρόσβαση στις πόρτες του, κατά την τελευταία καταμέτρηση. Κάτω από το μηδέν: λείπουν κάρτες και οι κάτοχοί τους ενδέχεται να μη γίνουν δεκτοί. Πάνω από το μηδέν: ο ελεγκτής διατηρεί επίσης κάρτες χωρίς πρόσβαση. Η «Επαναφόρτωση καρτών» στο μενού «Ενέργειες» το διορθώνει. Δεν εμφανίζεται όσο υπήρχαν κάρτες καθ' οδόν προς τον ελεγκτή."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The clock of the controller is wrong. A card shown at it was answered, and its request is written with the time of the server."
@@ -10797,6 +10822,18 @@ msgstr "Ο ελεγκτής έχει αναφέρει πώς είναι ρυθμ
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The controller holds %(held)s cards and should hold %(expected)s. Cards are missing, so their holders may not be let in. Press \"Reload cards\" in the Actions menu of the controller."
+msgstr "Ο ελεγκτής διατηρεί %(held)s κάρτες, ενώ θα έπρεπε να διατηρεί %(expected)s. Λείπουν κάρτες, επομένως οι κάτοχοί τους ενδέχεται να μη γίνουν δεκτοί. Πατήστε «Επαναφόρτωση καρτών» στο μενού «Ενέργειες» του ελεγκτή."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The controller holds %(held)s cards and should hold %(expected)s. It also holds cards without access, and they may open its doors. Press \"Reload cards\" in the Actions menu of the controller."
+msgstr "Ο ελεγκτής διατηρεί %(held)s κάρτες, ενώ θα έπρεπε να διατηρεί %(expected)s. Διατηρεί επίσης κάρτες χωρίς πρόσβαση, οι οποίες ενδέχεται να ανοίγουν τις πόρτες του. Πατήστε «Επαναφόρτωση καρτών» στο μενού «Ενέργειες» του ελεγκτή."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The controller mode value is invalid. Please check it!"
 msgstr "Η τιμή της λειτουργίας του ελεγκτή δεν είναι έγκυρη. Παρακαλώ ελέγξτε την!"
 
@@ -10809,6 +10846,18 @@ msgstr "Ο ελεγκτής της πόρτας μπορεί να απορρίψ
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__not_managed
 msgid "The controller said it is of a type that is not managed from Odoo (fire, temperature, power or input-output). It has no doors here, and only the question what it is goes to it."
 msgstr "Ο ελεγκτής δήλωσε ότι είναι τύπου του οποίου η διαχείριση δεν γίνεται από το Odoo (πυρανίχνευσης, θερμοκρασίας, τροφοδοσίας ή εισόδων-εξόδων). Δεν έχει πόρτες εδώ και του αποστέλλεται μόνο η ερώτηση για το τι είναι."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "The controller was asked how many cards it holds, but its answers came damaged. Check the cable between the module and the controller. It is asked again tomorrow."
+msgstr "Ζητήθηκε από τον ελεγκτή ο αριθμός των καρτών που διατηρεί, αλλά οι απαντήσεις του έφτασαν αλλοιωμένες. Ελέγξτε το καλώδιο μεταξύ της μονάδας και του ελεγκτή. Θα ερωτηθεί ξανά αύριο."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "The controller was asked how many cards it holds, but the number did not arrive. A number shown on its form is from an earlier count. It is asked again tomorrow."
+msgstr "Ζητήθηκε από τον ελεγκτή ο αριθμός των καρτών που διατηρεί, αλλά ο αριθμός δεν έφτασε. Τυχόν αριθμός που εμφανίζεται στη φόρμα του προέρχεται από προηγούμενη καταμέτρηση. Θα ερωτηθεί ξανά αύριο."
 
 #. module: hr_rfid
 #. odoo-python
@@ -10877,6 +10926,11 @@ msgstr "Η συσκευή δεν έχει ακόμη ασφαλές κλειδί
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_online
 msgid "The device is currently connected in real time (activity within the last two heartbeat intervals). Computed from the time of the last real-time activity, not stored."
 msgstr "Η συσκευή είναι αυτή τη στιγμή συνδεδεμένη σε πραγματικό χρόνο (δραστηριότητα εντός των δύο τελευταίων διαστημάτων heartbeat). Υπολογίζεται από την ώρα της τελευταίας δραστηριότητας πραγματικού χρόνου, δεν αποθηκεύεται."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__cards_difference_told
+msgid "The difference in cards last written in the system events of the controller, so that the same one is not written every day. Back to zero when the cards are there or are reloaded."
+msgstr "Η διαφορά καρτών που καταγράφηκε τελευταία στα συμβάντα συστήματος του ελεγκτή, ώστε να μην καταγράφεται η ίδια κάθε ημέρα. Μηδενίζεται όταν οι κάρτες υπάρχουν ή επαναφορτώνονται."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12654,6 +12708,11 @@ msgstr "Η χρονική στιγμή του τελευταίου αιτήμα�
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__sent_at
 msgid "When the command was last handed to the module. A command that gets no answer shortly after that is handed over again, or closed as failed."
 msgstr "Η χρονική στιγμή που η εντολή παραδόθηκε τελευταία φορά στη μονάδα. Μια εντολή που δεν λαμβάνει απάντηση λίγο μετά από αυτήν παραδίδεται ξανά ή κλείνει ως αποτυχημένη."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__cards_counted_at
+msgid "When the controller last said how many cards it holds. A controller with doors is asked once a day and after its cards are reloaded. Empty until its first answer."
+msgstr "Πότε ανέφερε τελευταία φορά ο ελεγκτής πόσες κάρτες διατηρεί. Ένας ελεγκτής με πόρτες ερωτάται μία φορά την ημέρα και μετά την επαναφόρτωση των καρτών του. Κενό μέχρι την πρώτη του απάντηση."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since

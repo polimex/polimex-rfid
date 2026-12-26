@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-26 14:29\n"
+"PO-Revision-Date: 2026-12-26 15:58\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -2543,6 +2543,16 @@ msgid "Cards Count"
 msgstr "Kartenzahl"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__cards_counted_at
+msgid "Cards Counted On"
+msgstr "Karten gezählt am"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__cards_difference_told
+msgid "Cards Difference Told"
+msgstr "Gemeldete Kartendifferenz"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__7
 msgid "Cards Overflow"
 msgstr "Kartenüberlauf"
@@ -4060,6 +4070,11 @@ msgid "Detailed explanation of the error or event condition. Provides context fo
 msgstr "Detaillierte Erklärung des Fehlers oder der Ereignisbedingung. Bietet Kontext für die Fehlersuche bei Systemproblemen."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__cards_difference
+msgid "Difference in Cards"
+msgstr "Kartendifferenz"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_key_conflict
 msgid "Different Keys Received"
 msgstr "Abweichende Schlüssel empfangen"
@@ -5486,6 +5501,11 @@ msgstr "HR RFID: Kartenaktivierungsstatus prüfen"
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_check_module_presence_cron_ir_actions_server
 msgid "HR RFID: Check module presence"
 msgstr "HR RFID: Modulanwesenheit prüfen"
+
+#. module: hr_rfid
+#: model:ir.actions.server,name:hr_rfid.hr_rfid_count_cards_cron_ir_actions_server
+msgid "HR RFID: Count the cards in the controllers"
+msgstr "HR RFID: Karten in den Controllern zählen"
 
 #. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_write_holidays_cron_ir_actions_server
@@ -10668,6 +10688,11 @@ msgid "The card was reported lost. It stays off whatever happens to its dates, i
 msgstr "Die Karte wurde als verloren gemeldet. Sie bleibt inaktiv, was auch immer mit ihren Datumsangaben, ihrem Inhaber oder einer Abwesenheit geschieht, bis jemand auf „Karte gefunden“ klickt; danach verhält sie sich so, wie sie es getan hätte, wenn sie nicht verloren gegangen wäre."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__cards_difference
+msgid "The cards the controller holds less the cards that have access to its doors, when they were last counted. Below zero: cards are missing and their holders may not be let in. Above zero: the controller also holds cards without access. \"Reload cards\" in the Actions menu puts it right. Not shown while cards were still on their way to the controller."
+msgstr "Die Anzahl der Karten im Controller abzüglich der Anzahl der Karten, die Zutritt zu seinen Türen haben, Stand der letzten Zählung. Unter null: Es fehlen Karten, und ihren Inhabern wird möglicherweise der Zutritt verweigert. Über null: Der Controller enthält auch Karten ohne Zutritt. „Karten neu laden“ im Aktionsmenü behebt dies. Wird nicht angezeigt, solange noch Karten auf dem Weg zum Controller waren."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The clock of the controller is wrong. A card shown at it was answered, and its request is written with the time of the server."
@@ -10797,6 +10822,18 @@ msgstr "Der Controller hat gemeldet, wie seine Eingänge eingestellt sind. Bis d
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The controller holds %(held)s cards and should hold %(expected)s. Cards are missing, so their holders may not be let in. Press \"Reload cards\" in the Actions menu of the controller."
+msgstr "Der Controller enthält %(held)s Karten, sollte aber %(expected)s enthalten. Es fehlen Karten, sodass ihren Inhabern möglicherweise der Zutritt verweigert wird. Klicken Sie im Aktionsmenü des Controllers auf „Karten neu laden“."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The controller holds %(held)s cards and should hold %(expected)s. It also holds cards without access, and they may open its doors. Press \"Reload cards\" in the Actions menu of the controller."
+msgstr "Der Controller enthält %(held)s Karten, sollte aber %(expected)s enthalten. Er enthält auch Karten ohne Zutritt, und diese können möglicherweise seine Türen öffnen. Klicken Sie im Aktionsmenü des Controllers auf „Karten neu laden“."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The controller mode value is invalid. Please check it!"
 msgstr "Der Controller-Moduswert ist ungültig. Bitte überprüfen Sie ihn!"
 
@@ -10809,6 +10846,18 @@ msgstr "Der Controller der Tür kann einen zweiten Eintritt ohne Austritt verwei
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__not_managed
 msgid "The controller said it is of a type that is not managed from Odoo (fire, temperature, power or input-output). It has no doors here, and only the question what it is goes to it."
 msgstr "Der Controller hat gemeldet, dass er von einem Typ ist, der nicht von Odoo verwaltet wird (Brand, Temperatur, Stromversorgung oder Ein-/Ausgänge). Er hat hier keine Türen, und an ihn wird nur die Frage gesendet, was er ist."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "The controller was asked how many cards it holds, but its answers came damaged. Check the cable between the module and the controller. It is asked again tomorrow."
+msgstr "Der Controller wurde abgefragt, wie viele Karten er enthält, aber seine Antworten kamen beschädigt an. Prüfen Sie das Kabel zwischen dem Modul und dem Controller. Er wird morgen erneut abgefragt."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "The controller was asked how many cards it holds, but the number did not arrive. A number shown on its form is from an earlier count. It is asked again tomorrow."
+msgstr "Der Controller wurde abgefragt, wie viele Karten er enthält, aber die Anzahl ist nicht angekommen. Eine in seinem Formular angezeigte Anzahl stammt aus einer früheren Zählung. Er wird morgen erneut abgefragt."
 
 #. module: hr_rfid
 #. odoo-python
@@ -10877,6 +10926,11 @@ msgstr "Das Gerät hat noch keinen sicheren Schlüssel (leer oder der unsichere 
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_online
 msgid "The device is currently connected in real time (activity within the last two heartbeat intervals). Computed from the time of the last real-time activity, not stored."
 msgstr "Das Gerät ist derzeit in Echtzeit verbunden (Aktivität innerhalb der letzten zwei Heartbeat-Intervalle). Wird aus dem Zeitpunkt der letzten Echtzeitaktivität berechnet, nicht gespeichert."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__cards_difference_told
+msgid "The difference in cards last written in the system events of the controller, so that the same one is not written every day. Back to zero when the cards are there or are reloaded."
+msgstr "Die zuletzt in die Systemereignisse des Controllers geschriebene Kartendifferenz, damit dieselbe Differenz nicht jeden Tag erneut geschrieben wird. Wird auf null zurückgesetzt, wenn die Karten vorhanden sind oder neu geladen werden."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12649,6 +12703,11 @@ msgstr "Zeitpunkt, zu dem der Befehl zuletzt angefordert wurde: bei der Erstellu
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__sent_at
 msgid "When the command was last handed to the module. A command that gets no answer shortly after that is handed over again, or closed as failed."
 msgstr "Zeitpunkt, zu dem der Befehl dem Modul zuletzt übergeben wurde. Ein Befehl, der kurz danach keine Antwort erhält, wird erneut übergeben oder als fehlgeschlagen abgeschlossen."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__cards_counted_at
+msgid "When the controller last said how many cards it holds. A controller with doors is asked once a day and after its cards are reloaded. Empty until its first answer."
+msgstr "Zeitpunkt, zu dem der Controller zuletzt gemeldet hat, wie viele Karten er enthält. Ein Controller mit Türen wird einmal täglich und nach dem Neuladen seiner Karten abgefragt. Leer bis zu seiner ersten Antwort."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since

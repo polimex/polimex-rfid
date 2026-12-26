@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.18
+module_version: 19.0.2.38.19
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-26'
-source_digest: sha256:52059ffab4b7eabba7313fce5c0a6466104c44c1d55d34022394c0c296ad0093
+source_digest: sha256:17987e4fa931e969859bb3b184ceab068d9d1b71f3c819d86a91eb2e16e2b295
 depends:
 - hr
 - contacts
@@ -61,7 +61,7 @@ counts:
   views: 110
   access_rules: 82
   record_rules: 44
-  crons: 9
+  crons: 10
   images: 8
 images:
 - path: static/description/icon.png
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.18
+# RFID Access Control - `hr_rfid` v19.0.2.38.19
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.18`
+- **Version**: `19.0.2.38.19`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -531,6 +531,7 @@ access_group.emergency_open()
 - **"The controller cannot be switched to emergency from here..."** in a controller's system events, and **"Not all doors are open"** when an emergency group is switched on - a relay controller takes an emergency from Odoo with firmware 7.47 or newer. An older one keeps its doors as they are: open them on site, or have its firmware updated. An iCON50 takes none with any firmware and has no input for a fire alarm: its door is always opened on site.
 - **"The emergency signal changed. The controller is asked whether it ended; the doors stay open until it answers."** in a controller's system events - a relay controller for two readers reports the end of an emergency in the same words as its start. Odoo reads its state and switches the group off only when the controller says that the signal is gone. While it does not answer, it is asked again every few minutes.
 - **The cards are written again after a change of the mode of a controller** - a controller keeps the rights of a card by reader, and in another mode the same reader belongs to another door. Once the controller confirms the new mode, its cards are erased and then written for its doors as they are now, a portion at a time; until they are written, a card may not open. A line above the form of the controller says so while it lasts. Another change of the mode meanwhile starts from the beginning. Neither this nor **Reload cards** erases the passages the controller still keeps.
+- **"The controller holds ... cards and should hold ..."** in a controller's system events - once a day, and after its cards are reloaded, a controller with doors is asked how many cards it holds, and the answer is compared with the cards that have access to its doors. Fewer cards: somebody with access may stay outside. More cards: the controller still holds a card without access, and it may open a door. Press **Reload cards** in the Actions menu of the controller. The same difference is said once. The "Current status" tab shows how many cards it holds, when they were counted and the difference. Nothing is compared while cards are still on their way to the controller, and a module that is out of touch is not asked. The count cannot tell one card from another: as many missing as left over are not noticed.
 - **"The old cards were not erased from the controller, so they may still open its doors"** in a controller's system events - the controller did not confirm that its cards are gone. They are erased after a change of its mode, by **Reload cards**, and when a new controller is read for the first time. After a change of the mode the cards are not written over the old ones, because the old rights may open doors nobody was given; in the other two cases the cards already queued still go out and are added to them. Check the connection and press **Reload cards** in the Actions menu of the controller; the warning on its form goes away when the cards are erased.
 - **"The emergency was not switched on"** or **"The emergency was not switched off: the controller did not confirm it"** in a controller's system events - the controller refused the command or did not answer it. Go to its doors first: they may still be locked, or still be open. An emergency goes to the module before everything that waits for it, cards included, and is tried several times. Until the controller answers, "Waiting for an Answer" is shown on it and its group has both buttons, to switch the emergency on and off.
 - **"The controller has not confirmed the emergency yet"** or **"The controller has not confirmed the end of the emergency yet"** in a controller's system events - a minute has passed and the module has no connection, or its line to the controllers is in use by a program. Go to the doors: they may still be locked, or still be open. It is said once; the command keeps its place in the queue and goes out by itself, however late, so if the emergency is over by then, switch it off in Odoo too.
@@ -1296,7 +1297,7 @@ Python class `HrRfidCommands` in `models/hr_rfid_command.py:35`.  Model.  Inheri
   - touches: `hr.rfid.card.door.rel`
 - **`_next_waiting(self, webstack)`** - decorators: `@api.model`
   - The next command to hand to this module: the oldest one that waits.
-- *21 more not listed*
+- *23 more not listed*
 
 ### `hr.rfid.command` <a id='model-hr-rfid-command'></a>
 Python class `HrRfidCommandWs` in `models/hr_rfid_command_ws.py:34`.  Model.  Inherits: `hr.rfid.command`.
@@ -1408,6 +1409,9 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:152`.  Model.  Inheri
 | `refused_event_count` | Integer | Times Refused |  | ✓ | How many times in a row the module was told to keep that event. After the limit the event is accepted and written down in the system events as failed, so that the controller's other events can come. |
 | `max_cards_count` | Integer | Maximum Cards |  | ✓ | Maximum number of access cards this controller can store in its internal memory. Depends on the controller model and memory capacity. External DB mode bypasses this limit. |
 | `cards_count` | Integer | Cards Count |  | ✓ | Current number of access cards stored in the controller's memory. When this approaches the maximum, consider enabling external DB mode or removing unused cards. |
+| `cards_counted_at` | Datetime | Cards Counted On |  | ✓ | When the controller last said how many cards it holds. A controller with doors is asked once a day and after its cards are reloaded. Empty until its first answer. |
+| `cards_difference` | Integer | Difference in Cards |  | ✓ | The cards the controller holds less the cards that have access to its doors, when they were last counted. Below zero: cards are missing and their holders may not be let in. Above zero: the controller also holds cards without access. "Reload cards" in the Actions menu puts it right. Not shown while cards were still on their way to the controller. |
+| `cards_difference_told` | Integer | Cards Difference Told |  | ✓ | The difference in cards last written in the system events of the controller, so that the same one is not written every day. Back to zero when the cards are there or are reloaded. |
 | `max_events_count` | Integer | Maximum Events |  | ✓ | Maximum number of access events (card swipes, door openings, alarms) the controller can store before overwriting old events. Events should be regularly downloaded to prevent data loss. |
 | `hotel_readers` | Integer | Hotel readers |  | ✓ | Number of hotel-style card readers connected. These readers support card insertion detection and guest service buttons (e.g., "Do Not Disturb", "Make Up Room"). |
 | `hotel_readers_card_presence` | Integer | Hotel readers card presence |  | ✓ | Binary representation of which hotel readers currently have a card inserted. Each bit represents one reader: 1 = card present, 0 = no card. Used for energy saving systems. |
@@ -1477,10 +1481,9 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:152`.  Model.  Inheri
   - Write the cards of the controllers that have erased them, in portions: each is kept as soon as it is ready.
   - effects: `log_info`, `sudo`
   - touches: `ir.cron`
-- **`change_io_table(self, new_io_table, line=0, no_command=False, alarm_lines='')`** - decorators: `@api.private`
-  - :param alarm_lines: OUT8 of row 27, given only when the person changed it on a controller whose alarm lines are switched there
-  - effects: `raise:ValidationError`
-- *49 more not listed*
+- **`_cron_count_the_cards(self)`** - decorators: `@api.model`
+  - effects: `log_info`, `sudo`
+- *50 more not listed*
 
 ### `hr.rfid.ctrl.alarm` <a id='model-hr-rfid-ctrl-alarm'></a>
 Python class `HrRfidCtrlAlarm` in `models/hr_rfid_ctrl_alarm.py:7`.  Model.  Inherits: `mail.thread`, `balloon.mixin`, `hr.rfid.command.right.mixin`.  Description: *Controller Alarm Lines*.  Default order: `controller_id, line_number`.
@@ -2572,73 +2575,74 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`UNPROVISIONED_MODULE_KEY`** *(scalar)* = `'0000'`  - line 56
 - **`EVENT_ASKS_THE_SERVER`** *(scalar)* = `64`  - line 60
 - **`ROUTINE_COMMANDS`** *(collection)* = `('D7', 'B3')`  - line 64
-- **`ERROR_NO_ANSWER`** *(scalar)* = `'30'`  - line 67
-- **`ERROR_NOT_SENT`** *(scalar)* = `'32'`  - line 70
-- **`ERROR_NOT_BUILT`** *(scalar)* = `'4'`  - line 73
-- **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 74
-- **`ERROR_ANSWER_DAMAGED`** *(scalar)* = `'22'`  - line 78
-- **`ERROR_LINE_WRITES_FIRMWARE`** *(scalar)* = `'15'`  - line 83
-- **`ERROR_LINE_IS_BRIDGED`** *(scalar)* = `'23'`  - line 84
-- **`ERRORS_LINE_TAKEN`** *(collection)* = `(ERROR_LINE_WRITES_FIRMWARE, ERROR_LINE_IS_BRIDGED)`  - line 85
-- **`ERROR_NO_ROOM`** *(scalar)* = `'24'`  - line 88
-- **`LINE_TAKEN_PAUSE_S`** *(scalar)* = `60`  - line 90
-- **`ERROR_ANSWER_NOT_KEPT`** *(scalar)* = `'95'`  - line 97
-- **`READS_THAT_BRING_DATA`** *(collection)* = `('F0', 'F2', 'F3', 'F4', 'F6', 'F9', 'FB', 'FF', 'B3')`  - line 100
-- **`OUTPUT_STAYS_ON_AT_99_HW_VERSIONS`** *(collection)* = `('6', '8', '12')`  - line 107
-- **`OUTPUT_STAYS_ON`** *(scalar)* = `99`  - line 108
-- **`OUTPUT_TURNS_OVER`** *(scalar)* = `98`  - line 109
-- **`OUTPUT_LONGEST`** *(scalar)* = `255`  - line 110
-- **`OUTPUT_KEEPS_COUNTING_HW_VERSIONS`** *(collection)* = `('10', '11', '14', '17')`  - line 114
-- **`TURNSTILE_HW_VERSION`** *(scalar)* = `'9'`  - line 117
-- **`EMERGENCY_INPUT_BY_HW_VERSION`** *(collection)* = `{'9': (9, 747), '10': (10, 747), '11': (5, 746), '17': (9, 746)}`  - line 121
-- **`EMERGENCY_OUTPUT`** *(scalar)* = `99`  - line 124
-- **`EMERGENCY_FROM_ODOO_INPUT`** *(scalar)* = `14`  - line 125
-- **`EMERGENCY_COMMAND_START`** *(expression)* = `'%02X' % EMERGENCY_OUTPUT`  - line 127
-- **`NO_EMERGENCY_HW_VERSIONS`** *(collection)* = `('12',)`  - line 131
-- **`EMERGENCY_WAITS_S`** *(scalar)* = `60`  - line 134
-- **`RELAY_EMERGENCY_SINCE_BY_HW_VERSION`** *(collection)* = `{'31': 747}`  - line 140
-- **`RELAY_EMERGENCY_UNUSED_BYTES`** *(expression)* = `'00' * 12`  - line 141
-- **`RELAY_MODE_EMERGENCY_END_LIKE_START`** *(scalar)* = `2`  - line 144
-- **`EMERGENCY_END_TOLD_SINCE_BY_HW_VERSION`** *(collection)* = `{'6': 741, '8': 741, '10': 742, '11': 742, '17': 742, '22': 744, '31': 747}`  - line 150
-- **`CARDS_IN_A_PORTION`** *(scalar)* = `200`  - line 154
-- **`INPUTS_IN_A_MASK_BYTE`** *(scalar)* = `7`  - line 157
-- **`INPUT_MASK_BYTES`** *(scalar)* = `2`  - line 158
-- **`TURNSTILE_COUNTING_OUTPUT`** *(scalar)* = `3`  - line 159
-- **`ALARM_STATE_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('10', '14')`  - line 163
-- **`ALARM_STATE_IO_LINES`** *(collection)* = `(27, 28)`  - line 164
-- **`ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('14',)`  - line 167
-- **`ALARM_LINES_IO_LINE`** *(scalar)* = `27`  - line 168
-- **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 171
-- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 174
-- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 191
-- **`NO_OUTPUT_SCHEDULES_HW_VERSIONS`** *(collection)* = `(*VENDING_HW_VERSIONS, '25', '12')`  - line 196
-- **`OUTPUTS_WITH_SCHEDULE`** *(scalar)* = `8`  - line 198
-- **`HOTEL_HW_VERSIONS`** *(collection)* = `('13', '14')`  - line 204
-- **`INTERLOCK_MODE_BY_HW_VERSION`** *(collection)* = `{'10': 4, '11': 2, '17': 4}`  - line 209
-- **`NEW_CONTROLLER_NAME`** *(scalar)* = `'Controller'`  - line 211
-- **`NOT_MANAGED_HW_VERSIONS`** *(collection)* = `('18', '23', '24', '26', '34', '35')`  - line 214
-- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 221
-- **`RELAY_DUAL_PERSON_SINCE_BY_HW_VERSION`** *(collection)* = `{'31': 752}`  - line 224
-- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 233
-- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 240
-- **`WORKING_CARD_SCHEDULE_MAX`** *(collection)* = `{'9': 8, '11': 8, '13': 8}`  - line 245
-- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 256
-- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 257
-- **`TS_HOURS_LENGTH`** *(expression)* = `8 * 4 * 8`  - line 260
-- **`TS_HOLIDAY_ROW`** *(scalar)* = `7`  - line 261
-- **`HOLIDAY_LIST_NUMBER`** *(scalar)* = `8`  - line 266
-- **`HOLIDAYS_IN_A_LIST`** *(scalar)* = `32`  - line 267
-- **`NO_HOLIDAYS_HW_VERSIONS`** *(collection)* = `('12',)`  - line 269
-- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 278
-- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 279
-- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 280
-- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 284
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 285
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 778
-- **`TEMPERATURE_LIMITS_SIZE`** *(scalar)* = `7`  - line 838
-- **`TEMPERATURE_LIMITS_WITH_HUMIDITY`** *(scalar)* = `10`  - line 839
-- **`TEMPERATURE_LIMITS_SIZES`** *(collection)* = `(TEMPERATURE_LIMITS_SIZE, TEMPERATURE_LIMITS_WITH_HUMIDITY, 11, 12)`  - line 840
-- **`TEMPERATURE_LIMITS_SIZE_SINCE`** *(collection)* = `((747, 12), (745, 11))`  - line 843
+- **`HOW_MANY_CARDS`** *(scalar)* = `'000000000000'`  - line 66
+- **`ERROR_NO_ANSWER`** *(scalar)* = `'30'`  - line 69
+- **`ERROR_NOT_SENT`** *(scalar)* = `'32'`  - line 72
+- **`ERROR_NOT_BUILT`** *(scalar)* = `'4'`  - line 75
+- **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 76
+- **`ERROR_ANSWER_DAMAGED`** *(scalar)* = `'22'`  - line 80
+- **`ERROR_LINE_WRITES_FIRMWARE`** *(scalar)* = `'15'`  - line 85
+- **`ERROR_LINE_IS_BRIDGED`** *(scalar)* = `'23'`  - line 86
+- **`ERRORS_LINE_TAKEN`** *(collection)* = `(ERROR_LINE_WRITES_FIRMWARE, ERROR_LINE_IS_BRIDGED)`  - line 87
+- **`ERROR_NO_ROOM`** *(scalar)* = `'24'`  - line 90
+- **`LINE_TAKEN_PAUSE_S`** *(scalar)* = `60`  - line 92
+- **`ERROR_ANSWER_NOT_KEPT`** *(scalar)* = `'95'`  - line 99
+- **`READS_THAT_BRING_DATA`** *(collection)* = `('F0', 'F2', 'F3', 'F4', 'F6', 'F9', 'FB', 'FF', 'B3')`  - line 102
+- **`OUTPUT_STAYS_ON_AT_99_HW_VERSIONS`** *(collection)* = `('6', '8', '12')`  - line 109
+- **`OUTPUT_STAYS_ON`** *(scalar)* = `99`  - line 110
+- **`OUTPUT_TURNS_OVER`** *(scalar)* = `98`  - line 111
+- **`OUTPUT_LONGEST`** *(scalar)* = `255`  - line 112
+- **`OUTPUT_KEEPS_COUNTING_HW_VERSIONS`** *(collection)* = `('10', '11', '14', '17')`  - line 116
+- **`TURNSTILE_HW_VERSION`** *(scalar)* = `'9'`  - line 119
+- **`EMERGENCY_INPUT_BY_HW_VERSION`** *(collection)* = `{'9': (9, 747), '10': (10, 747), '11': (5, 746), '17': (9, 746)}`  - line 123
+- **`EMERGENCY_OUTPUT`** *(scalar)* = `99`  - line 126
+- **`EMERGENCY_FROM_ODOO_INPUT`** *(scalar)* = `14`  - line 127
+- **`EMERGENCY_COMMAND_START`** *(expression)* = `'%02X' % EMERGENCY_OUTPUT`  - line 129
+- **`NO_EMERGENCY_HW_VERSIONS`** *(collection)* = `('12',)`  - line 133
+- **`EMERGENCY_WAITS_S`** *(scalar)* = `60`  - line 136
+- **`RELAY_EMERGENCY_SINCE_BY_HW_VERSION`** *(collection)* = `{'31': 747}`  - line 142
+- **`RELAY_EMERGENCY_UNUSED_BYTES`** *(expression)* = `'00' * 12`  - line 143
+- **`RELAY_MODE_EMERGENCY_END_LIKE_START`** *(scalar)* = `2`  - line 146
+- **`EMERGENCY_END_TOLD_SINCE_BY_HW_VERSION`** *(collection)* = `{'6': 741, '8': 741, '10': 742, '11': 742, '17': 742, '22': 744, '31': 747}`  - line 152
+- **`CARDS_IN_A_PORTION`** *(scalar)* = `200`  - line 156
+- **`INPUTS_IN_A_MASK_BYTE`** *(scalar)* = `7`  - line 159
+- **`INPUT_MASK_BYTES`** *(scalar)* = `2`  - line 160
+- **`TURNSTILE_COUNTING_OUTPUT`** *(scalar)* = `3`  - line 161
+- **`ALARM_STATE_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('10', '14')`  - line 165
+- **`ALARM_STATE_IO_LINES`** *(collection)* = `(27, 28)`  - line 166
+- **`ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('14',)`  - line 169
+- **`ALARM_LINES_IO_LINE`** *(scalar)* = `27`  - line 170
+- **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 173
+- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 176
+- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 193
+- **`NO_OUTPUT_SCHEDULES_HW_VERSIONS`** *(collection)* = `(*VENDING_HW_VERSIONS, '25', '12')`  - line 198
+- **`OUTPUTS_WITH_SCHEDULE`** *(scalar)* = `8`  - line 200
+- **`HOTEL_HW_VERSIONS`** *(collection)* = `('13', '14')`  - line 206
+- **`INTERLOCK_MODE_BY_HW_VERSION`** *(collection)* = `{'10': 4, '11': 2, '17': 4}`  - line 211
+- **`NEW_CONTROLLER_NAME`** *(scalar)* = `'Controller'`  - line 213
+- **`NOT_MANAGED_HW_VERSIONS`** *(collection)* = `('18', '23', '24', '26', '34', '35')`  - line 216
+- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 223
+- **`RELAY_DUAL_PERSON_SINCE_BY_HW_VERSION`** *(collection)* = `{'31': 752}`  - line 226
+- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 235
+- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 242
+- **`WORKING_CARD_SCHEDULE_MAX`** *(collection)* = `{'9': 8, '11': 8, '13': 8}`  - line 247
+- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 258
+- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 259
+- **`TS_HOURS_LENGTH`** *(expression)* = `8 * 4 * 8`  - line 262
+- **`TS_HOLIDAY_ROW`** *(scalar)* = `7`  - line 263
+- **`HOLIDAY_LIST_NUMBER`** *(scalar)* = `8`  - line 268
+- **`HOLIDAYS_IN_A_LIST`** *(scalar)* = `32`  - line 269
+- **`NO_HOLIDAYS_HW_VERSIONS`** *(collection)* = `('12',)`  - line 271
+- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 280
+- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 281
+- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 282
+- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 286
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 287
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 780
+- **`TEMPERATURE_LIMITS_SIZE`** *(scalar)* = `7`  - line 840
+- **`TEMPERATURE_LIMITS_WITH_HUMIDITY`** *(scalar)* = `10`  - line 841
+- **`TEMPERATURE_LIMITS_SIZES`** *(collection)* = `(TEMPERATURE_LIMITS_SIZE, TEMPERATURE_LIMITS_WITH_HUMIDITY, 11, 12)`  - line 842
+- **`TEMPERATURE_LIMITS_SIZE_SINCE`** *(collection)* = `((747, 12), (745, 11))`  - line 845
 
 ### `models/barcode_pattern.py`
 
@@ -2785,20 +2789,20 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
 - **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:741`
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:781`
-- **`input_masks_from_bytes(data)`** - `controllers/polimex.py:790`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:783`
+- **`input_masks_from_bytes(data)`** - `controllers/polimex.py:792`
   - The first bytes of FB and DD as one number, input 1 in its lowest bit.
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:796`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:806`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:808`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:811`
-- **`get_status_temperature(digits)`** - `controllers/polimex.py:819`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:798`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:808`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:810`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:813`
+- **`get_status_temperature(digits)`** - `controllers/polimex.py:821`
   - The temperature of a status answer (B3): four decimal digits, tenths.
-- **`read_temperature_limits(data)`** - `controllers/polimex.py:845`
+- **`read_temperature_limits(data)`** - `controllers/polimex.py:847`
   - (high, low, hysteresis) of a B1 answer.
-- **`write_temperature_limits(high, low, hysteresis, size)`** - `controllers/polimex.py:853`
+- **`write_temperature_limits(high, low, hysteresis, size)`** - `controllers/polimex.py:855`
   - The data of the B1 command that sets them, `size` bytes long.
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:863`
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:865`
 - **`check_pattern(pattern)`** - `models/barcode_pattern.py:58`
   - Raise :class:`PatternTooSlow` for a pattern that may not finish.
 - **`_PatternWays.of_sequence(self, items, follow)`** - `models/barcode_pattern.py:195`
@@ -3394,14 +3398,15 @@ XML records seeded at install and scheduled actions.
 - **`hr_rfid_barcode_reprocess_cron`** (HR RFID: Barcode requests handled again) on `model_hr_rfid_barcode_exchange`, runs every 10 minutes, active=True
 - **`hr_rfid_write_holidays_cron`** (HR RFID: Public holidays in the controllers) on `model_hr_rfid_ctrl`, runs every 1 days, active=True
 - **`hr_rfid_write_cards_cron`** (HR RFID: Cards of a controller in a new mode) on `model_hr_rfid_ctrl`, runs every 1 hours, active=True
+- **`hr_rfid_count_cards_cron`** (HR RFID: Count the cards in the controllers) on `model_hr_rfid_ctrl`, runs every 1 days, active=True
 
 ### Data records summary
 
 - `ir.actions.act_window`: 48 record(s)
 - `hr.rfid.event.user`: 11 record(s)
 - `hr.rfid.card.type`: 10 record(s)
+- `ir.cron`: 10 record(s)
 - `ir.actions.server`: 10 record(s)
-- `ir.cron`: 9 record(s)
 - `hr.rfid.card`: 7 record(s)
 - `onboarding.onboarding.step`: 5 record(s)
 - `hr.rfid.access.group.employee.rel`: 5 record(s)
@@ -3442,7 +3447,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.report_assets_common`, `web.report_assets_pdf`, `web.assets_unit_tests` (tests only), `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (23): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/department_default_group_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/lists_open_from_hardware_tour.js`, `static/tests/tours/lost_card_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/module_is_replaced_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/public_holidays_tour.js`, `static/tests/tours/realtime_channel_tour.js`
+**Other static JS/SCSS loaded by these bundles** (24): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/cards_are_counted_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/department_default_group_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/lists_open_from_hardware_tour.js`, `static/tests/tours/lost_card_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/module_is_replaced_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/public_holidays_tour.js`
 
 
 
@@ -3756,6 +3761,16 @@ controllers - for whoever maintains or supports this module.
     such idle access gives; a schedule left from an earlier holder is corrected
     by "Reload cards" on the controller or by the next change of the card.
 
+- **`hr.rfid.ctrl._cards_were_counted(count)`**
+  - The answer to F2 at position 0: the number of records in the card table, on
+    every model with cards. Asked by `_ask_how_many_cards()` from the daily
+    `_cron_count_the_cards()`, from "Reload cards" and after the last portion of
+    a renewal. Compared with `_cards_it_should_hold()` (distinct cards of
+    `hr.rfid.card.door.rel` for the doors of the controller) only when no D1 and
+    no erasing waits; `cards_difference_told` keeps the difference last reported,
+    so the same one is reported once and again after a reload that did not help. A temperature controller answers the same question
+    with the number of its sensors and is not compared.
+
 - **`hr.rfid.access.group.door.rel._check_schedule_fits_the_controller()`**
   - Refuses a schedule above what the door's controller holds for a card: `hr.rfid.ctrl._card_schedule_max()` from `controllers/polimex.py` `CARD_SCHEDULE_MAX` (protocol D47: iCON130/iCON180/hotel 0-3, iCON110/iCON115/turnstile 0-15, others no known limit). The controller would otherwise refuse the whole card write (e=4). A new choice on an iCON115 (hotel too) or a turnstile is held to 0-8 (`_working_card_schedule_max()`, `WORKING_CARD_SCHEDULE_MAX`): they take 9-15 and do not keep their hours; what a transfer brings is held to 0-15. A controller that refuses a card anyway is explained in its system events by `hr.rfid.command._explain_a_refused_card_schedule()` (D1 with error 4 and a schedule above the limit).
 - **`hr.rfid.card.door.rel.get_ts_code_string()`**
@@ -3926,13 +3941,13 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Why this is here?!
 
-**TODO** in `models/hr_rfid_command.py:783`
+**TODO** in `models/hr_rfid_command.py:782`
 
 > Why this is here?!
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:2477`
+**TODO** in `models/hr_rfid_ctrl.py:2585`
 
 > Check if result is usless and delete command as previos function
 
@@ -4108,6 +4123,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:52059ffab4b7eabba7313fce5c0a6466104c44c1d55d34022394c0c296ad0093`
-- Generated at: `2026-12-26T12:41:47+00:00`
+- Source digest: `sha256:17987e4fa931e969859bb3b184ceab068d9d1b71f3c819d86a91eb2e16e2b295`
+- Generated at: `2026-12-26T14:11:00+00:00`
 - Generator: `polimex_module_knowledge`

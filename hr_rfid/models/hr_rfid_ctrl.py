@@ -502,6 +502,28 @@ class HrRfidController(models.Model):
         help='Current number of access cards stored in the controller\'s memory. When this approaches the maximum, consider enabling external DB mode or removing unused cards.',
         default=0
     )
+    cards_counted_at = fields.Datetime(
+        string='Cards Counted On',
+        readonly=True,
+        copy=False,
+        help='When the controller last said how many cards it holds. A controller with doors is asked once a day '
+             'and after its cards are reloaded. Empty until its first answer.',
+    )
+    cards_difference = fields.Integer(
+        string='Difference in Cards',
+        readonly=True,
+        copy=False,
+        help='The cards the controller holds less the cards that have access to its doors, when they were last '
+             'counted. Below zero: cards are missing and their holders may not be let in. Above zero: the '
+             'controller also holds cards without access. "Reload cards" in the Actions menu puts it right. Not '
+             'shown while cards were still on their way to the controller.',
+    )
+    cards_difference_told = fields.Integer(
+        readonly=True,
+        copy=False,
+        help='The difference in cards last written in the system events of the controller, so that the same one is '
+             'not written every day. Back to zero when the cards are there or are reloaded.',
+    )
 
     max_events_count = fields.Integer(
         string='Maximum Events',
@@ -1067,6 +1089,7 @@ class HrRfidController(models.Model):
                 c._base_command('DC', '0303')
                 for door in c.door_ids:
                     Rel.reload_door_rels(door)
+                c._ask_how_many_cards(renewed=True)
         return self.balloon_success(
             title=_("Controller cards reload"),
             message=_("This will take time. For more information check controller's commands")
@@ -1085,7 +1108,7 @@ class HrRfidController(models.Model):
             self.env['hr.rfid.command'].sudo().search([
                 ('controller_id', '=', c.id), ('status', '=', 'Wait'),
                 '|', '&', ('cmd', '=', 'D1'), ('rights_mask', '!=', False),
-                '&', ('cmd', '=', 'DC'), ('cmd_data', '=', '0303'),
+                '&', *self.env['hr.rfid.command']._erasing_domain(),
             ]).unlink()
             c.write({'cards_rewrite': 'erasing', 'cards_written_to': 0})
             c.with_context(rfid_only_queue=True).delete_all_cards_cmd()
@@ -1197,7 +1220,92 @@ class HrRfidController(models.Model):
                     'Card %(card)s was not written to the controller, so it does not open its doors. Check the '
                     'card and its access groups, then press "Reload cards" in the Actions menu of the controller.',
                     card=card.internal_number))
+        self._ask_how_many_cards(renewed=True)
         self.webstack_id._ws_publish_next_command()
+
+    @api.model
+    def _cron_count_the_cards(self):
+        controllers = self.sudo().search([
+            ('webstack_id.active', '=', True), ('webstack_id.last_update', '=', True),
+        ])
+        for module, of_it in controllers.grouped('webstack_id').items():
+            try:
+                with self.env.cr.savepoint():
+                    of_it._ask_how_many_cards()
+            except polimex.RUN_AGAIN_ERRORS as error:
+                _logger.info(
+                    'The cards behind module %s are counted tomorrow: it was changed meanwhile (%s).',
+                    module.id, error)
+
+    def _ask_how_many_cards(self, renewed=False):
+        """Behind all that waits for the controller, so the cards on their way are counted.
+
+        :param renewed: its cards were just written again; a difference left
+            after that is news, also when it is the same
+        """
+        asked = self.sudo().filtered(
+            lambda c: c._keeps_cards_for_its_doors() and not c._cards_are_being_renewed())
+        if renewed:
+            # A question that waits stands before the cards just queued.
+            self.env['hr.rfid.command'].sudo().search([
+                ('controller_id', 'in', asked.ids), ('status', '=', 'Wait'),
+                *self.env['hr.rfid.command']._how_many_cards_domain(),
+            ]).unlink()
+            asked.cards_difference_told = 0
+        asked.with_context(rfid_only_queue=True).read_cards_cmd()
+
+    def _cards_were_counted(self, count):
+        """The controller said how many cards it holds.
+
+        It is compared with the cards that should be there only when none is on
+        its way. A difference is told once, not at every count.
+        """
+        self.ensure_one()
+        keeps_cards = self._keeps_cards_for_its_doors()
+        compared = keeps_cards and not self._cards_are_being_renewed() and not self._cards_are_on_their_way()
+        expected = self._cards_it_should_hold() if compared else count
+        difference = count - expected
+        told = self.cards_difference_told
+        values = {'cards_count': count, 'cards_counted_at': fields.Datetime.now()}
+        # Written only when changed: the open screens are refreshed by it.
+        if difference != self.cards_difference:
+            values['cards_difference'] = difference
+        if difference != told and (compared or not keeps_cards):
+            values['cards_difference_told'] = difference
+        self.write(values)
+        if not compared or difference == told:
+            return
+        if difference < 0:
+            self.report_sys_ev(self.env._(
+                'The controller holds %(held)s cards and should hold %(expected)s. Cards are missing, so their '
+                'holders may not be let in. Press "Reload cards" in the Actions menu of the controller.',
+                held=count, expected=expected))
+        elif difference:
+            self.report_sys_ev(self.env._(
+                'The controller holds %(held)s cards and should hold %(expected)s. It also holds cards without '
+                'access, and they may open its doors. Press "Reload cards" in the Actions menu of the controller.',
+                held=count, expected=expected))
+
+    def _cards_are_being_renewed(self):
+        """Not when they could not be erased: nothing more is on its way then."""
+        self.ensure_one()
+        return self.cards_rewrite in ('erasing', 'writing')
+
+    def _cards_are_on_their_way(self):
+        self.ensure_one()
+        return bool(self.env['hr.rfid.command'].sudo().search_count([
+            ('controller_id', '=', self.id), ('status', 'in', ('Wait', 'Process')),
+            '|', ('cmd', '=', 'D1'), '&', *self.env['hr.rfid.command']._erasing_domain(),
+        ], limit=1))
+
+    def _cards_it_should_hold(self):
+        """A card with several doors of the controller is one record in it."""
+        self.ensure_one()
+        # A door without a reader gets no cards; a relay needs none of its own.
+        doors = self.door_ids if self.is_relay_ctrl() else self.door_ids.filtered('reader_ids')
+        [(cards,)] = self.env['hr.rfid.card.door.rel'].sudo()._read_group(
+            [('door_id', 'in', doors.ids)], aggregates=['card_id:count_distinct'])
+        return cards
 
     def _get_alarm_line_state(self, zone_number):
         self.ensure_one()

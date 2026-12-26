@@ -698,8 +698,7 @@ class HrRfidCommands(models.Model):
         commands = self.with_user(SUPERUSER_ID)
         # What waits ahead of an erasing of all cards is erased with them.
         erasing = commands.search([
-            ('cmd', '=', 'DC'),
-            ('cmd_data', '=', '0303'),
+            *self._erasing_domain(),
             ('status', 'in', ('Wait', 'Process')),
             ('controller_id', '=', ctrl.id),
             ('webstack_id', '=', ctrl.webstack_id.id),
@@ -1213,6 +1212,7 @@ class HrRfidCommands(models.Model):
                 'cmd_data': self.cmd_data,
                 'alarm_delays_asked': self.alarm_delays_asked,
                 'retries': self.retries + 1,
+                'asked_at': self.asked_at,
             }])
         self.write({
             'status': 'Failure',
@@ -1258,7 +1258,9 @@ class HrRfidCommands(models.Model):
         # Only a command that is still open: one already finished is not
         # closed, or reported, a second time.
         for command in self.filtered(lambda c: c.status in ('Wait', 'Process')):
-            routine = command.cmd in polimex.ROUTINE_COMMANDS
+            # Asked every day too.
+            count = command._asks_how_many_cards()
+            routine = count or command.cmd in polimex.ROUTINE_COMMANDS
             was_answering = command._controller_was_answering(error)
             command.write({
                 'status': 'Failure',
@@ -1269,7 +1271,15 @@ class HrRfidCommands(models.Model):
                 continue
             attempts = command.retries + 1
             what = cmd_names.get(command.cmd, command.cmd)
-            if error == polimex.ERROR_ANSWER_NOT_KEPT:
+            if count and error == polimex.ERROR_ANSWER_NOT_KEPT:
+                description = self.env._(
+                    'The controller was asked how many cards it holds, but the number did not arrive. A number '
+                    'shown on its form is from an earlier count. It is asked again tomorrow.')
+            elif count and error == polimex.ERROR_ANSWER_DAMAGED:
+                description = self.env._(
+                    'The controller was asked how many cards it holds, but its answers came damaged. Check the '
+                    'cable between the module and the controller. It is asked again tomorrow.')
+            elif error == polimex.ERROR_ANSWER_NOT_KEPT:
                 description = self.env._(
                     '"%(command)s" was answered without the data after '
                     '%(attempts)d attempts, so what is shown here about the '
@@ -1355,14 +1365,19 @@ class HrRfidCommands(models.Model):
             that a controller that goes silent after it is still reported
         """
         self.ensure_one()
-        previous = self.sudo().search([
+        before = [
             ('controller_id', '=', self.controller_id.id),
             ('id', '<', self.id),
             ('status', 'in', ('Success', 'Failure')),
-        ], order='id desc', limit=1)
+        ]
         alike = (polimex.ERROR_NO_ANSWER, polimex.ERROR_CONTROLLER_SILENT)
         if error in (polimex.ERROR_ANSWER_NOT_KEPT, polimex.ERROR_ANSWER_DAMAGED):
             alike = (error,)
+            if self._asks_how_many_cards():
+                # Compared with how the count before this one ended: its own
+                # earlier attempts were asked at the same moment.
+                before += [*self._how_many_cards_domain(), ('asked_at', '<', self.asked_at)]
+        previous = self.sudo().search(before, order='id desc', limit=1)
         return not (previous.status == 'Failure' and previous.error in alike)
 
     @api.model
@@ -1545,6 +1560,20 @@ class HrRfidCommands(models.Model):
             ])
         return self._setting_the_same(self._as_asked(), [('id', '>', self.id)])
 
+    @api.model
+    def _erasing_domain(self):
+        return [('cmd', '=', 'DC'), ('cmd_data', '=', '0303')]
+
+    @api.model
+    def _how_many_cards_domain(self):
+        return [('cmd', '=', 'F2'), ('cmd_data', '=', polimex.HOW_MANY_CARDS)]
+
+    def _asks_how_many_cards(self):
+        """Not of a temperature controller, which answers with its sensors."""
+        self.ensure_one()
+        return bool(self.filtered_domain(self._how_many_cards_domain())) \
+            and self.controller_id._keeps_cards_for_its_doors()
+
     def _erases_the_cards(self):
         return self.cmd == 'DC' and self.cmd_data == '0303'
 
@@ -1554,8 +1583,7 @@ class HrRfidCommands(models.Model):
         return self.sudo().search([
             ('id', '>', self.id),
             ('controller_id', '=', self.controller_id.id),
-            ('cmd', '=', 'DC'),
-            ('cmd_data', '=', '0303'),
+            *self._erasing_domain(),
         ], limit=1)
 
     def _its_failure_is_told_apart(self):

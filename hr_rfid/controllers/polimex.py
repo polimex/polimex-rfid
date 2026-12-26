@@ -62,6 +62,8 @@ EVENT_ASKS_THE_SERVER = 64
 #: them, so each is handed over once and never sent again - a controller that
 #: does not answer them holds the queue for one turn, not for six.
 ROUTINE_COMMANDS = ('D7', 'B3')
+#: The data of F2 that asks how many cards the controller holds.
+HOW_MANY_CARDS = '000000000000'
 #: Reasons a command is closed for, from hr.rfid.command.errors: the module
 #: never came back with an answer / it said the controller stayed silent.
 ERROR_NO_ANSWER = '30'

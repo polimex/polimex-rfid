@@ -133,7 +133,9 @@
                                         <div>
                                             <field name="system_voltage" readonly="1" class="oe_inline"/> <span class="oe_grey p-2">VDC</span>
                                         </div>
-                                        <field name="cards_count" readonly="1"/>
+                                        <field name="cards_count" readonly="1" invisible="not cards_counted_at"/>
+                                        <field name="cards_counted_at" invisible="not cards_counted_at"/>
+                                        <field name="cards_difference" decoration-danger="1" invisible="not cards_difference"/>
                                     </group>
                                 </group>
                             </page>
@@ -487,7 +489,7 @@
             <field name="model_id" ref="hr_rfid.model_hr_rfid_ctrl"/>
             <field name="type">ir.actions.server</field>
             <field name="state">code</field>
-            <field name="code">record.button_reload_cards()</field>
+            <field name="code">action = record.button_reload_cards()</field>
             <field name="group_ids" eval="[Command.set([ref('hr_rfid.hr_rfid_group_officer')])]"/>
             <field name="binding_model_id" ref="hr_rfid.model_hr_rfid_ctrl"/>
             <field name="binding_view_types">form</field>

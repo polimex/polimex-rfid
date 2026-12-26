@@ -228,6 +228,16 @@ controllers - for whoever maintains or supports this module.
     such idle access gives; a schedule left from an earlier holder is corrected
     by "Reload cards" on the controller or by the next change of the card.
 
+- **`hr.rfid.ctrl._cards_were_counted(count)`**
+  - The answer to F2 at position 0: the number of records in the card table, on
+    every model with cards. Asked by `_ask_how_many_cards()` from the daily
+    `_cron_count_the_cards()`, from "Reload cards" and after the last portion of
+    a renewal. Compared with `_cards_it_should_hold()` (distinct cards of
+    `hr.rfid.card.door.rel` for the doors of the controller) only when no D1 and
+    no erasing waits; `cards_difference_told` keeps the difference last reported,
+    so the same one is reported once and again after a reload that did not help. A temperature controller answers the same question
+    with the number of its sensors and is not compared.
+
 - **`hr.rfid.access.group.door.rel._check_schedule_fits_the_controller()`**
   - Refuses a schedule above what the door's controller holds for a card: `hr.rfid.ctrl._card_schedule_max()` from `controllers/polimex.py` `CARD_SCHEDULE_MAX` (protocol D47: iCON130/iCON180/hotel 0-3, iCON110/iCON115/turnstile 0-15, others no known limit). The controller would otherwise refuse the whole card write (e=4). A new choice on an iCON115 (hotel too) or a turnstile is held to 0-8 (`_working_card_schedule_max()`, `WORKING_CARD_SCHEDULE_MAX`): they take 9-15 and do not keep their hours; what a transfer brings is held to 0-15. A controller that refuses a card anyway is explained in its system events by `hr.rfid.command._explain_a_refused_card_schedule()` (D1 with error 4 and a schedule above the limit).
 - **`hr.rfid.card.door.rel.get_ts_code_string()`**
