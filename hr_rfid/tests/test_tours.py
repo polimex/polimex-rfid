@@ -158,6 +158,24 @@ class TestHrRfidTours(HttpCase):
         self.assertTrue(module.ws_enabled)
         self.assertEqual(identity.allowed_by_id.login, "approval_tour_officer")
 
+    def test_a_schedule_that_does_not_work_is_refused_on_the_screen(self):
+        """An administrator gives a door of an iCON115 schedule 9: refused with
+        the numbers that work, and with schedule 8 the door is added."""
+        self.controller.hw_version = "11"
+        for number in (8, 9):
+            schedule = self.env["hr.rfid.time.schedule"].search([("number", "=", number)], limit=1)
+            schedule.name = "NineTour %d" % number
+        group = self.env["hr.rfid.access.group"].create({
+            "name": "NineTour Group", "company_id": self.company.id,
+        })
+        self.start_tour(
+            f"/odoo/action-hr_rfid.hr_rfid_access_group_action/{group.id}",
+            "hr_rfid_schedule_that_does_not_work_tour",
+            login="admin",
+        )
+        self.assertEqual(group.door_ids.door_id, self.door)
+        self.assertEqual(group.door_ids.time_schedule_id.number, 8)
+
     def test_access_group_add_door_tour(self):
         """Process 2: admin creates an Access Group and attaches a door."""
         before = self.env["hr.rfid.access.group"].search_count([

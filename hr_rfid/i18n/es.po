@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-26 02:35\n"
+"PO-Revision-Date: 2026-12-26 14:50\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -2224,6 +2224,11 @@ msgid "Calls With a Wrong Key"
 msgstr "Llamadas con una clave errónea"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__can_dual_person_mode
+msgid "Can Ask for Two Persons"
+msgstr "Puede requerir dos personas"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_validator__can_be_changed
 msgid "Can Be Changed"
 msgstr "Se puede modificar"
@@ -2410,12 +2415,6 @@ msgstr "Tarjeta y Código de Trabajo"
 #: model:ir.model,name:hr_rfid.model_hr_rfid_card_door_rel
 msgid "Card and door relation model"
 msgstr "Modelo de relación entre tarjeta y puerta"
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid "Card count in controller and DB are different. Reload cards to solve the problem"
-msgstr "La cantidad de tarjetas en el controlador y la base de datos son diferentes. Recargue las tarjetas para resolver el problema"
 
 #. module: hr_rfid
 #. odoo-python
@@ -5714,6 +5713,11 @@ msgid "How many barcode scans of this module are recorded. Computed from the bar
 msgstr "Cuántas lecturas de códigos de barras de este módulo están registradas. Se calcula a partir de las lecturas de códigos de barras."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__temperature_limits_size
+msgid "How many bytes this controller uses for its temperature limits, as it last answered. Its firmware decides it, and the limits are sent back to it the same way. Zero until the controller has been asked for its limits."
+msgstr "Cuántos bytes utiliza este controlador para sus límites de temperatura, según su última respuesta. Lo determina su firmware, y los límites se le envían de vuelta de la misma forma. Es cero hasta que se le hayan solicitado sus límites al controlador."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__contact_count
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__contact_count
 msgid "How many contacts (visitors, contractors) are given this group directly, e.g. 4."
@@ -6608,6 +6612,11 @@ msgstr "Última vez que este módulo se comunicó con Odoo. Si fue hace más de 
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__turnstile_no_turn_reported_at
 msgid "Last told it does not report the arms"
 msgstr "Último aviso de que no informa de los brazos"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__temperature_limits_size
+msgid "Length of the Temperature Limits"
+msgstr "Longitud de los límites de temperatura"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__line_number
@@ -11093,6 +11102,11 @@ msgid "The life time of events is a number of days. Enter 0 to keep all events."
 msgstr "El tiempo de vida de los eventos es un número de días. Introduzca 0 para conservar todos los eventos."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__can_dual_person_mode
+msgid "The model and the firmware of this controller can open a door only for two persons together. Computed from the two; Dual Person Mode is offered only then."
+msgstr "El modelo y el firmware de este controlador pueden abrir una puerta solo para dos personas juntas. Se calcula a partir de ambos; el Modo de Doble Persona se ofrece únicamente en ese caso."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_cloud_use
 msgid "The module asks Odoo about the codes it does not know itself, as the module reports it."
 msgstr "El módulo consulta a Odoo sobre los códigos que no conoce por sí mismo, según informa el módulo."
@@ -12003,8 +12017,8 @@ msgstr "Torniquete"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__dual_person_mode
-msgid "Two authorized persons must badge within a short time for the door to open, for high-security areas like server rooms or vaults. Available on iCON130 (firmware 7.36 or newer)."
-msgstr "Dos personas autorizadas deben presentar su credencial en un breve intervalo de tiempo para que la puerta se abra, para áreas de alta seguridad como salas de servidores o cámaras acorazadas. Disponible en iCON130 (firmware 7.36 o posterior)."
+msgid "Two authorized persons must badge within a short time for the door to open, for high-security areas like server rooms or vaults. Available on iCON130 (firmware 7.36 or newer) and on the relay iCON115 (firmware 7.52 or newer)."
+msgstr "Dos personas autorizadas deben presentar su insignia en un breve intervalo de tiempo para que la puerta se abra, para zonas de alta seguridad como salas de servidores o cámaras acorazadas. Disponible en iCON130 (firmware 7.36 o posterior) y en el iCON115 de relés (firmware 7.52 o posterior)."
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_4__2

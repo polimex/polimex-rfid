@@ -1772,10 +1772,9 @@ class HrRfidWebstack(models.Model):
         if response['c'] == 'B1':
             if response['d'] != '00':
                 # '01 0400 0050 0010'
-                high_temp = polimex.get_temperature(int(response['d'][2:4]), int(response['d'][4:6]))
-                low_temp = polimex.get_temperature(int(response['d'][6:8]), int(response['d'][8:10]))
-                hyst = polimex.get_temperature(int(response['d'][10:12]), int(response['d'][12:14]))
+                high_temp, low_temp, hyst = polimex.read_temperature_limits(response['d'])
                 controller.with_context(readed=True).write({
+                    'temperature_limits_size': len(response['d']) // 2,
                     'high_temperature': high_temp,
                     'low_temperature': low_temp,
                     'hysteresis': hyst
@@ -1788,7 +1787,7 @@ class HrRfidWebstack(models.Model):
             output_states = (int(data[4:6], 16) & 0x7f) + ((int(data[6:8], 16) & 0x7f) << 7)
             usys = [int(data[8:10], 16), int(data[10:12], 16)]
             uin = [int(data[12:14], 16), int(data[14:16], 16)]
-            temperature = (lambda x: int(x, 10) if x.isdigit() else 0)(data[16:20])
+            temperature = polimex.get_status_temperature(data[16:20])
             humidity = (lambda x: int(x, 10) if x.isdigit() else 0)(data[20:24])
             Z1 = int(data[24:26], 16)
             Z2 = int(data[26:28], 16)
@@ -1802,11 +1801,6 @@ class HrRfidWebstack(models.Model):
                   + int(data[40:42], 16)
 
             hotel = [int(data[42:44], 16), int(data[44:46], 16), int(data[46:48], 16)]
-
-            if temperature >= 1000:
-                temperature -= 1000
-                temperature *= -1
-            temperature /= 10
 
             humidity /= 10
 
@@ -1861,30 +1855,20 @@ class HrRfidWebstack(models.Model):
                     't': temperature,
                     'h': humidity,
                 })
-        if response['c'] == 'D1':
-            # 00 00 00 00 01
-            if not controller.is_temperature_ctrl:
-                controller.cards_count = polimex.bytes_to_num(response['d'], 0, 5)
-                db_count = [d.card_rel_id for d in controller.door_ids]
-                waiting_cmd = self.env['hr.rfid.command'].search_count(
-                    [('controller_id', '=', controller.id), ('status', '=', 'Wait')]) == 0
-                if db_count != controller.cards_count and waiting_cmd:
-                    controller.report_sys_ev(
-                        _('Card count in controller and DB are different. Reload cards to solve the problem'),
-                        post_data=post_data)
         # A relay controller's DB is not "output N to state S": it is 0x1F
         # (reader and relay mask), 0x40, the answer to a card it asked about
         # (event 64), or its emergency - and it answers with no data.
         if response['c'] == 'DB' and command._is_emergency():
             controller._emergency_was_switched(command)
         elif response['c'] == 'DB' and not controller.is_relay_ctrl():
-            # 00 00 00 00 01
-            out_num = polimex.bytes_to_num(response['d'], 0, 1)
-            out_state = polimex.bytes_to_num(response['d'], 2, 1)
-            out_timer = len(response['d']) == 6
+            # Which output, which way and for how long is what the command said:
+            # the answer has no time, and an iCON130 mixes the other two in it
+            # (11 is output 1, switched on).
+            told = command.cmd_data or response['d']
+            out_num, out_state = int(told[:2], 16), int(told[2:4], 16)
             if out_num == polimex.EMERGENCY_OUTPUT:
                 controller._update_input_state(polimex.EMERGENCY_FROM_ODOO_INPUT, out_state)
-            elif not out_timer:
-                controller._update_output_state(out_num, out_state)
+            else:
+                controller._output_was_switched(out_num, out_state, int(told[4:6] or '0', 16))
 
         return not direct_cmd and self.check_for_unsent_cmd(200)

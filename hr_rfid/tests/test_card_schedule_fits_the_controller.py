@@ -241,19 +241,39 @@ class TestCardScheduleFitsTheController(RFIDAppCase):
         rel = self._group_on(door, self._schedule(3))
         self.assertEqual(rel.time_schedule_id.number, 3)
 
-    def test_an_icon115_on_another_build_takes_schedule_15(self):
+    def test_an_icon115_on_another_build_takes_schedule_8(self):
         """NEGATIVE: the limit is of builds 7.44 and 7.46, not of the model."""
         for sw_version, ctrl_id in (("738", 104), ("745", 105), ("747", 106)):
             door = self._door_on("11", ctrl_id, sw_version=sw_version)
-            rel = self._group_on(door, self._schedule(15))
-            self.assertEqual(rel.time_schedule_id.number, 15, sw_version)
+            rel = self._group_on(door, self._schedule(8))
+            self.assertEqual(rel.time_schedule_id.number, 8, sw_version)
 
-    def test_a_hotel_icon115_takes_schedule_15(self):
-        """NEGATIVE: the hotel iCON115 holds 0-15 like the iCON115."""
-        door = self._door_on("13", 107)
-        self.assertEqual(door.controller_id._card_schedule_max(), 15)
-        rel = self._group_on(door, self._schedule(15))
-        self.assertEqual(rel.time_schedule_id.number, 15)
+    def test_a_schedule_that_does_not_work_there_is_not_chosen(self):
+        """The iCON115 (and its hotel one) and the turnstile take schedules 9-15
+        and do not carry them out: in the first the hours never end. The person
+        choosing one is told the numbers that work."""
+        for hw_version, ctrl_id in (("11", 124), ("13", 107), ("9", 125)):
+            door = self._door_on(hw_version, ctrl_id, sw_version="747")
+            self.assertEqual(door.controller_id._card_schedule_max(), 15)
+            with self.assertRaises(exceptions.ValidationError) as refused:
+                self._group_on(door, self._schedule(9))
+            self.assertIn("0 to 8", str(refused.exception))
+            rel = self._group_on(door, self._schedule(8))
+            self.assertEqual(rel.time_schedule_id.number, 8, hw_version)
+
+    def test_a_transfer_brings_the_schedule_the_site_has(self):
+        """NEGATIVE: nobody is choosing it now, so the transfer is not stopped."""
+        door = self._door_on("11", 126, sw_version="747")
+        quiet = self.env["hr.rfid.access.group"].with_context(no_hardware_commands=True)
+        group = quiet.create({"name": "Brought", "company_id": self.test_company_id})
+        rel = quiet.env["hr.rfid.access.group.door.rel"].create(
+            {
+                "access_group_id": group.id,
+                "door_id": door.id,
+                "time_schedule_id": self._schedule(9).id,
+            }
+        )
+        self.assertEqual(rel.time_schedule_id.number, 9)
 
     def test_the_two_doors_of_an_icon115_on_7_44_take_one_schedule(self):
         """The second reader is checked against the first one's schedule, so a

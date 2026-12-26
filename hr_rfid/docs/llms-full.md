@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.17
+module_version: 19.0.2.38.18
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-26'
-source_digest: sha256:ec7c92f341fcc126ed777d713bf77c6da5e5e7122173b98bb32c87ae28dd7de9
+source_digest: sha256:52059ffab4b7eabba7313fce5c0a6466104c44c1d55d34022394c0c296ad0093
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.17
+# RFID Access Control - `hr_rfid` v19.0.2.38.18
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.17`
+- **Version**: `19.0.2.38.18`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -505,7 +505,9 @@ access_group.emergency_open()
 - **"The barcode module could not carry out an answer of Odoo (result ...)"** in a module's system events - the module got the answer and could not act on it, so the door stayed shut. If it happens again, update the firmware of the module.
 - **"Some of what the barcode module sent could not be read and is not recorded."** in a module's system events - the other scans of the same request are recorded. Update the firmware of the module.
 - **"A barcode request of this module could not be handled, and nobody was let in for it."** in a module's system events - an error on our side while the scan was handled. It is tried again by itself up to three times; a second event says when that did not help either. With developer mode on, a manager finds the request, marked "Failed", in **RFID System → Events → Barcode exchange** and presses **Handle again** (the text of the request, with the codes in it, is shown only to the system administrator): the scan is recorded, the door is not opened, and a message says whether it went well.
-- **"The door ... takes time schedules numbered 0 to 3 for a card"** - iCON130 and iCON180 (hotel too) hold time schedules 0-3 for a card and refuse the whole card write above that, so the door would never open for the group's cards. Choose a schedule numbered 3 or lower for such a door; iCON110, iCON115 and the turnstile take 0-15.
+- **"The door ... takes time schedules numbered 0 to 3 for a card"** - iCON130 and iCON180 (hotel too) hold time schedules 0-3 for a card and refuse the whole card write above that, so the door would never open for the group's cards. Choose a schedule numbered 3 or lower for such a door; iCON110 takes 0-15, iCON115 and the turnstile 0-8.
+- **"The door ... takes time schedules numbered 0 to 8 for a card"** - iCON115 (hotel too) and the turnstile accept schedules 9-15 but do not keep their hours: on an iCON115 one that has started never ends, so the card would be let in at any hour. Choose a schedule numbered 8 or lower. An access group that already has such a schedule stays as it is until you change it; check these groups and give them a lower number.
+- **Dual Person Mode is not on the form of a relay iCON115** - it needs controller firmware 7.52 or newer. Update the firmware, then read the controller again.
 - **"The door ... is on a ... controller with firmware 7.44, which reads a card's time schedule right only for numbers 0 to 3"** (or firmware 7.46) - an iCON115 with one of these two firmware versions takes a schedule numbered above 3 and then lets the card in at hours the schedule does not allow. Choose a schedule numbered 3 or lower for the doors of such a controller, until its firmware is updated.
 - **"The doors ... and ... are on one ... controller with firmware ..., which checks a card at both doors against the time schedule of the first one"** - the same two firmware versions of the iCON115 check a card at the second door by the hours of the first. Give the two doors of the controller the same time schedule, in every access group one person has.
 - **"Card ... was not written to the controller: its time schedule is number ..."** in a controller's system events - the controller refused the card because of its schedule (an access group set up before the check existed). Give the door a schedule in the controller's range in the access group and reload the cards.
@@ -886,7 +888,7 @@ Python class `HrRfidAccessGroupDoorRel` in `models/hr_rfid_access_group.py:492`.
   - touches: `hr.rfid.card.door.rel`
 
 ### `hr.rfid.access.group.rel` <a id='model-hr-rfid-access-group-rel'></a>
-Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:744`.  AbstractModel.  Description: *Relation between access groups and employees*.
+Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:747`.  AbstractModel.  Description: *Relation between access groups and employees*.
 
 #### Fields
 
@@ -920,7 +922,7 @@ Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:744
   - calls `super() `write``
 
 ### `hr.rfid.access.group.employee.rel` <a id='model-hr-rfid-access-group-employee-rel'></a>
-Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:935`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and employees*.
+Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:938`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and employees*.
 
 #### Fields
 
@@ -942,7 +944,7 @@ Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:9
   - calls `super() `unlink``
 
 ### `hr.rfid.access.group.contact.rel` <a id='model-hr-rfid-access-group-contact-rel'></a>
-Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:1023`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and contacts*.
+Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:1026`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and contacts*.
 
 #### Fields
 
@@ -964,7 +966,7 @@ Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:10
   - calls `super() `unlink``
 
 ### `hr.rfid.access.group.wizard` <a id='model-hr-rfid-access-group-wizard'></a>
-Python class `HrRfidAccessGroupWizard` in `models/hr_rfid_access_group.py:1113`.  TransientModel (wizard).  Description: *Add or remove doors to the access group*.
+Python class `HrRfidAccessGroupWizard` in `models/hr_rfid_access_group.py:1116`.  TransientModel (wizard).  Description: *Add or remove doors to the access group*.
 
 #### Fields
 
@@ -1399,7 +1401,8 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:152`.  Model.  Inheri
 | `turnstile_reports_passage` | Boolean | Reports the arms turned |  | ✓ | Ticked by itself the first time this turnstile reports that its arms really turned after an accepted card. While ticked, a card that is accepted but nobody passes is recorded as "Card Granted (no entry)" and is not counted as a passage. While unticked, every accepted card counts as a passage. Untick it when you replace the turnstile or its limit switch broke: it is ticked again by the next real turn of the arms. |
 | `turnstile_no_turn_reported_at` | Datetime | Last told it does not report the arms |  | ✓ | When the system events last said that this turnstile does not report whether its arms turned. It is said at most once a day. |
 | `relay_time_factor` | Selection | Relay Time Factor |  | ✓ | Time unit for relay activation duration. When set to "1 second", relay timers count in seconds. When set to "0.1 seconds", timers count in deciseconds for more precise control. |
-| `dual_person_mode` | Boolean | Dual Person Mode |  | ✓ | Two authorized persons must badge within a short time for the door to open, for high-security areas like server rooms or vaults. Available on iCON130 (firmware 7.36 or newer). |
+| `dual_person_mode` | Boolean | Dual Person Mode |  | ✓ | Two authorized persons must badge within a short time for the door to open, for high-security areas like server rooms or vaults. Available on iCON130 (firmware 7.36 or newer) and on the relay iCON115 (firmware 7.52 or newer). |
+| `can_dual_person_mode` | Boolean | Can Ask for Two Persons |  | - | The model and the firmware of this controller can open a door only for two persons together. Computed from the two; Dual Person Mode is offered only then. |
 | `interlocking_mode` | Boolean | Interlocking Mode |  | ✓ | Interlocking (mantrap): only one of the controller's doors may be open at a time - a second door stays locked until the first one is closed. Available on iCON115 and iCON130 (firmware V7.44 or newer). On legacy iCON50 firmware the same setting controlled the now-removed Master Card mode. |
 | `refused_event_key` | Char | Event Being Refused |  | ✓ | The event of this controller whose handling failed here and which its module was told to keep and send again: its place in the controller memory and the controller's own date and time of it. Empty when no event is being refused. |
 | `refused_event_count` | Integer | Times Refused |  | ✓ | How many times in a row the module was told to keep that event. After the limit the event is accepted and written down in the system events as failed, so that the controller's other events can come. |
@@ -1422,6 +1425,7 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:152`.  Model.  Inheri
 | `high_temperature` | Float | High Temperature |  | ✓ | Upper temperature threshold in Celsius. When exceeded, the controller triggers a high temperature alarm event. Valid range: -55 to 125°C. Use for overheating protection. |
 | `low_temperature` | Float | Low Temperature |  | ✓ | Lower temperature threshold in Celsius. When temperature drops below this value, the controller triggers a low temperature alarm event. Valid range: -55 to 125°C. Use for freeze protection. |
 | `hysteresis` | Float | Hysteresis |  | ✓ | Temperature hysteresis (dead band) in Celsius to prevent alarm flickering. The temperature must change by this amount before the alarm state changes. Valid range: 0.5 to 9°C. Example: If high temp is 30°C with 2°C hysteresis, alarm triggers at 30°C but clears only when temp drops below 28°C. |
+| `temperature_limits_size` | Integer | Length of the Temperature Limits |  | ✓ | How many bytes this controller uses for its temperature limits, as it last answered. Its firmware decides it, and the limits are sent back to it the same way. Zero until the controller has been asked for its limits. |
 | `system_voltage` | Float | System Voltage |  | ✓ | Current voltage level of the controller's internal power supply in VDC. Normal range is typically 11-14V for 12V systems. Low voltage may indicate power supply issues. |
 | `input_voltage` | Float | Input Voltage |  | ✓ | Voltage level supplied to the controller from the external power source in VDC. Should match the controller's specifications (usually 12-24V). Monitor for power stability. |
 | `holidays_written` | Char | Holidays Written |  | ✓ | The public holidays as last sent to this controller; empty when none were ever sent, '?' when they or a time schedule did not reach it: the daily job sends them again. |
@@ -1476,7 +1480,7 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:152`.  Model.  Inheri
 - **`change_io_table(self, new_io_table, line=0, no_command=False, alarm_lines='')`** - decorators: `@api.private`
   - :param alarm_lines: OUT8 of row 27, given only when the person changed it on a controller whose alarm lines are switched there
   - effects: `raise:ValidationError`
-- *48 more not listed*
+- *49 more not listed*
 
 ### `hr.rfid.ctrl.alarm` <a id='model-hr-rfid-ctrl-alarm'></a>
 Python class `HrRfidCtrlAlarm` in `models/hr_rfid_ctrl_alarm.py:7`.  Model.  Inherits: `mail.thread`, `balloon.mixin`, `hr.rfid.command.right.mixin`.  Description: *Controller Alarm Lines*.  Default order: `controller_id, line_number`.
@@ -2614,21 +2618,27 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`NEW_CONTROLLER_NAME`** *(scalar)* = `'Controller'`  - line 211
 - **`NOT_MANAGED_HW_VERSIONS`** *(collection)* = `('18', '23', '24', '26', '34', '35')`  - line 214
 - **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 221
-- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 230
-- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 237
-- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 248
-- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 249
-- **`TS_HOURS_LENGTH`** *(expression)* = `8 * 4 * 8`  - line 252
-- **`TS_HOLIDAY_ROW`** *(scalar)* = `7`  - line 253
-- **`HOLIDAY_LIST_NUMBER`** *(scalar)* = `8`  - line 258
-- **`HOLIDAYS_IN_A_LIST`** *(scalar)* = `32`  - line 259
-- **`NO_HOLIDAYS_HW_VERSIONS`** *(collection)* = `('12',)`  - line 261
-- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 270
-- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 271
-- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 272
-- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 276
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 277
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 770
+- **`RELAY_DUAL_PERSON_SINCE_BY_HW_VERSION`** *(collection)* = `{'31': 752}`  - line 224
+- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 233
+- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 240
+- **`WORKING_CARD_SCHEDULE_MAX`** *(collection)* = `{'9': 8, '11': 8, '13': 8}`  - line 245
+- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 256
+- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 257
+- **`TS_HOURS_LENGTH`** *(expression)* = `8 * 4 * 8`  - line 260
+- **`TS_HOLIDAY_ROW`** *(scalar)* = `7`  - line 261
+- **`HOLIDAY_LIST_NUMBER`** *(scalar)* = `8`  - line 266
+- **`HOLIDAYS_IN_A_LIST`** *(scalar)* = `32`  - line 267
+- **`NO_HOLIDAYS_HW_VERSIONS`** *(collection)* = `('12',)`  - line 269
+- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 278
+- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 279
+- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 280
+- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 284
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 285
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 778
+- **`TEMPERATURE_LIMITS_SIZE`** *(scalar)* = `7`  - line 838
+- **`TEMPERATURE_LIMITS_WITH_HUMIDITY`** *(scalar)* = `10`  - line 839
+- **`TEMPERATURE_LIMITS_SIZES`** *(collection)* = `(TEMPERATURE_LIMITS_SIZE, TEMPERATURE_LIMITS_WITH_HUMIDITY, 11, 12)`  - line 840
+- **`TEMPERATURE_LIMITS_SIZE_SINCE`** *(collection)* = `((747, 12), (745, 11))`  - line 843
 
 ### `models/barcode_pattern.py`
 
@@ -2775,14 +2785,20 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
 - **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:741`
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:773`
-- **`input_masks_from_bytes(data)`** - `controllers/polimex.py:782`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:781`
+- **`input_masks_from_bytes(data)`** - `controllers/polimex.py:790`
   - The first bytes of FB and DD as one number, input 1 in its lowest bit.
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:788`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:798`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:800`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:803`
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:811`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:796`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:806`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:808`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:811`
+- **`get_status_temperature(digits)`** - `controllers/polimex.py:819`
+  - The temperature of a status answer (B3): four decimal digits, tenths.
+- **`read_temperature_limits(data)`** - `controllers/polimex.py:845`
+  - (high, low, hysteresis) of a B1 answer.
+- **`write_temperature_limits(high, low, hysteresis, size)`** - `controllers/polimex.py:853`
+  - The data of the B1 command that sets them, `size` bytes long.
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:863`
 - **`check_pattern(pattern)`** - `models/barcode_pattern.py:58`
   - Raise :class:`PatternTooSlow` for a pattern that may not finish.
 - **`_PatternWays.of_sequence(self, items, follow)`** - `models/barcode_pattern.py:195`
@@ -2914,7 +2930,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `log_exception`
 - **`_delete_of_company(events, company, old_events)`** - `models/event_cleanup.py:65`
   - effects: `log_info`, `sql`
-- **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:729`
+- **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:732`
 - **`_one_sender(ip)`** - `models/hr_rfid_barcode_auth_fail.py:39`
   - The address as the wrong keys are counted by it: an IPv6 one with its whole network.
 - **`_clean_text(value)`** - `models/hr_rfid_barcode_exchange.py:56`
@@ -3426,7 +3442,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.report_assets_common`, `web.report_assets_pdf`, `web.assets_unit_tests` (tests only), `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (21): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/department_default_group_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/lists_open_from_hardware_tour.js`, `static/tests/tours/lost_card_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/module_is_replaced_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/public_holidays_tour.js`, `static/tests/tours/realtime_channel_tour.js`
+**Other static JS/SCSS loaded by these bundles** (23): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/department_default_group_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/lists_open_from_hardware_tour.js`, `static/tests/tours/lost_card_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/module_is_replaced_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/public_holidays_tour.js`, `static/tests/tours/realtime_channel_tour.js`
 
 
 
@@ -3741,7 +3757,7 @@ controllers - for whoever maintains or supports this module.
     by "Reload cards" on the controller or by the next change of the card.
 
 - **`hr.rfid.access.group.door.rel._check_schedule_fits_the_controller()`**
-  - Refuses a schedule above what the door's controller holds for a card: `hr.rfid.ctrl._card_schedule_max()` from `controllers/polimex.py` `CARD_SCHEDULE_MAX` (protocol D47: iCON130/iCON180/hotel 0-3, iCON110/iCON115/turnstile 0-15, others no known limit). The controller would otherwise refuse the whole card write (e=4). A controller that refuses a card anyway is explained in its system events by `hr.rfid.command._explain_a_refused_card_schedule()` (D1 with error 4 and a schedule above the limit).
+  - Refuses a schedule above what the door's controller holds for a card: `hr.rfid.ctrl._card_schedule_max()` from `controllers/polimex.py` `CARD_SCHEDULE_MAX` (protocol D47: iCON130/iCON180/hotel 0-3, iCON110/iCON115/turnstile 0-15, others no known limit). The controller would otherwise refuse the whole card write (e=4). A new choice on an iCON115 (hotel too) or a turnstile is held to 0-8 (`_working_card_schedule_max()`, `WORKING_CARD_SCHEDULE_MAX`): they take 9-15 and do not keep their hours; what a transfer brings is held to 0-15. A controller that refuses a card anyway is explained in its system events by `hr.rfid.command._explain_a_refused_card_schedule()` (D1 with error 4 and a schedule above the limit).
 - **`hr.rfid.card.door.rel.get_ts_code_string()`**
   - The card's schedule for each of the four readers, every reader of the door included. The card write itself does not read it: `hr.rfid.command.add_card` sends one D1 per reader, merged per slot by `hr.rfid.ctrl.add_remove_card`.
 - **`hr.rfid.card._number_as_kept(number, card_type)`**
@@ -3916,7 +3932,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:2435`
+**TODO** in `models/hr_rfid_ctrl.py:2477`
 
 > Check if result is usless and delete command as previos function
 
@@ -4092,6 +4108,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:ec7c92f341fcc126ed777d713bf77c6da5e5e7122173b98bb32c87ae28dd7de9`
-- Generated at: `2026-12-26T11:59:16+00:00`
+- Source digest: `sha256:52059ffab4b7eabba7313fce5c0a6466104c44c1d55d34022394c0c296ad0093`
+- Generated at: `2026-12-26T12:41:47+00:00`
 - Generator: `polimex_module_knowledge`

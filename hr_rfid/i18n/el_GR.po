@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-26 02:30\n"
+"PO-Revision-Date: 2026-12-26 14:45\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -2219,6 +2219,11 @@ msgid "Calls With a Wrong Key"
 msgstr "Κλήσεις με λανθασμένο κλειδί"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__can_dual_person_mode
+msgid "Can Ask for Two Persons"
+msgstr "Μπορεί να ζητήσει δύο άτομα"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_validator__can_be_changed
 msgid "Can Be Changed"
 msgstr "Μπορεί να αλλάξει"
@@ -2405,12 +2410,6 @@ msgstr "Κάρτα και Κωδικός Εργασίας"
 #: model:ir.model,name:hr_rfid.model_hr_rfid_card_door_rel
 msgid "Card and door relation model"
 msgstr "Μοντέλο σχέσης κάρτας και πόρτας"
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid "Card count in controller and DB are different. Reload cards to solve the problem"
-msgstr "Ο αριθμός καρτών στον ελεγκτή και στη βάση δεδομένων είναι διαφορετικός. Επαναφορτώστε τις κάρτες για να λύσετε το πρόβλημα"
 
 #. module: hr_rfid
 #. odoo-python
@@ -5709,6 +5708,11 @@ msgid "How many barcode scans of this module are recorded. Computed from the bar
 msgstr "Πόσες σαρώσεις barcode αυτής της μονάδας έχουν καταγραφεί. Υπολογίζεται από τις σαρώσεις barcode."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__temperature_limits_size
+msgid "How many bytes this controller uses for its temperature limits, as it last answered. Its firmware decides it, and the limits are sent back to it the same way. Zero until the controller has been asked for its limits."
+msgstr "Πόσα byte χρησιμοποιεί αυτός ο ελεγκτής για τα όρια θερμοκρασίας του, σύμφωνα με την τελευταία του απόκριση. Καθορίζεται από το υλικολογισμικό του και τα όρια αποστέλλονται πίσω σε αυτόν με τον ίδιο τρόπο. Είναι μηδέν μέχρι να ζητηθούν από τον ελεγκτή τα όριά του."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__contact_count
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__contact_count
 msgid "How many contacts (visitors, contractors) are given this group directly, e.g. 4."
@@ -6603,6 +6607,11 @@ msgstr "Τελευταία φορά που αυτή η μονάδα επικοι
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__turnstile_no_turn_reported_at
 msgid "Last told it does not report the arms"
 msgstr "Τελευταία ειδοποίηση ότι δεν αναφέρει τους βραχίονες"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__temperature_limits_size
+msgid "Length of the Temperature Limits"
+msgstr "Μήκος των ορίων θερμοκρασίας"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__line_number
@@ -11058,6 +11067,11 @@ msgid "The life time of events is a number of days. Enter 0 to keep all events."
 msgstr "Η διάρκεια ζωής των συμβάντων είναι ένας αριθμός ημερών. Εισαγάγετε 0 για να διατηρούνται όλα τα συμβάντα."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__can_dual_person_mode
+msgid "The model and the firmware of this controller can open a door only for two persons together. Computed from the two; Dual Person Mode is offered only then."
+msgstr "Το μοντέλο και το υλικολογισμικό αυτού του ελεγκτή μπορούν να ανοίγουν μια πόρτα μόνο για δύο άτομα μαζί. Υπολογίζεται από τα δύο αυτά στοιχεία· η Λειτουργία Δύο Ατόμων προσφέρεται μόνο τότε."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_cloud_use
 msgid "The module asks Odoo about the codes it does not know itself, as the module reports it."
 msgstr "Η μονάδα ρωτά το Odoo για τους κωδικούς που δεν γνωρίζει η ίδια, όπως το αναφέρει η μονάδα."
@@ -11968,8 +11982,8 @@ msgstr "Μπάρα στροφής"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__dual_person_mode
-msgid "Two authorized persons must badge within a short time for the door to open, for high-security areas like server rooms or vaults. Available on iCON130 (firmware 7.36 or newer)."
-msgstr "Απαιτείται η ανάγνωση καρτών από δύο εξουσιοδοτημένα άτομα εντός σύντομου χρονικού διαστήματος για να ανοίξει η πόρτα, για χώρους υψηλής ασφάλειας, όπως αίθουσες διακομιστών ή θησαυροφυλάκια. Διατίθεται στο iCON130 (υλικολογισμικό 7.36 ή νεότερο)."
+msgid "Two authorized persons must badge within a short time for the door to open, for high-security areas like server rooms or vaults. Available on iCON130 (firmware 7.36 or newer) and on the relay iCON115 (firmware 7.52 or newer)."
+msgstr "Δύο εξουσιοδοτημένα άτομα πρέπει να περάσουν την κονκάρδα τους μέσα σε σύντομο χρονικό διάστημα για να ανοίξει η πόρτα, σε χώρους υψηλής ασφάλειας όπως αίθουσες διακομιστών ή θησαυροφυλάκια. Διαθέσιμο στο iCON130 (υλικολογισμικό 7.36 ή νεότερο) και στο iCON115 με ρελέ (υλικολογισμικό 7.52 ή νεότερο)."
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_4__2

@@ -239,6 +239,13 @@ class TestCodecs(TransactionCase):
         self.assertEqual(status["zones"], [2, 2, 2, 2])
         self.assertAlmostEqual(status["system_voltage"], (719 * 8) / 500)
 
+    def test_a_temperature_below_zero_is_read_like_the_core(self):
+        """-5.0 is written in two ways, by the older and the newer firmware."""
+        for said, temperature in (("8050", -5), ("1050", -5), ("0215", 21.5)):
+            with self.subTest(said=said):
+                status = codecs.decode_status("0" * 16 + said + "0" * 28)
+                self.assertAlmostEqual(status["temperature"], temperature)
+
     def test_card_numbers_are_normalised_and_converted(self):
         self.assertEqual(codecs.normalise_card_number(" 12345 "), "0000012345")
         self.assertEqual(

@@ -2229,13 +2229,15 @@ class HrRfidCommands(models.Model):
             # Another device, or a firmware that may read the same bytes about
             # its inputs in another way: it is asked how they are set.
             ctrl_dict['inputs_known'] = False
+            # So are its temperature limits, which it may give in another length.
+            ctrl_dict['temperature_limits_size'] = 0
             if other_firmware and self.controller_id.inputs_known:
                 # What was changed while it was known goes out as changed.
                 self.controller_id._hold_back_inputs()
         # Bit 3 is dual person mode only where the controller carries it out
         # (iCON50 reports its anti-passback there); elsewhere the saved choice
         # stays as it is.
-        if hw_ver in polimex.DUAL_PERSON_HW_VERSIONS:
+        if self.controller_id._does_dual_person_mode(hw_ver, sw_ver):
             ctrl_dict['dual_person_mode'] = dual_person_mode
         if ctrl_mode != self.controller_id.mode and self.controller_id.mode is not None and ctrl_already_existed:
             # ctrl_dict['io_table'] = polimex.get_default_io_table(hw_ver, sw_ver, ctrl_mode)

@@ -14,6 +14,7 @@ from odoo.addons.hr_rfid.controllers.polimex import (
     READ_CARDS_BLOCK_SIZE,
     VENDING_HW_VERSIONS,
     bytes_to_num,
+    get_status_temperature,
 )
 
 HW_LABELS = dict(HW_TYPES)
@@ -543,13 +544,10 @@ def decode_status(data):
     output_states = (int(data[4:6], 16) & 0x7F) + ((int(data[6:8], 16) & 0x7F) << 7)
     usys = [int(data[8:10], 16), int(data[10:12], 16)]
     uin = [int(data[12:14], 16), int(data[14:16], 16)]
-    temperature = int(data[16:20], 10) if data[16:20].isdigit() else 0
+    temperature = get_status_temperature(data[16:20])
     humidity = int(data[20:24], 10) if data[20:24].isdigit() else 0
     zones = [int(data[24 + i * 2 : 26 + i * 2], 16) for i in range(4)]
     tos = sum(int(data[32 + i * 2 : 34 + i * 2], 16) * 10 ** (4 - i) for i in range(5))
-    if temperature >= 1000:
-        temperature = -(temperature - 1000)
-    temperature /= 10
     humidity /= 10
 
     def _voltage(pair):

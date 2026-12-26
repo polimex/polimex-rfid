@@ -575,7 +575,12 @@ class HrRfidAccessGroupDoorRel(models.Model):
             controller = rel.door_id.controller_id
             if not controller:
                 continue
-            holds = controller._card_schedule_max()
+            # What a transfer brings is what the site already has: it is held
+            # to what the controller can hold at all. A new choice is held to
+            # what works there; a firmware with a lower limit says its own below.
+            holds = (controller._card_schedule_max()
+                     if self._brought_across() or controller._misreads_card_schedule()
+                     else controller._working_card_schedule_max())
             number = rel.time_schedule_id.number
             if holds is not None and number > holds:
                 raise exceptions.ValidationError(self.env._(
@@ -589,9 +594,7 @@ class HrRfidAccessGroupDoorRel(models.Model):
                     schedule=rel.time_schedule_id.name,
                     number=number))
             if self._brought_across():
-                # What a transfer brings is what the site already has. It is
-                # held to what the controller can hold at all (above); the
-                # rules about a firmware build are for a new choice.
+                # The rules about a firmware build are for a new choice too.
                 continue
             if (controller._misreads_card_schedule()
                     and number > polimex.CARD_SCHEDULE_MISREAD_MAX):

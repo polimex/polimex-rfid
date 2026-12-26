@@ -454,7 +454,13 @@ class HrRfidController(models.Model):
         tracking=True,
         help='Two authorized persons must badge within a short time for the door to open, '
              'for high-security areas like server rooms or vaults. Available on iCON130 '
-             '(firmware 7.36 or newer).'
+             '(firmware 7.36 or newer) and on the relay iCON115 (firmware 7.52 or newer).'
+    )
+    can_dual_person_mode = fields.Boolean(
+        string='Can Ask for Two Persons',
+        compute='_compute_can_dual_person_mode',
+        help='The model and the firmware of this controller can open a door only for two persons '
+             'together. Computed from the two; Dual Person Mode is offered only then.'
     )
 
     interlocking_mode = fields.Boolean(
@@ -651,6 +657,14 @@ class HrRfidController(models.Model):
 
     hysteresis = fields.Float(
         help="Temperature hysteresis (dead band) in Celsius to prevent alarm flickering. The temperature must change by this amount before the alarm state changes. Valid range: 0.5 to 9°C. Example: If high temp is 30°C with 2°C hysteresis, alarm triggers at 30°C but clears only when temp drops below 28°C."
+    )
+
+    temperature_limits_size = fields.Integer(
+        string='Length of the Temperature Limits',
+        readonly=True,
+        help="How many bytes this controller uses for its temperature limits, as it last answered. "
+             "Its firmware decides it, and the limits are sent back to it the same way. "
+             "Zero until the controller has been asked for its limits."
     )
 
     @api.constrains('hysteresis')
@@ -865,12 +879,15 @@ class HrRfidController(models.Model):
             'Check the connection and switch the emergency off again.'))
         self.read_status()
 
-    def _firmware_since(self, versions):
+    def _firmware_since(self, versions, hw_version=None, sw_version=None):
         """The firmware is not older than the one ``versions`` names for this
-        hardware. False for a hardware that is not in it."""
+        hardware. False for a hardware that is not in it.
+
+        :param hw_version: with ``sw_version``, what the controller has just said
+        """
         self.ensure_one()
-        since = versions.get(self.hw_version)
-        return bool(since) and int(self.sw_version or 0) >= since
+        since = versions.get(hw_version or self.hw_version)
+        return bool(since) and int(sw_version or self.sw_version or 0) >= since
 
     def _takes_emergency_from_odoo(self):
         self.ensure_one()
@@ -1329,6 +1346,11 @@ class HrRfidController(models.Model):
         """
         self.ensure_one()
         return polimex.CARD_SCHEDULE_MAX.get(self.hw_version)
+
+    def _working_card_schedule_max(self):
+        """The highest one it also carries out (polimex.WORKING_CARD_SCHEDULE_MAX)."""
+        self.ensure_one()
+        return polimex.WORKING_CARD_SCHEDULE_MAX.get(self.hw_version, self._card_schedule_max())
 
     def _misreads_card_schedule(self):
         """Whether this firmware build is known to read a card's schedule wrongly.
@@ -1857,6 +1879,17 @@ class HrRfidController(models.Model):
             return polimex.OUTPUT_TURNS_OVER - 1
         return time
 
+    def _output_was_switched(self, number, state, time):
+        """The controller has carried out an output command.
+
+        An output switched on for a time is off after it, also one that was on
+        before, and nobody tells Odoo: it is shown as switched off.
+
+        :param time: as sent, so as this controller reads it (_output_time)
+        """
+        lasts = time in (0, self._output_time(0))
+        self._update_output_state(number, state and lasts)
+
     def _still_counts_when_told_to_stay_on(self, out_number, cmd_data):
         """A door output of a controller that goes on counting an opening after
         it is told to stay on: it is switched off first. Not the siren and the
@@ -2290,11 +2323,20 @@ class HrRfidController(models.Model):
         if high_temp is None:
             return self._base_command('B1', '01')
         else:
-            ht = ['%.2d' % i for i in polimex.get_reverse_temperature(self.high_temperature)]
-            lt = ['%.2d' % i for i in polimex.get_reverse_temperature(self.low_temperature)]
-            h = ['%.2d' % i for i in polimex.get_reverse_temperature(self.hysteresis)]
             # 00 0100 0090 0010       00 0001 5a00 0a00
-            return self._base_command('B1', '00%s%s%s' % (''.join(ht), ''.join(lt), ''.join(h)))
+            return self._base_command('B1', polimex.write_temperature_limits(
+                self.high_temperature, self.low_temperature, self.hysteresis,
+                self._temperature_limits_size()))
+
+    def _temperature_limits_size(self):
+        """How long this controller's limits are: as it answered, or else by its firmware."""
+        self.ensure_one()
+        if self.temperature_limits_size in polimex.TEMPERATURE_LIMITS_SIZES:
+            return self.temperature_limits_size
+        version = int(self.sw_version or 0)
+        return next(
+            (size for since, size in polimex.TEMPERATURE_LIMITS_SIZE_SINCE if version >= since),
+            polimex.TEMPERATURE_LIMITS_SIZE)
 
     @api.private
     def read_cards_cmd(self, position=0, count=0):
@@ -2442,9 +2484,15 @@ class HrRfidController(models.Model):
         else:
             return commands
 
-    def _does_dual_person_mode(self):
-        self.ensure_one()
-        return self.hw_version in polimex.DUAL_PERSON_HW_VERSIONS
+    @api.depends('hw_version', 'sw_version')
+    def _compute_can_dual_person_mode(self):
+        for ctrl in self:
+            ctrl.can_dual_person_mode = ctrl._does_dual_person_mode()
+
+    def _does_dual_person_mode(self, hw_version=None, sw_version=None):
+        """Whether it lets two persons in only together; the versions, when it has just said them."""
+        return (hw_version or self.hw_version) in polimex.DUAL_PERSON_HW_VERSIONS or self._firmware_since(
+            polimex.RELAY_DUAL_PERSON_SINCE_BY_HW_VERSION, hw_version, sw_version)
 
     @api.private
     def write_controller_mode(self, new_mode: int = None, new_ext_db: bool = None, new_dual_person_mode: bool = None, new_relay_factor: int = None, new_interlocking_mode: bool = None):
