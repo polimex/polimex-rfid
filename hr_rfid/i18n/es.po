@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-26 16:02\n"
+"PO-Revision-Date: 2026-12-26 21:25\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -5596,8 +5596,8 @@ msgstr "Modelo de hardware del controlador. Los diferentes modelos admiten disti
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__hw_version
-msgid "Hardware model/version of the module (e.g., 10.3, 50.1, 100.1). This determines the module's capabilities and supported features."
-msgstr "Modelo/versión de hardware del módulo (p. ej., 10.3, 50.1, 100.1). Esto determina las capacidades del módulo y las funcionalidades admitidas."
+msgid "Hardware model/version of the module (e.g., 10.3, 50.1, 100.1, 100.2). This determines the module's capabilities and supported features."
+msgstr "Modelo/versión de hardware del módulo (p. ej., 10.3, 50.1, 100.1, 100.2). Determina las capacidades y funciones compatibles del módulo."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery_row__hw_version
@@ -11241,6 +11241,18 @@ msgstr "El módulo espera la respuesta de Odoo antes de abrir la puerta, según 
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The module was not restarted: Odoo cannot restart this type of module. Restart it from the module's own page."
+msgstr "El módulo no se reinició: Odoo no puede reiniciar este tipo de módulo. Reinícielo desde la propia página del módulo."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The module was not restarted: its type is not known yet. If Odoo can reach the module at its address, switch off \"Behind NAT\", press \"Test module connection\" and restart the module again. If the test fails, switch \"Behind NAT\" on again and restart the module from its own page."
+msgstr "El módulo no se reinició: todavía no se conoce su tipo. Si Odoo puede acceder al módulo en su dirección, desactive \"Detrás de NAT\", pulse \"Probar conexión del módulo\" y vuelva a reiniciar el módulo. Si la prueba falla, active de nuevo \"Detrás de NAT\" y reinicie el módulo desde su propia página."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "The module was rebooted. It takes up to 10 sec to restore the work conditions"
 msgstr "El módulo fue reiniciado. Se necesitan hasta 10 segundos para restaurar las condiciones de trabajo"
 
@@ -12812,30 +12824,6 @@ msgstr "Indica si la conexión permanente en tiempo real está activada para est
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__can_be_changed
 msgid "Whether you may change this validator. One with no company decides for every company, so only the system administrator may. Computed from the company and from who is asking."
 msgstr "Indica si usted puede modificar este validador. Uno sin compañía decide para todas las compañías, por lo que solo puede hacerlo el administrador del sistema. Se calcula a partir de la compañía y de quién lo consulta."
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid ""
-"While trying to reboot the module \n"
-"\n"
-"                                                           error returned {reason}({code}) with body:\n"
-msgstr ""
-"Al intentar reiniciar el módulo \n"
-"\n"
-"                                                           se devolvió el error {reason}({code}) con el cuerpo:\n"
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid ""
-"While trying to reboot the module \n"
-"\n"
-"                                                       error returned {reason}({code}) with body:\n"
-msgstr ""
-"Al intentar reiniciar el módulo \n"
-"\n"
-"                                                       se devolvió el error {reason}({code}) con el cuerpo:\n"
 
 #. module: hr_rfid
 #. odoo-python

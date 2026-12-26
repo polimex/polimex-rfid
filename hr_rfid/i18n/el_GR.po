@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-26 15:58\n"
+"PO-Revision-Date: 2026-12-26 21:32\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -5591,8 +5591,8 @@ msgstr "Μοντέλο υλικού του ελεγκτή. Διαφορετικ�
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__hw_version
-msgid "Hardware model/version of the module (e.g., 10.3, 50.1, 100.1). This determines the module's capabilities and supported features."
-msgstr "Μοντέλο/έκδοση υλικού της μονάδας (π.χ. 10.3, 50.1, 100.1). Αυτό καθορίζει τις δυνατότητες και τις υποστηριζόμενες λειτουργίες της μονάδας."
+msgid "Hardware model/version of the module (e.g., 10.3, 50.1, 100.1, 100.2). This determines the module's capabilities and supported features."
+msgstr "Μοντέλο/έκδοση υλικού της μονάδας (π.χ. 10.3, 50.1, 100.1, 100.2). Καθορίζει τις δυνατότητες και τις υποστηριζόμενες λειτουργίες της μονάδας."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery_row__hw_version
@@ -11206,6 +11206,18 @@ msgstr "Η μονάδα περιμένει την απάντηση του Odoo �
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The module was not restarted: Odoo cannot restart this type of module. Restart it from the module's own page."
+msgstr "Η μονάδα δεν επανεκκινήθηκε: το Odoo δεν μπορεί να επανεκκινήσει αυτόν τον τύπο μονάδας. Επανεκκινήστε την από τη σελίδα της ίδιας της μονάδας."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The module was not restarted: its type is not known yet. If Odoo can reach the module at its address, switch off \"Behind NAT\", press \"Test module connection\" and restart the module again. If the test fails, switch \"Behind NAT\" on again and restart the module from its own page."
+msgstr "Η μονάδα δεν επανεκκινήθηκε: ο τύπος της δεν είναι ακόμη γνωστός. Εάν το Odoo μπορεί να συνδεθεί με τη μονάδα στη διεύθυνσή της, απενεργοποιήστε την επιλογή \"Πίσω από NAT\", πατήστε \"Δοκιμή σύνδεσης μονάδας\" και επανεκκινήστε ξανά τη μονάδα. Εάν η δοκιμή αποτύχει, ενεργοποιήστε ξανά την επιλογή \"Πίσω από NAT\" και επανεκκινήστε τη μονάδα από τη δική της σελίδα."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "The module was rebooted. It takes up to 10 sec to restore the work conditions"
 msgstr "Το module επανεκκινήθηκε. Χρειάζονται έως 10 δευτερόλεπτα για την αποκατάσταση των συνθηκών λειτουργίας"
 
@@ -12777,30 +12789,6 @@ msgstr "Εάν η μόνιμη σύνδεση Πραγματικού Χρόνο�
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__can_be_changed
 msgid "Whether you may change this validator. One with no company decides for every company, so only the system administrator may. Computed from the company and from who is asking."
 msgstr "Αν μπορείτε να αλλάξετε αυτόν τον επικυρωτή. Ένας επικυρωτής χωρίς εταιρεία αποφασίζει για όλες τις εταιρείες, επομένως μόνο ο διαχειριστής του συστήματος μπορεί να τον αλλάξει. Υπολογίζεται από την εταιρεία και από το ποιος το ζητά."
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid ""
-"While trying to reboot the module \n"
-"\n"
-"                                                           error returned {reason}({code}) with body:\n"
-msgstr ""
-"Κατά την προσπάθεια για επανεκκίνηση του module \n"
-"\n"
-"                                                           επιστράφηκε σφάλμα {reason}({code}) με σώμα:\n"
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid ""
-"While trying to reboot the module \n"
-"\n"
-"                                                       error returned {reason}({code}) with body:\n"
-msgstr ""
-"Κατά την προσπάθεια για επανεκκίνηση του module \n"
-"\n"
-"                                                       επιστράφηκε σφάλμα {reason}({code}) με σώμα:\n"
 
 #. module: hr_rfid
 #. odoo-python

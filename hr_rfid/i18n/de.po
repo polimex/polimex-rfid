@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-26 15:58\n"
+"PO-Revision-Date: 2026-12-26 21:26\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -5587,8 +5587,8 @@ msgstr "Hardware-Modell des Controllers. Verschiedene Modelle unterstützen vers
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__hw_version
-msgid "Hardware model/version of the module (e.g., 10.3, 50.1, 100.1). This determines the module's capabilities and supported features."
-msgstr "Hardware-Modell/-Version des Moduls (z. B. 10.3, 50.1, 100.1). Dies bestimmt die Funktionen und unterstützten Merkmale des Moduls."
+msgid "Hardware model/version of the module (e.g., 10.3, 50.1, 100.1, 100.2). This determines the module's capabilities and supported features."
+msgstr "Hardwaremodell/-version des Moduls (z. B. 10.3, 50.1, 100.1, 100.2). Davon hängen die Fähigkeiten und unterstützten Funktionen des Moduls ab."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery_row__hw_version
@@ -11206,6 +11206,18 @@ msgstr "Das Modul wartet auf die Antwort von Odoo, bevor es die Tür öffnet, wi
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The module was not restarted: Odoo cannot restart this type of module. Restart it from the module's own page."
+msgstr "Das Modul wurde nicht neu gestartet: Odoo kann diesen Modultyp nicht neu starten. Starten Sie es über die eigene Seite des Moduls neu."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The module was not restarted: its type is not known yet. If Odoo can reach the module at its address, switch off \"Behind NAT\", press \"Test module connection\" and restart the module again. If the test fails, switch \"Behind NAT\" on again and restart the module from its own page."
+msgstr "Das Modul wurde nicht neu gestartet: Sein Typ ist noch nicht bekannt. Wenn Odoo das Modul unter seiner Adresse erreichen kann, deaktivieren Sie „Hinter NAT“, klicken Sie auf „Modulverbindung testen“ und starten Sie das Modul erneut neu. Wenn der Test fehlschlägt, aktivieren Sie „Hinter NAT“ wieder und starten Sie das Modul über seine eigene Seite neu."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "The module was rebooted. It takes up to 10 sec to restore the work conditions"
 msgstr "Das Modul wurde neu gestartet. Es dauert bis zu 10 Sek., um die Arbeitsbedingungen wiederherzustellen"
 
@@ -12772,30 +12784,6 @@ msgstr "Ob die dauerhafte Echtzeitverbindung für dieses Gerät aktiviert ist."
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__can_be_changed
 msgid "Whether you may change this validator. One with no company decides for every company, so only the system administrator may. Computed from the company and from who is asking."
 msgstr "Ob Sie diesen Validator ändern dürfen. Einer ohne Unternehmen entscheidet für alle Unternehmen, daher darf das nur der Systemadministrator. Wird aus dem Unternehmen und der anfragenden Person berechnet."
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid ""
-"While trying to reboot the module \n"
-"\n"
-"                                                           error returned {reason}({code}) with body:\n"
-msgstr ""
-"Beim Versuch, das Modul neu zu starten, \n"
-"\n"
-"                                                           wurde der Fehler {reason}({code}) mit folgendem Inhalt zurückgegeben:\n"
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid ""
-"While trying to reboot the module \n"
-"\n"
-"                                                       error returned {reason}({code}) with body:\n"
-msgstr ""
-"Beim Versuch, das Modul neu zu starten, \n"
-"\n"
-"                                                       wurde der Fehler {reason}({code}) mit folgendem Inhalt zurückgegeben:\n"
 
 #. module: hr_rfid
 #. odoo-python

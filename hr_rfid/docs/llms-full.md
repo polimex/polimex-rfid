@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-26'
-source_digest: sha256:17987e4fa931e969859bb3b184ceab068d9d1b71f3c819d86a91eb2e16e2b295
+source_digest: sha256:c4c4ab90a2b328eee1f6a1e415ebca2432efd24d587651472f24365da780d9d9
 depends:
 - hr
 - contacts
@@ -544,7 +544,9 @@ access_group.emergency_open()
 - **"A controller with serial number ... answered on this module, and one of the same type and serial number is registered as ..."** in a module's system events - a controller turned up by itself on a module while the same type and serial number is on record under another module of the company. That is how a controller looks when its module was replaced, and setting it up as a new one would erase the cards in it, so it was not added. If this module replaces the other one, use **Get controllers from ...** in the Actions menu of this module. Two different controllers may carry one serial number - the system holds it unique only within a module - and both are kept when they come with their serial numbers on record, from a transfer or a survey of the hardware.
 - **A module that is not accepted keeps its passages** - a module is not accepted when nobody has registered it here, when it is switched off (archived), or when the key it shows is not the one on record. An older 10.3 module in that position is refused in a way it understands (the access log shows its reports answered with 403): it keeps every passage in the controller and offers it again about every ten seconds, so nothing is lost while the module waits to be registered or switched on - the passages come in as soon as it is accepted. A controller holds a limited number of events, so do not leave a working site unaccepted for long. A 100.1 module is told the same in its reply. A module nobody registered leaves only a line in the server log; a switched-off module and a wrong key are written in the module's system events.
 - **A passage that could not be processed** - when the system fails to process a passage a module reports, the module is told to keep it and send it again; a passing fault loses no passage. The failure is written in the module's system events with the report as it came. An older 10.3 module holds back the controller's other passages while it repeats one, so after five refusals the passage is accepted and stays only in that system event. A controller's question about a card (may it pass, how much credit it has) is never asked again later: its answer is for the person standing there.
-- **Enable real-time is not on the form** - the real-time connection exists on iCON1XX 100.1 modules. A 10.3 module works the classic way only: it reports in and takes its commands in the reply. On a module that waits for approval, press **Approve**: that turns the real-time connection on.
+- **"The module was not restarted: Odoo cannot restart this type of module"** - **Reboot** works with 10.3, 100.1 and 100.2 modules. Nothing was sent to the module; restart it from its own page.
+- **"The module was not restarted: its type is not known yet"** - the module added itself by its first report, which does not say its type. If Odoo can reach the module at its address, switch off **Behind NAT** on its form, press **Test module connection** and then **Reboot** again. If the connection test fails, switch **Behind NAT** on again - the commands to the doors go through it - and restart the module from its own page.
+- **Enable real-time is not on the form** - the real-time connection exists on iCON1XX 100.1 and 100.2 modules. A 10.3 module works the classic way only: it reports in and takes its commands in the reply. On a module that waits for approval, press **Approve**: that turns the real-time connection on.
 - **"This module is waiting for approval"** - a module with newer firmware sent its secure key. Approve it only if the page of the module shows the same serial number and check code. An RFID officer or manager can approve.
 - **"This module works with older firmware, but a key came for its serial number"** or **"Different keys came for this serial number"** - expected right after the module was updated, reset or replaced. If nobody did that, another device is using its serial number: do not approve, and look for it on the network. **New Key** (on a module with older firmware **Accept new key**) throws away what came, and the module sends its key again.
 - **New Key** - for a module that was reset to factory settings or replaced under the same serial number. The module is without a real-time connection until its new key comes and is approved.
@@ -2121,7 +2123,7 @@ Python class `ResConfigSettings` in `models/hr_rfid_settings.py:4`.  TransientMo
   - calls `super() `set_values``
 
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
-Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:82`.  Model.  Inherits: `mail.activity.mixin`, `mail.thread`, `balloon.mixin`.  Description: *Module*.
+Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:90`.  Model.  Inherits: `mail.activity.mixin`, `mail.thread`, `balloon.mixin`.  Description: *Module*.
 
 #### Fields
 
@@ -2136,7 +2138,7 @@ Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:82`.  Model.  Inher
 | `serial` | Char | Serial number |  | ✓ | Unique 6-digit serial number printed on the module hardware. This is automatically detected when the module connects to Odoo. Contact support if you need to register a new module. |
 | `active` | Boolean | Active |  | ✓ | Enable this to allow the module to communicate with Odoo. When disabled, the module will not be able to send events or receive commands. Useful for maintenance or troubleshooting. |
 | `version` | Char | Version |  | ✓ | Firmware version running on the module. This is automatically detected. Contact support if an update is needed. |
-| `hw_version` | Char | Hardware Version |  | ✓ | Hardware model/version of the module (e.g., 10.3, 50.1, 100.1). This determines the module's capabilities and supported features. |
+| `hw_version` | Char | Hardware Version |  | ✓ | Hardware model/version of the module (e.g., 10.3, 50.1, 100.1, 100.2). This determines the module's capabilities and supported features. |
 | `behind_nat` | Boolean | Behind NAT | ✓ | ✓ | Enable if the module is behind a firewall/router (most common). When enabled, the module initiates connection to Odoo. When disabled, Odoo can directly connect to the module's IP address. |
 | `last_ip` | Char | Last IP |  | ✓ | The IP address the module last connected from. For modules behind NAT, this is the public IP. For direct connection modules, this is used to send commands. |
 | `updated_at` | Datetime | Last Update |  | ✓ | Last time this module communicated with Odoo. If this is more than 10 minutes ago, the module may be offline or experiencing connection issues. |
@@ -2180,8 +2182,8 @@ Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:82`.  Model.  Inher
   - Retrieve the list of controllers from the webstack.
   - effects: `http_get`, `i18n`, `log_error`, `raise:ValidationError`, `with_context`
 - **`reboot_cmd(self)`** - decorators: -
-  - Reboots the module.
-  - effects: `http_get`, `http_post`, `i18n`, `raise:ValidationError`
+  - Restart the module and say so; a module that cannot be is refused.
+  - effects: `raise:ValidationError`
 - **`_compute_tz_offset(self)`** - decorators: `@api.depends`
 - **`_compute_http_link(self)`** - decorators: `@api.depends`
 - **`_check_shared_card_number_collisions(self)`** - decorators: `@api.constrains`
@@ -2747,10 +2749,12 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_webstack.py`
 
-- **`MAX_DETECTED_CONTROLLERS`** *(scalar)* = `64`  - line 24
-- **`NOT_THE_MODULE`** *(collection)* = `(*polimex.RUN_AGAIN_ERRORS, psycopg2.IntegrityError, exceptions.AccessError)`  - line 29
-- **`PRESENCE_WINDOW_MINUTES`** *(scalar)* = `10`  - line 38
-- **`PRESENCE_MISSES_BEFORE_DARK`** *(scalar)* = `3`  - line 46
+- **`MAX_DETECTED_CONTROLLERS`** *(scalar)* = `64`  - line 23
+- **`NOT_THE_MODULE`** *(collection)* = `(*polimex.RUN_AGAIN_ERRORS, psycopg2.IntegrityError, exceptions.AccessError)`  - line 28
+- **`NO_CONNECTION`** *(collection)* = `(ConnectionError, requests.exceptions.ConnectionError)`  - line 36
+- **`MODULES_LIKE_100_1`** *(collection)* = `('100.1', '100.2')`  - line 41
+- **`PRESENCE_WINDOW_MINUTES`** *(scalar)* = `10`  - line 46
+- **`PRESENCE_MISSES_BEFORE_DARK`** *(scalar)* = `3`  - line 54
 
 ### `models/hr_rfid_webstack_barcode.py`
 
@@ -2835,7 +2839,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - A number of a module's report. Yes, no and a part of a number are refused: Python would read them as 1 and 0, and 0 says that the door was opened.
 - **`is_clock_set(timestamp, received_at)`** - `models/hr_rfid_barcode_scan.py:55`
   - Whether these Unix seconds are of a module whose clock was set when its request reached us (it may be handled again days later).
-- **`get_local_ip()`** - `models/hr_rfid_webstack.py:52`
+- **`get_local_ip()`** - `models/hr_rfid_webstack.py:60`
   - Return the IP address of the machine running the code.
 - **`widened_period(old_start, old_end, start=None, end=None)`** - `models/res_partner.py:10`
   - The period that holds both ``old_start``-``old_end`` and a new one.
@@ -2941,7 +2945,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - What the module sent as text the database can hold: no zero bytes and no halves of a character (JSON lets both through).
 - **`_dicts_of(value)`** - `models/hr_rfid_barcode_exchange.py:63`
   - The objects of a list the module sent, and how many things in it cannot be read as one (something that is no list at all is one such thing).
-- **`_tz_get(self)`** - `models/hr_rfid_webstack.py:74`
+- **`_tz_get(self)`** - `models/hr_rfid_webstack.py:82`
 
 
 ## Views & Inheritance <a id='views'></a>
@@ -3447,7 +3451,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.report_assets_common`, `web.report_assets_pdf`, `web.assets_unit_tests` (tests only), `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (24): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/cards_are_counted_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/department_default_group_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/lists_open_from_hardware_tour.js`, `static/tests/tours/lost_card_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/module_is_replaced_tour.js`, `static/tests/tours/onboarding_panel_tour.js`, `static/tests/tours/public_holidays_tour.js`
+**Other static JS/SCSS loaded by these bundles** (25): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/cards_are_counted_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/department_default_group_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/lists_open_from_hardware_tour.js`, `static/tests/tours/lost_card_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/module_is_replaced_tour.js`, `static/tests/tours/module_is_restarted_tour.js`, `static/tests/tours/onboarding_panel_tour.js`
 
 
 
@@ -4123,6 +4127,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:17987e4fa931e969859bb3b184ceab068d9d1b71f3c819d86a91eb2e16e2b295`
-- Generated at: `2026-12-26T14:11:00+00:00`
+- Source digest: `sha256:c4c4ab90a2b328eee1f6a1e415ebca2432efd24d587651472f24365da780d9d9`
+- Generated at: `2026-12-26T20:08:30+00:00`
 - Generator: `polimex_module_knowledge`

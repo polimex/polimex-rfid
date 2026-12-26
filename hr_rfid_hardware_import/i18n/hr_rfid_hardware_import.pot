@@ -2595,7 +2595,7 @@ msgstr ""
 
 #. module: hr_rfid_hardware_import
 #: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_module__hw_version
-msgid "Module generation as it reports it (10.3, 50.1, 100.1)."
+msgid "Module generation as it reports it (10.3, 50.1, 100.1, 100.2)."
 msgstr ""
 
 #. module: hr_rfid_hardware_import

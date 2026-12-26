@@ -48,7 +48,7 @@ class HwImportModule(models.Model):
     )
     hw_version = fields.Char(
         string="Hardware version",
-        help="Module generation as it reports it (10.3, 50.1, 100.1).",
+        help="Module generation as it reports it (10.3, 50.1, 100.1, 100.2).",
     )
     fw_version = fields.Char(
         string="Firmware", help="Firmware version the module reports."

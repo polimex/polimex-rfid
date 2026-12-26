@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-13 20:33+0000\n"
-"PO-Revision-Date: 2026-11-13 14:14\n"
+"PO-Revision-Date: 2026-12-26 21:25\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -2795,8 +2795,9 @@ msgstr "Модулът вече е регистриран"
 
 #. module: hr_rfid_hardware_import
 #: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_module__hw_version
-msgid "Module generation as it reports it (10.3, 50.1, 100.1)."
-msgstr "Поколение на модула, така както той го съобщава (10.3, 50.1, 100.1)."
+msgid "Module generation as it reports it (10.3, 50.1, 100.1, 100.2)."
+msgstr ""
+"Поколение на модула, както самият той го отчита (10.3, 50.1, 100.1, 100.2)."
 
 #. module: hr_rfid_hardware_import
 #. odoo-python

@@ -17,6 +17,10 @@ from odoo.addons.hr_rfid.models.hr_rfid_webstack_ws import (
 )
 from odoo.addons.hr_rfid.models.hr_rfid_ws_dedup import WS_DEDUP_RETENTION_DAYS
 from odoo.addons.hr_rfid.tests.common import RFIDAppCase
+from odoo.addons.hr_rfid.tests.test_the_date_of_a_report_is_read_as_written import (
+    MONTH_FIRST,
+    _a_recent_day,
+)
 
 import logging
 
@@ -72,6 +76,27 @@ class TestWsDispatch(RFIDAppCase):
             self._dispatch(self._msg('hello', ctrl=[5], **hello))
         ctrl = ws.controllers.filtered(lambda c: c.ctrl_id == 5)
         ctrl.hw_version = '11'
+        return ctrl
+
+    def _controller_with_two_readers(self, ws):
+        """Controller 5 of the module, described by its own answer to F0."""
+        with patch.object(type(self.env['bus.bus']), '_sendone'):
+            self._dispatch(self._msg('hello', fw='2.01', ctrl=[5]))
+        ctrl = ws.controllers.filtered(lambda c: c.ctrl_id == 5)
+        self.assertTrue(ctrl)
+        # the hello provisioning queued an F0 (read info) command; deliver
+        # its response over the WS rsp path (same parse_response core)
+        cmd = self.env['hr.rfid.command'].sudo().search(
+            [('webstack_id', '=', ws.id), ('controller_id', '=', ctrl.id),
+             ('cmd', '=', 'F0')], limit=1)
+        self.assertTrue(cmd, 'hello provisioning queues the F0 read')
+        cmd.status = 'Process'
+        with patch.object(type(self.env['bus.bus']), '_sendone'):
+            self._dispatch(self._msg('rsp', cid=cmd.id,
+                                     r={'id': 5, 'c': 'F0', 'e': 0,
+                                        'd': F0_ICON110}))
+        self.assertEqual(cmd.status, 'Success', 'rsp closes the command')
+        self.assertEqual(ctrl.readers, 2, 'F0 parsed: iCON110 has 2 readers')
         return ctrl
 
     def _event_dict(self, ctrl_id=5, bos=1, card=None, event_n=4, reader=1):
@@ -588,6 +613,22 @@ class TestWsDispatch(RFIDAppCase):
                    if c.args[1] == 'hr_rfid.ev_ack'][-1].args[2]
         self.assertEqual(payload['res'][0]['ok'], True)
 
+    def test_the_passages_of_a_100_2_keep_their_day_and_month(self):
+        """A 100.2 writes the month first, as a 100.1 does. Its passage is kept
+        on the day it happened, also before its version is known: read the
+        other way, 3 April became 4 March."""
+        ws = self._enable()
+        self._controller_with_two_readers(ws)
+        ws.sudo().write({'hw_version': '100.2', 'version': False})
+        day = _a_recent_day(lambda d: d.day <= 12 and d.day != d.month)
+        event = self._event_dict(ctrl_id=5, bos=1, event_n=3)
+        event.update(date=day.strftime(MONTH_FIRST), time=day.strftime('%H:%M:%S'))
+        with patch.object(type(self.env['bus.bus']), '_sendone'):
+            self._dispatch(self._msg('ev', bid=331, ev=[event]))
+        kept = self.env['hr.rfid.event.user'].search(
+            [('door_id.controller_id.webstack_id', '=', ws.id)])
+        self.assertEqual(kept.mapped('event_time'), [ws._utc_of_the_clock(day)])
+
     # ------------------------------------------------------------------
     # Full round-trip: hello -> F0 response over WS -> ev64 inline command
     # ------------------------------------------------------------------
@@ -600,23 +641,7 @@ class TestWsDispatch(RFIDAppCase):
         honoured (SPEC §6.3) - the same controller-timeout delivery the HTTP
         reply uses."""
         ws = self._enable()
-        with patch.object(type(self.env['bus.bus']), '_sendone'):
-            self._dispatch(self._msg('hello', fw='2.01', ctrl=[5]))
-        ctrl = ws.controllers.filtered(lambda c: c.ctrl_id == 5)
-        self.assertTrue(ctrl)
-        # the hello provisioning queued an F0 (read info) command; deliver
-        # its response over the WS rsp path (same parse_response core)
-        cmd = self.env['hr.rfid.command'].sudo().search(
-            [('webstack_id', '=', ws.id), ('controller_id', '=', ctrl.id),
-             ('cmd', '=', 'F0')], limit=1)
-        self.assertTrue(cmd, 'hello provisioning queues the F0 read')
-        cmd.status = 'Process'
-        with patch.object(type(self.env['bus.bus']), '_sendone'):
-            self._dispatch(self._msg('rsp', cid=cmd.id,
-                                     r={'id': 5, 'c': 'F0', 'e': 0,
-                                        'd': F0_ICON110}))
-        self.assertEqual(cmd.status, 'Success', 'rsp closes the command')
-        self.assertEqual(ctrl.readers, 2, 'F0 parsed: iCON110 has 2 readers')
+        ctrl = self._controller_with_two_readers(ws)
         # Drain F0's controller-setup batch and queue ONE known command; a card
         # event must then piggyback it INLINE in the ev_ack (SPEC §6.3).
         self.env['hr.rfid.command'].sudo().search([
