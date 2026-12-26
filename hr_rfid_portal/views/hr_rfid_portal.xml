@@ -121,7 +121,7 @@
                             </div>
                             <hr/>
                             <img alt="barcode"
-                                 t-att-src="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s&amp;mask=polimex_logo&amp;barLevel=M' % ('QR', card.barcode_number, 200, 200)"
+                                 t-att-src="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s&amp;mask=polimex_logo&amp;barLevel=H' % ('QR', card.barcode_number, 200, 200)"
 
                                  style="width:200px;height:200px"/>
                             <hr/>
