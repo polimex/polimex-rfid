@@ -87,6 +87,9 @@ jobs:
         run: |
           # defusedxml is required by polimex_ip_cam.
           pip install defusedxml
+          # A barcode and QR picture is drawn by a renderPM backend. The Debian package
+          # of Odoo brings it (python3-renderpm); requirements.txt names it for Windows only.
+          pip install rl-renderPM==4.0.3
           # fdb (Firebird driver) is required by hr_rfid_andromeda_import only;
           # the binary client may not install on every runner — make this best-effort.
           pip install fdb || echo "fdb install failed; hr_rfid_andromeda_import tests will be skipped"
