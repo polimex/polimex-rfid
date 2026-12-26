@@ -6,8 +6,11 @@ sequence) build theirs through the endpoint (tests/controller.py); every other
 test only needs it to exist. Shared with the modules built on this one.
 """
 
+from lxml import etree
+
 from odoo import Command
 from odoo.modules.module import load_script
+from odoo.tools import file_path
 
 
 def run_post_migration(env, version, from_version, module="hr_rfid"):
@@ -18,6 +21,16 @@ def run_post_migration(env, version, from_version, module="hr_rfid"):
     env.flush_all()
     migration.migrate(env.cr, from_version)
     env.invalidate_all()
+
+
+def demo_tables(module, path):
+    """(record, its number of rows, its table) of the controllers in a demo file."""
+    root = etree.parse(file_path(f"{module}/{path}")).getroot()
+    for record in root.iter("record"):
+        values = {field.get("name"): field.text for field in record.iter("field")}
+        if record.get("model") == "hr.rfid.ctrl" and "io_table" in values:
+            rows = int(values.get("io_table_lines") or 0)
+            yield record.get("id"), rows, values["io_table"]
 
 
 def one_door(

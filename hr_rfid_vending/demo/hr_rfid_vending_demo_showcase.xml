@@ -59,10 +59,11 @@
             <field name="sw_version">741</field>
             <field name="readers">1</field>
             <field name="cash_contained">42.50</field>
+            <field name="io_table_lines">20</field>
             <field name="pricelist_id" ref="demo_vending_pricelist"/>
             <!-- What Save in the Prices window sends for the rows below: 1.00, 1.20,
-                 0.50 and 0.80 in the first row, no price for the furniture in the
-                 second; scale_factor=5, show_price_timeout=15 -->
+                 0.50 and 0.80 in the first row, the other rows are empty;
+                 scale_factor=5, show_price_timeout=15 -->
             <field name="io_table">01040108000A01000F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F000000000000000F0000000000000005</field>
         </record>
 
@@ -75,7 +76,7 @@
             <field name="controller_id" ref="demo_ctrl_vending"/>
         </record>
 
-        <!-- Slot rows: row 1 maps the 4 consumables; row 2 reuses core products -->
+        <!-- The first row holds the 4 consumables; the machine makes the others itself -->
         <record id="demo_vending_row_1" model="hr.rfid.ctrl.vending.row">
             <field name="controller_id" ref="demo_ctrl_vending"/>
             <field name="row_num">1</field>
@@ -83,12 +84,6 @@
             <field name="item2" ref="product_vending_water"/>
             <field name="item3" ref="product_vending_chocolate"/>
             <field name="item4" ref="product_vending_crisps"/>
-        </record>
-        <record id="demo_vending_row_2" model="hr.rfid.ctrl.vending.row">
-            <field name="controller_id" ref="demo_ctrl_vending"/>
-            <field name="row_num">2</field>
-            <field name="item1" ref="product.product_product_4_product_template"/>
-            <field name="item2" ref="product.product_product_11_product_template"/>
         </record>
 
         <!-- ============================================================ -->

@@ -18,6 +18,8 @@ PRICE_TABLE_HW_VERSIONS = ('16', '20')
 # slot of a row first. A slot without a price is 0F0F, which is also the highest
 # price; the two rows after the prices keep one setting each, in the last number.
 ITEMS_PER_ROW = 4
+# The rows of the table that hold prices; two rows of settings follow them.
+PRICE_TABLE_ROWS = 18
 ROW_LENGTH = ITEMS_PER_ROW * 4
 SHOW_PRICE_TIMEOUT_ROW = 0x13
 SCALE_FACTOR_ROW = 0x14
@@ -582,20 +584,23 @@ Leave empty to use default product prices."""
         return self._vending_number(self._vending_row_sent(row)[-4:]) or 0
 
     def create_vending_rows(self):
-        vend_rows_env = self.env['hr.rfid.ctrl.vending.row'].sudo()
-        rows = self.env['hr.rfid.ctrl.vending.row']
-        for ctrl in self:
-            vend_rows_env.search([('controller_id', '=', ctrl.id)]).unlink()
-            row_len = 8 * 2
-            last_row = 18 * row_len
+        """Give the machines the rows they do not have yet, and return all.
 
-            for i in range(0, last_row, row_len):
-                creation_dict = {
-                    'row_num': str(int(i / row_len) + 1),
-                    'controller_id': ctrl.id,
-                }
-                rows += vend_rows_env.create([creation_dict])
-        return rows
+        The price table is sent whole, so a machine with only some of its rows
+        could not be sent any price. The rows already there keep their items.
+        """
+        Row = self.env['hr.rfid.ctrl.vending.row'].sudo()
+        for ctrl in self:
+            there = set(Row.search([('controller_id', '=', ctrl.id)]).mapped('row_num'))
+            missing = [n for n in range(1, PRICE_TABLE_ROWS + 1) if n not in there]
+            if missing:
+                # Whoever adds them at the same moment waits here and then
+                # starts over, or the machine would get each row twice.
+                self.env.cr.execute(
+                    "UPDATE hr_rfid_ctrl SET write_date = write_date WHERE id = %s", [ctrl.id])
+                Row.create([{'row_num': n, 'controller_id': ctrl.id} for n in missing])
+        return Row.search([('controller_id', 'in', self.ids)]).with_env(self.env)
+
     def write(self, vals):
         for ctrl in self:
             # Another device in its place, as the core sees it (F0): what the

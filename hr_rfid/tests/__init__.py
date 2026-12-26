@@ -109,3 +109,4 @@ from . import test_a_department_gives_its_group
 from . import test_a_refusal_is_a_refusal
 from . import test_a_module_is_replaced_tour
 from . import test_what_a_controller_means_by_it
+from . import test_the_demo_controllers_hold_whole_tables

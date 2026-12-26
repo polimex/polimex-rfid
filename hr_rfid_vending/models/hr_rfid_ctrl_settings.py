@@ -13,11 +13,7 @@ class HrRfidVendingSettingsWiz(models.TransientModel):
 
     def _default_io_rows(self):
         ctrl = self._default_ctrl()
-        ret = self.env['hr.rfid.ctrl.vending.row'].search([('controller_id', '=', ctrl.id)])
-        if len(ret) == 0:
-            ctrl.create_vending_rows()
-        ret = self.env['hr.rfid.ctrl.vending.row'].search([('controller_id', '=', ctrl.id)])
-        return ret
+        return ctrl.create_vending_rows()
 
     def _default_show_price_timeout(self):
         ctrl = self._default_ctrl()

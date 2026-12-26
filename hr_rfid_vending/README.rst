@@ -6,8 +6,25 @@ Employees buy from a vending machine with their access card. Odoo keeps the
 prices of the machine, the balance of every employee and the cash in the
 machine.
 
+Configuration
+=============
+
+1. Give the rights, in *Settings / Users*: *Vending Operator* to whoever sets the
+   prices and the balances, *Vending Customer* to whoever only looks at them.
+2. Connect the machine like every other controller of the RFID System. Open it in
+   *Hardware Manager / Controllers*, press *Prices* and put a product in every slot.
+3. On the *Vending* page of each employee who buys: the balance, the limits and,
+   if the company adds money regularly, *Enable Auto Refill* with the amount.
+4. For the automatic refill: *Settings / Companies*, the company, page *Vending*,
+   *Execute Every*.
+
+The employee pays with an active access card, the same that opens the doors.
+
+Usage
+=====
+
 Prices
-======
+------
 
 Open the controller of the machine and press *Prices*. Put a product in every
 slot and press *Save*: the prices are sent to the machine.
@@ -37,7 +54,7 @@ Card payments on it are refused for now, because it does not report the price
 of a sale.
 
 Balances
-========
+--------
 
 Every employee has two balances, on the *Vending* page of the employee:
 
@@ -59,7 +76,7 @@ which purchases count: *Since midnight* in the employee's time zone, or in the
 changed by hand are not counted.
 
 Automatic refill
-================
+----------------
 
 The schedule is in the settings of the company. *Fixed* sets the balance to the
 amount, up or down. *Up To* adds the amount until the maximum is reached. If the
@@ -70,7 +87,7 @@ A company without an interval in *Execute Every* is not refilled, and they read
 that there too.
 
 Reversing a purchase
-====================
+--------------------
 
 Open the sale in *Vending Events* and press *Reverse*. The money goes back where
 it came from: the company part to the company balance, the personal part to the
@@ -89,7 +106,7 @@ reversed. A system event on the controller names the item, the amount and the
 card.
 
 Cash
-====
+----
 
 *Cash in Machine* grows with every sale paid in cash, by the price the machine
 reported, and with the cash put on a card at the machine. Press *Collect cash* when
@@ -102,14 +119,14 @@ Cash put on a card that belongs to no employee is in the machine and in nobody's
 balance. A system event on the controller names the card and the amount.
 
 When a card is refused
-======================
+----------------------
 
 An unknown or archived card, a card without an employee and an employee who has
 to be checked in first leave a system event on the controller, with the card and
 the reason. The errors of the machine itself are written there too.
 
 Access
-======
+------
 
 *Vending Customer* sees the balances, the balance history and the vending events
 and changes nothing in them. *Vending Operator* changes the balance, the limits

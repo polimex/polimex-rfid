@@ -22,3 +22,4 @@ from . import test_the_operator_counts_the_money
 from . import test_the_money_on_the_screen
 from . import test_who_may_change_a_balance
 from . import test_a_balance_change_keeps_its_department
+from . import test_the_demo_machine_takes_new_prices

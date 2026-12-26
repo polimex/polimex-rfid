@@ -450,6 +450,39 @@ class TestTwoAtTheSameMoment(TwoTransactions, TransactionCase):
         modules.unlink()
         env.cr.commit()
 
+    def test_two_who_add_the_missing_rows_add_them_once(self):
+        """Prices opened while the hourly job runs: each row is there once."""
+        first, second = self._a_transaction(), self._a_transaction()
+        machine = self._a_machine_with_coffee(first, "558806")
+        machine_id = machine.id
+        Row = "hr.rfid.ctrl.vending.row"
+        of_the_machine = [("controller_id", "=", machine_id)]
+        machine.create_vending_rows()[2:].unlink()
+        first.cr.commit()
+        self.addCleanup(self._forget_the_machine, machine_id)
+        self.addCleanup(second.cr.rollback)
+
+        # From here on the second one sees the database as it is now.
+        self.assertEqual(second[Row].search_count(of_the_machine), 2)
+        first["hr.rfid.ctrl"].browse(machine_id).create_vending_rows()
+        first.cr.commit()
+        with self.assertRaises(SerializationFailure), mute_logger("odoo.sql_db"):
+            second["hr.rfid.ctrl"].browse(machine_id).create_vending_rows()
+        # As Odoo does with a request that lost: again, from the start.
+        second.cr.rollback()
+        second.invalidate_all()
+        rows = second["hr.rfid.ctrl"].browse(machine_id).create_vending_rows()
+
+        self.assertEqual(rows.mapped("row_num"), list(range(1, 19)))
+
+    def _forget_the_machine(self, machine_id):
+        env = self._a_transaction()
+        machine = env["hr.rfid.ctrl"].browse(machine_id)
+        module = machine.webstack_id
+        machine.unlink()
+        module.unlink()
+        env.cr.commit()
+
     def _reversal(self, env, sale_id):
         return (
             env["hr.rfid.vending.event.reverse"]

@@ -2,7 +2,7 @@
 id: hr_rfid_vending
 title: RFID Vending Control
 module: hr_rfid_vending
-module_version: 19.0.1.8.9
+module_version: 19.0.1.8.10
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage EXECUTIVE based vending machines
-last_updated: '2026-12-25'
-source_digest: sha256:1fc803315f12fa9656f971081e8bbcdb25e82822ac07bf5b7aea785df04825c0
+last_updated: '2026-12-26'
+source_digest: sha256:3e2ec4f6418c9687242af36eb7e1afeb96b52641af76835c06a183b1bd9b13e8
 depends:
 - hr_rfid
 - product
@@ -82,7 +82,7 @@ chunking:
 ---
 
 
-# RFID Vending Control - `hr_rfid_vending` v19.0.1.8.9
+# RFID Vending Control - `hr_rfid_vending` v19.0.1.8.10
 
 Manage EXECUTIVE based vending machines
 
@@ -94,7 +94,7 @@ Manage EXECUTIVE based vending machines
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_vending`
-- **Version**: `19.0.1.8.9`
+- **Version**: `19.0.1.8.10`
 - **Category**: Vending
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -113,8 +113,25 @@ Employees buy from a vending machine with their access card. Odoo keeps the
 prices of the machine, the balance of every employee and the cash in the
 machine.
 
+Configuration
+=============
+
+1. Give the rights, in *Settings / Users*: *Vending Operator* to whoever sets the
+   prices and the balances, *Vending Customer* to whoever only looks at them.
+2. Connect the machine like every other controller of the RFID System. Open it in
+   *Hardware Manager / Controllers*, press *Prices* and put a product in every slot.
+3. On the *Vending* page of each employee who buys: the balance, the limits and,
+   if the company adds money regularly, *Enable Auto Refill* with the amount.
+4. For the automatic refill: *Settings / Companies*, the company, page *Vending*,
+   *Execute Every*.
+
+The employee pays with an active access card, the same that opens the doors.
+
+Usage
+=====
+
 Prices
-======
+------
 
 Open the controller of the machine and press *Prices*. Put a product in every
 slot and press *Save*: the prices are sent to the machine.
@@ -144,7 +161,7 @@ Card payments on it are refused for now, because it does not report the price
 of a sale.
 
 Balances
-========
+--------
 
 Every employee has two balances, on the *Vending* page of the employee:
 
@@ -166,7 +183,7 @@ which purchases count: *Since midnight* in the employee's time zone, or in the
 changed by hand are not counted.
 
 Automatic refill
-================
+----------------
 
 The schedule is in the settings of the company. *Fixed* sets the balance to the
 amount, up or down. *Up To* adds the amount until the maximum is reached. If the
@@ -177,7 +194,7 @@ A company without an interval in *Execute Every* is not refilled, and they read
 that there too.
 
 Reversing a purchase
-====================
+--------------------
 
 Open the sale in *Vending Events* and press *Reverse*. The money goes back where
 it came from: the company part to the company balance, the personal part to the
@@ -196,7 +213,7 @@ reversed. A system event on the controller names the item, the amount and the
 card.
 
 Cash
-====
+----
 
 *Cash in Machine* grows with every sale paid in cash, by the price the machine
 reported, and with the cash put on a card at the machine. Press *Collect cash* when
@@ -209,14 +226,14 @@ Cash put on a card that belongs to no employee is in the machine and in nobody's
 balance. A system event on the controller names the card and the amount.
 
 When a card is refused
-======================
+----------------------
 
 An unknown or archived card, a card without an employee and an employee who has
 to be checked in first leave a system event on the controller, with the card and
 the reason. The errors of the machine itself are written there too.
 
 Access
-======
+------
 
 *Vending Customer* sees the balances, the balance history and the vending events
 and changes nothing in them. *Vending Operator* changes the balance, the limits
@@ -427,7 +444,7 @@ Python class `HrRfidCommand` in `models/hr_rfid_command.py:15`.  Model.  Inherit
   - calls `super() `write``
 
 ### `hr.rfid.ctrl` <a id='model-hr-rfid-ctrl'></a>
-Python class `HrRfidControllerVending` in `models/hr_rfid_ctrl.py:39`.  Model.  Inherits: `hr.rfid.ctrl`.
+Python class `HrRfidControllerVending` in `models/hr_rfid_ctrl.py:41`.  Model.  Inherits: `hr.rfid.ctrl`.
 
 #### Fields
 
@@ -460,6 +477,7 @@ Python class `HrRfidControllerVending` in `models/hr_rfid_ctrl.py:39`.  Model.  
 - **`_compute_show_price_timeout(self)`** - decorators: `@api.depends`
 - **`_compute_scale_factor(self)`** - decorators: `@api.depends`
 - **`create_vending_rows(self)`** - decorators: -
+  - Give the machines the rows they do not have yet, and return all.
   - touches: `hr.rfid.ctrl.vending.row`
 - **`write(self, vals)`** - decorators: -
   - calls `super() `write``
@@ -532,7 +550,7 @@ Python class `VendingEvents` in `models/hr_rfid_vending_event.py:7`.  Model.  In
   - calls `super() `_compute_user_ev_name``
 
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
-Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:40`.  Model.  Inherits: `hr.rfid.webstack`.
+Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:38`.  Model.  Inherits: `hr.rfid.webstack`.
 
 ### `product.pricelist` <a id='model-product-pricelist'></a>
 Python class `ProductPricelist` in `models/product_pricelist.py:15`.  Model.  Inherits: `product.pricelist`.
@@ -619,13 +637,14 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 - **`PRICE_TABLE_HW_VERSIONS`** *(collection)* = `('16', '20')`  - line 15
 - **`ITEMS_PER_ROW`** *(scalar)* = `4`  - line 20
-- **`ROW_LENGTH`** *(expression)* = `ITEMS_PER_ROW * 4`  - line 21
-- **`SHOW_PRICE_TIMEOUT_ROW`** *(scalar)* = `19`  - line 22
-- **`SCALE_FACTOR_ROW`** *(scalar)* = `20`  - line 23
-- **`EMPTY_SLOT`** *(scalar)* = `255`  - line 24
-- **`ROW_CONTENTS_KEPT`** *(scalar)* = `10`  - line 28
-- **`PRICES_FOLLOWED`** *(scalar)* = `'vending_prices_followed'`  - line 32
-- **`TOLD_AGAIN_AFTER`** *(expression)* = `timedelta(days=1)`  - line 36
+- **`PRICE_TABLE_ROWS`** *(scalar)* = `18`  - line 22
+- **`ROW_LENGTH`** *(expression)* = `ITEMS_PER_ROW * 4`  - line 23
+- **`SHOW_PRICE_TIMEOUT_ROW`** *(scalar)* = `19`  - line 24
+- **`SCALE_FACTOR_ROW`** *(scalar)* = `20`  - line 25
+- **`EMPTY_SLOT`** *(scalar)* = `255`  - line 26
+- **`ROW_CONTENTS_KEPT`** *(scalar)* = `10`  - line 30
+- **`PRICES_FOLLOWED`** *(scalar)* = `'vending_prices_followed'`  - line 34
+- **`TOLD_AGAIN_AFTER`** *(expression)* = `timedelta(days=1)`  - line 38
 
 ### `models/hr_rfid_webstack.py`
 
@@ -636,7 +655,6 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`CASH_ON_CARD_ITEM`** *(scalar)* = `99`  - line 30
 - **`CREDIT_REQUEST_ANSWERED_WITHIN`** *(expression)* = `datetime.timedelta(minutes=5)`  - line 34
 - **`NO_CARD`** *(scalar)* = `'0000000000'`  - line 35
-- **`PRICE_TABLE_ROWS`** *(scalar)* = `18`  - line 37
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -775,10 +793,10 @@ XML records seeded at install and scheduled actions.
 - `hr.employee`: 3 record(s)
 - `ir.cron`: 2 record(s)
 - `ir.sequence`: 2 record(s)
-- `hr.rfid.ctrl.vending.row`: 2 record(s)
 - `product.pricelist`: 1 record(s)
 - `hr.rfid.ctrl`: 1 record(s)
 - `hr.rfid.reader`: 1 record(s)
+- `hr.rfid.ctrl.vending.row`: 1 record(s)
 - `res.company`: 1 record(s)
 - `hr.rfid.card`: 1 record(s)
 - `hr.rfid.event.system`: 1 record(s)
@@ -937,7 +955,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Reduce item quantity
 
-**TODO** in `models/hr_rfid_webstack.py:477`
+**TODO** in `models/hr_rfid_webstack.py:475`
 
 > Reduce item quantity
 
@@ -1053,6 +1071,6 @@ Commit `f96d2b4fc1` (2022-11-15): Fixes for Toni
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_vending`
-- Source digest: `sha256:1fc803315f12fa9656f971081e8bbcdb25e82822ac07bf5b7aea785df04825c0`
-- Generated at: `2026-12-25T23:18:44+00:00`
+- Source digest: `sha256:3e2ec4f6418c9687242af36eb7e1afeb96b52641af76835c06a183b1bd9b13e8`
+- Generated at: `2026-12-26T12:03:14+00:00`
 - Generator: `polimex_module_knowledge`
