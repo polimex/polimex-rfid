@@ -305,8 +305,7 @@ class RFIDController(RFIDAppCase):
         response = self._process_io_table(response, self.c_50, module, key)
         self.assertTrue(response['cmd']['c'] == 'FB')
         response = self._send_cmd_response(response, '01000000')
-        self.assertTrue(response['cmd']['c'] == 'FF')
-        response = self._send_cmd_response(response, '00000000')
+        # It has no schedules (FF), so it is not asked for those of its outputs.
         self.assertTrue(response['cmd']['c'] == 'B3')
         response = self._send_cmd_response(response, self.default_B3[12])
         self.assertTrue(response == {}, '(%s)' % self.c_50.name)

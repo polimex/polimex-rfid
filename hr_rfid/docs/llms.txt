@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Manage employee access control
-last_updated: '2026-12-25'
-source_digest: sha256:1efa30445e0b9fec6113b403c63bfb249397796cfec019831a557e60c3e73911
+last_updated: '2026-12-26'
+source_digest: sha256:94322400474c8cca0db9b48db40bfe0f716a0b4933cea141f21d3df51cd88228
 companion_doc: llms-full.md
 ---
 
@@ -145,6 +145,7 @@ cp -r hr_rfid /path/to/odoo/addons/
    - Configure each controller's settings
    - Map readers to doors
    - A controller that already checks anti-passback (entry, then exit, never twice the same way) shows it on its doors as soon as it is added: **APB Mode** is on for the door whose pair of readers the controller checks
+   - A hotel controller cannot carry out anti-passback: the reader in the room never marks the guest as out, so after the first entry the card would be refused for good. **APB Mode** is not shown on its doors, and a zone with anti-passback leaves them out and names them. Where it is already on, it is shown so that it can be switched off
 
 4. **Access Groups**
    - Create access groups under RFID → Access Groups
@@ -438,6 +439,9 @@ access_group.emergency_open()
 - **"The emergency was not switched on"** or **"The emergency was not switched off: the controller did not confirm it"** in a controller's system events - the controller refused the command or did not answer it. Go to its doors first: they may still be locked, or still be open. An emergency goes to the module before everything that waits for it, cards included, and is tried several times. Until the controller answers, "Waiting for an Answer" is shown on it and its group has both buttons, to switch the emergency on and off.
 - **"The controller has not confirmed the emergency yet"** or **"The controller has not confirmed the end of the emergency yet"** in a controller's system events - a minute has passed and the module has no connection, or its line to the controllers is in use by a program. Go to the doors: they may still be locked, or still be open. It is said once; the command keeps its place in the queue and goes out by itself, however late, so if the emergency is over by then, switch it off in Odoo too.
 - **"Not all doors are closed"** when an emergency group is switched off - the fire alarm connected to the listed controllers is still on, and it keeps their doors open. They are asked again at once. When the alarm on site is over and the group is still in emergency, switch it off again. The system events of such a controller say **"The emergency was not switched off: the fire alarm connected to the controller was still on..."**. A turnstile and older firmware never report that their fire alarm is over, so they are told to close with the group; if the alarm is still on, they open again by themselves.
+- **"Card Denied Interlock"** - the card has the right, but another door of the same controller was open (**Interlocking Mode**). Close that door and show the card again. **"Card Denied APB"** is a second entry without an exit. They are notified of separately; when the module was updated, every notification for the one got one for the other beside it.
+- **"The controller was recognised: ..., it is not managed from Odoo"** - a fire, temperature, power or input-output controller on the same line. It is shown by its type and serial number, with no doors, and nothing is sent to it. **"Another device answers at the address of this controller"** - such a controller was put at the address of one with doors: check the addresses on the line.
+- **A controller with a wrong clock** - a controller that keeps the cards itself lets people in as usual, and their passages are written in its system events as "invalid date or time". One that asks Odoo about every card is answered as usual, the request is written with the time of the server, and once a day a line says that the clock is wrong. Odoo sets the clock of every controller every three hours by itself; when the lines go on after that, the clock of the controller has to be looked at on site.
 - **"Output ... of the controller works by time schedule number ..., and there is none with this number in Odoo"** in a controller's system events - the schedule was set before the controller came to Odoo, and what the form shows for this output is not what the controller does. Create the schedule and choose it for the output in the form of the controller, or choose another one: the choice is written to the controller.
 - **"Nothing was switched"** when an alarm group is armed or disarmed - there are no alarm lines in it and in the groups under it. Add lines to it first.
 - **"A controller with serial number ... answered on this module, and one of the same type and serial number is registered as ..."** in a module's system events - a controller turned up by itself on a module while the same type and serial number is on record under another module of the company. That is how a controller looks when its module was replaced, and setting it up as a new one would erase the cards in it, so it was not added. If this module replaces the other one, use **Get controllers from ...** in the Actions menu of this module. Two different controllers may carry one serial number - the system holds it unique only within a module - and both are kept when they come with their serial numbers on record, from a transfer or a survey of the hardware.

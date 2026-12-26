@@ -57,6 +57,12 @@ class HrRfidDoor(models.Model):
         tracking=True,
     )
 
+    anti_passback_offered = fields.Boolean(
+        compute='_compute_anti_passback_offered',
+        help='The controller of the door can refuse a second entry without an exit. Computed '
+             'from the type of the controller, not stored. A hotel controller cannot.',
+    )
+
     controller_id = fields.Many2one(
         comodel_name='hr.rfid.ctrl',
         string='Controller',
@@ -651,6 +657,13 @@ class HrRfidDoor(models.Model):
             'type': 'ir.actions.act_window',
         }
 
+    @api.depends('controller_id.hw_version', 'controller_id.hotel_readers')
+    def _compute_anti_passback_offered(self):
+        for door in self:
+            # sudo: a guard sees the door and may not read its controller.
+            controller = door.sudo().controller_id
+            door.anti_passback_offered = not (controller and controller._is_hotel_ctrl())
+
     def _leave_anti_passback(self):
         """A zone lets go of these doors: they stop refusing a second entry,
         except where another zone with anti-passback still holds the door."""
@@ -667,6 +680,8 @@ class HrRfidDoor(models.Model):
                 continue
             if door.controller_id.is_relay_ctrl():
                 # There these bits are relays: the flag would open other doors.
+                continue
+            if not door.anti_passback_offered and not door.apb_mode:
                 continue
             if door.number == 1:
                 rights = 0x40  # Bit 7

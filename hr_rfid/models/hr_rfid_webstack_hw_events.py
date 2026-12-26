@@ -167,7 +167,7 @@ class HrRfidWebstackHwEvents(models.Model):
         if len(controller_id) == 0 and post_data['event']['id']:
             self._hold_while_a_controller_is_added()
             controller_id = controller_id.create({
-                'name': 'Controller',
+                'name': polimex.NEW_CONTROLLER_NAME,
                 'ctrl_id': post_data['event']['id'],
                 'webstack_id': self.id,
             })
@@ -195,7 +195,7 @@ class HrRfidWebstackHwEvents(models.Model):
             reader_num = controller_id._reader_asking_in_event_64(reader_num, post_data['event']['dt'])
         reader_b6 = False
         if reader_num == 0:
-            if int(post_data['event']['event_n']) in range(3, 18):
+            if int(post_data['event']['event_n']) in range(3, 19):
                 reader_num = ((post_data['event']['event_n'] - 3) // 4) + 1
         else:
             reader_b6 = reader_num & 64 == 64
@@ -271,6 +271,8 @@ class HrRfidWebstackHwEvents(models.Model):
         # Card Events
         elif event_action in range(3, 19):
             ue_event_action = str(((event_action - 3) % 4) + 1)
+            if ue_event_action == '4' and controller_id._refuses_for_an_open_door():
+                ue_event_action = '16'
             if is_card_event and card_id:  # Card event with valid card
                 if ue_event_action == '1' and controller_id.is_turnstile_ctrl():
                     # A turnstile tells whether the arms turned (bit 6 of the
@@ -727,7 +729,8 @@ class HrRfidWebstackHwEvents(models.Model):
             'door_id': reader.door_id.id,
             'reader_id': reader.id,
             'card_id': card.id,
-            'event_time': controller.webstack_id.get_ws_time_str(post_data=post_data['event']),
+            # The person waits at the door: a wrong clock is no reason not to answer.
+            'event_time': controller.webstack_id._time_of_report(post_data['event'], controller),
             'event_action': '64',
         }
         card.get_owner(event)

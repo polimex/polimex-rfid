@@ -45,6 +45,12 @@ class HrRfidZone(models.Model):
         tracking=True,
     )
 
+    doors_without_anti_passback = fields.Char(
+        compute='_compute_doors_without_anti_passback',
+        help="The doors of the zone whose controllers cannot refuse a second entry. Computed from the "
+             "type of the controller of each door, not stored.",
+    )
+
     log_out_on_exit = fields.Boolean(
         string='Logout on Exit',
         help="Automatically log out employees from the system when they exit this zone. "
@@ -365,6 +371,12 @@ class HrRfidZone(models.Model):
 
         z.contact_ids = contacts_in_zone
 
+    @api.depends('door_ids.anti_passback_offered')
+    def _compute_doors_without_anti_passback(self):
+        for zone in self:
+            zone.doors_without_anti_passback = ', '.join(
+                zone.door_ids.filtered(lambda door: not door.anti_passback_offered).mapped('display_name'))
+
     @api.model_create_multi
     def create(self, vals_list):
         # Not self: Duplicate calls this on the zone it copies.
@@ -372,7 +384,7 @@ class HrRfidZone(models.Model):
         for vals in vals_list:
             z = super().create(vals)
             if vals.get('anti_pass_back', False):
-                z.door_ids.apb_mode = True
+                z.door_ids.filtered('anti_passback_offered').apb_mode = True
                 self._add_and_fix(z)
             res += z
         return res
@@ -391,7 +403,7 @@ class HrRfidZone(models.Model):
                 continue
 
             if z.anti_pass_back:
-                z.door_ids.apb_mode = True
+                z.door_ids.filtered('anti_passback_offered').apb_mode = True
                 (old_door_ids - z.door_ids)._leave_anti_passback()
                 self._add_and_fix(z)
             else:

@@ -18,7 +18,7 @@ _logger = logging.getLogger(__name__)
 # event of these kinds is not missing a person - it never had one.
 ANONYMOUS_EVENT_ACTIONS = ('47', '-1')
 # The controller let nobody through, or did not arm or disarm for the person.
-DENIED_EVENT_ACTIONS = ('2', '3', '4', '5', '8', '15')
+DENIED_EVENT_ACTIONS = ('2', '3', '4', '5', '8', '15', '16')
 # How far back an "End last action" work code looks for what it ends.
 WORKCODE_MEMORY_HOURS = 12
 
@@ -37,6 +37,7 @@ action_selection = [
         ('11', 'Zone Disarm'),
         ('12', 'Hotel Button Pressed'),
         ('15', 'Zone Disarm Denied'),
+        ('16', 'Card Denied Interlock'),
         ('64', 'Request Instructions'),
     ]
 
@@ -154,7 +155,7 @@ class HrRfidUserEvent(models.Model):
     event_action = fields.Selection(
         selection=action_selection,
         string='Action',
-        help="The type of access event:\n• Card Granted: Access allowed\n• Card Denied: Access blocked (invalid rights)\n• Card Denied T/S: Access blocked (outside time schedule)\n• Card Denied APB: Anti-passback violation\n• Zone Arm/Disarm: Security zone control\n• Card Insert/Eject: Card reader operations\n• Request Instructions: Cloud card verification",
+        help="The type of access event:\n• Card Granted: Access allowed\n• Card Denied: Access blocked (invalid rights)\n• Card Denied T/S: Access blocked (outside time schedule)\n• Card Denied APB: Anti-passback violation\n• Card Denied Interlock: Another door of the controller was open\n• Zone Arm/Disarm: Security zone control\n• Card Insert/Eject: Card reader operations\n• Request Instructions: Cloud card verification",
         required=True,
     )
 
@@ -392,8 +393,9 @@ class HrRfidUserEvent(models.Model):
 
     @api.depends('event_action')
     def _compute_user_ev_action_str(self):
+        labels = dict(self._fields['event_action']._description_selection(self.env))
         for record in self:
-            record.action_string = _('Access {}').format(self.action_selection[int(record.event_action) - 1][1])
+            record.action_string = labels.get(record.event_action, False)
 
     @api.model_create_multi
     def create(self, vals_list):

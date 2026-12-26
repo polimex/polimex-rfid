@@ -192,7 +192,26 @@ VENDING_HW_VERSIONS = ('16', '20', '21')
 # Controllers without schedules for their outputs. A vending machine does not
 # know DF and FF; in an iGas they write and read the two gas limits
 # (GAS_712_4.asm:2185, :2633), so a schedule sent there would change the alarm.
-NO_OUTPUT_SCHEDULES_HW_VERSIONS = (*VENDING_HW_VERSIONS, '25')
+# iCON50 has no schedules at all.
+NO_OUTPUT_SCHEDULES_HW_VERSIONS = (*VENDING_HW_VERSIONS, '25', '12')
+# DF and FF carry the schedules of the first eight outputs.
+OUTPUTS_WITH_SCHEDULE = 8
+# The hotel controllers do not carry out anti-passback: the reader in the room
+# never marks the card as out, so the second entry is refused for good
+# (RF115_SH_741_14.asm:3036-3108), and the iCON180 hotel checks nothing.
+# Decision D32 of the protocol: not offered there.
+# An older hotel firmware reports another code (hr.rfid.ctrl._is_hotel_ctrl).
+HOTEL_HW_VERSIONS = ('13', '14')
+# The mode in which a controller with interlocking on refuses a card because
+# another door is open. It reports that with the code of anti-passback, and
+# there it checks no anti-passback, so the mode tells which one it was
+# (RF180_748_2.asm:3624, RF115_744_1.asm:2425; decision D30 of the protocol).
+INTERLOCK_MODE_BY_HW_VERSION = {'10': 4, '11': 2, '17': 4}
+# The name of a controller added by itself, until it has said what it is.
+NEW_CONTROLLER_NAME = 'Controller'
+# Controllers that describe themselves with no readers and are not managed
+# from here: fire, temperature, power and input-output controllers.
+NOT_MANAGED_HW_VERSIONS = ('18', '23', '24', '26', '34', '35')
 # Hardware codes that carry out dual person mode (bit 3 of the mode byte, D5 /
 # F0). Read by the protocol team in the firmware sources (19.11.2026): only
 # iCON130, from build 7.36_3. The turnstile reports itself as an iCON130 by

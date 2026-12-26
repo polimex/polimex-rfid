@@ -13,6 +13,9 @@
                     <field name="alarm_line_ids" invisible="1"/>
                     <header/>
                     <field name="cards_rewrite" invisible="1"/>
+                    <div class="alert alert-info mb-0" role="status" invisible="not not_managed">
+                        This controller is not managed from Odoo: it has no doors here and nothing is sent to it.
+                    </div>
                     <div class="alert alert-info mb-0" role="status" invisible="cards_rewrite not in ('erasing', 'writing')">
                         The cards of this controller are being written again. Until they are written, a card may
                         not open.
@@ -227,7 +230,8 @@
                                         </list>
                                     </field>
                                 </group>
-                                <group invisible="hw_version in ['16', '20', '21', '25']">
+                                <group invisible="not keeps_output_schedules">
+                                    <field name="keeps_output_schedules" invisible="1"/>
                                     <field name="output_ts_ids">
                                         <list editable="bottom">
                                             <field name="output_number"/>

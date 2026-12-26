@@ -632,7 +632,10 @@ class TestTheCardsFollowTheModeOfTheController(TransactionCase):
             self.env.ref("hr_rfid.hr_rfid_controller_view_form").get_combined_arch()
         )
         lines = {
-            kind: arch.xpath("/form/div[hasclass('alert-%s')]" % kind)
+            kind: arch.xpath(
+                "/form/div[hasclass('alert-%s')][contains(@invisible, 'cards_rewrite')]"
+                % kind
+            )
             for kind in ("info", "warning")
         }
         ctrl = self._set_up(2)

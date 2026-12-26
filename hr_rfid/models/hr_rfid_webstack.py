@@ -327,7 +327,7 @@ class HrRfidWebstack(models.Model):
             return
         self._hold_while_a_controller_is_added()
         Controller.create({
-            'name': 'Controller',
+            'name': polimex.NEW_CONTROLLER_NAME,
             'ctrl_id': address,
             'webstack_id': self.id,
         }).read_controller_information_cmd()
@@ -933,7 +933,7 @@ class HrRfidWebstack(models.Model):
         for ws, tz in old_tz.items():
             if tz == ws.tz:
                 continue
-            for ctrl in ws.controllers:
+            for ctrl in ws.controllers._commanded_with('D7'):
                 commands_env.create([{
                     'webstack_id': ctrl.webstack_id.id,
                     'controller_id': ctrl.id,
@@ -1205,6 +1205,18 @@ class HrRfidWebstack(models.Model):
         self.ensure_one()
         return self.get_ws_time(post_data).strftime('%Y-%m-%d %H:%M:%S')
 
+    def _time_of_report(self, event: dict, controller=None):
+        """When it happened, or now if the clock of the controller is wrong.
+
+        :param controller: write in its system events that its clock is wrong
+        """
+        try:
+            return self.get_ws_time_str(event)
+        except BadTimeException:
+            if controller:
+                controller._report_a_wrong_clock(event)
+            return fields.Datetime.now()
+
     def _hand_over(self, command, status_code):
         """The reply that carries this command to the module.
 
@@ -1346,12 +1358,8 @@ class HrRfidWebstack(models.Model):
 
         def get_timestamp(data: dict):
             if isinstance(data, dict) and 'event' in data:
-                try:
-                    return self.get_ws_time_str(data['event'])
-                except BadTimeException:
-                    return fields.Datetime.now()
-            else:
-                return fields.Datetime.now()
+                return self._time_of_report(data['event'])
+            return fields.Datetime.now()
 
         self.ensure_one()
         sys_ev_env = self.env['hr.rfid.event.system'].sudo()
@@ -1717,7 +1725,7 @@ class HrRfidWebstack(models.Model):
             byte_data = bytes.fromhex(response['d'])
             company = self.company_id
             rows = {row.output_number: row for row in controller.output_ts_ids}
-            for out in range(controller.outputs if controller.outputs <= 8 else 8):
+            for out in range(controller._outputs_with_schedule()):
                 if not byte_data[out] & 0x0F and out + 1 in rows:
                     # It goes by no schedule there.
                     controller.with_context(from_controller=True).write({

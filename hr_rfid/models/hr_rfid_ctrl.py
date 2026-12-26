@@ -42,8 +42,9 @@ class HrRfidControllerOutputTS(models.Model):
         help="Controller that owns this output-to-time-schedule binding. Cascade on delete - the row disappears with its controller.",
     )
     output_count = fields.Integer(
-        related='controller_id.outputs',
-        help="Number of physical outputs reported by the controller. Used to validate that output_number stays in range.",
+        compute='_compute_output_count',
+        help="How many outputs of the controller can follow a time schedule: at most the first eight. Computed "
+             "from the controller, not stored. Used to validate that output_number stays in range.",
     )
     max_ts = fields.Integer(
         related='controller_id.time_schedules',
@@ -54,14 +55,21 @@ class HrRfidControllerOutputTS(models.Model):
         help="Numeric slot of the linked time schedule, shown for quick reference in lists.",
     )
 
+    @api.depends('controller_id.outputs')
+    def _compute_output_count(self):
+        for rel in self:
+            rel.output_count = rel.controller_id._outputs_with_schedule()
+
     @api.constrains('output_number', 'time_schedule_id')
     def _constrains_output_number_ts(self):
+        if self.env.context.get('from_controller'):
+            return  # What a controller does is written down as it is.
         for rel in self:
-            if rel.output_number < 0 or rel.output_number > rel.output_count:
+            if not 1 <= rel.output_number <= rel.output_count:
                 raise exceptions.ValidationError(
                     _('Output number %(out)d not in range from 1 to %(to)d', out=rel.output_number,
                       to=rel.output_count))
-            if rel.time_schedule_id.number < 1 or rel.output_number > rel.max_ts:
+            if not 1 <= rel.time_schedule_id.number <= rel.max_ts:
                 raise exceptions.ValidationError(
                     _('Time Schedule number  %(ts)d not in range from 1 to %(to)d', ts=rel.time_schedule_id.number,
                       to=rel.max_ts))
@@ -216,8 +224,19 @@ class HrRfidController(models.Model):
         readonly=True,
         copy=False,
         export_string_translation=False,
-        help="At the address of this controller answered one that is registered on another module. Until this one "
-             "answers again, it is asked who it is instead of how its inputs are set, and no inputs are written.",
+        help="At the address of this controller answered another device: one that is registered on another module, or "
+             "one that is not managed from Odoo. Until this one answers again, it is asked who it is instead of how "
+             "its inputs are set, and no inputs are written.",
+    )
+    not_managed = fields.Boolean(
+        readonly=True,
+        copy=False,
+        help="The controller said it is of a type that is not managed from Odoo (fire, temperature, power or "
+             "input-output). It has no doors here, and only the question what it is goes to it.",
+    )
+    keeps_output_schedules = fields.Boolean(
+        compute='_compute_keeps_output_schedules',
+        help="The controller can switch its outputs by time schedules. Computed from its type, not stored.",
     )
     relay_output_mask_waits = fields.Boolean(
         readonly=True,
@@ -739,11 +758,7 @@ class HrRfidController(models.Model):
             on = int(c.emergency_state == 'soft')
             if not c._takes_emergency_from_odoo():
                 # Nothing is sent, so nothing is shown as open.
-                c._update_input_state(polimex.EMERGENCY_FROM_ODOO_INPUT, 0)
-                if on:
-                    c.report_sys_ev(self.env._(
-                        'The controller cannot be switched to emergency from here: its firmware does '
-                        'not support it. Its doors stay as they are, open them on site.'))
+                c._has_no_emergency_from_odoo(on)
             elif not on and c._waits_for_its_fire_alarm():
                 # Told to end it, every controller locks its doors for a moment
                 # before it looks at the input again
@@ -756,6 +771,25 @@ class HrRfidController(models.Model):
             else:
                 c._switch_the_emergency(on)
             c.invalidate_recordset(['emergency_state'])
+
+    def _has_no_emergency_from_odoo(self, asked_for):
+        self.ensure_one()
+        self._update_input_state(polimex.EMERGENCY_FROM_ODOO_INPUT, 0)
+        self.emergency_not_confirmed = False
+        if asked_for:
+            self.report_sys_ev(self.env._(
+                'The controller cannot be switched to emergency from here: its firmware does '
+                'not support it. Its doors stay as they are, open them on site.'))
+
+    def _stop_managing(self):
+        """From now on it is only asked what it is. What waited for it, asked
+        for before that was known, does not go out."""
+        for ctrl in self:
+            ctrl.not_managed = True
+            ctrl._has_no_emergency_from_odoo(ctrl._get_input_state(polimex.EMERGENCY_FROM_ODOO_INPUT))
+        self.env['hr.rfid.command'].sudo().search([
+            ('controller_id', 'in', self.ids), ('status', '=', 'Wait'), ('cmd', '!=', 'F0'),
+        ]).unlink()
 
     def _switch_the_emergency(self, on):
         """Shown at once, and as not confirmed until the controller answers."""
@@ -817,6 +851,10 @@ class HrRfidController(models.Model):
         controller tells how it is."""
         self.ensure_one()
         on = command.cmd_data[2:4] == '01'
+        if self.not_managed:
+            # On its way when it said what it is.
+            self._has_no_emergency_from_odoo(on)
+            return
         self.emergency_not_confirmed = True
         self._update_input_state(polimex.EMERGENCY_FROM_ODOO_INPUT, not on)
         command._note_in_the_controllers_log(self.env._(
@@ -838,7 +876,7 @@ class HrRfidController(models.Model):
         self.ensure_one()
         if self.is_relay_ctrl():
             return self._firmware_since(polimex.RELAY_EMERGENCY_SINCE_BY_HW_VERSION)
-        return self.hw_version not in polimex.NO_EMERGENCY_HW_VERSIONS
+        return not self.not_managed and self.hw_version not in polimex.NO_EMERGENCY_HW_VERSIONS
 
     def _emergency_in_event_19(self, number, software, dt):
         """What a report of an emergency says.
@@ -995,6 +1033,10 @@ class HrRfidController(models.Model):
     def button_reload_cards(self):
         # Empties the controller, as the superuser: asked before it is sent.
         self.check_access('write')
+        if self and all(c.not_managed for c in self):
+            return self.balloon_warning(
+                title=self.env._('Reload cards'),
+                message=self.env._('This controller is not managed from Odoo: it has no doors here and nothing is sent to it.'))
         for c in self:
             Rel = self.env['hr.rfid.card.door.rel']
             if c.cards_rewrite:
@@ -1316,9 +1358,36 @@ class HrRfidController(models.Model):
             self.ensure_one()
             return self.hw_version in polimex.VENDING_HW_VERSIONS
 
-    def _keeps_output_schedules(self):
+    @api.depends('hw_version')
+    def _compute_keeps_output_schedules(self):
+        for ctrl in self:
+            ctrl.keeps_output_schedules = ctrl.hw_version not in polimex.NO_OUTPUT_SCHEDULES_HW_VERSIONS
+
+    def _outputs_with_schedule(self):
+        return min(self.outputs, polimex.OUTPUTS_WITH_SCHEDULE)
+
+    def _is_hotel_ctrl(self):
+        """Also an older hotel firmware, which says it is an ordinary iCON115 or
+        iCON180: only the hotel readers in its status tell it apart."""
         self.ensure_one()
-        return self.hw_version not in polimex.NO_OUTPUT_SCHEDULES_HW_VERSIONS
+        return self.hw_version in polimex.HOTEL_HW_VERSIONS or self.hotel_readers > 0
+
+    def _report_a_wrong_clock(self, event):
+        """Once a day: a controller that asks about every card would fill the list."""
+        self.ensure_one()
+        text = self.env._(
+            'The clock of the controller is wrong. A card shown at it was answered, and its request is written '
+            'with the time of the server.')
+        told = self.env['hr.rfid.event.system'].sudo().search_count([
+            ('controller_id', '=', self.id), ('error_description', '=', text),
+            ('last_occurrence', '>', fields.Datetime.subtract(fields.Datetime.now(), days=1)),
+        ], limit=1)
+        if not told:
+            self.with_context(keep_report=True).report_sys_ev(text, sys_ev_dict={'input_js': json.dumps(event)})
+
+    def _refuses_for_an_open_door(self):
+        self.ensure_one()
+        return self.interlocking_mode and self.mode == polimex.INTERLOCK_MODE_BY_HW_VERSION.get(self.hw_version)
 
     def is_turnstile_ctrl(self, hw_version=None):
         if hw_version:
@@ -1708,6 +1777,11 @@ class HrRfidController(models.Model):
                         c.alarm_line_ids[number].write(ctrlB0[number])
 
     # Commands to controllers
+    def _commanded_with(self, cmd):
+        """Those the command may go to: one that is not managed from here does
+        not know our commands and is only asked what it is."""
+        return self if cmd == 'F0' else self.filtered(lambda c: not c.not_managed)
+
     def _base_command(self, cmd: str, cmd_data: str = None, cmd_dict: dict = None,
                       single_attempt=False):
         """Queue a command for each controller and hand it over at once where Odoo reaches the module.
@@ -1718,7 +1792,8 @@ class HrRfidController(models.Model):
         """
         commands = self.env['hr.rfid.command']
         # Generate commands
-        for c in self:
+        asked = (cmd_dict or {}).get('cmd', cmd)
+        for c in self._commanded_with(asked):
             new_cmd = dict(cmd_dict) if cmd_dict else {'webstack_id': c.webstack_id.id,
                                                        'controller_id': c.id,
                                                        'cmd': cmd,
@@ -2116,6 +2191,12 @@ class HrRfidController(models.Model):
                 sent.relay_output_mask_waits = False
         return result
 
+    def _another_one_answered(self):
+        """Another device answers at the address of this controller: nothing
+        about the inputs of the old one goes to it."""
+        self._hold_back_inputs()
+        self.with_context(from_controller=True).write({'inputs_known': False, 'another_one_answers': True})
+
     def _hold_back_inputs(self):
         """What is not delivered yet about the inputs waits for the answer of
         the controller: the command was made from inputs that are not its own.
@@ -2479,10 +2560,10 @@ class HrRfidController(models.Model):
 
     @api.private
     def write_output_ts(self):
-        for ctrl in self.filtered(lambda c: c._keeps_output_schedules()):
+        for ctrl in self.filtered('keeps_output_schedules'):
             cmd_data = ''
             ts_for_send = []
-            for out in range(ctrl.outputs if ctrl.outputs <= 8 else 8):
+            for out in range(ctrl._outputs_with_schedule()):
                 out_ts = ctrl.output_ts_ids.filtered(lambda rel: rel.output_number == out + 1)
                 cmd_data += '%02X' % (out_ts and out_ts.time_schedule_id.number or 0)
                 if out_ts and out_ts.time_schedule_id.number > 0:

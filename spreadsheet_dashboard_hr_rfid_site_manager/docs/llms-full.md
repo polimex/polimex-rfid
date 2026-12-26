@@ -2,7 +2,7 @@
 id: spreadsheet_dashboard_hr_rfid_site_manager
 title: Access Control Dashboard - Sites
 module: spreadsheet_dashboard_hr_rfid_site_manager
-module_version: 19.0.1.0.2
+module_version: 19.0.1.0.3
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Adds a Site filter to the access-control dashboards
-last_updated: '2026-12-25'
-source_digest: sha256:f03d50dc2ff6d7118b48a4628d9c49dd5a64c99b92a265e7c153596c56a84b83
+last_updated: '2026-12-26'
+source_digest: sha256:3ba31a707f53f21dfb356fe4db535724eac8c42688b8866bea4d6dc6d15ec454
 depends:
 - spreadsheet_dashboard_hr_rfid
 - hr_rfid_site_manager
@@ -51,7 +51,7 @@ chunking:
 ---
 
 
-# Access Control Dashboard - Sites - `spreadsheet_dashboard_hr_rfid_site_manager` v19.0.1.0.2
+# Access Control Dashboard - Sites - `spreadsheet_dashboard_hr_rfid_site_manager` v19.0.1.0.3
 
 Adds a Site filter to the access-control dashboards
 
@@ -63,7 +63,7 @@ Adds a Site filter to the access-control dashboards
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `spreadsheet_dashboard_hr_rfid_site_manager`
-- **Version**: `19.0.1.0.2`
+- **Version**: `19.0.1.0.3`
 - **Category**: Human Resources/Dashboard
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -178,6 +178,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `spreadsheet_dashboard_hr_rfid_site_manager`
-- Source digest: `sha256:f03d50dc2ff6d7118b48a4628d9c49dd5a64c99b92a265e7c153596c56a84b83`
-- Generated at: `2026-12-25T22:54:09+00:00`
+- Source digest: `sha256:3ba31a707f53f21dfb356fe4db535724eac8c42688b8866bea4d6dc6d15ec454`
+- Generated at: `2026-12-26T00:40:00+00:00`
 - Generator: `polimex_module_knowledge`

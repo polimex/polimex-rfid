@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-26 00:59\n"
+"PO-Revision-Date: 2026-12-26 02:35\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -45,6 +45,12 @@ msgstr "\"Sicurezza Primo Piano\" - Tutti i sensori al primo piano"
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_alarm_group_action
 msgid "\"Warehouse Perimeter\" - All door and window sensors around the warehouse"
 msgstr "\"Perimetro Magazzino\" - Tutti i sensori di porte e finestre intorno al magazzino"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "%(hw_type)s SN:%(serial)s ID:%(id)s (not managed)"
+msgstr "%(hw_type)s SN:%(serial)s ID:%(id)s (non gestito)"
 
 #. module: hr_rfid
 #. odoo-python
@@ -963,6 +969,11 @@ msgid "A friendly name or ID for this card, such as a badge number printed on th
 msgstr "Un nome descrittivo o un ID per questa tessera, come il numero di badge stampato sulla tessera fisica (es. \"Badge #37\" o \"Pass Visitatore 5\"). Semplifica l'identificazione delle tessere senza utilizzare il numero tecnico della tessera."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_view_form
+msgid "A hotel controller cannot refuse a second entry. Anti-passback does not work on:"
+msgstr "Un controller per hotel non può rifiutare un secondo ingresso. L'anti-passback non funziona su:"
+
+#. module: hr_rfid
 #: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_ctrl_rfid_controller_unique
 msgid "A module cannot have two controllers of the same type with the same serial number."
 msgstr "Un modulo non può avere due controller dello stesso tipo con lo stesso numero di serie."
@@ -1206,12 +1217,6 @@ msgstr "Gruppi di accesso con {}"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid "Access this group gains from other groups (inheritance), plus the groups that inherit from it. The resolved set of doors is shown under All Doors."
 msgstr "Accesso che questo gruppo ottiene da altri gruppi (ereditarietà), oltre ai gruppi che ereditano da esso. L'insieme risolto delle porte è mostrato in Tutte le porte."
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
-msgid "Access {}"
-msgstr "Accesso {}"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner__partner_doors_count
@@ -1756,6 +1761,12 @@ msgid "Andromeda Import"
 msgstr "Importazione Andromeda"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "Another device answers at the address of this controller: %(hw_type)s SN:%(serial)s. It is not managed from Odoo, so the doors of this controller do not work until it is back. Check the addresses on the line, then press \"Reload Controller Information\"."
+msgstr "All'indirizzo di questo controller risponde un altro dispositivo: %(hw_type)s SN:%(serial)s. Non è gestito da Odoo, quindi le porte di questo controller non funzionano finché il controller non torna a rispondere. Verificare gli indirizzi sulla linea, quindi premere \"Ricarica Informazioni Controller\"."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__95
 msgid "Answer Came Without Its Data"
 msgstr "Risposta ricevuta senza i relativi dati"
@@ -1764,6 +1775,11 @@ msgstr "Risposta ricevuta senza i relativi dati"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_exchange__kind__results
 msgid "Answers of the module"
 msgstr "Risposte del modulo"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__anti_passback_offered
+msgid "Anti Passback Offered"
+msgstr "Anti-passback disponibile"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__anti_pass_back
@@ -1925,8 +1941,8 @@ msgstr "Codice di lavoro associato che definisce il tipo di attività lavorativa
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__another_one_answers
-msgid "At the address of this controller answered one that is registered on another module. Until this one answers again, it is asked who it is instead of how its inputs are set, and no inputs are written."
-msgstr "All'indirizzo di questo controller ha risposto un controller registrato su un altro modulo. Finché questo non risponde di nuovo, gli viene chiesto chi è anziché come sono impostati i suoi ingressi, e nessun ingresso viene scritto."
+msgid "At the address of this controller answered another device: one that is registered on another module, or one that is not managed from Odoo. Until this one answers again, it is asked who it is instead of how its inputs are set, and no inputs are written."
+msgstr "All'indirizzo di questo controller ha risposto un altro dispositivo: uno registrato su un altro modulo oppure uno non gestito da Odoo. Finché questo controller non risponde di nuovo, gli viene chiesto chi è anziché come sono impostati i suoi ingressi, e nessun ingresso viene scritto."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__message_attachment_count
@@ -2282,6 +2298,13 @@ msgstr "Tessera Negata APB"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__8
 msgid "Card Denied Insert"
 msgstr "Tessera Negata (Inserimento)"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__16
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__16
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__16
+msgid "Card Denied Interlock"
+msgstr "Tessera Negata Interblocco"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__3
@@ -4380,6 +4403,11 @@ msgid "Doors \"%s\" and \"%s\" both belong to a controller that cannot give acce
 msgstr "Le porte \"%s\" e \"%s\" appartengono entrambe a un controller che non può dare accesso a più porte con lo stesso tipo di tessera in un gruppo."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__doors_without_anti_passback
+msgid "Doors Without Anti Passback"
+msgstr "Porte senza anti-passback"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_employee.py:0
 #: code:addons/hr_rfid/models/res_partner.py:0
@@ -5709,6 +5737,11 @@ msgid "How many employees are given this group directly, e.g. 12."
 msgstr "Quanti dipendenti hanno ricevuto direttamente questo gruppo, ad es. 12."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_output_ts__output_count
+msgid "How many outputs of the controller can follow a time schedule: at most the first eight. Computed from the controller, not stored. Used to validate that output_number stays in range."
+msgstr "Numero di uscite del controller che possono seguire una pianificazione oraria: al massimo le prime otto. Calcolato dal controller, non memorizzato. Utilizzato per verificare che output_number resti nell'intervallo consentito."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__presence_misses
 msgid "How many presence scans in a row found this module silent. Reset by the next contact; the module is reported as dark only once the count reaches its limit."
 msgstr "Numero di scansioni di presenza consecutive in cui questo modulo è risultato silente. Azzerato al contatto successivo; il modulo viene segnalato come offline solo quando il conteggio raggiunge il proprio limite."
@@ -6369,6 +6402,11 @@ msgstr "È Follower"
 #: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
 msgid "Its scans are recorded. No door was opened for them."
 msgstr "Le relative scansioni sono registrate. Per esse non è stata aperta alcuna porta."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__keeps_output_schedules
+msgid "Keeps Output Schedules"
+msgstr "Mantiene le pianificazioni delle uscite"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__key
@@ -7390,6 +7428,11 @@ msgid "Normal"
 msgstr "Normale"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__not_managed
+msgid "Not Managed"
+msgstr "Non gestito"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__32
 msgid "Not Sent to the Module in Time"
 msgstr "Non inviato al modulo in tempo"
@@ -7668,11 +7711,6 @@ msgstr "Numero di connessioni di ingresso fisiche disponibili su questo controll
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__outputs
 msgid "Number of physical output connections (relays) available on this controller. Outputs control devices like door locks, alarms, lights, or other equipment."
 msgstr "Numero di connessioni di uscita fisiche (relè) disponibili su questo controller. Le uscite controllano dispositivi come serrature delle porte, allarmi, luci o altri apparecchi."
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_output_ts__output_count
-msgid "Number of physical outputs reported by the controller. Used to validate that output_number stays in range."
-msgstr "Numero di uscite fisiche riportate dal controllore. Utilizzato per verificare che output_number rimanga nell'intervallo consentito."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__io_table_lines
@@ -8074,6 +8112,11 @@ msgid "Output %(output)d working with TS %(schedule)s"
 msgstr "Uscita %(output)d che funziona con la fascia oraria %(schedule)s"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_output_ts__output_count
+msgid "Output Count"
+msgstr "Numero di uscite"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__output_states
 msgid "Output States"
 msgstr "Stati Uscite"
@@ -8112,7 +8155,6 @@ msgstr "Pianificazioni orarie delle uscite"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__outputs
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_output_ts__output_count
 msgid "Outputs"
 msgstr "Uscite"
 
@@ -9196,6 +9238,8 @@ msgid "Reload Controller Information"
 msgstr "Ricarica Informazioni Controller"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 #: model:ir.actions.server,name:hr_rfid.action_reload_cards
 msgid "Reload cards"
 msgstr "Ricarica tessere"
@@ -10650,6 +10694,12 @@ msgstr "La tessera è stata segnalata come smarrita. Resta disattivata qualunque
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The clock of the controller is wrong. A card shown at it was answered, and its request is written with the time of the server."
+msgstr "L'orologio del controller è errato. È stata data risposta a una tessera presentata al controller e la relativa richiesta è registrata con l'ora del server."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_barcode_scan.py:0
 msgid "The clock of the module is not set"
 msgstr "L'orologio del modulo non è impostato"
@@ -10751,6 +10801,11 @@ msgid "The contacts whose access permissions you want to modify."
 msgstr "I contatti di cui si desidera modificare i permessi di accesso."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__keeps_output_schedules
+msgid "The controller can switch its outputs by time schedules. Computed from its type, not stored."
+msgstr "Il controller può commutare le proprie uscite in base a pianificazioni orarie. Calcolato dal tipo di controller, non memorizzato."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
 "The controller has not said yet how its inputs are set. A change made here is\n"
@@ -10769,6 +10824,22 @@ msgstr "Il controller ha comunicato come sono impostati i suoi ingressi. Fino ad
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The controller mode value is invalid. Please check it!"
 msgstr "Il valore della modalità del controller non è valido. Verificarlo!"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__anti_passback_offered
+msgid "The controller of the door can refuse a second entry without an exit. Computed from the type of the controller, not stored. A hotel controller cannot."
+msgstr "Il controller della porta può rifiutare un secondo ingresso senza un'uscita. Calcolato dal tipo di controller, non memorizzato. Un controller per hotel non può farlo."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__not_managed
+msgid "The controller said it is of a type that is not managed from Odoo (fire, temperature, power or input-output). It has no doors here, and only the question what it is goes to it."
+msgstr "Il controller ha dichiarato di essere di un tipo non gestito da Odoo (antincendio, temperatura, alimentazione o ingressi-uscite). Qui non ha porte e gli viene inviata solo la domanda su che cosa sia."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "The controller was recognised: %(name)s, firmware %(version)s. It has no readers and is not managed from Odoo, so no doors are made for it and nothing is sent to it."
+msgstr "Il controller è stato riconosciuto: %(name)s, firmware %(version)s. Non ha lettori e non è gestito da Odoo, quindi non vengono create porte per esso e non gli viene inviato nulla."
 
 #. module: hr_rfid
 #. odoo-python
@@ -10910,6 +10981,11 @@ msgstr "Le porte \"%(door)s\" e \"%(other_door)s\" si trovano sullo stesso contr
 #: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
 msgid "The doors \"%(door)s\" and \"%(other_door)s\" are on one %(model)s controller with firmware %(version)s, which checks a card at both doors against the time schedule of the first one. Give the two doors the same time schedule in the access groups \"%(group)s\" and \"%(other_group)s\"."
 msgstr "Le porte \"%(door)s\" e \"%(other_door)s\" si trovano sullo stesso controller %(model)s con firmware %(version)s, che verifica una carta su entrambe le porte in base alla pianificazione Oraria della prima. Assegnare alle due porte la stessa pianificazione Oraria nei gruppi di Accesso \"%(group)s\" e \"%(other_group)s\"."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__doors_without_anti_passback
+msgid "The doors of the zone whose controllers cannot refuse a second entry. Computed from the type of the controller of each door, not stored."
+msgstr "Le porte della zona i cui controller non possono rifiutare un secondo ingresso. Calcolato dal tipo di controller di ciascuna porta, non memorizzato."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door_open_close_wiz__doors
@@ -11371,18 +11447,20 @@ msgid ""
 "• Card Denied: Access blocked (invalid rights)\n"
 "• Card Denied T/S: Access blocked (outside time schedule)\n"
 "• Card Denied APB: Anti-passback violation\n"
+"• Card Denied Interlock: Another door of the controller was open\n"
 "• Zone Arm/Disarm: Security zone control\n"
 "• Card Insert/Eject: Card reader operations\n"
 "• Request Instructions: Cloud card verification"
 msgstr ""
 "Il tipo di evento di accesso:\n"
-"• Tessera Concessa: Accesso consentito\n"
-"• Tessera Negata: Accesso bloccato (diritti non validi)\n"
-"• Tessera Negata P.O.: Accesso bloccato (fuori pianificazione oraria)\n"
-"• Tessera Negata APB: Violazione Anti-passback\n"
-"• Attivazione/Disattivazione Zona: Controllo zona di sicurezza\n"
-"• Inserimento/Espulsione Tessera: Operazioni lettore tessere\n"
-"• Istruzioni di Richiesta: Verifica tessera cloud"
+"• Tessera Concessa: accesso consentito\n"
+"• Tessera Negata: accesso bloccato (diritti non validi)\n"
+"• Tessera Negata T/S: accesso bloccato (fuori dalla pianificazione oraria)\n"
+"• Tessera Negata APB: violazione anti-passback\n"
+"• Tessera Negata Interblocco: un'altra porta del controller era aperta\n"
+"• Attivazione Zona/Disattivazione: controllo della zona di sicurezza\n"
+"• Inserimento/Estrazione tessera: operazioni del lettore di tessere\n"
+"• Istruzioni di Richiesta: verifica Tessera Cloud"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__cmd
@@ -11527,6 +11605,13 @@ msgstr "Questo allarme è attualmente INSERITO e sta monitorando le intrusioni. 
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_form_view
 msgid "This alarm is currently DISARMED and not monitoring. Click to ARM and start monitoring for intrusions."
 msgstr "Questo allarme è attualmente DISINSERITO e non sta monitorando. Fare clic per INSERIRE e avviare il monitoraggio delle intrusioni."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid "This controller is not managed from Odoo: it has no doors here and nothing is sent to it."
+msgstr "Questo controller non è gestito da Odoo: qui non ha porte e non gli viene inviato nulla."
 
 #. module: hr_rfid
 #. odoo-python

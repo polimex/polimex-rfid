@@ -111,6 +111,11 @@
                                 <field name="name"/>
                             </h1>
                         </div>
+                        <div class="alert alert-warning" role="alert"
+                             invisible="not anti_pass_back or not doors_without_anti_passback">
+                            A hotel controller cannot refuse a second entry. Anti-passback does not work on:
+                            <field name="doors_without_anti_passback" class="oe_inline"/>
+                        </div>
                         <group>
                             <group string="Zone type">
                                 <field name="anti_pass_back"/>

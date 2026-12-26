@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-26 00:52\n"
+"PO-Revision-Date: 2026-12-26 02:30\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -45,6 +45,12 @@ msgstr "\"Ασφάλεια Πρώτου Ορόφου\" - Όλοι οι αισθ�
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_alarm_group_action
 msgid "\"Warehouse Perimeter\" - All door and window sensors around the warehouse"
 msgstr "\"Περίμετρος Αποθήκης\" - Όλοι οι αισθητήρες πορτών και παραθύρων γύρω από την αποθήκη"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "%(hw_type)s SN:%(serial)s ID:%(id)s (not managed)"
+msgstr "%(hw_type)s SN:%(serial)s ID:%(id)s (χωρίς διαχείριση)"
 
 #. module: hr_rfid
 #. odoo-python
@@ -963,6 +969,11 @@ msgid "A friendly name or ID for this card, such as a badge number printed on th
 msgstr "Ένα φιλικό όνομα ή ID για αυτήν την κάρτα, όπως ο αριθμός κάρτας που είναι τυπωμένος στη φυσική κάρτα (π.χ., «Κάρτα #37» ή «Κάρτα Επισκέπτη 5»). Διευκολύνει την αναγνώριση καρτών χωρίς τη χρήση του τεχνικού αριθμού κάρτας."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_view_form
+msgid "A hotel controller cannot refuse a second entry. Anti-passback does not work on:"
+msgstr "Ένας ελεγκτής ξενοδοχείου δεν μπορεί να απορρίψει μια δεύτερη είσοδο. Το Anti-Passback δεν λειτουργεί σε:"
+
+#. module: hr_rfid
 #: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_ctrl_rfid_controller_unique
 msgid "A module cannot have two controllers of the same type with the same serial number."
 msgstr "Μια μονάδα δεν μπορεί να έχει δύο ελεγκτές του ίδιου τύπου με τον ίδιο σειριακό αριθμό."
@@ -1201,12 +1212,6 @@ msgstr "Ομάδες πρόσβασης με {}"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid "Access this group gains from other groups (inheritance), plus the groups that inherit from it. The resolved set of doors is shown under All Doors."
 msgstr "Πρόσβαση που αποκτά αυτή η ομάδα από άλλες ομάδες (κληρονομικότητα), καθώς και οι ομάδες που κληρονομούν από αυτήν. Το τελικό σύνολο θυρών εμφανίζεται στο Όλες οι Πόρτες."
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
-msgid "Access {}"
-msgstr "Πρόσβαση {}"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner__partner_doors_count
@@ -1751,6 +1756,12 @@ msgid "Andromeda Import"
 msgstr "Εισαγωγή Andromeda"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "Another device answers at the address of this controller: %(hw_type)s SN:%(serial)s. It is not managed from Odoo, so the doors of this controller do not work until it is back. Check the addresses on the line, then press \"Reload Controller Information\"."
+msgstr "Μια άλλη συσκευή απαντά στη διεύθυνση αυτού του ελεγκτή: %(hw_type)s SN:%(serial)s. Η διαχείρισή της δεν γίνεται από το Odoo, επομένως οι πόρτες αυτού του ελεγκτή δεν λειτουργούν μέχρι να επανέλθει ο ελεγκτής. Ελέγξτε τις διευθύνσεις στη γραμμή και, στη συνέχεια, πατήστε «Επαναφόρτωση Πληροφοριών Ελεγκτή»."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__95
 msgid "Answer Came Without Its Data"
 msgstr "Η απάντηση ήρθε χωρίς τα δεδομένα της"
@@ -1759,6 +1770,11 @@ msgstr "Η απάντηση ήρθε χωρίς τα δεδομένα της"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_exchange__kind__results
 msgid "Answers of the module"
 msgstr "Απαντήσεις της μονάδας"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__anti_passback_offered
+msgid "Anti Passback Offered"
+msgstr "Προσφέρεται Anti-Passback"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__anti_pass_back
@@ -1920,8 +1936,8 @@ msgstr "Συσχετισμένος κωδικός εργασίας που ορί
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__another_one_answers
-msgid "At the address of this controller answered one that is registered on another module. Until this one answers again, it is asked who it is instead of how its inputs are set, and no inputs are written."
-msgstr "Στη διεύθυνση αυτού του ελεγκτή απάντησε ένας ελεγκτής που είναι καταχωρημένος σε άλλη μονάδα. Μέχρι να απαντήσει ξανά ο συγκεκριμένος, ερωτάται ποιος είναι αντί για το πώς είναι ρυθμισμένες οι είσοδοί του, και δεν εγγράφονται είσοδοι."
+msgid "At the address of this controller answered another device: one that is registered on another module, or one that is not managed from Odoo. Until this one answers again, it is asked who it is instead of how its inputs are set, and no inputs are written."
+msgstr "Στη διεύθυνση αυτού του ελεγκτή απάντησε μια άλλη συσκευή: μια συσκευή καταχωρημένη σε άλλη μονάδα ή μια συσκευή της οποίας η διαχείριση δεν γίνεται από το Odoo. Μέχρι να απαντήσει ξανά αυτός ο ελεγκτής, ερωτάται ποιος είναι αντί για το πώς είναι ρυθμισμένες οι είσοδοί του, και δεν εγγράφονται είσοδοι."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__message_attachment_count
@@ -2277,6 +2293,13 @@ msgstr "Άρνηση Κάρτας APB"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__8
 msgid "Card Denied Insert"
 msgstr "Άρνηση Κάρτας - Εισαγωγή"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__16
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__user_event__16
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_vending_event__event_action__16
+msgid "Card Denied Interlock"
+msgstr "Άρνηση Κάρτας Interlock"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__3
@@ -4375,6 +4398,11 @@ msgid "Doors \"%s\" and \"%s\" both belong to a controller that cannot give acce
 msgstr "Οι πόρτες \"%s\" και \"%s\" ανήκουν και οι δύο σε ελεγκτή που δεν μπορεί να δώσει πρόσβαση σε πολλαπλές πόρτες με τον ίδιο τύπο κάρτας σε μια ομάδα."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__doors_without_anti_passback
+msgid "Doors Without Anti Passback"
+msgstr "Πόρτες χωρίς Anti-Passback"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_employee.py:0
 #: code:addons/hr_rfid/models/res_partner.py:0
@@ -5704,6 +5732,11 @@ msgid "How many employees are given this group directly, e.g. 12."
 msgstr "Πόσοι εργαζόμενοι έχουν άμεσα αυτή την ομάδα, π.χ. 12."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_output_ts__output_count
+msgid "How many outputs of the controller can follow a time schedule: at most the first eight. Computed from the controller, not stored. Used to validate that output_number stays in range."
+msgstr "Πόσες έξοδοι του ελεγκτή μπορούν να ακολουθούν χρονοδιάγραμμα: το πολύ οι πρώτες οκτώ. Υπολογίζεται από τον ελεγκτή και δεν αποθηκεύεται. Χρησιμοποιείται για να επαληθεύεται ότι το output_number παραμένει εντός ορίων."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__presence_misses
 msgid "How many presence scans in a row found this module silent. Reset by the next contact; the module is reported as dark only once the count reaches its limit."
 msgstr "Πόσες διαδοχικές σαρώσεις παρουσίας βρήκαν αυτή τη μονάδα σιωπηλή. Μηδενίζεται με την επόμενη επικοινωνία· η μονάδα αναφέρεται ως ανενεργή μόνο όταν ο μετρητής φτάσει στο όριό του."
@@ -6364,6 +6397,11 @@ msgstr "Είναι Ακόλουθος"
 #: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
 msgid "Its scans are recorded. No door was opened for them."
 msgstr "Οι σαρώσεις του καταγράφονται. Δεν άνοιξε καμία πόρτα για αυτές."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__keeps_output_schedules
+msgid "Keeps Output Schedules"
+msgstr "Διατηρεί χρονοδιαγράμματα εξόδων"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__key
@@ -7385,6 +7423,11 @@ msgid "Normal"
 msgstr "Κανονική"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__not_managed
+msgid "Not Managed"
+msgstr "Χωρίς διαχείριση"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__32
 msgid "Not Sent to the Module in Time"
 msgstr "Δεν στάλθηκε εγκαίρως στη μονάδα"
@@ -7663,11 +7706,6 @@ msgstr "Αριθμός φυσικών συνδέσεων εισόδου που �
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__outputs
 msgid "Number of physical output connections (relays) available on this controller. Outputs control devices like door locks, alarms, lights, or other equipment."
 msgstr "Αριθμός φυσικών συνδέσεων εξόδου (relay) που είναι διαθέσιμες σε αυτόν τον ελεγκτή. Οι έξοδοι ελέγχουν συσκευές όπως κλειδαριές πορτών, συναγερμούς, φώτα ή άλλο εξοπλισμό."
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_output_ts__output_count
-msgid "Number of physical outputs reported by the controller. Used to validate that output_number stays in range."
-msgstr "Αριθμός φυσικών εξόδων που αναφέρεται από τον ελεγκτή. Χρησιμοποιείται για την επικύρωση ότι το output_number παραμένει εντός εύρους."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__io_table_lines
@@ -8064,6 +8102,11 @@ msgid "Output %(output)d working with TS %(schedule)s"
 msgstr "Έξοδος %(output)d που λειτουργεί με χρονοπρόγραμμα %(schedule)s"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_output_ts__output_count
+msgid "Output Count"
+msgstr "Αριθμός εξόδων"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__output_states
 msgid "Output States"
 msgstr "Καταστάσεις εξόδων"
@@ -8102,7 +8145,6 @@ msgstr "Χρονοδιαγράμματα Εξόδου"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__outputs
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_output_ts__output_count
 msgid "Outputs"
 msgstr "Έξοδοι"
 
@@ -9186,6 +9228,8 @@ msgid "Reload Controller Information"
 msgstr "Επαναφόρτωση Πληροφοριών Ελεγκτή"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 #: model:ir.actions.server,name:hr_rfid.action_reload_cards
 msgid "Reload cards"
 msgstr "Επαναφόρτωση καρτών"
@@ -10616,6 +10660,12 @@ msgstr "Η κάρτα έχει δηλωθεί ως απολεσθείσα. Πα�
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The clock of the controller is wrong. A card shown at it was answered, and its request is written with the time of the server."
+msgstr "Το ρολόι του ελεγκτή είναι λανθασμένο. Μια κάρτα που παρουσιάστηκε σε αυτόν απαντήθηκε και το αίτημά της καταγράφεται με την ώρα του διακομιστή."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_barcode_scan.py:0
 msgid "The clock of the module is not set"
 msgstr "Το ρολόι της μονάδας δεν έχει ρυθμιστεί"
@@ -10717,6 +10767,11 @@ msgid "The contacts whose access permissions you want to modify."
 msgstr "Οι επαφές των οποίων τα δικαιώματα πρόσβασης θέλετε να τροποποιήσετε."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__keeps_output_schedules
+msgid "The controller can switch its outputs by time schedules. Computed from its type, not stored."
+msgstr "Ο ελεγκτής μπορεί να ενεργοποιεί και να απενεργοποιεί τις εξόδους του με χρονοδιαγράμματα. Υπολογίζεται από τον τύπο του και δεν αποθηκεύεται."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
 "The controller has not said yet how its inputs are set. A change made here is\n"
@@ -10735,6 +10790,22 @@ msgstr "Ο ελεγκτής έχει αναφέρει πώς είναι ρυθμ
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The controller mode value is invalid. Please check it!"
 msgstr "Η τιμή της λειτουργίας του ελεγκτή δεν είναι έγκυρη. Παρακαλώ ελέγξτε την!"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__anti_passback_offered
+msgid "The controller of the door can refuse a second entry without an exit. Computed from the type of the controller, not stored. A hotel controller cannot."
+msgstr "Ο ελεγκτής της πόρτας μπορεί να απορρίψει μια δεύτερη είσοδο χωρίς έξοδο. Υπολογίζεται από τον τύπο του ελεγκτή και δεν αποθηκεύεται. Ένας ελεγκτής ξενοδοχείου δεν μπορεί."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__not_managed
+msgid "The controller said it is of a type that is not managed from Odoo (fire, temperature, power or input-output). It has no doors here, and only the question what it is goes to it."
+msgstr "Ο ελεγκτής δήλωσε ότι είναι τύπου του οποίου η διαχείριση δεν γίνεται από το Odoo (πυρανίχνευσης, θερμοκρασίας, τροφοδοσίας ή εισόδων-εξόδων). Δεν έχει πόρτες εδώ και του αποστέλλεται μόνο η ερώτηση για το τι είναι."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "The controller was recognised: %(name)s, firmware %(version)s. It has no readers and is not managed from Odoo, so no doors are made for it and nothing is sent to it."
+msgstr "Ο ελεγκτής αναγνωρίστηκε: %(name)s, υλικολογισμικό %(version)s. Δεν έχει αναγνώστες και η διαχείρισή του δεν γίνεται από το Odoo, επομένως δεν δημιουργούνται πόρτες για αυτόν και δεν του αποστέλλεται τίποτα."
 
 #. module: hr_rfid
 #. odoo-python
@@ -10871,6 +10942,11 @@ msgstr "Οι πόρτες \"%(door)s\" και \"%(other_door)s\" βρίσκον�
 #: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
 msgid "The doors \"%(door)s\" and \"%(other_door)s\" are on one %(model)s controller with firmware %(version)s, which checks a card at both doors against the time schedule of the first one. Give the two doors the same time schedule in the access groups \"%(group)s\" and \"%(other_group)s\"."
 msgstr "Οι πόρτες \"%(door)s\" και \"%(other_door)s\" βρίσκονται στον ίδιο ελεγκτή %(model)s με υλικολογισμικό (firmware) %(version)s, ο οποίος ελέγχει μια κάρτα και στις δύο πόρτες με βάση το χρονοδιάγραμμα της πρώτης. Ορίστε το ίδιο χρονοδιάγραμμα και για τις δύο πόρτες στις ομάδες πρόσβασης \"%(group)s\" και \"%(other_group)s\"."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__doors_without_anti_passback
+msgid "The doors of the zone whose controllers cannot refuse a second entry. Computed from the type of the controller of each door, not stored."
+msgstr "Οι πόρτες της ζώνης των οποίων οι ελεγκτές δεν μπορούν να απορρίψουν μια δεύτερη είσοδο. Υπολογίζεται από τον τύπο του ελεγκτή κάθε πόρτας και δεν αποθηκεύεται."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door_open_close_wiz__doors
@@ -11332,18 +11408,20 @@ msgid ""
 "• Card Denied: Access blocked (invalid rights)\n"
 "• Card Denied T/S: Access blocked (outside time schedule)\n"
 "• Card Denied APB: Anti-passback violation\n"
+"• Card Denied Interlock: Another door of the controller was open\n"
 "• Zone Arm/Disarm: Security zone control\n"
 "• Card Insert/Eject: Card reader operations\n"
 "• Request Instructions: Cloud card verification"
 msgstr ""
-"Ο τύπος συμβάντος πρόσβασης:\n"
-"• Κάρτα Εγκρίθηκε: Η πρόσβαση επιτράπηκε\n"
-"• Κάρτα Απορρίφθηκε: Η πρόσβαση αποκλείστηκε (μη έγκυρα δικαιώματα)\n"
-"• Κάρτα Απορρίφθηκε T/S: Η πρόσβαση αποκλείστηκε (εκτός χρονοδιαγράμματος)\n"
-"• Κάρτα Απορρίφθηκε APB: Παραβίαση Anti-Passback\n"
-"• Ενεργοποίηση/Απενεργοποίηση Ζώνης: Έλεγχος ζώνης ασφάλειας\n"
+"Ο τύπος του συμβάντος πρόσβασης:\n"
+"• Χορήγηση Κάρτας: Η πρόσβαση επιτρέπεται\n"
+"• Άρνηση Κάρτας: Η πρόσβαση αποκλείεται (μη έγκυρα δικαιώματα)\n"
+"• Άρνηση Κάρτας T/S: Η πρόσβαση αποκλείεται (εκτός χρονοδιαγράμματος)\n"
+"• Άρνηση Κάρτας APB: Παραβίαση Anti-Passback\n"
+"• Άρνηση Κάρτας Interlock: Μια άλλη πόρτα του ελεγκτή ήταν ανοιχτή\n"
+"• Ενεργοποίηση Ζώνης/Αφόπλιση: Έλεγχος ζώνης ασφαλείας\n"
 "• Εισαγωγή/Εξαγωγή Κάρτας: Λειτουργίες αναγνώστη καρτών\n"
-"• Αίτηση Οδηγιών: Επαλήθευση κάρτας Cloud"
+"• Οδηγίες Αιτήματος: Επαλήθευση Κάρτας Cloud"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__cmd
@@ -11488,6 +11566,13 @@ msgstr "Αυτός ο συναγερμός είναι αυτή τη στιγμή
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_form_view
 msgid "This alarm is currently DISARMED and not monitoring. Click to ARM and start monitoring for intrusions."
 msgstr "Αυτός ο συναγερμός είναι αυτή τη στιγμή ΑΠΕΝΕΡΓΟΠΟΙΗΜΕΝΟΣ και δεν παρακολουθεί. Κάντε κλικ για ΕΝΕΡΓΟΠΟΙΗΣΗ και έναρξη παρακολούθησης για εισβολές."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid "This controller is not managed from Odoo: it has no doors here and nothing is sent to it."
+msgstr "Η διαχείριση αυτού του ελεγκτή δεν γίνεται από το Odoo: δεν έχει πόρτες εδώ και δεν του αποστέλλεται τίποτα."
 
 #. module: hr_rfid
 #. odoo-python

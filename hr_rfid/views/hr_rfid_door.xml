@@ -144,7 +144,9 @@
                         <group>
                             <group name="setup">
                                 <field name="card_type"/>
-                                <field name="apb_mode"/>
+                                <field name="anti_passback_offered" invisible="1"/>
+                                <!-- One that is on there can still be switched off. -->
+                                <field name="apb_mode" invisible="not anti_passback_offered and not apb_mode"/>
                                 <field name="lock_time" min="0" max="99"/>
                             </group>
                             <group name="location">

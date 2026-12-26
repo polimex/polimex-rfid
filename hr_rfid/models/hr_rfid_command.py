@@ -1931,22 +1931,51 @@ class HrRfidCommands(models.Model):
             module=twin.webstack_id.name))
         return True
 
+    def _name_a_controller_not_managed(self, hw_ver, f0_parse, post_data):
+        """Its type is not written: it would be taken for one with doors, and
+        commands it does not know would go to it."""
+        controller = self.controller_id
+        serial = f0_parse[F0Parse.serial_num]
+        known = controller.serial_number
+        if known and (controller.hw_version, known) != (hw_ver, serial):
+            if not controller.another_one_answers:
+                controller.report_sys_ev(self.env._(
+                    'Another device answers at the address of this controller: %(hw_type)s SN:%(serial)s. It is not '
+                    'managed from Odoo, so the doors of this controller do not work until it is back. Check the '
+                    'addresses on the line, then press "Reload Controller Information".',
+                    hw_type=controller.get_ctrl_model_name(hw_ver), serial=serial), post_data=post_data)
+            controller._another_one_answered()
+            return
+        if controller.not_managed:
+            return
+        controller._stop_managing()
+        name = self.env._(
+            '%(hw_type)s SN:%(serial)s ID:%(id)s (not managed)',
+            hw_type=controller.get_ctrl_model_name(hw_ver), serial=serial, id=controller.ctrl_id)
+        if controller.name == polimex.NEW_CONTROLLER_NAME:
+            controller.name = name
+        controller.report_sys_ev(self.env._(
+            'The controller was recognised: %(name)s, firmware %(version)s. It has no readers and '
+            'is not managed from Odoo, so no doors are made for it and nothing is sent to it.',
+            name=name, version=f0_parse[F0Parse.sw_ver]), post_data=post_data)
+
     @api.private
     def parse_f0_response(self, post_data: dict):
         self.ensure_one()
         ctrl_env = self.env['hr.rfid.ctrl'].with_user(SUPERUSER_ID)
         response = post_data['response']
         data = response['d']
+        f0_parse = self._parse_f0_cmd(data)
+        hw_ver = f0_parse[F0Parse.hw_ver]
+        if hw_ver in polimex.NOT_MANAGED_HW_VERSIONS and not int(data[30:32], 16):
+            self._name_a_controller_not_managed(hw_ver, f0_parse, post_data)
+            return
         ctrl_mode = int(data[42:44], 16)
         external_db = (ctrl_mode & 0x20) > 0
         relay_time_factor = '1' if ctrl_mode & 0x40 else '0'
         interlocking_mode = (ctrl_mode & 0x10) > 0
         dual_person_mode = (ctrl_mode & 0x08) > 0
         ctrl_mode = ctrl_mode & 0x07
-
-        f0_parse = self._parse_f0_cmd(data)
-
-        hw_ver = f0_parse[F0Parse.hw_ver]
 
         if ctrl_mode < 1 or ctrl_mode > 4:
             return self.log_cmd_error_and_return_next('F0 command failure, controller sent '
@@ -1991,11 +2020,7 @@ class HrRfidCommands(models.Model):
             if not self.controller_id.serial_number:
                 self.controller_id.unlink()
             else:
-                # Another device answers there now: nothing about the inputs
-                # of the old one goes to it.
-                self.controller_id._hold_back_inputs()
-                self.controller_id.with_context(from_controller=True).write({
-                    'inputs_known': False, 'another_one_answers': True})
+                self.controller_id._another_one_answered()
             return
 
         old_reader_count = len(self.controller_id.reader_ids)
@@ -2188,6 +2213,7 @@ class HrRfidCommands(models.Model):
             'max_events_count': max_events_count,
             'last_f0_read': fields.Datetime.now(),
             'another_one_answers': False,
+            'not_managed': False,
         }
         if (self.controller_id.hw_version, self.controller_id.serial_number) != (hw_ver, serial_num):
             # Another device in its place: what the old one said about its
@@ -2241,7 +2267,7 @@ class HrRfidCommands(models.Model):
                 self.controller_id.read_readers_mode_cmd()
             self.controller_id.read_io_table_cmd()
             self.controller_id.read_input_masks_cmd()
-            if self.controller_id._keeps_output_schedules():
+            if self.controller_id.keeps_output_schedules:
                 self.controller_id.read_outputs_ts_cmd()
             self.controller_id.read_status()
 

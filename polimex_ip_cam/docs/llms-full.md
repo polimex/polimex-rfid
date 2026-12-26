@@ -2,7 +2,7 @@
 id: polimex_ip_cam
 title: IP Camera Management
 module: polimex_ip_cam
-module_version: 19.0.1.21.0
+module_version: 19.0.1.21.1
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Module for managing IP cameras via manufacturers integration integration
-last_updated: '2026-12-25'
-source_digest: sha256:5c25c8ede6a85b02e393051e1bc6ec03ade52d93b036230df1b0ffbb8f741881
+last_updated: '2026-12-26'
+source_digest: sha256:0c6b63761244c56edfee1500981d9ea5d3022ab3c4b8f8a48797f2e703c43378
 depends:
 - hr_rfid
 entities:
@@ -76,7 +76,7 @@ chunking:
 ---
 
 
-# IP Camera Management - `polimex_ip_cam` v19.0.1.21.0
+# IP Camera Management - `polimex_ip_cam` v19.0.1.21.1
 
 Module for managing IP cameras via manufacturers integration integration
 
@@ -88,7 +88,7 @@ Module for managing IP cameras via manufacturers integration integration
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `polimex_ip_cam`
-- **Version**: `19.0.1.21.0`
+- **Version**: `19.0.1.21.1`
 - **Category**: Hidden/Tools
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -1360,6 +1360,6 @@ Commit `5613cc9c06` (2025-03-28): Fix typo in method name for danger balloon not
 ## Source provenance <a id='provenance'></a>
 
 - Module: `polimex_ip_cam`
-- Source digest: `sha256:5c25c8ede6a85b02e393051e1bc6ec03ade52d93b036230df1b0ffbb8f741881`
-- Generated at: `2026-12-25T23:53:02+00:00`
+- Source digest: `sha256:0c6b63761244c56edfee1500981d9ea5d3022ab3c4b8f8a48797f2e703c43378`
+- Generated at: `2026-12-26T00:40:00+00:00`
 - Generator: `polimex_module_knowledge`

@@ -28,3 +28,4 @@ from . import test_what_was_sent_is_not_forgotten
 from . import test_somebody_is_told_of_waiting_plates
 from . import test_reload_brings_the_camera_in_step
 from . import test_waiting_plates_tour
+from . import test_a_hotel_door_with_cameras_beside_it

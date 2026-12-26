@@ -2,7 +2,7 @@
 id: spreadsheet_dashboard_hr_rfid
 title: Access Control Dashboard
 module: spreadsheet_dashboard_hr_rfid
-module_version: 19.0.1.0.4
+module_version: 19.0.1.0.5
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Ready-made Dashboards KPI board for RFID access control
-last_updated: '2026-12-25'
-source_digest: sha256:1908b501a26b8692570bb388b72a2534e30e25efe33933984979596ac37a4c93
+last_updated: '2026-12-26'
+source_digest: sha256:3928024a64bbb7603273d62e6b4097938774a3b7277a8791b85710a8d9fcc40e
 depends:
 - spreadsheet_dashboard
 - hr_rfid
@@ -50,7 +50,7 @@ chunking:
 ---
 
 
-# Access Control Dashboard - `spreadsheet_dashboard_hr_rfid` v19.0.1.0.4
+# Access Control Dashboard - `spreadsheet_dashboard_hr_rfid` v19.0.1.0.5
 
 Ready-made Dashboards KPI board for RFID access control
 
@@ -62,7 +62,7 @@ Ready-made Dashboards KPI board for RFID access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `spreadsheet_dashboard_hr_rfid`
-- **Version**: `19.0.1.0.4`
+- **Version**: `19.0.1.0.5`
 - **Category**: Human Resources/Dashboard
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -188,6 +188,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `spreadsheet_dashboard_hr_rfid`
-- Source digest: `sha256:1908b501a26b8692570bb388b72a2534e30e25efe33933984979596ac37a4c93`
-- Generated at: `2026-12-25T22:54:09+00:00`
+- Source digest: `sha256:3928024a64bbb7603273d62e6b4097938774a3b7277a8791b85710a8d9fcc40e`
+- Generated at: `2026-12-26T00:40:00+00:00`
 - Generator: `polimex_module_knowledge`

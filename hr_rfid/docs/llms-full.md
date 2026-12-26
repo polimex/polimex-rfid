@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.14
+module_version: 19.0.2.38.15
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee access control
-last_updated: '2026-12-25'
-source_digest: sha256:1efa30445e0b9fec6113b403c63bfb249397796cfec019831a557e60c3e73911
+last_updated: '2026-12-26'
+source_digest: sha256:94322400474c8cca0db9b48db40bfe0f716a0b4933cea141f21d3df51cd88228
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.14
+# RFID Access Control - `hr_rfid` v19.0.2.38.15
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.14`
+- **Version**: `19.0.2.38.15`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -239,6 +239,7 @@ cp -r hr_rfid /path/to/odoo/addons/
    - Configure each controller's settings
    - Map readers to doors
    - A controller that already checks anti-passback (entry, then exit, never twice the same way) shows it on its doors as soon as it is added: **APB Mode** is on for the door whose pair of readers the controller checks
+   - A hotel controller cannot carry out anti-passback: the reader in the room never marks the guest as out, so after the first entry the card would be refused for good. **APB Mode** is not shown on its doors, and a zone with anti-passback leaves them out and names them. Where it is already on, it is shown so that it can be switched off
 
 4. **Access Groups**
    - Create access groups under RFID → Access Groups
@@ -532,6 +533,9 @@ access_group.emergency_open()
 - **"The emergency was not switched on"** or **"The emergency was not switched off: the controller did not confirm it"** in a controller's system events - the controller refused the command or did not answer it. Go to its doors first: they may still be locked, or still be open. An emergency goes to the module before everything that waits for it, cards included, and is tried several times. Until the controller answers, "Waiting for an Answer" is shown on it and its group has both buttons, to switch the emergency on and off.
 - **"The controller has not confirmed the emergency yet"** or **"The controller has not confirmed the end of the emergency yet"** in a controller's system events - a minute has passed and the module has no connection, or its line to the controllers is in use by a program. Go to the doors: they may still be locked, or still be open. It is said once; the command keeps its place in the queue and goes out by itself, however late, so if the emergency is over by then, switch it off in Odoo too.
 - **"Not all doors are closed"** when an emergency group is switched off - the fire alarm connected to the listed controllers is still on, and it keeps their doors open. They are asked again at once. When the alarm on site is over and the group is still in emergency, switch it off again. The system events of such a controller say **"The emergency was not switched off: the fire alarm connected to the controller was still on..."**. A turnstile and older firmware never report that their fire alarm is over, so they are told to close with the group; if the alarm is still on, they open again by themselves.
+- **"Card Denied Interlock"** - the card has the right, but another door of the same controller was open (**Interlocking Mode**). Close that door and show the card again. **"Card Denied APB"** is a second entry without an exit. They are notified of separately; when the module was updated, every notification for the one got one for the other beside it.
+- **"The controller was recognised: ..., it is not managed from Odoo"** - a fire, temperature, power or input-output controller on the same line. It is shown by its type and serial number, with no doors, and nothing is sent to it. **"Another device answers at the address of this controller"** - such a controller was put at the address of one with doors: check the addresses on the line.
+- **A controller with a wrong clock** - a controller that keeps the cards itself lets people in as usual, and their passages are written in its system events as "invalid date or time". One that asks Odoo about every card is answered as usual, the request is written with the time of the server, and once a day a line says that the clock is wrong. Odoo sets the clock of every controller every three hours by itself; when the lines go on after that, the clock of the controller has to be looked at on site.
 - **"Output ... of the controller works by time schedule number ..., and there is none with this number in Odoo"** in a controller's system events - the schedule was set before the controller came to Odoo, and what the form shows for this output is not what the controller does. Create the schedule and choose it for the output in the form of the controller, or choose another one: the choice is written to the controller.
 - **"Nothing was switched"** when an alarm group is armed or disarmed - there are no alarm lines in it and in the groups under it. Add lines to it first.
 - **"A controller with serial number ... answered on this module, and one of the same type and serial number is registered as ..."** in a module's system events - a controller turned up by itself on a module while the same type and serial number is on record under another module of the company. That is how a controller looks when its module was replaced, and setting it up as a new one would erase the cards in it, so it was not added. If this module replaces the other one, use **Get controllers from ...** in the Actions menu of this module. Two different controllers may carry one serial number - the system holds it unique only within a module - and both are kept when they come with their serial numbers on record, from a transfer or a survey of the hardware.
@@ -1314,18 +1318,19 @@ Python class `HrRfidControllerOutputTS` in `models/hr_rfid_ctrl.py:20`.  Model. 
 | `output_number` | Integer | Output number | ✓ | ✓ | Physical output number on the controller (1, 2, 3, etc.). Each output can control different devices like door locks, alarms, or lights. |
 | `time_schedule_id` | Many2one → \`hr.rfid.time.schedule\` | Time Schedule | ✓ | ✓ | Time schedule that controls when this output will be active. The output will automatically turn on/off based on the schedule. |
 | `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller | ✓ | ✓ | Controller that owns this output-to-time-schedule binding. Cascade on delete - the row disappears with its controller. |
-| `output_count` | Integer | *from controller_id.outputs* |  | - | Number of physical outputs reported by the controller. Used to validate that output_number stays in range. |
+| `output_count` | Integer | Output Count |  | - | How many outputs of the controller can follow a time schedule: at most the first eight. Computed from the controller, not stored. Used to validate that output_number stays in range. |
 | `max_ts` | Integer | *from controller_id.time_schedules* |  | - | Highest time-schedule slot the controller supports. Used to validate that the assigned schedule fits the controller's capacity. |
 | `time_schedule_number` | Integer | *from time_schedule_id.number* |  | - | Numeric slot of the linked time schedule, shown for quick reference in lists. |
 
 #### Notable methods
 
+- **`_compute_output_count(self)`** - decorators: `@api.depends`
 - **`_constrains_output_number_ts(self)`** - decorators: `@api.constrains`
   - effects: `raise:ValidationError`
 - **`_compute_display_name(self)`** - decorators: `@api.depends`
 
 ### `hr.rfid.ctrl.input.mask` <a id='model-hr-rfid-ctrl-input-mask'></a>
-Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:79`.  Model.  Description: *Input Mask for Controllers*.  Default order: `i_number`.
+Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:87`.  Model.  Description: *Input Mask for Controllers*.  Default order: `i_number`.
 
 #### Fields
 
@@ -1346,7 +1351,7 @@ Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:79`.  Model.  Desc
   - effects: `with_context`
 
 ### `hr.rfid.ctrl` <a id='model-hr-rfid-ctrl'></a>
-Python class `HrRfidController` in `models/hr_rfid_ctrl.py:144`.  Model.  Inherits: `mail.thread`, `balloon.mixin`, `hr.rfid.command.right.mixin`.  Description: *Controller*.  Default order: `webstack_id, ctrl_id`.
+Python class `HrRfidController` in `models/hr_rfid_ctrl.py:152`.  Model.  Inherits: `mail.thread`, `balloon.mixin`, `hr.rfid.command.right.mixin`.  Description: *Controller*.  Default order: `webstack_id, ctrl_id`.
 
 #### Fields
 
@@ -1361,7 +1366,9 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:144`.  Model.  Inheri
 | `inputs_mask` | Integer | Inputs Mask |  | ✓ | Binary mask that defines the type of each input (NC/NO). Each bit represents one input: 1 = active when closed (NO contact), 0 = active when open (NC contact). |
 | `input_mask_ids` | One2many → \`hr.rfid.ctrl.input.mask\` | Input Masks |  | ✓ | Per-input NC/NO configuration. One row per physical input. Toggling a row sends a write_input_masks command to the controller. |
 | `inputs_known` | Boolean | Inputs Known |  | ✓ | The controller has said how its inputs are set. Until then a change of an input waits for its answer: all inputs are written together, and one written without knowing it could open the doors. |
-| `another_one_answers` | Boolean | Another One Answers |  | ✓ | At the address of this controller answered one that is registered on another module. Until this one answers again, it is asked who it is instead of how its inputs are set, and no inputs are written. |
+| `another_one_answers` | Boolean | Another One Answers |  | ✓ | At the address of this controller answered another device: one that is registered on another module, or one that is not managed from Odoo. Until this one answers again, it is asked who it is instead of how its inputs are set, and no inputs are written. |
+| `not_managed` | Boolean | Not Managed |  | ✓ | The controller said it is of a type that is not managed from Odoo (fire, temperature, power or input-output). It has no doors here, and only the question what it is goes to it. |
+| `keeps_output_schedules` | Boolean | Keeps Output Schedules |  | - | The controller can switch its outputs by time schedules. Computed from its type, not stored. |
 | `relay_output_mask_waits` | Boolean | Relay Output Mask Waits |  | ✓ | The relay output setting was changed before the controller had said how its inputs are set: sent as soon as it answers. |
 | `emergency_input` | Integer | Emergency Input |  | - | The number of the input the fire panel is connected to on this controller; 0 when the model has none or its firmware does not turn that input over. |
 | `emergency_input_when_open` | Boolean | Emergency Input When Open |  | - | The emergency input is set to be active when its contact opens: with nothing connected to it, the doors open and stay open. |
@@ -1469,7 +1476,7 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:144`.  Model.  Inheri
 - **`change_io_table(self, new_io_table, line=0, no_command=False, alarm_lines='')`** - decorators: `@api.private`
   - :param alarm_lines: OUT8 of row 27, given only when the person changed it on a controller whose alarm lines are switched there
   - effects: `raise:ValidationError`
-- *47 more not listed*
+- *48 more not listed*
 
 ### `hr.rfid.ctrl.alarm` <a id='model-hr-rfid-ctrl-alarm'></a>
 Python class `HrRfidCtrlAlarm` in `models/hr_rfid_ctrl_alarm.py:7`.  Model.  Inherits: `mail.thread`, `balloon.mixin`, `hr.rfid.command.right.mixin`.  Description: *Controller Alarm Lines*.  Default order: `controller_id, line_number`.
@@ -1789,6 +1796,7 @@ Python class `HrRfidDoor` in `models/hr_rfid_door.py:14`.  Model.  Inherits: `ma
 | `number` | Integer | Number | ✓ | ✓ | The door number as configured in the physical controller (1-4). This must match the door number set on the controller hardware. |
 | `card_type` | Many2one → \`hr.rfid.card.type\` | Card type |  | ✓ | Select which type of RFID cards can open this door (e.g. Employee cards, Visitor badges). Only cards matching this type will be granted access, even if they are in an access group. |
 | `apb_mode` | Boolean | APB Mode |  | ✓ | Enable Anti-Passback (APB) mode to prevent card sharing. When active, a person must exit through the same door before they can enter again. This helps prevent unauthorized access by sharing cards. |
+| `anti_passback_offered` | Boolean | Anti Passback Offered |  | - | The controller of the door can refuse a second entry without an exit. Computed from the type of the controller, not stored. A hotel controller cannot. |
 | `controller_id` | Many2one → \`hr.rfid.ctrl\` | Controller |  | ✓ | The physical RFID controller device that manages this door. This is set automatically when the door is created by the controller. |
 | `hotel_readers` | Integer | *from controller_id.hotel_readers* |  | - | Number of hotel-mode readers connected to the controller. Used for hotel room management features. |
 | `access_group_ids` | One2many → \`hr.rfid.access.group.door.rel\` | Door Access Groups |  | ✓ | Access groups that include this door. Members of these groups will have access to this door according to their time schedules. You can add this door to multiple access groups. |
@@ -1850,12 +1858,11 @@ Python class `HrRfidDoor` in `models/hr_rfid_door.py:14`.  Model.  Inherits: `ma
   - touches: `hr.rfid.reader`
 - **`button_act_window(self)`** - decorators: -
   - effects: `i18n`
-- **`change_apb_flag(self, card, can_exit=True)`** - decorators: `@api.private`
-  - effects: `sudo`
-  - touches: `hr.rfid.card.door.rel`, `hr.rfid.command`
+- **`_compute_anti_passback_offered(self)`** - decorators: `@api.depends`
+- *1 more not listed*
 
 ### `hr.rfid.door.open.close.wiz` <a id='model-hr-rfid-door-open-close-wiz'></a>
-Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:693`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Open or close door*.
+Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:708`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Open or close door*.
 
 #### Fields
 
@@ -1872,7 +1879,7 @@ Python class `HrRfidDoorOpenCloseWiz` in `models/hr_rfid_door.py:693`.  Transien
   - effects: `with_context`
 
 ### `hr.rfid.card.door.rel` <a id='model-hr-rfid-card-door-rel'></a>
-Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:756`.  Model.  Description: *Card and door relation model*.
+Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:771`.  Model.  Description: *Card and door relation model*.
 
 #### Fields
 
@@ -1986,7 +1993,7 @@ Python class `HrRfidSystemEventWizard` in `models/hr_rfid_event_system.py:363`. 
   - touches: `hr.rfid.card`
 
 ### `hr.rfid.event.user` <a id='model-hr-rfid-event-user'></a>
-Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:43`.  Model.  Inherits: `hr.rfid.event`, `mail.thread`.  Description: *RFID User Event*.  Default order: `event_time desc`.
+Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:44`.  Model.  Inherits: `hr.rfid.event`, `mail.thread`.  Description: *RFID User Event*.  Default order: `event_time desc`.
 
 #### Fields
 
@@ -2006,7 +2013,7 @@ Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:43`.  Model.  In
 | `card_number` | Char | Card Number |  | - | The unique identification number of the RFID card used in this event. |
 | `command_id` | Many2one → \`hr.rfid.command\` | Response |  | ✓ | System command sent in response to this event (e.g., open door, deny access). Used for audit trail. |
 | `event_time` | Datetime | Timestamp | ✓ | ✓ | Exact date and time when the access event occurred at the reader. Used for attendance tracking and security logs. |
-| `event_action` | Selection | Action | ✓ | ✓ | The type of access event: • Card Granted: Access allowed • Card Denied: Access blocked (invalid rights) • Card Denied T/S: Access blocked (outside time schedule) • Card Denied APB: Anti-passback violation • Zone Arm/Disarm: Security zone control • Card Insert/Eject: Card reader operations • Request Instructions: Cloud card verification |
+| `event_action` | Selection | Action | ✓ | ✓ | The type of access event: • Card Granted: Access allowed • Card Denied: Access blocked (invalid rights) • Card Denied T/S: Access blocked (outside time schedule) • Card Denied APB: Anti-passback violation • Card Denied Interlock: Another door of the controller was open • Zone Arm/Disarm: Security zone control • Card Insert/Eject: Card reader operations • Request Instructions: Cloud card verification |
 | `company_id` | Many2one → \`res.company\` | Company |  | - | The company of the person. For a card nobody has, and for a contact of no company, the one that owns the door. |
 | `is_denied` | Boolean | Denied |  | - | The person was refused: the door did not open, or the zone was not armed or disarmed. |
 | `action_string` | Char | Action String |  | - | Human-readable description of the event action for display purposes. |
@@ -2026,7 +2033,6 @@ Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:43`.  Model.  In
 - **`_compute_is_denied(self)`** - decorators: `@api.depends`
 - **`_search_is_denied(self, operator, value)`** - decorators: `@api.model`
 - **`_compute_user_ev_action_str(self)`** - decorators: `@api.depends`
-  - effects: `i18n`
 - **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
   - Create RFID events with duplicate prevention.
   - super-split (super `create`): pre=`log_info`, `log_warn` · post=`log_warn`, `with_context`
@@ -2353,6 +2359,7 @@ Python class `HrRfidZone` in `models/hr_rfid_zone.py:19`.  Model.  Inherits: `ma
 | `name` | Char | Zone Name | ✓ | ✓ | A descriptive name for this zone (e.g., 'Main Building', 'Production Area', 'Warehouse'). This helps organize your facility into logical areas for access control and tracking. |
 | `company_id` | Many2one → \`res.company\` | Company |  | ✓ | The company this zone belongs to. Zones are company-specific for multi-company setups. |
 | `anti_pass_back` | Boolean | Anti-Pass Back |  | ✓ | Security feature that prevents tailgating and ensures accurate tracking. When enabled: • People can only enter if they're currently outside the zone • People can only exit if they're currently inside the zone • Prevents using the same card twice to enter without exiting first This helps maintain accurate occupancy counts and prevents unauthorized access. |
+| `doors_without_anti_passback` | Char | Doors Without Anti Passback |  | - | The doors of the zone whose controllers cannot refuse a second entry. Computed from the type of the controller of each door, not stored. |
 | `log_out_on_exit` | Boolean | Logout on Exit |  | ✓ | Automatically log out employees from the system when they exit this zone. Useful for high-security areas where you want to ensure users are logged out when they physically leave the zone. |
 | `door_ids` | Many2many → \`hr.rfid.door\` | Doors |  | ✓ | Select all doors that define the boundaries of this zone. These are the entry/exit points that will track when people enter or leave the zone. The zone will monitor access events from all selected doors to maintain accurate occupancy. |
 | `permitted_department_ids` | Many2many → \`hr.department\` | Departments |  | ✓ | The zone follows only employees of these departments. Leave empty to follow all departments. The doors still open for everyone whose access groups allow it. |
@@ -2380,6 +2387,7 @@ Python class `HrRfidZone` in `models/hr_rfid_zone.py:19`.  Model.  Inherits: `ma
   - effects: `i18n`
 - **`contact_in_current_zone(self)`** - decorators: -
   - effects: `i18n`
+- **`_compute_doors_without_anti_passback(self)`** - decorators: `@api.depends`
 - **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
   - calls `super() `create``
 - **`write(self, vals)`** - decorators: -
@@ -2389,7 +2397,7 @@ Python class `HrRfidZone` in `models/hr_rfid_zone.py:19`.  Model.  Inherits: `ma
 - **`process_event(self, event)`** - decorators: -
 
 ### `hr.rfid.zone.doors.wiz` <a id='model-hr-rfid-zone-doors-wiz'></a>
-Python class `HrRfidZoneDoorsWizard` in `models/hr_rfid_zone.py:416`.  TransientModel (wizard).  Description: *Add or remove doors to the zone*.
+Python class `HrRfidZoneDoorsWizard` in `models/hr_rfid_zone.py:428`.  TransientModel (wizard).  Description: *Add or remove doors to the zone*.
 
 #### Fields
 
@@ -2599,23 +2607,28 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 171
 - **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 174
 - **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 191
-- **`NO_OUTPUT_SCHEDULES_HW_VERSIONS`** *(collection)* = `(*VENDING_HW_VERSIONS, '25')`  - line 195
-- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 202
-- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 211
-- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 218
-- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 229
-- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 230
-- **`TS_HOURS_LENGTH`** *(expression)* = `8 * 4 * 8`  - line 233
-- **`TS_HOLIDAY_ROW`** *(scalar)* = `7`  - line 234
-- **`HOLIDAY_LIST_NUMBER`** *(scalar)* = `8`  - line 239
-- **`HOLIDAYS_IN_A_LIST`** *(scalar)* = `32`  - line 240
-- **`NO_HOLIDAYS_HW_VERSIONS`** *(collection)* = `('12',)`  - line 242
-- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 251
-- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 252
-- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 253
-- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 257
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 258
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 751
+- **`NO_OUTPUT_SCHEDULES_HW_VERSIONS`** *(collection)* = `(*VENDING_HW_VERSIONS, '25', '12')`  - line 196
+- **`OUTPUTS_WITH_SCHEDULE`** *(scalar)* = `8`  - line 198
+- **`HOTEL_HW_VERSIONS`** *(collection)* = `('13', '14')`  - line 204
+- **`INTERLOCK_MODE_BY_HW_VERSION`** *(collection)* = `{'10': 4, '11': 2, '17': 4}`  - line 209
+- **`NEW_CONTROLLER_NAME`** *(scalar)* = `'Controller'`  - line 211
+- **`NOT_MANAGED_HW_VERSIONS`** *(collection)* = `('18', '23', '24', '26', '34', '35')`  - line 214
+- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 221
+- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 230
+- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 237
+- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 248
+- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 249
+- **`TS_HOURS_LENGTH`** *(expression)* = `8 * 4 * 8`  - line 252
+- **`TS_HOLIDAY_ROW`** *(scalar)* = `7`  - line 253
+- **`HOLIDAY_LIST_NUMBER`** *(scalar)* = `8`  - line 258
+- **`HOLIDAYS_IN_A_LIST`** *(scalar)* = `32`  - line 259
+- **`NO_HOLIDAYS_HW_VERSIONS`** *(collection)* = `('12',)`  - line 261
+- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 270
+- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 271
+- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 272
+- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 276
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 277
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 770
 
 ### `models/barcode_pattern.py`
 
@@ -2715,7 +2728,7 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 ### `models/hr_rfid_event_user.py`
 
 - **`ANONYMOUS_EVENT_ACTIONS`** *(collection)* = `('47', '-1')`  - line 19
-- **`DENIED_EVENT_ACTIONS`** *(collection)* = `('2', '3', '4', '5', '8', '15')`  - line 21
+- **`DENIED_EVENT_ACTIONS`** *(collection)* = `('2', '3', '4', '5', '8', '15', '16')`  - line 21
 - **`WORKCODE_MEMORY_HOURS`** *(scalar)* = `12`  - line 23
 
 ### `models/hr_rfid_webstack.py`
@@ -2762,14 +2775,14 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
 - **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:741`
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:754`
-- **`input_masks_from_bytes(data)`** - `controllers/polimex.py:763`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:773`
+- **`input_masks_from_bytes(data)`** - `controllers/polimex.py:782`
   - The first bytes of FB and DD as one number, input 1 in its lowest bit.
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:769`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:779`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:781`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:784`
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:792`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:788`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:798`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:800`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:803`
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:811`
 - **`check_pattern(pattern)`** - `models/barcode_pattern.py:58`
   - Raise :class:`PatternTooSlow` for a pattern that may not finish.
 - **`_PatternWays.of_sequence(self, items, follow)`** - `models/barcode_pattern.py:195`
@@ -3903,7 +3916,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:2354`
+**TODO** in `models/hr_rfid_ctrl.py:2435`
 
 > Check if result is usless and delete command as previos function
 
@@ -3933,7 +3946,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Reader number in relay controller hold the door 1 or 2!!!!!
 
-**TODO** in `models/hr_rfid_webstack_hw_events.py:367`
+**TODO** in `models/hr_rfid_webstack_hw_events.py:369`
 
 > Reader number in relay controller hold the door 1 or 2!!!!!
 
@@ -3963,17 +3976,17 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: delete buttons and move the actions
 
-**TODO** in `views/hr_rfid_door.xml:371`
+**TODO** in `views/hr_rfid_door.xml:373`
 
 > delete buttons and move the actions
 
 #### TODO: remove buttons and move actions
 
-**TODO** in `views/hr_rfid_zone.xml:161`
+**TODO** in `views/hr_rfid_zone.xml:166`
 
 > remove buttons and move actions
 
-### From `git_log` (31)
+### From `git_log` (30)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -4079,6 +4092,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:1efa30445e0b9fec6113b403c63bfb249397796cfec019831a557e60c3e73911`
-- Generated at: `2026-12-25T23:29:28+00:00`
+- Source digest: `sha256:94322400474c8cca0db9b48db40bfe0f716a0b4933cea141f21d3df51cd88228`
+- Generated at: `2026-12-26T00:39:59+00:00`
 - Generator: `polimex_module_knowledge`

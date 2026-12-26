@@ -17,7 +17,10 @@ import time
 
 from odoo import fields
 
-from odoo.addons.hr_rfid.controllers.polimex import READ_CARDS_BLOCK_SIZE
+from odoo.addons.hr_rfid.controllers.polimex import (
+    NO_OUTPUT_SCHEDULES_HW_VERSIONS,
+    READ_CARDS_BLOCK_SIZE,
+)
 
 from ..helpers import codecs, transport
 
@@ -530,8 +533,9 @@ class SurveyReader:
             apb = self._read_setting(ctrl, values, "FC", "fc_hex", codecs.decode_apb)
             if apb is not None:
                 values["apb_bitmap"] = apb
-        # A gas detector answers FF with its two limits.
-        if ctrl.outputs and ctrl.family not in ("vending", "gas"):
+        # Not asked where the outputs have no schedules: a gas detector would
+        # answer FF with its two limits.
+        if ctrl.outputs and ctrl.hw_code not in NO_OUTPUT_SCHEDULES_HW_VERSIONS:
             out_ts = self._read_setting(
                 ctrl,
                 values,

@@ -152,6 +152,8 @@ class TestNamesAndImport(HwImportCase):
         self.assertTrue(fire.ctrl_rec_id)
         self.assertTrue(fire.imported_without_doors)
         self.assertFalse(fire.ctrl_rec_id.door_ids)
+        self.assertTrue(fire.ctrl_rec_id.not_managed)
+        self.assertFalse(c180.not_managed)
         self.assertFalse(
             run.ctrl_ids.filtered(lambda c: c.family == "vending").ctrl_rec_id
         )

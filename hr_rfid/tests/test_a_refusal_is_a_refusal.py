@@ -56,7 +56,7 @@ class TestARefusalIsARefusal(TransactionCase):
         return self.events.search([("id", "in", self.events.ids), *domain])
 
     def test_the_filter_denied_finds_the_refusals_only(self):
-        self.assertEqual(len(self.refused), 6)
+        self.assertEqual(len(self.refused), 7)
         self.assertEqual(self._found("filter_denied"), self.refused)
 
     def test_the_digest_counts_what_is_refused_and_what_is_let_in(self):
