@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: "\n        RFID attendance hourly cost plugin\n    "
-last_updated: '2026-12-25'
-source_digest: sha256:5723ff0c51cb181eb059c193a8e25e3ccdcd6493bad5c07130051ae4b751c425
+last_updated: '2026-12-26'
+source_digest: sha256:2ad00937c660799ffb556cf208b4ea6b5b7677e9e8d787f9ac50982f88444d77
 depends:
 - hr_hourly_cost
 - hr_attendance_late
@@ -530,6 +530,6 @@ Commit `6e49a3ef0c` (2024-09-09): fix license
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendace_rfid_hr_hourly_cost`
-- Source digest: `sha256:5723ff0c51cb181eb059c193a8e25e3ccdcd6493bad5c07130051ae4b751c425`
-- Generated at: `2026-12-25T18:06:06+00:00`
+- Source digest: `sha256:2ad00937c660799ffb556cf208b4ea6b5b7677e9e8d787f9ac50982f88444d77`
+- Generated at: `2026-12-26T20:08:30+00:00`
 - Generator: `polimex_module_knowledge`

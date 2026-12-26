@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <record id="hr_rfid_vending_event_action" model="ir.actions.act_window">
             <field name="name">Vending Events</field>
             <field name="res_model">hr.rfid.vending.event</field>
@@ -18,7 +17,7 @@
                     Monitor and analyze:
                     • <b>Purchase transactions:</b> Successful product sales and payments
                     • <b>Machine errors:</b> Technical issues and error conditions
-                    • <b>Cash collections:</b> Money removal and management events
+                    • <b>Cash put on a card:</b> Money people put in the machine to load their cards
                     • <b>Usage patterns:</b> Peak times, popular products, and user behavior
                     <br/><br/>
                     Use the pivot and graph views for detailed sales analysis and reporting.
@@ -152,5 +151,4 @@
             </field>
         </record>
 
-    </data>
 </odoo>

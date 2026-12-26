@@ -183,9 +183,9 @@
         <!-- Self recharge at the machine. The controller only reports this
              once it has resolved the card and the amount is positive, and the
              module then adds that amount to the employee's recharge balance -
-             so a card-less "collect cash" row is a shape that cannot occur. -->
+             so a card-less "cash put on a card" row is a shape that cannot occur. -->
         <record id="demo_vending_event_5" model="hr.rfid.vending.event">
-            <field name="event_action">50</field>    <!-- Collect cash -->
+            <field name="event_action">50</field>    <!-- Cash Put on a Card -->
             <field name="controller_id" ref="demo_ctrl_vending"/>
             <field name="reader_id" ref="demo_vending_reader"/>
             <field name="employee_id" ref="hr.employee_al"/>

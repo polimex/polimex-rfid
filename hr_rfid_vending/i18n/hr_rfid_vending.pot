@@ -324,6 +324,11 @@ msgid "Cash Collect log from Vending Machines"
 msgstr ""
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_rfid_vending_event__event_action__50
+msgid "Cash Put on a Card"
+msgstr ""
+
+#. module: hr_rfid_vending
 #: model:ir.actions.act_window,name:hr_rfid_vending.ctrl_cash_collect_log_action
 msgid "Cash collect Log"
 msgstr ""
@@ -369,7 +374,6 @@ msgid "Close"
 msgstr ""
 
 #. module: hr_rfid_vending
-#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_rfid_vending_event__event_action__50
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_ctrl_view_form_inherit_hr_rfid_vending
 msgid "Collect cash"
 msgstr ""
@@ -1258,7 +1262,7 @@ msgid ""
 "• Reporting: Enables product-specific sales analysis\n"
 "• Pricing: Connected to product price and pricelist settings\n"
 "        \n"
-"Empty for non-purchase events (errors, cash collection, etc.)."
+"Empty for non-purchase events (errors, cash put on a card, etc.)."
 msgstr ""
 
 #. module: hr_rfid_vending
@@ -1766,7 +1770,7 @@ msgid ""
 "                    Monitor and analyze:\n"
 "                    • <b>Purchase transactions:</b> Successful product sales and payments\n"
 "                    • <b>Machine errors:</b> Technical issues and error conditions\n"
-"                    • <b>Cash collections:</b> Money removal and management events\n"
+"                    • <b>Cash put on a card:</b> Money people put in the machine to load their cards\n"
 "                    • <b>Usage patterns:</b> Peak times, popular products, and user behavior\n"
 "                    <br><br>\n"
 "                    Use the pivot and graph views for detailed sales analysis and reporting."
@@ -1856,7 +1860,7 @@ msgid ""
 "Type of vending machine event that occurred.\n"
 "        \n"
 "• Purchase Complete (47): Successful product purchase transaction\n"
-"• Collect cash (50): Cash collection or management event\n"
+"• Cash Put on a Card (50): Money a person put in the machine to load their card\n"
 "• Error (48/49): Various machine error conditions\n"
 "• Bad Data Error (-1): Communication or data parsing error\n"
 "        \n"

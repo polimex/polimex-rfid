@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage EXECUTIVE based vending machines
 last_updated: '2026-12-26'
-source_digest: sha256:3e2ec4f6418c9687242af36eb7e1afeb96b52641af76835c06a183b1bd9b13e8
+source_digest: sha256:a503a7314773edea0482b88fba2cebc51c6a637ba167d558cb9d3ecc58dfedba
 depends:
 - hr_rfid
 - product
@@ -478,6 +478,7 @@ Python class `HrRfidControllerVending` in `models/hr_rfid_ctrl.py:41`.  Model.  
 - **`_compute_scale_factor(self)`** - decorators: `@api.depends`
 - **`create_vending_rows(self)`** - decorators: -
   - Give the machines the rows they do not have yet, and return all.
+  - effects: `sql`
   - touches: `hr.rfid.ctrl.vending.row`
 - **`write(self, vals)`** - decorators: -
   - calls `super() `write``
@@ -529,12 +530,12 @@ Python class `VendingEvents` in `models/hr_rfid_vending_event.py:7`.  Model.  In
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `event_action` | Selection | Event Type |  | ✓ | Type of vending machine event that occurred. • Purchase Complete (47): Successful product purchase transaction • Collect cash (50): Cash collection or management event • Error (48/49): Various machine error conditions • Bad Data Error (-1): Communication or data parsing error Most common events are successful purchases (47). |
+| `event_action` | Selection | Event Type |  | ✓ | Type of vending machine event that occurred. • Purchase Complete (47): Successful product purchase transaction • Cash Put on a Card (50): Money a person put in the machine to load their card • Error (48/49): Various machine error conditions • Bad Data Error (-1): Communication or data parsing error Most common events are successful purchases (47). |
 | `transaction_price` | Float | Transaction Amount |  | ✓ | Amount charged for this vending transaction. • Currency: Uses machine's configured currency/pricelist • Source: Price determined by product configuration and machine pricelist • Balance impact: This amount is deducted from employee's vending balance • Value -1: Indicates no transaction amount (for non-purchase events) Shows the actual cost of the purchased item. |
 | `item_sold` | Integer | Item Slot Number |  | ✓ | Physical slot/position number in the vending machine where the item was located. • Hardware reference: Corresponds to machine's physical product slots • Configuration: Used to map physical slots to products • Maintenance: Helps identify which machine sections are most used • Restocking: Useful for inventory management and restocking planning This is the machine's internal slot identifier, not the product ID. |
 | `controller_id` | Many2one → \`hr.rfid.ctrl\` | Vending Machine |  | ✓ | RFID controller/vending machine where this event occurred. • Location tracking: Identifies which machine was used • Machine management: Links events to specific hardware units • Reporting: Enables machine-specific sales and usage analysis • Maintenance: Helps track machine performance and issues Useful for multi-machine installations and location-based reporting. |
 | `command_id` | Many2one → \`hr.rfid.command\` | System Response |  | ✓ | System command sent to the vending machine in response to this event. • Communication: Links events to system responses and commands • Debugging: Useful for troubleshooting communication issues • Audit trail: Shows system's response to vending events • Technical: Primarily used for system administration and debugging Mostly relevant for technical users and system troubleshooting. |
-| `item_sold_id` | Many2one → \`product.template\` | Product Purchased |  | ✓ | Product that was purchased in this vending transaction. • Product tracking: Links sales events to specific products • Inventory: Helps track which products are selling well • Reporting: Enables product-specific sales analysis • Pricing: Connected to product price and pricelist settings Empty for non-purchase events (errors, cash collection, etc.). |
+| `item_sold_id` | Many2one → \`product.template\` | Product Purchased |  | ✓ | Product that was purchased in this vending transaction. • Product tracking: Links sales events to specific products • Inventory: Helps track which products are selling well • Reporting: Enables product-specific sales analysis • Pricing: Connected to product price and pricelist settings Empty for non-purchase events (errors, cash put on a card, etc.). |
 | `input_js` | Char | Raw Event Data |  | ✓ | Original JSON data received from the vending machine hardware. • Debugging: Raw communication data for technical troubleshooting • Audit: Complete record of machine communication • Privacy: Only saved if 'Save Webstack Communications' is enabled • Technical: Primarily for system administrators and developers Contains technical details about the hardware communication. |
 
 #### Notable methods
@@ -927,7 +928,7 @@ Visual assets shipped with the module.
     (50); events 48 and 49 become system events
 Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
-### From `code_comments` (6)
+### From `code_comments` (5)
 
 #### TODO: What type of error?
 
@@ -938,12 +939,6 @@ Candidate entries collected automatically from the module's own code comments an
 #### TODO: What type of error?
 
 **TODO** in `models/hr_rfid_vending_event.py:17`
-
-> What type of error?
-
-#### TODO: What type of error?
-
-**TODO** in `models/hr_rfid_vending_event.py:18`
 
 > What type of error?
 
@@ -1071,6 +1066,6 @@ Commit `f96d2b4fc1` (2022-11-15): Fixes for Toni
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_vending`
-- Source digest: `sha256:3e2ec4f6418c9687242af36eb7e1afeb96b52641af76835c06a183b1bd9b13e8`
-- Generated at: `2026-12-26T12:03:14+00:00`
+- Source digest: `sha256:a503a7314773edea0482b88fba2cebc51c6a637ba167d558cb9d3ecc58dfedba`
+- Generated at: `2026-12-26T20:08:30+00:00`
 - Generator: `polimex_module_knowledge`

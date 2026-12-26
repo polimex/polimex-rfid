@@ -15,7 +15,7 @@ class VendingEvents(models.Model):
         ('47', 'Purchase Complete'),
         ('48', 'Error'),  # TODO What type of error?
         ('49', 'Error'),  # TODO What type of error?
-        ('50', 'Collect cash'),  # TODO What type of error?
+        ('50', 'Cash Put on a Card'),
         # ('64', 'Requesting User Balance'),
     ]
 
@@ -36,7 +36,7 @@ class VendingEvents(models.Model):
         help="""Type of vending machine event that occurred.
         
 • Purchase Complete (47): Successful product purchase transaction
-• Collect cash (50): Cash collection or management event
+• Cash Put on a Card (50): Money a person put in the machine to load their card
 • Error (48/49): Various machine error conditions
 • Bad Data Error (-1): Communication or data parsing error
         
@@ -126,7 +126,7 @@ Mostly relevant for technical users and system troubleshooting."""
 • Reporting: Enables product-specific sales analysis
 • Pricing: Connected to product price and pricelist settings
         
-Empty for non-purchase events (errors, cash collection, etc.).""",
+Empty for non-purchase events (errors, cash put on a card, etc.).""",
         ondelete='set null',
     )
 

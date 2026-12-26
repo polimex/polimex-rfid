@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-05 16:53+0000\n"
-"PO-Revision-Date: 2026-12-25 20:03\n"
+"PO-Revision-Date: 2026-12-26 22:06\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -24,9 +24,9 @@ msgid ""
 "Additive night-shift supplement (НСОРЗ чл. 8) applied to every night hour "
 "worked — regular, overtime or holiday — on top of the rates above."
 msgstr ""
-"Добавъчна нощна добавка (НСОРЗ чл. 8), прилагана към всеки отработен нощен "
-"час — редовен, извънреден или в официален празник — в допълнение към горните"
-" ставки."
+"Πρόσθετη προσαύξηση νυχτερινής βάρδιας (άρθρο 8 της НСОРЗ), η οποία "
+"εφαρμόζεται σε κάθε νυχτερινή ώρα εργασίας — κανονική, υπερωριακή ή σε αργία"
+" — επιπλέον των παραπάνω συντελεστών."
 
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra_wizard__at_present_cost
@@ -36,7 +36,7 @@ msgstr "Με το τρέχον ωριαίο κόστος"
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model_terms:ir.ui.view,arch_db:hr_attendace_rfid_hr_hourly_cost.view_hr_attendance_extra_form_inherit
 msgid "Cost breakdown"
-msgstr "Разбивка на разходите"
+msgstr "Ανάλυση κόστους"
 
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,help:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__cost_regular
@@ -44,8 +44,8 @@ msgid ""
 "Cost of hours worked inside the schedule at the base rate (hourly cost × "
 "actual work time)."
 msgstr ""
-"Стойност на часовете, отработени в рамките на графика по основната ставка "
-"(почасова стойност × действително отработено време)."
+"Κόστος των ωρών εργασίας εντός ωραρίου με βασική αμοιβή (ωριαίο κόστος × "
+"πραγματικός χρόνος εργασίας)."
 
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,help:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__cost_overtime
@@ -53,8 +53,8 @@ msgid ""
 "Cost of overtime worked on a working day, at the КТ чл. 262 working-day "
 "multiplier."
 msgstr ""
-"Стойност на извънреден труд в работен ден, по коефициента за работен ден "
-"съгласно КТ чл. 262."
+"Κόστος υπερωριών που πραγματοποιήθηκαν σε εργάσιμη ημέρα, με τον συντελεστή "
+"προσαύξησης για εργάσιμη ημέρα του άρθρου 262 του КТ."
 
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,help:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__cost_extra
@@ -62,9 +62,9 @@ msgid ""
 "Cost of work performed on a rest day or official holiday, at the КТ чл. 262 "
 "rest-day or holiday multiplier (holiday detected from Public Holidays)."
 msgstr ""
-"Стойност на труд, положен в почивен ден или официален празник, по "
-"коефициента за почивен ден или официален празник съгласно КТ чл. 262 "
-"(официалните празници се разпознават от модула Официални празници)."
+"Κόστος εργασίας που πραγματοποιήθηκε σε ημέρα ανάπαυσης ή επίσημη αργία, με "
+"τον συντελεστή προσαύξησης για ημέρα ανάπαυσης ή αργία του άρθρου 262 του КТ"
+" (η αργία εντοπίζεται από τις Επίσημες αργίες)."
 
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__currency_id
@@ -122,7 +122,7 @@ msgstr "Κωδικός"
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__cost_night_supplement
 msgid "Night Supplement"
-msgstr "Нощна добавка"
+msgstr "Προσαύξηση νυχτερινής εργασίας"
 
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,help:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra_wizard__at_present_cost
@@ -139,17 +139,17 @@ msgstr ""
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__cost_overtime
 msgid "Overtime Cost"
-msgstr "Стойност на извънреден труд"
+msgstr "Κόστος υπερωριών"
 
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__cost_regular
 msgid "Regular Cost"
-msgstr "Редовна стойност"
+msgstr "Κόστος κανονικής εργασίας"
 
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__cost_extra
 msgid "Rest-day / Holiday Cost"
-msgstr "Стойност за почивен ден / официален празник"
+msgstr "Κόστος ημερών ανάπαυσης / αργιών"
 
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model.fields,help:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra__hourly_cost
@@ -177,10 +177,11 @@ msgid ""
 "day/holiday premiums, plus the night-shift supplement. Uses the legal rates "
 "effective on this date, so past days keep their historical coefficients."
 msgstr ""
-"Обща стойност на труда за деня: редовни часове плюс извънреден труд и "
-"добавки за почивен ден/официален празник, плюс нощна добавка. Използва "
-"законовите ставки, действащи към тази дата, така че минали дни запазват "
-"историческите си коефициенти."
+"Συνολικό κόστος εργασίας της ημέρας: κανονικές ώρες συν προσαυξήσεις "
+"υπερωριών και ημερών ανάπαυσης/αργιών, συν την προσαύξηση νυχτερινής "
+"εργασίας. Χρησιμοποιούνται οι νόμιμοι συντελεστές που ισχύουν κατά την "
+"ημερομηνία αυτή, ώστε οι προηγούμενες ημέρες να διατηρούν τους ιστορικούς "
+"τους συντελεστές."
 
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model,name:hr_attendace_rfid_hr_hourly_cost.model_hr_attendance_extra_wizard

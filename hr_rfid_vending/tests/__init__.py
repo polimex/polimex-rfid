@@ -23,3 +23,4 @@ from . import test_the_money_on_the_screen
 from . import test_who_may_change_a_balance
 from . import test_a_balance_change_keeps_its_department
 from . import test_the_demo_machine_takes_new_prices
+from . import test_everyone_reads_their_own_language
