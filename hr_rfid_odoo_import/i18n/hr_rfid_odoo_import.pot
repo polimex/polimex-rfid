@@ -138,6 +138,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/core_importer.py:0
 msgid ""
+"%(count)s controller(s) were asked what they are, because the other system "
+"does not know their doors. One that has no doors is then only named here."
+msgstr ""
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/core_importer.py:0
+msgid ""
 "%(count)s department(s) keep the lateness and overtime tolerances set here, "
 "although the other system has different ones: %(which)s."
 msgstr ""

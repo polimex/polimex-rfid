@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-26 00:34\n"
+"PO-Revision-Date: 2026-12-26 03:02\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -169,6 +169,16 @@ msgstr ""
 "%(count)s controler(e) au fost solicitate să trimită tabelul de "
 "intrări/ieșiri. Acesta ajunge la următoarea raportare; rulați din nou dacă "
 "vreunul dintre ele a fost oprit."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/core_importer.py:0
+msgid ""
+"%(count)s controller(s) were asked what they are, because the other system "
+"does not know their doors. One that has no doors is then only named here."
+msgstr ""
+"%(count)s controler(e) au fost întrebate ce sunt, deoarece celălalt sistem "
+"nu le cunoaște ușile. Cel care nu are uși este doar menționat aici."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python

@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-26 00:29\n"
+"PO-Revision-Date: 2026-12-26 03:01\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -170,6 +170,17 @@ msgstr ""
 "%(count)s Controller wurden aufgefordert, ihre Input/Output-Tabelle zu "
 "senden. Sie trifft ein, sobald sie sich das nächste Mal melden; führen Sie "
 "dies erneut aus, falls einige ausgeschaltet waren."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/core_importer.py:0
+msgid ""
+"%(count)s controller(s) were asked what they are, because the other system "
+"does not know their doors. One that has no doors is then only named here."
+msgstr ""
+"%(count)s Controller wurden abgefragt, um was für ein Gerät es sich handelt,"
+" weil das andere System ihre Türen nicht kennt. Ein Controller ohne Türen "
+"wird dann hier nur namentlich aufgeführt."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python

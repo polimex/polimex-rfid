@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Import RFID access control data from older Odoo instances (v14-v18)
-last_updated: '2026-12-25'
-source_digest: sha256:e444b9924007b53a8a1d79187078a0dbb0933785478e7373aa7820a003476f56
+last_updated: '2026-12-26'
+source_digest: sha256:5502f309b24acfee6ddfb5e3fa7b47cdfdbd1d6306d2c24030fa806cf21f1879
 companion_doc: llms-full.md
 ---
 

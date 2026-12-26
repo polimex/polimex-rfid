@@ -2,7 +2,7 @@
 id: hr_rfid_odoo_import
 title: RFID Odoo Data Import
 module: hr_rfid_odoo_import
-module_version: 19.0.3.1.23
+module_version: 19.0.3.1.24
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Import RFID access control data from older Odoo instances (v14-v18)
-last_updated: '2026-12-25'
-source_digest: sha256:e444b9924007b53a8a1d79187078a0dbb0933785478e7373aa7820a003476f56
+last_updated: '2026-12-26'
+source_digest: sha256:5502f309b24acfee6ddfb5e3fa7b47cdfdbd1d6306d2c24030fa806cf21f1879
 depends:
 - hr_rfid
 entities:
@@ -66,7 +66,7 @@ chunking:
 ---
 
 
-# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.23
+# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.24
 
 Import RFID access control data from older Odoo instances (v14-v18)
 
@@ -78,7 +78,7 @@ Import RFID access control data from older Odoo instances (v14-v18)
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_odoo_import`
-- **Version**: `19.0.3.1.23`
+- **Version**: `19.0.3.1.24`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -711,9 +711,12 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/importers/core_importer.py`
 
-- **`CTRL_OPTIONAL_FIELDS`** *(collection)* = `['serial_number', 'hw_version', 'sw_version', 'mode', 'external_db', 'max_cards_count', 'max_events_count', 'readers', 'time_schedules', 'io_table_lines', 'alarm_lines', 'temperature', 'humidity', 'system_voltage', 'input_voltage', 'emergen  # ...truncated`  - line 23
-- **`ASKS_FOR_A_CARD`** *(scalar)* = `'64'`  - line 34
-- **`DEPARTMENT_TOLERANCE_FIELDS`** *(collection)* = `['ignore_early_come_time', 'ignore_late_time', 'ignore_early_leave_time', 'ignore_overtime', 'ignore_extra_time']`  - line 39
+- **`CTRL_OPTIONAL_FIELDS`** *(collection)* = `['serial_number', 'hw_version', 'sw_version', 'mode', 'external_db', 'max_cards_count', 'max_events_count', 'readers', 'time_schedules', 'io_table_lines', 'alarm_lines', 'temperature', 'humidity', 'system_voltage', 'input_voltage', 'emergen  # ...truncated`  - line 26
+- **`ASKS_FOR_A_CARD`** *(scalar)* = `'64'`  - line 37
+- **`REFUSED_FOR_ANTI_PASSBACK`** *(scalar)* = `'4'`  - line 40
+- **`REFUSED_FOR_AN_OPEN_DOOR`** *(scalar)* = `'16'`  - line 41
+- **`EVENT_SIDES`** *(collection)* = `('user_event', 'system_event')`  - line 42
+- **`DEPARTMENT_TOLERANCE_FIELDS`** *(collection)* = `['ignore_early_come_time', 'ignore_late_time', 'ignore_early_leave_time', 'ignore_overtime', 'ignore_extra_time']`  - line 47
 
 ### `models/importers/leave_importer.py`
 
@@ -907,11 +910,10 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`CameraImporter.run(self, wizard)`** - `models/importers/camera_importer.py:54`
 - **`ConsistencyImporter.run(self, wizard)`** - `models/importers/consistency_importer.py:70`
   - effects: `log_warn`
-- **`CoreImporter.run(self, wizard)`** - `models/importers/core_importer.py:61`
+- **`CoreImporter.run(self, wizard)`** - `models/importers/core_importer.py:69`
   - Execute Phase 1 + Phase 3.
-- **`ZoneImporter.run(self, wizard)`** - `models/importers/core_importer.py:1337`
-- **`IoTableImporter.run(self, wizard)`** - `models/importers/core_importer.py:1365`
-  - effects: `log_warn`
+- **`ZoneImporter.run(self, wizard)`** - `models/importers/core_importer.py:1414`
+- **`IoTableImporter.run(self, wizard)`** - `models/importers/core_importer.py:1442`
 - **`events_from_domain(options, field='event_time')`** - `models/importers/event_importer.py:19`
   - The "Events from date" limit, as a source domain.
 - **`module_only_events_from_domain(options, time_field='timestamp')`** - `models/importers/event_importer.py:25`
@@ -1217,57 +1219,69 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`ConsistencyImporter._door_rels_cross_company(self)`** - `models/importers/consistency_importer.py:270`
   - An access group granting a door of ANOTHER company is a leak the record rules will later hide from the very people managing it.
   - touches: `hr.rfid.access.group.door.rel`
-- **`CoreImporter._import_card_types(self)`** - `models/importers/core_importer.py:91`
+- **`CoreImporter._import_card_types(self)`** - `models/importers/core_importer.py:99`
   - Step 1: hr.rfid.card.type - match by name.
-- **`CoreImporter._import_employee_categories(self)`** - `models/importers/core_importer.py:141`
+- **`CoreImporter._import_employee_categories(self)`** - `models/importers/core_importer.py:149`
   - Step 2: hr.employee.category - match by name.
-- **`CoreImporter._import_departments(self)`** - `models/importers/core_importer.py:180`
+- **`CoreImporter._import_departments(self)`** - `models/importers/core_importer.py:188`
   - Step 3: hr.department - TWO PASSES (parent_id self-ref).
   - effects: `with_context`
-- **`CoreImporter._department_tolerances(self)`** - `models/importers/core_importer.py:274`
+- **`CoreImporter._department_tolerances(self)`** - `models/importers/core_importer.py:282`
   - The tolerance fields of a department that both systems keep.
-- **`CoreImporter._tolerances_of(rec)`** (`@staticmethod`) - `models/importers/core_importer.py:282`
+- **`CoreImporter._tolerances_of(rec)`** (`@staticmethod`) - `models/importers/core_importer.py:290`
   - Zero is an answer: a department that forgives nothing.
-- **`CoreImporter._import_workcodes(self)`** - `models/importers/core_importer.py:286`
+- **`CoreImporter._import_workcodes(self)`** - `models/importers/core_importer.py:294`
   - Step 4: hr.rfid.workcode - filtered by company.
-- **`CoreImporter._import_time_schedules(self)`** - `models/importers/core_importer.py:337`
+- **`CoreImporter._import_time_schedules(self)`** - `models/importers/core_importer.py:345`
   - Step 5: hr.rfid.time.schedule - match by number + company.
   - effects: `with_context`
-- **`CoreImporter._import_alarm_groups(self)`** - `models/importers/core_importer.py:423`
+- **`CoreImporter._import_alarm_groups(self)`** - `models/importers/core_importer.py:431`
   - Step 8: hr.rfid.ctrl.alarm.group - TWO PASSES (parent_id self-ref).
   - effects: `with_context`
-- **`CoreImporter._import_emergency_groups(self)`** - `models/importers/core_importer.py:478`
+- **`CoreImporter._import_emergency_groups(self)`** - `models/importers/core_importer.py:486`
   - Step 9: hr.rfid.ctrl.emergency.group - company-level.
-- **`CoreImporter._import_webstacks(self)`** - `models/importers/core_importer.py:517`
+- **`CoreImporter._import_webstacks(self)`** - `models/importers/core_importer.py:525`
   - Step 10: hr.rfid.webstack - filtered by company.
-- **`CoreImporter._import_controllers(self)`** - `models/importers/core_importer.py:606`
+- **`CoreImporter._import_controllers(self)`** - `models/importers/core_importer.py:614`
   - Step 11: hr.rfid.ctrl - filtered by webstack.
   - effects: `with_context`
   - touches: `hr.rfid.ctrl`
-- **`CoreImporter._import_doors(self)`** - `models/importers/core_importer.py:700`
+- **`CoreImporter._import_doors(self)`** - `models/importers/core_importer.py:713`
   - Step 12: hr.rfid.door - filtered by ctrl→ws→company chain.
   - effects: `with_context`
-- **`CoreImporter._import_readers(self)`** - `models/importers/core_importer.py:777`
+- **`CoreImporter._import_readers(self)`** - `models/importers/core_importer.py:790`
   - Step 13: hr.rfid.reader - filtered by ctrl.
   - effects: `with_context`
-- **`CoreImporter._import_input_masks(self)`** - `models/importers/core_importer.py:849`
+- **`CoreImporter._import_input_masks(self)`** - `models/importers/core_importer.py:862`
   - Step 14: hr.rfid.ctrl.input.mask - per controller.
-- **`CoreImporter._import_output_ts(self)`** - `models/importers/core_importer.py:899`
+- **`CoreImporter._import_output_ts(self)`** - `models/importers/core_importer.py:912`
   - Step 15: hr.rfid.ctrl.output.ts - per controller.
-- **`CoreImporter._import_alarms(self)`** - `models/importers/core_importer.py:951`
+- **`CoreImporter._import_alarms(self)`** - `models/importers/core_importer.py:964`
   - Step 16: hr.rfid.ctrl.alarm - depends on ctrl + door + alarm_group.
-- **`CoreImporter._import_th_sensors(self)`** - `models/importers/core_importer.py:1018`
+- **`CoreImporter._import_th_sensors(self)`** - `models/importers/core_importer.py:1031`
   - Step 17: hr.rfid.ctrl.th - depends on ctrl + door.
-- **`CoreImporter._import_zones(self)`** - `models/importers/core_importer.py:1079`
+- **`CoreImporter._import_zones(self)`** - `models/importers/core_importer.py:1092`
   - Step 18: hr.rfid.zone - M2M: door_ids, departments, categories, employees, contacts.
-- **`CoreImporter._carry_forgotten_badge_settings(self, source_zones)`** - `models/importers/core_importer.py:1164`
+- **`CoreImporter._carry_forgotten_badge_settings(self, source_zones)`** - `models/importers/core_importer.py:1177`
   - What the OLD zones said about forgotten badges, said here properly.
   - effects: `log_info`
   - touches: `res.company`
-- **`CoreImporter._import_notifications(self)`** - `models/importers/core_importer.py:1212`
+- **`CoreImporter._import_notifications(self)`** - `models/importers/core_importer.py:1225`
   - Step 19: hr.rfid.notification - owned by its zone.
-- **`CoreImporter._stands_beside(self, notification, side)`** - `models/importers/core_importer.py:1305`
-  - Whether the update of hr_rfid has made the second notification of this one, which tells the same people of the cards on the other side.
+- **`CoreImporter._put_beside(self, xml_id, vals, notification, told_before, side, event)`** - `models/importers/core_importer.py:1326`
+  - A second notification beside this one, as the update of hr_rfid makes, which tells the same people of ``event``. A later transfer brings it up to date together with the first.
+  - effects: `log_warn`, `sudo`
+  - touches: `ir.model.data`
+- **`CoreImporter._leave_the_second_one_to_the_other_system(self, source_id, notification)`** - `models/importers/core_importer.py:1356`
+  - The other system was updated since the last transfer: it has made its own second notifications, and they come as all others. The one made beside this one goes, or the same people would be told twice.
+- **`CoreImporter._remove_the_second_ones(self, source_id, but=())`** - `models/importers/core_importer.py:1371`
+- **`CoreImporter._names_from_the_transfer(self, notification)`** - `models/importers/core_importer.py:1377`
+- **`CoreImporter._who_is_told(self, notification)`** - `models/importers/core_importer.py:1381`
+- **`CoreImporter._telling_of(self, told, side, event)`** - `models/importers/core_importer.py:1386`
+  - The notifications of ``event`` alone that tell the same people.
+- **`IoTableImporter._ask(self, ctrl, question)`** - `models/importers/core_importer.py:1488`
+  - One unreachable controller must not stop the others. The step can simply be run again once it is back.
+  - effects: `log_warn`
 - **`EventImporter._event_date_domain(self, field='event_time')`** - `models/importers/event_importer.py:76`
   - Build date filter domain for events.
 - **`EventImporter._read_both_legs(self, model, module_domain, fields_to_read, cursor_prefix, date_field='event_time')`** - `models/importers/event_importer.py:80`
@@ -2209,6 +2223,6 @@ Commit `b839ce5dc2` (2026-03-19): [FIX] hr_rfid_odoo_import: Improve data comple
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_odoo_import`
-- Source digest: `sha256:e444b9924007b53a8a1d79187078a0dbb0933785478e7373aa7820a003476f56`
-- Generated at: `2026-12-25T23:40:35+00:00`
+- Source digest: `sha256:5502f309b24acfee6ddfb5e3fa7b47cdfdbd1d6306d2c24030fa806cf21f1879`
+- Generated at: `2026-12-26T01:12:32+00:00`
 - Generator: `polimex_module_knowledge`

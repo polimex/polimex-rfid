@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-26 00:33\n"
+"PO-Revision-Date: 2026-12-26 03:02\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -168,6 +168,17 @@ msgstr ""
 "È stato richiesto a %(count)s controller di inviare la propria tabella di "
 "ingressi/uscite. Arriverà al prossimo contatto; eseguire di nuovo se alcuni "
 "erano spenti."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/core_importer.py:0
+msgid ""
+"%(count)s controller(s) were asked what they are, because the other system "
+"does not know their doors. One that has no doors is then only named here."
+msgstr ""
+"A %(count)s controller è stato chiesto cosa sono, perché l'altro sistema non"
+" conosce le loro porte. Un controller senza porte viene quindi solo nominato"
+" qui."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
