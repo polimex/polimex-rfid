@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-09 09:06+0000\n"
-"PO-Revision-Date: 2026-11-19 18:47\n"
+"PO-Revision-Date: 2026-12-26 22:44\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -19,7 +19,7 @@ msgstr ""
 #. module: l10n_bg_hr_form_76
 #: model:ir.actions.report,print_report_name:l10n_bg_hr_form_76.form_76_report
 msgid "'Form 76 - %s' % (object.name)"
-msgstr "'Форма 76 - %s' % (object.name)"
+msgstr "'Form 76 - %s' % (object.name)"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.actions.report,print_report_name:l10n_bg_hr_form_76.action_report_hr_holidays_request
@@ -59,47 +59,47 @@ msgstr "<span>До Управителя на</span><br/>"
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields.selection,name:l10n_bg_hr_form_76.selection__hr_attendance_form76_wizard__report_month__4
 msgid "April"
-msgstr "април"
+msgstr "April"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields.selection,name:l10n_bg_hr_form_76.selection__hr_attendance_form76_wizard__report_month__8
 msgid "August"
-msgstr "август"
+msgstr "August"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__report_year
 msgid "Calendar Year"
-msgstr "Календарна година"
+msgstr "Kalenderjahr"
 
 #. module: l10n_bg_hr_form_76
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.view_hr_attendance_extra_wizard
 msgid "Cancel"
-msgstr "Отказ"
+msgstr "Abbrechen"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_employee__corporate_internal_number
 msgid "Corporate Internal Number"
-msgstr "Вътрешен номер на дружеството"
+msgstr "Interne Nummer des Unternehmens"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__create_uid
 msgid "Created by"
-msgstr "Създадено от"
+msgstr "Erstellt von"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__create_date
 msgid "Created on"
-msgstr "Дата на създаване"
+msgstr "Erstellt am"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields.selection,name:l10n_bg_hr_form_76.selection__hr_attendance_form76_wizard__report_month__12
 msgid "December"
-msgstr "декември"
+msgstr "Dezember"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__department_ids
 msgid "Departments"
-msgstr "Отдели"
+msgstr "Abteilungen"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__display_name
@@ -117,27 +117,27 @@ msgstr "Mitarbeiter"
 #. module: l10n_bg_hr_form_76
 #: model:ir.actions.report,name:l10n_bg_hr_form_76.action_report_hr_holidays_request
 msgid "Employee Holiday Request"
-msgstr "Молба за отпуск на служител"
+msgstr "Urlaubsantrag des Mitarbeiters"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields.selection,name:l10n_bg_hr_form_76.selection__hr_attendance_form76_wizard__report_month__2
 msgid "February"
-msgstr "февруари"
+msgstr "Februar"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.actions.report,name:l10n_bg_hr_form_76.form_76_report
 msgid "Form 76"
-msgstr "Форма 76"
+msgstr "Form 76"
 
 #. module: l10n_bg_hr_form_76
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.f76_edit_holiday_status_form
 msgid "Form 76 Description"
-msgstr "Описание на Форма 76"
+msgstr "Beschreibung Form 76"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model,name:l10n_bg_hr_form_76.model_report_l10n_bg_hr_form_76_report_form_76
 msgid "Form 76 Report"
-msgstr "Отчет Форма 76"
+msgstr "Bericht Form 76"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_leave_type__form76_code_from_catalog
@@ -148,12 +148,12 @@ msgstr "Form-76-Code aus Katalog"
 #: model:ir.actions.act_window,name:l10n_bg_hr_form_76.act_wizard_generate_form76
 #: model:ir.ui.menu,name:l10n_bg_hr_form_76.menu_wizard_generate_form76_attendance
 msgid "Generate Form 76"
-msgstr "Генерирай Форма 76"
+msgstr "Form 76 erstellen"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__department_ids
 msgid "Generate report for this Department/s"
-msgstr "Генерирай отчет за избраните отдели"
+msgstr "Bericht für diese Abteilung(en) erstellen"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__id
@@ -166,74 +166,74 @@ msgstr "ID"
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields.selection,name:l10n_bg_hr_form_76.selection__hr_attendance_form76_wizard__report_month__1
 msgid "January"
-msgstr "януари"
+msgstr "Januar"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields.selection,name:l10n_bg_hr_form_76.selection__hr_attendance_form76_wizard__report_month__7
 msgid "July"
-msgstr "юли"
+msgstr "Juli"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields.selection,name:l10n_bg_hr_form_76.selection__hr_attendance_form76_wizard__report_month__6
 msgid "June"
-msgstr "юни"
+msgstr "Juni"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__write_uid
 msgid "Last Updated by"
-msgstr "Последно актуализирано от"
+msgstr "Zuletzt aktualisiert von"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__write_date
 msgid "Last Updated on"
-msgstr "Дата на последна актуализация"
+msgstr "Zuletzt aktualisiert am"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields.selection,name:l10n_bg_hr_form_76.selection__hr_attendance_form76_wizard__report_month__3
 msgid "March"
-msgstr "март"
+msgstr "März"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields.selection,name:l10n_bg_hr_form_76.selection__hr_attendance_form76_wizard__report_month__5
 msgid "May"
-msgstr "май"
+msgstr "Mai"
 
 #. module: l10n_bg_hr_form_76
 #. odoo-python
 #: code:addons/l10n_bg_hr_form_76/reports/report_form_76_bg.py:0
 msgid "No Department"
-msgstr "Без отдел"
+msgstr "Keine Abteilung"
 
 #. module: l10n_bg_hr_form_76
 #. odoo-python
 #: code:addons/l10n_bg_hr_form_76/reports/report_form_76_bg.py:0
 msgid "No data for report!"
-msgstr "Няма данни за отчета!"
+msgstr "Keine Daten für den Bericht!"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields.selection,name:l10n_bg_hr_form_76.selection__hr_attendance_form76_wizard__report_month__11
 msgid "November"
-msgstr "ноември"
+msgstr "November"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields.selection,name:l10n_bg_hr_form_76.selection__hr_attendance_form76_wizard__report_month__10
 msgid "October"
-msgstr "октомври"
+msgstr "Oktober"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__precision
 msgid "Precision"
-msgstr "Точност"
+msgstr "Genauigkeit"
 
 #. module: l10n_bg_hr_form_76
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.view_hr_attendance_extra_wizard
 msgid "Preview"
-msgstr "Преглед"
+msgstr "Vorschau"
 
 #. module: l10n_bg_hr_form_76
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.view_hr_attendance_extra_wizard
 msgid "Print"
-msgstr "Печат"
+msgstr "Drucken"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__set_hours_to
@@ -242,14 +242,14 @@ msgid ""
 "This operation will replace real hours per day with this value!\n"
 "0 means do not change the real hours"
 msgstr ""
-"Замени часовете с тези часове. \n"
-"Тази операция ще замени реалните часове на ден с тази стойност!\n"
-"0 означава да не се променят реалните часове"
+"Stunden durch diese Stundenzahl ersetzen. \n"
+"Dieser Vorgang ersetzt die tatsächlichen Stunden pro Tag durch diesen Wert!\n"
+"0 bedeutet, dass die tatsächlichen Stunden nicht geändert werden."
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__report_month
 msgid "Report Month"
-msgstr "Месец на отчета"
+msgstr "Berichtsmonat"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__precision
@@ -257,23 +257,23 @@ msgid ""
 "Round the hours to exact precision. Precision=2 (0.00) means 2 digits after "
 "decimal point."
 msgstr ""
-"Закръгли часовете до зададена точност. Точност=2 (0.00) означава 2 цифри "
-"след десетичната запетая."
+"Rundet die Stunden auf die angegebene Genauigkeit. Genauigkeit=2 (0.00) "
+"bedeutet 2 Nachkommastellen."
 
 #. module: l10n_bg_hr_form_76
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.view_hr_attendance_extra_wizard
 msgid "Select Report Range"
-msgstr "Избор на диапазон за отчета"
+msgstr "Berichtszeitraum auswählen"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields.selection,name:l10n_bg_hr_form_76.selection__hr_attendance_form76_wizard__report_month__9
 msgid "September"
-msgstr "септември"
+msgstr "September"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__set_hours_to
 msgid "Set Hours To"
-msgstr "Задай часовете на"
+msgstr "Stunden festlegen auf"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_leave_type__form76_code_from_catalog
@@ -288,7 +288,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_bg_hr_form_76/wizards/report_form_76_wizard.py:0
 msgid "The year is not valid %d"
-msgstr "Годината не е валидна %d"
+msgstr "Das Jahr ist ungültig %d"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model,name:l10n_bg_hr_form_76.model_hr_leave_type
@@ -298,7 +298,7 @@ msgstr "Abwesenheitsart"
 #. module: l10n_bg_hr_form_76
 #: model:ir.model,name:l10n_bg_hr_form_76.model_hr_attendance_form76_wizard
 msgid "Wizard for generation Form 76 in Bulgaria"
-msgstr "Помощник за генериране на Форма 76 в България"
+msgstr "Assistent zur Erstellung von Form 76 in Bulgarien"
 
 #. module: l10n_bg_hr_form_76
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.report_form_76
@@ -432,7 +432,7 @@ msgstr "На основание"
 #. module: l10n_bg_hr_form_76
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.report_form_76
 msgid "Неотработени човекочасове"
-msgstr "Nicht geleistete Arbeitsstunden"
+msgstr "Неотработени човекочасове"
 
 #. module: l10n_bg_hr_form_76
 #: model:hr.leave.type,name:l10n_bg_hr_form_76.holiday_status_f76_3
@@ -520,7 +520,7 @@ msgstr "Отпуски за обучение"
 #. module: l10n_bg_hr_form_76
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.report_form_76
 msgid "Отработени човекочасове"
-msgstr "Geleistete Arbeitsstunden"
+msgstr "Отработени човекочасове"
 
 #. module: l10n_bg_hr_form_76
 #: model:hr.leave.type,name:l10n_bg_hr_form_76.holiday_status_f76_1
@@ -635,7 +635,7 @@ msgstr "Явяване на работа"
 #. module: l10n_bg_hr_form_76
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.hr_holidays_request_document
 msgid "в"
-msgstr "in"
+msgstr "в"
 
 #. module: l10n_bg_hr_form_76
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.hr_holidays_request_document
@@ -700,3 +700,13 @@ msgstr "работни дни)."
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.hr_holidays_request_document
 msgid "работни дни, считано от"
 msgstr "работни дни, считано от"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_l10n_bg_hr_form_76
+msgid "Attendance Form 76 Bulgaria"
+msgstr "Anwesenheit Form 76 Bulgarien"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_l10n_bg_hr_form_76
+msgid "Form 76 for Bulgaria"
+msgstr "Form 76 für Bulgarien"

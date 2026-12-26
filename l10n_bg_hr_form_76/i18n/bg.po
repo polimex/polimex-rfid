@@ -612,7 +612,7 @@ msgstr "Трите имена по документ за самоличност"
 #. module: l10n_bg_hr_form_76
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.hr_holidays_request_document
 msgid "Уважаеми г-н Управител,"
-msgstr "Уважаеми г-н Управилтел,"
+msgstr "Уважаеми г-н Управител,"
 
 #. module: l10n_bg_hr_form_76
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.report_f76_header

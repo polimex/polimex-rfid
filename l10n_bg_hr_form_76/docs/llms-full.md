@@ -2,7 +2,7 @@
 id: l10n_bg_hr_form_76
 title: Attendance Form 76 Bulgaria
 module: l10n_bg_hr_form_76
-module_version: 19.0.1.0.15
+module_version: 19.0.1.0.16
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Form 76 for Bulgaria
-last_updated: '2026-12-25'
-source_digest: sha256:8278db204a6efff155fef403a21444a0326292c39cf1c3b02874b876874b99ce
+last_updated: '2026-12-26'
+source_digest: sha256:ee656703cae70b349944292ef222cfe08f767e8a67244df60791cb59a1637afc
 depends:
 - hr_attendance_late
 - hr_holidays
@@ -58,7 +58,7 @@ chunking:
 ---
 
 
-# Attendance Form 76 Bulgaria - `l10n_bg_hr_form_76` v19.0.1.0.15
+# Attendance Form 76 Bulgaria - `l10n_bg_hr_form_76` v19.0.1.0.16
 
 Form 76 for Bulgaria
 
@@ -70,7 +70,7 @@ Form 76 for Bulgaria
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `l10n_bg_hr_form_76`
-- **Version**: `19.0.1.0.15`
+- **Version**: `19.0.1.0.16`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -375,6 +375,6 @@ Commit `9a3d488b20` (2026-04-21): [FIX] manifest validator issues flagged by Odo
 ## Source provenance <a id='provenance'></a>
 
 - Module: `l10n_bg_hr_form_76`
-- Source digest: `sha256:8278db204a6efff155fef403a21444a0326292c39cf1c3b02874b876874b99ce`
-- Generated at: `2026-12-25T18:06:07+00:00`
+- Source digest: `sha256:ee656703cae70b349944292ef222cfe08f767e8a67244df60791cb59a1637afc`
+- Generated at: `2026-12-26T20:52:23+00:00`
 - Generator: `polimex_module_knowledge`

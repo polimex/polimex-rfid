@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Form 76 for Bulgaria
-last_updated: '2026-12-25'
-source_digest: sha256:8278db204a6efff155fef403a21444a0326292c39cf1c3b02874b876874b99ce
+last_updated: '2026-12-26'
+source_digest: sha256:ee656703cae70b349944292ef222cfe08f767e8a67244df60791cb59a1637afc
 companion_doc: llms-full.md
 ---
 

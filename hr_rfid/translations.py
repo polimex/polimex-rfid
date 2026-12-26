@@ -36,7 +36,9 @@ def forget_translations(env, module, is_wrong):
 
     Called from a post-migrate script: core fills them from the catalogs right
     after it (odoo/modules/loading.py). Only the languages the module has a
-    catalog for are looked at, and only the wrong texts go.
+    catalog for are looked at, and only the wrong texts go. Only the texts of the
+    screens (the ``ir.*`` records: views, fields, menus, actions) are looked at:
+    the name of a time-off type or of a product is the client's to change.
 
     :param is_wrong: function of the English text, the language and the translation
     """
@@ -47,7 +49,8 @@ def forget_translations(env, module, is_wrong):
     ]
     env.flush_all()
     env.cr.execute(
-        "SELECT DISTINCT model FROM ir_model_data WHERE module = %s", [module]
+        "SELECT DISTINCT model FROM ir_model_data WHERE module = %s AND model LIKE %s",
+        [module, "ir.%"],
     )
     for (model_name,) in env.cr.fetchall():
         model = env.get(model_name)

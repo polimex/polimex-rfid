@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.19
+module_version: 19.0.2.38.21
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-26'
-source_digest: sha256:c4c4ab90a2b328eee1f6a1e415ebca2432efd24d587651472f24365da780d9d9
+source_digest: sha256:784869cc8a27f791d0bc8b68ad938d4c8cd4d7c92cf75e8920e4d274cd732d32
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.19
+# RFID Access Control - `hr_rfid` v19.0.2.38.21
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.19`
+- **Version**: `19.0.2.38.21`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -4127,6 +4127,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:c4c4ab90a2b328eee1f6a1e415ebca2432efd24d587651472f24365da780d9d9`
-- Generated at: `2026-12-26T20:08:30+00:00`
+- Source digest: `sha256:784869cc8a27f791d0bc8b68ad938d4c8cd4d7c92cf75e8920e4d274cd732d32`
+- Generated at: `2026-12-26T20:52:23+00:00`
 - Generator: `polimex_module_knowledge`
