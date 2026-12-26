@@ -5514,11 +5514,11 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__hw_version
 msgid ""
-"Hardware model/version of the module (e.g., 10.3, 50.1, 100.1). This "
+"Hardware model/version of the module (e.g., 10.3, 50.1, 100.1, 100.2). This "
 "determines the module's capabilities and supported features."
 msgstr ""
-"Модел/версия на хардуера на модула (напр. 10.3, 50.1, 100.1). Това определя "
-"възможностите и поддържаните функции на модула."
+"Хардуерен модел/версия на модула (напр. 10.3, 50.1, 100.1, 100.2). Определя "
+"възможностите на модула и поддържаните функции."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__has_message
@@ -11997,25 +11997,25 @@ msgstr "Къде: %s"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
-"While trying to reboot the module \n"
-"\n"
-"                                                           error returned {response.reason}({response.status_code}) with body:\n"
+"The module was not restarted: Odoo cannot restart this type of module. "
+"Restart it from the module's own page."
 msgstr ""
-"При опит за рестартиране на модула \n"
-"\n"
-"                                                           върната грешка {response.reason}({response.status_code}) с тяло:\n"
+"Модулът не беше рестартиран: Odoo не може да рестартира този тип модул. "
+"Рестартирайте го от собствената страница на модула."
 
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
-"While trying to reboot the module \n"
-"\n"
-"                                                       error returned {response.reason}({response.status_code}) with body:\n"
+"The module was not restarted: its type is not known yet. If Odoo can reach "
+"the module at its address, switch off \"Behind NAT\", press \"Test module "
+"connection\" and restart the module again. If the test fails, switch "
+"\"Behind NAT\" on again and restart the module from its own page."
 msgstr ""
-"При опит за рестартиране на модула \n"
-"\n"
-"                                                       върната грешка {response.reason}({response.status_code}) с тяло:\n"
+"Модулът не беше рестартиран: типът му все още не е известен. Ако Odoo може "
+"да достъпи модула на неговия адрес, изключете „Зад NAT“, натиснете „Тест на "
+"връзката с модула“ и рестартирайте модула отново. Ако тестът е неуспешен, "
+"включете отново „Зад NAT“ и рестартирайте модула от собствената му страница."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12734,3 +12734,4 @@ msgstr ""
 "Не е получен валиден отговор на „%(command)s“ след %(attempts)s опита, така "
 "че командата може да не е изпълнена. Проверете модула и кабела между него и "
 "контролера."
+

@@ -4867,7 +4867,7 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__hw_version
 msgid ""
-"Hardware model/version of the module (e.g., 10.3, 50.1, 100.1). This "
+"Hardware model/version of the module (e.g., 10.3, 50.1, 100.1, 100.2). This "
 "determines the module's capabilities and supported features."
 msgstr ""
 
@@ -10568,18 +10568,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
-"While trying to reboot the module \n"
-"\n"
-"                                                           error returned {response.reason}({response.status_code}) with body:\n"
+"The module was not restarted: Odoo cannot restart this type of module. "
+"Restart it from the module's own page."
 msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
-"While trying to reboot the module \n"
-"\n"
-"                                                       error returned {response.reason}({response.status_code}) with body:\n"
+"The module was not restarted: its type is not known yet. If Odoo can reach "
+"the module at its address, switch off \"Behind NAT\", press \"Test module "
+"connection\" and restart the module again. If the test fails, switch "
+"\"Behind NAT\" on again and restart the module from its own page."
 msgstr ""
 
 #. module: hr_rfid
@@ -11220,3 +11220,4 @@ msgid ""
 "may not have been carried out. Check the module and the cable between it and"
 " the controller."
 msgstr ""
+

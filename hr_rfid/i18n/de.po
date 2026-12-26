@@ -5535,11 +5535,11 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__hw_version
 msgid ""
-"Hardware model/version of the module (e.g., 10.3, 50.1, 100.1). This "
+"Hardware model/version of the module (e.g., 10.3, 50.1, 100.1, 100.2). This "
 "determines the module's capabilities and supported features."
 msgstr ""
-"Hardwaremodell/-version des Moduls (z. B. 10.3, 50.1, 100.1). Sie bestimmt "
-"die Fähigkeiten und unterstützten Funktionen des Moduls."
+"Hardwaremodell/-version des Moduls (z. B. 10.3, 50.1, 100.1, 100.2). Davon "
+"hängen die Fähigkeiten und unterstützten Funktionen des Moduls ab."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__has_message
@@ -12060,25 +12060,26 @@ msgstr "Wo: %s"
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
-"While trying to reboot the module \n"
-"\n"
-"                                                           error returned {response.reason}({response.status_code}) with body:\n"
+"The module was not restarted: Odoo cannot restart this type of module. "
+"Restart it from the module's own page."
 msgstr ""
-"Beim Versuch, das Modul neu zu starten,\n"
-"\n"
-"wurde der Fehler {response.reason}({response.status_code}) mit folgendem Inhalt zurückgegeben:\n"
+"Das Modul wurde nicht neu gestartet: Odoo kann diesen Modultyp nicht neu "
+"starten. Starten Sie es über die eigene Seite des Moduls neu."
 
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
-"While trying to reboot the module \n"
-"\n"
-"                                                       error returned {response.reason}({response.status_code}) with body:\n"
+"The module was not restarted: its type is not known yet. If Odoo can reach "
+"the module at its address, switch off \"Behind NAT\", press \"Test module "
+"connection\" and restart the module again. If the test fails, switch "
+"\"Behind NAT\" on again and restart the module from its own page."
 msgstr ""
-"Beim Versuch, das Modul neu zu starten,\n"
-"\n"
-"wurde der Fehler {response.reason}({response.status_code}) mit folgendem Inhalt zurückgegeben:\n"
+"Das Modul wurde nicht neu gestartet: Sein Typ ist noch nicht bekannt. Wenn "
+"Odoo das Modul unter seiner Adresse erreichen kann, deaktivieren Sie „Hinter"
+" NAT“, klicken Sie auf „Modulverbindung testen“ und starten Sie das Modul "
+"erneut neu. Wenn der Test fehlschlägt, aktivieren Sie „Hinter NAT“ wieder "
+"und starten Sie das Modul über seine eigene Seite neu."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12808,3 +12809,4 @@ msgstr ""
 "Auf „%(command)s“ kam nach %(attempts)s Versuchen keine gültige Antwort, "
 "daher wurde der Befehl möglicherweise nicht ausgeführt. Prüfen Sie das Modul"
 " und das Kabel zwischen Modul und Controller."
+
