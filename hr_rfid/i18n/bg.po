@@ -8487,28 +8487,26 @@ msgstr "Кои врати използват този времеви графи�
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-#, python-format
 msgid ""
-"While trying to reboot the module \n"
-"\n"
-"                                                           error returned {response.reason}({response.status_code}) with body:\n"
+"The module was not restarted: Odoo cannot restart this type of module. "
+"Restart it from the module's own page."
 msgstr ""
-"При опит за рестартиране на модула\n"
-"\n"
-"                                                           върна грешка {response.reason}({response.status_code}) с тяло:\n"
+"Модулът не беше рестартиран: Odoo не може да рестартира този тип модул. "
+"Рестартирайте го от собствената страница на модула."
 
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-#, python-format
 msgid ""
-"While trying to reboot the module \n"
-"\n"
-"                                                       error returned {response.reason}({response.status_code}) with body:\n"
+"The module was not restarted: its type is not known yet. If Odoo can reach "
+"the module at its address, switch off \"Behind NAT\", press \"Test module "
+"connection\" and restart the module again. If the test fails, switch "
+"\"Behind NAT\" on again and restart the module from its own page."
 msgstr ""
-"При опит за рестартиране на модула\n"
-"\n"
-"                                                       е върната грешка {response.reason}({response.status_code}) с тяло:\n"
+"Модулът не беше рестартиран: типът му все още не е известен. Ако Odoo може "
+"да достъпи модула на неговия адрес, изключете „Зад NAT“, натиснете „Тест на "
+"връзката с модула“ и рестартирайте модула отново. Ако тестът е неуспешен, "
+"включете отново „Зад NAT“ и рестартирайте модула от собствената му страница."
 
 #. module: hr_rfid
 #. odoo-python
@@ -9287,3 +9285,4 @@ msgstr "RFID контрол на достъпа"
 #: model:ir.module.module,summary:base.module_hr_rfid
 msgid "Manage employee access control"
 msgstr "Управление на контрола на достъпа на служителите"
+

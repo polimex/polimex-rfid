@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 from dateutil.relativedelta import relativedelta
-from requests import ConnectTimeout
 
 from odoo.addons.hr_rfid.controllers import polimex
 from odoo import api, fields, models, exceptions, _, SUPERUSER_ID, tools
@@ -18,6 +17,15 @@ _logger = logging.getLogger(__name__)
 
 # put POSIX 'Etc/*' entries at the end to avoid confusing users - see bug 1086728
 _tzs = [(tz, tz) for tz in sorted(pytz.all_timezones, key=lambda tz: tz if not tz.startswith('Etc/') else '_')]
+
+# No connection to the module was made: it is switched off or on another address.
+# What `requests` raises is not Python's own ConnectionError.
+NO_CONNECTION = (ConnectionError, requests.exceptions.ConnectionError)
+
+# The modules with the pages and the reports of the iCON1XX 100.1. The 100.2 is
+# the newer one of the same family (its firmware session tried both pages of the
+# set up and the restart on the board, 26.12.2026).
+MODULES_LIKE_100_1 = ('100.1', '100.2')
 
 
 def get_local_ip():
@@ -222,7 +230,7 @@ class HrRfidWebstack(models.Model):
     @api.depends('hw_version')
     def _compute_time_format(self):
         for ws in self:
-            if (ws.hw_version and ws.hw_version in ['100.1', '50.1']) or (ws.version and float(ws.version) > 1.40):
+            if (ws.hw_version and ws.hw_version in (*MODULES_LIKE_100_1, '50.1')) or (ws.version and float(ws.version) > 1.40):
                 ws.time_format = '%m.%d.%y %H:%M:%S'
             elif ws.hw_version in ['10.3']:
                 ws.time_format = '%d.%m.%y %H:%M:%S'
@@ -320,7 +328,7 @@ class HrRfidWebstack(models.Model):
             'hb': 1, 'thb': 60, 'br': 1, 'odoo': 1,
         }
         try:
-            if self.hw_version == '100.1':
+            if self._has_the_pages_of_a_100_1():
                 response = requests.post(
                     url=f"http://{host}/protect/uart/conf",
                     json=uart_conf, auth=(username, password), timeout=2
@@ -344,17 +352,9 @@ class HrRfidWebstack(models.Model):
                     reason=response.reason, code=response.status_code) +
                                                  response.text)
             if self.hw_version == '10.3':
-                response = requests.post(
-                    url=f"http://{host}/protect/reboot.cgi",
-                    auth=(username, password), timeout=2
-                )
-                if response.status_code != 200:
-                    raise exceptions.ValidationError(_('''While trying to reboot the module \n
-                                                       error returned {response.reason}({response.status_code}) with body:\n''').format(
-                        reason=response.reason, code=response.status_code) +
-                                                     response.text)
+                self._ask_to_restart()
             self.key = None
-        except (ConnectionError, ConnectTimeout) as e:
+        except NO_CONNECTION as e:
             raise exceptions.ValidationError(_('Could not connect to the module. \n'
                                                "Check if it is turned on or if it's on a different ip.\n") +
                                              f"({str(e)})")
@@ -391,7 +391,7 @@ class HrRfidWebstack(models.Model):
                     'available': 'a',
                 }
                 ws.write(module)
-            except (ConnectionError, ConnectTimeout) as e:
+            except NO_CONNECTION as e:
                 raise exceptions.ValidationError(
                     _('Could not connect to the module. \n'
                       "Check if it is turned on or if it's on a different ip.\n") +
@@ -449,7 +449,7 @@ class HrRfidWebstack(models.Model):
                             'webstack_id': ws.id,
                         }])
                         controller.read_controller_information_cmd()
-            except (ConnectionError, ConnectTimeout) as e:
+            except NO_CONNECTION as e:
                 raise exceptions.ValidationError(
                     _('Could not connect to the module. \n'
                       "Check if it is turned on or if it's on a different ip:\n") +
@@ -468,50 +468,50 @@ class HrRfidWebstack(models.Model):
             )
 
     def reboot_cmd(self):
-        """
-        Reboots the module.
+        """Restart the module and say so; a module that cannot be is refused."""
+        self.ensure_one()
+        try:
+            self._ask_to_restart()
+        except exceptions.UserError:
+            raise
+        except NO_CONNECTION as e:
+            message = _('Could not connect to the module. \n'
+                        "Check if it is turned on or if it's on a different ip.\n")
+            raise exceptions.ValidationError(message + f"({e})") from e
+        except Exception as e:
+            message = _('Error while trying to connect to the module. Information:\n')
+            raise exceptions.ValidationError(message + str(e)) from e
+        return self.balloon_success_sticky(
+            title=_('Reboot the Module'),
+            message=_('The module was rebooted. It takes up to 10 sec to restore the work conditions')
+        )
 
-        :return: None
-        """
-        for ws in self:
-            username = str(ws.module_username) if ws.module_username else ''
-            password = str(ws.module_password) if ws.module_password else ''
-
-            host = str(ws.last_ip)
-            try:
-                if self.hw_version == '100.1':
-                    response = requests.get(
-                        url=f"http://{host}/protect/restart",
-                        auth=(username, password), timeout=2
-                    )
-                    if response.status_code != 200:
-                        raise exceptions.ValidationError(
-                            _('''Error received while trying to reboot the module!\n 
-                              Return {reason}({code}) with body:\n''').format(
-                                reason=response.reason, code=response.status_code) +
-                            response.text
-                        )
-                if self.hw_version == '10.3':
-                    response = requests.post(
-                        url=f"http://{host}/protect/reboot.cgi",
-                        auth=(username, password), timeout=2
-                    )
-                    if response.status_code != 200:
-                        raise exceptions.ValidationError(_('''While trying to reboot the module \n
-                                                           error returned {response.reason}({response.status_code}) with body:\n''').format(
-                            reason=response.reason, code=response.status_code) +
-                                                         response.text)
-            except (ConnectionError, ConnectTimeout) as e:
-                raise exceptions.ValidationError(_('Could not connect to the module. \n'
-                                                   "Check if it is turned on or if it's on a different ip.\n") +
-                                                 f"({str(e)})")
-            except Exception as e:
-                raise exceptions.ValidationError(_('Error while trying to connect to the module.'
-                                                   ' Information:\n') + str(e))
-            return self.balloon_success_sticky(
-                title=_('Reboot the Module'),
-                message=_('The module was rebooted. It takes up to 10 sec to restore the work conditions')
-            )
+    def _ask_to_restart(self):
+        """Send the module the restart its kind understands."""
+        self.ensure_one()
+        if self._has_the_pages_of_a_100_1():
+            ask, page = requests.get, '/protect/restart'
+        elif self.hw_version == '10.3':
+            ask, page = requests.post, '/protect/reboot.cgi'
+        elif not self.hw_version:
+            raise exceptions.UserError(_(
+                'The module was not restarted: its type is not known yet. '
+                'If Odoo can reach the module at its address, switch off "Behind NAT", press "Test module connection" '
+                'and restart the module again. If the test fails, switch "Behind NAT" on again and restart the module '
+                'from its own page.'))
+        else:
+            raise exceptions.UserError(_(
+                'The module was not restarted: Odoo cannot restart this type of module. '
+                "Restart it from the module's own page."))
+        response = ask(
+            url=f"http://{self.last_ip}{page}",
+            auth=(self.module_username or '', self.module_password or ''), timeout=2
+        )
+        if response.status_code != 200:
+            message = _('Error received while trying to reboot the module!\n \n'
+                        '                              Return {reason}({code}) with body:\n')
+            answer = message.format(reason=response.reason, code=response.status_code)
+            raise exceptions.ValidationError(answer + response.text)
 
     @api.depends('tz')
     def _compute_tz_offset(self):
@@ -673,7 +673,19 @@ class HrRfidWebstack(models.Model):
         return all([ws.hw_version == '50.1' for ws in self])
 
     def is_100_1(self):
-        return all([(ws.hw_version == '100.1') and (float(ws.version) > 1.40) for ws in self])
+        return all([(ws.hw_version in MODULES_LIKE_100_1) and (float(ws.version) > 1.40) for ws in self])
+
+    def _has_the_pages_of_a_100_1(self):
+        """Whether the module is set up and restarted at the pages of the 100.1.
+
+        A module that added itself by its first report has not said its kind yet
+        (the report does not carry it); then its serial number tells:
+        only the modules of this family have one that starts with 4.
+        """
+        self.ensure_one()
+        if self.hw_version:
+            return self.hw_version in MODULES_LIKE_100_1
+        return (self.serial or '').startswith('4')
 
     def in_cmd_execution(self):
         return self.env['hr.rfid.command'].search_count([
