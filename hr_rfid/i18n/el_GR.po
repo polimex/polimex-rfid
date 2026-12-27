@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-26 21:32\n"
+"PO-Revision-Date: 2026-12-27 13:09\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -760,6 +760,21 @@ msgid "<span class=\"oe_grey p-2\">°C</span>"
 msgstr "<span class=\"oe_grey p-2\">°C</span>"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
+msgid "<span class=\"text-muted\">Hardware:</span>"
+msgstr "<span class=\"text-muted\">Υλικό:</span>"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
+msgid "<span class=\"text-muted\">Last update:</span>"
+msgstr "<span class=\"text-muted\">Τελευταία Ενημέρωση:</span>"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
+msgid "<span class=\"text-muted\">Serial number:</span>"
+msgstr "<span class=\"text-muted\">Σειριακός αριθμός:</span>"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 msgid "<span class=\"text-muted\">Serial:</span>"
 msgstr "<span class=\"text-muted\">Σειριακός αριθμός:</span>"
@@ -778,28 +793,9 @@ msgstr "<span class=\"text-muted\">Τύπος:</span>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
 msgid "<span class=\"text-muted\">Version:</span>"
 msgstr "<span class=\"text-muted\">Έκδοση:</span>"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
-msgid "<span class=\"text-muted\">Версия:</span>"
-msgstr "<span class=\"text-muted\">Έκδοση:</span>"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
-msgid "<span class=\"text-muted\">Последна актуализация:</span>"
-msgstr "<span class=\"text-muted\">Τελευταία ενημέρωση:</span>"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
-msgid "<span class=\"text-muted\">Сериен номер:</span>"
-msgstr "<span class=\"text-muted\">Σειριακός αριθμός:</span>"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
-msgid "<span class=\"text-muted\">Хардуер:</span>"
-msgstr "<span class=\"text-muted\">Υλικό:</span>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
@@ -1895,6 +1891,11 @@ msgstr "Ενεργοποιημένος"
 #: code:addons/hr_rfid/models/hr_rfid_webstack_hw_events.py:0
 msgid "Arming or disarming was refused, and the report names no card"
 msgstr "Ο οπλισμός ή ο αφοπλισμός απορρίφθηκε και η αναφορά δεν αναφέρει κάρτα"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid "Ask the manager of the access control to correct its I/O table."
+msgstr "Ζητήστε από τον διαχειριστή του ελέγχου πρόσβασης να διορθώσει τον πίνακα I/O του."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__asked_at
@@ -3331,6 +3332,16 @@ msgstr "Οι ελεγκτές μεταφέρθηκαν σε <a href='%s'>Module 
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__active
 msgid "Controls whether this card is currently enabled. Inactive cards will not open any doors, even if they have access rights. Use this to temporarily disable a card without deleting it (e.g., during employee leave)."
 msgstr "Ελέγχει εάν αυτή η κάρτα είναι αυτήν τη στιγμή ενεργοποιημένη. Ανενεργές κάρτες δεν θα ανοίγουν καμία πόρτα, ακόμα και αν έχουν δικαιώματα πρόσβασης. Χρησιμοποιήστε αυτό για προσωρινή απενεργοποίηση κάρτας χωρίς διαγραφή (π.χ., κατά τη διάρκεια αδείας εργαζομένου)."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid "Correct the I/O Table"
+msgstr "Διόρθωση του πίνακα εισόδων/εξόδων"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__door_correction_waits
+msgid "Correction on Its Way"
+msgstr "Η διόρθωση είναι καθ' οδόν"
 
 #. module: hr_rfid
 #. odoo-python
@@ -6627,6 +6638,11 @@ msgstr "Τελευταία φορά που αυτή η μονάδα επικοι
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__turnstile_no_turn_reported_at
 msgid "Last told it does not report the arms"
 msgstr "Τελευταία ειδοποίηση ότι δεν αναφέρει τους βραχίονες"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__leaves_a_door_closed
+msgid "Leaves a Door Closed"
+msgstr "Αφήνει μια πόρτα κλειστή"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__temperature_limits_size
@@ -10434,6 +10450,11 @@ msgid "The Holiday row of this schedule has no hours."
 msgstr "Η γραμμή αργίας αυτού του χρονοπρογράμματος δεν έχει ώρες."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__leaves_a_door_closed
+msgid "The I/O table still has the old factory rows of an iCON130 with two or three doors: the last door does not open with the emergency input and the duress code. Computed from the I/O table, not stored."
+msgstr "Ο πίνακας εισόδων/εξόδων εξακολουθεί να έχει τις παλιές εργοστασιακές γραμμές ενός iCON130 με δύο ή τρεις πόρτες: η τελευταία πόρτα δεν ανοίγει με την είσοδο έκτακτης ανάγκης και τον κωδικό εξαναγκασμού. Υπολογίζεται από τον πίνακα εισόδων/εξόδων, δεν αποθηκεύεται."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__last_ip
 msgid "The IP address the module last connected from. For modules behind NAT, this is the public IP. For direct connection modules, this is used to send commands."
 msgstr "Η διεύθυνση IP από την οποία συνδέθηκε τελευταία η μονάδα. Για μονάδες πίσω από NAT, αυτή είναι η δημόσια IP. Για μονάδες άμεσης σύνδεσης, αυτή χρησιμοποιείται για αποστολή εντολών."
@@ -11115,6 +11136,27 @@ msgid "The intervals for day %d are overlapping"
 msgstr "Τα χρονικά διαστήματα για την ημέρα %d αλληλεπικαλύπτονται"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid ""
+"The last door of this controller stays closed when the emergency input is on or a duress code\n"
+"                        is entered.\n"
+"                        <span invisible=\"not door_correction_waits\">\n"
+"                            The correction was sent. This message goes away when the controller confirms it; then try\n"
+"                            the emergency input: every door must open.\n"
+"                        </span>"
+msgstr ""
+"Η τελευταία πόρτα αυτού του ελεγκτή παραμένει κλειστή όταν η είσοδος έκτακτης ανάγκης είναι ενεργοποιημένη ή όταν καταχωρηθεί κωδικός εξαναγκασμού.\n"
+"                        <span invisible=\"not door_correction_waits\">\n"
+"                            Η διόρθωση στάλθηκε. Αυτό το μήνυμα εξαφανίζεται όταν ο ελεγκτής την επιβεβαιώσει. Στη συνέχεια, δοκιμάστε την είσοδο έκτακτης ανάγκης: κάθε πόρτα πρέπει να ανοίξει.\n"
+"                        </span>"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The last door of this controller stays closed when the emergency input is on or a duress code is entered. Open the controller and press \"Correct the I/O Table\"."
+msgstr "Η τελευταία πόρτα αυτού του ελεγκτή παραμένει κλειστή όταν είναι ενεργή η είσοδος έκτακτης ανάγκης ή όταν εισάγεται κωδικός εξαναγκασμού. Ανοίξτε τον ελεγκτή και πατήστε «Διόρθωση του πίνακα εισόδων/εξόδων»."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/res_company.py:0
 msgid "The life time of events is a number of days. Enter 0 to keep all events."
@@ -11413,6 +11455,11 @@ msgstr "Η τελική λίστα πορτών - οι άμεσες πόρτες
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__result_code
 msgid "The result the module reported for the answer: 0 carried out, 11 too late. Any other number: the module could not carry out the answer."
 msgstr "Το αποτέλεσμα που ανέφερε η μονάδα για την απάντηση: 0 εκτελέστηκε, 11 πολύ αργά. Οποιοσδήποτε άλλος αριθμός: η μονάδα δεν μπόρεσε να εκτελέσει την απάντηση."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__door_correction_waits
+msgid "The rows that open the last door in an emergency were sent and the controller has not confirmed them yet. Computed from the commands of the controller, not stored."
+msgstr "Οι εγγραφές που ανοίγουν την τελευταία πόρτα σε περίπτωση έκτακτης ανάγκης στάλθηκαν και ο ελεγκτής δεν τις έχει επιβεβαιώσει ακόμη. Υπολογίζεται από τις εντολές του ελεγκτή, δεν αποθηκεύεται."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__scan_ids

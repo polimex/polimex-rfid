@@ -13,6 +13,24 @@
                     <field name="alarm_line_ids" invisible="1"/>
                     <header/>
                     <field name="cards_rewrite" invisible="1"/>
+                    <field name="leaves_a_door_closed" invisible="1"/>
+                    <field name="door_correction_waits" invisible="1"/>
+                    <div class="alert alert-danger mb-0" role="alert" invisible="not leaves_a_door_closed">
+                        The last door of this controller stays closed when the emergency input is on or a duress code
+                        is entered.
+                        <span invisible="not door_correction_waits">
+                            The correction was sent. This message goes away when the controller confirms it; then try
+                            the emergency input: every door must open.
+                        </span>
+                        <span invisible="door_correction_waits">
+                            <button string="Correct the I/O Table" name="action_open_every_door_in_emergency"
+                                    type="object" class="btn btn-link p-0 align-baseline"
+                                    groups="hr_rfid.hr_rfid_group_manager"/>
+                            <span groups="!hr_rfid.hr_rfid_group_manager">
+                                Ask the manager of the access control to correct its I/O table.
+                            </span>
+                        </span>
+                    </div>
                     <div class="alert alert-info mb-0" role="status" invisible="not not_managed">
                         This controller is not managed from Odoo: it has no doors here and nothing is sent to it.
                     </div>

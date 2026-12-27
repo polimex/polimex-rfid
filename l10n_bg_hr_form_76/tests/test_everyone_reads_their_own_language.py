@@ -15,6 +15,14 @@ PRINTED_VIEWS = ("l10n_bg_hr_form_76.report_f", "l10n_bg_hr_form_76.hr_holiday")
 @tagged("post_install", "-at_install", "rfid_catalog")
 class TestEveryoneReadsTheirOwnLanguage(CatalogCase):
     module = "l10n_bg_hr_form_76"
+    # The two printed forms, the name their file gets and the types of time off
+    # of the Labour Code.
+    bulgarian_places = (
+        "model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.report_f",
+        "model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.hr_holiday",
+        "model:ir.actions.report,print_report_name:",
+        "model:hr.leave.type,name:",
+    )
 
     def _record(self, name, lang):
         return self.env.ref(f"l10n_bg_hr_form_76.{name}").with_context(lang=lang)
@@ -135,11 +143,11 @@ class TestEveryoneReadsTheirOwnLanguage(CatalogCase):
             "arch_db", {"de_DE": {"Отработени човекочасове": "Stunden"}}
         )
 
-        self._upgrade_to("19.0.1.0.16")
-
-        self.assertEqual(leave_type.name, "Платен отпуск по КТ")
-        self.assertIn('string="Ansehen"', wizard.arch_db)
-        self.assertIn("Stunden", sheet.arch_db)
+        for version in ("19.0.1.0.16", "19.0.1.0.17"):
+            self._upgrade_to(version)
+            self.assertEqual(leave_type.name, "Платен отпуск по КТ")
+            self.assertIn('string="Ansehen"', wizard.arch_db)
+            self.assertIn("Stunden", sheet.arch_db)
 
     def test_a_german_reader_gets_a_german_screen(self):
         self._install_language("de_DE")
@@ -164,3 +172,26 @@ class TestEveryoneReadsTheirOwnLanguage(CatalogCase):
                 )
                 self._upgrade_to("19.0.1.0.16")
                 self.assertIn(reads, request.arch_db)
+
+    def test_the_settings_of_a_time_off_type_after_the_upgrade(self):
+        """HR in Bulgaria read "Основание за оптуска", in Germany as well."""
+        misspelt = "Основание за оптуска"
+        for lang in ("bg_BG", "de_DE"):
+            with self.subTest(lang=lang):
+                self._install_language(lang)
+                grounds = self._record("field_hr_leave_type__form76_law_reason", lang)
+                label, help_text = grounds.field_description, grounds.help
+                grounds.update_field_translations("field_description", {lang: misspelt})
+                grounds.update_field_translations(
+                    "help",
+                    {
+                        lang: "Правното основание за този тип отпуск (член/алинея от КТ или "
+                        "друг нормативен акт). Излиза в съответната колона на справката."
+                    },
+                )
+                self.assertEqual(grounds.field_description, misspelt)
+
+                self._upgrade_to("19.0.1.0.17")
+
+                self.assertEqual(grounds.field_description, label)
+                self.assertEqual(grounds.help, help_text)

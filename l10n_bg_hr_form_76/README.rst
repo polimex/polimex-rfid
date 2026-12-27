@@ -12,7 +12,8 @@ Configuration
 
 1. Give every time-off type its Form 76 letter: **Time Off ->
    Configuration -> Time Off Types**, open the type, group *Form 76
-   Description*.
+   Description*. *Legal Grounds* in the same group is the article printed on
+   the time-off request.
 2. Fill in the contract dates, the working schedule and the **Timezone** of
    every employee: they decide who is on the sheet and which days are days
    off.

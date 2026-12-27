@@ -104,8 +104,12 @@ registry.category("web_tour.tours").add("hr_rfid_waiting_card_archive_tour", {
         {
             content: "Select the card",
             trigger:
-                ".o_data_row:contains(0717300021) .o_list_record_selector input",
+                ".o_list_renderer:not(:has(.o_data_row:contains(0717300022))) .o_data_row:contains(0717300021) .o_list_record_selector input",
             run: "click",
+        },
+        {
+            content: "The card is selected",
+            trigger: ".o_data_row_selected:contains(0717300021)",
         },
         {
             content: "Actions",

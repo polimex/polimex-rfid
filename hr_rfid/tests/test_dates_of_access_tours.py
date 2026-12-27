@@ -93,6 +93,8 @@ class TestDatesOfAccessTours(HttpCase):
         card = self._card(
             "0717300021", active=False, activate_on=self.now + timedelta(days=2)
         )
+        # In the list until the filter has worked.
+        self._card("0717300022")
 
         self.start_tour(
             "/odoo/action-hr_rfid.hr_rfid_card_action",

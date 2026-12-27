@@ -14,6 +14,7 @@ from odoo.exceptions import UserError
 from odoo.tests.common import tagged
 
 from odoo.addons.hr_rfid.models.hr_rfid_webstack_ws import WS_PROTO_VERSION
+from odoo.addons.hr_rfid.tests.catalog_common import CatalogCase
 from odoo.addons.hr_rfid.tests.common import RFIDAppCase
 
 TRANSLATION_LOG = "odoo.tools.translate"
@@ -106,3 +107,13 @@ class TestTextsFindTheirLanguage(RFIDAppCase):
             row.with_context(lang="en_US").display_name,
             "Output 2 working with TS %s" % schedule.name,
         )
+
+
+@tagged("standard", "at_install", "rfid", "rfid_catalog")
+class TestTheScreensAreWrittenInEnglish(CatalogCase):
+    module = "hr_rfid"
+
+    def test_nobody_abroad_reads_bulgarian(self):
+        """The card of a module said "Версия:" and "Сериен номер:" to whoever
+        works in English."""
+        self._assert_nobody_abroad_reads_bulgarian()

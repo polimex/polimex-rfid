@@ -396,3 +396,17 @@ a controller recorded the press and did not unlock. Since 19.0.2.37.1 the defaul
 the factory one. A controller that already has the empty row keeps it: open its I/O
 table and set row 22, Out2 to 3 (or use **Load factory defaults**, which resets every
 other row as well), then save.
+
+## The last door of an iCON130 stays closed in an emergency
+
+The default table Odoo kept for an iCON130 with two or three doors named outputs 1 and
+2 (or 1, 2 and 3) in the rows of the emergency input (19) and of the duress code (1),
+while its doors are on outputs 1 and 3 (or 1, 3 and 4). So with the fire panel on,
+door 2 of two or door 3 of three did not open. Since 19.0.2.38.22 the default table
+names the outputs of the doors. A controller that already has the old rows keeps them
+until somebody corrects them: its form shows a red message with the button **Correct
+the I/O Table**, which writes only these two rows. The message goes away when the controller
+confirms them. If the button is there again, the controller did not take them - check its
+connection and press it once more. The upgrade adds a system
+event. Afterwards try the emergency input and see that every door opens. An iCON130
+with four doors and an iCON180 were not affected.

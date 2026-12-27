@@ -6,12 +6,13 @@ import {Deferred, KeepLast} from "@web/core/utils/concurrency";
 import {Component, useState, xml} from "@odoo/owl";
 import {
     asyncStep,
-    mockService,
     mountWithCleanup,
     patchWithCleanup,
     waitForSteps,
 } from "@web/../tests/web_test_helpers";
+import {ConnectionLostError} from "@web/core/network/rpc";
 import {user} from "@web/core/user";
+import {mockBusService} from "./bus_service_mock";
 import {useBusRefresh} from "@refresh_mixin/js/use_bus_refresh";
 
 describe.current.tags("desktop", "refresh_mixin");
@@ -29,7 +30,7 @@ class FakeModel {
 
 class HostComponent extends Component {
     static template = xml`<div class="host"/>`;
-    static props = ["resModel", "model", "reloadOnAnyChange?", "minInterval?", "reload?"];
+    static props = ["resModel", "model", "reloadOnAnyChange?", "minInterval?", "reload?", "retriesLostConnection?"];
     // At once, unless a test is about the waiting itself.
     static defaultProps = {minInterval: 0};
     setup() {
@@ -40,36 +41,9 @@ class HostComponent extends Component {
             reloadOnAnyChange: this.props.reloadOnAnyChange,
             minInterval: this.props.minInterval,
             reload: this.props.reload,
+            retriesLostConnection: this.props.retriesLostConnection,
         });
     }
-}
-
-/**
- * Mock the bus_service in-process so tests can dispatch handlers directly
- * without spinning up the real WebSocket worker. Pattern adapted from
- * Odoo core's mockService("bus_service", ...) usage.
- */
-function mockBusService() {
-    const handlers = new Map();
-    mockService("bus_service", {
-        addChannel() {},
-        deleteChannel() {},
-        subscribe(eventName, callback) {
-            if (!handlers.has(eventName)) {
-                handlers.set(eventName, new Set());
-            }
-            handlers.get(eventName).add(callback);
-        },
-        unsubscribe(eventName, callback) {
-            handlers.get(eventName)?.delete(callback);
-        },
-        _dispatch(eventName, payload) {
-            for (const cb of handlers.get(eventName) || []) {
-                cb(payload);
-            }
-        },
-    });
-    return handlers;
 }
 
 test("record_changed triggers reload only when visible id matches", async () => {
@@ -451,12 +425,18 @@ test("a reload replaced by another read is repeated after that read", async () =
 test("a change during the first load is read after it", async () => {
     mockBusService();
     const model = new KeepLastModel();
-    delete model.root;
+    // What core puts there before the first answer.
+    model.isReady = false;
+    model.whenReady = {resolve: () => (model.isReady = true)};
+    model.root = {records: []};
     const {env} = await mountWithCleanup(HostComponent, {
         props: {resModel: "hr.rfid.card", model},
     });
 
-    model.load();
+    model.load().then(() => {
+        model.root = {records: [{resId: 11}, {resId: 12}]};
+        model.whenReady.resolve();
+    });
     env.services.bus_service._dispatch("polimex.hr.rfid.card.record_changed", {
         record_ids: [12],
     });
@@ -465,6 +445,300 @@ test("a change during the first load is read after it", async () => {
     await model.answerAll();
     expect(model.loadCount).toBe(2);
     await model.answerAll();
+});
+
+test("a change of a record the first load did not bring reads nothing", async () => {
+    mockBusService();
+    const model = new KeepLastModel();
+    model.isReady = false;
+    model.whenReady = {resolve: () => (model.isReady = true)};
+    model.root = {records: []};
+    const {env} = await mountWithCleanup(HostComponent, {
+        props: {resModel: "hr.rfid.card", model},
+    });
+
+    model.load().then(() => {
+        model.root = {records: [{resId: 11}]};
+        model.whenReady.resolve();
+    });
+    env.services.bus_service._dispatch("polimex.hr.rfid.card.record_changed", {
+        record_ids: [99],
+    });
+    await model.answerAll();
+    expect(model.loadCount).toBe(1);
+});
+
+test("a reload replaced by a search that hides the record is not repeated", async () => {
+    mockBusService();
+    const model = new KeepLastModel();
+    const {env} = await mountWithCleanup(HostComponent, {
+        props: {resModel: "hr.rfid.card", model},
+    });
+
+    env.services.bus_service._dispatch("polimex.hr.rfid.card.record_changed", {
+        record_ids: [12],
+    });
+    await animationFrame();
+    model.load().then(() => (model.root = {records: [{resId: 5}]}));
+    await model.answerAll();
+    expect(model.loadCount).toBe(2);
+});
+
+test("a view with its own reload gets the same ids after a replaced one", async () => {
+    mockBusService();
+    const model = new KeepLastModel();
+    const {env} = await mountWithCleanup(HostComponent, {
+        props: {
+            resModel: "hr.rfid.card",
+            model,
+            reload: (recordIds) => {
+                asyncStep(JSON.stringify(recordIds));
+                return model.load();
+            },
+        },
+    });
+
+    env.services.bus_service._dispatch("polimex.hr.rfid.card.record_changed", {
+        record_ids: [12],
+    });
+    await waitForSteps(["[12]"]);
+    model.load();
+    await model.answerAll();
+    await waitForSteps(["[12]"]);
+    await model.answerAll();
+});
+
+/** A view with a reload of its own that finds no connection `lost` times. */
+async function mountWithLostConnection(lost, props = {}) {
+    mockBusService();
+    const {env} = await mountWithCleanup(HostComponent, {
+        props: {
+            resModel: "hr.rfid.card",
+            model: new FakeModel(),
+            reload: async (recordIds) => {
+                asyncStep(JSON.stringify(recordIds));
+                if (lost.times) {
+                    lost.times--;
+                    throw new ConnectionLostError("/web/dataset/call_kw");
+                }
+            },
+            ...props,
+        },
+    });
+    return () =>
+        env.services.bus_service._dispatch("polimex.hr.rfid.card.record_changed", {
+            record_ids: [12],
+        });
+}
+
+test("a change that met no connection is read when the server is back", async () => {
+    expect.errors(2);
+    const notify = await mountWithLostConnection(
+        {times: 2},
+        {retriesLostConnection: true}
+    );
+
+    notify();
+    await waitForSteps(["[12]"]);
+    await advanceTime(2000);
+    await waitForSteps(["[12]"]);
+    await advanceTime(3000); // the second wait is longer
+    await waitForSteps([]);
+    await advanceTime(1000);
+    await waitForSteps(["[12]"]);
+    await advanceTime(120000);
+    await waitForSteps([]);
+    expect.verifyErrors([/couldn't be established/, /couldn't be established/]);
+});
+
+test("a view that tries again by itself is not read twice", async () => {
+    expect.errors(1);
+    const notify = await mountWithLostConnection({times: 1});
+    notify();
+    await waitForSteps(["[12]"]);
+    await advanceTime(120000);
+    await waitForSteps([]);
+    expect.verifyErrors([/couldn't be established/]);
+});
+
+test("a long loss is tried once a minute, the next one from the start", async () => {
+    expect.errors(8);
+    const lost = {times: 7};
+    const notify = await mountWithLostConnection(lost, {retriesLostConnection: true});
+    notify();
+    await waitForSteps(["[12]"]);
+    for (const seconds of [2, 4, 8, 16, 32, 60, 60]) {
+        await advanceTime(seconds * 1000 - 100);
+        await waitForSteps([]);
+        await advanceTime(100);
+        await waitForSteps(["[12]"]);
+    }
+    lost.times = 1;
+    notify();
+    await waitForSteps(["[12]"]);
+    await advanceTime(2000);
+    await waitForSteps(["[12]"]);
+    expect.verifyErrors(Array(8).fill(/couldn't be established/));
+});
+
+test("a list from the cache that lost the connection is read when it is back", async () => {
+    expect.errors(1);
+    mockBusService();
+    const model = new FakeModel();
+    let isFirst = true;
+    model._getCacheParams = () => ({callback: () => {}});
+    let lost = false;
+    model.load = async function () {
+        asyncStep("load");
+        if (isFirst) {
+            isFirst = false;
+            this._getCacheParams();
+        } else if (lost) {
+            lost = false;
+            throw new ConnectionLostError("/web/dataset/call_kw");
+        }
+    };
+    const {env} = await mountWithCleanup(HostComponent, {
+        props: {resModel: "hr.rfid.card", model},
+    });
+
+    await model.load();
+    await waitForSteps(["load"]);
+    lost = true;
+    env.services.bus_service._dispatch("polimex.hr.rfid.card.record_changed", {
+        record_ids: [5],
+    });
+    await waitForSteps(["load"]);
+    await advanceTime(2000);
+    await waitForSteps(["load"]);
+    expect.verifyErrors([/couldn't be established/]);
+});
+
+test("a list opened from the cache is read again until the server has answered", async () => {
+    // Core shows what it kept from the last visit and asks the server meanwhile.
+    mockBusService();
+    let serverAnswers = null;
+    class CachedModel extends FakeModel {
+        _getCacheParams() {
+            return serverAnswers
+                ? undefined
+                : {type: "disk", callback: () => asyncStep("server answered")};
+        }
+        async load() {
+            serverAnswers = this._getCacheParams()?.callback || serverAnswers;
+            await super.load();
+        }
+    }
+    const model = new CachedModel();
+    const {env} = await mountWithCleanup(HostComponent, {
+        props: {resModel: "hr.rfid.card", model},
+    });
+    const notify = (id) =>
+        env.services.bus_service._dispatch("polimex.hr.rfid.card.record_changed", {
+            record_ids: [id],
+        });
+
+    await model.load();
+    await waitForSteps(["load"]);
+    notify(5); // new since the last visit
+    await waitForSteps(["load"]);
+    notify(5); // that was the answer of the server
+    await animationFrame();
+    await waitForSteps([]);
+
+    serverAnswers = null;
+    await model.load();
+    await serverAnswers([], false);
+    await waitForSteps(["load", "server answered"]);
+    notify(5);
+    await animationFrame();
+    await waitForSteps([]);
+});
+
+test("a record that a search brings is read again when it changes meanwhile", async () => {
+    // The answer with record 5 is on its way; the screen still holds 11 and 12.
+    mockBusService();
+    const model = new KeepLastModel();
+    const {env} = await mountWithCleanup(HostComponent, {
+        props: {resModel: "hr.rfid.card", model},
+    });
+    const notify = (id) =>
+        env.services.bus_service._dispatch("polimex.hr.rfid.card.record_changed", {
+            record_ids: [id],
+        });
+
+    model.load().then(() => (model.root = {records: [{resId: 5}]}));
+    notify(5);
+    await model.answerAll();
+    expect(model.loadCount).toBe(2);
+    await model.answerAll();
+
+    model.load();
+    notify(99); // on neither screen
+    await model.answerAll();
+    expect(model.loadCount).toBe(3);
+});
+
+test("after a failed reload a change of another record brings the missed one", async () => {
+    expect.errors(1);
+    mockBusService();
+    const model = new FakeModel();
+    let broken = true;
+    model.load = async () => {
+        asyncStep("load");
+        if (broken) {
+            broken = false;
+            throw new Error("no connection");
+        }
+    };
+    const {env} = await mountWithCleanup(HostComponent, {
+        props: {resModel: "hr.rfid.card", model},
+    });
+    const notify = (id) =>
+        env.services.bus_service._dispatch("polimex.hr.rfid.card.record_changed", {
+            record_ids: [id],
+        });
+
+    notify(12);
+    await waitForSteps(["load"]);
+    await animationFrame();
+    expect.verifyErrors(["no connection"]);
+    notify(99);
+    await waitForSteps(["load"]);
+    notify(99);
+    await animationFrame();
+    await waitForSteps([]);
+});
+
+test("records read after a first load that failed are shown", async () => {
+    expect.errors(1);
+    mockBusService();
+    const model = new FakeModel();
+    model.isReady = false;
+    model.whenReady = {resolve: () => (model.isReady = true)};
+    model.root = {records: []};
+    let broken = true;
+    model.load = async () => {
+        asyncStep("load");
+        if (broken) {
+            broken = false;
+            throw new Error("no answer");
+        }
+    };
+    const {env} = await mountWithCleanup(HostComponent, {
+        props: {resModel: "hr.rfid.card", model},
+    });
+
+    model.load();
+    await waitForSteps(["load"]);
+    await animationFrame();
+    expect.verifyErrors(["no answer"]);
+    env.services.bus_service._dispatch("polimex.hr.rfid.card.record_changed", {
+        record_ids: [12],
+    });
+    await waitForSteps(["load"]);
+    await animationFrame();
+    expect(model.isReady).toBe(true);
 });
 
 /**

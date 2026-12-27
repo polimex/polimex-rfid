@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-09 09:06+0000\n"
-"PO-Revision-Date: 2026-12-26 22:44\n"
+"PO-Revision-Date: 2026-12-27 12:20\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -130,9 +130,19 @@ msgid "Form 76"
 msgstr "Form 76"
 
 #. module: l10n_bg_hr_form_76
+#: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_leave_type__form76_code
+msgid "Form 76 Code"
+msgstr "Code für Form 76"
+
+#. module: l10n_bg_hr_form_76
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.f76_edit_holiday_status_form
 msgid "Form 76 Description"
 msgstr "Beschreibung Form 76"
+
+#. module: l10n_bg_hr_form_76
+#: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_leave_type__form76_description
+msgid "Form 76 Note"
+msgstr "Hinweis zu Form 76"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model,name:l10n_bg_hr_form_76.model_report_l10n_bg_hr_form_76_report_form_76
@@ -187,6 +197,11 @@ msgstr "Zuletzt aktualisiert von"
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__write_date
 msgid "Last Updated on"
 msgstr "Zuletzt aktualisiert am"
+
+#. module: l10n_bg_hr_form_76
+#: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_leave_type__form76_law_reason
+msgid "Legal Grounds"
+msgstr "Rechtsgrundlage"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields.selection,name:l10n_bg_hr_form_76.selection__hr_attendance_form76_wizard__report_month__3
@@ -285,6 +300,51 @@ msgstr ""
 "Typs, daher wird dieser im Arbeitszeitnachweis gedruckt."
 
 #. module: l10n_bg_hr_form_76
+#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_leave_type__form76_law_reason
+msgid ""
+"The article of the Bulgarian Labour Code, or of another act, that gives this"
+" time off. Printed on the time-off request."
+msgstr ""
+"Der Artikel des bulgarischen Arbeitsgesetzbuchs oder eines anderen "
+"Rechtsakts, der diese Abwesenheit gewährt. Er wird auf dem "
+"Abwesenheitsantrag gedruckt."
+
+#. module: l10n_bg_hr_form_76
+#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__report_year
+msgid "The calendar year of the sheet, from 2020 to the current one."
+msgstr ""
+"Das Kalenderjahr des Arbeitszeitnachweises, von 2020 bis zum laufenden Jahr."
+
+#. module: l10n_bg_hr_form_76
+#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_employee__corporate_internal_number
+msgid ""
+"The employee's own number in the company, for example the payroll number. "
+"Printed in its column of Form 76 when it is filled in."
+msgstr ""
+"Die eigene Nummer des Mitarbeiters im Unternehmen, zum Beispiel die "
+"Personalnummer. Sie wird in der entsprechenden Spalte der Form 76 gedruckt, "
+"wenn sie ausgefüllt ist."
+
+#. module: l10n_bg_hr_form_76
+#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_leave_type__form76_code
+msgid ""
+"The letter Form 76 marks the days of this time off with, in Cyrillic: О - "
+"annual leave, М - maternity leave, Б - sick leave, Д - public duties, А - "
+"with the permission of the management. The days are counted in the column of"
+" the letter."
+msgstr ""
+"Der kyrillische Buchstabe, mit dem die Form 76 die Tage dieser Abwesenheit "
+"kennzeichnet: О - Jahresurlaub, М - Mutterschaftsurlaub, Б - "
+"Krankheitsurlaub, Д - öffentliche Pflichten, А - mit Genehmigung der "
+"Geschäftsführung. Die Tage werden in der Spalte des jeweiligen Buchstabens "
+"gezählt."
+
+#. module: l10n_bg_hr_form_76
+#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__report_month
+msgid "The month of the sheet, in the year above."
+msgstr "Der Monat des Arbeitszeitnachweises im oben angegebenen Jahr."
+
+#. module: l10n_bg_hr_form_76
 #. odoo-python
 #: code:addons/l10n_bg_hr_form_76/wizards/report_form_76_wizard.py:0
 msgid "The year is not valid %d"
@@ -294,6 +354,15 @@ msgstr "Das Jahr ist ungültig %d"
 #: model:ir.model,name:l10n_bg_hr_form_76.model_hr_leave_type
 msgid "Time Off Type"
 msgstr "Abwesenheitsart"
+
+#. module: l10n_bg_hr_form_76
+#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_leave_type__form76_description
+msgid ""
+"When this type of time off is used, for your own reference. It is not "
+"printed."
+msgstr ""
+"Wann diese Abwesenheitsart verwendet wird, zu Ihrer eigenen Information. "
+"Dies wird nicht gedruckt."
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model,name:l10n_bg_hr_form_76.model_hr_attendance_form76_wizard
@@ -311,20 +380,6 @@ msgid "Б"
 msgstr "Б"
 
 #. module: l10n_bg_hr_form_76
-#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_leave_type__form76_code
-msgid ""
-"Буквата, с която Форма 76 отбелязва дните на този отпуск, на кирилица: О - "
-"редовен отпуск, М - отпуск по майчинство, Б - отпуск по болест, Д - "
-"изпълнение на държавни задължения, А - с разрешение на администрацията. "
-"Дните се броят в колоната на буквата."
-msgstr ""
-"Der Buchstabe (in kyrillischer Schrift), mit dem Form 76 die Tage dieses "
-"Urlaubs kennzeichnet: О - regulärer Urlaub, М - Mutterschaftsurlaub, Б - "
-"Krankheitsurlaub, Д - Erfüllung staatlicher Pflichten, А - mit Genehmigung "
-"der Verwaltung. Die Tage werden in der Spalte des jeweiligen Buchstabens "
-"gezählt."
-
-#. module: l10n_bg_hr_form_76
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.report_form_76
 msgid "Всичко"
 msgstr "Всичко"
@@ -333,17 +388,6 @@ msgstr "Всичко"
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.report_form_76
 msgid "Всичко човекодни"
 msgstr "Всичко човекодни"
-
-#. module: l10n_bg_hr_form_76
-#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_employee__corporate_internal_number
-msgid ""
-"Вътрешен корпоративен номер на служителя в дружеството (например "
-"табелен/служебен №). Излиза в съответната колона на Форма 76, ако е "
-"попълнен."
-msgstr ""
-"Interne Firmennummer des Mitarbeiters im Unternehmen (z. B. "
-"Personal-/Dienstnummer). Wird in der entsprechenden Spalte von Form 76 "
-"ausgegeben, sofern sie ausgefüllt ist."
 
 #. module: l10n_bg_hr_form_76
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.report_f76_footer
@@ -390,19 +434,6 @@ msgid "Изп. държ. задължения"
 msgstr "Изп. държ. задължения"
 
 #. module: l10n_bg_hr_form_76
-#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__report_year
-msgid ""
-"Календарна година за която се генерира Форма 76. Приема стойности от 2020 "
-"нататък."
-msgstr ""
-"Kalenderjahr, für das Form 76 erstellt wird. Zulässig sind Werte ab 2020."
-
-#. module: l10n_bg_hr_form_76
-#: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_leave_type__form76_code
-msgid "Код за форма 76"
-msgstr "Код за форма 76"
-
-#. module: l10n_bg_hr_form_76
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.report_form_76
 msgid "М"
 msgstr "М"
@@ -411,13 +442,6 @@ msgstr "М"
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.hr_holidays_request_document
 msgid "МОЛБА ЗА ОТПУСК"
 msgstr "МОЛБА ЗА ОТПУСК"
-
-#. module: l10n_bg_hr_form_76
-#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__report_month
-msgid "Месец, за който се генерира Форма 76 в комбинация с годината по-горе."
-msgstr ""
-"Monat, für den Form 76 erstellt wird, in Verbindung mit dem oben angegebenen"
-" Jahr."
 
 #. module: l10n_bg_hr_form_76
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.report_form_76
@@ -453,16 +477,6 @@ msgstr "Неявяване на работа"
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.report_form_76
 msgid "О"
 msgstr "О"
-
-#. module: l10n_bg_hr_form_76
-#: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_leave_type__form76_description
-msgid "Описание"
-msgstr "Описание"
-
-#. module: l10n_bg_hr_form_76
-#: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_leave_type__form76_law_reason
-msgid "Основание за оптуска"
-msgstr "Основание за оптуска"
 
 #. module: l10n_bg_hr_form_76
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.report_f76_department
@@ -528,16 +542,6 @@ msgid "Платен годишен отпуск"
 msgstr "Платен годишен отпуск"
 
 #. module: l10n_bg_hr_form_76
-#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_leave_type__form76_law_reason
-msgid ""
-"Правното основание за този тип отпуск (член/алинея от КТ или друг нормативен"
-" акт). Излиза в съответната колона на справката."
-msgstr ""
-"Rechtsgrundlage für diese Urlaubsart (Artikel/Absatz des Arbeitsgesetzbuchs "
-"(KT) oder einer anderen Rechtsvorschrift). Wird in der entsprechenden Spalte"
-" der Auswertung ausgegeben."
-
-#. module: l10n_bg_hr_form_76
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.report_form_76
 msgid "Празнични и почивни дни"
 msgstr "Празнични и почивни дни"
@@ -582,15 +586,6 @@ msgstr "С разреш. на администр."
 #: model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.report_form_76
 msgid "Самоотлъчка"
 msgstr "Самоотлъчка"
-
-#. module: l10n_bg_hr_form_76
-#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_leave_type__form76_description
-msgid ""
-"Свободен текст за вътрешни нужди — пояснява в кои ситуации да се ползва този"
-" тип отпуск. Не излиза в справката."
-msgstr ""
-"Freitext für interne Zwecke – erläutert, in welchen Situationen diese "
-"Urlaubsart verwendet werden soll. Wird nicht in der Auswertung ausgegeben."
 
 #. module: l10n_bg_hr_form_76
 #: model:hr.leave.type,name:l10n_bg_hr_form_76.holiday_status_f76_6

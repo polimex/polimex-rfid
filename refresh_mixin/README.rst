@@ -89,3 +89,6 @@ Any other view calls the hook in the ``setup()`` of its controller:
   screen reloads at most once in two seconds and waits up to one second more
   before each reload, a different time on every screen: many open screens hear
   the same change at once and must not all ask the server at once.
+* A reload that found no connection is tried again after 2, 4, 8 seconds and so
+  on, up to once a minute, until the server answers. A view with its own
+  ``reload`` asks for it with ``retriesLostConnection: true``.

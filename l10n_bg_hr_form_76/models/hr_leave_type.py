@@ -28,12 +28,12 @@ class HolidaysType(models.Model):
     _inherit = "hr.leave.type"
 
     form76_code = fields.Char(
-        "Код за форма 76",
+        "Form 76 Code",
         default="NA",
-        help="Буквата, с която Форма 76 отбелязва дните на този отпуск, на кирилица: "
-        "О - редовен отпуск, М - отпуск по майчинство, Б - отпуск по болест, "
-        "Д - изпълнение на държавни задължения, А - с разрешение на администрацията. "
-        "Дните се броят в колоната на буквата.",
+        help="The letter Form 76 marks the days of this time off with, in Cyrillic: "
+        "О - annual leave, М - maternity leave, Б - sick leave, Д - public duties, "
+        "А - with the permission of the management. "
+        "The days are counted in the column of the letter.",
     )
     form76_code_from_catalog = fields.Boolean(
         compute="_compute_form76_code_from_catalog",
@@ -41,13 +41,15 @@ class HolidaysType(models.Model):
         "so the sheet prints that one.",
     )
     form76_law_reason = fields.Char(
-        "Основание за оптуска",
+        "Legal Grounds",
         default="чл. 155, ал. 1 от Кодекса на труда /КТ/",
-        help="Правното основание за този тип отпуск (член/алинея от КТ или друг нормативен акт). Излиза в съответната колона на справката.",
+        help="The article of the Bulgarian Labour Code, or of another act, that gives "
+        "this time off. Printed on the time-off request.",
     )
     form76_description = fields.Text(
-        "Описание",
-        help="Свободен текст за вътрешни нужди — пояснява в кои ситуации да се ползва този тип отпуск. Не излиза в справката.",
+        "Form 76 Note",
+        help="When this type of time off is used, for your own reference. "
+        "It is not printed.",
     )
 
     @api.depends(lambda self: [CATALOG_CODE] if CATALOG_CODE in self._fields else [])

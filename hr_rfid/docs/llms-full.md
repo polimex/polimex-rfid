@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.21
+module_version: 19.0.2.38.22
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee access control
-last_updated: '2026-12-26'
-source_digest: sha256:784869cc8a27f791d0bc8b68ad938d4c8cd4d7c92cf75e8920e4d274cd732d32
+last_updated: '2026-12-27'
+source_digest: sha256:ed6ccc241a27d162cbeda9849b918a15b85ca082188cd7f0aae591bf6b7a874d
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.21
+# RFID Access Control - `hr_rfid` v19.0.2.38.22
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.21`
+- **Version**: `19.0.2.38.22`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -1373,6 +1373,8 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:152`.  Model.  Inheri
 | `inputs_known` | Boolean | Inputs Known |  | ✓ | The controller has said how its inputs are set. Until then a change of an input waits for its answer: all inputs are written together, and one written without knowing it could open the doors. |
 | `another_one_answers` | Boolean | Another One Answers |  | ✓ | At the address of this controller answered another device: one that is registered on another module, or one that is not managed from Odoo. Until this one answers again, it is asked who it is instead of how its inputs are set, and no inputs are written. |
 | `not_managed` | Boolean | Not Managed |  | ✓ | The controller said it is of a type that is not managed from Odoo (fire, temperature, power or input-output). It has no doors here, and only the question what it is goes to it. |
+| `leaves_a_door_closed` | Boolean | Leaves a Door Closed |  | - | The I/O table still has the old factory rows of an iCON130 with two or three doors: the last door does not open with the emergency input and the duress code. Computed from the I/O table, not stored. |
+| `door_correction_waits` | Boolean | Correction on Its Way |  | - | The rows that open the last door in an emergency were sent and the controller has not confirmed them yet. Computed from the commands of the controller, not stored. |
 | `keeps_output_schedules` | Boolean | Keeps Output Schedules |  | - | The controller can switch its outputs by time schedules. Computed from its type, not stored. |
 | `relay_output_mask_waits` | Boolean | Relay Output Mask Waits |  | ✓ | The relay output setting was changed before the controller had said how its inputs are set: sent as soon as it answers. |
 | `emergency_input` | Integer | Emergency Input |  | - | The number of the input the fire panel is connected to on this controller; 0 when the model has none or its firmware does not turn that input over. |
@@ -1485,7 +1487,7 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:152`.  Model.  Inheri
   - touches: `ir.cron`
 - **`_cron_count_the_cards(self)`** - decorators: `@api.model`
   - effects: `log_info`, `sudo`
-- *50 more not listed*
+- *52 more not listed*
 
 ### `hr.rfid.ctrl.alarm` <a id='model-hr-rfid-ctrl-alarm'></a>
 Python class `HrRfidCtrlAlarm` in `models/hr_rfid_ctrl_alarm.py:7`.  Model.  Inherits: `mail.thread`, `balloon.mixin`, `hr.rfid.command.right.mixin`.  Description: *Controller Alarm Lines*.  Default order: `controller_id, line_number`.
@@ -2614,37 +2616,38 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`ALARM_STATE_IO_LINES`** *(collection)* = `(27, 28)`  - line 166
 - **`ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('14',)`  - line 169
 - **`ALARM_LINES_IO_LINE`** *(scalar)* = `27`  - line 170
-- **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 173
-- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 176
-- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 193
-- **`NO_OUTPUT_SCHEDULES_HW_VERSIONS`** *(collection)* = `(*VENDING_HW_VERSIONS, '25', '12')`  - line 198
-- **`OUTPUTS_WITH_SCHEDULE`** *(scalar)* = `8`  - line 200
-- **`HOTEL_HW_VERSIONS`** *(collection)* = `('13', '14')`  - line 206
-- **`INTERLOCK_MODE_BY_HW_VERSION`** *(collection)* = `{'10': 4, '11': 2, '17': 4}`  - line 211
-- **`NEW_CONTROLLER_NAME`** *(scalar)* = `'Controller'`  - line 213
-- **`NOT_MANAGED_HW_VERSIONS`** *(collection)* = `('18', '23', '24', '26', '34', '35')`  - line 216
-- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 223
-- **`RELAY_DUAL_PERSON_SINCE_BY_HW_VERSION`** *(collection)* = `{'31': 752}`  - line 226
-- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 235
-- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 242
-- **`WORKING_CARD_SCHEDULE_MAX`** *(collection)* = `{'9': 8, '11': 8, '13': 8}`  - line 247
-- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 258
-- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 259
-- **`TS_HOURS_LENGTH`** *(expression)* = `8 * 4 * 8`  - line 262
-- **`TS_HOLIDAY_ROW`** *(scalar)* = `7`  - line 263
-- **`HOLIDAY_LIST_NUMBER`** *(scalar)* = `8`  - line 268
-- **`HOLIDAYS_IN_A_LIST`** *(scalar)* = `32`  - line 269
-- **`NO_HOLIDAYS_HW_VERSIONS`** *(collection)* = `('12',)`  - line 271
-- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 280
-- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 281
-- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 282
-- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 286
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 287
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 780
-- **`TEMPERATURE_LIMITS_SIZE`** *(scalar)* = `7`  - line 840
-- **`TEMPERATURE_LIMITS_WITH_HUMIDITY`** *(scalar)* = `10`  - line 841
-- **`TEMPERATURE_LIMITS_SIZES`** *(collection)* = `(TEMPERATURE_LIMITS_SIZE, TEMPERATURE_LIMITS_WITH_HUMIDITY, 11, 12)`  - line 842
-- **`TEMPERATURE_LIMITS_SIZE_SINCE`** *(collection)* = `((747, 12), (745, 11))`  - line 845
+- **`ROWS_LEAVING_A_DOOR_CLOSED`** *(collection)* = `{(17, 2): {1: '0000000000000303', 19: '0000000000006363'}, (17, 3): {1: '0000000000030303', 19: '0000000000636363'}}`  - line 176
+- **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 182
+- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 185
+- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 202
+- **`NO_OUTPUT_SCHEDULES_HW_VERSIONS`** *(collection)* = `(*VENDING_HW_VERSIONS, '25', '12')`  - line 207
+- **`OUTPUTS_WITH_SCHEDULE`** *(scalar)* = `8`  - line 209
+- **`HOTEL_HW_VERSIONS`** *(collection)* = `('13', '14')`  - line 215
+- **`INTERLOCK_MODE_BY_HW_VERSION`** *(collection)* = `{'10': 4, '11': 2, '17': 4}`  - line 220
+- **`NEW_CONTROLLER_NAME`** *(scalar)* = `'Controller'`  - line 222
+- **`NOT_MANAGED_HW_VERSIONS`** *(collection)* = `('18', '23', '24', '26', '34', '35')`  - line 225
+- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 232
+- **`RELAY_DUAL_PERSON_SINCE_BY_HW_VERSION`** *(collection)* = `{'31': 752}`  - line 235
+- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 244
+- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 251
+- **`WORKING_CARD_SCHEDULE_MAX`** *(collection)* = `{'9': 8, '11': 8, '13': 8}`  - line 256
+- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 267
+- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 268
+- **`TS_HOURS_LENGTH`** *(expression)* = `8 * 4 * 8`  - line 271
+- **`TS_HOLIDAY_ROW`** *(scalar)* = `7`  - line 272
+- **`HOLIDAY_LIST_NUMBER`** *(scalar)* = `8`  - line 277
+- **`HOLIDAYS_IN_A_LIST`** *(scalar)* = `32`  - line 278
+- **`NO_HOLIDAYS_HW_VERSIONS`** *(collection)* = `('12',)`  - line 280
+- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 289
+- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 290
+- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 291
+- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 295
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 296
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 789
+- **`TEMPERATURE_LIMITS_SIZE`** *(scalar)* = `7`  - line 879
+- **`TEMPERATURE_LIMITS_WITH_HUMIDITY`** *(scalar)* = `10`  - line 880
+- **`TEMPERATURE_LIMITS_SIZES`** *(collection)* = `(TEMPERATURE_LIMITS_SIZE, TEMPERATURE_LIMITS_WITH_HUMIDITY, 11, 12)`  - line 881
+- **`TEMPERATURE_LIMITS_SIZE_SINCE`** *(collection)* = `((747, 12), (745, 11))`  - line 884
 
 ### `models/barcode_pattern.py`
 
@@ -2793,20 +2796,25 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
 - **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:741`
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:783`
-- **`input_masks_from_bytes(data)`** - `controllers/polimex.py:792`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:792`
+- **`io_table_row(io_table, line)`** - `controllers/polimex.py:801`
+  - Row ``line`` of an I/O table, counted from 1; eight bytes as text.
+- **`with_io_table_row(io_table, line, row)`** - `controllers/polimex.py:806`
+- **`rows_leaving_a_door_closed(hw_version, mode)`** - `controllers/polimex.py:810`
+  - {row: (the factory rows that leave a door of this mode closed, what it should hold)}
+- **`input_masks_from_bytes(data)`** - `controllers/polimex.py:831`
   - The first bytes of FB and DD as one number, input 1 in its lowest bit.
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:798`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:808`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:810`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:813`
-- **`get_status_temperature(digits)`** - `controllers/polimex.py:821`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:837`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:847`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:849`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:852`
+- **`get_status_temperature(digits)`** - `controllers/polimex.py:860`
   - The temperature of a status answer (B3): four decimal digits, tenths.
-- **`read_temperature_limits(data)`** - `controllers/polimex.py:847`
+- **`read_temperature_limits(data)`** - `controllers/polimex.py:886`
   - (high, low, hysteresis) of a B1 answer.
-- **`write_temperature_limits(high, low, hysteresis, size)`** - `controllers/polimex.py:855`
+- **`write_temperature_limits(high, low, hysteresis, size)`** - `controllers/polimex.py:894`
   - The data of the B1 command that sets them, `size` bytes long.
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:865`
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:904`
 - **`check_pattern(pattern)`** - `models/barcode_pattern.py:58`
   - Raise :class:`PatternTooSlow` for a pattern that may not finish.
 - **`_PatternWays.of_sequence(self, items, follow)`** - `models/barcode_pattern.py:195`
@@ -3451,7 +3459,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.report_assets_common`, `web.report_assets_pdf`, `web.assets_unit_tests` (tests only), `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (25): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/cards_are_counted_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/department_default_group_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/lists_open_from_hardware_tour.js`, `static/tests/tours/lost_card_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/module_is_replaced_tour.js`, `static/tests/tours/module_is_restarted_tour.js`, `static/tests/tours/onboarding_panel_tour.js`
+**Other static JS/SCSS loaded by these bundles** (26): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/cards_are_counted_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/department_default_group_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/every_door_opens_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/lists_open_from_hardware_tour.js`, `static/tests/tours/lost_card_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/module_is_replaced_tour.js`, `static/tests/tours/module_is_restarted_tour.js`
 
 
 
@@ -3933,6 +3941,20 @@ a controller recorded the press and did not unlock. Since 19.0.2.37.1 the defaul
 the factory one. A controller that already has the empty row keeps it: open its I/O
 table and set row 22, Out2 to 3 (or use **Load factory defaults**, which resets every
 other row as well), then save.
+
+##### The last door of an iCON130 stays closed in an emergency
+
+The default table Odoo kept for an iCON130 with two or three doors named outputs 1 and
+2 (or 1, 2 and 3) in the rows of the emergency input (19) and of the duress code (1),
+while its doors are on outputs 1 and 3 (or 1, 3 and 4). So with the fire panel on,
+door 2 of two or door 3 of three did not open. Since 19.0.2.38.22 the default table
+names the outputs of the doors. A controller that already has the old rows keeps them
+until somebody corrects them: its form shows a red message with the button **Correct
+the I/O Table**, which writes only these two rows. The message goes away when the controller
+confirms them. If the button is there again, the controller did not take them - check its
+connection and press it once more. The upgrade adds a system
+event. Afterwards try the emergency input and see that every door opens. An iCON130
+with four doors and an iCON180 were not affected.
 Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `code_comments` (14)
@@ -3951,7 +3973,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:2585`
+**TODO** in `models/hr_rfid_ctrl.py:2665`
 
 > Check if result is usless and delete command as previos function
 
@@ -4127,6 +4149,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:784869cc8a27f791d0bc8b68ad938d4c8cd4d7c92cf75e8920e4d274cd732d32`
-- Generated at: `2026-12-26T20:52:23+00:00`
+- Source digest: `sha256:ed6ccc241a27d162cbeda9849b918a15b85ca082188cd7f0aae591bf6b7a874d`
+- Generated at: `2026-12-27T11:22:39+00:00`
 - Generator: `polimex_module_knowledge`

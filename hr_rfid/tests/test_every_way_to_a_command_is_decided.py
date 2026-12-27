@@ -29,6 +29,7 @@ NO_COMMAND = "has the name of a method with a command, and makes none"
 
 DECIDED = {
     ("hr.rfid.command", "resend_action"): RIGHT,
+    ("hr.rfid.ctrl", "action_open_every_door_in_emergency"): SETS_UP,
     ("hr.rfid.ctrl", "button_reload_cards"): SETS_UP,
     ("hr.rfid.ctrl", "read_controller_information_cmd"): READS,
     ("hr.rfid.ctrl", "read_input_masks_cmd"): READS,

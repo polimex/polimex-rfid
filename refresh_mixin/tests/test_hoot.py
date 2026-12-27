@@ -17,6 +17,7 @@ from odoo.addons.web.tests.test_js import unit_test_error_checker
 
 HOOT_FILES = (
     "refresh_mixin/static/tests/use_bus_refresh.test.js",
+    "refresh_mixin/static/tests/record_refresh_views.test.js",
     "refresh_mixin/static/tests/hierarchy_refresh_view.test.js",
 )
 _report = logging.getLogger("odoo.tests.hoot_report")
@@ -29,7 +30,11 @@ class TestScreensRefreshThemselves(HttpCase):
         written = 0
         for path in HOOT_FILES:
             with file_open(path) as test_file:
-                written += len(re.findall(r"^\s*test\(", test_file.read(), re.M))
+                source = test_file.read()
+            written += len(re.findall(r"^test\(", source, re.M))
+            # Written in a loop: once for the list and once for the cards, or
+            # for the two kinds of reload.
+            written += 2 * len(re.findall(r"^    test\(", source, re.M))
         with self.assertLogs(__name__, level=logging.INFO) as logs:
             try:
                 self.browser_js(
@@ -53,7 +58,5 @@ class TestScreensRefreshThemselves(HttpCase):
             for match in [re.search(r"\[HOOT\] Passed (\d+) tests", line)]
             if match
         ]
-        # An empty run reports success too. One test is written once and runs
-        # for two kinds of reload, so more may pass than are written.
-        self.assertEqual(len(passed), 1)
-        self.assertGreaterEqual(passed[0], written)
+        # An empty run reports success too.
+        self.assertEqual(passed, [written])

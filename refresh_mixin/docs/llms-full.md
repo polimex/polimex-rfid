@@ -2,7 +2,7 @@
 id: refresh_mixin
 title: Polimex Refresh Mixin
 module: refresh_mixin
-module_version: 19.0.1.6.2
+module_version: 19.0.1.6.3
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Refresh Mixin for Odoo models
-last_updated: '2026-12-25'
-source_digest: sha256:dae6f7a9a7dc1b7d2d4d55f44d12febe84667bc0a16da98adb2e814a3154b922
+last_updated: '2026-12-27'
+source_digest: sha256:3f933137e2f7772f13e4c78b9098180cd8976e36183a5e16750fbefd6bc31fd3
 depends:
 - web
 - bus
@@ -62,7 +62,7 @@ chunking:
 ---
 
 
-# Polimex Refresh Mixin - `refresh_mixin` v19.0.1.6.2
+# Polimex Refresh Mixin - `refresh_mixin` v19.0.1.6.3
 
 Refresh Mixin for Odoo models
 
@@ -74,7 +74,7 @@ Refresh Mixin for Odoo models
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `refresh_mixin`
-- **Version**: `19.0.1.6.2`
+- **Version**: `19.0.1.6.3`
 - **Category**: Technical
 - **License**: LGPL-3
 - **Author**: Polimex Team <software@polimex.co>
@@ -176,6 +176,9 @@ Any other view calls the hook in the ``setup()`` of its controller:
   screen reloads at most once in two seconds and waits up to one second more
   before each reload, a different time on every screen: many open screens hear
   the same change at once and must not all ask the server at once.
+* A reload that found no connection is tried again after 2, 4, 8 seconds and so
+  on, up to once a minute, until the server answers. A view with its own
+  ``reload`` asks for it with ``retriesLostConnection: true``.
 
 
 ## Installation & Configuration <a id='install'></a>
@@ -275,7 +278,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.assets_backend_lazy`, `web.assets_unit_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (2): `static/tests/hierarchy_refresh_view.test.js`, `static/tests/use_bus_refresh.test.js`
+**Other static JS/SCSS loaded by these bundles** (4): `static/tests/bus_service_mock.js`, `static/tests/hierarchy_refresh_view.test.js`, `static/tests/record_refresh_views.test.js`, `static/tests/use_bus_refresh.test.js`
 
 
 
@@ -326,6 +329,6 @@ Commit `b44350f777` (2025-12-19): [FIX] refresh_mixin: Add missing res_company m
 ## Source provenance <a id='provenance'></a>
 
 - Module: `refresh_mixin`
-- Source digest: `sha256:dae6f7a9a7dc1b7d2d4d55f44d12febe84667bc0a16da98adb2e814a3154b922`
-- Generated at: `2026-12-25T22:54:08+00:00`
+- Source digest: `sha256:3f933137e2f7772f13e4c78b9098180cd8976e36183a5e16750fbefd6bc31fd3`
+- Generated at: `2026-12-27T11:35:51+00:00`
 - Generator: `polimex_module_knowledge`

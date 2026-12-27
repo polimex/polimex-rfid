@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Form 76 for Bulgaria
-last_updated: '2026-12-26'
-source_digest: sha256:ee656703cae70b349944292ef222cfe08f767e8a67244df60791cb59a1637afc
+last_updated: '2026-12-27'
+source_digest: sha256:0faba04ed048e4ad3d3d27b4a928f5d14da3c79025ca06398bc536700ab33e4f
 companion_doc: llms-full.md
 ---
 
@@ -37,7 +37,8 @@ absence, and the totals the NSI template asks for.
 
 1. Give every time-off type its Form 76 letter: **Time Off ->
    Configuration -> Time Off Types**, open the type, group *Form 76
-   Description*.
+   Description*. *Legal Grounds* in the same group is the article printed on
+   the time-off request.
 2. Fill in the contract dates, the working schedule and the **Timezone** of
    every employee: they decide who is on the sheet and which days are days
    off.

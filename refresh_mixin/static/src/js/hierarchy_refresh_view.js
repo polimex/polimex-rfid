@@ -11,6 +11,7 @@ class HierarchyRefreshController extends hierarchyView.Controller {
         useBusRefresh({
             resModel: this.props.resModel,
             model,
+            retriesLostConnection: true,
             reload: (recordIds) => {
                 // Without a search load() reads the top records only and closes the
                 // branches the user opened; reload() reads what is shown.

@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Manage employee access control
-last_updated: '2026-12-26'
-source_digest: sha256:784869cc8a27f791d0bc8b68ad938d4c8cd4d7c92cf75e8920e4d274cd732d32
+last_updated: '2026-12-27'
+source_digest: sha256:ed6ccc241a27d162cbeda9849b918a15b85ca082188cd7f0aae591bf6b7a874d
 companion_doc: llms-full.md
 ---
 
@@ -495,6 +495,7 @@ For more information, visit [polimex.co](https://polimex.co)
 - **Handle again** - Handle a failed request again. The module was answered long ago, so its scans are recorded as history and no answer is given to them.
 - **Report Lost** - The card stops at once and stays off until it is found. What stopped it before, if anything did, is kept: found, it is stopped as it was.
 - **Card Found** - The card is here again and does what it would do had it not been lost: it works, or it waits, or it stays stopped.
+- **Correct the I/O Table** - Only the wrong rows are written; the rest of the table may be the client's own.
 - **Public holidays** - The list the company keeps its public holidays in.
 - **Setup module for this odoo** - Set webstack settings for the module.
 - **Test module connection**

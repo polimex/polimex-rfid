@@ -1597,6 +1597,8 @@ class HrRfidWebstack(models.Model):
             if error == polimex.ERROR_NO_ROOM:
                 command._say_the_moment_passed()
             command._explain_a_refused_card_schedule()
+            if command.cmd == 'D9':
+                controller._io_rows_were_refused(command)
             return not direct_cmd and self.check_for_unsent_cmd(200)
 
         command.write({
@@ -1675,8 +1677,8 @@ class HrRfidWebstack(models.Model):
             waiting = controller.reader_ids.filtered('mode_waits_to_be_sent')
             if waiting and all(controller.reader_ids.mapped('schedule_setting')):
                 controller._send_readers_mode()
-        if response['c'] == 'D9' and command._writes_over_alarm_state() and command.cmd_data[:2] != '00':
-            controller.change_io_table(command.cmd_data[2:], line=int(command.cmd_data[:2], 16), no_command=True)
+        if response['c'] == 'D9':
+            controller._io_rows_were_written(command)
         if response['c'] == 'F9':
             if command.cmd_data != '00':  # receiving single line from IOTable
                 line = int(command.cmd_data, 16)

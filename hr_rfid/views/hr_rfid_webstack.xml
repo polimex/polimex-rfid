@@ -250,19 +250,19 @@
                                     </div>
                                     <ul class="list-unstyled">
                                         <li t-if="record.hw_version.raw_value">
-                                            <span class="text-muted">Хардуер:</span> <field name="hw_version"/>
+                                            <span class="text-muted">Hardware:</span> <field name="hw_version"/>
                                         </li>
                                         <li t-if="record.serial.raw_value">
-                                            <span class="text-muted">Сериен номер:</span> <field name="serial"/>
+                                            <span class="text-muted">Serial number:</span> <field name="serial"/>
                                         </li>
                                         <li t-if="record.version.raw_value">
-                                            <span class="text-muted">Версия:</span> <field name="version"/>
+                                            <span class="text-muted">Version:</span> <field name="version"/>
                                         </li>
                                         <li t-if="record.last_ip.raw_value">
                                             <field name="last_ip"/>
                                         </li>
                                         <li>
-                                            <span class="text-muted">Последна актуализация:</span>
+                                            <span class="text-muted">Last update:</span>
                                             <field name="updated_at"/>
                                         </li>
                                     </ul>

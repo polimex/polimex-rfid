@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-26 21:31\n"
+"PO-Revision-Date: 2026-12-27 13:13\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -760,6 +760,21 @@ msgid "<span class=\"oe_grey p-2\">°C</span>"
 msgstr "<span class=\"oe_grey p-2\">°C</span>"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
+msgid "<span class=\"text-muted\">Hardware:</span>"
+msgstr "<span class=\"text-muted\">Hardware:</span>"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
+msgid "<span class=\"text-muted\">Last update:</span>"
+msgstr "<span class=\"text-muted\">Ultimo aggiornamento:</span>"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
+msgid "<span class=\"text-muted\">Serial number:</span>"
+msgstr "<span class=\"text-muted\">Numero di serie:</span>"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 msgid "<span class=\"text-muted\">Serial:</span>"
 msgstr "<span class=\"text-muted\">Seriale:</span>"
@@ -778,28 +793,9 @@ msgstr "<span class=\"text-muted\">Tipo:</span>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
 msgid "<span class=\"text-muted\">Version:</span>"
 msgstr "<span class=\"text-muted\">Versione:</span>"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
-msgid "<span class=\"text-muted\">Версия:</span>"
-msgstr "<span class=\"text-muted\">Versione:</span>"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
-msgid "<span class=\"text-muted\">Последна актуализация:</span>"
-msgstr "<span class=\"text-muted\">Ultimo aggiornamento:</span>"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
-msgid "<span class=\"text-muted\">Сериен номер:</span>"
-msgstr "<span class=\"text-muted\">Numero di serie:</span>"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
-msgid "<span class=\"text-muted\">Хардуер:</span>"
-msgstr "<span class=\"text-muted\">Hardware:</span>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
@@ -1900,6 +1896,11 @@ msgstr "Attivato"
 #: code:addons/hr_rfid/models/hr_rfid_webstack_hw_events.py:0
 msgid "Arming or disarming was refused, and the report names no card"
 msgstr "L'inserimento o il disinserimento è stato rifiutato e il rapporto non indica alcuna carta"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid "Ask the manager of the access control to correct its I/O table."
+msgstr "Chiedere al responsabile del controllo accessi di correggere la tabella I/O."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__asked_at
@@ -3336,6 +3337,16 @@ msgstr "Controller spostati a <a href='%s'>Modulo %s</a>"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__active
 msgid "Controls whether this card is currently enabled. Inactive cards will not open any doors, even if they have access rights. Use this to temporarily disable a card without deleting it (e.g., during employee leave)."
 msgstr "Controlla se questa tessera è attualmente abilitata. Le tessere inattive non apriranno nessuna porta, anche se dispongono di diritti di accesso. Utilizzare questa opzione per disabilitare temporaneamente una tessera senza eliminarla (es. durante il congedo del dipendente)."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid "Correct the I/O Table"
+msgstr "Correggere la tabella I/O"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__door_correction_waits
+msgid "Correction on Its Way"
+msgstr "Correzione in arrivo"
 
 #. module: hr_rfid
 #. odoo-python
@@ -6632,6 +6643,11 @@ msgstr "Ultima volta che questo modulo ha comunicato con Odoo. Se è trascorso p
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__turnstile_no_turn_reported_at
 msgid "Last told it does not report the arms"
 msgstr "Ultima segnalazione che non comunica i bracci"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__leaves_a_door_closed
+msgid "Leaves a Door Closed"
+msgstr "Lascia una porta chiusa"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__temperature_limits_size
@@ -10448,6 +10464,11 @@ msgid "The Holiday row of this schedule has no hours."
 msgstr "La riga Festività di questo programma orario non ha orari."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__leaves_a_door_closed
+msgid "The I/O table still has the old factory rows of an iCON130 with two or three doors: the last door does not open with the emergency input and the duress code. Computed from the I/O table, not stored."
+msgstr "La tabella I/O contiene ancora le vecchie righe di fabbrica di un iCON130 con due o tre porte: l'ultima porta non si apre con l'ingresso di emergenza e con il codice di coercizione. Calcolato dalla tabella I/O, non memorizzato."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__last_ip
 msgid "The IP address the module last connected from. For modules behind NAT, this is the public IP. For direct connection modules, this is used to send commands."
 msgstr "L'indirizzo IP dall'ultimo collegamento del modulo. Per i moduli dietro NAT, è l'IP pubblico. Per i moduli a connessione diretta, viene utilizzato per inviare comandi."
@@ -11154,6 +11175,29 @@ msgid "The intervals for day %d are overlapping"
 msgstr "Gli intervalli per il giorno %d si sovrappongono"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid ""
+"The last door of this controller stays closed when the emergency input is on or a duress code\n"
+"                        is entered.\n"
+"                        <span invisible=\"not door_correction_waits\">\n"
+"                            The correction was sent. This message goes away when the controller confirms it; then try\n"
+"                            the emergency input: every door must open.\n"
+"                        </span>"
+msgstr ""
+"L'ultima porta di questo controller rimane chiusa quando l'ingresso di emergenza è attivo o viene inserito un codice\n"
+"                        di coercizione.\n"
+"                        <span invisible=\"not door_correction_waits\">\n"
+"                            La correzione è stata inviata. Questo messaggio scompare quando il controller la conferma; provare quindi\n"
+"                            l'ingresso di emergenza: tutte le porte devono aprirsi.\n"
+"                        </span>"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The last door of this controller stays closed when the emergency input is on or a duress code is entered. Open the controller and press \"Correct the I/O Table\"."
+msgstr "L'ultima porta di questo controller rimane chiusa quando l'ingresso di emergenza è attivo o viene inserito un codice di coercizione. Aprire il controller e premere \"Correggere la tabella I/O\"."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/res_company.py:0
 msgid "The life time of events is a number of days. Enter 0 to keep all events."
@@ -11452,6 +11496,11 @@ msgstr "L'elenco porte risultante - le porte dirette più tutte le porte eredita
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__result_code
 msgid "The result the module reported for the answer: 0 carried out, 11 too late. Any other number: the module could not carry out the answer."
 msgstr "Il risultato comunicato dal modulo per la risposta: 0 eseguita, 11 troppo tardi. Qualsiasi altro numero: il modulo non ha potuto eseguire la risposta."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__door_correction_waits
+msgid "The rows that open the last door in an emergency were sent and the controller has not confirmed them yet. Computed from the commands of the controller, not stored."
+msgstr "Le righe che aprono l'ultima porta in caso di emergenza sono state inviate e il controller non le ha ancora confermate. Calcolato dai comandi del controller, non memorizzato."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__scan_ids

@@ -7,10 +7,10 @@ import {
     contains,
     defineModels,
     fields,
-    mockService,
     models,
     mountView,
 } from "@web/../tests/web_test_helpers";
+import {mockBusService} from "./bus_service_mock";
 import "@refresh_mixin/js/hierarchy_refresh_view";
 
 describe.current.tags("desktop", "refresh_mixin");
@@ -33,15 +33,7 @@ class Zone extends models.Model {
 defineModels([Zone]);
 
 test("a branch the user opened stays open when the hierarchy refreshes", async () => {
-    const handlers = {};
-    mockService("bus_service", {
-        addChannel() {},
-        deleteChannel() {},
-        subscribe(eventName, callback) {
-            handlers[eventName] = callback;
-        },
-        unsubscribe() {},
-    });
+    const notify = mockBusService();
     await mountView({
         type: "hierarchy",
         resModel: "x.zone",
@@ -60,7 +52,7 @@ test("a branch the user opened stays open when the hierarchy refreshes", async (
     expect(".o_hierarchy_node").toHaveCount(4);
 
     MockServer.env["x.zone"].write([4], {name: "Meeting room"});
-    handlers["polimex.x.zone.record_changed"]({record_ids: [4]});
+    notify("polimex.x.zone.record_changed", {record_ids: [4]});
     await advanceTime(1000); // within a second of the change
     await animationFrame();
     await animationFrame();

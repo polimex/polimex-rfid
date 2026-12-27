@@ -234,6 +234,18 @@ class HrRfidController(models.Model):
         help="The controller said it is of a type that is not managed from Odoo (fire, temperature, power or "
              "input-output). It has no doors here, and only the question what it is goes to it.",
     )
+    leaves_a_door_closed = fields.Boolean(
+        string="Leaves a Door Closed",
+        compute='_compute_leaves_a_door_closed',
+        help="The I/O table still has the old factory rows of an iCON130 with two or three doors: the last door does "
+             "not open with the emergency input and the duress code. Computed from the I/O table, not stored.",
+    )
+    door_correction_waits = fields.Boolean(
+        string="Correction on Its Way",
+        compute='_compute_leaves_a_door_closed',
+        help="The rows that open the last door in an emergency were sent and the controller has not confirmed them "
+             "yet. Computed from the commands of the controller, not stored.",
+    )
     keeps_output_schedules = fields.Boolean(
         compute='_compute_keeps_output_schedules',
         help="The controller can switch its outputs by time schedules. Computed from its type, not stored.",
@@ -1350,7 +1362,7 @@ class HrRfidController(models.Model):
         if not self.is_relay_ctrl() and self.io_table:
             if not (0 < line_number < self.io_table_lines + 1):
                 raise ValidationError(_('Invalid IO line number'))
-            line = self.io_table[16 * (line_number - 1):16 * (line_number - 1) + 16]
+            line = polimex.io_table_row(self.io_table, line_number)
             return [int(line[i * 2:i * 2 + 2], 16) for i in reversed(range(0, 8))]
         else:
             return []
@@ -1382,22 +1394,24 @@ class HrRfidController(models.Model):
                     _('IO table lengths are different, this should never happen????')
                 )
             if line == 0:
-                if no_command or not ctrl._keeps_alarm_state_in_io_table():
-                    ctrl.io_table = new_io_table
-                else:
-                    # The rows with alarm state are shown as they are until written.
-                    start, end = 16 * (polimex.ALARM_STATE_IO_LINES[0] - 1), 16 * polimex.ALARM_STATE_IO_LINES[-1]
-                    known = ctrl.io_table or new_io_table
-                    ctrl.io_table = new_io_table[:start] + known[start:end] + new_io_table[end:]
+                shown = new_io_table
+                unknown = not ctrl.io_table
+                if not no_command and len(ctrl.io_table or '') == len(new_io_table):
+                    for kept in ctrl._io_lines_shown_once_written():
+                        shown = polimex.with_io_table_row(shown, kept, polimex.io_table_row(ctrl.io_table, kept))
+                ctrl.io_table = shown
                 if not no_command:
                     ctrl.write_io_table_cmd(cmd_data, alarm_lines)
+                    if unknown and ctrl._door_corrections():
+                        # Refused, nobody would know what it held.
+                        ctrl.read_io_table_cmd()
             else:  # line != 0 !!!
-                self.io_table = self.io_table or self.default_io_table
-                io_table = self.io_table[16 * (line - 1): 16 * (line - 1) + 16]
-                if io_table == new_io_table:
+                ctrl.io_table = ctrl.io_table or ctrl.default_io_table
+                asked = ctrl.io_table if no_command else ctrl._io_table_with_delays_asked()
+                if polimex.io_table_row(asked, line) == new_io_table:
                     continue
-                io_table = self.io_table[:16 * (line - 1)] + new_io_table + self.io_table[16 * (line - 1) + 16:]
-                ctrl.io_table = io_table
+                if no_command or line not in ctrl._door_corrections():
+                    ctrl.io_table = polimex.with_io_table_row(ctrl.io_table, line, new_io_table)
                 if not no_command:
                     ctrl.write_io_table_cmd(cmd_data)
 
@@ -1492,6 +1506,64 @@ class HrRfidController(models.Model):
     def _compute_keeps_output_schedules(self):
         for ctrl in self:
             ctrl.keeps_output_schedules = ctrl.hw_version not in polimex.NO_OUTPUT_SCHEDULES_HW_VERSIONS
+
+    @api.depends('hw_version', 'mode', 'io_table')
+    def _compute_leaves_a_door_closed(self):
+        for ctrl in self:
+            ctrl.leaves_a_door_closed = bool(ctrl._rows_to_correct(ctrl.io_table))
+            ctrl.door_correction_waits = ctrl.leaves_a_door_closed \
+                and not ctrl._rows_to_correct(ctrl._io_table_with_delays_asked())
+
+    def _door_corrections(self):
+        """{row: (the factory rows that leave a door closed, what it should hold)}"""
+        self.ensure_one()
+        return polimex.rows_leaving_a_door_closed(self.hw_version, self.mode)
+
+    def _rows_to_correct(self, table):
+        return {
+            line: right for line, (wrong, right) in self._door_corrections().items()
+            if polimex.io_table_row(table, line) in wrong
+        }
+
+    def _tell_a_door_stays_closed(self):
+        for ctrl in self:
+            ctrl = ctrl.with_env(ctrl.webstack_id._bc_in_company_lang().env)
+            ctrl.report_sys_ev(ctrl.env._(
+                'The last door of this controller stays closed when the emergency input is on or a duress code is '
+                'entered. Open the controller and press "Correct the I/O Table".'))
+
+    def action_open_every_door_in_emergency(self):
+        """Only the wrong rows are written; the rest of the table may be the
+        client's own."""
+        self._check_command_right('hr_rfid.hr_rfid_group_manager')  # as the I/O table editor
+        for ctrl in self:
+            for line, right in ctrl._rows_to_correct(ctrl.io_table).items():
+                ctrl.change_io_table(right, line)
+
+    def _io_rows_were_written(self, command):
+        """The controller took a table or a row of it (D9)."""
+        self.ensure_one()
+        for line, row in self._io_rows_carried(command).items():
+            self.change_io_table(row, line, no_command=True)
+
+    def _io_rows_carried(self, command):
+        """{row: content}, of the rows shown once they are written."""
+        first, data = int(command.cmd_data[:2] or '0', 16), command.cmd_data[2:]
+        if not first and self._keeps_alarm_state_in_io_table():
+            return {}
+        rows = {
+            line: data if first else polimex.io_table_row(data, line)
+            for line in self._io_lines_shown_once_written() if first in (0, line)
+        }
+        return {line: row for line, row in rows.items() if len(row) == 16}
+
+    def _io_rows_were_refused(self, command):
+        """The rest of what a person asked is in the list of commands; a door
+        that stays closed in an emergency is said."""
+        self.ensure_one()
+        carried = self._io_rows_carried(command)
+        if any(carried.get(line) == right for line, right in self._rows_to_correct(self.io_table).items()):
+            self._tell_a_door_stays_closed()
 
     def _outputs_with_schedule(self):
         return min(self.outputs, polimex.OUTPUTS_WITH_SCHEDULE)
@@ -2106,17 +2178,25 @@ class HrRfidController(models.Model):
     def _keeps_alarm_state_in_io_table(self):
         return self.hw_version in polimex.ALARM_STATE_IN_IO_TABLE_HW_VERSIONS
 
-    def _with_rows_still_waiting(self, table, first=1, alarm_rows=False):
+    def _io_lines_shown_once_written(self):
+        """Rows whose old content matters while the controller still works by
+        it: which alarm lines are on, which doors open in an emergency."""
+        self.ensure_one()
+        if self._keeps_alarm_state_in_io_table():
+            return polimex.ALARM_STATE_IO_LINES
+        return tuple(self._door_corrections())
+
+    def _with_rows_still_waiting(self, table, first=1, unconfirmed=False):
         """What the controller answered, from row ``first`` on, with the rows
         changed since the reading was asked: they are about to be written.
 
-        :param alarm_rows: also the rows that hold which alarm lines are on.
-            Those are kept as the controller tells them, until it takes them.
+        :param unconfirmed: also the rows kept as the controller tells them,
+            until it takes the new ones (_io_lines_shown_once_written).
         """
         rows = {}
-        kept = polimex.ALARM_STATE_IO_LINES if self._keeps_alarm_state_in_io_table() and not alarm_rows else ()
+        kept = () if unconfirmed else self._io_lines_shown_once_written()
         for command in self.env['hr.rfid.command'].sudo().search([
-            ('controller_id', '=', self.id),
+            ('controller_id', '=', self._origin.id),
             ('cmd', '=', 'D9'),
             ('status', 'in', ('Wait', 'Process')),
         ], order='id'):
@@ -2130,12 +2210,12 @@ class HrRfidController(models.Model):
         """The I/O table with the delays that still wait to be written: saved
         again with another row changed, they must not be taken back."""
         table = self.io_table
-        if table and self._keeps_alarm_state_in_io_table():
-            table = self._with_rows_still_waiting(table, alarm_rows=True)
+        if table and self._io_lines_shown_once_written():
+            table = self._with_rows_still_waiting(table, unconfirmed=True)
         for command in self._alarm_delays_waiting():
             line = int(command.cmd_data, 16)
-            row = self._row_with_delays(table[16 * (line - 1):16 * line], command.alarm_delays_asked)
-            table = table[:16 * (line - 1)] + row + table[16 * line:]
+            row = self._row_with_delays(polimex.io_table_row(table, line), command.alarm_delays_asked)
+            table = polimex.with_io_table_row(table, line, row)
         return table
 
     @api.model
@@ -2212,7 +2292,7 @@ class HrRfidController(models.Model):
             # An alarm line is about to be switched: read the row after it.
             self._ask_alarm_delays(line, delays)
             return
-        row = self.io_table[16 * (line - 1):16 * line]
+        row = polimex.io_table_row(self.io_table, line)
         wanted = self._row_with_delays(row, delays)
         if row.upper() != wanted.upper():
             # Kept in io_table once the controller has taken it: not taken,
