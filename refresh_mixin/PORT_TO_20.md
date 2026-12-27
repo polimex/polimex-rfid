@@ -100,10 +100,14 @@ Different from 19: the option for a view that tries again by itself is
 `retriesItself: true`, and a view with its own `reload` is tried again without
 asking. In 19 it asks for it with `retriesLostConnection: true`.
 
-## Not in 19 yet
+## Found here first, in 19 since 19.0.1.6.5
 
 Found by the review of 20.0.1.6.4 (27.12.2026), each shown first by a test that
-failed on 20. The code of 19.0.1.6.4 was read, not run.
+failed on 20. 19.0.1.6.5 has them all; the lines are of 19.0.1.6.4. It also found one
+more, taken back with 20.0.1.6.5: sorting puts new records in the same list
+(`DynamicRecordList._setData`), so *Delete* and *Export* asked for while the rows were
+being sorted took nothing, or the whole search. `chosen_records.js` keeps the ticked
+records themselves, not only the list.
 
 * "Unselect All" while the chosen records are counted again waits for the number,
   and does not work while the count fails. Core asks for the number before it

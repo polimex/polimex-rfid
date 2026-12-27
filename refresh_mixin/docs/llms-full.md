@@ -2,7 +2,7 @@
 id: refresh_mixin
 title: Polimex Refresh Mixin
 module: refresh_mixin
-module_version: 20.0.1.6.4
+module_version: 20.0.1.6.5
 odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Refresh Mixin for Odoo models
 last_updated: '2026-12-27'
-source_digest: sha256:66fbd309d5eb3ade3ead1d320fa742d37087ce6ae5917ae692a208ce4c2836c8
+source_digest: sha256:533eb34d76742d522733e0a3ca066300eb7751de1755cc3b6d92753ebc6869d5
 depends:
 - web
 - bus
@@ -62,7 +62,7 @@ chunking:
 ---
 
 
-# Polimex Refresh Mixin - `refresh_mixin` v20.0.1.6.4
+# Polimex Refresh Mixin - `refresh_mixin` v20.0.1.6.5
 
 Refresh Mixin for Odoo models
 
@@ -74,7 +74,7 @@ Refresh Mixin for Odoo models
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `refresh_mixin`
-- **Version**: `20.0.1.6.4`
+- **Version**: `20.0.1.6.5`
 - **Category**: Technical
 - **License**: LGPL-3
 - **Author**: Polimex Dev Team
@@ -345,7 +345,11 @@ Visual assets shipped with the module.
 ## FAQ & Troubleshooting <a id='faq'></a>
 Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
-### From `git_log` (6)
+### From `git_log` (7)
+
+#### Fix: [FIX] refresh_mixin 20.0.1.6.4: отметките и „избери всички“ остават ...
+
+Commit `2cc9a8045f` (2026-12-27): [FIX] refresh_mixin 20.0.1.6.4: отметките и „избери всички“ остават верни, докато списъкът се опреснява сам
 
 #### Fix: [FIX] refresh_mixin 20.0.1.6.3: опресняването не връща това, което ...
 
@@ -375,6 +379,6 @@ Commit `b44350f777` (2025-12-19): [FIX] refresh_mixin: Add missing res_company m
 ## Source provenance <a id='provenance'></a>
 
 - Module: `refresh_mixin`
-- Source digest: `sha256:66fbd309d5eb3ade3ead1d320fa742d37087ce6ae5917ae692a208ce4c2836c8`
-- Generated at: `2026-12-27T17:29:13+00:00`
+- Source digest: `sha256:533eb34d76742d522733e0a3ca066300eb7751de1755cc3b6d92753ebc6869d5`
+- Generated at: `2026-12-27T18:44:49+00:00`
 - Generator: `polimex_module_knowledge`

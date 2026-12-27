@@ -21,6 +21,7 @@ import {
     patchWithCleanup,
     quickCreateKanbanRecord,
     toggleKanbanColumnActions,
+    toggleKanbanRecordDropdown,
     toggleMenuItem,
     toggleSearchBarMenu,
     validateKanbanRecord,
@@ -1949,4 +1950,72 @@ test("an open form that uses the hook shows a change made by somebody else", asy
     });
     await changeAndRefresh(notify, 2, {name: "Back door"});
     expect("[name=name] input").toHaveValue("Back door");
+});
+
+for (const action of ["Delete", "Export"]) {
+    test(`${action} asked for while the rows are being sorted takes the ticked one`, async () => {
+        mockBusService();
+        followDeleteAndArchive();
+        followExports();
+        await mountView({
+            type: "list",
+            resModel: "x.door",
+            arch: screens.list.arch,
+            domain: yard,
+            ...withMenu,
+        });
+        await tick("list", "Garage");
+        const answer = holdNextAnswer();
+        await contains("th[data-name=name]").click();
+        await chooseInMenu(action);
+        await draw();
+        answer(); // core puts new rows in the same list, with nothing ticked
+        await draw();
+        expect(ticked).toHaveCount(0);
+        await contains(action === "Delete" ? confirmButton.Delete : ".o_select_button").click();
+        await draw();
+        expect.verifySteps([
+            action === "Delete" ? ["web_unlink", 2] : {ids: [2], domain: yard},
+        ]);
+    });
+}
+
+test("Delete in the menu of a card takes that card, not the ticked one", async () => {
+    const notify = mockBusService();
+    followDeleteAndArchive();
+    await mountView({
+        ...board,
+        arch: `
+            <kanban js_class="kanban_refresh_view">
+                <templates>
+                    <t t-name="menu"><a role="menuitem" type="delete" class="dropdown-item">Delete</a></t>
+                    <t t-name="card"><field name="name"/></t>
+                </templates>
+            </kanban>`,
+    });
+    await tick("kanban", "Garage");
+    await toggleKanbanRecordDropdown(0);
+    await contains(".o-dropdown--menu .dropdown-item:contains(Delete)").click();
+    await changeAndRefresh(notify, 1, {name: "Front door"});
+    await contains(confirmButton.Delete).click();
+    await draw();
+    expect.verifySteps([["web_unlink", 1]]);
+    expect(".o_kanban_record:contains(Garage)").toHaveCount(1);
+});
+
+test("Delete in a list with groups is done with the row ticked when it was asked for", async () => {
+    const notify = mockBusService();
+    followDeleteAndArchive();
+    const {env} = await makeMockServer();
+    env["x.door"].create({name: "Roof", place: "Yard"});
+    await mountView({...byName, groupBy: ["place"], domain: yard, ...withMenu});
+    await contains(".o_group_header:contains(Yard)").click();
+    await tick("list", "Garage");
+    await chooseInMenu("Delete");
+    await changeAndRefresh(notify, 2, {place: "House"});
+    expect(".o_data_row:contains(Garage)").toHaveCount(0);
+    expect(".o_data_row:contains(Roof)").toHaveCount(1);
+    await contains(confirmButton.Delete).click();
+    await draw();
+    expect.verifySteps([["web_unlink", 2]]);
 });

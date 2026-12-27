@@ -5,9 +5,10 @@ import {useDeleteRecords, useExportRecords} from "@web/views/view_hook";
 
 /**
  * Delete and Export ask in a dialog, and core reads what is ticked only once the
- * user has answered. The screen may refresh behind the dialog, so both go on with
- * the records that were on it when they were chosen, as core does for Archive. When
- * all records of the search are chosen, all three take what it finds at the answer.
+ * user has answered. The screen may read its records again behind the dialog: a
+ * refresh makes a new list, sorting puts new records in the same one. So both go on
+ * with the records that were ticked when they were chosen. When all records of the
+ * search are chosen, they take what it finds at the answer, as core does.
  */
 export function useActionsOnChosen(controller) {
     let chosen = null;
@@ -15,7 +16,8 @@ export function useActionsOnChosen(controller) {
     const onChosen =
         (action) =>
         (...args) => {
-            chosen = controller.model.root;
+            const {root} = controller.model;
+            chosen = Object.create(root, {selection: {value: root.selection}});
             return action(...args);
         };
     controller.deleteRecordsWithConfirmation = onChosen(useDeleteRecords(model));
