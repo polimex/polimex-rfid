@@ -8,7 +8,7 @@
     'website': "https://polimex.co",
 
     'category': 'Technical',
-    'version': '19.0.1.6.4',
+    'version': '19.0.1.6.5',
     'license': 'LGPL-3',
 
     'depends': ['web', 'bus', 'web_hierarchy'],
@@ -21,6 +21,7 @@
         'web.assets_backend': [
             'refresh_mixin/static/src/js/use_bus_refresh.js',
             'refresh_mixin/static/src/js/selection_box.js',
+            'refresh_mixin/static/src/js/chosen_records.js',
             'refresh_mixin/static/src/js/list_refresh_view.js',
             'refresh_mixin/static/src/js/kanban_refresh_view.js',
         ],

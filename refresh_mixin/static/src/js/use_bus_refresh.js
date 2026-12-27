@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import {onPatched, onWillDestroy, status, useComponent} from "@odoo/owl";
+import {onPatched, onWillDestroy, status, toRaw, useComponent} from "@odoo/owl";
 import {ConnectionLostError} from "@web/core/network/rpc";
 import {browser} from "@web/core/browser/browser";
 import {patch} from "@web/core/utils/patch";
@@ -43,36 +43,73 @@ function recordsByPlace(list, path = [], places = new Map()) {
     return places;
 }
 
-/** @returns {string|undefined} where the record is, for `findAgain` */
-export function placeOf(list, record) {
-    return [...recordsByPlace(list)].find(([, {id}]) => id === record.id)?.[0];
+/**
+ * The record ticked or unticked last on the screen of a model. A refresh puts there
+ * the one it read again: only the records of now are held, however many refreshes.
+ */
+const lastTicked = new WeakMap();
+
+/** Where a range (Shift) begins: at the record ticked last, if it is on the screen. */
+export function startOfRange(list) {
+    const last = lastTicked.get(toRaw(list.model));
+    return list.records.find(({id}) => id === last?.id) || null;
+}
+
+export function rememberTicked(list, record) {
+    lastTicked.set(toRaw(list.model), toRaw(record));
 }
 
 /**
- * @returns {Object|null} the record that is there now, also after a reload; when
- *  it has moved to another group, the one with the same id
+ * The number of the chosen records is from before the refresh. It is shown until they
+ * are counted again and forgotten once they are unselected, so the next choice of all
+ * counts them. Core asks the server for a number before it unselects too; here it
+ * does not, or "Unselect All" would wait for the server and fail with it.
  */
-export function findAgain(list, place, places = recordsByPlace(list)) {
-    if (!place) {
-        return null;
-    }
-    const id = JSON.parse(place).at(-1);
-    return places.get(place) || list.records.find(({resId}) => resId === id) || null;
+function showOldCount(root, count) {
+    root._nbRecordsMatchingDomain = count;
+    patch(root, {
+        selectDomain(value) {
+            return value
+                ? super.selectDomain(value)
+                : this.model.mutex.exec(() => this._selectDomain(value));
+        },
+        _selectDomain(value) {
+            super._selectDomain(value);
+            if (!value) {
+                this._nbRecordsMatchingDomain = null;
+            }
+        },
+    });
 }
 
-/** What the user has ticked stays ticked on the records read again. */
+/**
+ * What the user has ticked stays ticked on the records read again; a record that
+ * has moved to another group is ticked there. A range begins where it did.
+ */
 function keepTicked(before, after) {
+    if (!before.records) {
+        return; // a form
+    }
     if (before.isDomainSelected) {
         after._selectDomain(true);
-        return;
+        if (!after.isRecordCountTrustable) {
+            showOldCount(after, before.recordCount);
+        }
     }
-    if (!before.selection?.length) {
-        return;
-    }
+    const last = lastTicked.get(toRaw(after.model));
     const places = recordsByPlace(after);
-    for (const [place, {selected}] of recordsByPlace(before)) {
-        if (selected) {
-            findAgain(after, place, places)?._toggleSelection(true);
+    for (const [place, record] of recordsByPlace(before)) {
+        const isLast = toRaw(record) === last;
+        if (!record.selected && !isLast) {
+            continue;
+        }
+        const again =
+            places.get(place) || after.records.find(({resId}) => resId === record.resId);
+        if (again && record.selected) {
+            again._toggleSelection(true);
+        }
+        if (isLast) {
+            rememberTicked(after, again);
         }
     }
 }
@@ -385,9 +422,17 @@ export function useBusRefresh({
                 // before one has succeeded.
                 model.whenReady.resolve();
             }
-            if (canGiveWay && model.root.isDomainSelected) {
+            const {root} = model;
+            if (canGiveWay && root.isDomainSelected && root.isGrouped && root.count > root.limit) {
                 recordIds = null; // if this fails, everything once more
-                await model.root.selectDomain(true); // counts them again
+                // Only the number, as _ensureCorrectRecordCount of core asks for it.
+                // Not in the mutex and nothing is chosen again: what the user does
+                // meanwhile, "Unselect All" first of all, neither waits nor is undone.
+                root._nbRecordsMatchingDomain = await model.orm.searchCount(
+                    root.resModel,
+                    root.domain,
+                    {limit: model.initialCountLimit}
+                );
             }
         } catch (error) {
             if (error instanceof ConnectionLostError && retriesLostConnection && isAlive()) {

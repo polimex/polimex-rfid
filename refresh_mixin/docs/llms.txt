@@ -7,7 +7,7 @@ audience:
 - user
 summary: Refresh Mixin for Odoo models
 last_updated: '2026-12-27'
-source_digest: sha256:4a3974595ec8fa4bc01e8b4582207ea9a2a358a59f7d29e93c2c41cef2361dc0
+source_digest: sha256:1650f0e88f2a4112a7f752d749b4c1a089cf440e464bc9182e1013e3dbb36b79
 companion_doc: llms-full.md
 ---
 
@@ -56,6 +56,16 @@ the search stay as they are when it reloads. A list reloads when one of the
 records it shows is changed, or when a new record is created in one of the
 companies you work in. The records you have ticked stay ticked as long as they
 are on the screen.
+
+When you have chosen all records of the search with *Select all*, they stay chosen,
+also those on the other pages. A new record that matches the search is then chosen
+too, and the number above the list grows with it. After a new search nothing is
+chosen.
+
+*Delete*, *Archive* and *Export* go on with exactly the records that were ticked when
+you chose them in the menu, also when the screen reloads before you have answered.
+When all records of the search are chosen, they take everything the search finds at
+the moment you confirm, also a record that came after you opened the question.
 
 While you write in a row of a list or in a new card of a board, the screen does
 not reload, so nothing you have written is lost. What the others changed is

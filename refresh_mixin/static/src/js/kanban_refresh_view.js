@@ -3,11 +3,19 @@
 import {kanbanView} from "@web/views/kanban/kanban_view";
 import {registry} from "@web/core/registry";
 import {useState} from "@odoo/owl";
-import {findAgain, placeOf, useBusRefresh} from "@refresh_mixin/js/use_bus_refresh";
+import {useActionsOnChosen} from "@refresh_mixin/js/chosen_records";
+import {RefreshSelectionBox} from "@refresh_mixin/js/selection_box";
+import {rememberTicked, startOfRange, useBusRefresh} from "@refresh_mixin/js/use_bus_refresh";
 
 class KanbanRefreshController extends kanbanView.Controller {
+    static components = {
+        ...kanbanView.Controller.components,
+        SelectionBox: RefreshSelectionBox,
+    };
+
     setup() {
         super.setup();
+        useActionsOnChosen(this);
         // Core gives it only to the renderer; read from here, the view is drawn
         // again when the new card is opened or closed.
         this.newCard = useState(this.quickCreateState);
@@ -34,11 +42,11 @@ class KanbanRefreshController extends kanbanView.Controller {
 }
 
 class KanbanRefreshRenderer extends kanbanView.Renderer {
-    /** A range begins at the card ticked last, also when it was read again. */
-    toggleSelection(record) {
-        this.lastCheckedRecord = findAgain(this.props.list, this.lastCheckedPlace);
+    /** A range begins at the card ticked last, also when a refresh read it again. */
+    toggleSelection() {
+        this.lastCheckedRecord = startOfRange(this.props.list);
         super.toggleSelection(...arguments);
-        this.lastCheckedPlace = placeOf(this.props.list, record);
+        rememberTicked(this.props.list, this.lastCheckedRecord);
     }
 }
 

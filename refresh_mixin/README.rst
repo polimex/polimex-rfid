@@ -34,6 +34,16 @@ records it shows is changed, or when a new record is created in one of the
 companies you work in. The records you have ticked stay ticked as long as they
 are on the screen.
 
+When you have chosen all records of the search with *Select all*, they stay chosen,
+also those on the other pages. A new record that matches the search is then chosen
+too, and the number above the list grows with it. After a new search nothing is
+chosen.
+
+*Delete*, *Archive* and *Export* go on with exactly the records that were ticked when
+you chose them in the menu, also when the screen reloads before you have answered.
+When all records of the search are chosen, they take everything the search finds at
+the moment you confirm, also a record that came after you opened the question.
+
 While you write in a row of a list or in a new card of a board, the screen does
 not reload, so nothing you have written is lost. What the others changed is
 shown as soon as you save or discard the row, or close the new card.
