@@ -55,8 +55,39 @@ Not in 19.0.1.6.3, found while porting (also shown first by a test that failed):
   `views/kanban/kanban_record_quick_create.js:38`), and a reload makes new
   groups. The board passes `isWriting`.
 
+## Taken from 19.0.1.6.4 (20.0.1.6.4, 27.12.2026)
+
+Each was first shown on core 20 by a test that failed.
+
+* What is ticked stays ticked. A reload makes new records and core copies only
+  the settings of the list, not `selected`
+  (`RelationalModel._createRoot`, `Record.setup`). The hook ticks them again in
+  `_createRoot`: `model.load()` ends only after `onRootLoaded`, where a board
+  with a progress bar waits for `read_progress_bar` (`useProgressBar`).
+* The box with the number of the ticked records reads the records of now. Core 20
+  still keeps the ones it was opened with (`SelectionBox.setup`), so its number
+  was old and "Unselect All" did nothing. Only the two views of the module get
+  their own box (`static components`), as the views of Documents (Enterprise) do;
+  every other screen keeps the one of core.
+* A range (Shift) begins at the record ticked last. Core 20 looks for the old
+  record: a board stops with an error (`KanbanRenderer.toggleRangeSelection`
+  reads `records[-1]`), a list ticks one row only
+  (`ListRenderer.toggleRecordSelection`).
+
+Not needed on 20, so left out:
+
+* The check of `model.isReady`: a view whose first load failed has nothing ticked.
+* "Read everything" when only the count of the chosen records fails for lack of a
+  connection: the next try reads whatever is shown (`shownMayBeCached`).
+
+The unsaved row, the new card and the group just being opened came from here and
+are in 20.0.1.6.3; 19.0.1.6.4 adds no case to them.
+
 What core 20 does by itself, so it is not repeated here:
 
+* It hides the search bar while something is ticked
+  (`views/list/list_controller.xml:31`, `views/kanban/kanban_controller.xml:77`).
+  The search panel on the left stays; a search from it begins with nothing ticked.
 * It reads from the cache only at the first load or without a connection
   (`noCache`, `relational_model.js:356`): only such a read is followed here.
 * The late answer of the first load does not overwrite a newer one: it is
@@ -68,6 +99,56 @@ What core 20 does by itself, so it is not repeated here:
 Different from 19: the option for a view that tries again by itself is
 `retriesItself: true`, and a view with its own `reload` is tried again without
 asking. In 19 it asks for it with `retriesLostConnection: true`.
+
+## Not in 19 yet
+
+Found by the review of 20.0.1.6.4 (27.12.2026), each shown first by a test that
+failed on 20. The code of 19.0.1.6.4 was read, not run.
+
+* "Unselect All" while the chosen records are counted again waits for the number,
+  and does not work while the count fails. Core asks for the number before it
+  unselects (`DynamicGroupList.selectDomain`). Now the number of before stays until
+  the new one is here, and the count is outside the mutex.
+  19: `use_bus_refresh.js:388-391`, the same.
+* The late count chose all records again after the user had unselected them.
+  19: `use_bus_refresh.js:390`, the same.
+* A range (Shift) began at the record clicked last also after a search or on another
+  page, where it is read anew. Now, as in core, only the clicked one is ticked there.
+  19: `list_refresh_view.js:20`, `kanban_refresh_view.js:39`, the same.
+* *Delete* and *Export* asked in a dialog, and a refresh behind it changed what they
+  were done with: a ticked record that had left the screen was not deleted, and when
+  none was left the export took the whole search. `chosen_records.js` keeps the
+  records of the moment they were chosen, as core does for *Archive*.
+  19: `list_refresh_view.js:7-12`, `kanban_refresh_view.js:8-19` leave both to core,
+  and core 19 reads the records late too (`useDeleteRecords` and
+  `useExportRecords`, `web/static/src/views/view_hook.js`).
+* The box was changed for every screen (`patch(SelectionBox.prototype)`).
+  19: `selection_box.js:13`, the same.
+* *Delete* or *Archive* confirmed while the connection is lost, after a refresh
+  behind the question: core 20 schedules it and unselects the records it was asked
+  for (`DynamicList._unselectAll`), and those on the screen stayed ticked. Now both
+  are unselected. 19 does not have this fault: its core schedules nothing
+  (`dynamic_list.js`), and the person gets the error of the lost connection.
+
+Already right in 19:
+
+* A search made while the chosen records are counted begins with nothing chosen
+  (`rootWithTicks` is emptied in `_createRoot`, `use_bus_refresh.js:264-267`).
+* A page left open does not gather the records of every refresh: 19 keeps the place
+  of the record clicked last as text (`placeOf`, `use_bus_refresh.js:47`). Here one
+  record is kept for each screen (`lastTicked`).
+* After a count that failed the next choice of all is counted again: 19 begins with
+  no number (`keepTicked`, `use_bus_refresh.js:64-68`). Here the number of before the
+  refresh is shown meanwhile and forgotten once the records are unselected.
+* After "Unselect All" a range begins at the record clicked last while it is on the
+  screen, with or without a refresh in between, as in core
+  (`list_refresh_view.js:20`, `kanban_refresh_view.js:39`).
+
+Left as in core, on 19 too: when all records of the search are chosen, *Delete*,
+*Archive* and *Export* take what the search finds when the person confirms
+(`DynamicList.getResIds`, `useExportRecords`), so a record that came behind the
+question is taken too. The box shows the search then ("All 3 selected"), not a list
+of records. Records ticked one by one are taken exactly as they were ticked.
 
 ## What the modules that use it must know
 

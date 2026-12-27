@@ -4,7 +4,7 @@
     "author": "Polimex Dev Team",
     "website": "https://polimex.co",
     "category": "Technical",
-    "version": "20.0.1.6.3",
+    "version": "20.0.1.6.4",
     "license": "LGPL-3",
     "depends": ["web", "bus", "web_hierarchy"],
     "data": [
@@ -13,6 +13,8 @@
     "assets": {
         "web.assets_backend": [
             "refresh_mixin/static/src/js/use_bus_refresh.js",
+            "refresh_mixin/static/src/js/selection_box.js",
+            "refresh_mixin/static/src/js/chosen_records.js",
             "refresh_mixin/static/src/js/list_refresh_view.js",
             "refresh_mixin/static/src/js/kanban_refresh_view.js",
         ],

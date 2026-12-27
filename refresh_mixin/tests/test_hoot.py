@@ -31,7 +31,7 @@ class TestScreensRefreshThemselves(HttpCase):
         for path in HOOT_FILES:
             with file_open(path) as test_file:
                 source = test_file.read()
-            # An indented test stands in a loop and runs for two screens.
+            # An indented test stands in a loop and runs twice.
             written += len(re.findall(r"^test\(", source, re.M))
             written += 2 * len(re.findall(r"^ +test\(", source, re.M))
         with self.assertLogs(__name__, level=logging.INFO) as logs:

@@ -2,7 +2,7 @@
 id: refresh_mixin
 title: Polimex Refresh Mixin
 module: refresh_mixin
-module_version: 20.0.1.6.3
+module_version: 20.0.1.6.4
 odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Refresh Mixin for Odoo models
 last_updated: '2026-12-27'
-source_digest: sha256:08268dcc88328a0407f9334106090811efaf3cc94ce8fb824d170ad94cca947b
+source_digest: sha256:66fbd309d5eb3ade3ead1d320fa742d37087ce6ae5917ae692a208ce4c2836c8
 depends:
 - web
 - bus
@@ -62,7 +62,7 @@ chunking:
 ---
 
 
-# Polimex Refresh Mixin - `refresh_mixin` v20.0.1.6.3
+# Polimex Refresh Mixin - `refresh_mixin` v20.0.1.6.4
 
 Refresh Mixin for Odoo models
 
@@ -74,7 +74,7 @@ Refresh Mixin for Odoo models
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `refresh_mixin`
-- **Version**: `20.0.1.6.3`
+- **Version**: `20.0.1.6.4`
 - **Category**: Technical
 - **License**: LGPL-3
 - **Author**: Polimex Dev Team
@@ -118,7 +118,23 @@ Usage
 There is nothing to press. Keep the list or the board open; the filters and
 the search stay as they are when it reloads. A list reloads when one of the
 records it shows is changed, or when a new record is created in one of the
-companies you work in.
+companies you work in. The records you have ticked stay ticked as long as they
+are on the screen.
+
+When you have chosen all records of the search with *Select all*, they stay chosen,
+also those on the other pages. A new record that matches the search is then chosen
+too, and the number above the list grows with it. After a new search nothing is
+chosen.
+
+*Delete*, *Archive* and *Export* go on with exactly the records that were ticked when
+you chose them in the menu, also when the screen reloads before you have answered.
+When all records of the search are chosen, they take everything the search finds at
+the moment you confirm, also a record that came after you opened the question.
+
+While you write in a row of a list or in a new card of a board, the screen does
+not reload, so nothing you have written is lost. What the others changed is
+shown as soon as you save or discard the row, or close the new card.
+
 Deleting a record does not refresh the open screens.
 
 Only employees who may read the records are told about a change. A portal user
@@ -294,7 +310,7 @@ No XML data records or cron jobs are declared by this module.
 Frontend files shipped by this module, by kind.
 
 
-**JS files** (4): `static/src/js/hierarchy_refresh_view.js`, `static/src/js/kanban_refresh_view.js`, `static/src/js/list_refresh_view.js`, `static/src/js/use_bus_refresh.js`
+**JS files** (6): `static/src/js/chosen_records.js`, `static/src/js/hierarchy_refresh_view.js`, `static/src/js/kanban_refresh_view.js`, `static/src/js/list_refresh_view.js`, `static/src/js/selection_box.js`, `static/src/js/use_bus_refresh.js`
 
 
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.assets_backend_lazy`, `web.assets_unit_tests` (tests only)
@@ -329,7 +345,11 @@ Visual assets shipped with the module.
 ## FAQ & Troubleshooting <a id='faq'></a>
 Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
-### From `git_log` (5)
+### From `git_log` (6)
+
+#### Fix: [FIX] refresh_mixin 20.0.1.6.3: опресняването не връща това, което ...
+
+Commit `23af9cb55e` (2026-12-27): [FIX] refresh_mixin 20.0.1.6.3: опресняването не връща това, което човек прави в момента, и не трие написаното от него
 
 #### Fix: [FIX] refresh_mixin 20.0.1.6.2: много отворени екрани не питат ...
 
@@ -355,6 +375,6 @@ Commit `b44350f777` (2025-12-19): [FIX] refresh_mixin: Add missing res_company m
 ## Source provenance <a id='provenance'></a>
 
 - Module: `refresh_mixin`
-- Source digest: `sha256:08268dcc88328a0407f9334106090811efaf3cc94ce8fb824d170ad94cca947b`
-- Generated at: `2026-12-27T14:38:35+00:00`
+- Source digest: `sha256:66fbd309d5eb3ade3ead1d320fa742d37087ce6ae5917ae692a208ce4c2836c8`
+- Generated at: `2026-12-27T17:29:13+00:00`
 - Generator: `polimex_module_knowledge`

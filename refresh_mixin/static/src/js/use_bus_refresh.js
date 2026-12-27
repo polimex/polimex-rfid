@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import {onPatched, onWillDestroy, untrack, useEffect, usePlugin, useScope} from "@odoo/owl";
+import {onPatched, onWillDestroy, toRaw, untrack, useEffect, usePlugin, useScope} from "@odoo/owl";
 import {ConnectionLostError} from "@web/core/network/rpc";
 import {OfflinePlugin} from "@web/core/offline/offline_plugin";
 import {browser} from "@web/core/browser/browser";
@@ -27,6 +27,110 @@ function copyGroups(groups) {
 }
 
 /**
+ * The records on the screen by their place: the groups each is in and its id. A
+ * reload makes new records; and grouped by a field with many values, the same
+ * record is on the screen several times.
+ */
+function recordsByPlace(list, path = [], places = new Map()) {
+    if (list.groups) {
+        for (const group of list.groups.filter(({isFolded}) => !isFolded)) {
+            recordsByPlace(group.list, [...path, group.value], places);
+        }
+    } else {
+        for (const record of list.records) {
+            places.set(JSON.stringify([...path, record.resId]), record);
+        }
+    }
+    return places;
+}
+
+/**
+ * The record ticked or unticked last on the screen of a model. A refresh puts there
+ * the one it read again: only the records of now are held, however many refreshes.
+ */
+const lastTicked = new WeakMap();
+
+/** Where a range (Shift) begins: at the record ticked last, if it is on the screen. */
+export function startOfRange(list) {
+    const last = lastTicked.get(toRaw(list.model));
+    return list.records.find(({id}) => id === last?.id) || null;
+}
+
+export function rememberTicked(list, record) {
+    lastTicked.set(toRaw(list.model), toRaw(record));
+}
+
+/**
+ * Without a connection core schedules what was asked for and unselects the records
+ * it was asked for (Delete, Archive). A refresh behind the question has put others
+ * on the screen: they are unselected with them.
+ */
+function unselectWithScreen(root) {
+    patch(root, {
+        _unselectAll() {
+            super._unselectAll();
+            this.model.root._unselectAll();
+        },
+    });
+}
+
+/**
+ * The number of the chosen records is from before the refresh. It is shown until they
+ * are counted again and forgotten once they are unselected, so the next choice of all
+ * counts them. Core asks the server for a number before it unselects too; here it
+ * does not, or "Unselect All" would wait for the server and fail with it.
+ */
+function showOldCount(root, count) {
+    root._nbRecordsMatchingDomain = count;
+    patch(root, {
+        selectDomain(value) {
+            return value
+                ? super.selectDomain(value)
+                : this.model.mutex.exec(() => this._selectDomain(value));
+        },
+        _selectDomain(value) {
+            super._selectDomain(value);
+            if (!value) {
+                this._nbRecordsMatchingDomain = null;
+            }
+        },
+    });
+}
+
+/**
+ * What the user has ticked stays ticked on the records read again; a record that
+ * has moved to another group is ticked there. A range begins where it did.
+ */
+function keepTicked(before, after) {
+    if (!before.records) {
+        return; // a form
+    }
+    if (before.isDomainSelected) {
+        after._selectDomain(true);
+        if (!after.isRecordCountTrustable) {
+            showOldCount(after, before.recordCount);
+        }
+    }
+    const last = lastTicked.get(toRaw(after.model));
+    const places = recordsByPlace(after);
+    for (const [place, record] of recordsByPlace(before)) {
+        const isLast = toRaw(record) === last;
+        if (!record.selected && !isLast) {
+            continue;
+        }
+        const again =
+            places.get(place) || after.records.find(({resId}) => resId === record.resId);
+        if (again && record.selected) {
+            again._toggleSelection(true);
+        }
+        if (isLast) {
+            rememberTicked(after, again);
+        }
+    }
+    unselectWithScreen(before);
+}
+
+/**
  * Subscribe a view controller to the `polimex.<resModel>` bus channel and reload
  * its model when records change or are created. Returns nothing - meant to be
  * called from a controller `setup()`.
@@ -49,7 +153,8 @@ function copyGroups(groups) {
  *
  * While the user writes in a row of a list or in a new card of a board nothing is
  * reloaded: that would throw away what is not saved yet. The reload comes once
- * the row is saved or discarded, the card closed.
+ * the row is saved or discarded, the card closed. The ticked records that are still
+ * on the screen stay ticked.
  *
  * A reload that found no connection is tried again by itself, later and later up
  * to MAX_RETRY_INTERVAL: nobody announces the change it was for a second time.
@@ -237,6 +342,17 @@ export function useBusRefresh({
                     }
                     return config;
                 },
+                // Before the new records are on the screen: what core does after
+                // that (onRootLoaded) may ask the server once more, or fail.
+                _createRoot() {
+                    const root = super._createRoot(...arguments);
+                    if (rootBeforeReload) {
+                        keepTicked(rootBeforeReload, root);
+                        // The next read may be a search: it begins with nothing.
+                        rootBeforeReload = null;
+                    }
+                    return root;
+                },
             })
         );
     }
@@ -379,6 +495,17 @@ export function useBusRefresh({
                 // The first load of the view failed; core shows no records
                 // before one has succeeded.
                 model.whenReady.resolve();
+            }
+            const {root} = model;
+            if (root?.isDomainSelected && root.isGrouped && root.count > root.limit) {
+                // Only the number, as _ensureCorrectRecordCount of core asks for it.
+                // Not in the mutex and nothing is chosen again: what the user does
+                // meanwhile, "Unselect All" first of all, neither waits nor is undone.
+                root._nbRecordsMatchingDomain = await model.orm.searchCount(
+                    root.resModel,
+                    root.domain,
+                    {limit: model.initialCountLimit}
+                );
             }
         } catch (error) {
             if (error instanceof ConnectionLostError && !retriesItself && isAlive()) {
