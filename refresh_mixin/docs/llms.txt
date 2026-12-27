@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Refresh Mixin for Odoo models
-last_updated: '2026-12-26'
-source_digest: sha256:f5c3122e34f9feca299d9408884d66a0e67cfabd8d4b7e3aa1898d8d688591b5
+last_updated: '2026-12-27'
+source_digest: sha256:08268dcc88328a0407f9334106090811efaf3cc94ce8fb824d170ad94cca947b
 companion_doc: llms-full.md
 ---
 

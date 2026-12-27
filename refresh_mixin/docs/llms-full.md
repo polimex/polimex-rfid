@@ -2,7 +2,7 @@
 id: refresh_mixin
 title: Polimex Refresh Mixin
 module: refresh_mixin
-module_version: 20.0.1.6.2
+module_version: 20.0.1.6.3
 odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Refresh Mixin for Odoo models
-last_updated: '2026-12-26'
-source_digest: sha256:f5c3122e34f9feca299d9408884d66a0e67cfabd8d4b7e3aa1898d8d688591b5
+last_updated: '2026-12-27'
+source_digest: sha256:08268dcc88328a0407f9334106090811efaf3cc94ce8fb824d170ad94cca947b
 depends:
 - web
 - bus
@@ -62,7 +62,7 @@ chunking:
 ---
 
 
-# Polimex Refresh Mixin - `refresh_mixin` v20.0.1.6.2
+# Polimex Refresh Mixin - `refresh_mixin` v20.0.1.6.3
 
 Refresh Mixin for Odoo models
 
@@ -74,7 +74,7 @@ Refresh Mixin for Odoo models
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `refresh_mixin`
-- **Version**: `20.0.1.6.2`
+- **Version**: `20.0.1.6.3`
 - **Category**: Technical
 - **License**: LGPL-3
 - **Author**: Polimex Dev Team
@@ -176,6 +176,26 @@ Any other view calls the hook in the ``setup()`` of its controller:
   screen reloads at most once in two seconds and waits up to one second more
   before each reload, a different time on every screen: many open screens hear
   the same change at once and must not all ask the server at once.
+
+On a list or a board that refreshes meanwhile, the page turned to, the order
+chosen, the groups or columns opened or folded and the card moved to another
+column stay. The change is read once more after them.
+
+While a row of a list is being edited the list does not refresh, and neither does
+a board while a new card is written in a column, so nothing written is lost. The
+change is shown as soon as the row is saved or discarded, or the new card closed.
+A view of your own where people write tells it with ``isWriting``, a function
+that reads a state of OWL (a proxy or a signal), so its end is noticed at once::
+
+    useBusRefresh({
+        resModel: this.props.resModel,
+        model: this.model,
+        isWriting: () => this.state.isWriting,
+    });
+
+The answer of a reload that began before the writing is dropped by itself only on
+a list or a board. Any other view, and one with a ``reload`` of its own, ignores
+such an answer itself.
 
 A reload that finds no connection to the server is tried again by itself, at
 growing intervals of up to a minute, so the screen catches up when the server is
@@ -309,7 +329,11 @@ Visual assets shipped with the module.
 ## FAQ & Troubleshooting <a id='faq'></a>
 Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
-### From `git_log` (4)
+### From `git_log` (5)
+
+#### Fix: [FIX] refresh_mixin 20.0.1.6.2: много отворени екрани не питат ...
+
+Commit `ecc66cb177` (2026-12-26): [FIX] refresh_mixin 20.0.1.6.2: много отворени екрани не питат сървъра в един миг
 
 #### Fix: [FIX] refresh layer: camera events never refreshed the realtime ...
 
@@ -331,6 +355,6 @@ Commit `b44350f777` (2025-12-19): [FIX] refresh_mixin: Add missing res_company m
 ## Source provenance <a id='provenance'></a>
 
 - Module: `refresh_mixin`
-- Source digest: `sha256:f5c3122e34f9feca299d9408884d66a0e67cfabd8d4b7e3aa1898d8d688591b5`
-- Generated at: `2026-12-26T15:50:46+00:00`
+- Source digest: `sha256:08268dcc88328a0407f9334106090811efaf3cc94ce8fb824d170ad94cca947b`
+- Generated at: `2026-12-27T14:38:35+00:00`
 - Generator: `polimex_module_knowledge`

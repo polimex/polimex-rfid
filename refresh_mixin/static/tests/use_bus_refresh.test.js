@@ -3,7 +3,7 @@
 import {describe, expect, test} from "@odoo/hoot";
 import {advanceTime, animationFrame, freezeTime} from "@odoo/hoot-mock";
 import {ConnectionLostError} from "@web/core/network/rpc";
-import {KeepLast} from "@web/core/utils/concurrency";
+import {KeepLast, Mutex} from "@web/core/utils/concurrency";
 import {Component, proxy, t, useProps, xml} from "@odoo/owl";
 import {
     mockOffline,
@@ -37,6 +37,7 @@ class HostComponent extends Component {
         // At once, unless a test is about the waiting itself.
         minInterval: t.number().optional(0),
         reload: t.any().optional(),
+        retriesItself: t.boolean().optional(),
     });
     setup() {
         useBusRefresh({
@@ -45,6 +46,7 @@ class HostComponent extends Component {
             reloadOnAnyChange: this.props.reloadOnAnyChange,
             minInterval: this.props.minInterval,
             reload: this.props.reload,
+            retriesItself: this.props.retriesItself,
         });
     }
 }
@@ -824,4 +826,258 @@ test("a screen closed while it waits leaves no timer behind", async () => {
     expect(waiting.size).toBe(0);
     await advanceTime(20000);
     expect.verifySteps([]);
+});
+
+test("a change of a record the first load did not bring reads nothing", async () => {
+    const sendNotice = mockBusService();
+    const model = new KeepLastModel();
+    let isReady = false;
+    model.isReady = () => isReady;
+    model.whenReady = {resolve: () => (isReady = true)};
+    model.root = {records: []};
+    await mountWithCleanup(HostComponent, {
+        props: {resModel: "hr.rfid.card", model},
+    });
+
+    model.load().then(() => {
+        model.root = {records: [{resId: 11}]};
+        model.whenReady.resolve();
+    });
+    sendNotice("polimex.hr.rfid.card.record_changed", {record_ids: [99]});
+    await model.answerAll();
+    expect(model.loadCount).toBe(1);
+});
+
+test("a reload replaced by a search that hides the record is not repeated", async () => {
+    const sendNotice = mockBusService();
+    const model = new KeepLastModel();
+    await mountWithCleanup(HostComponent, {
+        props: {resModel: "hr.rfid.card", model},
+    });
+
+    sendNotice("polimex.hr.rfid.card.record_changed", {record_ids: [12]});
+    await animationFrame();
+    model.load().then(() => (model.root = {records: [{resId: 5}]}));
+    await model.answerAll();
+    expect(model.loadCount).toBe(2);
+});
+
+test("a page turned after the reload is on the screen does not repeat it", async () => {
+    // Core still finishes the load: a board reads its progress bars then.
+    const sendNotice = mockBusService();
+    const finished = Promise.withResolvers();
+    class RecordsModel extends KeepLastModel {
+        mutex = new Mutex();
+        _getNextConfig = () => ({});
+        _updateConfig() {}
+        async load() {
+            await super.load();
+            this.root = {records: [{resId: 11}, {resId: 12}]};
+            await finished.promise;
+        }
+    }
+    const model = new RecordsModel();
+    await mountWithCleanup(HostComponent, {
+        props: {resModel: "hr.rfid.card", model},
+    });
+
+    sendNotice("polimex.hr.rfid.card.record_changed", {record_ids: [12]});
+    await animationFrame();
+    await model.answerAll();
+    await model.mutex.exec(() => model._updateConfig());
+    finished.resolve();
+    await animationFrame();
+    expect(model.loadCount).toBe(1);
+});
+
+test("a row opened while the reload waits is not lost, then it is read at once", async () => {
+    const sendNotice = mockBusService();
+    patchWithCleanup(Math, {random: () => 0.5});
+    const model = new FakeModel();
+    model.mutex = new Mutex();
+    const screen = proxy({drawn: 1});
+    class ListComponent extends Component {
+        static template = xml`<div class="host" t-out="this.screen.drawn"/>`;
+        setup() {
+            this.screen = screen;
+            useBusRefresh({resModel: "hr.rfid.card", model});
+        }
+    }
+    await mountWithCleanup(ListComponent);
+    const saving = Promise.withResolvers();
+    model.mutex.exec(() => saving.promise);
+    sendNotice("polimex.hr.rfid.card.record_changed", {record_ids: [12]});
+    await advanceTime(500);
+    model.root.editedRecord = model.root.records[0];
+    saving.resolve();
+    await advanceTime(5000);
+    expect.verifySteps([]);
+
+    model.root.editedRecord = null;
+    screen.drawn++;
+    await animationFrame();
+    await animationFrame();
+    expect.verifySteps(["load"]);
+});
+
+test("a branch opened while a view reloads in its own way does not stop it", async () => {
+    const sendNotice = mockBusService();
+    const model = new KeepLastModel();
+    model.mutex = new Mutex();
+    await mountWithCleanup(HostComponent, {
+        props: {
+            resModel: "hr.rfid.card",
+            model,
+            reload: (recordIds) => {
+                expect.step(JSON.stringify(recordIds));
+                return model.load();
+            },
+        },
+    });
+
+    sendNotice("polimex.hr.rfid.card.record_changed", {record_ids: [12]});
+    await expect.waitForSteps(["[12]"]);
+    await model.mutex.exec(() => {});
+    await model.answerAll();
+    await animationFrame();
+    expect.verifySteps([]);
+});
+
+test("a view with its own reload gets the same ids after a replaced one", async () => {
+    const sendNotice = mockBusService();
+    const model = new KeepLastModel();
+    await mountWithCleanup(HostComponent, {
+        props: {
+            resModel: "hr.rfid.card",
+            model,
+            reload: (recordIds) => {
+                expect.step(JSON.stringify(recordIds));
+                return model.load();
+            },
+        },
+    });
+
+    sendNotice("polimex.hr.rfid.card.record_changed", {record_ids: [12]});
+    await expect.waitForSteps(["[12]"]);
+    model.load();
+    await model.answerAll();
+    await expect.waitForSteps(["[12]"]);
+    await model.answerAll();
+});
+
+test("a view that tries again by itself is not read twice", async () => {
+    expect.errors(1);
+    const sendNotice = mockBusService();
+    await mountWithCleanup(HostComponent, {
+        props: {
+            resModel: "fleet.vehicle",
+            model: new FakeModel(),
+            retriesItself: true,
+            reload: async () => {
+                expect.step("reload");
+                throw new ConnectionLostError("/web/dataset/call_kw");
+            },
+        },
+    });
+    sendNotice("polimex.fleet.vehicle.record_changed", {record_ids: [1]});
+    await expect.waitForSteps(["reload"]);
+    await advanceTime(120000);
+    expect.verifySteps([]);
+    expect.verifyErrors([/couldn't be established/]);
+});
+
+/** Answers its first load from what core kept, as RelationalModel does. */
+class CachedModel extends FakeModel {
+    isOpened = false;
+    _getCacheParams() {
+        const noCache = this.isOpened;
+        this.isOpened = true;
+        return {noCache, callback: async () => expect.step("server answered")};
+    }
+    async load() {
+        const params = this._getCacheParams();
+        if (params.noCache) {
+            params.callback();
+        } else {
+            this.serverAnswers = params.callback;
+        }
+        await super.load();
+    }
+}
+
+test("a list opened from the cache is read again until the server has answered", async () => {
+    const sendNotice = mockBusService();
+    const model = new CachedModel();
+    await mountWithCleanup(HostComponent, {
+        props: {resModel: "hr.rfid.card", model},
+    });
+    const notify = (id) =>
+        sendNotice("polimex.hr.rfid.card.record_changed", {record_ids: [id]});
+
+    await model.load();
+    await expect.waitForSteps(["load"]);
+    notify(5); // new since the last visit
+    await expect.waitForSteps(["server answered", "load"]);
+    notify(5); // that was the answer of the server
+    await animationFrame();
+    expect.verifySteps([]);
+
+    model.isOpened = false;
+    await model.load();
+    await model.serverAnswers();
+    expect.verifySteps(["load", "server answered"]);
+    notify(5);
+    await animationFrame();
+    expect.verifySteps([]);
+});
+
+test("a search that failed on a list from the server does not make it read all", async () => {
+    const sendNotice = mockBusService();
+    const model = new CachedModel();
+    let isBroken = false;
+    const loadCached = model.load;
+    model.load = async function () {
+        if (isBroken) {
+            this._getCacheParams();
+            throw new Error("no answer");
+        }
+        await loadCached.call(this);
+    };
+    await mountWithCleanup(HostComponent, {
+        props: {resModel: "hr.rfid.card", model},
+    });
+
+    await model.load();
+    await model.serverAnswers();
+    isBroken = true;
+    await model.load().catch((error) => expect.step(error.message));
+    isBroken = false;
+    expect.verifySteps(["load", "server answered", "no answer"]);
+    sendNotice("polimex.hr.rfid.card.record_changed", {record_ids: [5]});
+    await animationFrame();
+    expect.verifySteps([]);
+});
+
+test("a list from the cache whose search failed is still read again", async () => {
+    const sendNotice = mockBusService();
+    const model = new CachedModel();
+    let isBroken = false;
+    const loadCached = model.load;
+    model.load = async function () {
+        if (isBroken) {
+            isBroken = false;
+            throw new Error("no answer");
+        }
+        await loadCached.call(this);
+    };
+    await mountWithCleanup(HostComponent, {
+        props: {resModel: "hr.rfid.card", model},
+    });
+
+    await model.load();
+    isBroken = true;
+    await model.load().catch((error) => expect.step(error.message));
+    expect.verifySteps(["load", "no answer"]);
+    sendNotice("polimex.hr.rfid.card.record_changed", {record_ids: [5]});
+    await expect.waitForSteps(["server answered", "load"]);
 });

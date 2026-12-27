@@ -1,9 +1,10 @@
 /** @odoo-module **/
 
-import {onWillDestroy, usePlugin, useScope} from "@odoo/owl";
+import {onPatched, onWillDestroy, untrack, useEffect, usePlugin, useScope} from "@odoo/owl";
 import {ConnectionLostError} from "@web/core/network/rpc";
 import {OfflinePlugin} from "@web/core/offline/offline_plugin";
 import {browser} from "@web/core/browser/browser";
+import {delay} from "@web/core/utils/concurrency";
 import {patch} from "@web/core/utils/patch";
 import {useService} from "@web/core/utils/hooks";
 import {user} from "@web/core/user";
@@ -11,6 +12,19 @@ import {user} from "@web/core/user";
 const DEFAULT_INTERVAL = 2000;
 const DEFAULT_SPREAD = 1000;
 const MAX_RETRY_INTERVAL = 60000;
+
+/** The settings of the groups of a list, at every level. */
+function copyGroups(groups) {
+    return Object.fromEntries(
+        Object.entries(groups).map(([value, group]) => {
+            const list = {...group.list};
+            if (list.groups) {
+                list.groups = copyGroups(list.groups);
+            }
+            return [value, {...group, list}];
+        })
+    );
+}
 
 /**
  * Subscribe a view controller to the `polimex.<resModel>` bus channel and reload
@@ -29,6 +43,14 @@ const MAX_RETRY_INTERVAL = 60000;
  * more, different for every screen: all of them hear the same notice at once and
  * must not all ask the server at once.
  *
+ * On a list or a board without a `reload` of its own, what the user does
+ * meanwhile wins: a reload that began before a page was turned, an order chosen,
+ * a group opened or a card moved is forgotten and asked for once more.
+ *
+ * While the user writes in a row of a list or in a new card of a board nothing is
+ * reloaded: that would throw away what is not saved yet. The reload comes once
+ * the row is saved or discarded, the card closed.
+ *
  * A reload that found no connection is tried again by itself, later and later up
  * to MAX_RETRY_INTERVAL: nobody announces the change it was for a second time.
  * Until the server answers nothing is read: without a connection core answers a
@@ -45,6 +67,13 @@ const MAX_RETRY_INTERVAL = 60000;
  *    (before any await), so a search that replaces the load is noticed.
  *  - retriesItself: true for a view that already tries again after a lost
  *    connection.
+ *
+ * Option of a view where the user writes outside the records of the model:
+ *  - isWriting(): true while a reload would throw away what is not saved. It
+ *    reads a state of OWL (a proxy or a signal), so its end is noticed by itself.
+ *    A reload already on its way is forgotten only when it loads a model with a
+ *    `root` (list, board): any other view, and one with a `reload` of its own,
+ *    ignores such an answer by itself.
  */
 export function useBusRefresh({
     resModel,
@@ -53,6 +82,7 @@ export function useBusRefresh({
     minInterval,
     reload = null,
     retriesItself = false,
+    isWriting = () => false,
 }) {
     const scope = useScope();
     // Who chose an interval decided how often: nothing is added to it.
@@ -71,6 +101,13 @@ export function useBusRefresh({
     let lostConnections = 0;
     // Without a connection the search too is answered from core's cache.
     let shownMayBeCached = false;
+    // Core opens a view with what it kept from the last visit, and shows the
+    // answer of the server when it comes: this is the one still on its way.
+    let answerAfterCache = null;
+    // The records on the screen while a reload reads, until its data takes
+    // their place.
+    let rootBeforeReload = null;
+    let gaveWay = false;
 
     const isAlive = () => !scope.isDestroyed();
 
@@ -88,16 +125,65 @@ export function useBusRefresh({
         lastRead = {isLoad, landed: null, replaced: promise, markReplaced: resolve};
         return lastRead;
     };
+
+    // What the user does on the records of the screen (a page turned, a group
+    // opened, a row saved) is no load of the model: core does it in the mutex or
+    // in _updateConfig. It matters only as long as these records are there.
+    const ongoing = new Set();
+    let loadLanded = Promise.withResolvers();
+    const follow = async (action) => {
+        const {promise, resolve} = Promise.withResolvers();
+        const work = {root: model.root, ended: promise};
+        ongoing.add(work);
+        try {
+            return await action();
+        } finally {
+            ongoing.delete(work);
+            resolve();
+        }
+    };
+
     const unpatches = [
         patch(model, {
             load(...args) {
                 const read = startRead(true);
                 shownMayBeCached ||= offline.isOffline();
+                const answerBefore = answerAfterCache;
                 read.landed = super.load(...args);
+                Promise.resolve(read.landed).then(
+                    () => {
+                        if (answerAfterCache === answerBefore) {
+                            answerAfterCache = null;
+                        }
+                        loadLanded.resolve();
+                        loadLanded = Promise.withResolvers();
+                    },
+                    () => {} // what is on the screen is still from the cache
+                );
                 return read.landed;
             },
         }),
     ];
+    if (model._getCacheParams) {
+        unpatches.push(
+            patch(model, {
+                _getCacheParams() {
+                    const params = super._getCacheParams(...arguments);
+                    if (!params || params.noCache) {
+                        return params;
+                    }
+                    const callback = async (...answer) => {
+                        await params.callback(...answer);
+                        if (answerAfterCache === callback) {
+                            answerAfterCache = null;
+                        }
+                    };
+                    answerAfterCache = callback;
+                    return {...params, callback};
+                },
+            })
+        );
+    }
     if (model.keepLast) {
         // Counting the records or opening a branch of a hierarchy also
         // replaces the read before it.
@@ -116,6 +202,48 @@ export function useBusRefresh({
         );
     }
 
+    // A reload that began before the user did something would bring the old page,
+    // the closed group or the card back.
+    const giveWay = () => {
+        if (rootBeforeReload && model.root === rootBeforeReload) {
+            rootBeforeReload = null;
+            gaveWay = true;
+            model.keepLast.add(Promise.resolve());
+        }
+    };
+    if (model.mutex) {
+        unpatches.push(
+            patch(model.mutex, {
+                exec() {
+                    giveWay();
+                    return follow(() => super.exec(...arguments));
+                },
+            })
+        );
+    }
+    if (model._updateConfig) {
+        unpatches.push(
+            patch(model, {
+                _updateConfig() {
+                    giveWay();
+                    return follow(() => super._updateConfig(...arguments));
+                },
+                // Core writes into the groups which of them are open as soon as
+                // the answer is here, also when the answer is then forgotten.
+                _getNextConfig() {
+                    const config = super._getNextConfig(...arguments);
+                    if (rootBeforeReload && config.groups) {
+                        config.groups = copyGroups(config.groups);
+                    }
+                    return config;
+                },
+            })
+        );
+    }
+
+    // Only a list has a record being edited.
+    const isUnsaved = () => Boolean(model.root?.editedRecord) || isWriting();
+
     // Asked when the reload is about to start, after the reads on their way have
     // landed: until then the model holds the records of the search before.
     const isShown = (ids) => {
@@ -125,6 +253,7 @@ export function useBusRefresh({
             reloadOnAnyChange ||
             previousFailed ||
             shownMayBeCached ||
+            Boolean(answerAfterCache) ||
             // The first load of the view failed: nothing is on the screen yet.
             model.isReady?.() === false ||
             !shown ||
@@ -135,11 +264,11 @@ export function useBusRefresh({
     const isReplaced = ({replaced}, reloaded) =>
         Promise.race([Promise.resolve(reloaded).then(() => false), replaced]);
 
-    const runAfter = (delay) => {
+    const runAfter = (milliseconds) => {
         holdBack = browser.setTimeout(() => {
             holdBack = null;
             run();
-        }, delay);
+        }, milliseconds);
     };
 
     const runAfterLostConnection = () => {
@@ -150,8 +279,10 @@ export function useBusRefresh({
         runAfter(Math.max(interval, Math.min(later, MAX_RETRY_INTERVAL)));
     };
 
+    const waitsForServer = () => !retriesItself && offline.isOffline();
+
     const isServerAway = async () => {
-        if (!retriesItself && offline.isOffline()) {
+        if (waitsForServer()) {
             shownMayBeCached = true;
             await offline.checkConnection();
             return offline.isOffline();
@@ -160,12 +291,24 @@ export function useBusRefresh({
     };
 
     // Whatever is already on its way lands first, so the reload starts from
-    // what the user asked for last.
+    // what the user asked for last. A load that lands takes other records to the
+    // screen: what was still going on with the old ones is not waited for.
     const readsLanded = async () => {
-        for (let read = null; read !== lastRead; ) {
+        let read = null;
+        let onTheseRecords = [];
+        do {
             read = lastRead;
-            await Promise.allSettled([Promise.race([read.landed, read.replaced])]);
-        }
+            if (read) {
+                await Promise.allSettled([Promise.race([read.landed, read.replaced])]);
+            }
+            onTheseRecords = [...ongoing].filter(({root}) => root === model.root);
+            if (onTheseRecords.length) {
+                const ended = onTheseRecords.map((work) => work.ended);
+                await Promise.race([Promise.all(ended), loadLanded.promise]);
+                // Core marks a group as open only after its records are here.
+                await delay(0);
+            }
+        } while (read !== lastRead || onTheseRecords.length);
     };
 
     const run = async () => {
@@ -177,19 +320,17 @@ export function useBusRefresh({
             runAfter(Math.random() * spread);
             return;
         }
+        if (isUnsaved()) {
+            return; // goes on at its end, at once: the spread is over
+        }
         spreadIsOver = false;
         running = true;
         const hadFailed = previousFailed;
         let recordIds = null;
         try {
             // The connection may be lost by the very read that is waited for,
-            // and a read may start while the server is asked.
-            for (let read = undefined; read !== lastRead; ) {
-                await readsLanded();
-                if (!isAlive()) {
-                    return;
-                }
-                read = lastRead;
+            // and the user may go on while the server is asked.
+            do {
                 const isAway = await isServerAway();
                 if (!isAlive()) {
                     return;
@@ -198,6 +339,14 @@ export function useBusRefresh({
                     runAfterLostConnection();
                     return;
                 }
+                await readsLanded();
+                if (!isAlive()) {
+                    return;
+                }
+            } while (waitsForServer());
+            if (isUnsaved()) {
+                spreadIsOver = true; // a row was opened meanwhile
+                return;
             }
             if (!wanted.everything && !isShown(wanted.ids)) {
                 wanted = null;
@@ -210,13 +359,17 @@ export function useBusRefresh({
             }
             previousFailed = true;
             const before = lastRead;
+            rootBeforeReload = reload ? null : model.root;
+            gaveWay = false;
             const reloaded = reload ? reload(recordIds) : model.load();
             if (lastRead === before) {
                 await reloaded;
             } else if (await isReplaced(lastRead, reloaded)) {
-                // Its data never came: once more, after the read that won.
+                // Its data never came: once more, after the read that won. What
+                // it gave way to read only a part of the screen, or nothing: the
+                // record may be out of sight now and still belong on it.
                 previousFailed = hadFailed;
-                request(recordIds);
+                request(gaveWay ? null : recordIds);
                 return;
             }
             previousFailed = false;
@@ -236,11 +389,25 @@ export function useBusRefresh({
             throw error;
         } finally {
             running = false;
+            rootBeforeReload = null;
             if (isAlive()) {
                 run();
             }
         }
     };
+
+    // The view is drawn again when the row is saved or discarded.
+    onPatched(() => {
+        run();
+    });
+    // What is opened while a reload reads is not in what it brings.
+    useEffect(() => {
+        if (isWriting()) {
+            giveWay();
+        } else {
+            untrack(run);
+        }
+    });
 
     /** @param {number[]|null} recordIds null: read everything */
     const request = (recordIds) => {

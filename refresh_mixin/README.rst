@@ -90,6 +90,26 @@ Any other view calls the hook in the ``setup()`` of its controller:
   before each reload, a different time on every screen: many open screens hear
   the same change at once and must not all ask the server at once.
 
+On a list or a board that refreshes meanwhile, the page turned to, the order
+chosen, the groups or columns opened or folded and the card moved to another
+column stay. The change is read once more after them.
+
+While a row of a list is being edited the list does not refresh, and neither does
+a board while a new card is written in a column, so nothing written is lost. The
+change is shown as soon as the row is saved or discarded, or the new card closed.
+A view of your own where people write tells it with ``isWriting``, a function
+that reads a state of OWL (a proxy or a signal), so its end is noticed at once::
+
+    useBusRefresh({
+        resModel: this.props.resModel,
+        model: this.model,
+        isWriting: () => this.state.isWriting,
+    });
+
+The answer of a reload that began before the writing is dropped by itself only on
+a list or a board. Any other view, and one with a ``reload`` of its own, ignores
+such an answer itself.
+
 A reload that finds no connection to the server is tried again by itself, at
 growing intervals of up to a minute, so the screen catches up when the server is
 back even if nothing else changes. A view that already does this on its own
