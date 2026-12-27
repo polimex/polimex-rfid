@@ -7,7 +7,7 @@ audience:
 - user
 summary: Refresh Mixin for Odoo models
 last_updated: '2026-12-27'
-source_digest: sha256:3f933137e2f7772f13e4c78b9098180cd8976e36183a5e16750fbefd6bc31fd3
+source_digest: sha256:4a3974595ec8fa4bc01e8b4582207ea9a2a358a59f7d29e93c2c41cef2361dc0
 companion_doc: llms-full.md
 ---
 
@@ -54,7 +54,13 @@ A record that belongs to no company does not refresh anything.
 There is nothing to press. Keep the list or the board open; the filters and
 the search stay as they are when it reloads. A list reloads when one of the
 records it shows is changed, or when a new record is created in one of the
-companies you work in.
+companies you work in. The records you have ticked stay ticked as long as they
+are on the screen.
+
+While you write in a row of a list or in a new card of a board, the screen does
+not reload, so nothing you have written is lost. What the others changed is
+shown as soon as you save or discard the row, or close the new card.
+
 Deleting a record does not refresh the open screens.
 
 Only employees who may read the records are told about a change. A portal user

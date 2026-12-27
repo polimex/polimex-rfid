@@ -31,7 +31,13 @@ Usage
 There is nothing to press. Keep the list or the board open; the filters and
 the search stay as they are when it reloads. A list reloads when one of the
 records it shows is changed, or when a new record is created in one of the
-companies you work in.
+companies you work in. The records you have ticked stay ticked as long as they
+are on the screen.
+
+While you write in a row of a list or in a new card of a board, the screen does
+not reload, so nothing you have written is lost. What the others changed is
+shown as soon as you save or discard the row, or close the new card.
+
 Deleting a record does not refresh the open screens.
 
 Only employees who may read the records are told about a change. A portal user
@@ -92,3 +98,8 @@ Any other view calls the hook in the ``setup()`` of its controller:
 * A reload that found no connection is tried again after 2, 4, 8 seconds and so
   on, up to once a minute, until the server answers. A view with its own
   ``reload`` asks for it with ``retriesLostConnection: true``.
+* A view of your own where people write outside the rows of a list says so with
+  ``isWriting: () => this.state.isWriting``, a function that reads a state of
+  the component (``useState``), so that the end of the writing is noticed. A
+  view with its own ``reload`` ignores by itself the answer of a reload that
+  began before the writing.

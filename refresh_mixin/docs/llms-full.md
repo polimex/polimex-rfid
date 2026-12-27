@@ -2,7 +2,7 @@
 id: refresh_mixin
 title: Polimex Refresh Mixin
 module: refresh_mixin
-module_version: 19.0.1.6.3
+module_version: 19.0.1.6.4
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Refresh Mixin for Odoo models
 last_updated: '2026-12-27'
-source_digest: sha256:3f933137e2f7772f13e4c78b9098180cd8976e36183a5e16750fbefd6bc31fd3
+source_digest: sha256:4a3974595ec8fa4bc01e8b4582207ea9a2a358a59f7d29e93c2c41cef2361dc0
 depends:
 - web
 - bus
@@ -62,7 +62,7 @@ chunking:
 ---
 
 
-# Polimex Refresh Mixin - `refresh_mixin` v19.0.1.6.3
+# Polimex Refresh Mixin - `refresh_mixin` v19.0.1.6.4
 
 Refresh Mixin for Odoo models
 
@@ -74,7 +74,7 @@ Refresh Mixin for Odoo models
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `refresh_mixin`
-- **Version**: `19.0.1.6.3`
+- **Version**: `19.0.1.6.4`
 - **Category**: Technical
 - **License**: LGPL-3
 - **Author**: Polimex Team <software@polimex.co>
@@ -118,7 +118,13 @@ Usage
 There is nothing to press. Keep the list or the board open; the filters and
 the search stay as they are when it reloads. A list reloads when one of the
 records it shows is changed, or when a new record is created in one of the
-companies you work in.
+companies you work in. The records you have ticked stay ticked as long as they
+are on the screen.
+
+While you write in a row of a list or in a new card of a board, the screen does
+not reload, so nothing you have written is lost. What the others changed is
+shown as soon as you save or discard the row, or close the new card.
+
 Deleting a record does not refresh the open screens.
 
 Only employees who may read the records are told about a change. A portal user
@@ -179,6 +185,11 @@ Any other view calls the hook in the ``setup()`` of its controller:
 * A reload that found no connection is tried again after 2, 4, 8 seconds and so
   on, up to once a minute, until the server answers. A view with its own
   ``reload`` asks for it with ``retriesLostConnection: true``.
+* A view of your own where people write outside the rows of a list says so with
+  ``isWriting: () => this.state.isWriting``, a function that reads a state of
+  the component (``useState``), so that the end of the writing is noticed. A
+  view with its own ``reload`` ignores by itself the answer of a reload that
+  began before the writing.
 
 
 ## Installation & Configuration <a id='install'></a>
@@ -272,7 +283,7 @@ No XML data records or cron jobs are declared by this module.
 Frontend files shipped by this module, by kind.
 
 
-**JS files** (4): `static/src/js/hierarchy_refresh_view.js`, `static/src/js/kanban_refresh_view.js`, `static/src/js/list_refresh_view.js`, `static/src/js/use_bus_refresh.js`
+**JS files** (5): `static/src/js/hierarchy_refresh_view.js`, `static/src/js/kanban_refresh_view.js`, `static/src/js/list_refresh_view.js`, `static/src/js/selection_box.js`, `static/src/js/use_bus_refresh.js`
 
 
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.assets_backend_lazy`, `web.assets_unit_tests` (tests only)
@@ -329,6 +340,6 @@ Commit `b44350f777` (2025-12-19): [FIX] refresh_mixin: Add missing res_company m
 ## Source provenance <a id='provenance'></a>
 
 - Module: `refresh_mixin`
-- Source digest: `sha256:3f933137e2f7772f13e4c78b9098180cd8976e36183a5e16750fbefd6bc31fd3`
-- Generated at: `2026-12-27T11:35:51+00:00`
+- Source digest: `sha256:4a3974595ec8fa4bc01e8b4582207ea9a2a358a59f7d29e93c2c41cef2361dc0`
+- Generated at: `2026-12-27T15:01:56+00:00`
 - Generator: `polimex_module_knowledge`
