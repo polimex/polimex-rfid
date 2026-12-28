@@ -352,6 +352,11 @@ class WaitingCase(CameraCase):
     def setUp(self):
         super().setUp()
         self.start = fields.Datetime.now().replace(microsecond=0)
+        # The clock stands still: a second that passes before the first plate is
+        # sent would put the next try after the "minute later" of the test.
+        clock = freeze_time(self.start)
+        clock.start()
+        self.addCleanup(clock.stop)
         muted = mute_logger(
             "odoo.addons.polimex_ip_cam.helpers.camera_api",
             "odoo.addons.polimex_ip_cam.models.cctv_camera",
