@@ -5282,6 +5282,15 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid_hardware_import/models/reader.py:0
 msgid ""
+"it is new and works only after it gets an administrator password; set the "
+"password on the module's own page, enter it on the module's row and check it"
+" again"
+msgstr ""
+
+#. module: hr_rfid_hardware_import
+#. odoo-python
+#: code:addons/hr_rfid_hardware_import/models/reader.py:0
+msgid ""
 "it kept answering for another command; another program may be talking to the"
 " module at the same time. Stop it and read the module again"
 msgstr ""

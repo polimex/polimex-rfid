@@ -407,6 +407,55 @@ class HrRfidDoor(models.Model):
             return result
         return None
 
+    @api.model
+    def _why_it_failed(self, command):
+        """The reason a command Odoo handed over itself is already closed as
+        failed, or nothing: a module Odoo reaches answers before the button is done."""
+        command = command and command.sudo()
+        if not command or command.status != 'Failure':
+            return None
+        errors = dict(command._fields['error']._description_selection(self.env))
+        return errors.get(command.error) or errors['-1']
+
+    def _failed_at_once(self, command, not_done, not_known):
+        """The warning about a command that failed, or nothing.
+
+        :param not_done: the title when the door surely stayed as it was
+        :param not_known: the title when no good answer came: it may have moved
+        """
+        reason = self._why_it_failed(command)
+        if not reason:
+            return None
+        return self.balloon_warning_sticky(
+            title=not_known if self._may_have_moved(command) else not_done,
+            message=f'{reason}. {self._who_can_put_it_right()}'.strip(),
+            links=self._links_to(command)
+        )
+
+    @api.model
+    def _may_have_moved(self, command):
+        """Whether it is not known if the controller did what it was told."""
+        return command.sudo().error in polimex.ERRORS_OUTCOME_UNKNOWN
+
+    @api.model
+    def _who_can_put_it_right(self):
+        """A guard opens doors but sees neither the commands nor the modules."""
+        if self.env['hr.rfid.command'].has_access('read'):
+            return ''
+        return self.env._('Tell the administrator of the access control system.')
+
+    @api.model
+    def _links_to(self, command):
+        """The link to a command, for a person who may open it."""
+        if not command or not self.env['hr.rfid.command'].has_access('read'):
+            return None
+        return [{
+            'label': command.name,
+            'model': 'hr.rfid.command',
+            'res_id': command.id,
+            'action': 'hr_rfid.hr_rfid_command_action'
+        }]
+
     def _waits_for_the_module_message(self):
         """What the operator is told when the command waits for the module."""
         return self.env._(
@@ -450,6 +499,10 @@ class HrRfidDoor(models.Model):
         cmd_id = self._command_of(self.controller_id.with_context(rfid_output_once=True).change_output_state(
             self.lock_output, 1, self.lock_time))
         self.log_door_change(1, self.lock_time, cmd_id)
+        failed = self._failed_at_once(
+            cmd_id, self.env._('The door was not opened'), self.env._('Check the door: it may not be opened'))
+        if failed:
+            return failed
         webstack = self.controller_id.webstack_id
         if webstack.ws_online:
             # Real-time channel up: the command rides the socket and runs
@@ -464,12 +517,7 @@ class HrRfidDoor(models.Model):
             return self.balloon_warning_sticky(
                 title=_('Open door command success'),
                 message=self._waits_for_the_module_message(),
-                links=cmd_id and [{
-                    'label': cmd_id.name,
-                    'model': 'hr.rfid.command',
-                    'res_id': cmd_id.id,
-                    'action': 'hr_rfid.hr_rfid_command_action'
-                }] or None
+                links=self._links_to(cmd_id)
             )
         return self.balloon_success(
             title=_('Open door command success'),
@@ -484,6 +532,10 @@ class HrRfidDoor(models.Model):
         cmd_id = self._command_of(self.controller_id.with_context(rfid_output_once=True).change_output_state(
             self.lock_output, 0, self.lock_time))
         self.log_door_change(0, self.lock_time, cmd_id)
+        failed = self._failed_at_once(
+            cmd_id, self.env._('The door was not closed'), self.env._('Check the door: it may not be closed'))
+        if failed:
+            return failed
         webstack = self.controller_id.webstack_id
         if webstack.ws_online:
             # Real-time channel up: delivered over the socket within ~1 s;
@@ -496,12 +548,7 @@ class HrRfidDoor(models.Model):
             return self.balloon_warning_sticky(
                 title=_('Close door command success'),
                 message=self._waits_for_the_module_message(),
-                links=cmd_id and [{
-                    'label': cmd_id.name,
-                    'model': 'hr.rfid.command',
-                    'res_id': cmd_id.id,
-                    'action': 'hr_rfid.hr_rfid_command_action'
-                }] or None
+                links=self._links_to(cmd_id)
             )
         return self.balloon_success(
             title=_('Close door command success'),
@@ -736,34 +783,62 @@ class HrRfidDoorOpenCloseWiz(models.TransientModel):
         doors._check_command_right(RIGHT_OPEN_CLOSE)
         return doors
 
-    def _left_as_they_are(self, title):
-        """The warning about the chosen doors no controller drives; nothing when
-        there are none."""
+    def _command_the_doors(self, state):
+        """Open (1) or close (0) the chosen doors.
+
+        :return: a line for every door whose command has already failed, and
+            whether some of these doors may have moved all the same
+        """
+        failed = []
+        unsure = False
+        for door in self._doors_to_command().filtered('controller_id'):
+            command = door._command_of(door.controller_id.with_context(rfid_output_once=True).change_output_state(
+                door.lock_output, state, time=self.time))
+            reason = door._why_it_failed(command)
+            if reason:
+                failed.append(f'{door.name} ({reason})')
+                unsure = unsure or door._may_have_moved(command)
+        return failed, unsure
+
+    def _not_all_of_them(self, state, not_done, not_known):
+        """Command the chosen doors. The warning about those that were not
+        commanded or whose command failed; nothing when there are none.
+
+        :param not_done: the title when they surely stayed as they were
+        :param not_known: the title when some of them may have moved
+        """
+        failed, unsure = self._command_the_doors(state)
+        said = []
+        if failed:
+            said.append(self.env._('The command failed for: %(doors)s.', doors=', '.join(failed)))
+            said.append(self.env['hr.rfid.door']._who_can_put_it_right())
         others = self.doors.filtered(lambda door: not door.controller_id)
-        if not others:
-            return None
-        return self.balloon_warning(
-            title=title,
-            message=self.env._(
+        if others:
+            said.append(self.env._(
                 'These doors cannot be controlled from here and are left as they are: '
                 '%s. A door with a barcode reader opens only when a code is shown at it.',
-                ', '.join(others.mapped('name')))
-        )
+                ', '.join(others.mapped('name'))))
+        if not said:
+            return None
+        return self.balloon_warning(
+            title=not_known if unsure else not_done, message=' '.join(filter(None, said)), sticky=bool(failed))
 
     def open_doors(self):
-        for door in self._doors_to_command().filtered('controller_id'):
-            door.controller_id.with_context(rfid_output_once=True).change_output_state(
-                door.lock_output, 1, time=self.time)
-        return self._left_as_they_are(self.env._('Some doors are not opened')) or self.balloon_success(
+        return self._not_all_of_them(
+            1,
+            self.env._('Some doors are not opened'),
+            self.env._('Check the doors: some may not be opened'),
+        ) or self.balloon_success(
             title=_('Doors opened'),
             message=_('Doors successfully opened')
         )
 
     def close_doors(self):
-        for door in self._doors_to_command().filtered('controller_id'):
-            door.controller_id.with_context(rfid_output_once=True).change_output_state(
-                door.lock_output, 0, time=self.time)
-        return self._left_as_they_are(self.env._('Some doors are not closed')) or self.balloon_success(
+        return self._not_all_of_them(
+            0,
+            self.env._('Some doors are not closed'),
+            self.env._('Check the doors: some may not be closed'),
+        ) or self.balloon_success(
             title=_('Doors closed'),
             message=_('Doors successfully closed')
         )

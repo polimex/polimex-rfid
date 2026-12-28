@@ -71,7 +71,9 @@ Usage
    the module, then **Enable here**.
 
 A module that requires a password gets it on its own form (**Access to the
-module**), then **Check again**. A survey that stops on a problem keeps what it
+module**), then **Check again**. A new module with recent firmware refuses
+everything until an administrator password is set on its own page: set it
+there first, then enter it on that form. A survey that stops on a problem keeps what it
 read and imported; **Reopen the survey** takes it back to the step it was at.
 
 Every command sent to the hardware opens from the **Commands sent** button on

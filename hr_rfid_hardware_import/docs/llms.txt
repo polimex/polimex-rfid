@@ -55,7 +55,9 @@ surveys made so far; New starts one.
    analysis is redone - your decisions on conflicts, your choice of
    controller per schedule slot and the names you gave to groups whose cards
    did not change are kept. A module that requires a password gets it on its
-   own form (*Access to the module*), then *Check again*. Press *Refresh*
+   own form (*Access to the module*), then *Check again*. A new module with
+   recent firmware refuses everything until an administrator password is set
+   on its own page: set it there first, then enter it on that form. Press *Refresh*
    while the survey works to see how far it has got. If the server restarts
    in the middle, the survey carries on by itself when the server is back, and a
    card table that was half read continues from where it stopped.

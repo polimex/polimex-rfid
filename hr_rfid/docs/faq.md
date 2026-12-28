@@ -410,3 +410,23 @@ confirms them. If the button is there again, the controller did not take them - 
 connection and press it once more. The upgrade adds a system
 event. Afterwards try the emergency input and see that every door opens. An iCON130
 with four doors and an iCON180 were not affected.
+
+## A module that asks for a password on its /sdk pages
+
+A module has two users: `admin` for its own settings (`/protect`) and `sdk` for reading
+and commands (`/sdk`). Its form in Odoo has one user and one password. Up to 19.0.2.38.22
+Odoo sent the chosen user everywhere and no login at all when it read the controllers,
+so with the `/sdk` password switched on one of the two parts was refused. Since
+19.0.2.38.23 Odoo sends the password with the user each page wants and tries the
+user from the form after it, for older modules. A refused login (401, 403) is not repeated.
+
+The set up button also used to switch the `/sdk` password off: the form of the module turns
+off every switch that is not named in it. Now Odoo reads the present setting first and
+keeps it. A module set up by an older version may have been left without a password: look at
+"SDK password required" on its own page.
+
+A new module with later firmware answers 403 with `status` 103 until it gets an administrator
+password. `Test module connection`, the set up, reading the controllers and the restart say so.
+A command given for the moment (opening a door) is closed with error 401 and a line in the log of
+the controller that says it was the password, and the screen says that the door was not opened;
+any other command waits, with one such line a day.

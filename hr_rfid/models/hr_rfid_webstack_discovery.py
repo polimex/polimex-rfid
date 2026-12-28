@@ -5,6 +5,8 @@ import socket
 
 from odoo import SUPERUSER_ID, api, exceptions, fields, models
 
+from .hr_rfid_webstack import LoginRefused
+
 
 class HrRfidWebstackDiscoveryRow(models.TransientModel):
     _name = 'hr.rfid.webstack.discovery.row'
@@ -121,6 +123,7 @@ class HrRfidWebstackDiscovery(models.TransientModel):
     )
 
     def setup_modules(self):
+        refusals = []
         for ws in self.found_webstacks:
             ws_dict = {
                 'name': ws.name,
@@ -133,11 +136,30 @@ class HrRfidWebstackDiscovery(models.TransientModel):
                 'last_ip': ws.last_ip,
             }
             ws_id = self.env['hr.rfid.webstack'].sudo().create([ws_dict])
-            ws_id.action_check_if_ws_available()
-            ws_id.action_set_webstack_settings()
-            ws_id.get_controllers()
+            try:
+                ws_id.action_check_if_ws_available()
+                ws_id.action_set_webstack_settings()
+                ws_id.get_controllers()
+            except LoginRefused as refused:
+                # Odoo has just reached it, and only the form of a module it
+                # reaches has a place for the password.
+                ws_id.behind_nat = False
+                refusals.append((ws_id, refused))
 
-        return self.env.ref('hr_rfid.hr_rfid_webstack_action').sudo().read()[0]
+        if len(refusals) == 1:
+            return refusals[0][0]._open_to_give_its_password(refusals[0][1])
+        action = self.env.ref('hr_rfid.hr_rfid_webstack_action').sudo().read()[0]
+        if refusals:
+            modules = self.env['hr.rfid.webstack'].sudo().union(*(module for module, _refused in refusals))
+            said = modules.balloon_warning_sticky(
+                title=self.env._('Some modules were added, but are not set up yet'),
+                message=self.env._(
+                    'These modules want a password: %(modules)s. Set it on the page of each module if it has none, '
+                    'write it in "Module Password" on its form in Odoo and press "Setup module for this odoo" and "Read controllers".',
+                    modules=', '.join(modules.mapped('name'))))
+            said['params']['next'] = action
+            return said
+        return action
 
 
 class HrRfidWebstackManualCreate(models.TransientModel):
@@ -179,9 +201,12 @@ class HrRfidWebstackManualCreate(models.TransientModel):
                     'last_ip': self.local_ip_address
                 })
                 if not self.behind_nat and ws_id:
-                    ws_id.action_check_if_ws_available()
-                    ws_id.get_controllers()
-                    ws_id.action_set_webstack_settings()
+                    try:
+                        ws_id.action_check_if_ws_available()
+                        ws_id.get_controllers()
+                        ws_id.action_set_webstack_settings()
+                    except LoginRefused as refused:
+                        return ws_id._open_to_give_its_password(refused)
             else:
                 raise exceptions.ValidationError(self.env._(
                     'A module with this serial number is already registered. Open it from the list of modules; '

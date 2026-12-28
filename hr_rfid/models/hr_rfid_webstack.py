@@ -35,6 +35,15 @@ NOT_THE_MODULE = (
 # What `requests` raises is not Python's own ConnectionError.
 NO_CONNECTION = (ConnectionError, requests.exceptions.ConnectionError)
 
+
+class LoginRefused(exceptions.ValidationError):
+    """The module did nothing: the password Odoo has for it is missing or wrong,
+    or it is new and has none yet. A person puts it right."""
+
+    # The screen shows it as it shows any other message to a person.
+    context = {'exception_class': 'odoo.exceptions.ValidationError'}
+
+
 # The modules with the pages and the reports of the iCON1XX 100.1. The 100.2 is
 # the newer one of the same family (its firmware session tried both pages of the
 # set up and the restart on the board, 26.12.2026).
@@ -217,13 +226,13 @@ class HrRfidWebstack(models.Model):
     module_username = fields.Selection(
         selection=[('admin', 'admin'), ('sdk', 'SDK')],
         string='Module Username',
-        help='Username for accessing the module\'s web interface. Use "admin" for full access or "SDK" for API access only. Must match the username configured in the module.',
+        help='The user Odoo tries when the module refuses its usual one. A module has two: "admin" for its own settings and "SDK" for reading and commands; Odoo uses the right one by itself.',
         default='admin',
     )
 
     module_password = fields.Char(
         string='Module Password',
-        help='Password for the module\'s web interface. Must match the password configured in the module. Required for direct connection and module configuration.',
+        help='The password set on the module\'s own page. Odoo sends it when it connects to the module directly: to set it up, to read its controllers and for commands. Leave it empty if the module asks for none.',
         default='',
     )
 
@@ -612,6 +621,75 @@ class HrRfidWebstack(models.Model):
             just_now = again - polimex.CLOCK_AHEAD <= fields.Datetime.now() <= again + timedelta(hours=1)
             return again if just_now else in_utc(True)
 
+    def _ask_the_module(self, ask, page, **sent):
+        """Send one request, with the login, to a page that may want one.
+
+        :param ask: `requests.get` or `requests.post`
+        :raise LoginRefused: the module wants another password, or has none yet
+        """
+        self.ensure_one()
+
+        def send(user):
+            return ask(url=f'http://{self.last_ip}{page}', auth=(user, self.module_password or ''), **sent)
+
+        response = polimex.ask_as_the_right_user(send, page, self.module_username)
+        if response.status_code == 401:
+            raise LoginRefused(self.env._(
+                'The module refused the password: %(reason)s(%(code)s). Write the password set on its own page '
+                'at http://%(address)s in "Module Password" on its form in Odoo.',
+                reason=response.reason, code=response.status_code, address=self.last_ip))
+        if polimex.has_no_password_yet(response):
+            self._say_it_has_no_password_yet()
+        return response
+
+    def _say_it_has_no_password_yet(self):
+        """Works for the refusal of a page and for what /config.json says."""
+        raise LoginRefused(self.env._(
+            'The module is new and works only after it gets an administrator password. '
+            'Open its page at http://%(address)s and set the password, then write it in "Module Password" '
+            'on its form in Odoo.', address=self.last_ip))
+
+    def _read_config(self, timeout):
+        """What the module says of itself. This page never wants a login."""
+        self.ensure_one()
+        response = requests.get(f'http://{self.last_ip}/config.json', timeout=timeout)
+        if response.status_code != 200:
+            raise exceptions.ValidationError(self.env._(
+                'The module answered with an error: %(reason)s(%(code)s)',
+                reason=response.reason, code=response.status_code))
+        return response.json()
+
+    def _go_on_only_with_a_password(self, config):
+        """A new module says in /config.json that it has no password yet."""
+        if config.get('mustSetPassword'):
+            self._say_it_has_no_password_yet()
+
+    def _wants_a_password_for_sdk(self):
+        """Whether the module is set to ask for a password on its /sdk pages."""
+        config = self._read_config(timeout=5)
+        self._go_on_only_with_a_password(config)
+        settings = config.get('sdkSettings') or {}
+        if 'checkbox_SDK_Password_Require' not in settings:
+            # The 10.3 and the 100.1 both say it. Another kind is set up as before.
+            _logger.warning('Module %s does not say whether its /sdk pages want a password', self.serial)
+        return settings.get('checkbox_SDK_Password_Require') == 'checked'
+
+    def _open_to_give_its_password(self, refused):
+        """The module stays in Odoo: its form opens, with what to do on it."""
+        self.ensure_one()
+        action = self.balloon_warning_sticky(
+            title=self.env._('%s was added, but it is not set up yet', self.name),
+            message=self.env._(
+                '%(why)s Then press "Setup module for this odoo" and "Read controllers".', why=refused))
+        action['params']['next'] = {
+            'type': 'ir.actions.act_window',
+            'res_model': self._name,
+            'res_id': self.id,
+            'views': [[False, 'form']],
+            'target': 'current',
+        }
+        return action
+
     def action_set_webstack_settings(self):
         """
         Set webstack settings for the module.
@@ -635,10 +713,6 @@ class HrRfidWebstack(models.Model):
                 _logger.info(f"After investigation, the system url is: {odoo_url}")
         odoo_url += '/hr/rfid/event'
 
-        username = str(self.module_username) if self.module_username else ''
-        password = str(self.module_password) if self.module_password else ''
-
-        host = str(self.last_ip)
         uart_conf = [
             {"br": 9600, "db": 3, "fc": 0, "ft": 122, "port": 0, "pr": 0, "rt": False, "sb": 1, "usage": 0},
             {"br": 9600, "db": 3, "fc": 0, "ft": 122, "port": 2, "pr": 0, "rt": False, "sb": 1, "usage": 1}
@@ -648,11 +722,12 @@ class HrRfidWebstack(models.Model):
             'hb': 1, 'thb': 60, 'br': 1, 'odoo': 1,
         }
         try:
+            if self._wants_a_password_for_sdk():
+                # The module switches off what this form does not name.
+                config_params_dict['spr'] = 1
             if self._has_the_pages_of_a_100_1():
-                response = requests.post(
-                    url=f"http://{host}/protect/uart/conf",
-                    json=uart_conf, auth=(username, password), timeout=2
-                )
+                response = self._ask_the_module(
+                    requests.post, '/protect/uart/conf', json=uart_conf, timeout=2)
                 if response.status_code != 200:
                     raise exceptions.ValidationError(
                         _('''Error received while trying to setup the module!\n 
@@ -662,10 +737,8 @@ class HrRfidWebstack(models.Model):
                     )
             if self.hw_version == '10.3':
                 del config_params_dict['odoo']
-            response = requests.post(
-                url=f"http://{host}/protect/config.htm",
-                data=config_params_dict, auth=(username, password), timeout=2
-            )
+            response = self._ask_the_module(
+                requests.post, '/protect/config.htm', data=config_params_dict, timeout=2)
             if response.status_code != 200:
                 raise exceptions.ValidationError(_('''While trying to setup /protect/config.htm the module\n
                                                  error returned {reason}({code}) with body:\n''').format(
@@ -673,6 +746,8 @@ class HrRfidWebstack(models.Model):
                                                  response.text)
             if self.hw_version == '10.3':
                 self._ask_to_restart()
+        except exceptions.UserError:
+            raise
         except NO_CONNECTION as e:
             raise exceptions.ValidationError(_('Could not connect to the module. \n'
                                                "Check if it is turned on or if it's on a different ip.\n") +
@@ -692,17 +767,8 @@ class HrRfidWebstack(models.Model):
 
     def action_check_if_ws_available(self):
         for ws in self:
-            host = str(ws.last_ip)
             try:
-                response = requests.get(f"http://{host}/config.json", timeout=5)
-                if response.status_code != 200:
-                    raise exceptions.ValidationError(_('Error response from Webstack. {} ({})').format(
-                        response.reason,
-                        response.status_code
-                    ))
-
-                # js = json.loads(response.json())
-                js = response.json()
+                js = ws._read_config(timeout=5)
                 module = {
                     'version': js['sdk']['sdkVersion'],
                     'hw_version': js['sdk']['sdkHardware'],
@@ -710,7 +776,8 @@ class HrRfidWebstack(models.Model):
                     'available': 'a',
                 }
                 ws.write(module)
-            except NOT_THE_MODULE:
+                ws._go_on_only_with_a_password(js)
+            except (exceptions.UserError, *NOT_THE_MODULE):
                 raise
             except NO_CONNECTION as e:
                 raise exceptions.ValidationError(
@@ -738,12 +805,8 @@ class HrRfidWebstack(models.Model):
                 continue
             host = str(ws.last_ip)
             try:
-                response = requests.get(f'http://{host}/config.json', timeout=2)
-                if response.status_code != 200:
-                    raise exceptions.ValidationError(_('Webstack sent us error {}({}) \n'
-                                                       ' while requesting device list')
-                                                     .format(response.reason, response.status_code))
-                js = response.json()
+                js = ws._read_config(timeout=2)
+                ws._go_on_only_with_a_password(js)
                 ws._bc_on_config(js)
                 controllers = js['sdk']['devFound']
                 if ws.name == f"Module {ws.serial}":
@@ -753,7 +816,7 @@ class HrRfidWebstack(models.Model):
 
                 addresses = []
                 for dev in range(controllers):
-                    response = requests.get(f'http://{host}/sdk/status.json?dev={dev}')
+                    response = ws._ask_the_module(requests.get, f'/sdk/status.json?dev={dev}', timeout=5)
 
                     if response.status_code != 200:
                         raise exceptions.ValidationError(_('Webstack sent us error {}({}) \n'
@@ -769,7 +832,7 @@ class HrRfidWebstack(models.Model):
                 # first one added, the module's own reports wait for this.
                 for address in addresses:
                     ws._add_controller_at(address)
-            except NOT_THE_MODULE:
+            except (exceptions.UserError, *NOT_THE_MODULE):
                 raise
             except NO_CONNECTION as e:
                 raise exceptions.ValidationError(
@@ -834,10 +897,7 @@ class HrRfidWebstack(models.Model):
             raise exceptions.UserError(self.env._(
                 'The module was not restarted: Odoo cannot restart this type of module. '
                 "Restart it from the module's own page."))
-        response = ask(
-            url=f"http://{self.last_ip}{page}",
-            auth=(self.module_username or '', self.module_password or ''), timeout=2
-        )
+        response = self._ask_the_module(ask, page, timeout=2)
         if response.status_code != 200:
             message = self.env._('Error received while trying to reboot the module!\n \n'
                         '                              Return {reason}({code}) with body:\n')
@@ -1012,15 +1072,12 @@ class HrRfidWebstack(models.Model):
             result = self._execute_direct_cmd(cmd, retry=3)
         """
         self.ensure_one()
-        username = self.module_username and str(self.module_username) or ''
-        password = self.module_password and str(self.module_password) or ''
         timeout = 2
         try:
             _logger.info('Direct sending %s' % str(cmd))
             if cmd['cmd']['c'] in ['F9']:
                 timeout = 5
-            response = requests.post(f'http://{self.last_ip}/sdk/cmd.json', auth=(username, password), json=cmd,
-                                     timeout=timeout)
+            response = self._ask_the_module(requests.post, '/sdk/cmd.json', json=cmd, timeout=timeout)
             result = None
             if response.status_code == 200 or self._says_the_line_is_taken(response):
                 result = response.json()
@@ -1028,7 +1085,8 @@ class HrRfidWebstack(models.Model):
                 _logger.error('While trying to send the command to the module, '
                               'it returned code ' + str(response.status_code) + ' with body:\n'
                               + response.content.decode())
-                if retry < 3:
+                # What the module forbids now it forbids the next time too.
+                if retry < 3 and response.status_code != 403:
                     result = self._execute_direct_cmd(cmd, retry + 1)
                 if not result:
                     raise exceptions.ValidationError(self.env._(
@@ -1036,6 +1094,8 @@ class HrRfidWebstack(models.Model):
                         code=response.status_code) + response.content.decode())
             _logger.info('Direct receiving %s' % str(result))
             return result
+        except LoginRefused:
+            raise
         except requests.exceptions.ReadTimeout as e:
             _logger.error('Timeout %s', e.args)
         # except json.decoder.JSONDecodeError as __:
@@ -1083,6 +1143,10 @@ class HrRfidWebstack(models.Model):
                         cmd_response, direct_cmd=True, command=command_id.sudo())
                 else:
                     command_id._not_delivered_directly()
+            except LoginRefused as refused:
+                _logger.warning('Command %s was not taken by module %s: %s',
+                                command_id.cmd, command_id.webstack_id.serial, refused)
+                command_id._not_delivered_directly(refused)
             except Exception as e:
                 _logger.error('Direct execute failed for command %s on %s: %s',
                               command_id.cmd, command_id.controller_id.name, e)

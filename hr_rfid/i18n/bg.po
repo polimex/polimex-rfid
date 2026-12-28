@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-27 13:16\n"
+"PO-Revision-Date: 2026-12-28 13:53\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -18,6 +18,12 @@ msgstr ""
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid "\"%(command)s\" was answered without the data after %(attempts)d attempts, so what is shown here about the controller was not renewed. Ask for it again from the Actions menu of the controller."
 msgstr "На \"%(command)s\" беше отговорено без данните след %(attempts)d опита, затова показаното тук за контролера не е обновено. Заявете го отново от Меню Действия на контролера."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "\"%(command)s\" was not carried out. %(why)s"
+msgstr "„%(command)s“ не беше изпълнена. %(why)s"
 
 #. module: hr_rfid
 #. odoo-python
@@ -60,6 +66,12 @@ msgstr "%(person)s би имал/а достъп до вратата „%(doors)
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "%(why)s Then press \"Setup module for this odoo\" and \"Read controllers\"."
+msgstr "%(why)s След това натиснете „Настройка на модула за този Odoo“ и „Прочети контролери“."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0
 msgid "%d is not a valid number for the io table. Valid values range from 0 to 99"
 msgstr "%d не е валидно число за таблицата вход/изход. Валидните стойности са от 0 до 99"
@@ -75,6 +87,12 @@ msgstr "%s списък"
 #: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
 msgid "%s of the scans or answers in this request could not be read and are not recorded."
 msgstr "Брой сканирания или отговори в тази заявка, които не можаха да бъдат прочетени и не са записани: %s."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "%s was added, but it is not set up yet"
+msgstr "%s е добавен, но още не е настроен"
 
 #. module: hr_rfid
 #: model:ir.actions.report,print_report_name:hr_rfid.action_report_hr_rfid_card_foldable_badge
@@ -2627,6 +2645,30 @@ msgid "Check if the module sits behind a NAT and Odoo cannot reach its IP direct
 msgstr "Отметнете, ако модулът се намира зад NAT и Odoo не може да достигне IP адреса му директно. В такъв случай модулът инициира връзката; в противен случай Odoo се свързва чрез Последен IP."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "Check the door: it may not be closed"
+msgstr "Проверете вратата: възможно е да не е затворена"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "Check the door: it may not be opened"
+msgstr "Проверете вратата: възможно е да не е отворена"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "Check the doors: some may not be closed"
+msgstr "Проверете вратите: възможно е някои да не са затворени"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "Check the doors: some may not be opened"
+msgstr "Проверете вратите: възможно е някои да не са отворени"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__log_every_read
 msgid "Check this box to save every reading from the sensor, even if values haven't changed. Leave unchecked to save storage space by only recording when temperature or humidity changes. Enable this for critical areas requiring complete audit trails."
 msgstr "Отметнете тази кутийка, за да запазвате всяко отчитане от сензора, дори ако стойностите не са се променили. Оставете неотметнато, за да спестите място за съхранение, като записвате само когато температурата или влажността се променят. Активирайте това за критични зони, изискващи пълни одитни следи."
@@ -2871,6 +2913,12 @@ msgid ""
 msgstr ""
 "Командите се създават автоматично, когато системата трябва да комуникира с RFID контролери.\n"
 "                    Те представляват инструкции, изпратени към хардуерните устройства за изпълнение на действия като:"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "Commands are not taken at once and wait. %(why)s"
+msgstr "Командите не се приемат веднага и чакат. %(why)s"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__commands_count
@@ -4910,12 +4958,6 @@ msgstr ""
 "Получена е грешка при опит за конфигуриране на модула!\n"
 " \n"
 "                          (/protect/uart/conf) върна {reason}({code}) с тяло:\n"
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid "Error response from Webstack. {} ({})"
-msgstr "Грешен отговор от уеб стека. {} ({})"
 
 #. module: hr_rfid
 #. odoo-python
@@ -8285,11 +8327,6 @@ msgid "Passage repeated"
 msgstr "Повторено преминаване"
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__module_password
-msgid "Password for the module's web interface. Must match the password configured in the module. Required for direct connection and module configuration."
-msgstr "Парола за уеб интерфейса на модула. Трябва да съвпада с паролата, конфигурирана в модула. Необходима за директна връзка и конфигуриране на модула."
-
-#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_view_form
 msgid "Per-event subscriptions. Each row picks an event type (user or system) and the recipients who receive the notification when the event fires inside this zone."
 msgstr "Абонаменти по събитие. Всеки ред определя тип събитие (потребителско или системно) и получателите, които получават уведомление при задействане на събитието в тази зона."
@@ -9824,8 +9861,8 @@ msgstr ""
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
-msgid "Set the webstack up to work with this odoo. Module username and password must be set to the admin username and password on the module. Last ip must be set to the correct ip of the module"
-msgstr "Настройте уеб стека за работа с този odoo. Потребителското име и паролата на модула трябва да бъдат зададени на администраторското потребителско име и парола на модула. Последният IP адрес трябва да бъде зададен на правилния IP адрес на модула"
+msgid "Set the module up to report to this Odoo. If the module asks for a password, write it in Module Password first. Last IP must be the address of the module."
+msgstr "Настройте модула да изпраща данни към този Odoo. Ако модулът изисква парола, първо я запишете в „Парола за модула“. „Последен IP“ трябва да е адресът на модула."
 
 #. module: hr_rfid
 #: model:onboarding.onboarding.step,description:hr_rfid.onboarding_step_module_settings
@@ -10047,6 +10084,12 @@ msgstr "Някои врати не са затворени"
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
 msgid "Some doors are not opened"
 msgstr "Някои врати не са отворени"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "Some modules were added, but are not set up yet"
+msgstr "Някои модули са добавени, но още не са настроени"
 
 #. module: hr_rfid
 #. odoo-python
@@ -10324,6 +10367,12 @@ msgid "Technical format of how the card number is encoded. Wiegand 34 bit (5d+5d
 msgstr "Технически формат на кодиране на номера на картата. Wiegand 34 bit (5d+5d) разделя номера на две 5-цифрени части, докато Wiegand 34 bit (10d) използва единичен 10-цифрен формат. Това трябва да съответства на конфигурацията на Вашия четец на карти."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "Tell the administrator of the access control system."
+msgstr "Уведомете администратора на системата за контрол на достъпа."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_form
 msgid "Temp Log"
 msgstr "Темп. дневник"
@@ -10459,6 +10508,11 @@ msgstr "IO таблицата все още съдържа старите фаб
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__last_ip
 msgid "The IP address the module last connected from. For modules behind NAT, this is the public IP. For direct connection modules, this is used to send commands."
 msgstr "IP адресът, от който модулът се е свързал последно. За модули зад NAT, това е публичният IP адрес. За модули с директна връзка, той се използва за изпращане на команди."
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__401
+msgid "The Module Refused the Password"
+msgstr "Модулът отказа паролата"
 
 #. module: hr_rfid
 #. odoo-python
@@ -10752,6 +10806,12 @@ msgstr "Шаблонът на кода %(pattern)s не може да бъде �
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "The command failed for: %(doors)s."
+msgstr "Командата е неуспешна за: %(doors)s."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid "The command is marked for execution again."
 msgstr "Командата е маркирана за повторно изпълнение."
@@ -11018,6 +11078,18 @@ msgstr "Вратата, към която принадлежат баркод ч
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "The door was not closed"
+msgstr "Вратата не беше затворена"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "The door was not opened"
+msgstr "Вратата не беше отворена"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
 msgid "The doors \"%(door)s\" and \"%(other_door)s\" are on one %(model)s controller with firmware %(version)s, which checks a card at both doors against the time schedule of the first one. Give the two doors the same time schedule in the access group \"%(group)s\"."
 msgstr "Вратите „%(door)s“ и „%(other_door)s“ са на един контролер %(model)s с фърмуер %(version)s, който проверява картата и на двете врати по времевия график на първата. Задайте на двете врати един и същ времеви график в групата за достъп „%(group)s“."
@@ -11170,6 +11242,12 @@ msgid "The model and the firmware of this controller can open a door only for tw
 msgstr "Моделът и фърмуерът на този контролер позволяват врата да се отваря само за двама души заедно. Изчислява се от двете; „Режим на двойно лице“ се предлага само тогава."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The module answered with an error: %(reason)s(%(code)s)"
+msgstr "Модулът отговори с грешка: %(reason)s(%(code)s)"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_cloud_use
 msgid "The module asks Odoo about the codes it does not know itself, as the module reports it."
 msgstr "Модулът пита Odoo за кодовете, които сам не познава, според съобщеното от модула."
@@ -11213,6 +11291,12 @@ msgstr "Модулът е зад NAT, затова командата изчак
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The module is new and works only after it gets an administrator password. Open its page at http://%(address)s and set the password, then write it in \"Module Password\" on its form in Odoo."
+msgstr "Модулът е нов и работи едва след като получи администраторска парола. Отворете неговата страница на адрес http://%(address)s и задайте паролата, след което я запишете в „Парола за модула“ във формуляра му в Odoo."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid "The module is writing firmware to one of its controllers and takes no other commands meanwhile. Changes of cards and settings wait and go out by themselves after that."
 msgstr "Модулът записва фърмуер в един от своите контролери и междувременно не приема други команди. Промените по карти и настройки изчакват и след това се изпращат автоматично."
@@ -11226,6 +11310,12 @@ msgstr "Модулът губи връзката в реално време, д�
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "The module receives its access keys and commands within seconds, even behind NAT. It keeps working the classic way whenever the real-time connection is unavailable."
 msgstr "Модулът получава ключовете си за достъп и командите си за секунди, дори зад NAT. Продължава да работи по класическия начин, когато връзката в реално време не е налична."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The module refused the password: %(reason)s(%(code)s). Write the password set on its own page at http://%(address)s in \"Module Password\" on its form in Odoo."
+msgstr "Модулът отказа паролата: %(reason)s(%(code)s). Запишете паролата, зададена на неговата страница на адрес http://%(address)s, в „Парола за модула“ във формуляра му в Odoo."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__body_is_latin1
@@ -11327,6 +11417,11 @@ msgstr "Номерът на входа, към който е свързана п
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__pass_event_id
 msgid "The pass written when the module confirmed that the door opened. This is the one attendance and visits count."
 msgstr "Преминаването, записано, когато модулът е потвърдил, че вратата се е отворила. Именно то се отчита за присъствията и посещенията."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__module_password
+msgid "The password set on the module's own page. Odoo sends it when it connects to the module directly: to set it up, to read its controllers and for commands. Leave it empty if the module asks for none."
+msgstr "Паролата, зададена на собствената страница на модула. Odoo я изпраща, когато се свързва директно с модула: за да го настрои, да прочете неговите контролери и за команди. Оставете полето празно, ако модулът не изисква парола."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__is_denied
@@ -11573,6 +11668,11 @@ msgid "The unique serial number of this temperature/humidity sensor. This is set
 msgstr "Уникалният сериен номер на този сензор за температура/влажност. Той се задава от производителя и не може да бъде променен."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__module_username
+msgid "The user Odoo tries when the module refuses its usual one. A module has two: \"admin\" for its own settings and \"SDK\" for reading and commands; Odoo uses the right one by itself."
+msgstr "Потребителят, с който Odoo опитва, когато модулът отхвърли обичайния. Модулът има два: „admin“ за собствените му настройки и „SDK“ за четене и команди; Odoo сам използва правилния."
+
+#. module: hr_rfid
 #: model:res.groups,comment:hr_rfid.hr_rfid_group_manager
 msgid "The user have full rights for access control management"
 msgstr "Потребителят има пълни права за управление на контрола на достъпа"
@@ -11680,6 +11780,12 @@ msgstr "Няма фабрични настройки по подразбиран
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
 msgid "These doors cannot be controlled from here and are left as they are: %s. A door with a barcode reader opens only when a code is shown at it."
 msgstr "Тези врати не могат да се управляват оттук и остават непроменени: %s. Врата с баркод четец се отваря само когато на него бъде показан код."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "These modules want a password: %(modules)s. Set it on the page of each module if it has none, write it in \"Module Password\" on its form in Odoo and press \"Setup module for this odoo\" and \"Read controllers\"."
+msgstr "Тези модули изискват парола: %(modules)s. Задайте я на страницата на всеки модул, ако той няма такава, запишете я в „Парола за модула“ във формуляра му в Odoo и натиснете „Настройка на модула за този Odoo“ и „Прочети контролери“."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_department_add_def_acc_grs__acc_gr
@@ -12335,11 +12441,6 @@ msgid "User-friendly name combining command code and description"
 msgstr "Удобно за потребителя име, комбиниращо код на команда и описание"
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__module_username
-msgid "Username for accessing the module's web interface. Use \"admin\" for full access or \"SDK\" for API access only. Must match the username configured in the module."
-msgstr "Потребителско име за достъп до уеб интерфейса на модула. Използвайте \"admin\" за пълен достъп или \"SDK\" само за достъп през API. Трябва да съвпада с потребителското име, конфигурирано в модула."
-
-#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__employee_ids
 msgid "Users"
 msgstr "Потребители"
@@ -12611,16 +12712,6 @@ msgstr "Редове за откриване на Webstack"
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "Webstack gave us bad data when requesting /config.json"
 msgstr "Уеб стекът върна невалидни данни при заявка на /config.json"
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid ""
-"Webstack sent us error {}({}) \n"
-" while requesting device list"
-msgstr ""
-"Уеб стекът върна грешка {}({}) \n"
-" при заявка на списъка с устройства"
 
 #. module: hr_rfid
 #. odoo-python

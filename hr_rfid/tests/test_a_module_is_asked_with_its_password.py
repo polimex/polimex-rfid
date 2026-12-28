@@ -1,0 +1,577 @@
+# Part of Polimex Modules. See LICENSE file for full copyright and licensing details.
+"""A module can ask for a password on its own pages and on the pages other
+systems use, each with a user of its own. Odoo sends the password to both, keeps
+the module's password switch as the person left it, and says when a new module
+still has no password at all."""
+
+import json
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import requests
+
+from odoo import Command
+from odoo.exceptions import UserError
+from odoo.tests.common import HttpCase, TransactionCase, new_test_user, tagged
+
+from odoo.addons.hr_rfid.tests.hardware import one_door, run_post_migration
+
+ADDRESS = "192.0.2.13"
+WEBSTACK = "odoo.addons.hr_rfid.models.hr_rfid_webstack"
+DISCOVERY = (
+    "odoo.addons.hr_rfid.models.hr_rfid_webstack_discovery.HrRfidWebstackDiscovery"
+)
+PASSWORD = "gate-pass-1"
+REASONS = {200: "OK", 401: "Unauthorized", 403: "Forbidden", 500: "Error"}
+
+
+class Module:
+    """Answers as the firmware does. ``users`` has the password of each user;
+    a part of the pages whose user is not in it is open and looks at no login."""
+
+    def __init__(self, users=None, sdk_password=False, new=False, found=1):
+        self.users = users or {}
+        self.sdk_password = sdk_password
+        self.new = new
+        self.found = found
+        self.serial = "470201"
+        self.asked = []
+
+    def config(self):
+        config = {
+            "convertor": self.serial,
+            "sdk": {
+                "sdkVersion": "1.99",
+                "sdkHardware": "100.1",
+                "devFound": self.found,
+            },
+            "netConfig": {"Host_Name": "gate"},
+            "sdkSettings": {
+                "checkbox_SDK_Password_Require": "checked" if self.sdk_password else ""
+            },
+        }
+        if self.new:
+            config["mustSetPassword"] = 1
+        return config
+
+    def _says(self, page, auth):
+        if page == "/config.json":
+            return 200, self.config()
+        if self.new:
+            return 403, {
+                "status": 103,
+                "additional_info": 0,
+                "msg": "set the administrator password first",
+            }
+        user = "sdk" if page.startswith("/sdk/") else "admin"
+        if user in self.users and auth != (user, self.users[user]):
+            return 401, None
+        if page == "/sdk/status.json?dev=0":
+            return 200, {"dev": {"devID": 7}}
+        if page == "/sdk/cmd.json":
+            return 200, {"response": {"id": 7, "c": "F0", "e": 0, "d": ""}}
+        return 200, None
+
+    def ask(self, url=None, auth=None, **sent):
+        host, page = url.removeprefix("http://").split("/", 1)
+        page = f"/{page}"
+        # A name in place of the address: the module with that number.
+        self.serial = "470201" if host == ADDRESS else host
+        status, body = self._says(page, auth)
+        self.asked.append((page, auth, status, sent))
+        text = "401 Unauthorized" if body is None else json.dumps(body)
+        return SimpleNamespace(
+            status_code=status,
+            reason=REASONS[status],
+            text=text,
+            content=text.encode(),
+            json=lambda: json.loads(text),
+        )
+
+    def pages(self):
+        return [(page, status) for page, _auth, status, _sent in self.asked]
+
+
+@tagged("post_install", "-at_install", "rfid_webstack")
+class TestAModuleIsAskedWithItsPassword(TransactionCase):
+    def setUp(self):
+        super().setUp()
+        self.env = self.env(context=dict(self.env.context, lang="en_US"))
+        self.gate = self.env["hr.rfid.webstack"].create(
+            {
+                "name": "Gate",
+                "serial": "470201",
+                "hw_version": "100.1",
+                "version": "1.99",
+                "last_ip": ADDRESS,
+                "behind_nat": False,
+                "active": True,
+                "module_password": PASSWORD,
+            }
+        )
+
+    def _with(self, module, action, *args):
+        with (
+            patch(f"{WEBSTACK}.get_local_ip", return_value="192.0.2.1"),
+            patch.object(requests, "get", side_effect=module.ask),
+            patch.object(requests, "post", side_effect=module.ask),
+        ):
+            return action(*args)
+
+    @staticmethod
+    def _late(url=None, **sent):
+        raise requests.exceptions.ReadTimeout("late")
+
+    def _command(self):
+        return {"cmd": {"id": 7, "c": "F0", "d": ""}}
+
+    def test_the_controllers_of_a_module_with_a_password_are_read(self):
+        """A person presses the button that reads the controllers. The module
+        wants a password for that page and Odoo has it on the form."""
+        module = Module({"admin": PASSWORD, "sdk": PASSWORD})
+        self._with(module, self.gate.get_controllers)
+        self.assertEqual(self.gate.controllers.mapped("ctrl_id"), [7])
+
+    def test_one_password_opens_both_parts_whichever_user_is_chosen(self):
+        """The form has one user. The module's own pages know only `admin`, the
+        others only `sdk`; the person must not have to change it back and forth."""
+        for chosen in ("admin", "sdk", False):
+            with self.subTest(chosen=chosen):
+                self.gate.module_username = chosen
+                module = Module({"admin": PASSWORD, "sdk": PASSWORD})
+                self._with(module, self.gate.action_set_webstack_settings)
+                answer = self._with(
+                    module, self.gate._execute_direct_cmd, self._command()
+                )
+                self.assertEqual(answer["response"]["id"], 7)
+                self.assertNotIn(401, [status for _page, status in module.pages()])
+
+    def test_an_older_module_that_knows_only_the_chosen_user_still_works(self):
+        """The other user is refused, the chosen one is asked next."""
+        module = Module()
+        module._says = lambda page, auth: (
+            (200, {"response": {"id": 7}})
+            if auth == ("admin", PASSWORD)
+            else (401, None)
+        )
+        self.gate.module_username = "admin"
+        answer = self._with(module, self.gate._execute_direct_cmd, self._command())
+        self.assertEqual(answer, {"response": {"id": 7}})
+        self.assertEqual(
+            module.pages(), [("/sdk/cmd.json", 401), ("/sdk/cmd.json", 200)]
+        )
+
+    def test_a_wrong_password_is_tried_once_and_the_person_reads_what_to_do(self):
+        """The module refuses before it does anything, so the same password is
+        refused the next time too. Whatever the person pressed, they read that it
+        is about the password and where it is written."""
+        for chosen, tries in (("sdk", 1), ("admin", 2)):
+            for button in (
+                self.gate.get_controllers,
+                lambda: self.gate._execute_direct_cmd(self._command()),
+            ):
+                with self.subTest(chosen=chosen):
+                    self.gate.module_username = chosen
+                    module = Module({"admin": "another", "sdk": "another"})
+                    with self.assertRaisesRegex(
+                        UserError, "refused the password.*401.*Module Password"
+                    ):
+                        self._with(module, button)
+                    refused = [page for page, status in module.pages() if status == 401]
+                    self.assertEqual(len(refused), tries)
+        self.assertFalse(self.gate.controllers)
+
+    def test_a_door_that_did_not_open_says_that_it_was_the_password(self):
+        """Somebody opens a door from the screen and it stays closed. The log of
+        the controller must send them to the password, not to the cable."""
+        door = one_door(self.env, "Yard", 4711, 5)[0]
+        module = door.controller_id.webstack_id
+        module.write(
+            {"last_ip": ADDRESS, "behind_nat": False, "module_password": "old"}
+        )
+        for answers, said in (
+            (Module({"sdk": "another"}), "refused the password"),
+            (Module(new=True), "The module is new"),
+        ):
+            with self.subTest(said=said):
+                told = self._with(answers, door.open_door)["params"]
+                self.assertEqual(told["title"], "The door was not opened")
+                self.assertEqual(told["type"], "warning")
+                self.assertIn("Refused the Password", told["message"])
+                self.assertEqual(len(told["links"]), 1)
+                command = self.env["hr.rfid.command"].search(
+                    [("controller_id", "=", door.controller_id.id), ("cmd", "=", "DB")],
+                    order="id desc",
+                    limit=1,
+                )
+                self.assertEqual((command.status, command.error), ("Failure", "401"))
+                line = self.env["hr.rfid.event.system"].search(
+                    [("controller_id", "=", door.controller_id.id)],
+                    order="id desc",
+                    limit=1,
+                )
+                self.assertIn("was not carried out", line.error_description)
+                self.assertIn(said, line.error_description)
+                self.assertNotIn("No answer came", line.error_description)
+
+    def test_the_screen_does_not_say_more_than_is_known(self):
+        """No answer came in time: the door may have moved, so the person is sent
+        to look at it. An answer with a success is told in green, as before."""
+        door = one_door(self.env, "Yard", 4711, 5)[0]
+        door.controller_id.webstack_id.write({"last_ip": ADDRESS, "behind_nat": False})
+
+        silent = SimpleNamespace(ask=self._late)
+        opens = Module()
+        opens._says = lambda page, auth: (
+            200,
+            {"response": {"id": 5, "c": "DB", "e": 0, "d": ""}},
+        )
+        for button, unsure, done in (
+            (
+                door.open_door,
+                "Check the door: it may not be opened",
+                "Open door command success",
+            ),
+            (
+                door.close_door,
+                "Check the door: it may not be closed",
+                "Close door command success",
+            ),
+        ):
+            with self.subTest(button=button.__name__):
+                with self.assertLogs(WEBSTACK, "ERROR"):
+                    told = self._with(silent, button)["params"]
+                self.assertEqual((told["title"], told["type"]), (unsure, "warning"))
+                told = self._with(opens, button)["params"]
+                self.assertEqual((told["title"], told["type"]), (done, "success"))
+
+    def test_a_change_the_module_refused_is_not_lost(self):
+        """NEGATIVE: only what was meant for that moment is given up. A change
+        waits until the password is put right."""
+        door = one_door(self.env, "Yard", 4711, 5)[0]
+        ctrl = door.controller_id
+        ctrl.webstack_id.write({"last_ip": ADDRESS, "behind_nat": False})
+        module = Module({"sdk": "another"})
+        for change in ("F6", "F0"):
+            command = self._with(module, ctrl._base_command, change)
+            self.assertEqual(command.status, "Wait")
+        self.assertEqual(len(module.asked), 4, "both were tried as both users")
+        lines = self.env["hr.rfid.event.system"].search(
+            [("controller_id", "=", ctrl.id)]
+        )
+        said = [
+            line for line in lines.mapped("error_description") if "password" in line
+        ]
+        self.assertEqual(len(said), 1, "said once, not for every command")
+        self.assertIn("wait", said[0])
+
+    def test_a_module_that_is_away_is_not_blamed_on_the_password(self):
+        """NEGATIVE: a change that waits because nobody answered."""
+        ctrl = one_door(self.env, "Yard", 4711, 5)[0].controller_id
+        ctrl.webstack_id.write({"last_ip": ADDRESS, "behind_nat": False})
+        module = Module()
+        module._says = lambda page, auth: (500, None)
+        with self.assertLogs(WEBSTACK, "ERROR"):
+            command = self._with(module, ctrl._base_command, "F6")
+        self.assertEqual(command.status, "Wait")
+        self.assertFalse(
+            self.env["hr.rfid.event.system"].search([("controller_id", "=", ctrl.id)])
+        )
+
+    def test_many_doors_the_ones_that_did_not_open_are_named(self):
+        """Opened together, some doors stay closed: green would be a lie."""
+        yard = one_door(self.env, "Yard", 4711, 5)[0]
+        hall = one_door(self.env, "Hall", 4712, 6)[0]
+        barcode = self.env["hr.rfid.door"].create({"name": "Barcode Door", "number": 1})
+        yard.controller_id.webstack_id.write({"last_ip": ADDRESS, "behind_nat": False})
+        wizard = self.env["hr.rfid.door.open.close.wiz"].create(
+            {"doors": [Command.set((yard + hall + barcode).ids)], "time": 3}
+        )
+        for button, title in (
+            (wizard.open_doors, "Some doors are not opened"),
+            (wizard.close_doors, "Some doors are not closed"),
+        ):
+            with self.subTest(button=button.__name__):
+                told = self._with(Module({"sdk": "another"}), button)["params"]
+                self.assertEqual((told["title"], told["type"]), (title, "warning"))
+                self.assertIn("Yard Door (The Module Refused", told["message"])
+                self.assertIn("Barcode Door", told["message"])
+                self.assertNotIn("Hall Door", told["message"])
+
+        with self.assertLogs(WEBSTACK, "ERROR"):
+            for button, title in (
+                (wizard.open_doors, "Check the doors: some may not be opened"),
+                (wizard.close_doors, "Check the doors: some may not be closed"),
+            ):
+                told = self._with(SimpleNamespace(ask=self._late), button)["params"]
+                self.assertEqual(told["title"], title)
+
+    def test_many_doors_that_all_obeyed_are_told_in_green(self):
+        """NEGATIVE: no warning when nothing failed; and a door without a
+        controller alone is no failed command."""
+        yard = one_door(self.env, "Yard", 4711, 5)[0]
+        yard.controller_id.webstack_id.write({"last_ip": ADDRESS, "behind_nat": False})
+        barcode = self.env["hr.rfid.door"].create({"name": "Barcode Door", "number": 1})
+        opens = Module()
+        opens._says = lambda page, auth: (
+            200,
+            {"response": {"id": 5, "c": "DB", "e": 0, "d": ""}},
+        )
+        wizard = self.env["hr.rfid.door.open.close.wiz"].create(
+            {"doors": [Command.set(yard.ids)], "time": 3}
+        )
+        told = self._with(opens, wizard.open_doors)["params"]
+        self.assertEqual((told["title"], told["type"]), ("Doors opened", "success"))
+        told = self._with(opens, wizard.close_doors)["params"]
+        self.assertEqual((told["title"], told["type"]), ("Doors closed", "success"))
+        wizard.doors += barcode
+        told = self._with(opens, wizard.open_doors)["params"]
+        self.assertEqual(told["title"], "Some doors are not opened")
+        self.assertNotIn("The command failed", told["message"])
+        self.assertIn("Barcode Door", told["message"])
+
+    def test_a_guard_is_told_whom_to_turn_to(self):
+        """A guard may open doors but not see the commands: no link that ends in
+        a refusal, and a sentence about who can help."""
+        door = one_door(self.env, "Yard", 4711, 5)[0]
+        door.controller_id.webstack_id.write({"last_ip": ADDRESS, "behind_nat": False})
+        guard = new_test_user(
+            self.env,
+            "gate_guard",
+            "base.group_user,hr_rfid.hr_rfid_group_viewer,"
+            "hr_rfid.hr_rfid_view_door_open_close",
+        )
+        refusing = Module({"sdk": "another"})
+        told = self._with(refusing, door.with_user(guard).open_door)["params"]
+        self.assertNotIn("links", told)
+        self.assertIn("Tell the administrator", told["message"])
+        self.assertNotIn(
+            "Tell the administrator",
+            self._with(refusing, door.open_door)["params"]["message"],
+        )
+        door.controller_id.webstack_id.behind_nat = True
+        told = self._with(refusing, door.with_user(guard).open_door)["params"]
+        self.assertNotIn("links", told)
+
+    def test_a_module_that_does_not_know_the_switch_is_set_up_as_before(self):
+        """Nothing is sent about a switch the module does not have."""
+        module = Module()
+        module.config = lambda: {"convertor": "470201"}
+        with self.assertLogs(WEBSTACK, "WARNING"):
+            self._with(module, self.gate.action_set_webstack_settings)
+        form = next(
+            sent["data"]
+            for page, _auth, _status, sent in module.asked
+            if page == "/protect/config.htm"
+        )
+        self.assertNotIn("spr", form)
+
+    def test_another_failure_is_tried_again_as_before(self):
+        """NEGATIVE: only a refused login is final."""
+        module = Module()
+        module._says = lambda page, auth: (500, None)
+        with self.assertLogs(WEBSTACK, "ERROR"):
+            self._with(module, self.gate._execute_direct_cmd, self._command())
+        self.assertEqual(len(module.asked), 4)
+
+    def test_the_set_up_leaves_the_password_switch_as_it_was(self):
+        """The module switches off what the set up does not name: a person who
+        asked for a password on their module must still have it afterwards."""
+        for hw_version, wanted in (
+            ("100.1", True),
+            ("100.1", False),
+            ("10.3", True),
+            ("10.3", False),
+        ):
+            with self.subTest(hw_version=hw_version, wanted=wanted):
+                self.gate.hw_version = hw_version
+                module = Module(sdk_password=wanted)
+                with self.assertNoLogs(WEBSTACK, "WARNING"):
+                    self._with(module, self.gate.action_set_webstack_settings)
+                form = next(
+                    sent["data"]
+                    for page, _auth, _status, sent in module.asked
+                    if page == "/protect/config.htm"
+                )
+                self.assertEqual(form.get("spr"), 1 if wanted else None)
+                self.assertEqual(form["sdk"], 1)
+
+    def test_a_module_that_does_not_say_its_settings_is_not_set_up(self):
+        """Its password would be switched off without anybody knowing."""
+        module = Module()
+        says = module._says
+        module._says = lambda page, auth: (
+            (500, None) if page == "/config.json" else says(page, auth)
+        )
+        with self.assertRaisesRegex(UserError, "500"):
+            self._with(module, self.gate.action_set_webstack_settings)
+        self.assertEqual(module.pages(), [("/config.json", 500)])
+
+    def test_a_new_module_without_a_password_says_what_to_do(self):
+        """A new module does nothing until it has an administrator password.
+        Whatever button the person presses, they read that, and what to do."""
+        for button in (
+            self.gate.action_check_if_ws_available,
+            self.gate.action_set_webstack_settings,
+            self.gate.get_controllers,
+            self.gate.reboot_cmd,
+        ):
+            for found in (0, 1):
+                with self.subTest(button=button.__name__, found=found):
+                    module = Module(new=True, found=found)
+                    with self.assertRaises(UserError) as refused:
+                        self._with(module, button)
+                    said = str(refused.exception)
+                    self.assertTrue(said.startswith("The module is new"), said)
+                    self.assertIn("Module Password", said)
+                    self.assertEqual(len(module.asked), 1)
+
+    def test_the_modules_found_on_the_network_are_all_added(self):
+        """One of the found modules wants a password. It and the others are added
+        all the same, and the person is told which one is not set up yet."""
+
+        def found(*serials):
+            return self.env["hr.rfid.webstack.discovery"].create(
+                {
+                    "found_webstacks": [
+                        Command.create(
+                            {
+                                "name": serial,
+                                "serial": serial,
+                                "hw_version": "100.1",
+                                "last_ip": serial,
+                            }
+                        )
+                        for serial in serials
+                    ]
+                }
+            )
+
+        def added(*serials):
+            return self.env["hr.rfid.webstack"].search([("serial", "in", serials)])
+
+        wants = Module({"admin": "another", "sdk": "another"})
+        with patch(f"{DISCOVERY}._discover_ws", return_value=[]):
+            both, one, open_one = (
+                found("470202", "470206", "470203"),
+                found("470204"),
+                found("470205"),
+            )
+        says = wants._says
+        wants._says = lambda page, auth: (
+            (200, None)
+            if wants.serial == "470206" and page != "/config.json"
+            else says(page, auth)
+        )
+        told = self._with(wants, both.setup_modules)
+        self.assertEqual(len(added("470202", "470203", "470206")), 3)
+        for serial in ("470202", "470203"):
+            self.assertIn(serial, told["params"]["message"])
+            self.assertFalse(added(serial).behind_nat)
+        self.assertNotIn("470206", told["params"]["message"])
+        self.assertEqual(told["params"]["next"]["res_model"], "hr.rfid.webstack")
+
+        told = self._with(wants, one.setup_modules)
+        self.assertEqual(told["params"]["next"]["res_id"], added("470204").id)
+        self.assertFalse(
+            added("470204").behind_nat, "there is no place for the password"
+        )
+
+        told = self._with(Module(), open_one.setup_modules)
+        self.assertEqual(told["type"], "ir.actions.act_window")
+        self.assertEqual(added("470205").version, "1.99")
+
+    def test_another_refusal_is_not_taken_for_a_new_module(self):
+        """NEGATIVE: the module answers 403 for other reasons too."""
+        for body in ({"status": 96}, ["x"], None):
+            with self.subTest(body=body):
+                module = Module()
+                module._says = lambda page, auth, body=body: (403, body)
+                with self.assertRaisesRegex(UserError, "403"):
+                    self._with(module, self.gate.reboot_cmd)
+
+    def test_the_old_help_of_the_password_goes_with_the_update(self):
+        """Who reads Odoo in Bulgarian must not go on reading the old help. The
+        translation of a help that did not change stays."""
+        self.env["res.lang"]._activate_lang("bg_BG")
+
+        def field(name):
+            return self.env["ir.model.fields"]._get("hr.rfid.webstack", name)
+
+        for name in ("module_password", "last_ip"):
+            field(name).with_context(lang="bg_BG").help = "Old"
+        run_post_migration(self.env, "19.0.2.38.23", "19.0.2.38.22")
+        self.assertNotEqual(
+            field("module_password").with_context(lang="bg_BG").help, "Old"
+        )
+        self.assertEqual(field("last_ip").with_context(lang="bg_BG").help, "Old")
+
+
+@tagged("post_install", "-at_install", "rfid_webstack", "rfid_tour")
+class TestThePasswordIsGivenOnTheScreen(HttpCase):
+    _registry_readonly_enabled = False
+
+    def _walk(self, module, tour, path):
+        self.env["res.lang"]._activate_lang("en_US")
+        new_test_user(
+            self.env,
+            "module_manager",
+            "base.group_user,hr_rfid.hr_rfid_group_manager",
+            lang="en_US",
+            tz="Europe/Sofia",
+        )
+        # Only in the module's own code: the browser of the test is driven
+        # through the same library.
+        network = SimpleNamespace(
+            get=module.ask, post=module.ask, exceptions=requests.exceptions
+        )
+        with (
+            patch(f"{WEBSTACK}.requests", network),
+            patch(f"{WEBSTACK}.get_local_ip", return_value="192.0.2.1"),
+        ):
+            self.start_tour(path, tour, login="module_manager")
+
+    def test_a_person_writes_the_password_and_sees_the_controllers(self):
+        """The module wants a password. The person presses "Read controllers",
+        reads what is missing, writes the password and sees the controller."""
+        gate = self.env["hr.rfid.webstack"].create(
+            {
+                "name": "Gate",
+                "serial": "470201",
+                "hw_version": "100.1",
+                "last_ip": ADDRESS,
+                "tz": "Europe/Sofia",
+                "behind_nat": False,
+                "active": True,
+            }
+        )
+        module = Module({"admin": PASSWORD, "sdk": PASSWORD}, sdk_password=True)
+        self._walk(
+            module,
+            "hr_rfid_the_password_of_a_module_is_written_tour",
+            f"/odoo/action-hr_rfid.hr_rfid_webstack_action/{gate.id}",
+        )
+        self.assertEqual(gate.controllers.mapped("ctrl_id"), [7])
+
+    def test_a_person_adds_a_new_module_and_gives_it_a_password(self):
+        """The person adds a module that is out of its box. It stays in Odoo, its
+        form opens and says what to do; with the password written, it is set up."""
+        module = Module({"admin": PASSWORD, "sdk": PASSWORD}, new=True)
+        ask = module.ask
+
+        def the_person_sets_it_on_the_page(url=None, **sent):
+            """Between the first refusal and the next press of a button."""
+            answer = ask(url=url, **sent)
+            module.new = False
+            return answer
+
+        module.ask = the_person_sets_it_on_the_page
+        self._walk(
+            module,
+            "hr_rfid_a_new_module_is_added_tour",
+            "/odoo/action-hr_rfid.hr_rfid_webstack_manual_create_action",
+        )
+        gate = self.env["hr.rfid.webstack"].search([("serial", "=", "470201")])
+        self.assertEqual(gate.module_password, PASSWORD)
+        self.assertEqual((gate.hw_version, gate.version), ("100.1", "1.99"))
+        self.assertIn(("/protect/config.htm", 200), module.pages())

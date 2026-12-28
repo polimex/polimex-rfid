@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 19:31+0000\n"
-"PO-Revision-Date: 2026-12-26 21:36\n"
+"PO-Revision-Date: 2026-12-28 13:36\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -5807,6 +5807,18 @@ msgid ""
 msgstr ""
 "δεν απάντησε· ελέγξτε τη διεύθυνση, το δίκτυο και ότι η μονάδα επικοινωνίας "
 "τροφοδοτείται με ρεύμα"
+
+#. module: hr_rfid_hardware_import
+#. odoo-python
+#: code:addons/hr_rfid_hardware_import/models/reader.py:0
+msgid ""
+"it is new and works only after it gets an administrator password; set the "
+"password on the module's own page, enter it on the module's row and check it"
+" again"
+msgstr ""
+"είναι καινούργια και λειτουργεί μόνο αφού λάβει κωδικό πρόσβασης "
+"διαχειριστή· ορίστε τον κωδικό στη σελίδα της ίδιας της μονάδας "
+"επικοινωνίας, καταχωρίστε τον στη γραμμή της μονάδας και ελέγξτε την ξανά"
 
 #. module: hr_rfid_hardware_import
 #. odoo-python

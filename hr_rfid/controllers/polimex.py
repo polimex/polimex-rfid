@@ -100,6 +100,52 @@ ERROR_ANSWER_NOT_KEPT = '95'
 #: Reads whose answer always carries data when it is a success. Empty, it is
 #: an answer that was not kept: nothing was read, and nothing is written from it.
 READS_THAT_BRING_DATA = ('F0', 'F2', 'F3', 'F4', 'F6', 'F9', 'FB', 'FF', 'B3')
+# No good answer came: whether the controller did what it was told is not known.
+ERRORS_OUTCOME_UNKNOWN = (
+    ERROR_NO_ANSWER, ERROR_CONTROLLER_SILENT, ERROR_ANSWER_DAMAGED, ERROR_ANSWER_NOT_KEPT)
+# Odoo's own code: the module gave the command back, because the password Odoo
+# has for it is missing or wrong. Named after HTTP 401.
+ERROR_LOGIN_REFUSED = '401'
+# A new module answers this, with HTTP 403, to everything but the request that
+# sets its administrator password (firmware 100.1, 28.12.2026).
+MODULE_HAS_NO_PASSWORD = 103
+
+
+def has_no_password_yet(response):
+    """Whether this is the refusal of a new module: 403 with 103 in its body.
+    A module answers 403 for other reasons too."""
+    if response.status_code != 403:
+        return False
+    try:
+        return response.json()['status'] == MODULE_HAS_NO_PASSWORD
+    except (ValueError, KeyError, TypeError):
+        return False
+
+
+def users_of_a_page(page, chosen):
+    """The users to ask a page of a module with, the likely one first.
+
+    A module has two, each for its own pages: `sdk` for /sdk and `admin` for the
+    rest (Authentication.cpp of the 100.1, 1.66 and 2.0; a later one takes
+    `admin` for /sdk too). The one a person chose comes after it. A login
+    refused with 401 is refused before anything is done, so asking again
+    carries nothing out twice.
+    """
+    of_the_page = 'sdk' if page.startswith('/sdk/') else 'admin'
+    return list(dict.fromkeys((of_the_page, chosen or of_the_page)))
+
+
+def ask_as_the_right_user(send, page, chosen):
+    """The answer of a page to the first user it takes, or its last refusal.
+
+    :param send: sends the request as the user it is given
+    """
+    for user in users_of_a_page(page, chosen):
+        response = send(user)
+        if response.status_code != 401:
+            break
+    return response
+
 
 # The time in "open output" (DB), as the firmware of each model reads it
 # (protocol team, 22.12.2026). iCON110, iCON111 and iCON50 keep the output on

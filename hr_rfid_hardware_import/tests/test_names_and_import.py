@@ -745,11 +745,30 @@ class TestNamesAndImport(HwImportCase):
 
     # ------------------------------------------------------------ pointing, with the core really running
 
+    @staticmethod
+    def _says_its_settings(asked):
+        """Stands for the module's /config.json, open on every firmware."""
+
+        class _Config:
+            status_code = 200
+            reason = "OK"
+
+            @staticmethod
+            def json():
+                return {"sdkSettings": {"checkbox_SDK_Password_Require": ""}}
+
+        def fake_get(url, **kwargs):
+            asked.append(url)
+            return _Config()
+
+        return fake_get
+
     def test_pointing_runs_the_core_setup_against_the_module_and_nothing_else(self):
         run = self._resolved_survey(upload=False)
         self._import(run)
         module = run.module_ids.filtered(lambda m: m.serial == MODULE_A_SERIAL)
         posted = []
+        asked = []
 
         class _Ok:
             status_code = 200
@@ -763,7 +782,13 @@ class TestNamesAndImport(HwImportCase):
         from odoo.addons.hr_rfid.models import hr_rfid_webstack
 
         self.patch(hr_rfid_webstack.requests, "post", fake_post)
+        self.patch(hr_rfid_webstack.requests, "get", self._says_its_settings(asked))
         module.action_point_to_server()
+        self.assertEqual(
+            asked,
+            ["http://192.0.2.10/config.json"],
+            "its settings are read first, to be kept as they are",
+        )
         self.assertEqual(
             posted,
             [
@@ -806,6 +831,7 @@ class TestNamesAndImport(HwImportCase):
         from odoo.addons.hr_rfid.models import hr_rfid_webstack
 
         self.patch(hr_rfid_webstack.requests, "post", fake_post)
+        self.patch(hr_rfid_webstack.requests, "get", self._says_its_settings([]))
         result = run.action_point_modules()
         self.assertEqual(result["params"]["type"], "warning")
         self.assertIn(MODULE_B_IP, result["params"]["message"])

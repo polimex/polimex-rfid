@@ -369,7 +369,9 @@ class TestAModuleIsApprovedOnce(TransactionCase):
         )
         accepted = SimpleNamespace(status_code=200, reason="OK", text="")
         refused = SimpleNamespace(status_code=401, reason="Unauthorized", text="")
+        described = SimpleNamespace(status_code=200, json=dict)
         with (
+            patch.object(requests, "get", return_value=described),
             patch.object(requests, "post", side_effect=[accepted, refused]),
             self.assertRaisesRegex(ValidationError, r"Unauthorized\(401\)"),
         ):

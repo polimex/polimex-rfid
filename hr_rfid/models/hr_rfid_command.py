@@ -112,6 +112,7 @@ class HrRfidCommands(models.Model):
         ('31', 'Incorrect Data Response'),
         ('32', 'Not Sent to the Module in Time'),
         ('95', 'Answer Came Without Its Data'),
+        (polimex.ERROR_LOGIN_REFUSED, 'The Module Refused the Password'),
     ]
 
     error_codes = list(map(lambda a: a[0], errors))
@@ -1220,20 +1221,37 @@ class HrRfidCommands(models.Model):
             'ex_timestamp': fields.Datetime.now(),
         })
 
-    def _not_delivered_directly(self):
+    def _not_delivered_directly(self, refused=None):
         """Odoo could not hand the command to a module it reaches.
 
         It waits for the module's next report, like any queued command -
         unless it was meant for that moment: then it is closed here, with its
         line in the controller's log, and never goes out later.
+
+        :param refused: what the module said, when it refused Odoo's password
         """
         for command in self:
             if command._meant_for_the_moment():
-                command._close_unanswered()
+                command._close_unanswered(
+                    polimex.ERROR_LOGIN_REFUSED if refused else polimex.ERROR_NO_ANSWER, refused)
             else:
                 command.status = 'Wait'
+                if refused:
+                    command._say_once_that_the_password_is_refused(refused)
 
-    def _close_unanswered(self, error=polimex.ERROR_NO_ANSWER):
+    def _say_once_that_the_password_is_refused(self, refused):
+        """The changes wait and go out with the module's next report, but nobody
+        would learn why they are late. Once a day, not once for every card."""
+        self.ensure_one()
+        description = self.env._('Commands are not taken at once and wait. %(why)s', why=refused)
+        if not self.env['hr.rfid.event.system'].sudo().search_count([
+            ('controller_id', '=', self.controller_id.id),
+            ('error_description', '=', description),
+            ('timestamp', '>', fields.Datetime.now() - timedelta(days=1)),
+        ], limit=1):
+            self._note_in_the_controllers_log(description)
+
+    def _close_unanswered(self, error=polimex.ERROR_NO_ANSWER, refused=None):
         """Give up commands that got no answer, and say so.
 
         The reason goes on the command, and the controller's log gets a line
@@ -1252,7 +1270,9 @@ class HrRfidCommands(models.Model):
         :param error: the code from ``errors`` - '30' when the module never
                       answered, '20' when it said the controller was silent,
                       '22' when its answers came damaged, '95' when the answer
-                      to a read came without its data
+                      to a read came without its data, '401' when the module
+                      refused Odoo's password
+        :param refused: with '401', what a person has to do about it
         """
         cmd_names = dict(self._fields['cmd']._description_selection(self.env))
         # Only a command that is still open: one already finished is not
@@ -1271,7 +1291,10 @@ class HrRfidCommands(models.Model):
                 continue
             attempts = command.retries + 1
             what = cmd_names.get(command.cmd, command.cmd)
-            if count and error == polimex.ERROR_ANSWER_NOT_KEPT:
+            if error == polimex.ERROR_LOGIN_REFUSED:
+                description = self.env._(
+                    '"%(command)s" was not carried out. %(why)s', command=what, why=refused)
+            elif count and error == polimex.ERROR_ANSWER_NOT_KEPT:
                 description = self.env._(
                     'The controller was asked how many cards it holds, but the number did not arrive. A number '
                     'shown on its form is from an earlier count. It is asked again tomorrow.')

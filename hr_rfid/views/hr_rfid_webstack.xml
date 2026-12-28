@@ -10,7 +10,7 @@
                         <button name="action_set_webstack_settings" type="object"
                                 string="Setup module for this odoo"
                                 invisible="behind_nat and last_ip"
-                                help="Set the webstack up to work with this odoo. Module username and password must be set to the admin username and password on the module. Last ip must be set to the correct ip of the module"/>
+                                help="Set the module up to report to this Odoo. If the module asks for a password, write it in Module Password first. Last IP must be the address of the module."/>
                         <button name="action_check_if_ws_available" type="object"
                                 invisible="behind_nat and last_ip"
                                 string="Test module connection"

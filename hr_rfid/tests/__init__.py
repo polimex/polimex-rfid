@@ -113,4 +113,5 @@ from . import test_what_a_controller_means_by_it
 from . import test_the_demo_controllers_hold_whole_tables
 from . import test_the_cards_in_the_controller_are_counted
 from . import test_a_100_2_module_is_handled_like_a_100_1
+from . import test_a_module_is_asked_with_its_password
 from . import test_every_door_opens_in_an_emergency

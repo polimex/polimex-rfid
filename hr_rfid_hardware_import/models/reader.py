@@ -79,6 +79,11 @@ def unreachable_label(env, exc):
             "it requires a password, or the password is wrong; enter the password on the module's "
             "row and check it again"
         )
+    if kind == "new":
+        return env._(
+            "it is new and works only after it gets an administrator password; set the password on "
+            "the module's own page, enter it on the module's row and check it again"
+        )
     if kind == "http":
         return env._("it answered with an error page instead of its interface")
     if kind in ("json", "reply"):
