@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-28 13:57\n"
+"PO-Revision-Date: 2026-12-28 14:22\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -67,8 +67,8 @@ msgstr "%(person)s ar avea acces la ușa \"%(doors)s\" prin mai mult de un grup 
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid "%(why)s Then press \"Setup module for this odoo\" and \"Read controllers\"."
-msgstr "%(why)s Apoi apăsați \"Configurați modulul pentru această instanță Odoo\" și \"Citiți controlerele\"."
+msgid "%(why)s Then press \"Read controllers\" and \"Setup module for this odoo\"."
+msgstr "%(why)s Apoi apăsați „Citiți controlerele” și „Configurați modulul pentru această instanță Odoo”."
 
 #. module: hr_rfid
 #. odoo-python
@@ -2002,10 +2002,10 @@ msgstr "Descriere eveniment sistem generată automat, combinând tipul eveniment
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_webstack_discovery_action
 msgid ""
 "Automatically discover RFID modules on your network.\n"
-"                    Found modules can be added to the system or have their configuration updated."
+"                    The ones that are not in Odoo yet can be added and set up."
 msgstr ""
-"Descoperiți automat modulele RFID din rețeaua dumneavoastră.\n"
-"                    Modulele găsite pot fi adăugate în sistem sau li se poate actualiza configurația."
+"Descoperiți automat module RFID în rețeaua dumneavoastră.\n"
+"                    Cele care nu sunt încă în Odoo pot fi adăugate și configurate."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__log_out_on_exit
@@ -7182,11 +7182,6 @@ msgid "Modules Discovery"
 msgstr "Descoperire module"
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_discovery_wiz
-msgid "Modules detected by a UDP broadcast on the local network. Delete the rows you don't want to register, pick how the rest should be added (Inactive only - register without contact; Active - also read controllers), then click Process."
-msgstr "Module detectate printr-un broadcast UDP în rețeaua locală. Ștergeți rândurile pe care nu doriți să le înregistrați, alegeți cum să fie adăugate celelalte (Doar inactiv - înregistrare fără contactare; Activ - citiți și controlerele), apoi faceți clic pe Procesează."
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery__found_webstacks
 msgid "Modules that were just found during the discovery process"
 msgstr "Module care tocmai au fost găsite în timpul procesului de descoperire"
@@ -7432,6 +7427,12 @@ msgstr "Nicio comandă găsită"
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "No controllers detected in the Module or the Module is Archived"
 msgstr "Nu au fost detectate controlere în modul sau modulul este arhivat"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "No controllers were found"
+msgstr "Nu a fost găsit niciun controler"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_door_action
@@ -8437,11 +8438,6 @@ msgstr "Vă rugăm să confirmați! Executarea din nou poate suprascrie comenzil
 #: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
 msgid "Please provide module serial number!"
 msgstr "Vă rugăm să furnizați numărul de serie al modulului!"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_discovery_wiz
-msgid "Please remove unwanted modules from list. Choose the operation for rest of them. Press Add to add them in the system!"
-msgstr "Vă rugăm să eliminați modulele nedorite din listă. Alegeți operațiunea pentru restul. Apăsați Adăugați pentru a le adăuga în sistem!"
 
 #. module: hr_rfid
 #. odoo-python
@@ -11810,6 +11806,12 @@ msgstr "Zona pe care o modificați. Acest câmp este doar pentru citire, deoarec
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "Then press \"Read controllers\" and \"Setup module for this odoo\" on the form of each."
+msgstr "Apoi apăsați „Citiți controlerele” și „Configurați modulul pentru această instanță Odoo” în formularul fiecăruia."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0
 msgid "There are no factory defaults for this type of controller."
 msgstr "Nu există setări implicite din fabrică pentru acest tip de controler."
@@ -11821,10 +11823,21 @@ msgid "These doors cannot be controlled from here and are left as they are: %s. 
 msgstr "Aceste uși nu pot fi controlate de aici și sunt lăsate așa cum sunt: %s. O ușă cu cititor de coduri de bare se deschide numai atunci când i se prezintă un cod."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_discovery_wiz
+msgid "These modules answered on the local network and are not in Odoo yet. Remove the ones you do not want, choose what to do with the rest and press Process."
+msgstr "Aceste module au răspuns în rețeaua locală și nu sunt încă în Odoo. Eliminați-le pe cele pe care nu le doriți, alegeți ce se va face cu restul și apăsați Procesează."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
-msgid "These modules want a password: %(modules)s. Set it on the page of each module if it has none, write it in \"Module Password\" on its form in Odoo and press \"Setup module for this odoo\" and \"Read controllers\"."
-msgstr "Aceste module solicită o parolă: %(modules)s. Setați-o pe pagina fiecărui modul care nu are una, introduceți-o în \"Parolă modul\" în formularul modulului din Odoo și apăsați \"Configurați modulul pentru această instanță Odoo\" și \"Citiți controlerele\"."
+msgid "These modules want a password: %(modules)s. Set it on the page of each module if it has none, and write it in \"Module Password\" on its form in Odoo."
+msgstr "Aceste module solicită o parolă: %(modules)s. Setați-o în pagina fiecărui modul, dacă nu are una, și introduceți-o în \"Parolă modul\" în formularul acestuia din Odoo."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "These modules were added and set up, but have no controllers: %(modules)s. Let each module find its controllers on its own page, then press \"Read controllers\" on its form in Odoo."
+msgstr "Aceste module au fost adăugate și configurate, dar nu au controlere: %(modules)s. Lăsați fiecare modul să își găsească controlerele din propria pagină, apoi apăsați \"Citiți controlerele\" în formularul acestuia din Odoo."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_department_add_def_acc_grs__acc_gr
@@ -12781,14 +12794,14 @@ msgid "What Odoo told the module to do. Empty for a scan that only reports histo
 msgstr "Ce i-a transmis Odoo modulului să facă. Necompletat pentru o scanare care doar raportează istoricul."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery__what_to_do
+msgid "What Process does with the modules in the list. Inactive only: they are written down and nothing is sent to them, for a site that is not ready yet. Active: each one is told to report to this Odoo and its controllers are read."
+msgstr "Ce face Procesează cu modulele din listă. Doar inactive: sunt înregistrate și nu li se trimite nimic, pentru un obiectiv care nu este încă pregătit. Active: fiecăruia i se indică să raporteze către această instanță Odoo, iar controlerele sale sunt citite."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__what_to_do
 msgid "What To Do"
 msgstr "Ce trebuie făcut"
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery__what_to_do
-msgid "What happens when you click Setup - Add as Inactive: register the module but do not contact it yet (useful for cabling-pending sites). Add as Active: register + immediately call Test Connection + read controllers."
-msgstr "Ce se întâmplă când faceți clic pe Configurare - Adaugă ca inactiv: modulul este înregistrat, dar nu este contactat încă (util pentru obiectivele în care cablarea este în așteptare). Adaugă ca activ: înregistrare + apelare imediată a Test conexiune + citiți controlerele."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__validator_type

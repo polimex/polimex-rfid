@@ -69,7 +69,7 @@ msgstr ""
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid "%(why)s Then press \"Setup module for this odoo\" and \"Read controllers\"."
+msgid "%(why)s Then press \"Read controllers\" and \"Setup module for this odoo\"."
 msgstr ""
 
 #. module: hr_rfid
@@ -1893,7 +1893,7 @@ msgstr ""
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_webstack_discovery_action
 msgid ""
 "Automatically discover RFID modules on your network.\n"
-"                    Found modules can be added to the system or have their configuration updated."
+"                    The ones that are not in Odoo yet can be added and set up."
 msgstr ""
 
 #. module: hr_rfid
@@ -7022,11 +7022,6 @@ msgid "Modules Discovery"
 msgstr ""
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_discovery_wiz
-msgid "Modules detected by a UDP broadcast on the local network. Delete the rows you don't want to register, pick how the rest should be added (Inactive only - register without contact; Active - also read controllers), then click Process."
-msgstr ""
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery__found_webstacks
 msgid "Modules that were just found during the discovery process"
 msgstr ""
@@ -7265,6 +7260,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "No controllers detected in the Module or the Module is Archived"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "No controllers were found"
 msgstr ""
 
 #. module: hr_rfid
@@ -8282,11 +8283,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
 msgid "Please provide module serial number!"
-msgstr ""
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_discovery_wiz
-msgid "Please remove unwanted modules from list. Choose the operation for rest of them. Press Add to add them in the system!"
 msgstr ""
 
 #. module: hr_rfid
@@ -11678,6 +11674,12 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "Then press \"Read controllers\" and \"Setup module for this odoo\" on the form of each."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm_group.py:0
 msgid "There are no alarm lines in this group and in the groups under it. Add lines to it first."
 msgstr ""
@@ -11701,9 +11703,20 @@ msgid "These doors cannot be controlled from here and are left as they are: %s. 
 msgstr ""
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_discovery_wiz
+msgid "These modules answered on the local network and are not in Odoo yet. Remove the ones you do not want, choose what to do with the rest and press Process."
+msgstr ""
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
-msgid "These modules want a password: %(modules)s. Set it on the page of each module if it has none, write it in \"Module Password\" on its form in Odoo and press \"Setup module for this odoo\" and \"Read controllers\"."
+msgid "These modules want a password: %(modules)s. Set it on the page of each module if it has none, and write it in \"Module Password\" on its form in Odoo."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "These modules were added and set up, but have no controllers: %(modules)s. Let each module find its controllers on its own page, then press \"Read controllers\" on its form in Odoo."
 msgstr ""
 
 #. module: hr_rfid
@@ -12627,13 +12640,13 @@ msgid "What Odoo told the module to do. Empty for a scan that only reports histo
 msgstr ""
 
 #. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__what_to_do
-msgid "What To Do"
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery__what_to_do
+msgid "What Process does with the modules in the list. Inactive only: they are written down and nothing is sent to them, for a site that is not ready yet. Active: each one is told to report to this Odoo and its controllers are read."
 msgstr ""
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery__what_to_do
-msgid "What happens when you click Setup - Add as Inactive: register the module but do not contact it yet (useful for cabling-pending sites). Add as Active: register + immediately call Test Connection + read controllers."
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__what_to_do
+msgid "What To Do"
 msgstr ""
 
 #. module: hr_rfid

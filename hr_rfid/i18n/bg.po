@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-28 13:53\n"
+"PO-Revision-Date: 2026-12-28 14:20\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -67,8 +67,8 @@ msgstr "%(person)s би имал/а достъп до вратата „%(doors)
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid "%(why)s Then press \"Setup module for this odoo\" and \"Read controllers\"."
-msgstr "%(why)s След това натиснете „Настройка на модула за този Odoo“ и „Прочети контролери“."
+msgid "%(why)s Then press \"Read controllers\" and \"Setup module for this odoo\"."
+msgstr "%(why)s След това натиснете „Прочети контролери“ и „Настройка на модула за този Odoo“."
 
 #. module: hr_rfid
 #. odoo-python
@@ -1993,10 +1993,10 @@ msgstr "Автоматично генерирано описание на сис
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_webstack_discovery_action
 msgid ""
 "Automatically discover RFID modules on your network.\n"
-"                    Found modules can be added to the system or have their configuration updated."
+"                    The ones that are not in Odoo yet can be added and set up."
 msgstr ""
 "Автоматично откриване на RFID модули във вашата мрежа.\n"
-"                    Намерените модули могат да бъдат добавени към системата или да бъде обновена тяхната конфигурация."
+"                    Тези, които все още не са в Odoo, могат да бъдат добавени и настроени."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__log_out_on_exit
@@ -7169,11 +7169,6 @@ msgid "Modules Discovery"
 msgstr "Откриване на модули"
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_discovery_wiz
-msgid "Modules detected by a UDP broadcast on the local network. Delete the rows you don't want to register, pick how the rest should be added (Inactive only - register without contact; Active - also read controllers), then click Process."
-msgstr "Модули, открити чрез UDP broadcast в локалната мрежа. Изтрийте редовете, които не искате да регистрирате, изберете как да бъдат добавени останалите („Само неактивни“ - регистриране без свързване с тях; „Активни“ - освен това прочети контролери), след което натиснете „Обработка“."
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery__found_webstacks
 msgid "Modules that were just found during the discovery process"
 msgstr "Модули, които току-що бяха открити по време на процеса на откриване"
@@ -7419,6 +7414,12 @@ msgstr "Не са намерени команди"
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "No controllers detected in the Module or the Module is Archived"
 msgstr "Не са открити контролери в модула или модулът е архивиран"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "No controllers were found"
+msgstr "Не са намерени контролери"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_door_action
@@ -8424,11 +8425,6 @@ msgstr "Моля, потвърдете! Повторното изпълнени�
 #: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
 msgid "Please provide module serial number!"
 msgstr "Моля, въведете серийния номер на модула!"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_discovery_wiz
-msgid "Please remove unwanted modules from list. Choose the operation for rest of them. Press Add to add them in the system!"
-msgstr "Моля, премахнете нежеланите модули от списъка. Изберете операция за останалите. Натиснете Добави, за да ги добавите в системата!"
 
 #. module: hr_rfid
 #. odoo-python
@@ -11771,6 +11767,12 @@ msgstr "Зоната, която модифицирате. Това поле е 
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "Then press \"Read controllers\" and \"Setup module for this odoo\" on the form of each."
+msgstr "След това натиснете „Прочети контролери“ и „Настройка на модула за този Odoo“ във формата на всеки от тях."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0
 msgid "There are no factory defaults for this type of controller."
 msgstr "Няма фабрични настройки по подразбиране за този тип контролер."
@@ -11782,10 +11784,21 @@ msgid "These doors cannot be controlled from here and are left as they are: %s. 
 msgstr "Тези врати не могат да се управляват оттук и остават непроменени: %s. Врата с баркод четец се отваря само когато на него бъде показан код."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_discovery_wiz
+msgid "These modules answered on the local network and are not in Odoo yet. Remove the ones you do not want, choose what to do with the rest and press Process."
+msgstr "Тези модули отговориха в локалната мрежа и все още не са в Odoo. Премахнете тези, които не желаете, изберете какво да се направи с останалите и натиснете „Обработка“."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
-msgid "These modules want a password: %(modules)s. Set it on the page of each module if it has none, write it in \"Module Password\" on its form in Odoo and press \"Setup module for this odoo\" and \"Read controllers\"."
-msgstr "Тези модули изискват парола: %(modules)s. Задайте я на страницата на всеки модул, ако той няма такава, запишете я в „Парола за модула“ във формуляра му в Odoo и натиснете „Настройка на модула за този Odoo“ и „Прочети контролери“."
+msgid "These modules want a password: %(modules)s. Set it on the page of each module if it has none, and write it in \"Module Password\" on its form in Odoo."
+msgstr "Тези модули изискват парола: %(modules)s. Задайте такава на страницата на всеки модул, ако няма, и я запишете в „Парола за модула“ в неговата форма в Odoo."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "These modules were added and set up, but have no controllers: %(modules)s. Let each module find its controllers on its own page, then press \"Read controllers\" on its form in Odoo."
+msgstr "Тези модули са добавени и настроени, но нямат контролери: %(modules)s. Оставете всеки модул да открие своите контролери на собствената си страница, след което натиснете „Прочети контролери“ в неговата форма в Odoo."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_department_add_def_acc_grs__acc_gr
@@ -12739,14 +12752,14 @@ msgid "What Odoo told the module to do. Empty for a scan that only reports histo
 msgstr "Какво Odoo е наредил на модула да направи. Празно при сканиране, което само докладва история."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery__what_to_do
+msgid "What Process does with the modules in the list. Inactive only: they are written down and nothing is sent to them, for a site that is not ready yet. Active: each one is told to report to this Odoo and its controllers are read."
+msgstr "Какво прави „Обработка“ с модулите в списъка. Само неактивни: те се записват и нищо не им се изпраща, за обект, който още не е готов. Активни: на всеки се задава да се отчита към този Odoo и неговите контролери се прочитат."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__what_to_do
 msgid "What To Do"
 msgstr "Какво да направи"
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery__what_to_do
-msgid "What happens when you click Setup - Add as Inactive: register the module but do not contact it yet (useful for cabling-pending sites). Add as Active: register + immediately call Test Connection + read controllers."
-msgstr "Какво се случва, когато натиснете „Настройка“ - „Добавяне като неактивен“: модулът се регистрира, но все още не се осъществява връзка с него (полезно за обекти, на които окабеляването още не е завършено). „Добавяне като активен“: регистриране и незабавно изпълнение на „Тест на връзката“ и прочети контролери."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__validator_type

@@ -674,13 +674,13 @@ class HrRfidWebstack(models.Model):
             _logger.warning('Module %s does not say whether its /sdk pages want a password', self.serial)
         return settings.get('checkbox_SDK_Password_Require') == 'checked'
 
-    def _open_to_give_its_password(self, refused):
+    def _open_to_set_it_up(self, refused):
         """The module stays in Odoo: its form opens, with what to do on it."""
         self.ensure_one()
         action = self.balloon_warning_sticky(
             title=self.env._('%s was added, but it is not set up yet', self.name),
             message=self.env._(
-                '%(why)s Then press "Setup module for this odoo" and "Read controllers".', why=refused))
+                '%(why)s Then press "Read controllers" and "Setup module for this odoo".', why=refused))
         action['params']['next'] = {
             'type': 'ir.actions.act_window',
             'res_model': self._name,

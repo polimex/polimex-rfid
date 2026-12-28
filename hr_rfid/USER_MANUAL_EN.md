@@ -258,9 +258,10 @@ If the screen warns that a key or different keys came for this serial number and
 ### Module Discovery
 
 Automatic search in local network:
-1. Click "Scan"
-2. Wait for modules to appear
-3. Select and add desired ones
+1. Open "Module Discovery" from the Hardware Manager menu: it lists the modules on the network that are not in Odoo yet
+2. Remove the ones you do not want
+3. Choose what to do with the rest: "Add as Active and read all information" sets each module up for this Odoo and reads its controllers; "Add as Inactive only" writes it down and sends nothing to it
+4. Press "Process". A module that wants a password or does not answer is added too, and the screen says what to do with it
 
 ### Controllers
 

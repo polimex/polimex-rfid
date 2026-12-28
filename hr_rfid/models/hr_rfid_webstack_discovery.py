@@ -1,11 +1,14 @@
 # -*- coding: utf-8 -*-
 import http.client
 import json
+import logging
 import socket
 
 from odoo import SUPERUSER_ID, api, exceptions, fields, models
 
 from .hr_rfid_webstack import LoginRefused
+
+_logger = logging.getLogger(__name__)
 
 
 class HrRfidWebstackDiscoveryRow(models.TransientModel):
@@ -79,6 +82,7 @@ class HrRfidWebstackDiscovery(models.TransientModel):
                     'version': data[3],
                     'hw_version': data[2],
                     'serial': data[4],
+                    # It has just answered Odoo on the local network.
                     'behind_nat': False,
                     'discovery_id': self.id,
                     # 'available': 'u',
@@ -117,49 +121,79 @@ class HrRfidWebstackDiscovery(models.TransientModel):
             ('add', 'Add as Inactive only'),
             ('full', 'Add as Active and read all information')
         ],
-        default='add',
+        default='full',
         required=True,
-        help="What happens when you click Setup - Add as Inactive: register the module but do not contact it yet (useful for cabling-pending sites). Add as Active: register + immediately call Test Connection + read controllers.",
+        help="What Process does with the modules in the list. Inactive only: they are written down and nothing is "
+             "sent to them, for a site that is not ready yet. Active: each one is told to report to this Odoo and "
+             "its controllers are read.",
     )
 
     def setup_modules(self):
-        refusals = []
-        for ws in self.found_webstacks:
-            ws_dict = {
-                'name': ws.name,
-                'version': ws.version,
-                'hw_version': ws.hw_version,
-                'serial': ws.serial,
-                'behind_nat': True,
-                'available': 'a',
-                'active': True,
-                'last_ip': ws.last_ip,
-            }
-            ws_id = self.env['hr.rfid.webstack'].sudo().create([ws_dict])
-            try:
-                ws_id.action_check_if_ws_available()
-                ws_id.action_set_webstack_settings()
-                ws_id.get_controllers()
-            except LoginRefused as refused:
-                # Odoo has just reached it, and only the form of a module it
-                # reaches has a place for the password.
-                ws_id.behind_nat = False
-                refusals.append((ws_id, refused))
-
-        if len(refusals) == 1:
-            return refusals[0][0]._open_to_give_its_password(refusals[0][1])
+        active = self.what_to_do == 'full'
+        modules = self.env['hr.rfid.webstack'].sudo().create([{
+            'name': ws.name,
+            'version': ws.version,
+            'hw_version': ws.hw_version,
+            'serial': ws.serial,
+            'behind_nat': ws.behind_nat,
+            'available': 'a',
+            'active': active,
+            'last_ip': ws.last_ip,
+        } for ws in self.found_webstacks])
         action = self.env.ref('hr_rfid.hr_rfid_webstack_action').sudo().read()[0]
+        if not active:
+            return action
+        refusals = []
+        for module in modules:
+            try:
+                module.action_check_if_ws_available()
+                # Read first: a 10.3 restarts when it is set up.
+                module.get_controllers()
+                module.action_set_webstack_settings()
+            except exceptions.UserError as refused:
+                # The others are set up all the same.
+                _logger.warning('Module %s was found and added, but not set up: %s', module.serial, refused)
+                refusals.append((module, refused))
+        refused_modules = modules.browse().union(*(module for module, _refused in refusals))
+        alone = (modules - refused_modules).filtered(
+            lambda module: not module.controllers and not module.barcode_reader_ids)
+        if len(refusals) == 1 and not alone:
+            module, refused = refusals[0]
+            return module._open_to_set_it_up(refused)
+        if not refusals and not alone:
+            return action
+        said = modules.balloon_warning_sticky(
+            title=self.env._('Some modules were added, but are not set up yet') if refusals
+            else self.env._('No controllers were found'),
+            message=self._what_to_do_with(refusals, alone))
+        said['params']['next'] = action
+        return said
+
+    @api.model
+    def _what_to_do_with(self, refusals, alone):
+        """What a person does about the modules that are not ready.
+
+        :param refusals: pairs of a module and what it was refused with
+        :param alone: the modules that are set up and have no controllers
+        """
+        said = []
+        password = [module.name for module, refused in refusals if isinstance(refused, LoginRefused)]
+        if password:
+            said.append(self.env._(
+                'These modules want a password: %(modules)s. Set it on the page of each module if it has none, '
+                'and write it in "Module Password" on its form in Odoo.', modules=', '.join(password)))
+        said += [
+            f'{module.name} ({module.last_ip}): {" ".join(str(refused).split())}'
+            for module, refused in refusals if not isinstance(refused, LoginRefused)]
         if refusals:
-            modules = self.env['hr.rfid.webstack'].sudo().union(*(module for module, _refused in refusals))
-            said = modules.balloon_warning_sticky(
-                title=self.env._('Some modules were added, but are not set up yet'),
-                message=self.env._(
-                    'These modules want a password: %(modules)s. Set it on the page of each module if it has none, '
-                    'write it in "Module Password" on its form in Odoo and press "Setup module for this odoo" and "Read controllers".',
-                    modules=', '.join(modules.mapped('name'))))
-            said['params']['next'] = action
-            return said
-        return action
+            said.append(self.env._(
+                'Then press "Read controllers" and "Setup module for this odoo" on the form of each.'))
+        if alone:
+            said.append(self.env._(
+                'These modules were added and set up, but have no controllers: %(modules)s. Let each module '
+                'find its controllers on its own page, then press "Read controllers" on its form in Odoo.',
+                modules=', '.join(alone.mapped('name'))))
+        return ' '.join(said)
 
 
 class HrRfidWebstackManualCreate(models.TransientModel):
@@ -206,7 +240,7 @@ class HrRfidWebstackManualCreate(models.TransientModel):
                         ws_id.get_controllers()
                         ws_id.action_set_webstack_settings()
                     except LoginRefused as refused:
-                        return ws_id._open_to_give_its_password(refused)
+                        return ws_id._open_to_set_it_up(refused)
             else:
                 raise exceptions.ValidationError(self.env._(
                     'A module with this serial number is already registered. Open it from the list of modules; '

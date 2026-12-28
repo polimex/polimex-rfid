@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.22
+module_version: 19.0.2.38.23
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-28'
-source_digest: sha256:f9e3ad0fb353b902b40d76be26ff59d13d1ee5ee223bc91ee2e0a39dc0f0aaa3
+source_digest: sha256:da3280a244297809df613b0b89ae379ebeaaa55e98b77f9e2877edcc6681548c
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.22
+# RFID Access Control - `hr_rfid` v19.0.2.38.23
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.22`
+- **Version**: `19.0.2.38.23`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -231,6 +231,7 @@ cp -r hr_rfid /path/to/odoo/addons/
    - Add your webstack with IP and port
    - Test connection using the "Test" button
    - On the module's own page (in English, at its local IP address) set: Device Manager > Scan > Start; then in Setup > Services: SDK sends events, RPC JSON format (Odoo), HTTP Server Push URL = the address of your Odoo followed by `/hr/rfid/event`, HTTP Port when it is not the usual one, HeartBeat Time 60; then Save settings. The window **Add Module** shows the same list
+   - When Odoo runs on the same local network, **Module Discovery** (Hardware Manager menu) lists the modules that are not in Odoo yet. Remove the ones you do not want and choose what **Process** does with the rest: **Add as Active and read all information** sets each module up for this Odoo and reads its controllers; **Add as Inactive only** writes it down and sends nothing to it, for a site that is not ready yet
    - Show a card at every controller: it appears in Odoo with its first event
    - A module with newer firmware has a secure key of its own and works in real time only after a person approves it, once. Add the module with its serial number (**Add Module**); when it calls, its form says that it waits for approval and shows a **Check Code**. Open the page of the module itself, compare the serial number and the code, and press **Approve**. The filter **Waiting for Approval** in the list of modules shows every module that waits. Until the approval no command goes to it in real time
 
@@ -546,6 +547,7 @@ access_group.emergency_open()
 - **A passage that could not be processed** - when the system fails to process a passage a module reports, the module is told to keep it and send it again; a passing fault loses no passage. The failure is written in the module's system events with the report as it came. An older 10.3 module holds back the controller's other passages while it repeats one, so after five refusals the passage is accepted and stays only in that system event. A controller's question about a card (may it pass, how much credit it has) is never asked again later: its answer is for the person standing there.
 - **"The module was not restarted: Odoo cannot restart this type of module"** - **Reboot** works with 10.3, 100.1 and 100.2 modules. Nothing was sent to the module; restart it from its own page.
 - **"The module is new and works only after it gets an administrator password"** - a new module with recent firmware refuses everything until its password is set. Open the module's own page at its address, set the password there, then write the same password in **Module Password** on the module's form in Odoo and press the button again. A module added with **Add Module** or found by **Module Discovery** stays in Odoo meanwhile and its form opens for the password. Modules that already work are not affected by an update.
+- **"Some modules were added, but are not set up yet"** after **Module Discovery** - the other modules are set up. The message names the ones that want a password and says why each of the others was not set up. Put each right as it says, then press **Read controllers** and **Setup module for this odoo** on its form. **"No controllers were found"** - the modules it names are set up, but have not found any controller yet: on the module's own page choose Device Manager > Scan > Start, then press **Read controllers** on its form in Odoo.
 - **"The module refused the password: Unauthorized(401)"** - the module asks for a password and the one in **Module Password** is empty or wrong. Write the password that is set on the module's own page. The user is chosen by Odoo: `sdk` for reading and commands, `admin` for the settings. If the two have different passwords on the module, make them the same on its page.
 - **"The door was not opened"** (or closed) - the module or the controller refused the command, and the message says why; the door stayed as it was. **"Check the door: it may not be opened"** - no good answer came in time, so it is not known whether the door moved: look at it before you press again. With several doors chosen, the message names each door whose command failed.
 - **"The module was not restarted: its type is not known yet"** - the module added itself by its first report, which does not say its type. If Odoo can reach the module at its address, switch off **Behind NAT** on its form, press **Test module connection** and then **Reboot** again. If the connection test fails, switch **Behind NAT** on again - the commands to the doors go through it - and restart the module from its own page.
@@ -2228,7 +2230,7 @@ Python class `HrRfidWebstackBarcode` in `models/hr_rfid_webstack_barcode.py:28`.
   - touches: `ir.actions.act_window`
 
 ### `hr.rfid.webstack.discovery.row` <a id='model-hr-rfid-webstack-discovery-row'></a>
-Python class `HrRfidWebstackDiscoveryRow` in `models/hr_rfid_webstack_discovery.py:11`.  TransientModel (wizard).  Description: *Webstack discovery rows*.
+Python class `HrRfidWebstackDiscoveryRow` in `models/hr_rfid_webstack_discovery.py:14`.  TransientModel (wizard).  Description: *Webstack discovery rows*.
 
 #### Fields
 
@@ -2243,23 +2245,25 @@ Python class `HrRfidWebstackDiscoveryRow` in `models/hr_rfid_webstack_discovery.
 | `discovery_id` | Many2one → \`hr.rfid.webstack.discovery\` | Discovery |  | ✓ | Discovery wizard run that found this module. |
 
 ### `hr.rfid.webstack.discovery` <a id='model-hr-rfid-webstack-discovery'></a>
-Python class `HrRfidWebstackDiscovery` in `models/hr_rfid_webstack_discovery.py:44`.  TransientModel (wizard).  Description: *Webstack discovery*.
+Python class `HrRfidWebstackDiscovery` in `models/hr_rfid_webstack_discovery.py:47`.  TransientModel (wizard).  Description: *Webstack discovery*.
 
 #### Fields
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `found_webstacks` | One2many → \`hr.rfid.webstack.discovery.row\` | Found modules |  | ✓ | Modules that were just found during the discovery process |
-| `what_to_do` | Selection | What To Do | ✓ | ✓ | What happens when you click Setup - Add as Inactive: register the module but do not contact it yet (useful for cabling-pending sites). Add as Active: register + immediately call Test Connection + read controllers. |
+| `what_to_do` | Selection | What To Do | ✓ | ✓ | What Process does with the modules in the list. Inactive only: they are written down and nothing is sent to them, for a site that is not ready yet. Active: each one is told to report to this Odoo and its controllers are read. |
 
 #### Notable methods
 
 - **`setup_modules(self)`** - decorators: -
-  - effects: `sudo`
+  - effects: `log_warn`, `sudo`
   - touches: `hr.rfid.webstack`
+- **`_what_to_do_with(self, refusals, alone)`** - decorators: `@api.model`
+  - What a person does about the modules that are not ready.
 
 ### `hr.rfid.webstack.manual.create` <a id='model-hr-rfid-webstack-manual-create'></a>
-Python class `HrRfidWebstackManualCreate` in `models/hr_rfid_webstack_discovery.py:165`.  TransientModel (wizard).  Description: *Webstack Manual Creation*.
+Python class `HrRfidWebstackManualCreate` in `models/hr_rfid_webstack_discovery.py:199`.  TransientModel (wizard).  Description: *Webstack Manual Creation*.
 
 #### Fields
 
@@ -4023,7 +4027,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: get list of stored webstack serials
 
-**TODO** in `models/hr_rfid_webstack_discovery.py:49`
+**TODO** in `models/hr_rfid_webstack_discovery.py:52`
 
 > get list of stored webstack serials
 
@@ -4181,6 +4185,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:f9e3ad0fb353b902b40d76be26ff59d13d1ee5ee223bc91ee2e0a39dc0f0aaa3`
-- Generated at: `2026-12-28T11:52:47+00:00`
+- Source digest: `sha256:da3280a244297809df613b0b89ae379ebeaaa55e98b77f9e2877edcc6681548c`
+- Generated at: `2026-12-28T12:23:04+00:00`
 - Generator: `polimex_module_knowledge`

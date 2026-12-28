@@ -18,9 +18,7 @@ from odoo.addons.hr_rfid.tests.hardware import one_door, run_post_migration
 
 ADDRESS = "192.0.2.13"
 WEBSTACK = "odoo.addons.hr_rfid.models.hr_rfid_webstack"
-DISCOVERY = (
-    "odoo.addons.hr_rfid.models.hr_rfid_webstack_discovery.HrRfidWebstackDiscovery"
-)
+DISCOVERY = "odoo.addons.hr_rfid.models.hr_rfid_webstack_discovery"
 PASSWORD = "gate-pass-1"
 REASONS = {200: "OK", 401: "Unauthorized", 403: "Forbidden", 500: "Error"}
 
@@ -29,11 +27,14 @@ class Module:
     """Answers as the firmware does. ``users`` has the password of each user;
     a part of the pages whose user is not in it is open and looks at no login."""
 
-    def __init__(self, users=None, sdk_password=False, new=False, found=1):
+    def __init__(
+        self, users=None, sdk_password=False, new=False, found=1, hardware="100.1"
+    ):
         self.users = users or {}
         self.sdk_password = sdk_password
         self.new = new
         self.found = found
+        self.hardware = hardware
         self.serial = "470201"
         self.asked = []
 
@@ -42,7 +43,7 @@ class Module:
             "convertor": self.serial,
             "sdk": {
                 "sdkVersion": "1.99",
-                "sdkHardware": "100.1",
+                "sdkHardware": self.hardware,
                 "devFound": self.found,
             },
             "netConfig": {"Host_Name": "gate"},
@@ -121,6 +122,31 @@ class TestAModuleIsAskedWithItsPassword(TransactionCase):
     @staticmethod
     def _late(url=None, **sent):
         raise requests.exceptions.ReadTimeout("late")
+
+    def _found(self, *serials):
+        """The discovery window with these modules; each is at its own address."""
+        return self.env["hr.rfid.webstack.discovery"].create(
+            {
+                "found_webstacks": [
+                    Command.create(
+                        {
+                            "name": serial,
+                            "serial": serial,
+                            "hw_version": "100.1",
+                            "last_ip": serial,
+                        }
+                    )
+                    for serial in serials
+                ]
+            }
+        )
+
+    def _added(self, *serials):
+        return (
+            self.env["hr.rfid.webstack"]
+            .with_context(active_test=False)
+            .search([("serial", "in", serials)])
+        )
 
     def _command(self):
         return {"cmd": {"id": 7, "c": "F0", "d": ""}}
@@ -430,56 +456,154 @@ class TestAModuleIsAskedWithItsPassword(TransactionCase):
         """One of the found modules wants a password. It and the others are added
         all the same, and the person is told which one is not set up yet."""
 
-        def found(*serials):
-            return self.env["hr.rfid.webstack.discovery"].create(
-                {
-                    "found_webstacks": [
-                        Command.create(
-                            {
-                                "name": serial,
-                                "serial": serial,
-                                "hw_version": "100.1",
-                                "last_ip": serial,
-                            }
-                        )
-                        for serial in serials
-                    ]
-                }
-            )
-
-        def added(*serials):
-            return self.env["hr.rfid.webstack"].search([("serial", "in", serials)])
-
         wants = Module({"admin": "another", "sdk": "another"})
-        with patch(f"{DISCOVERY}._discover_ws", return_value=[]):
-            both, one, open_one = (
-                found("470202", "470206", "470203"),
-                found("470204"),
-                found("470205"),
-            )
+        both, one, open_one = (
+            self._found("470202", "470206", "470203"),
+            self._found("470204"),
+            self._found("470205"),
+        )
         says = wants._says
+        opened = Module()._says
         wants._says = lambda page, auth: (
-            (200, None)
+            opened(page, auth)
             if wants.serial == "470206" and page != "/config.json"
             else says(page, auth)
         )
         told = self._with(wants, both.setup_modules)
-        self.assertEqual(len(added("470202", "470203", "470206")), 3)
+        self.assertEqual(len(self._added("470202", "470203", "470206")), 3)
         for serial in ("470202", "470203"):
             self.assertIn(serial, told["params"]["message"])
-            self.assertFalse(added(serial).behind_nat)
+            self.assertFalse(self._added(serial).behind_nat)
         self.assertNotIn("470206", told["params"]["message"])
         self.assertEqual(told["params"]["next"]["res_model"], "hr.rfid.webstack")
 
         told = self._with(wants, one.setup_modules)
-        self.assertEqual(told["params"]["next"]["res_id"], added("470204").id)
+        self.assertEqual(told["params"]["next"]["res_id"], self._added("470204").id)
         self.assertFalse(
-            added("470204").behind_nat, "there is no place for the password"
+            self._added("470204").behind_nat, "there is no place for the password"
         )
 
         told = self._with(Module(), open_one.setup_modules)
         self.assertEqual(told["type"], "ir.actions.act_window")
-        self.assertEqual(added("470205").version, "1.99")
+        self.assertEqual(self._added("470205").version, "1.99")
+        self.assertEqual(self._added("470205").controllers.mapped("ctrl_id"), [7])
+
+    def test_a_found_module_that_restarts_is_read_all_the_same(self):
+        """A 10.3 restarts when it is set up and is away for some seconds."""
+        network = Module(hardware="10.3")
+        ask = network.ask
+
+        def away_after_the_restart(url=None, **sent):
+            if ("/protect/reboot.cgi", 200) in network.pages():
+                raise requests.exceptions.ConnectionError("it restarts")
+            return ask(url=url, **sent)
+
+        network.ask = away_after_the_restart
+        told = self._with(network, self._found("470213").setup_modules)
+        self.assertEqual(told["type"], "ir.actions.act_window")
+        self.assertEqual(self._added("470213").controllers.mapped("ctrl_id"), [7])
+        self.assertIn(("/protect/config.htm", 200), network.pages())
+        self.assertIn(("/protect/reboot.cgi", 200), network.pages())
+
+    def test_a_found_module_without_controllers_is_named(self):
+        """Its controllers are not connected yet: the person does not go away
+        thinking that everything was read."""
+        told = self._with(Module(found=0), self._found("470214").setup_modules)
+        self.assertEqual(told["params"]["title"], "No controllers were found")
+        self.assertIn("have no controllers: 470214.", told["params"]["message"])
+        self.assertNotIn("Setup module", told["params"]["message"])
+        self.assertEqual(told["params"]["next"]["res_model"], "hr.rfid.webstack")
+
+    def test_a_module_without_controllers_is_named_beside_a_refused_one(self):
+        network = Module(found=0)
+        says = network._says
+        network._says = lambda page, auth: (
+            (401, None)
+            if network.serial == "470217" and page != "/config.json"
+            else says(page, auth)
+        )
+        told = self._with(network, self._found("470216", "470217").setup_modules)
+        said = told["params"]["message"]
+        self.assertIn("want a password: 470217.", said)
+        self.assertIn("have no controllers: 470216.", said)
+
+    def test_a_module_with_barcode_readers_only_is_ready(self):
+        """NEGATIVE: such a module needs no controllers."""
+        network = Module(found=0)
+        config = network.config
+        network.config = lambda: {
+            **config(),
+            "uartConfig": [{"port": 0, "usage": 2}],
+        }
+        told = self._with(network, self._found("470218").setup_modules)
+        self.assertEqual(told["type"], "ir.actions.act_window")
+        self.assertTrue(self._added("470218").barcode_reader_ids)
+
+    def test_a_module_that_does_not_answer_does_not_stop_the_others(self):
+        """One module was switched off meanwhile, one wants a password. The third
+        is set up, and the person reads what to do about each of the two."""
+        network = Module()
+        set_up = []
+        ask = network.ask
+        says = network._says
+
+        def some_are_away(url=None, **sent):
+            if "470208" in url:
+                raise requests.exceptions.ConnectionError("no route")
+            answer = ask(url=url, **sent)
+            if answer.status_code == 200:
+                set_up.append((network.serial, network.asked[-1][0]))
+            return answer
+
+        network.ask = some_are_away
+        network._says = lambda page, auth: (
+            (401, None)
+            if network.serial == "470209" and page != "/config.json"
+            else says(page, auth)
+        )
+        with self.assertLogs(DISCOVERY, "WARNING") as logged:
+            told = self._with(
+                network, self._found("470208", "470209", "470207").setup_modules
+            )
+        self.assertEqual(len(logged.output), 2)
+        self.assertIn("470208", logged.output[0])
+        self.assertIn("470209", logged.output[1])
+        modules = self._added("470207", "470208", "470209")
+        self.assertEqual(len(modules), 3)
+        self.assertEqual(self._added("470207").controllers.mapped("ctrl_id"), [7])
+        said = told["params"]["message"]
+        self.assertIn("want a password: 470209.", said)
+        self.assertNotIn("470209 (470209)", said, "it is told about once")
+        self.assertIn("470208 (470208): Could not connect to the module.", said)
+        self.assertNotIn("470207", said)
+        self.assertIn(("470207", "/protect/config.htm"), set_up)
+
+    def test_the_only_found_module_does_not_answer(self):
+        """It stays in Odoo, its form opens and says why it is not set up."""
+        network = Module()
+
+        def nobody(*_args, **_sent):
+            raise requests.exceptions.ConnectionError("no route")
+
+        network.ask = nobody
+        told = self._with(network, self._found("470215").setup_modules)
+        self.assertEqual(told["params"]["next"]["res_id"], self._added("470215").id)
+        self.assertIn("Could not connect to the module.", told["params"]["message"])
+
+        told = self._with(network, self._found("470219", "470220").setup_modules)
+        self.assertNotIn("password", told["params"]["message"].lower())
+
+    def test_a_module_added_as_inactive_is_only_written_down(self):
+        """NEGATIVE: the site is not ready; nothing is sent to the module."""
+        network = Module()
+        found = self._found("470210")
+        found.what_to_do = "add"
+        told = self._with(network, found.setup_modules)
+        module = self._added("470210")
+        self.assertFalse(module.active)
+        self.assertEqual((module.hw_version, module.last_ip), ("100.1", "470210"))
+        self.assertEqual(network.asked, [])
+        self.assertEqual(told["type"], "ir.actions.act_window")
 
     def test_another_refusal_is_not_taken_for_a_new_module(self):
         """NEGATIVE: the module answers 403 for other reasons too."""
@@ -575,3 +699,73 @@ class TestThePasswordIsGivenOnTheScreen(HttpCase):
         self.assertEqual(gate.module_password, PASSWORD)
         self.assertEqual((gate.hw_version, gate.version), ("100.1", "1.99"))
         self.assertIn(("/protect/config.htm", 200), module.pages())
+
+    def _discover(self, tour, users=None):
+        """The person looks for modules; two answer on the network."""
+        answers = [
+            f"{name}\n\n100.1\n1.99\n{serial}\n".encode()
+            for name, serial in (("FRONT", "470211"), ("BACK", "470212"))
+        ]
+
+        class Socket:
+            """The library itself is not touched: the browser needs it."""
+
+            def __init__(self, *args):
+                self.left = list(answers)
+
+            def recvfrom(self, _size):
+                if not self.left:
+                    raise TimeoutError
+                data = self.left.pop(0)
+                return data, (data.split(b"\n")[4].decode(), 30303)
+
+            def setsockopt(self, *args):
+                pass
+
+            bind = settimeout = setsockopt
+
+            def sendto(self, *args):
+                return 10
+
+            def close(self):
+                pass
+
+        network = SimpleNamespace(
+            socket=Socket,
+            timeout=TimeoutError,
+            AF_INET=0,
+            SOCK_DGRAM=0,
+            SOL_SOCKET=0,
+            SO_BROADCAST=0,
+        )
+        module = Module(users)
+        with patch(f"{DISCOVERY}.socket", network):
+            self._walk(
+                module, tour, "/odoo/action-hr_rfid.hr_rfid_webstack_discovery_action"
+            )
+        found = self.env["hr.rfid.webstack"].with_context(active_test=False)
+        return module, found.search([("serial", "in", ("470211", "470212"))])
+
+    def test_a_person_adds_the_found_modules_and_sees_their_controllers(self):
+        """ "Add as Active and read all information" does what it says, for the
+        module the person left in the list."""
+        module, added = self._discover("hr_rfid_found_modules_are_set_up_tour")
+        self.assertIn(("/protect/config.htm", 200), module.pages())
+        self.assertEqual(added.mapped("serial"), ["470211"])
+        self.assertTrue(added.active)
+        self.assertEqual(added.controllers.mapped("ctrl_id"), [7])
+
+    def test_a_person_reads_which_found_modules_want_a_password(self):
+        """Both are added and the person sees what is left to do."""
+        _module, added = self._discover(
+            "hr_rfid_found_modules_want_a_password_tour",
+            {"admin": PASSWORD, "sdk": PASSWORD},
+        )
+        self.assertEqual(len(added), 2)
+
+    def test_a_person_only_writes_the_found_modules_down(self):
+        """ "Add as Inactive only": nothing is sent to them."""
+        module, added = self._discover("hr_rfid_found_modules_are_written_down_tour")
+        self.assertEqual(len(added), 2)
+        self.assertFalse(any(added.mapped("active")))
+        self.assertEqual(module.asked, [])

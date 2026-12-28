@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-28 13:54\n"
+"PO-Revision-Date: 2026-12-28 14:21\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -67,8 +67,8 @@ msgstr "Ο/Η %(person)s θα είχε πρόσβαση στην πόρτα «%(
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid "%(why)s Then press \"Setup module for this odoo\" and \"Read controllers\"."
-msgstr "%(why)s Στη συνέχεια, πατήστε \"Ρύθμιση μονάδας για αυτό το Odoo\" και \"Ανάγνωση ελεγκτών\"."
+msgid "%(why)s Then press \"Read controllers\" and \"Setup module for this odoo\"."
+msgstr "%(why)s Στη συνέχεια, πατήστε «Ανάγνωση ελεγκτών» και «Ρύθμιση μονάδας για αυτό το Odoo»."
 
 #. module: hr_rfid
 #. odoo-python
@@ -1997,10 +1997,10 @@ msgstr "Αυτόματα δημιουργούμενη περιγραφή συμ�
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_webstack_discovery_action
 msgid ""
 "Automatically discover RFID modules on your network.\n"
-"                    Found modules can be added to the system or have their configuration updated."
+"                    The ones that are not in Odoo yet can be added and set up."
 msgstr ""
 "Αυτόματη ανακάλυψη μονάδων RFID στο δίκτυό σας.\n"
-"                    Οι ανακαλυφθείσες μονάδες μπορούν να προστεθούν στο σύστημα ή να ενημερωθεί η διαμόρφωσή τους."
+"                    Όσες δεν υπάρχουν ακόμη στο Odoo μπορούν να προστεθούν και να ρυθμιστούν."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__log_out_on_exit
@@ -7177,11 +7177,6 @@ msgid "Modules Discovery"
 msgstr "Ανακάλυψη Μονάδων"
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_discovery_wiz
-msgid "Modules detected by a UDP broadcast on the local network. Delete the rows you don't want to register, pick how the rest should be added (Inactive only - register without contact; Active - also read controllers), then click Process."
-msgstr "Μονάδες που εντοπίστηκαν με εκπομπή UDP στο τοπικό δίκτυο. Διαγράψτε τις γραμμές που δεν θέλετε να καταχωρίσετε, επιλέξτε πώς θα προστεθούν οι υπόλοιπες (Μόνο ανενεργές - καταχώριση χωρίς επικοινωνία. Ενεργές - και ανάγνωση ελεγκτών) και, στη συνέχεια, κάντε κλικ στην «Επεξεργασία»."
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery__found_webstacks
 msgid "Modules that were just found during the discovery process"
 msgstr "Μονάδες που εντοπίστηκαν μόλις κατά τη διαδικασία ανακάλυψης"
@@ -7427,6 +7422,12 @@ msgstr "Δεν βρέθηκαν εντολές"
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "No controllers detected in the Module or the Module is Archived"
 msgstr "Δεν εντοπίστηκαν ελεγκτές στο module ή το module είναι αρχειοθετημένο"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "No controllers were found"
+msgstr "Δεν βρέθηκαν ελεγκτές"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_door_action
@@ -8427,11 +8428,6 @@ msgstr "Παρακαλώ επιβεβαιώστε! Η εκτέλεση εκ νέ
 #: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
 msgid "Please provide module serial number!"
 msgstr "Παρακαλώ εισάγετε τον σειριακό αριθμό του module!"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_discovery_wiz
-msgid "Please remove unwanted modules from list. Choose the operation for rest of them. Press Add to add them in the system!"
-msgstr "Παρακαλώ αφαιρέστε ανεπιθύμητες μονάδες από τη λίστα. Επιλέξτε την ενέργεια για τις υπόλοιπες. Πατήστε Προσθήκη για να τις προσθέσετε στο σύστημα!"
 
 #. module: hr_rfid
 #. odoo-python
@@ -11769,6 +11765,12 @@ msgstr "Η ζώνη που τροποποιείτε. Αυτό το πεδίο ε
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "Then press \"Read controllers\" and \"Setup module for this odoo\" on the form of each."
+msgstr "Στη συνέχεια, πατήστε «Ανάγνωση ελεγκτών» και «Ρύθμιση μονάδας για αυτό το Odoo» στη φόρμα της καθεμιάς."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0
 msgid "There are no factory defaults for this type of controller."
 msgstr "Δεν υπάρχουν εργοστασιακές προεπιλογές για αυτόν τον τύπο ελεγκτή."
@@ -11780,10 +11782,21 @@ msgid "These doors cannot be controlled from here and are left as they are: %s. 
 msgstr "Αυτές οι πόρτες δεν μπορούν να ελεγχθούν από εδώ και παραμένουν ως έχουν: %s. Μια πόρτα με αναγνώστη barcode ανοίγει μόνο όταν παρουσιαστεί κωδικός σε αυτόν."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_discovery_wiz
+msgid "These modules answered on the local network and are not in Odoo yet. Remove the ones you do not want, choose what to do with the rest and press Process."
+msgstr "Αυτές οι μονάδες απάντησαν στο τοπικό δίκτυο και δεν υπάρχουν ακόμη στο Odoo. Αφαιρέστε όσες δεν θέλετε, επιλέξτε τι θα γίνει με τις υπόλοιπες και πατήστε «Επεξεργασία»."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
-msgid "These modules want a password: %(modules)s. Set it on the page of each module if it has none, write it in \"Module Password\" on its form in Odoo and press \"Setup module for this odoo\" and \"Read controllers\"."
-msgstr "Αυτές οι μονάδες ζητούν κωδικό πρόσβασης: %(modules)s. Ορίστε τον στη σελίδα κάθε μονάδας, αν δεν έχει, καταχωρίστε τον στο πεδίο \"Κωδικός Πρόσβασης Μονάδας\" στη φόρμα της στο Odoo και πατήστε \"Ρύθμιση μονάδας για αυτό το Odoo\" και \"Ανάγνωση ελεγκτών\"."
+msgid "These modules want a password: %(modules)s. Set it on the page of each module if it has none, and write it in \"Module Password\" on its form in Odoo."
+msgstr "Αυτές οι μονάδες ζητούν κωδικό πρόσβασης: %(modules)s. Ορίστε τον στη σελίδα κάθε μονάδας, αν δεν έχει, και καταχωρίστε τον στο πεδίο «Κωδικός Πρόσβασης Μονάδας» στη φόρμα της στο Odoo."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "These modules were added and set up, but have no controllers: %(modules)s. Let each module find its controllers on its own page, then press \"Read controllers\" on its form in Odoo."
+msgstr "Αυτές οι μονάδες προστέθηκαν και ρυθμίστηκαν, αλλά δεν έχουν ελεγκτές: %(modules)s. Αφήστε κάθε μονάδα να βρει τους ελεγκτές της στη δική της σελίδα και στη συνέχεια πατήστε «Ανάγνωση ελεγκτών» στη φόρμα της στο Odoo."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_department_add_def_acc_grs__acc_gr
@@ -12740,14 +12753,14 @@ msgid "What Odoo told the module to do. Empty for a scan that only reports histo
 msgstr "Τι έδωσε εντολή το Odoo στη μονάδα να κάνει. Κενό για σάρωση που αναφέρει μόνο ιστορικό."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery__what_to_do
+msgid "What Process does with the modules in the list. Inactive only: they are written down and nothing is sent to them, for a site that is not ready yet. Active: each one is told to report to this Odoo and its controllers are read."
+msgstr "Τι κάνει η «Επεξεργασία» με τις μονάδες της λίστας. Μόνο ανενεργές: καταχωρίζονται και δεν τους αποστέλλεται τίποτα, για εγκατάσταση που δεν είναι ακόμη έτοιμη. Ενεργές: κάθε μονάδα λαμβάνει εντολή να αναφέρεται σε αυτό το Odoo και γίνεται ανάγνωση των ελεγκτών της."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__what_to_do
 msgid "What To Do"
 msgstr "Τι να γίνει"
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_discovery__what_to_do
-msgid "What happens when you click Setup - Add as Inactive: register the module but do not contact it yet (useful for cabling-pending sites). Add as Active: register + immediately call Test Connection + read controllers."
-msgstr "Τι συμβαίνει όταν κάνετε κλικ στη «Ρύθμιση» - Προσθήκη ως ανενεργή: καταχώριση της μονάδας χωρίς επικοινωνία με αυτήν ακόμη (χρήσιμο για εγκαταστάσεις όπου εκκρεμεί η καλωδίωση). Προσθήκη ως ενεργή: καταχώριση + άμεση εκτέλεση της «Δοκιμαστικής Σύνδεσης» + ανάγνωση ελεγκτών."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__validator_type
