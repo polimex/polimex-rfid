@@ -2792,6 +2792,11 @@ msgid "No hardware survey yet"
 msgstr ""
 
 #. module: hr_rfid_hardware_import
+#: model:ir.model.fields,field_description:hr_rfid_hardware_import.field_hr_rfid_hw_import_module__waits_for_number
+msgid "No serial number yet"
+msgstr ""
+
+#. module: hr_rfid_hardware_import
 #: model:ir.model.fields.selection,name:hr_rfid_hardware_import.selection__hr_rfid_hw_import_name__status__unmatched
 msgid "No such card on any controller"
 msgstr ""
@@ -4343,6 +4348,14 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid_hardware_import
+#: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_module__waits_for_number
+msgid ""
+"The module answered that its serial number is not issued yet, so it is left "
+"out of the import. It is ticked again when it says its number before the "
+"controllers of the survey are read."
+msgstr ""
+
+#. module: hr_rfid_hardware_import
 #. odoo-python
 #: code:addons/hr_rfid_hardware_import/wizards/hw_import_add_ip_wiz.py:0
 msgid ""
@@ -4382,7 +4395,7 @@ msgstr ""
 
 #. module: hr_rfid_hardware_import
 #. odoo-python
-#: code:addons/hr_rfid_hardware_import/models/hw_import_run.py:0
+#: code:addons/hr_rfid_hardware_import/models/hw_import_module.py:0
 msgid "The module at %(ip)s was set aside: %(reason)s"
 msgstr ""
 
@@ -4838,6 +4851,14 @@ msgstr ""
 #. module: hr_rfid_hardware_import
 #: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_ts_slot__existing_ts_id
 msgid "This company's schedule with the same number."
+msgstr ""
+
+#. module: hr_rfid_hardware_import
+#. odoo-python
+#: code:addons/hr_rfid_hardware_import/models/hw_import_run.py:0
+msgid ""
+"This module got its serial number after the controllers of this survey were "
+"read. Start a new survey to import it."
 msgstr ""
 
 #. module: hr_rfid_hardware_import

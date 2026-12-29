@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 19:45+0000\n"
-"PO-Revision-Date: 2026-12-28 13:55\n"
+"PO-Revision-Date: 2026-12-29 15:07\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -3032,6 +3032,11 @@ msgid "No hardware survey yet"
 msgstr "Nu există încă nicio inventariere hardware"
 
 #. module: hr_rfid_hardware_import
+#: model:ir.model.fields,field_description:hr_rfid_hardware_import.field_hr_rfid_hw_import_module__waits_for_number
+msgid "No serial number yet"
+msgstr "Încă fără număr de serie"
+
+#. module: hr_rfid_hardware_import
 #: model:ir.model.fields.selection,name:hr_rfid_hardware_import.selection__hr_rfid_hw_import_name__status__unmatched
 msgid "No such card on any controller"
 msgstr "Niciun controler nu conține un astfel de card"
@@ -4668,6 +4673,17 @@ msgstr ""
 " a fost trimisă din nou."
 
 #. module: hr_rfid_hardware_import
+#: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_module__waits_for_number
+msgid ""
+"The module answered that its serial number is not issued yet, so it is left "
+"out of the import. It is ticked again when it says its number before the "
+"controllers of the survey are read."
+msgstr ""
+"Modulul a răspuns că numărul său de serie nu a fost încă emis, așa că este "
+"omis de la import. Este bifat din nou atunci când își comunică numărul "
+"înainte de citirea controlerelor din inventariere."
+
+#. module: hr_rfid_hardware_import
 #. odoo-python
 #: code:addons/hr_rfid_hardware_import/wizards/hw_import_add_ip_wiz.py:0
 msgid ""
@@ -4717,7 +4733,7 @@ msgstr ""
 
 #. module: hr_rfid_hardware_import
 #. odoo-python
-#: code:addons/hr_rfid_hardware_import/models/hw_import_run.py:0
+#: code:addons/hr_rfid_hardware_import/models/hw_import_module.py:0
 msgid "The module at %(ip)s was set aside: %(reason)s"
 msgstr "Modulul de la %(ip)s a fost lăsat deoparte: %(reason)s"
 
@@ -5241,6 +5257,16 @@ msgstr "Programul orar al acestei companii cu același număr este gol."
 #: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_ts_slot__existing_ts_id
 msgid "This company's schedule with the same number."
 msgstr "Programul orar al acestei companii cu același număr."
+
+#. module: hr_rfid_hardware_import
+#. odoo-python
+#: code:addons/hr_rfid_hardware_import/models/hw_import_run.py:0
+msgid ""
+"This module got its serial number after the controllers of this survey were "
+"read. Start a new survey to import it."
+msgstr ""
+"Acest modul și-a primit numărul de serie după ce au fost citite controlerele"
+" din această inventariere. Începeți o inventariere nouă pentru a-l importa."
 
 #. module: hr_rfid_hardware_import
 #. odoo-python

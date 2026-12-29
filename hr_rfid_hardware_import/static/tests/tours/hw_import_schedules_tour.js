@@ -1,4 +1,5 @@
 import { registry } from "@web/core/registry";
+import { stepUtils } from "@web_tour/tour_utils";
 
 /**
  * Narrative 5: two controllers hold different schedules in the same slot.
@@ -46,11 +47,7 @@ registry.category("web_tour.tours").add("hw_import_schedules_tour", {
             trigger: ".o-autocomplete--dropdown-item:contains('1801')",
             run: "click",
         },
-        {
-            content: "The survey is saved",
-            trigger: ".o_form_button_save",
-            run: "click",
-        },
+        ...stepUtils.saveForm(),
         {
             content: "No slot is in conflict any more",
             trigger: ".o_form_view div[name='ts_slot_ids']:not(:has(.o_data_row.text-danger))",

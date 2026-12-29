@@ -72,7 +72,11 @@ class HrRfidWebstackDiscovery(models.TransientModel):
                 data, addr = udp_sock.recvfrom(1024)
                 data = data.decode(errors='ignore').split('\n')[:-1]
                 data = list(map(str.strip, data))
-                if (len(data) == 0) or (len(data) > 100) or (data[4] in added_sn):
+                if (len(data) == 0) or (len(data) > 100):
+                    continue
+                # Modules without a number all say 0: their addresses tell them apart.
+                known_by = addr[0] if ws_env._has_no_number_yet(data[2], data[4]) else data[4]
+                if known_by in added_sn:
                     continue
                 # if len(ws_env.search([('serial', '=', data[4])])) > 0:
                 #     continue
@@ -90,7 +94,7 @@ class HrRfidWebstackDiscovery(models.TransientModel):
                 env = ws_env_d.sudo()
 
                 module = env.create(module)
-                added_sn.append(data[4])
+                added_sn.append(known_by)
                 found_webstacks += [module.id]
                 # module.action_check_if_ws_available()
 
@@ -130,6 +134,8 @@ class HrRfidWebstackDiscovery(models.TransientModel):
 
     def setup_modules(self):
         active = self.what_to_do == 'full'
+        without_a_number = self.found_webstacks.filtered(
+            lambda found: self.env['hr.rfid.webstack']._has_no_number_yet(found.hw_version, found.serial))
         modules = self.env['hr.rfid.webstack'].sudo().create([{
             'name': ws.name,
             'version': ws.version,
@@ -139,12 +145,11 @@ class HrRfidWebstackDiscovery(models.TransientModel):
             'available': 'a',
             'active': active,
             'last_ip': ws.last_ip,
-        } for ws in self.found_webstacks])
+        } for ws in self.found_webstacks - without_a_number])
         action = self.env.ref('hr_rfid.hr_rfid_webstack_action').sudo().read()[0]
-        if not active:
-            return action
+        to_set_up = modules if active else modules.browse()
         refusals = []
-        for module in modules:
+        for module in to_set_up:
             try:
                 module.action_check_if_ws_available()
                 # Read first: a 10.3 restarts when it is set up.
@@ -155,26 +160,32 @@ class HrRfidWebstackDiscovery(models.TransientModel):
                 _logger.warning('Module %s was found and added, but not set up: %s', module.serial, refused)
                 refusals.append((module, refused))
         refused_modules = modules.browse().union(*(module for module, _refused in refusals))
-        alone = (modules - refused_modules).filtered(
+        alone = (to_set_up - refused_modules).filtered(
             lambda module: not module.controllers and not module.barcode_reader_ids)
-        if len(refusals) == 1 and not alone:
+        if len(refusals) == 1 and not alone and not without_a_number:
             module, refused = refusals[0]
             return module._open_to_set_it_up(refused)
-        if not refusals and not alone:
+        if not refusals and not alone and not without_a_number:
             return action
+        if refusals:
+            title = self.env._('Some modules were added, but are not set up yet')
+        elif without_a_number:
+            title = self.env._('Some modules were not added')
+        else:
+            title = self.env._('No controllers were found')
         said = modules.balloon_warning_sticky(
-            title=self.env._('Some modules were added, but are not set up yet') if refusals
-            else self.env._('No controllers were found'),
-            message=self._what_to_do_with(refusals, alone))
+            title=title, message=self._what_to_do_with(refusals, alone, without_a_number))
         said['params']['next'] = action
         return said
 
     @api.model
-    def _what_to_do_with(self, refusals, alone):
+    def _what_to_do_with(self, refusals, alone, without_a_number):
         """What a person does about the modules that are not ready.
 
         :param refusals: pairs of a module and what it was refused with
         :param alone: the modules that are set up and have no controllers
+        :param without_a_number: the found ones that were not added, because
+                                 they have no serial number yet
         """
         said = []
         password = [module.name for module, refused in refusals if isinstance(refused, LoginRefused)]
@@ -193,6 +204,11 @@ class HrRfidWebstackDiscovery(models.TransientModel):
                 'These modules were added and set up, but have no controllers: %(modules)s. Let each module '
                 'find its controllers on its own page, then press "Read controllers" on its form in Odoo.',
                 modules=', '.join(alone.mapped('name'))))
+        if without_a_number:
+            said.append(self.env._(
+                'These modules have no serial number yet and were not added: %(modules)s. They get one at the '
+                'factory, and until then they send nothing to Odoo. Contact the supplier of the modules.',
+                modules=', '.join(f'{found.name} ({found.last_ip})' for found in without_a_number)))
         return ' '.join(said)
 
 
@@ -225,6 +241,9 @@ class HrRfidWebstackManualCreate(models.TransientModel):
 
     def create_webstack(self):
         if self.webstack_serial:
+            # Odoo asks a module it reaches for its number; here nobody would.
+            if self.behind_nat and self.webstack_serial.strip() == '0':
+                raise exceptions.UserError(self.env['hr.rfid.webstack']._what_a_missing_number_means())
             if not self.env['hr.rfid.webstack'].with_user(SUPERUSER_ID).search([('serial', '=', self.webstack_serial)]):
                 ws_id = self.env['hr.rfid.webstack'].create({
                     'name': self.webstack_name,

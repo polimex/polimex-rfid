@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-28 14:22\n"
+"PO-Revision-Date: 2026-12-29 14:50\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -10102,6 +10102,12 @@ msgstr "Alcuni moduli sono stati aggiunti, ma non sono ancora configurati"
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "Some modules were not added"
+msgstr "Alcuni moduli non sono stati aggiunti"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
 msgid "Some of what the barcode module sent could not be read and is not recorded. Update the firmware of the module; if it happens again, tell your administrator."
 msgstr "Parte dei dati inviati dal modulo codici a barre non è stata leggibile e non viene registrata. Aggiornare il firmware del modulo; se il problema si ripete, informare l'amministratore."
@@ -11830,6 +11836,12 @@ msgstr "Questi moduli hanno risposto sulla rete locale e non sono ancora present
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "These modules have no serial number yet and were not added: %(modules)s. They get one at the factory, and until then they send nothing to Odoo. Contact the supplier of the modules."
+msgstr "Questi moduli non hanno ancora un numero di serie e non sono stati aggiunti: %(modules)s. Lo ricevono in fabbrica e fino ad allora non inviano nulla a Odoo. Contattare il fornitore dei moduli."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
 msgid "These modules want a password: %(modules)s. Set it on the page of each module if it has none, and write it in \"Module Password\" on its form in Odoo."
 msgstr "Questi moduli richiedono una password: %(modules)s. Se un modulo non ne ha una, impostarla nella sua pagina, quindi inserirla in \"Password Modulo\" nella sua scheda in Odoo."
 
@@ -11908,6 +11920,12 @@ msgstr ""
 "Questa è la mappa che indica quale gruppo di accesso si basa su quale. In cima si trovano i gruppi che\n"
 "                    non ereditano nulla; sotto ciascuno ci sono i gruppi che aprono le sue porte e aggiungono le proprie.\n"
 "                    Creare gruppi di accesso e impostare \"Gruppi di Accesso Ereditati\" su di essi per visualizzare l'albero."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "This module has no serial number yet. It gets one at the factory, and until then it sends nothing to Odoo. Contact the supplier of the module."
+msgstr "Questo modulo non ha ancora un numero di serie. Lo riceve in fabbrica e fino ad allora non invia nulla a Odoo. Contattare il fornitore del modulo."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form

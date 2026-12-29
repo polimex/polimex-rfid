@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.23
+module_version: 19.0.2.38.25
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee access control
-last_updated: '2026-12-28'
-source_digest: sha256:da3280a244297809df613b0b89ae379ebeaaa55e98b77f9e2877edcc6681548c
+last_updated: '2026-12-29'
+source_digest: sha256:930dbe4ef27813706344248c82a5ff2aa8349ae5b5a654088dd96f4f88ab3f8e
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.23
+# RFID Access Control - `hr_rfid` v19.0.2.38.25
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.23`
+- **Version**: `19.0.2.38.25`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -548,6 +548,7 @@ access_group.emergency_open()
 - **"The module was not restarted: Odoo cannot restart this type of module"** - **Reboot** works with 10.3, 100.1 and 100.2 modules. Nothing was sent to the module; restart it from its own page.
 - **"The module is new and works only after it gets an administrator password"** - a new module with recent firmware refuses everything until its password is set. Open the module's own page at its address, set the password there, then write the same password in **Module Password** on the module's form in Odoo and press the button again. A module added with **Add Module** or found by **Module Discovery** stays in Odoo meanwhile and its form opens for the password. Modules that already work are not affected by an update.
 - **"Some modules were added, but are not set up yet"** after **Module Discovery** - the other modules are set up. The message names the ones that want a password and says why each of the others was not set up. Put each right as it says, then press **Read controllers** and **Setup module for this odoo** on its form. **"No controllers were found"** - the modules it names are set up, but have not found any controller yet: on the module's own page choose Device Manager > Scan > Start, then press **Read controllers** on its form in Odoo.
+- **"This module has no serial number yet"**, or **"Some modules were not added"** after **Module Discovery** - a 100.2 module gets its serial number at the factory, once and for good. Without it the module works on its own, but sends nothing to Odoo, so it is not added. Contact the supplier of the module; when it has its number, add it as any other module.
 - **"The module refused the password: Unauthorized(401)"** - the module asks for a password and the one in **Module Password** is empty or wrong. Write the password that is set on the module's own page. The user is chosen by Odoo: `sdk` for reading and commands, `admin` for the settings. If the two have different passwords on the module, make them the same on its page.
 - **"The door was not opened"** (or closed) - the module or the controller refused the command, and the message says why; the door stayed as it was. **"Check the door: it may not be opened"** - no good answer came in time, so it is not known whether the door moved: look at it before you press again. With several doors chosen, the message names each door whose command failed.
 - **"The module was not restarted: its type is not known yet"** - the module added itself by its first report, which does not say its type. If Odoo can reach the module at its address, switch off **Behind NAT** on its form, press **Test module connection** and then **Reboot** again. If the connection test fails, switch **Behind NAT** on again - the commands to the doors go through it - and restart the module from its own page.
@@ -2207,7 +2208,7 @@ Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:99`.  Model.  Inher
   - touches: `hr.rfid.webstack`
 - **`_says_the_line_is_taken(self, response)`** - decorators: `@api.model`
   - The module refused a direct command with 503 and the reason in it.
-- *14 more not listed*
+- *17 more not listed*
 
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
 Python class `HrRfidWebstackBarcode` in `models/hr_rfid_webstack_barcode.py:28`.  Model.  Inherits: `hr.rfid.webstack`.
@@ -2259,11 +2260,11 @@ Python class `HrRfidWebstackDiscovery` in `models/hr_rfid_webstack_discovery.py:
 - **`setup_modules(self)`** - decorators: -
   - effects: `log_warn`, `sudo`
   - touches: `hr.rfid.webstack`
-- **`_what_to_do_with(self, refusals, alone)`** - decorators: `@api.model`
+- **`_what_to_do_with(self, refusals, alone, without_a_number)`** - decorators: `@api.model`
   - What a person does about the modules that are not ready.
 
 ### `hr.rfid.webstack.manual.create` <a id='model-hr-rfid-webstack-manual-create'></a>
-Python class `HrRfidWebstackManualCreate` in `models/hr_rfid_webstack_discovery.py:199`.  TransientModel (wizard).  Description: *Webstack Manual Creation*.
+Python class `HrRfidWebstackManualCreate` in `models/hr_rfid_webstack_discovery.py:215`.  TransientModel (wizard).  Description: *Webstack Manual Creation*.
 
 #### Fields
 
@@ -2277,7 +2278,7 @@ Python class `HrRfidWebstackManualCreate` in `models/hr_rfid_webstack_discovery.
 #### Notable methods
 
 - **`create_webstack(self)`** - decorators: -
-  - effects: `raise:ValidationError`, `sudo`
+  - effects: `raise:UserError`, `raise:ValidationError`, `sudo`
   - touches: `hr.rfid.webstack`
 
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
@@ -4021,7 +4022,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Store command in model as in execution
 
-**TODO** in `models/hr_rfid_webstack.py:1157`
+**TODO** in `models/hr_rfid_webstack.py:1160`
 
 > Store command in model as in execution
 
@@ -4185,6 +4186,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:da3280a244297809df613b0b89ae379ebeaaa55e98b77f9e2877edcc6681548c`
-- Generated at: `2026-12-28T12:23:04+00:00`
+- Source digest: `sha256:930dbe4ef27813706344248c82a5ff2aa8349ae5b5a654088dd96f4f88ab3f8e`
+- Generated at: `2026-12-29T12:52:26+00:00`
 - Generator: `polimex_module_knowledge`

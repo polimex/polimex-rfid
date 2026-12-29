@@ -151,3 +151,23 @@ registry.category("web_tour.tours").add("hr_rfid_found_modules_are_written_down_
         closed,
     ],
 });
+
+registry.category("web_tour.tours").add("hr_rfid_a_found_module_has_no_number_tour", {
+    steps: () => [
+        {
+            content: "The module is in the list",
+            trigger: ".modal .o_data_row:contains(FRONT)",
+        },
+        process,
+        {
+            content: "It says which module was not added and whom to turn to",
+            trigger:
+                ".o_notification:contains(Some modules were not added):contains(FRONT):contains(no serial number yet):contains(Contact the supplier)",
+        },
+        {
+            content: "The window is closed and the module is not in Odoo",
+            trigger:
+                "body:not(:has(.modal)) .o_kanban_view:not(:has(.o_kanban_record:contains(FRONT)))",
+        },
+    ],
+});

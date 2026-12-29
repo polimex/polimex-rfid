@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-28 14:20\n"
+"PO-Revision-Date: 2026-12-29 14:47\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -10089,6 +10089,12 @@ msgstr "Някои модули са добавени, но още не са н�
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "Some modules were not added"
+msgstr "Някои модули не бяха добавени"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
 msgid "Some of what the barcode module sent could not be read and is not recorded. Update the firmware of the module; if it happens again, tell your administrator."
 msgstr "Част от изпратеното от баркод модула не можа да бъде прочетена и не е записана. Актуализирайте фърмуера на модула; ако това се повтори, уведомете администратора."
@@ -11791,6 +11797,12 @@ msgstr "Тези модули отговориха в локалната мре�
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "These modules have no serial number yet and were not added: %(modules)s. They get one at the factory, and until then they send nothing to Odoo. Contact the supplier of the modules."
+msgstr "Тези модули все още нямат сериен номер и не бяха добавени: %(modules)s. Те го получават в завода и дотогава не изпращат нищо към Odoo. Свържете се с доставчика на модулите."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
 msgid "These modules want a password: %(modules)s. Set it on the page of each module if it has none, and write it in \"Module Password\" on its form in Odoo."
 msgstr "Тези модули изискват парола: %(modules)s. Задайте такава на страницата на всеки модул, ако няма, и я запишете в „Парола за модула“ в неговата форма в Odoo."
 
@@ -11866,6 +11878,12 @@ msgid ""
 "                    inherit nothing; under each one are the groups that open its doors and add their own.\n"
 "                    Create access groups and set \"Inherited access groups\" on them to see the tree."
 msgstr "Това е картата на това коя група за достъп се надгражда върху коя. На върха стоят групите, които не наследяват нищо; под всяка от тях са групите, които отварят нейните врати и добавят свои. Създайте групи за достъп и задайте \"Наследени групи за достъп\" върху тях, за да видите дървото."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "This module has no serial number yet. It gets one at the factory, and until then it sends nothing to Odoo. Contact the supplier of the module."
+msgstr "Този модул все още няма сериен номер. Той получава такъв в завода и дотогава не изпраща нищо към Odoo. Свържете се с доставчика на модула."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form

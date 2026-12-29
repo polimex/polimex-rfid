@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 19:41+0000\n"
-"PO-Revision-Date: 2026-12-28 13:55\n"
+"PO-Revision-Date: 2026-12-29 15:06\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -3035,6 +3035,11 @@ msgid "No hardware survey yet"
 msgstr "Ancora nessun rilevamento hardware"
 
 #. module: hr_rfid_hardware_import
+#: model:ir.model.fields,field_description:hr_rfid_hardware_import.field_hr_rfid_hw_import_module__waits_for_number
+msgid "No serial number yet"
+msgstr "Ancora nessun numero di serie"
+
+#. module: hr_rfid_hardware_import
 #: model:ir.model.fields.selection,name:hr_rfid_hardware_import.selection__hr_rfid_hw_import_name__status__unmatched
 msgid "No such card on any controller"
 msgstr "Nessuna tessera corrispondente in alcun controller"
@@ -4674,6 +4679,18 @@ msgstr ""
 " il comando inviato di nuovo."
 
 #. module: hr_rfid_hardware_import
+#: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_module__waits_for_number
+msgid ""
+"The module answered that its serial number is not issued yet, so it is left "
+"out of the import. It is ticked again when it says its number before the "
+"controllers of the survey are read."
+msgstr ""
+"Il modulo ha risposto che il suo numero di serie non è ancora stato "
+"assegnato, pertanto è escluso dall'importazione. Viene selezionato di nuovo "
+"quando comunica il proprio numero prima che vengano letti i controller del "
+"rilevamento."
+
+#. module: hr_rfid_hardware_import
 #. odoo-python
 #: code:addons/hr_rfid_hardware_import/wizards/hw_import_add_ip_wiz.py:0
 msgid ""
@@ -4724,7 +4741,7 @@ msgstr ""
 
 #. module: hr_rfid_hardware_import
 #. odoo-python
-#: code:addons/hr_rfid_hardware_import/models/hw_import_run.py:0
+#: code:addons/hr_rfid_hardware_import/models/hw_import_module.py:0
 msgid "The module at %(ip)s was set aside: %(reason)s"
 msgstr "Il modulo all'indirizzo %(ip)s è stato accantonato: %(reason)s"
 
@@ -5256,6 +5273,16 @@ msgstr "La fascia oraria di questa azienda con lo stesso numero è vuota."
 #: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_ts_slot__existing_ts_id
 msgid "This company's schedule with the same number."
 msgstr "La fascia oraria di questa azienda con lo stesso numero."
+
+#. module: hr_rfid_hardware_import
+#. odoo-python
+#: code:addons/hr_rfid_hardware_import/models/hw_import_run.py:0
+msgid ""
+"This module got its serial number after the controllers of this survey were "
+"read. Start a new survey to import it."
+msgstr ""
+"Questo modulo ha ricevuto il numero di serie dopo la lettura dei controller "
+"di questo rilevamento. Per importarlo, avviare un nuovo rilevamento."
 
 #. module: hr_rfid_hardware_import
 #. odoo-python

@@ -166,6 +166,9 @@ closed with a message that names *Reopen the survey*.
   means "leave out". A module registered by another company of the same
   database is reported as taken, without naming that record; it can only be
   left out.
+* A 100.2 module whose serial number is not issued yet (`serial_issued` 0 in
+  its `/config.json`) is left out of the import with a finding that says so;
+  a number its row had before is cleared.
 * Two controllers of one type may carry the same serial number on two
   modules: `hr_rfid` holds a serial number unique within a module only. Such
   a controller is not taken for its twin, raises no finding and is imported

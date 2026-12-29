@@ -657,7 +657,10 @@ class HrRfidWebstack(models.Model):
             raise exceptions.ValidationError(self.env._(
                 'The module answered with an error: %(reason)s(%(code)s)',
                 reason=response.reason, code=response.status_code))
-        return response.json()
+        config = response.json()
+        if self._says_it_has_no_number_yet(config):
+            raise exceptions.ValidationError(self._what_a_missing_number_means())
+        return config
 
     def _go_on_only_with_a_password(self, config):
         """A new module says in /config.json that it has no password yet."""
@@ -1221,6 +1224,29 @@ class HrRfidWebstack(models.Model):
           no manual "Enable real-time" click needed for it to come up.
         """
         return (str(serial) if serial else '').startswith('4')
+
+    @api.model
+    def _has_no_number_yet(self, hw_version, serial):
+        """Whether a module that answered on the network has no serial number yet.
+
+        The 100.2 gets its number at the factory. Until then every such module
+        says 0, so nothing tells one from another, and it reports to no server.
+        A 100.1 makes its number from its network address and never says 0. The
+        10.3 and the 50.1 are taken at their word, as before.
+        """
+        return hw_version in MODULES_LIKE_100_1 and str(serial).strip() == '0'
+
+    @api.model
+    def _says_it_has_no_number_yet(self, config):
+        """The same, from /config.json. A firmware that does not say whether the
+        number was issued has the number it says."""
+        return config.get('serial_issued') == 0
+
+    @api.model
+    def _what_a_missing_number_means(self):
+        return self.env._(
+            'This module has no serial number yet. It gets one at the factory, and until then it sends nothing '
+            'to Odoo. Contact the supplier of the module.')
 
     def _line_rests(self):
         """The module said lately that the line to its controllers is in use."""

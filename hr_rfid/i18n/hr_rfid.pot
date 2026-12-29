@@ -9926,6 +9926,12 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "Some modules were not added"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
 msgid "Some of what the barcode module sent could not be read and is not recorded. Update the firmware of the module; if it happens again, tell your administrator."
 msgstr ""
@@ -11710,6 +11716,12 @@ msgstr ""
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "These modules have no serial number yet and were not added: %(modules)s. They get one at the factory, and until then they send nothing to Odoo. Contact the supplier of the modules."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
 msgid "These modules want a password: %(modules)s. Set it on the page of each module if it has none, and write it in \"Module Password\" on its form in Odoo."
 msgstr ""
 
@@ -11782,6 +11794,12 @@ msgid ""
 "This is the map of which access group builds on which. At the top stand the groups that\n"
 "                    inherit nothing; under each one are the groups that open its doors and add their own.\n"
 "                    Create access groups and set \"Inherited access groups\" on them to see the tree."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "This module has no serial number yet. It gets one at the factory, and until then it sends nothing to Odoo. Contact the supplier of the module."
 msgstr ""
 
 #. module: hr_rfid

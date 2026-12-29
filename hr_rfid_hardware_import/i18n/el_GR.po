@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 19:31+0000\n"
-"PO-Revision-Date: 2026-12-28 13:36\n"
+"PO-Revision-Date: 2026-12-29 15:05\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -3084,6 +3084,11 @@ msgid "No hardware survey yet"
 msgstr "Δεν υπάρχει ακόμη αποτύπωση υλικού"
 
 #. module: hr_rfid_hardware_import
+#: model:ir.model.fields,field_description:hr_rfid_hardware_import.field_hr_rfid_hw_import_module__waits_for_number
+msgid "No serial number yet"
+msgstr "Δεν υπάρχει ακόμη σειριακός αριθμός"
+
+#. module: hr_rfid_hardware_import
 #: model:ir.model.fields.selection,name:hr_rfid_hardware_import.selection__hr_rfid_hw_import_name__status__unmatched
 msgid "No such card on any controller"
 msgstr "Δεν υπάρχει τέτοια κάρτα σε κανέναν ελεγκτή"
@@ -4739,6 +4744,17 @@ msgstr ""
 "απορρίφθηκε και η εντολή στάλθηκε ξανά."
 
 #. module: hr_rfid_hardware_import
+#: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_module__waits_for_number
+msgid ""
+"The module answered that its serial number is not issued yet, so it is left "
+"out of the import. It is ticked again when it says its number before the "
+"controllers of the survey are read."
+msgstr ""
+"Η μονάδα επικοινωνίας απάντησε ότι ο σειριακός αριθμός της δεν έχει ακόμη "
+"εκδοθεί, γι' αυτό παραλείπεται από την εισαγωγή. Επιλέγεται ξανά όταν "
+"δηλώσει τον αριθμό της πριν διαβαστούν οι ελεγκτές της αποτύπωσης."
+
+#. module: hr_rfid_hardware_import
 #. odoo-python
 #: code:addons/hr_rfid_hardware_import/wizards/hw_import_add_ip_wiz.py:0
 msgid ""
@@ -4789,7 +4805,7 @@ msgstr ""
 
 #. module: hr_rfid_hardware_import
 #. odoo-python
-#: code:addons/hr_rfid_hardware_import/models/hw_import_run.py:0
+#: code:addons/hr_rfid_hardware_import/models/hw_import_module.py:0
 msgid "The module at %(ip)s was set aside: %(reason)s"
 msgstr "Η μονάδα επικοινωνίας στη διεύθυνση %(ip)s παραμερίστηκε: %(reason)s"
 
@@ -5330,6 +5346,17 @@ msgstr "Το χρονοπρόγραμμα αυτής της εταιρείας �
 #: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_ts_slot__existing_ts_id
 msgid "This company's schedule with the same number."
 msgstr "Το χρονοπρόγραμμα αυτής της εταιρείας με τον ίδιο αριθμό."
+
+#. module: hr_rfid_hardware_import
+#. odoo-python
+#: code:addons/hr_rfid_hardware_import/models/hw_import_run.py:0
+msgid ""
+"This module got its serial number after the controllers of this survey were "
+"read. Start a new survey to import it."
+msgstr ""
+"Αυτή η μονάδα επικοινωνίας έλαβε τον σειριακό αριθμό της αφού διαβάστηκαν οι"
+" ελεγκτές αυτής της αποτύπωσης. Ξεκινήστε νέα αποτύπωση για να την "
+"εισαγάγετε."
 
 #. module: hr_rfid_hardware_import
 #. odoo-python

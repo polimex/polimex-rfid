@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-28 14:22\n"
+"PO-Revision-Date: 2026-12-29 14:50\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -10102,6 +10102,12 @@ msgstr "Unele module au fost adăugate, dar nu sunt încă configurate"
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "Some modules were not added"
+msgstr "Unele module nu au fost adăugate"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
 msgid "Some of what the barcode module sent could not be read and is not recorded. Update the firmware of the module; if it happens again, tell your administrator."
 msgstr "O parte din ceea ce a trimis modulul de coduri de bare nu a putut fi citită și nu este înregistrată. Actualizați firmware-ul modulului; dacă se întâmplă din nou, anunțați administratorul."
@@ -11830,6 +11836,12 @@ msgstr "Aceste module au răspuns în rețeaua locală și nu sunt încă în Od
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "These modules have no serial number yet and were not added: %(modules)s. They get one at the factory, and until then they send nothing to Odoo. Contact the supplier of the modules."
+msgstr "Aceste module nu au încă număr de serie și nu au fost adăugate: %(modules)s. Îl primesc din fabrică, iar până atunci nu trimit nimic către Odoo. Contactați furnizorul modulelor."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
 msgid "These modules want a password: %(modules)s. Set it on the page of each module if it has none, and write it in \"Module Password\" on its form in Odoo."
 msgstr "Aceste module solicită o parolă: %(modules)s. Setați-o în pagina fiecărui modul, dacă nu are una, și introduceți-o în \"Parolă modul\" în formularul acestuia din Odoo."
 
@@ -11908,6 +11920,12 @@ msgstr ""
 "Aceasta este harta grupurilor de acces și a relațiilor de moștenire dintre ele. Sus se află grupurile care\n"
 "                    nu moștenesc nimic; sub fiecare dintre ele sunt grupurile care îi deschid ușile și le adaugă pe ale lor.\n"
 "                    Creați grupuri de acces și setați „Grupuri de acces moștenite” pentru ele, pentru a vedea arborele."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "This module has no serial number yet. It gets one at the factory, and until then it sends nothing to Odoo. Contact the supplier of the module."
+msgstr "Acest modul nu are încă un număr de serie. Îl primește în fabrică, iar până atunci nu trimite nimic către Odoo. Contactați furnizorul modulului."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form

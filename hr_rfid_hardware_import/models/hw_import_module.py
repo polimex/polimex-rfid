@@ -90,6 +90,12 @@ class HwImportModule(models.Model):
         help="Read this module's controllers and include it in the import. "
         "Modules already in this system are left out unless you tick them.",
     )
+    waits_for_number = fields.Boolean(
+        string="No serial number yet",
+        readonly=True,
+        help="The module answered that its serial number is not issued yet, so it is left out of the import. "
+        "It is ticked again when it says its number before the controllers of the survey are read.",
+    )
     module_username = fields.Selection(
         [("admin", "admin"), ("sdk", "sdk")],
         default="sdk",
@@ -224,9 +230,36 @@ class HwImportModule(models.Model):
 
     def action_probe(self):
         """Ask the module again who it is and what it sees (synchronous, quick)."""
-        for module in self:
-            module.run_id._probe_module(module)
-        return True
+        set_aside = self.filtered(
+            lambda module: (
+                not module.run_id._probe_module(module)
+                and module.status != "unreachable"
+            )
+        )
+        return set_aside._say_why_they_were_set_aside() or True
+
+    def _why_it_was_set_aside(self):
+        self.ensure_one()
+        return self.env._(
+            "The module at %(ip)s was set aside: %(reason)s",
+            ip=self._display_address(),
+            reason=self.read_error,
+        )
+
+    def _say_why_they_were_set_aside(self):
+        """The message for the person who has just asked these modules."""
+        if not self:
+            return False
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "type": "warning",
+                "message": " ".join(m._why_it_was_set_aside() for m in self),
+                "sticky": True,
+                "next": {"type": "ir.actions.act_window_close"},
+            },
+        }
 
     def action_point_to_server(self):
         """The only write to a device this module ever makes - on request.

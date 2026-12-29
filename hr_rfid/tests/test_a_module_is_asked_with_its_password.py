@@ -93,6 +93,46 @@ class Module:
         return [(page, status) for page, _auth, status, _sent in self.asked]
 
 
+def network_where(answers):
+    """A network where these modules answer the search of the discovery window.
+
+    :param answers: pairs of the address of a module and the lines it says:
+                    name, MAC, kind, firmware, serial number
+    """
+
+    class Socket:
+        """The library itself is not touched: the browser needs it."""
+
+        def __init__(self, *args):
+            self.left = list(answers)
+
+        def recvfrom(self, _size):
+            if not self.left:
+                raise TimeoutError
+            address, lines = self.left.pop(0)
+            return "".join(f"{line}\n" for line in lines).encode(), (address, 30303)
+
+        def setsockopt(self, *args):
+            pass
+
+        bind = settimeout = setsockopt
+
+        def sendto(self, *args):
+            return 10
+
+        def close(self):
+            pass
+
+    return SimpleNamespace(
+        socket=Socket,
+        timeout=TimeoutError,
+        AF_INET=0,
+        SOCK_DGRAM=0,
+        SOL_SOCKET=0,
+        SO_BROADCAST=0,
+    )
+
+
 @tagged("post_install", "-at_install", "rfid_webstack")
 class TestAModuleIsAskedWithItsPassword(TransactionCase):
     def setUp(self):
@@ -703,41 +743,10 @@ class TestThePasswordIsGivenOnTheScreen(HttpCase):
     def _discover(self, tour, users=None):
         """The person looks for modules; two answer on the network."""
         answers = [
-            f"{name}\n\n100.1\n1.99\n{serial}\n".encode()
+            (serial, (name, "", "100.1", "1.99", serial))
             for name, serial in (("FRONT", "470211"), ("BACK", "470212"))
         ]
-
-        class Socket:
-            """The library itself is not touched: the browser needs it."""
-
-            def __init__(self, *args):
-                self.left = list(answers)
-
-            def recvfrom(self, _size):
-                if not self.left:
-                    raise TimeoutError
-                data = self.left.pop(0)
-                return data, (data.split(b"\n")[4].decode(), 30303)
-
-            def setsockopt(self, *args):
-                pass
-
-            bind = settimeout = setsockopt
-
-            def sendto(self, *args):
-                return 10
-
-            def close(self):
-                pass
-
-        network = SimpleNamespace(
-            socket=Socket,
-            timeout=TimeoutError,
-            AF_INET=0,
-            SOCK_DGRAM=0,
-            SOL_SOCKET=0,
-            SO_BROADCAST=0,
-        )
+        network = network_where(answers)
         module = Module(users)
         with patch(f"{DISCOVERY}.socket", network):
             self._walk(
