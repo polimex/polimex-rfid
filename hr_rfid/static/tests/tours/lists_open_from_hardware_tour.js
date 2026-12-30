@@ -1,4 +1,5 @@
 import { registry } from "@web/core/registry";
+import { findCard } from "./find_card";
 
 /**
  * E2E tours - from a module and from a door the officer opens what has happened
@@ -56,16 +57,7 @@ registry.category("web_tour.tours").add("hr_rfid_new_module_offers_no_lists_tour
 
 registry.category("web_tour.tours").add("hr_rfid_io_table_from_the_card_tour", {
     steps: () => [
-        {
-            content: "Look for the controller",
-            trigger: ".o_searchview_input",
-            run: "edit ListTour Controller",
-        },
-        {
-            content: "Search",
-            trigger: ".o_searchview_input",
-            run: "press Enter",
-        },
+        ...findCard("ListTour Controller"),
         {
             content: "Open the menu of its card",
             trigger:

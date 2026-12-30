@@ -1,14 +1,18 @@
 /** @odoo-module **/
 
 import {expect, test, beforeEach} from "@odoo/hoot";
+import {waitForNone} from "@odoo/hoot-dom";
 import {animationFrame} from "@odoo/hoot-mock";
 import {defineMailModels} from "@mail/../tests/mail_test_helpers";
 import {
+    contains,
     defineModels,
+    editSearch,
     fields,
     models,
     mountView,
     onRpc,
+    validateSearch,
 } from "@web/../tests/web_test_helpers";
 import {registry} from "@web/core/registry";
 import {listView} from "@web/views/list/list_view";
@@ -63,6 +67,12 @@ const PANEL = `<div class="o_onboarding_main">
         </div>
     </div>
  </div>`;
+
+// The same with the cross that hides the steps.
+const CLOSABLE = PANEL.replace(
+    `<div class="o_onboarding_steps d-flex">`,
+    `<a href="#" class="o_onboarding_btn_close">x</a><div class="o_onboarding_steps d-flex">`,
+);
 
 defineMailModels();
 defineModels([HrRfidWebstack, OnboardingOnboarding]);
@@ -136,4 +146,80 @@ test("another module claiming the view class does not take the banner away", asy
     expect(".o_list_view .o_onboarding_main").toHaveCount(1, {
         message: "the banner follows the action, so any view class may be used",
     });
+});
+
+/** The answers of the panel wait for the test: gives the way to send each. */
+function holdPanel() {
+    const answers = [];
+    onRpc("onboarding.onboarding", "get_onboarding_panel_html", () => {
+        const {promise, resolve} = Promise.withResolvers();
+        answers.push(resolve);
+        return promise;
+    });
+    return answers;
+}
+
+async function searchTheList() {
+    await editSearch("Webstack");
+    await validateSearch();
+    await animationFrame();
+}
+
+async function mountTheListWithItsBanner() {
+    onRpc("onboarding.onboarding", "get_onboarding_panel_html", () => CLOSABLE);
+    await mountView({
+        type: "list",
+        resModel: "hr.rfid.webstack",
+        context: {onboarding_route_name: "hr_rfid_setup"},
+        searchViewArch: `<search><field name="name"/></search>`,
+    });
+    await animationFrame();
+    expect(".o_onboarding_main").toHaveCount(1);
+}
+
+test("steps read before a newer reading do not replace it", async () => {
+    await mountTheListWithItsBanner();
+    const answers = holdPanel();
+    await searchTheList();
+    await searchTheList();
+    expect(answers.length).toBeGreaterThan(1);
+
+    answers.pop()(CLOSABLE.replace("Add a webstack", "Read controllers"));
+    await animationFrame();
+    expect(".o_onboarding_step_title").toHaveText("Read controllers");
+
+    answers.forEach((answer) => answer(CLOSABLE));
+    await animationFrame();
+    await animationFrame();
+    expect(".o_onboarding_step_title").toHaveText("Read controllers");
+});
+
+test("the records do not wait for the steps to be read", async () => {
+    await mountTheListWithItsBanner();
+    expect(".o_data_row").toHaveCount(2);
+    const answers = holdPanel();
+    await editSearch("Webstack #1");
+    await validateSearch();
+    await animationFrame();
+    expect(answers).not.toBeEmpty();
+    expect(".o_data_row").toHaveCount(1);
+    expect(".o_onboarding_main").toHaveCount(1);
+});
+
+test("a hidden banner does not come back with an answer that was on its way", async () => {
+    onRpc("onboarding.onboarding", "close_onboarding_panel", () => true);
+    await mountTheListWithItsBanner();
+    const answers = holdPanel();
+    await searchTheList();
+    expect(answers).not.toBeEmpty();
+
+    await contains(".o_onboarding_btn_close").click();
+    await contains(".o_dialog .btn-primary").click();
+    await waitForNone(".o_onboarding_main");
+
+    answers.forEach((answer) => answer(CLOSABLE));
+    await animationFrame();
+    await animationFrame();
+    expect(".o_onboarding_main").toHaveCount(0);
+    expect(".o_list_view").toHaveCount(1);
 });

@@ -32,6 +32,7 @@ export class OnboardingBanner extends Component {
         this.orm = useService("orm");
         this.dialog = useService("dialog");
         this.state = useState({ html: false });
+        this.lastRequest = 0;
         this.handleActionLinks = useActionLinks({
             resModel: "onboarding.onboarding",
             // Re-fetch after a step action closes so completion (and the
@@ -39,15 +40,23 @@ export class OnboardingBanner extends Component {
             reload: () => this.load(),
         });
         onWillStart(() => this.load());
-        onWillUpdateProps(() => this.load());
+        // Not awaited: the records under the banner must not wait for it.
+        onWillUpdateProps(() => {
+            this.load();
+        });
     }
 
+    /** Only the answer to the last request is shown. */
     async load() {
+        const request = ++this.lastRequest;
         const html = await this.orm.call(
             "onboarding.onboarding",
             "get_onboarding_panel_html",
             [this.props.routeName],
         );
+        if (request !== this.lastRequest) {
+            return;
+        }
         // The HTML comes from a trusted core QWeb template rendered with our
         // own onboarding records (titles/descriptions are escaped server-side
         // by t-out), so wrapping it as markup is safe.
@@ -82,6 +91,8 @@ export class OnboardingBanner extends Component {
                     "close_onboarding_panel",
                     [this.props.routeName],
                 );
+                // Steps still on their way were read before they were hidden.
+                this.lastRequest++;
                 this.state.html = false;
             },
             cancel: () => {},

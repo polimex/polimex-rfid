@@ -1,4 +1,5 @@
 import { registry } from "@web/core/registry";
+import { findCard } from "./find_card";
 
 /**
  * E2E tours - who does not set the hardware up still opens it.
@@ -11,16 +12,7 @@ import { registry } from "@web/core/registry";
  * schedule on output 1 and a door "OpenTour Door" that is in a zone.
  */
 const findByName = (name) => [
-    {
-        content: "Look for the record by its name",
-        trigger: ".o_searchview_input",
-        run: `edit ${name}`,
-    },
-    {
-        content: "Search",
-        trigger: ".o_searchview_input",
-        run: "press Enter",
-    },
+    ...findCard(name),
     {
         content: "Open its card",
         trigger: `.o_kanban_record:contains(${name}) .o_kanban_record_title`,

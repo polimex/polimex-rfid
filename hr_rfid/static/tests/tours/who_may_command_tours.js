@@ -1,4 +1,5 @@
 import { registry } from "@web/core/registry";
+import { card, findCard } from "./find_card";
 
 /**
  * E2E tours - the hardware is commanded from the screen by who may.
@@ -11,26 +12,6 @@ import { registry } from "@web/core/registry";
  * "OpenTour Controller", alarm group "OpenTour Alarm", emergency group
  * "OpenTour Fire". What reached the controller is checked by the test.
  */
-const card = (name) => `.o_kanban_record:contains(${name})`;
-
-const findCard = (name) => [
-    {
-        content: "Look for the record by its name",
-        trigger: ".o_searchview_input",
-        run: `edit ${name}`,
-    },
-    {
-        content: "Search",
-        trigger: ".o_searchview_input",
-        run: "press Enter",
-    },
-    {
-        content: "Only what was looked for is left",
-        trigger: ".o_searchview .o_searchview_facet",
-    },
-    { content: "Its card is there", trigger: card(name) },
-];
-
 const openMenu = (name) => [
     {
         content: "Open the menu of the card",
