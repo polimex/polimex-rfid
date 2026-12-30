@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-29 14:49\n"
+"PO-Revision-Date: 2026-12-30 17:37\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -1774,6 +1774,16 @@ msgstr "Εισαγωγή Andromeda"
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid "Another device answers at the address of this controller: %(hw_type)s SN:%(serial)s. It is not managed from Odoo, so the doors of this controller do not work until it is back. Check the addresses on the line, then press \"Reload Controller Information\"."
 msgstr "Μια άλλη συσκευή απαντά στη διεύθυνση αυτού του ελεγκτή: %(hw_type)s SN:%(serial)s. Η διαχείρισή της δεν γίνεται από το Odoo, επομένως οι πόρτες αυτού του ελεγκτή δεν λειτουργούν μέχρι να επανέλθει ο ελεγκτής. Ελέγξτε τις διευθύνσεις στη γραμμή και, στη συνέχεια, πατήστε «Επαναφόρτωση Πληροφοριών Ελεγκτή»."
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__ws_refused__other
+msgid "Another reason"
+msgstr "Άλλος λόγος"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__ws_refused__host
+msgid "Another server"
+msgstr "Άλλος διακομιστής"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__95
@@ -6077,6 +6087,21 @@ msgid "If checked, some messages have a delivery error."
 msgstr "Αν επιλεγεί, κάποια μηνύματα έχουν σφάλμα παράδοσης."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "If it is wrong, change nothing on the module: the administrator corrects the address of Odoo in the system parameters."
+msgstr "Αν είναι λανθασμένη, μην αλλάξετε τίποτα στη μονάδα: ο διαχειριστής διορθώνει τη διεύθυνση του Odoo στις παραμέτρους συστήματος."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "If this address is right, open the page of the module and save there the address it sends its events to."
+msgstr "Αν αυτή η διεύθυνση είναι σωστή, ανοίξτε τη σελίδα της μονάδας και αποθηκεύστε εκεί τη διεύθυνση στην οποία στέλνει τα συμβάντα της."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "If this address is right, press \"Setup module for this odoo\"."
+msgstr "Αν αυτή η διεύθυνση είναι σωστή, πατήστε \"Ρύθμιση μονάδας για αυτό το Odoo\"."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.card_barcode_report_template_foldable_badge
 msgid "Image"
 msgstr "Εικόνα"
@@ -7278,6 +7303,11 @@ msgstr "Απαιτείται παροχή ρυθμίσεων (provisioning)"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_department_add_def_acc_grs__acc_gr
 msgid "New Access Group"
 msgstr "Νέα Ομάδα Πρόσβασης"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_address
+msgid "New Address"
+msgstr "Νέα διεύθυνση"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
@@ -9176,6 +9206,11 @@ msgid "Refused Messages (Wrong Key)"
 msgstr "Απορριφθέντα μηνύματα (λανθασμένο κλειδί)"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_refused
+msgid "Refused Real-time Address"
+msgstr "Απορριφθείσα διεύθυνση πραγματικού χρόνου"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
 msgid "Refused Since"
 msgstr "Απορρίψεις από"
@@ -10632,6 +10667,11 @@ msgid "The access to \"%(group)s\", the default access group of the new departme
 msgstr "Η πρόσβαση στην ομάδα «%(group)s», την προεπιλεγμένη ομάδα πρόσβασης του νέου τμήματος, έχει λήξει. Για να επιτραπεί ξανά η είσοδος στο άτομο, ορίστε νέα ημερομηνία λήξης στις ομάδες πρόσβασής του ή διαγράψτε την για μόνιμη πρόσβαση."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_address
+msgid "The address of the real-time connection Odoo gives to its modules. Computed from the system parameters, not stored: hr_rfid.ws_base_url if it is set, otherwise web.base.url."
+msgstr "Η διεύθυνση της σύνδεσης πραγματικού χρόνου που δίνει το Odoo στις μονάδες του. Υπολογίζεται από τις παραμέτρους συστήματος και δεν αποθηκεύεται: hr_rfid.ws_base_url αν έχει οριστεί, διαφορετικά web.base.url."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_auth_fail__ip
 msgid "The address the request came from; of an IPv6 address, its network."
 msgstr "Η διεύθυνση από την οποία προήλθε το αίτημα. Για διεύθυνση IPv6, το δίκτυό της."
@@ -11265,6 +11305,21 @@ msgid ""
 msgstr ""
 "Η μονάδα ελέγχει η ίδια τις φορολογικές αποδείξεις. Τους κωδικούς των αποδείξεων\n"
 "                            τους διαχειρίζεται η μονάδα και το Odoo απλώς τους καταγράφει."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "The module did not take the new address of the real-time connection."
+msgstr "Η μονάδα δεν δέχτηκε τη νέα διεύθυνση της σύνδεσης πραγματικού χρόνου."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "The module did not take the new address of the real-time connection: it is on another server than the one the module remembers."
+msgstr "Η μονάδα δεν δέχτηκε τη νέα διεύθυνση της σύνδεσης πραγματικού χρόνου: βρίσκεται σε διαφορετικό διακομιστή από αυτόν που θυμάται η μονάδα."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "The module did not take the new address of the real-time connection: it is without encryption, and the one the module remembers is with encryption."
+msgstr "Η μονάδα δεν δέχτηκε τη νέα διεύθυνση της σύνδεσης πραγματικού χρόνου: είναι χωρίς κρυπτογράφηση, ενώ αυτή που θυμάται η μονάδα είναι με κρυπτογράφηση."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
@@ -12999,6 +13054,11 @@ msgid "Why the code was refused. Unknown code: no validator recognised it. No ho
 msgstr "Γιατί απορρίφθηκε ο κωδικός. Άγνωστος κωδικός: κανένας επικυρωτής δεν τον αναγνώρισε. Χωρίς κάτοχο: η κάρτα δεν έχει δοθεί σε κανέναν. Δεν ανοίγει αυτή την πόρτα τώρα: ελέγξτε τις ομάδες πρόσβασης του ατόμου, το χρονοδιάγραμμα, τη λήξη και τις επισκέψεις που απομένουν. Κενό για κωδικό που έγινε δεκτός και για παλαιά σάρωση."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_refused
+msgid "Why the module did not take the address of the real-time connection it was told last. Until that is settled it keeps the address it had. Reported by the module itself; empty when it refuses nothing."
+msgstr "Ο λόγος για τον οποίο η μονάδα δεν δέχτηκε τη διεύθυνση της σύνδεσης πραγματικού χρόνου που της δόθηκε τελευταία. Μέχρι να διευθετηθεί αυτό, διατηρεί τη διεύθυνση που είχε. Αναφέρεται από την ίδια τη μονάδα· είναι κενό όταν δεν απορρίπτει τίποτα."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__card_input_type__w34s
 #: model:ir.model.fields.selection,name:hr_rfid.selection__res_company__card_input_type__w34s
 msgid "Wiegand 34 bit (10d)"
@@ -13014,6 +13074,11 @@ msgstr "Wiegand 34 bit (5d+5d)"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__owner
 msgid "With its owner"
 msgstr "Μαζί με τον κάτοχό της"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__ws_refused__tls
+msgid "Without encryption"
+msgstr "Χωρίς κρυπτογράφηση"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_webstack_replace_wiz

@@ -522,6 +522,17 @@ class TestAModuleIsAskedWithItsPassword(TransactionCase):
                 self.assertEqual(told, {"br": 1})
                 self.assertIn("checkbox_Enable_TCP_Bridge", said.output[0])
 
+    def test_a_set_up_module_is_told_its_real_time_address_again(self):
+        """After a set up the module takes the next address it is told, so it is
+        told - when the real-time connection is on for it."""
+        for enabled in (True, False):
+            with self.subTest(enabled=enabled):
+                self.gate.write({"ws_enabled": enabled, "ws_provision_pending": False})
+                self._with(
+                    Module(bridge=BRIDGE_OFF), self.gate.action_set_webstack_settings
+                )
+                self.assertEqual(self.gate.ws_provision_pending, enabled)
+
     def test_a_module_that_does_not_say_its_settings_is_not_set_up(self):
         """Its password would be switched off without anybody knowing."""
         module = Module()
@@ -731,8 +742,9 @@ class TestAModuleIsAskedWithItsPassword(TransactionCase):
         self.assertEqual(field("last_ip").with_context(lang="bg_BG").help, "Old")
 
 
-@tagged("post_install", "-at_install", "rfid_webstack", "rfid_tour")
-class TestThePasswordIsGivenOnTheScreen(HttpCase):
+class TourOfAModule(HttpCase):
+    """A person works on the screen with a module that answers."""
+
     _registry_readonly_enabled = False
 
     def _walk(self, module, tour, path):
@@ -755,6 +767,9 @@ class TestThePasswordIsGivenOnTheScreen(HttpCase):
         ):
             self.start_tour(path, tour, login="module_manager")
 
+
+@tagged("post_install", "-at_install", "rfid_webstack", "rfid_tour")
+class TestThePasswordIsGivenOnTheScreen(TourOfAModule):
     def test_a_person_writes_the_password_and_sees_the_controllers(self):
         """The module wants a password. The person presses "Read controllers",
         reads what is missing, writes the password and sees the controller."""

@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-29 14:48\n"
+"PO-Revision-Date: 2026-12-30 17:37\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -1774,6 +1774,16 @@ msgstr "Andromeda-Import"
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid "Another device answers at the address of this controller: %(hw_type)s SN:%(serial)s. It is not managed from Odoo, so the doors of this controller do not work until it is back. Check the addresses on the line, then press \"Reload Controller Information\"."
 msgstr "Unter der Adresse dieses Controllers antwortet ein anderes Gerät: %(hw_type)s SN:%(serial)s. Es wird nicht von Odoo verwaltet, daher funktionieren die Türen dieses Controllers nicht, bis er wieder da ist. Prüfen Sie die Adressen auf der Leitung und drücken Sie dann „Controller-Informationen neu laden“."
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__ws_refused__other
+msgid "Another reason"
+msgstr "Anderer Grund"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__ws_refused__host
+msgid "Another server"
+msgstr "Anderer Server"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__95
@@ -6073,6 +6083,21 @@ msgid "If checked, some messages have a delivery error."
 msgstr "Wenn angekreuzt, haben einige Nachrichten einen Zustellfehler."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "If it is wrong, change nothing on the module: the administrator corrects the address of Odoo in the system parameters."
+msgstr "Wenn sie falsch ist, ändern Sie nichts am Modul: Der Administrator korrigiert die Adresse von Odoo im Systemparameter."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "If this address is right, open the page of the module and save there the address it sends its events to."
+msgstr "Wenn diese Adresse richtig ist, öffnen Sie die Seite des Moduls und speichern Sie dort die Adresse, an die es seine Ereignisse sendet."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "If this address is right, press \"Setup module for this odoo\"."
+msgstr "Wenn diese Adresse richtig ist, klicken Sie auf „Modul für dieses Odoo einrichten“."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.card_barcode_report_template_foldable_badge
 msgid "Image"
 msgstr "Bild"
@@ -7274,6 +7299,11 @@ msgstr "Einrichtung erforderlich"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_department_add_def_acc_grs__acc_gr
 msgid "New Access Group"
 msgstr "Neue Zutrittsgruppe"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_address
+msgid "New Address"
+msgstr "Neue Adresse"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
@@ -9174,6 +9204,11 @@ msgid "Refused Messages (Wrong Key)"
 msgstr "Abgelehnte Nachrichten (falscher Schlüssel)"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_refused
+msgid "Refused Real-time Address"
+msgstr "Abgelehnte Echtzeit-Adresse"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
 msgid "Refused Since"
 msgstr "Abgelehnt seit"
@@ -10632,6 +10667,11 @@ msgid "The access to \"%(group)s\", the default access group of the new departme
 msgstr "Der Zutritt zu „%(group)s“, der Standard-Zugangsgruppe der neuen Abteilung, ist abgelaufen. Um der Person wieder Zutritt zu gewähren, legen Sie in ihren Zugangsgruppen ein neues Ablaufdatum fest, oder leeren Sie es für einen dauerhaften Zutritt."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_address
+msgid "The address of the real-time connection Odoo gives to its modules. Computed from the system parameters, not stored: hr_rfid.ws_base_url if it is set, otherwise web.base.url."
+msgstr "Die Adresse der Echtzeitverbindung, die Odoo seinen Modulen vorgibt. Sie wird aus den Systemparametern berechnet und nicht gespeichert: hr_rfid.ws_base_url, falls gesetzt, andernfalls web.base.url."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_auth_fail__ip
 msgid "The address the request came from; of an IPv6 address, its network."
 msgstr "Die Adresse, von der die Anfrage kam; bei einer IPv6-Adresse deren Netzwerk."
@@ -11267,6 +11307,21 @@ msgid ""
 msgstr ""
 "Das Modul prüft Fiskalbelege selbst. Belegcodes werden\n"
 "                            vom Modul verarbeitet, und Odoo erfasst sie nur."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "The module did not take the new address of the real-time connection."
+msgstr "Das Modul hat die neue Adresse der Echtzeitverbindung nicht übernommen."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "The module did not take the new address of the real-time connection: it is on another server than the one the module remembers."
+msgstr "Das Modul hat die neue Adresse der Echtzeitverbindung nicht übernommen: Sie liegt auf einem anderen Server als die Adresse, die sich das Modul gemerkt hat."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "The module did not take the new address of the real-time connection: it is without encryption, and the one the module remembers is with encryption."
+msgstr "Das Modul hat die neue Adresse der Echtzeitverbindung nicht übernommen: Sie ist unverschlüsselt, während die Adresse, die sich das Modul gemerkt hat, verschlüsselt ist."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
@@ -12996,6 +13051,11 @@ msgid "Why the code was refused. Unknown code: no validator recognised it. No ho
 msgstr "Warum der Code abgelehnt wurde. Unbekannter Code: Kein Validator hat ihn erkannt. Kein Inhaber: Die Karte ist niemandem zugeteilt. Öffnet diese Tür derzeit nicht: Prüfen Sie die Zugangsgruppen der Person, den Zeitplan, das Ablaufdatum und die verbleibenden Besuche. Leer bei einem Code, der eingelassen wurde, und bei einem alten Scan."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_refused
+msgid "Why the module did not take the address of the real-time connection it was told last. Until that is settled it keeps the address it had. Reported by the module itself; empty when it refuses nothing."
+msgstr "Warum das Modul die Adresse der Echtzeitverbindung, die ihm zuletzt mitgeteilt wurde, nicht übernommen hat. Bis dies geklärt ist, behält es die bisherige Adresse. Vom Modul selbst gemeldet; leer, wenn es nichts ablehnt."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__card_input_type__w34s
 #: model:ir.model.fields.selection,name:hr_rfid.selection__res_company__card_input_type__w34s
 msgid "Wiegand 34 bit (10d)"
@@ -13011,6 +13071,11 @@ msgstr "Wiegand 34 Bit (5d+5d)"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__owner
 msgid "With its owner"
 msgstr "Mit dem Inhaber"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__ws_refused__tls
+msgid "Without encryption"
+msgstr "Ohne Verschlüsselung"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_webstack_replace_wiz

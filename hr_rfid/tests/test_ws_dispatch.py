@@ -240,6 +240,12 @@ class TestWsDispatch(RFIDAppCase):
     # hello / hb
     # ------------------------------------------------------------------
 
+    def test_a_module_that_came_in_real_time_refuses_nothing(self):
+        ws = self._enable()
+        ws.ws_refused = 'host'
+        self._dispatch(self._msg('hello', fw='2.01'))
+        self.assertFalse(ws.ws_refused)
+
     def test_hello_acks_and_updates(self):
         ws = self._enable()
         with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:

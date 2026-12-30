@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-29 14:47\n"
+"PO-Revision-Date: 2026-12-30 17:37\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -1770,6 +1770,16 @@ msgstr "Импортиране от Андромеда"
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid "Another device answers at the address of this controller: %(hw_type)s SN:%(serial)s. It is not managed from Odoo, so the doors of this controller do not work until it is back. Check the addresses on the line, then press \"Reload Controller Information\"."
 msgstr "На адреса на този контролер отговаря друго устройство: %(hw_type)s SN:%(serial)s. То не се управлява от Odoo, затова вратите на този контролер не работят, докато той не се върне. Проверете адресите на линията, след което натиснете „Презареди информация за контролера“."
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__ws_refused__other
+msgid "Another reason"
+msgstr "Друга причина"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__ws_refused__host
+msgid "Another server"
+msgstr "Друг сървър"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__95
@@ -6069,6 +6079,21 @@ msgid "If checked, some messages have a delivery error."
 msgstr "Ако е отметнато, някои съобщения имат грешка при доставката."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "If it is wrong, change nothing on the module: the administrator corrects the address of Odoo in the system parameters."
+msgstr "Ако е грешен, не променяйте нищо в модула: администраторът коригира адреса на Odoo в параметрите на системата."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "If this address is right, open the page of the module and save there the address it sends its events to."
+msgstr "Ако този адрес е правилен, отворете страницата на модула и запазете там адреса, към който той изпраща събитията си."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "If this address is right, press \"Setup module for this odoo\"."
+msgstr "Ако този адрес е правилен, натиснете „Настройка на модула за този Odoo“."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.card_barcode_report_template_foldable_badge
 msgid "Image"
 msgstr "Изображение"
@@ -7270,6 +7295,11 @@ msgstr "Нуждае се от конфигуриране"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_department_add_def_acc_grs__acc_gr
 msgid "New Access Group"
 msgstr "Нова група достъп"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_address
+msgid "New Address"
+msgstr "Нов адрес"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
@@ -9173,6 +9203,11 @@ msgid "Refused Messages (Wrong Key)"
 msgstr "Отхвърлени съобщения (грешен ключ)"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_refused
+msgid "Refused Real-time Address"
+msgstr "Отказан адрес за връзка в реално време"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
 msgid "Refused Since"
 msgstr "Отхвърляни от"
@@ -10633,6 +10668,11 @@ msgid "The access to \"%(group)s\", the default access group of the new departme
 msgstr "Достъпът до „%(group)s“, групата по подразбиране за достъп на новия отдел, е изтекъл. За да допуснете лицето отново, задайте нова дата на изтичане в неговите групи за достъп или я изчистете за постоянен достъп."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_address
+msgid "The address of the real-time connection Odoo gives to its modules. Computed from the system parameters, not stored: hr_rfid.ws_base_url if it is set, otherwise web.base.url."
+msgstr "Адресът на връзката в реално време, който Odoo дава на своите модули. Изчислява се от параметрите на системата и не се съхранява: hr_rfid.ws_base_url, ако е зададен, в противен случай web.base.url."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_auth_fail__ip
 msgid "The address the request came from; of an IPv6 address, its network."
 msgstr "Адресът, от който е дошла заявката; при IPv6 адрес - неговата мрежа."
@@ -11267,6 +11307,21 @@ msgid ""
 msgstr ""
 "Модулът сам проверява фискалните бонове. Кодовете от боновете се\n"
 "                            обработват в модула, а Odoo само ги записва."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "The module did not take the new address of the real-time connection."
+msgstr "Модулът не прие новия адрес на връзката в реално време."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "The module did not take the new address of the real-time connection: it is on another server than the one the module remembers."
+msgstr "Модулът не прие новия адрес на връзката в реално време: той е на сървър, различен от този, който модулът помни."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "The module did not take the new address of the real-time connection: it is without encryption, and the one the module remembers is with encryption."
+msgstr "Модулът не прие новия адрес на връзката в реално време: той е без криптиране, а този, който модулът помни, е с криптиране."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
@@ -12998,6 +13053,11 @@ msgid "Why the code was refused. Unknown code: no validator recognised it. No ho
 msgstr "Защо кодът е отказан. Непознат код: никой валидатор не го е разпознал. Без притежател: картата не е дадена на никого. Не отваря тази врата в момента: проверете групите за достъп на лицето, времевия график, срока на валидност и оставащите посещения. Празно за код, който е пуснат, и за старо сканиране."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_refused
+msgid "Why the module did not take the address of the real-time connection it was told last. Until that is settled it keeps the address it had. Reported by the module itself; empty when it refuses nothing."
+msgstr "Защо модулът не прие последния подаден му адрес на връзката в реално време. Докато това не бъде уредено, той запазва адреса, който е имал. Съобщава се от самия модул; полето е празно, когато не отказва нищо."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__card_input_type__w34s
 #: model:ir.model.fields.selection,name:hr_rfid.selection__res_company__card_input_type__w34s
 msgid "Wiegand 34 bit (10d)"
@@ -13013,6 +13073,11 @@ msgstr "Wiegand 34 бита (5d+5d)"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__owner
 msgid "With its owner"
 msgstr "Заедно с притежателя"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__ws_refused__tls
+msgid "Without encryption"
+msgstr "Без криптиране"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_webstack_replace_wiz

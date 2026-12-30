@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.26
+module_version: 19.0.2.38.27
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-30'
-source_digest: sha256:67152243b7dd2dd38470a5546652a0205096fbcc0ea5760a8441cf1b2b4ebbf4
+source_digest: sha256:41f584dbd8355f98bb6338df066390bc8fadc0a7eedabaa276a9e25960e7e735
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.26
+# RFID Access Control - `hr_rfid` v19.0.2.38.27
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.26`
+- **Version**: `19.0.2.38.27`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -556,6 +556,7 @@ access_group.emergency_open()
 - **Enable real-time is not on the form** - the real-time connection exists on iCON1XX 100.1 and 100.2 modules. A 10.3 module works the classic way only: it reports in and takes its commands in the reply. On a module that waits for approval, press **Approve**: that turns the real-time connection on.
 - **"This module is waiting for approval"** - a module with newer firmware sent its secure key. Approve it only if the page of the module shows the same serial number and check code. An RFID officer or manager can approve.
 - **"This module works with older firmware, but a key came for its serial number"** or **"Different keys came for this serial number"** - expected right after the module was updated, reset or replaced. If nobody did that, another device is using its serial number: do not approve, and look for it on the network. **New Key** (on a module with older firmware **Accept new key**) throws away what came, and the module sends its key again.
+- **"The module did not take the new address of the real-time connection"** - a module that reports over plain http remembers the first server its real-time connection was given and refuses another one, or the same one without encryption: on such a line anybody could send it elsewhere. It goes on working with the address it had, or the classic way if that one no longer answers. It happens after the address of Odoo was changed. The message shows the new address. If it is right, press **Setup module for this odoo**; for a module Odoo cannot reach, save the address for events on the module's own page. If it is wrong, change nothing on the module and correct `web.base.url` in the system parameters (or `hr_rfid.ws_base_url`, if you have set it): Odoo writes the first one anew when an administrator signs in at another address. The message goes away after the next reports of the module.
 - **New Key** - for a module that was reset to factory settings or replaced under the same serial number. The module is without a real-time connection until its new key comes and is approved.
 
 ###### Debug Mode
@@ -2313,6 +2314,8 @@ Python class `HrRfidWebstackWs` in `models/hr_rfid_webstack_ws.py:56`.  Model.  
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `endpoint_id` | Many2one → \`polimex.ws.endpoint\` | Real-time endpoint | ✓ | ✓ | The real-time connection of the module, found by its serial number. A device that is also an IoT gateway shares this one connection. |
+| `ws_refused` | Selection | Refused Real-time Address |  | ✓ | Why the module did not take the address of the real-time connection it was told last. Until that is settled it keeps the address it had. Reported by the module itself; empty when it refuses nothing. |
+| `ws_address` | Char | New Address |  | - | The address of the real-time connection Odoo gives to its modules. Computed from the system parameters, not stored: hr_rfid.ws_base_url if it is set, otherwise web.base.url. |
 
 #### Notable methods
 
@@ -3477,7 +3480,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.report_assets_common`, `web.report_assets_pdf`, `web.assets_unit_tests` (tests only), `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (27): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/cards_are_counted_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/department_default_group_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/every_door_opens_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/lists_open_from_hardware_tour.js`, `static/tests/tours/lost_card_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/module_is_replaced_tour.js`, `static/tests/tours/module_is_restarted_tour.js`
+**Other static JS/SCSS loaded by these bundles** (28): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/cards_are_counted_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/department_default_group_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/every_door_opens_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/lists_open_from_hardware_tour.js`, `static/tests/tours/lost_card_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/module_is_replaced_tour.js`, `static/tests/tours/module_is_restarted_tour.js`
 
 
 
@@ -4023,7 +4026,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Store command in model as in execution
 
-**TODO** in `models/hr_rfid_webstack.py:1173`
+**TODO** in `models/hr_rfid_webstack.py:1177`
 
 > Store command in model as in execution
 
@@ -4187,6 +4190,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:67152243b7dd2dd38470a5546652a0205096fbcc0ea5760a8441cf1b2b4ebbf4`
-- Generated at: `2026-12-30T12:11:05+00:00`
+- Source digest: `sha256:41f584dbd8355f98bb6338df066390bc8fadc0a7eedabaa276a9e25960e7e735`
+- Generated at: `2026-12-30T15:40:20+00:00`
 - Generator: `polimex_module_knowledge`

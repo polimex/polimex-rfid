@@ -73,6 +73,20 @@ class HrRfidWebstackWs(models.Model):
         required=True, ondelete='restrict', index=True, copy=False,
         help='The real-time connection of the module, found by its serial number. '
              'A device that is also an IoT gateway shares this one connection.')
+    ws_refused = fields.Selection(
+        [('host', 'Another server'), ('tls', 'Without encryption'), ('other', 'Another reason')],
+        string='Refused Real-time Address', readonly=True, copy=False,
+        help='Why the module did not take the address of the real-time connection it was told last. '
+             'Until that is settled it keeps the address it had. '
+             'Reported by the module itself; empty when it refuses nothing.')
+    ws_address = fields.Char(
+        string='New Address', compute='_compute_ws_address', compute_sudo=True,
+        help='The address of the real-time connection Odoo gives to its modules. Computed from the system '
+             'parameters, not stored: hr_rfid.ws_base_url if it is set, otherwise web.base.url.')
+
+    def _compute_ws_address(self):
+        params = self.env['ir.config_parameter']
+        self.ws_address = params.get_param('hr_rfid.ws_base_url') or params.get_param('web.base.url')
 
     # ------------------------------------------------------------------
     # polimex.ws.mixin hooks - the Access-Control branch specifics.
@@ -92,6 +106,8 @@ class HrRfidWebstackWs(models.Model):
 
     def _ws_on_hello_extra(self, data):
         """AC captures the controllers the device pre-provisions on hello."""
+        # It is here in real time, so the address it has is a good one.
+        self._ws_note_refused_address(False)
         self._provision_detected_controllers(data.get('ctrl'))
         self._bc_on_capabilities(data.get('cap'), hello=True)
 
@@ -194,7 +210,9 @@ class HrRfidWebstackWs(models.Model):
 
         Delivered piggyback on the existing device check-in (heartbeat /
         event / response reply) whenever the settings changed - the device
-        stores them and (re)starts its websocket state machine. The legacy
+        stores them and (re)starts its websocket state machine - and for as
+        long as the device refuses the address: a block it refuses again
+        changes nothing in it. The legacy
         (10.3) reply encoder strips unknown keys, so only JSON-RPC (ESP32)
         modules ever see the block.
 
@@ -207,17 +225,31 @@ class HrRfidWebstackWs(models.Model):
         rec = self.sudo()
         if not isinstance(result, dict) or not rec.ws_provision_pending:
             return result
-        icp = self.env['ir.config_parameter'].sudo()
-        base_url = icp.get_param('hr_rfid.ws_base_url') or icp.get_param(
-            'web.base.url')
         result = dict(result)
         result['ws'] = {
             'en': 1 if rec.ws_enabled else 0,
-            'url': base_url,
+            'url': rec.ws_address,
             'db': self.env.cr.dbname,
             'proto': WS_PROTO_VERSION,
         }
         return result
+
+    def _ws_note_refused_address(self, refused):
+        """Keep why the module did not take the address it was told, and keep
+        that address waiting for it; no reason clears it.
+
+        Every heartbeat says it while it holds, so silence means it is settled,
+        and a module that came in real time refuses nothing.
+        """
+        self.ensure_one()
+        # Newer firmware may have more reasons than these two.
+        refused = bool(refused) and (refused if refused in ('host', 'tls') else 'other')
+        if self.ws_refused != refused:
+            self.ws_refused = refused
+        if refused and self.ws_enabled and not self.ws_provision_pending:
+            # The address it kept may have answered since, and that settled the
+            # delivery. Once a person allows the new one, it has to be told.
+            self.sudo().ws_provision_pending = True
 
     # -- commands ------------------------------------------------------
 

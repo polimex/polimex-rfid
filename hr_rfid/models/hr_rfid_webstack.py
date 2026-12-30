@@ -775,6 +775,10 @@ class HrRfidWebstack(models.Model):
             raise exceptions.ValidationError(_('Error while trying to connect to the module.'
                                                ' Information:\n') + str(e))
         self.key = None
+        if self.ws_enabled:
+            # Once set up, the module takes the next address of the real-time
+            # connection it is told, whatever it remembers: tell it again.
+            self.sudo().ws_provision_pending = True
         return self.balloon_success_sticky(
             title=_('Setup the Module'),
             message=_('Information sent to the Module. If everything is fine, the Module have to start '
@@ -1532,6 +1536,7 @@ class HrRfidWebstack(models.Model):
         # being onboarded lazily on that event. The queued F0 is delivered by the
         # check_for_unsent_cmd(200) below - no explicit send (see the method doc).
         self._provision_detected_controllers(post_data.get('controllers'))
+        self._ws_note_refused_address(post_data.get('ws_refused'))
         return self.check_for_unsent_cmd(200)
 
     def _provision_detected_controllers(self, detected_ids):

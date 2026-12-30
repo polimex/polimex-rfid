@@ -7,7 +7,7 @@ audience:
 - user
 summary: Manage employee access control
 last_updated: '2026-12-30'
-source_digest: sha256:67152243b7dd2dd38470a5546652a0205096fbcc0ea5760a8441cf1b2b4ebbf4
+source_digest: sha256:41f584dbd8355f98bb6338df066390bc8fadc0a7eedabaa276a9e25960e7e735
 companion_doc: llms-full.md
 ---
 
@@ -462,6 +462,7 @@ access_group.emergency_open()
 - **Enable real-time is not on the form** - the real-time connection exists on iCON1XX 100.1 and 100.2 modules. A 10.3 module works the classic way only: it reports in and takes its commands in the reply. On a module that waits for approval, press **Approve**: that turns the real-time connection on.
 - **"This module is waiting for approval"** - a module with newer firmware sent its secure key. Approve it only if the page of the module shows the same serial number and check code. An RFID officer or manager can approve.
 - **"This module works with older firmware, but a key came for its serial number"** or **"Different keys came for this serial number"** - expected right after the module was updated, reset or replaced. If nobody did that, another device is using its serial number: do not approve, and look for it on the network. **New Key** (on a module with older firmware **Accept new key**) throws away what came, and the module sends its key again.
+- **"The module did not take the new address of the real-time connection"** - a module that reports over plain http remembers the first server its real-time connection was given and refuses another one, or the same one without encryption: on such a line anybody could send it elsewhere. It goes on working with the address it had, or the classic way if that one no longer answers. It happens after the address of Odoo was changed. The message shows the new address. If it is right, press **Setup module for this odoo**; for a module Odoo cannot reach, save the address for events on the module's own page. If it is wrong, change nothing on the module and correct `web.base.url` in the system parameters (or `hr_rfid.ws_base_url`, if you have set it): Odoo writes the first one anew when an administrator signs in at another address. The message goes away after the next reports of the module.
 - **New Key** - for a module that was reset to factory settings or replaced under the same serial number. The module is without a real-time connection until its new key comes and is approved.
 
 ### In configuration
