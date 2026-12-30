@@ -20,6 +20,12 @@ ADDRESS = "192.0.2.13"
 WEBSTACK = "odoo.addons.hr_rfid.models.hr_rfid_webstack"
 DISCOVERY = "odoo.addons.hr_rfid.models.hr_rfid_webstack_discovery"
 PASSWORD = "gate-pass-1"
+# What a module says of its bridge when nobody has switched it on.
+BRIDGE_OFF = {
+    "checkbox_Enable_TCP_Bridge": "",
+    "checkbox_Enable_custom_Bridge_port": "",
+    "Bridge_PORT": 5000,
+}
 REASONS = {200: "OK", 401: "Unauthorized", 403: "Forbidden", 500: "Error"}
 
 
@@ -28,13 +34,21 @@ class Module:
     a part of the pages whose user is not in it is open and looks at no login."""
 
     def __init__(
-        self, users=None, sdk_password=False, new=False, found=1, hardware="100.1"
+        self,
+        users=None,
+        sdk_password=False,
+        new=False,
+        found=1,
+        hardware="100.1",
+        bridge=None,
     ):
         self.users = users or {}
         self.sdk_password = sdk_password
         self.new = new
         self.found = found
         self.hardware = hardware
+        # What it says of its bridge in /config.json; None - it says nothing.
+        self.bridge = bridge
         self.serial = "470201"
         self.asked = []
 
@@ -48,7 +62,8 @@ class Module:
             },
             "netConfig": {"Host_Name": "gate"},
             "sdkSettings": {
-                "checkbox_SDK_Password_Require": "checked" if self.sdk_password else ""
+                "checkbox_SDK_Password_Require": "checked" if self.sdk_password else "",
+                **(self.bridge or {}),
             },
         }
         if self.new:
@@ -87,6 +102,14 @@ class Module:
             text=text,
             content=text.encode(),
             json=lambda: json.loads(text),
+        )
+
+    def set_up_form(self):
+        """What the first set up sent to the module's own page."""
+        return next(
+            sent["data"]
+            for page, _auth, _status, sent in self.asked
+            if page == "/protect/config.htm"
         )
 
     def pages(self):
@@ -425,11 +448,7 @@ class TestAModuleIsAskedWithItsPassword(TransactionCase):
         module.config = lambda: {"convertor": "470201"}
         with self.assertLogs(WEBSTACK, "WARNING"):
             self._with(module, self.gate.action_set_webstack_settings)
-        form = next(
-            sent["data"]
-            for page, _auth, _status, sent in module.asked
-            if page == "/protect/config.htm"
-        )
+        form = module.set_up_form()
         self.assertNotIn("spr", form)
 
     def test_another_failure_is_tried_again_as_before(self):
@@ -451,16 +470,57 @@ class TestAModuleIsAskedWithItsPassword(TransactionCase):
         ):
             with self.subTest(hw_version=hw_version, wanted=wanted):
                 self.gate.hw_version = hw_version
-                module = Module(sdk_password=wanted)
+                module = Module(sdk_password=wanted, bridge=BRIDGE_OFF)
                 with self.assertNoLogs(WEBSTACK, "WARNING"):
                     self._with(module, self.gate.action_set_webstack_settings)
-                form = next(
-                    sent["data"]
-                    for page, _auth, _status, sent in module.asked
-                    if page == "/protect/config.htm"
-                )
+                form = module.set_up_form()
                 self.assertEqual(form.get("spr"), 1 if wanted else None)
                 self.assertEqual(form["sdk"], 1)
+
+    def _bridge_after_the_set_up(self, module):
+        """What the set up told the module about its bridge."""
+        self._with(module, self.gate.action_set_webstack_settings)
+        form = module.set_up_form()
+        return {name: form[name] for name in ("br", "brp", "brpr") if name in form}
+
+    def test_the_set_up_leaves_the_bridge_as_it_was(self):
+        """The bridge gives anybody on the network the line to the controllers,
+        with no password. A module with its bridge off still has it off after the
+        set up; one where a person switched it on, and chose its port, has both."""
+        off = BRIDGE_OFF
+        on = {**off, "checkbox_Enable_TCP_Bridge": "checked"}
+        port = {"checkbox_Enable_custom_Bridge_port": "checked"}
+        for hw_version in ("100.1", "100.2", "10.3"):
+            for says, told in (
+                (off, {"br": 0}),
+                (on, {"br": 1}),
+                # The 10.3 writes the port as text, the 100.1 as a number.
+                (
+                    {**on, **port, "Bridge_PORT": 7001},
+                    {"br": 1, "brp": 1, "brpr": 7001},
+                ),
+                (
+                    {**off, **port, "Bridge_PORT": "7001"},
+                    {"br": 0, "brp": 1, "brpr": "7001"},
+                ),
+                # Some firmware says the port and not that it was chosen.
+                ({"Bridge_PORT": 7001}, {"br": 1, "brp": 1, "brpr": 7001}),
+            ):
+                with self.subTest(hw_version=hw_version, says=says):
+                    self.gate.hw_version = hw_version
+                    self.assertEqual(
+                        self._bridge_after_the_set_up(Module(bridge=says)), told
+                    )
+
+    def test_a_module_that_does_not_speak_of_its_bridge_is_set_up_as_before(self):
+        """Other systems may use the bridge of a module already at work."""
+        for hw_version in ("100.1", "100.2", "10.3"):
+            with self.subTest(hw_version=hw_version):
+                self.gate.hw_version = hw_version
+                with self.assertLogs(WEBSTACK, "WARNING") as said:
+                    told = self._bridge_after_the_set_up(Module())
+                self.assertEqual(told, {"br": 1})
+                self.assertIn("checkbox_Enable_TCP_Bridge", said.output[0])
 
     def test_a_module_that_does_not_say_its_settings_is_not_set_up(self):
         """Its password would be switched off without anybody knowing."""
@@ -720,7 +780,9 @@ class TestThePasswordIsGivenOnTheScreen(HttpCase):
     def test_a_person_adds_a_new_module_and_gives_it_a_password(self):
         """The person adds a module that is out of its box. It stays in Odoo, its
         form opens and says what to do; with the password written, it is set up."""
-        module = Module({"admin": PASSWORD, "sdk": PASSWORD}, new=True)
+        module = Module(
+            {"admin": PASSWORD, "sdk": PASSWORD}, new=True, bridge=BRIDGE_OFF
+        )
         ask = module.ask
 
         def the_person_sets_it_on_the_page(url=None, **sent):
@@ -739,6 +801,7 @@ class TestThePasswordIsGivenOnTheScreen(HttpCase):
         self.assertEqual(gate.module_password, PASSWORD)
         self.assertEqual((gate.hw_version, gate.version), ("100.1", "1.99"))
         self.assertIn(("/protect/config.htm", 200), module.pages())
+        self.assertEqual(module.set_up_form()["br"], 0)
 
     def _discover(self, tour, users=None):
         """The person looks for modules; two answer on the network."""
@@ -747,7 +810,7 @@ class TestThePasswordIsGivenOnTheScreen(HttpCase):
             for name, serial in (("FRONT", "470211"), ("BACK", "470212"))
         ]
         network = network_where(answers)
-        module = Module(users)
+        module = Module(users, bridge=BRIDGE_OFF)
         with patch(f"{DISCOVERY}.socket", network):
             self._walk(
                 module, tour, "/odoo/action-hr_rfid.hr_rfid_webstack_discovery_action"
@@ -760,6 +823,7 @@ class TestThePasswordIsGivenOnTheScreen(HttpCase):
         module the person left in the list."""
         module, added = self._discover("hr_rfid_found_modules_are_set_up_tour")
         self.assertIn(("/protect/config.htm", 200), module.pages())
+        self.assertEqual(module.set_up_form()["br"], 0)
         self.assertEqual(added.mapped("serial"), ["470211"])
         self.assertTrue(added.active)
         self.assertEqual(added.controllers.mapped("ctrl_id"), [7])

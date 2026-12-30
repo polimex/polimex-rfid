@@ -667,15 +667,30 @@ class HrRfidWebstack(models.Model):
         if config.get('mustSetPassword'):
             self._say_it_has_no_password_yet()
 
-    def _wants_a_password_for_sdk(self):
-        """Whether the module is set to ask for a password on its /sdk pages."""
+    def _what_the_set_up_keeps(self):
+        """What was chosen on the module's own page, as its form takes it.
+
+        The module switches off what the form does not name, so the set up has
+        to say again what it does not mean to change.
+        """
         config = self._read_config(timeout=5)
         self._go_on_only_with_a_password(config)
         settings = config.get('sdkSettings') or {}
-        if 'checkbox_SDK_Password_Require' not in settings:
-            # The 10.3 and the 100.1 both say it. Another kind is set up as before.
-            _logger.warning('Module %s does not say whether its /sdk pages want a password', self.serial)
-        return settings.get('checkbox_SDK_Password_Require') == 'checked'
+        unsaid = [name for name in ('checkbox_SDK_Password_Require', 'checkbox_Enable_TCP_Bridge')
+                  if name not in settings]
+        if unsaid:
+            # The 10.3 and the 100.1 say both. Another kind is set up as before.
+            _logger.warning('Module %s does not say its %s: it is set up as before', self.serial, ', '.join(unsaid))
+        # The bridge gives anybody on the network the line to the controllers,
+        # with no password, and Odoo does not use it. A module that does not
+        # speak of it gets it on, as always: another system may be using it.
+        kept = {'br': int(settings.get('checkbox_Enable_TCP_Bridge', 'checked') == 'checked')}
+        if settings.get('checkbox_SDK_Password_Require') == 'checked':
+            kept['spr'] = 1
+        # Some firmware says only the port.
+        if settings.get('checkbox_Enable_custom_Bridge_port', 'checked') == 'checked' and settings.get('Bridge_PORT'):
+            kept.update(brp=1, brpr=settings['Bridge_PORT'])
+        return kept
 
     def _open_to_set_it_up(self, refused):
         """The module stays in Odoo: its form opens, with what to do on it."""
@@ -722,12 +737,10 @@ class HrRfidWebstack(models.Model):
         ]
         config_params_dict = {
             'sdk': 1, 'stsd': 1, 'sdts': 1, 'stsu': odoo_url, 'prt': str(odoo_port),
-            'hb': 1, 'thb': 60, 'br': 1, 'odoo': 1,
+            'hb': 1, 'thb': 60, 'odoo': 1,
         }
         try:
-            if self._wants_a_password_for_sdk():
-                # The module switches off what this form does not name.
-                config_params_dict['spr'] = 1
+            config_params_dict.update(self._what_the_set_up_keeps())
             if self._has_the_pages_of_a_100_1():
                 response = self._ask_the_module(
                     requests.post, '/protect/uart/conf', json=uart_conf, timeout=2)
