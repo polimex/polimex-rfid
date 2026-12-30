@@ -477,6 +477,25 @@ class TestAModuleIsAskedWithItsPassword(TransactionCase):
                 self.assertEqual(form.get("spr"), 1 if wanted else None)
                 self.assertEqual(form["sdk"], 1)
 
+    def test_the_set_up_leaves_the_reports_of_inputs_and_outputs_as_they_were(self):
+        """A person switched on, on the module's own page, that it reports the
+        changes of its inputs and outputs: the set up does not switch it off.
+        Nobody did: the set up does not switch it on. A 10.3 is set up as
+        before."""
+        name = "checkbox_Enable_HTTP_IO_Event_Server_Push"
+        for hw_version, says, told in (
+            ("100.1", {name: "checked"}, 1),
+            ("100.1", {name: ""}, None),
+            ("100.1", {}, None),
+            ("10.3", {name: "checked"}, None),
+        ):
+            with self.subTest(hw_version=hw_version, says=says):
+                self.gate.hw_version = hw_version
+                module = Module(bridge={**BRIDGE_OFF, **says})
+                with self.assertNoLogs(WEBSTACK, "WARNING"):
+                    self._with(module, self.gate.action_set_webstack_settings)
+                self.assertEqual(module.set_up_form().get("sets"), told)
+
     def _bridge_after_the_set_up(self, module):
         """What the set up told the module about its bridge."""
         self._with(module, self.gate.action_set_webstack_settings)

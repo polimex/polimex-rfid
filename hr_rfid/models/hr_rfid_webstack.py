@@ -690,6 +690,11 @@ class HrRfidWebstack(models.Model):
         # Some firmware says only the port.
         if settings.get('checkbox_Enable_custom_Bridge_port', 'checked') == 'checked' and settings.get('Bridge_PORT'):
             kept.update(brp=1, brpr=settings['Bridge_PORT'])
+        # Only a 100.1 waits for a server that understands these reports; for
+        # a 10.3 the set up goes on switching them off, as it always has.
+        if (self._has_the_pages_of_a_100_1()
+                and settings.get('checkbox_Enable_HTTP_IO_Event_Server_Push') == 'checked'):
+            kept['sets'] = 1
         return kept
 
     def _open_to_set_it_up(self, refused):
