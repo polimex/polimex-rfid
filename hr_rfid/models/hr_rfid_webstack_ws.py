@@ -40,6 +40,7 @@ from odoo.addons.polimex_ws.models.ws_mixin import (  # noqa: F401  (re-export)
 )
 
 from ..controllers import polimex
+from .hr_rfid_webstack_io import IO_EVENT
 
 _logger = logging.getLogger(__name__)
 
@@ -101,6 +102,7 @@ class HrRfidWebstackWs(models.Model):
         handlers.update({
             'ev': self._ws_on_event_batch,
             'rsp': self._ws_on_cmd_response,
+            IO_EVENT: self._ws_on_io_event,
         })
         return handlers
 
@@ -110,6 +112,7 @@ class HrRfidWebstackWs(models.Model):
         self._ws_note_refused_address(False)
         self._provision_detected_controllers(data.get('ctrl'))
         self._bc_on_capabilities(data.get('cap'), hello=True)
+        self._note_no_password(data.get('health'))
 
     def _ws_after_hello(self):
         """(Re)start command delivery on (re)connect - ONE command in flight
@@ -120,11 +123,26 @@ class HrRfidWebstackWs(models.Model):
         """The device may pack up to WS_EV_BATCH_MAX events per ev frame."""
         return {'ev_batch': WS_EV_BATCH_MAX}
 
+    def _ws_hello_ack_from(self, data):
+        """What the answer to THIS hello says besides: a module that announces the
+        changes of its inputs and outputs is told that they are welcome.
+
+        Only reads: with protocol 4 the answer goes out before the hello is
+        handled. A polimex_ws older than 19.0.1.7.0 neither has nor calls it, and
+        then no module is told.
+        """
+        shared = getattr(super(), '_ws_hello_ack_from', None)
+        answer = dict(shared(data) or {}) if shared else {}
+        if self._io_is_announced(data.get('cap')):
+            answer[IO_EVENT] = 1
+        return answer
+
     def _ws_on_hb_extra(self, data):
         """Mirror the HTTP heartbeat's controller pre-provisioning (commands do
         NOT piggyback here - over WS they travel as their own publishes)."""
         self._provision_detected_controllers(data.get('ctrl'))
         self._bc_on_capabilities(data.get('cap'))
+        self._note_no_password(data.get('health'))
 
     def _ws_sys_ev_record(self, description, post_data):
         """AC's diagnostic sink is its ``event.system`` log (not the chatter)."""
@@ -433,8 +451,7 @@ class HrRfidWebstackWs(models.Model):
             try:
                 with self.env.cr.savepoint():
                     key = Dedup._claim_key(event)
-                    if key and (Dedup._seen(rec, ctrl_num, *key)
-                                or not Dedup._claim(rec, ctrl_num, *key)):
+                    if key and Dedup._is_handled_or_claim(rec, ctrl_num, *key):
                         entry.update(ok=True, dup=True)
                         results.append(entry)
                         continue
@@ -504,6 +521,31 @@ class HrRfidWebstackWs(models.Model):
         if inline_cmd:
             ack['cmd'] = inline_cmd
         self._ws_send('hr_rfid.ev_ack', ack)
+
+    def _ws_on_io_event(self, data):
+        """A change of the module's own inputs or outputs - the same core as over
+        HTTP. The answer is what lets the module drop the block, so it always
+        goes out: 500 makes it send the block again later."""
+        self.ensure_one()
+        rec = self.sudo()
+        block = data.get(IO_EVENT)
+        try:
+            with self.env.cr.savepoint():
+                status = rec._io_take_block(block)
+        except polimex.RUN_AGAIN_ERRORS:
+            # Another transaction wrote the same row; Odoo replays the whole
+            # message when this reaches it (polimex.ws.mixin._ws_dispatch).
+            raise
+        except Exception as error:
+            _logger.warning(
+                'WS: a change of the inputs or outputs of %s failed to be recorded',
+                rec.serial, exc_info=True)
+            self._ws_report_sys_ev(
+                rec.with_context(keep_report=True),
+                'Real-time event could not be processed',
+                {IO_EVENT: block, 'error': tools.exception_to_unicode(error)})
+            status = 500
+        self._ws_send('hr_rfid.io_ack', {**rec._io_block_name(block), 'status': status})
 
     def _ws_on_cmd_response(self, data):
         """A command response over WS (SPEC §5.4) - same core as HTTP;

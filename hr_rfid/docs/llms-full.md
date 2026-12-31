@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.27
+module_version: 19.0.2.38.29
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee access control
-last_updated: '2026-12-30'
-source_digest: sha256:41f584dbd8355f98bb6338df066390bc8fadc0a7eedabaa276a9e25960e7e735
+last_updated: '2026-12-31'
+source_digest: sha256:c8fc55fc95ba0e6c727a65235290bf7e011f4355142b211af5551abacdfd6a5d
 depends:
 - hr
 - contacts
@@ -57,7 +57,7 @@ installable: true
 application: true
 auto_install: false
 counts:
-  models: 66
+  models: 67
   views: 110
   access_rules: 82
   record_rules: 44
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.27
+# RFID Access Control - `hr_rfid` v19.0.2.38.29
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.27`
+- **Version**: `19.0.2.38.29`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -153,6 +153,7 @@ HR RFID is the core module of the Polimex RFID Suite, offering enterprise-grade 
 - **Webstack Communication**: HTTP-based controller management
 - **Real-time Events**: Live event processing and monitoring
 - **Hardware Discovery**: Automatic detection of controllers on network
+- **Inputs and Outputs of the Module**: A 100.1 module with firmware that supports it tells Odoo the state of its own inputs and outputs - the ones on the module, not on its controllers. The form of the module shows them with the time they were reported, and every change is a line of its own in the system events of the module, with the moment it happened. A module that does not report them works as before and shows nothing
 
 ###### Access Control
 - **Access Groups**: Define who can access which doors
@@ -173,6 +174,7 @@ HR RFID is the core module of the Polimex RFID Suite, offering enterprise-grade 
 - **Duress PIN**: Silent alarm triggering
 - **Alarm Management**: Door forced, door open too long
 - **Audit Trail**: Complete event logging
+- **Modules without a Password**: A module that says it has no password shows a warning on its form, and the filter **Without a Password** in the list of modules finds all of them. Nothing is blocked; the warning goes away after the password is set and the module reports again. A module with older firmware does not say it, so no warning does not mean that it has one
 - **Roles**: A viewer watches, an officer gives access, a manager sets the hardware up. A viewer opens the events and, from them, the controllers and the doors, without the zones and the commands. When the outputs of a controller work is seen by all three and changed only by a manager of the company the module belongs to
 - **Commands**: To open or close a door, to arm or disarm an alarm line and to start or stop an emergency from Odoo a user needs the technical right that shows the buttons: "View the door open/close buttons", "View the door arm/disarm buttons", "View the Emergency On/Off buttons". Without it the command is refused, also when it comes from another program with the same login, when it is written straight into the list of commands, and when an old one is sent again. The hotel buttons "do not disturb" and "clean" of a door need the right to open and close it, and an I/O table that switches the alarm lines needs the right to arm. Setting an alarm line up, erasing or loading the cards of a controller and changing its hours need no such right, but only who may change the controller does them. What the hardware reports itself, a fire input for example, needs no right
 - **Multi-Company**: Data isolation between companies. The passage of a person of no company is seen by the company the door belongs to and by those its module is shared with (at a barcode reader: only by the company of the module). A user changes only the passages their own company may see; a company a module is only shared with does not change what an unknown card left at it
@@ -549,6 +551,10 @@ access_group.emergency_open()
 - **A passage that could not be processed** - when the system fails to process a passage a module reports, the module is told to keep it and send it again; a passing fault loses no passage. The failure is written in the module's system events with the report as it came. An older 10.3 module holds back the controller's other passages while it repeats one, so after five refusals the passage is accepted and stays only in that system event. A controller's question about a card (may it pass, how much credit it has) is never asked again later: its answer is for the person standing there.
 - **"The module was not restarted: Odoo cannot restart this type of module"** - **Reboot** works with 10.3, 100.1 and 100.2 modules. Nothing was sent to the module; restart it from its own page.
 - **"The module is new and works only after it gets an administrator password"** - a new module with recent firmware refuses everything until its password is set. Open the module's own page at its address, set the password there, then write the same password in **Module Password** on the module's form in Odoo and press the button again. A module added with **Add Module** or found by **Module Discovery** stays in Odoo meanwhile and its form opens for the password. Modules that already work are not affected by an update.
+- **"This module has no password"** (or none for its settings, or for commands) on a module's form - the module itself says so. Anybody who reaches it on the network can work with it. Set the password on the module's own page; if Odoo reaches the module at its address, write the same password in **Module Password** on its form. The warning goes away when the module reports again.
+- **"Input 2 closed. Changes before it that did not reach Odoo: ..."** in a module's system events - the module could not send its changes for so long (no connection) that it had to drop the oldest ones. The state on the form is right; the dropped changes are not written anywhere. **Changes Not Received** on the form counts them since the module was last started. **"Changes that did not reach Odoo: ..."** is the same, said when the module reports only its state, without a new change.
+- **"Input 2 closed. The module did not say when it happened, so the time is when Odoo received it"** in a module's system events - the clock of the module was not set. The change itself is right; it may have happened earlier than the time shown.
+- **"The module reported a change of its inputs or outputs that Odoo could not read."** in a module's system events - the report is kept there as it came, and the module does not send it again. Send it to the supplier of the module.
 - **Another program no longer reaches the controllers through the module** - a module has a direct bridge to its controllers (port 5000, unless another one is set on it) for other programs. It has no password, so anybody on the same network can send commands to the controllers. Odoo does not use it: **Setup module for this odoo** and **Module Discovery** leave the bridge and its port as they are set on the module's own page. Only a module whose firmware does not tell Odoo about its bridge gets it switched on by the set up, as before; switch it off on its page afterwards if nobody needs it. If a program of yours needs the bridge, switch it on there; otherwise keep it off.
 - **"Some modules were added, but are not set up yet"** after **Module Discovery** - the other modules are set up. The message names the ones that want a password and says why each of the others was not set up. Put each right as it says, then press **Read controllers** and **Setup module for this odoo** on its form. **"No controllers were found"** - the modules it names are set up, but have not found any controller yet: on the module's own page choose Device Manager > Scan > Start, then press **Read controllers** on its form in Odoo.
 - **"This module has no serial number yet"**, or **"Some modules were not added"** after **Module Discovery** - a 100.2 module gets its serial number at the factory, once and for good. Without it the module works on its own, but sends nothing to Odoo, so it is not added. Contact the supplier of the module; when it has its number, add it as any other module.
@@ -1991,7 +1997,7 @@ Python class `HrRfidSystemEvent` in `models/hr_rfid_event_system.py:79`.  Model.
   - calls `super() `write``
 
 ### `hr.rfid.event.sys.wiz` <a id='model-hr-rfid-event-sys-wiz'></a>
-Python class `HrRfidSystemEventWizard` in `models/hr_rfid_event_system.py:363`.  TransientModel (wizard).  Description: *Add card to employee/contact*.
+Python class `HrRfidSystemEventWizard` in `models/hr_rfid_event_system.py:365`.  TransientModel (wizard).  Description: *Add card to employee/contact*.
 
 #### Fields
 
@@ -2288,6 +2294,30 @@ Python class `HrRfidWebstackManualCreate` in `models/hr_rfid_webstack_discovery.
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
 Python class `HrRfidWebstackHwEvents` in `models/hr_rfid_webstack_hw_events.py:26`.  Model.  Inherits: `hr.rfid.webstack`.
 
+### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
+Python class `HrRfidWebstackIo` in `models/hr_rfid_webstack_io.py:28`.  Model.  Inherits: `hr.rfid.webstack`.
+
+#### Fields
+
+| Name | Type | Label | Required | Store | Help |
+|---|---|---|---|---|---|
+| `io_report` | Json | Inputs and Outputs as Reported |  | ✓ | The newest state of the module's own inputs and outputs, as the module sent it. Inputs and Outputs show it in words. |
+| `io_reported_at` | Datetime | Reported At |  | ✓ | When the module last told the state of its own inputs and outputs. Empty for a module that never did. |
+| `io_inputs` | Char | Inputs |  | - | The module's own inputs as it last reported them: closed means that the contact is closed. Computed from the last report of the module, not stored. |
+| `io_outputs` | Char | Outputs |  | - | The module's own outputs as it last reported them: on means that the relay is switched on. Computed from the last report of the module, not stored. |
+| `io_lost` | Integer | Changes Not Received |  | - | How many changes of its inputs and outputs the module had to drop since it was last started, because it could not send them in time. They are not in the system events. Computed from the last report of the module, not stored. |
+| `no_password` | Selection | Without a Password |  | ✓ | Which password is not set on the module, as the module itself says. Empty when it has them, and for a module with older firmware, which does not say it. |
+
+#### Notable methods
+
+- **`_compute_io_texts(self)`** - decorators: `@api.depends`, `@api.depends_context`
+- **`_io_is_announced(self, said)`** - decorators: `@api.model`
+  - Whether the module says that it can send its changes. Only such a module is told that they are welcome; every other one gets the answer it always got.
+- **`_io_read_block(self, block)`** - decorators: `@api.model`
+  - The block of the module, or None when it cannot be read.
+- **`_io_block_name(self, block)`** - decorators: `@api.model`
+  - The two numbers by which the module knows which block an answer is for. A number that is none is not repeated: the answer is signed, and not everything can be.
+
 ### `hr.rfid.webstack.replace.wiz` <a id='model-hr-rfid-webstack-replace-wiz'></a>
 Python class `HrRfidWebstackReplaceWiz` in `models/hr_rfid_webstack_replace_wiz.py:11`.  TransientModel (wizard).  Description: *Wizard for replacing one webstack with another*.
 
@@ -2309,7 +2339,7 @@ Python class `HrRfidWebstackReplaceWiz` in `models/hr_rfid_webstack_replace_wiz.
   - touches: `hr.rfid.command`, `ir.config_parameter`
 
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
-Python class `HrRfidWebstackWs` in `models/hr_rfid_webstack_ws.py:56`.  Model.  Inherits: `hr.rfid.webstack`, `polimex.ws.mixin`.
+Python class `HrRfidWebstackWs` in `models/hr_rfid_webstack_ws.py:57`.  Model.  Inherits: `hr.rfid.webstack`, `polimex.ws.mixin`.
 
 #### Fields
 
@@ -2343,17 +2373,17 @@ Python class `HrRfidWorkcode` in `models/hr_rfid_workcode.py:5`.  Model.  Inheri
   - effects: `raise:ValidationError`
 
 ### `hr.rfid.ws.dedup` <a id='model-hr-rfid-ws-dedup'></a>
-Python class `HrRfidWsDedup` in `models/hr_rfid_ws_dedup.py:34`.  Model.  Description: *Real-time Event Deduplication*.
+Python class `HrRfidWsDedup` in `models/hr_rfid_ws_dedup.py:37`.  Model.  Description: *Real-time Event Deduplication*.
 
 #### Fields
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `webstack_id` | Many2one → \`hr.rfid.webstack\` | Webstack | ✓ | ✓ | The module that sent the event. |
-| `ctrl_id_num` | Integer | Ctrl Id Num | ✓ | ✓ | Number of the controller in the module (0 - 255) whose event this is. |
+| `ctrl_id_num` | Integer | Ctrl Id Num | ✓ | ✓ | Number of the controller in the module (1 - 255) whose event this is; 0 for what the module says about itself. |
 | `bos` | Integer | Bos | ✓ | ✓ | Place of the event in the memory of the controller. The memory is reused in a circle, so the place alone does not tell events apart. |
-| `ev_ts` | Char | Ev Ts | ✓ | ✓ | Controller date+time string of the event. |
-| `ev_sig` | Char | Ev Sig | ✓ | ✓ | What the event is: its code, reader, card and extra data. Two passages in the same second take the same place in the memory of the controller when the first is read and erased before the second comes; this tells them apart. "-" for a claim kept without it. |
+| `ev_ts` | Char | Ev Ts | ✓ | ✓ | Controller date+time string of the event; for what the module says about itself, the number of its start. |
+| `ev_sig` | Char | Ev Sig | ✓ | ✓ | What the event is: its code, reader, card and extra data. Two passages in the same second take the same place in the memory of the controller when the first is read and erased before the second comes; this tells them apart. "-" for a claim kept without it. For what the module says about itself: the kind of the message and its number. |
 | `create_date` | Datetime | Create Date |  | ✓ |  |
 
 #### Notable methods
@@ -2364,9 +2394,13 @@ Python class `HrRfidWsDedup` in `models/hr_rfid_ws_dedup.py:34`.  Model.  Descri
   - What tells one hardware report from its repeat: ``(bos, ev_ts, ev_sig)``.
 - **`_event_key(self, event)`** - decorators: `@api.model`
   - The place of the event in the controller's memory and the controller's own date and time of it: ``(bos, ev_ts)``.
+- **`_message_key(self, kind, boot, number)`** - decorators: `@api.model`
+  - The key of a message the module sends about itself, not about one of its controllers: ``(ctrl_id_num, bos, ev_ts, ev_sig)``.
 - **`_seen(self, webstack, ctrl_id_num, bos, ev_ts, ev_sig)`** - decorators: `@api.model`
   - True when this event key was already processed.
   - effects: `sudo`
+- **`_is_handled_or_claim(self, webstack, ctrl_id_num, bos, ev_ts, ev_sig)`** - decorators: `@api.model`
+  - True when the event was already taken; otherwise it is claimed for the caller, who handles it now.
 - **`_claim(self, webstack, ctrl_id_num, bos, ev_ts, ev_sig)`** - decorators: `@api.model`
   - Take an event to be processed; False when somebody already has it.
   - effects: `sudo`
@@ -2574,8 +2608,8 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `controllers/main.py`
 
-- **`BARCODE_BODY_MAX_BYTES`** *(expression)* = `128 * 1024`  - line 25
-- **`BARCODE_MAX_ITEMS`** *(scalar)* = `100`  - line 26
+- **`BARCODE_BODY_MAX_BYTES`** *(expression)* = `128 * 1024`  - line 26
+- **`BARCODE_MAX_ITEMS`** *(scalar)* = `100`  - line 27
 
 ### `controllers/polimex.py`
 
@@ -2781,18 +2815,23 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`BARCODE_READER_OF_UART`** *(collection)* = `{0: 1, 2: 2}`  - line 23
 - **`UART_USAGE_BARCODE`** *(scalar)* = `2`  - line 25
 
+### `models/hr_rfid_webstack_io.py`
+
+- **`IO_EVENT`** *(scalar)* = `'io_event'`  - line 18
+- **`IO_NUMBER_MAX`** *(expression)* = `2 ** 32 - 1`  - line 20
+
 ### `models/hr_rfid_webstack_ws.py`
 
-- **`WS_EV_BATCH_MAX`** *(scalar)* = `20`  - line 48
-- **`WS_CTRL_ID_MIN`** *(scalar)* = `1`  - line 52
-- **`WS_CTRL_ID_MAX`** *(scalar)* = `254`  - line 53
+- **`WS_EV_BATCH_MAX`** *(scalar)* = `20`  - line 49
+- **`WS_CTRL_ID_MIN`** *(scalar)* = `1`  - line 53
+- **`WS_CTRL_ID_MAX`** *(scalar)* = `254`  - line 54
 
 ### `models/hr_rfid_ws_dedup.py`
 
-- **`WS_DEDUP_RETENTION_DAYS`** *(scalar)* = `7`  - line 25
-- **`NO_SIGNATURE`** *(scalar)* = `'-'`  - line 28
-- **`EV_TS_SIZE`** *(scalar)* = `20`  - line 30
-- **`GC_UNLINK_LIMIT`** *(scalar)* = `1000`  - line 31
+- **`WS_DEDUP_RETENTION_DAYS`** *(scalar)* = `7`  - line 28
+- **`NO_SIGNATURE`** *(scalar)* = `'-'`  - line 31
+- **`EV_TS_SIZE`** *(scalar)* = `20`  - line 33
+- **`GC_UNLINK_LIMIT`** *(scalar)* = `1000`  - line 34
 
 ### `models/hr_rfid_zone.py`
 
@@ -2806,13 +2845,13 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 ### Public helpers
 
-- **`WebRfidController.post_barcode(self, **post)`** (`@http.route`) - `controllers/main.py:77`
+- **`WebRfidController.post_barcode(self, **post)`** (`@http.route`) - `controllers/main.py:78`
   - The barcode entry of a module with a barcode reader.
-- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:527`
+- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:540`
   - This method handles the POST request to the '/hr/rfid/event' route. It processes the received data from the request and performs necessary actions based on the data.
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
-- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:741`
+- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:758`
 - **`has_no_password_yet(response)`** - `controllers/polimex.py:114`
   - Whether this is the refusal of a new module: 403 with 103 in its body. A module answers 403 for other reasons too.
 - **`users_of_a_page(page, chosen)`** - `controllers/polimex.py:125`
@@ -2877,66 +2916,68 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 ### Private helpers
 
-- **`_ws_db_update_dict()`** - `controllers/main.py:29`
-- **`_get_remote_ip_address()`** - `controllers/main.py:36`
-- **`_number_or_its_text(digits)`** - `controllers/main.py:45`
+- **`_ws_db_update_dict()`** - `controllers/main.py:30`
+- **`_get_remote_ip_address()`** - `controllers/main.py:37`
+- **`_number_or_its_text(digits)`** - `controllers/main.py:46`
   - A number of a JSON document; one too long for Python stays the text it is, so only the part of the request that has it cannot be read.
-- **`_key_bytes(key)`** - `controllers/main.py:54`
+- **`_key_bytes(key)`** - `controllers/main.py:55`
   - A key as bytes: as text only plain letters can be compared.
-- **`WebRfidController._parse_event(self, post_data, webstack)`** - `controllers/main.py:61`
+- **`WebRfidController._parse_event(self, post_data, webstack)`** - `controllers/main.py:62`
   - Thin delegate - the parsing core lives on ``hr.rfid.webstack`` (``models/hr_rfid_webstack_hw_events.py``) so the websocket ingress can reuse it. Kept as a method so route overrides that call it keep working unchanged.
-- **`WebRfidController._respond_to_ev_64(self, open_door, controller, reader, card, post_data)`** - `controllers/main.py:68`
+- **`WebRfidController._respond_to_ev_64(self, open_door, controller, reader, card, post_data)`** - `controllers/main.py:69`
   - Thin delegate - core on hr.rfid.webstack (see _hw_respond_to_ev_64).
-- **`WebRfidController._body_text()`** (`@staticmethod`) - `controllers/main.py:106`
+- **`WebRfidController._body_text()`** (`@staticmethod`) - `controllers/main.py:107`
   - The body of the request as text, and whether it had to be read as Latin-1 because it is not UTF-8 (every byte is then kept as a sign of its own, so nothing of a code is lost).
-- **`WebRfidController._is_barcode_request(data)`** (`@staticmethod`) - `controllers/main.py:117`
+- **`WebRfidController._is_barcode_request(data)`** (`@staticmethod`) - `controllers/main.py:118`
   - The shape of a barcode request: serial + security + scans, answers or an error of the module, and none of the ``convertor`` of the reports of the controllers' modules.
-- **`WebRfidController._may_hold_codes(data)`** (`@staticmethod`) - `controllers/main.py:126`
+- **`WebRfidController._may_hold_codes(data)`** (`@staticmethod`) - `controllers/main.py:127`
   - Whether this is a barcode request that lost its serial or its key: it is not handled as one, and its scans are still no text for the log. No report of a controllers' module has these parts without ``convertor``.
-- **`WebRfidController._serial_for_the_log(data)`** (`@staticmethod`) - `controllers/main.py:133`
+- **`WebRfidController._serial_for_the_log(data)`** (`@staticmethod`) - `controllers/main.py:134`
   - The serial of a request nobody has checked, when it reads as one.
-- **`WebRfidController._barcode_refuse(self, unreadable=None)`** - `controllers/main.py:138`
+- **`WebRfidController._barcode_refuse(self, unreadable=None)`** - `controllers/main.py:139`
   - The one answer of a refusal at the barcode entry.
   - effects: `log_info`
-- **`WebRfidController._barcode_reply(commands)`** (`@staticmethod`) - `controllers/main.py:152`
+- **`WebRfidController._barcode_reply(commands)`** (`@staticmethod`) - `controllers/main.py:153`
   - The commands for the module as a bare JSON array, compact.
-- **`WebRfidController._is_more_than_a_module_sends(data)`** (`@staticmethod`) - `controllers/main.py:158`
+- **`WebRfidController._is_more_than_a_module_sends(data)`** (`@staticmethod`) - `controllers/main.py:159`
   - Whether this barcode request is bigger than any a module can send, so that nothing of it is looked at or kept.
-- **`WebRfidController._log_barcode_request(serial, data)`** (`@staticmethod`) - `controllers/main.py:166`
+- **`WebRfidController._log_barcode_request(serial, data)`** (`@staticmethod`) - `controllers/main.py:167`
   - The line of a barcode request in the log. A code opens a door for whoever shows it and the key speaks for the module, so neither is written: only how much came and of which types.
   - effects: `log_info`
-- **`WebRfidController._is_an_own_key(key)`** (`@staticmethod`) - `controllers/main.py:181`
+- **`WebRfidController._is_an_own_key(key)`** (`@staticmethod`) - `controllers/main.py:182`
   - Whether this is a key the firmware can have as its own: four hexadecimal digits, not the factory "0000".
-- **`WebRfidController._module_by_serial(serial)`** (`@staticmethod`) - `controllers/main.py:188`
+- **`WebRfidController._module_by_serial(serial)`** (`@staticmethod`) - `controllers/main.py:189`
   - The module with this serial, switched off ones too.
   - touches: `hr.rfid.webstack`
-- **`WebRfidController._barcode_exchange(self, data, latin1=False)`** - `controllers/main.py:195`
+- **`WebRfidController._barcode_exchange(self, data, latin1=False)`** - `controllers/main.py:196`
   - Authenticate a barcode request, write it down, handle it, answer it.
   - effects: `log_info`
   - touches: `hr.rfid.barcode.auth.fail`, `hr.rfid.barcode.exchange`, `hr.rfid.webstack`
-- **`WebRfidController._decode_post(self, post)`** - `controllers/main.py:267`
+- **`WebRfidController._decode_post(self, post)`** - `controllers/main.py:268`
   - What the module sent, unwrapped - and, settled here once, the shape its reply must have (:meth:`_make_response`).
   - touches: `hr.rfid.webstack`
-- **`WebRfidController._date_order_of_a_bare_report(self, serial)`** - `controllers/main.py:303`
+- **`WebRfidController._date_order_of_a_bare_report(self, serial)`** - `controllers/main.py:304`
   - The order of day and month in a report that came without the JSON-RPC envelope, when the request itself says it - else nothing.
   - touches: `hr.rfid.webstack`
-- **`WebRfidController._in_the_date_order_of_this_report(self, webstack)`** - `controllers/main.py:327`
+- **`WebRfidController._in_the_date_order_of_this_report(self, webstack)`** - `controllers/main.py:328`
   - The module, reading dates the way THIS report writes them.
   - effects: `with_context`
-- **`WebRfidController._make_response(self, result)`** - `controllers/main.py:332`
+- **`WebRfidController._reply_with_settings(self, webstack, post_data, result, plain)`** - `controllers/main.py:333`
+  - The reply with what it says besides the answer to the report. A command goes alone in a ``plain`` one. A module that does not announce that it can send the changes of its inputs and outputs gets the reply it always got.
+- **`WebRfidController._make_response(self, result)`** - `controllers/main.py:345`
   - Wrap the result for the wire the module speaks. THREE shapes:
-- **`WebRfidController._refuse_the_module(self)`** - `controllers/main.py:378`
+- **`WebRfidController._refuse_the_module(self)`** - `controllers/main.py:391`
   - What a module is told when it is not accepted here: nobody registered it, it is switched off, or its key is not the one on record.
-- **`WebRfidController._authenticate_webstack(self, post_data)`** - `controllers/main.py:398`
+- **`WebRfidController._authenticate_webstack(self, post_data)`** - `controllers/main.py:411`
   - Find and authenticate the webstack behind a hardware POST.
-- **`WebRfidController._authenticate_module(self, serial, key, post_data, wrap=None)`** - `controllers/main.py:423`
+- **`WebRfidController._authenticate_module(self, serial, key, post_data, wrap=None)`** - `controllers/main.py:436`
   - Find the module by its serial and prove its key.
   - effects: `log_info`, `message_post`, `sudo`, `with_context`
   - touches: `hr.rfid.webstack`, `ir.config_parameter`, `res.company`, `res.users`
-- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:686`
+- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:703`
   - What a module is told when the handling of its report failed here.
   - effects: `log_warn`
-- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:720`
+- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:737`
   - Answer a device that speaks a shape this endpoint does not handle.
   - effects: `log_info`
 - **`_looks_around(parsed)`** - `models/barcode_pattern.py:72`
@@ -2977,6 +3018,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`_dicts_of(value)`** - `models/hr_rfid_barcode_exchange.py:63`
   - The objects of a list the module sent, and how many things in it cannot be read as one (something that is no list at all is one such thing).
 - **`_tz_get(self)`** - `models/hr_rfid_webstack.py:91`
+- **`_is_whole(value, lowest, highest=IO_NUMBER_MAX)`** - `models/hr_rfid_webstack_io.py:23`
 
 
 ## Views & Inheritance <a id='views'></a>
@@ -3482,7 +3524,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.report_assets_common`, `web.report_assets_pdf`, `web.assets_unit_tests` (tests only), `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (28): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/cards_are_counted_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/department_default_group_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/every_door_opens_tour.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/lists_open_from_hardware_tour.js`, `static/tests/tours/lost_card_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/module_is_replaced_tour.js`, `static/tests/tours/module_is_restarted_tour.js`
+**Other static JS/SCSS loaded by these bundles** (30): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/cards_are_counted_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/department_default_group_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/every_door_opens_tour.js`, `static/tests/tours/find_card.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/lists_open_from_hardware_tour.js`, `static/tests/tours/lost_card_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/module_inputs_outputs_tour.js`
 
 
 
@@ -3731,6 +3773,8 @@ controllers - for whoever maintains or supports this module.
 - **Visits through an inherited door** count on the membership that gave the door (`filter_by_door` reads `all_door_ids`): a day pass whose group includes the gym is used up at the gym door.
 - **The working time editor** numbers a day's periods 1-4 and keeps every minute on save (whole minutes, rounded; the 4th period's end is read in full).
 - **A report that fails here** is recorded as a system event with the traceback AND the raw report (`with_context(keep_report=True)` bypasses the "save communications" setting, up to `KEPT_REPORT_MAX_CHARS` = 20000): a 10.3 reads an empty reply as "accepted" and forgets the event, so this record is its only copy. The kept copy leaves out the module's key (`_report_without_key`). Only for a module that has proved its key; before that the report is kept only if the site keeps its communication. The work on the report runs inside a savepoint (`post_event`, and the vending override): a failure undoes what was half done, and the record can still be written after a database error. The real-time channel does the same per event (`_ws_on_event_batch`).
+- **The module's own inputs and outputs** (`models/hr_rfid_webstack_io.py`): a 100.1 sends a block for every change (`io_event` by `POST /hr/rfid/event` or as a real-time message) and repeats it until it is told 200. `hr.rfid.ws.dedup` claims serial + kind + `boot` + `n` (`_message_key`), one claim for both ways; the claim is taken back with everything else when the block fails (500, the module sends it again). 400 = it cannot be read and is not wanted again. A change is a system event of its own (context `sys_ev_own_row` skips the counting together of `_check_duplicate_sys_ev`); a block without `kind`, `num`, `on` only updates the state. An older block never replaces a newer state of the same `boot`. Odoo says that it takes the blocks (`"io_event": 1`) only to a module that announces them: in the heartbeat, or in `cap` of the hello (`_ws_hello_ack_from`, polimex_ws 19.0.1.7.0; with an older one the real-time connection stays silent about it). Everybody else gets the reply as it always was.
+- **`no_password`** of a module comes from `health.no_password` of its heartbeat, hello or real-time heartbeat. Silence clears it.
 - **A report with no key** is refused like a wrong key (400, "Webstack key and key in json did not match"); it used to raise.
 - **Events 27/28** (alarm zone delay) are logged and acknowledged; they used to raise.
 - **A late passage** (`hr.rfid.zone._passage_is_overtaken`): a granted passage more than `LATE_PASSAGE_AFTER_MINUTES` (10) old on arrival, with a newer one of the same person through a door of the zone, does not change the zone's people or the anti-passback flags; it is still recorded and still counts for attendance by its own time. A "newer" passage stamped after the server's own time is not counted (a controller with its clock ahead), and a passage that is not late always moves the zone. Each skip is logged at INFO with both passages.
@@ -4028,7 +4072,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Store command in model as in execution
 
-**TODO** in `models/hr_rfid_webstack.py:1177`
+**TODO** in `models/hr_rfid_webstack.py:1179`
 
 > Store command in model as in execution
 
@@ -4086,7 +4130,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > remove buttons and move actions
 
-### From `git_log` (30)
+### From `git_log` (29)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -4192,6 +4236,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:41f584dbd8355f98bb6338df066390bc8fadc0a7eedabaa276a9e25960e7e735`
-- Generated at: `2026-12-30T15:40:20+00:00`
+- Source digest: `sha256:c8fc55fc95ba0e6c727a65235290bf7e011f4355142b211af5551abacdfd6a5d`
+- Generated at: `2026-12-31T15:43:15+00:00`
 - Generator: `polimex_module_knowledge`

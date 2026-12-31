@@ -54,9 +54,45 @@ msgstr "\"Warehouse Perimeter\" - Todos los sensores de puertas y ventanas alred
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "%(change)s. Changes before it that did not reach Odoo: %(count)s"
+msgstr "%(change)s. Cambios anteriores a este que no llegaron a Odoo: %(count)s"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "%(change)s. The module did not say when it happened, so the time is when Odoo received it"
+msgstr "%(change)s. El módulo no indicó cuándo ocurrió, por lo que la hora es la de recepción en Odoo"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid "%(hw_type)s SN:%(serial)s ID:%(id)s (not managed)"
 msgstr "%(hw_type)s SN:%(serial)s ID:%(id)s (no gestionado)"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "%(number)s closed"
+msgstr "%(number)s cerrada"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "%(number)s off"
+msgstr "%(number)s desactivada"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "%(number)s on"
+msgstr "%(number)s activada"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "%(number)s open"
+msgstr "%(number)s abierta"
 
 #. module: hr_rfid
 #. odoo-python
@@ -2643,6 +2679,17 @@ msgid "Changed before the controller had said how its inputs are set: sent as so
 msgstr "Modificado antes de que el controlador indicara cómo están configuradas sus entradas: se enviará en cuanto responda."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__io_lost
+msgid "Changes Not Received"
+msgstr "Cambios no recibidos"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "Changes that did not reach Odoo: %(count)s"
+msgstr "Cambios que no llegaron a Odoo: %(count)s"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_check_code
 msgid "Check Code"
 msgstr "Código de verificación"
@@ -3291,8 +3338,8 @@ msgstr "Recarga de tarjetas del controlador"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ev_ts
-msgid "Controller date+time string of the event."
-msgstr "Cadena de fecha y hora del controlador para el evento."
+msgid "Controller date+time string of the event; for what the module says about itself, the number of its start."
+msgstr "Cadena de fecha y hora del controlador correspondiente al evento; para lo que el módulo comunica sobre sí mismo, el número de su arranque."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__mode_selection
@@ -5363,6 +5410,21 @@ msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Icono de Font Awesome, p. ej., fa-tasks"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__no_password__sdk
+msgid "For Commands"
+msgstr "Para comandos"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__no_password__admin
+msgid "For Its Settings"
+msgstr "Para su configuración"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__no_password__both
+msgid "For Settings and Commands"
+msgstr "Para configuración y comandos"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__26
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__26
 msgid "Forced Door Open"
@@ -5799,6 +5861,11 @@ msgstr "Cuántas lecturas de códigos de barras de este módulo están registrad
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__temperature_limits_size
 msgid "How many bytes this controller uses for its temperature limits, as it last answered. Its firmware decides it, and the limits are sent back to it the same way. Zero until the controller has been asked for its limits."
 msgstr "Cuántos bytes utiliza este controlador para sus límites de temperatura, según su última respuesta. Lo determina su firmware, y los límites se le envían de vuelta de la misma forma. Es cero hasta que se le hayan solicitado sus límites al controlador."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_lost
+msgid "How many changes of its inputs and outputs the module had to drop since it was last started, because it could not send them in time. They are not in the system events. Computed from the last report of the module, not stored."
+msgstr "Cuántos cambios de sus entradas y salidas ha tenido que descartar el módulo desde su último arranque, porque no pudo enviarlos a tiempo. No figuran en los eventos del sistema. Se calcula a partir del último informe del módulo y no se almacena."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__contact_count
@@ -6300,6 +6367,18 @@ msgid "Input"
 msgstr "Entrada"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "Input %(number)s closed"
+msgstr "Entrada %(number)s cerrada"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "Input %(number)s open"
+msgstr "Entrada %(number)s abierta"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__input_js
 msgid "Input JSON"
 msgstr "JSON de Entrada"
@@ -6337,6 +6416,7 @@ msgstr "Tabla de Entrada/Salida"
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__inputs
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_input_mask__input_count
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__io_inputs
 msgid "Inputs"
 msgstr "Entradas"
 
@@ -6349,6 +6429,16 @@ msgstr "Entradas conocidas"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__inputs_mask
 msgid "Inputs Mask"
 msgstr "Máscara de Entradas"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "Inputs and Outputs"
+msgstr "Entradas y salidas"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__io_report
+msgid "Inputs and Outputs as Reported"
+msgstr "Entradas y salidas según lo informado"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__36
@@ -7851,8 +7941,8 @@ msgstr "Número de eventos técnicos de esta línea de alarma (p. ej., fallos de
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ctrl_id_num
-msgid "Number of the controller in the module (0 - 255) whose event this is."
-msgstr "Número del controlador en el módulo (0 - 255) al que corresponde este evento."
+msgid "Number of the controller in the module (1 - 255) whose event this is; 0 for what the module says about itself."
+msgstr "Número del controlador en el módulo (1 - 255) al que pertenece este evento; 0 para lo que el módulo comunica sobre sí mismo."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_last_n
@@ -8219,6 +8309,18 @@ msgstr "Valor de la salida n.º 8 para este evento (0-99). Vinculada a un relé/
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "Output %(number)s off"
+msgstr "Salida %(number)s desactivada"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "Output %(number)s on"
+msgstr "Salida %(number)s activada"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "Output %(output)d working with TS %(schedule)s"
 msgstr "Salida %(output)d funcionando con el horario %(schedule)s"
@@ -8267,6 +8369,7 @@ msgstr "Horarios de Acceso de Salidas"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__outputs
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__io_outputs
 msgid "Outputs"
 msgstr "Salidas"
 
@@ -9427,6 +9530,11 @@ msgid "Report Lost"
 msgstr "Notificar pérdida"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__io_reported_at
+msgid "Reported At"
+msgstr "Informado el"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_card.py:0
 msgid "Reported lost: %(cards)s. If a card is back, open it and press \"Card Found\"."
@@ -9883,6 +9991,16 @@ msgstr "Se define en un comando que lee la fila \"Retardo de Activación\" o \"R
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__waits_for_start
 msgid "Set on the form while the card has to wait: its start is ahead, or its holder may not use it yet. It tells such a card from one that somebody stopped, also when the start comes before the form is saved."
 msgstr "Se marca en el formulario mientras la tarjeta tiene que esperar: su inicio aún no ha llegado o su titular todavía no puede usarla. Permite distinguir una tarjeta así de una que alguien ha detenido, también cuando la fecha de inicio llega antes de que se guarde el formulario."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "Set one on the page of the module, then write the same one in Module Password here."
+msgstr "Configure una en la página del módulo y, a continuación, escriba la misma aquí en Contraseña del Módulo."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "Set one on the page of the module."
+msgstr "Configure una en la página del módulo."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_department_change_default_access_group_action
@@ -11411,6 +11529,12 @@ msgid "The module refused the password: %(reason)s(%(code)s). Write the password
 msgstr "El módulo rechazó la contraseña: %(reason)s(%(code)s). Escriba la contraseña establecida en su propia página, en http://%(address)s, en \"Contraseña del Módulo\" en su formulario en Odoo."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "The module reported a change of its inputs or outputs that Odoo could not read."
+msgstr "El módulo informó de un cambio en sus entradas o salidas que Odoo no pudo leer."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__body_is_latin1
 msgid "The module sent characters that are not UTF-8 text; they were read as Latin-1."
 msgstr "El módulo envió caracteres que no son texto UTF-8; se leyeron como Latin-1."
@@ -11459,6 +11583,16 @@ msgid "The module whose barcode reader this is. Such a reader is not wired to a 
 msgstr "El módulo al que pertenece este lector de códigos de barras. Un lector de este tipo no está cableado a un controlador: es el puerto de lector del propio módulo y se crea cuando el módulo informa de él por primera vez: con una lectura, al conectarse o cuando se lee su configuración. El número 1 es el lector de entrada y el número 2 el lector de salida. Solo lo establece el sistema: indica de quién son las lecturas que aporta el lector."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_inputs
+msgid "The module's own inputs as it last reported them: closed means that the contact is closed. Computed from the last report of the module, not stored."
+msgstr "Las entradas propias del módulo según su último informe: cerrada significa que el contacto está cerrado. Se calcula a partir del último informe del módulo y no se almacena."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_outputs
+msgid "The module's own outputs as it last reported them: on means that the relay is switched on. Computed from the last report of the module, not stored."
+msgstr "Las salidas propias del módulo según su último informe: activada significa que el relé está activado. Se calcula a partir del último informe del módulo y no se almacena."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__humidity
 msgid "The most recent humidity reading from this sensor (as a percentage). This value updates automatically when the sensor sends new data."
 msgstr "La lectura de humedad más reciente de este sensor (en porcentaje). Este valor se actualiza automáticamente cuando el sensor envía nuevos datos."
@@ -11488,6 +11622,11 @@ msgstr "El módulo de red (webstack) que conecta el controlador de este lector a
 #: code:addons/hr_rfid/models/hr_rfid_webstack_barcode.py:0
 msgid "The new module already has a barcode door with access groups: %s. Tick Replace Existing to give its place to the door of the old module, or remove the door from its access groups first."
 msgstr "El módulo nuevo ya tiene una puerta de código de barras con grupos de acceso: %s. Marque Reemplazar existente para que la puerta del módulo antiguo ocupe su lugar, o quite primero la puerta de sus grupos de acceso."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_report
+msgid "The newest state of the module's own inputs and outputs, as the module sent it. Inputs and Outputs show it in words."
+msgstr "El estado más reciente de las entradas y salidas propias del módulo, tal como el módulo lo envió. El campo Entradas y salidas lo muestra en palabras."
 
 #. module: hr_rfid
 #. odoo-python
@@ -11990,6 +12129,21 @@ msgstr ""
 "Este es el mapa de qué grupo de acceso se basa en cuál. En la parte superior están los grupos que\n"
 "                    no heredan nada; debajo de cada uno están los grupos que abren sus puertas y añaden las suyas.\n"
 "                    Cree grupos de acceso y establezca \"Grupos de acceso heredados\" en ellos para ver el árbol."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "This module has no password for commands."
+msgstr "Este módulo no tiene contraseña para los comandos."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "This module has no password for its settings."
+msgstr "Este módulo no tiene contraseña para su configuración."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "This module has no password."
+msgstr "Este módulo no tiene contraseña."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12898,8 +13052,8 @@ msgstr "Lo que representa el código. Tarjeta de acceso: los 8 caracteres impres
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ev_sig
-msgid "What the event is: its code, reader, card and extra data. Two passages in the same second take the same place in the memory of the controller when the first is read and erased before the second comes; this tells them apart. \"-\" for a claim kept without it."
-msgstr "Qué es el evento: su código, lector, tarjeta y datos adicionales. Dos pasos en el mismo segundo ocupan el mismo lugar en la memoria del controlador cuando el primero se lee y se borra antes de que llegue el segundo; esto permite distinguirlos. \"-\" para una reclamación guardada sin este dato."
+msgid "What the event is: its code, reader, card and extra data. Two passages in the same second take the same place in the memory of the controller when the first is read and erased before the second comes; this tells them apart. \"-\" for a claim kept without it. For what the module says about itself: the kind of the message and its number."
+msgstr "En qué consiste el evento: su código, lector, tarjeta y datos adicionales. Dos pasos en el mismo segundo ocupan el mismo lugar en la memoria del controlador cuando el primero se lee y se borra antes de que llegue el segundo; esto permite distinguirlos. \"-\" para un registro de reserva conservado sin este dato. Para lo que el módulo comunica sobre sí mismo: el tipo de mensaje y su número."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__fw_type
@@ -13012,6 +13166,11 @@ msgid "When the first message with a wrong key of the current count came."
 msgstr "Cuándo llegó el primer mensaje con una clave errónea del recuento actual."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_reported_at
+msgid "When the module last told the state of its own inputs and outputs. Empty for a module that never did."
+msgstr "Cuándo comunicó el módulo por última vez el estado de sus propias entradas y salidas. Vacío para un módulo que nunca lo ha hecho."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__received_at
 msgid "When the request reached us."
 msgstr "Cuándo nos llegó la solicitud."
@@ -13069,6 +13228,11 @@ msgstr "Indica si la conexión permanente en tiempo real está activada para est
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__can_be_changed
 msgid "Whether you may change this validator. One with no company decides for every company, so only the system administrator may. Computed from the company and from who is asking."
 msgstr "Indica si usted puede modificar este validador. Uno sin compañía decide para todas las compañías, por lo que solo puede hacerlo el administrador del sistema. Se calcula a partir de la compañía y de quién lo consulta."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__no_password
+msgid "Which password is not set on the module, as the module itself says. Empty when it has them, and for a module with older firmware, which does not say it."
+msgstr "Qué contraseña no está configurada en el módulo, según indica el propio módulo. Vacío cuando las tiene, y para un módulo con firmware anterior, que no lo indica."
 
 #. module: hr_rfid
 #. odoo-python
@@ -13130,6 +13294,12 @@ msgstr "Wiegand 34 bit (5d+5d)"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__owner
 msgid "With its owner"
 msgstr "Con su titular"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__no_password
+#: model_terms:ir.ui.view,arch_db:hr_rfid.webstack_view_search
+msgid "Without a Password"
+msgstr "Sin contraseña"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__ws_refused__tls

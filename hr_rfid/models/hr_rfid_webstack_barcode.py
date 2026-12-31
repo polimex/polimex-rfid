@@ -105,10 +105,11 @@ class HrRfidWebstackBarcode(models.Model):
         return self.with_context(lang=get_lang(self.env, company_lang).code)
 
     def _bc_tell(self, description, payload, **vals):
-        """A system event about the barcode requests of the module; the same one
-        within a few minutes only counts up. The action is named, because the
-        search for the same event compares it and without one nothing is ever
-        found to be the same."""
+        """A system event about what the module itself sent: its barcode requests,
+        its own inputs and outputs. The same one within a few minutes only counts
+        up, unless the caller asks for a row for each (``sys_ev_own_row`` in the
+        context). The action is named, because the search for the same event
+        compares it and without one nothing is ever found to be the same."""
         self.ensure_one()
         return self.report_sys_ev(
             description, post_data=payload, sys_ev_dict={"event_action": "99", **vals}

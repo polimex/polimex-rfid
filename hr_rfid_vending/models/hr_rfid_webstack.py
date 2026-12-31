@@ -181,9 +181,7 @@ class HrRfidWebstack(models.Model):
         if self.env.context.get("ws_no_publish"):
             # Inside the real-time batch, which has claimed the report itself.
             return book(controller, post_data)
-        # Seen first: the usual repeat is answered without a refused INSERT,
-        # which the database log would show as an error each time.
-        if Dedup._seen(*key) or not Dedup._claim(*key):
+        if Dedup._is_handled_or_claim(*key):
             _logger.info(
                 "Vending ev%d on %s was reported again; it is recorded already",
                 post_data["event"]["event_n"],

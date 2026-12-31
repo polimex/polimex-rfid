@@ -54,9 +54,45 @@ msgstr "\"Периметър на склада\" - Всички сензори �
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "%(change)s. Changes before it that did not reach Odoo: %(count)s"
+msgstr "%(change)s. Предишни промени, които не са достигнали до Odoo: %(count)s"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "%(change)s. The module did not say when it happened, so the time is when Odoo received it"
+msgstr "%(change)s. Модулът не посочи кога се е случило, затова часът е този на получаването в Odoo"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid "%(hw_type)s SN:%(serial)s ID:%(id)s (not managed)"
 msgstr "%(hw_type)s SN:%(serial)s ID:%(id)s (не се управлява)"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "%(number)s closed"
+msgstr "%(number)s затворен"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "%(number)s off"
+msgstr "%(number)s изключен"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "%(number)s on"
+msgstr "%(number)s включен"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "%(number)s open"
+msgstr "%(number)s отворен"
 
 #. module: hr_rfid
 #. odoo-python
@@ -2634,6 +2670,17 @@ msgid "Changed before the controller had said how its inputs are set: sent as so
 msgstr "Променено е, преди контролерът да е съобщил как са настроени входовете му: ще бъде изпратено веднага щом той отговори."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__io_lost
+msgid "Changes Not Received"
+msgstr "Неполучени промени"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "Changes that did not reach Odoo: %(count)s"
+msgstr "Промени, които не са достигнали до Odoo: %(count)s"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_check_code
 msgid "Check Code"
 msgstr "Код за сверка"
@@ -3282,8 +3329,8 @@ msgstr "Презареждане на картите на контролера"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ev_ts
-msgid "Controller date+time string of the event."
-msgstr "Низ с дата и час на контролера за събитието."
+msgid "Controller date+time string of the event; for what the module says about itself, the number of its start."
+msgstr "Низ с датата и часа на събитието от контролера; за това, което модулът съобщава за себе си - номерът на неговото стартиране."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__mode_selection
@@ -5350,6 +5397,21 @@ msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Икона от Font Awesome, напр. fa-tasks"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__no_password__sdk
+msgid "For Commands"
+msgstr "За команди"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__no_password__admin
+msgid "For Its Settings"
+msgstr "За настройките му"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__no_password__both
+msgid "For Settings and Commands"
+msgstr "За настройки и команди"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__26
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__26
 msgid "Forced Door Open"
@@ -5786,6 +5848,11 @@ msgstr "Колко сканирания на баркод от този моду
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__temperature_limits_size
 msgid "How many bytes this controller uses for its temperature limits, as it last answered. Its firmware decides it, and the limits are sent back to it the same way. Zero until the controller has been asked for its limits."
 msgstr "Колко байта използва този контролер за температурните си граници според последния си отговор. Това се определя от фърмуера му и границите му се изпращат обратно по същия начин. Нула, докато от контролера не са поискани границите му."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_lost
+msgid "How many changes of its inputs and outputs the module had to drop since it was last started, because it could not send them in time. They are not in the system events. Computed from the last report of the module, not stored."
+msgstr "Колко промени на входовете и изходите си модулът е трябвало да отхвърли след последното си стартиране, защото не е успял да ги изпрати навреме. Те не са в системните събития. Изчислява се от последния отчет на модула и не се съхранява."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__contact_count
@@ -6287,6 +6354,18 @@ msgid "Input"
 msgstr "Вход"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "Input %(number)s closed"
+msgstr "Вход %(number)s затворен"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "Input %(number)s open"
+msgstr "Вход %(number)s отворен"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__input_js
 msgid "Input JSON"
 msgstr "Входен JSON"
@@ -6324,6 +6403,7 @@ msgstr "Таблица Вход/Изход"
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__inputs
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_input_mask__input_count
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__io_inputs
 msgid "Inputs"
 msgstr "Входове"
 
@@ -6336,6 +6416,16 @@ msgstr "Входовете са известни"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__inputs_mask
 msgid "Inputs Mask"
 msgstr "Маска за входове"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "Inputs and Outputs"
+msgstr "Входове и изходи"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__io_report
+msgid "Inputs and Outputs as Reported"
+msgstr "Входове и изходи, както са отчетени"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__36
@@ -7838,8 +7928,8 @@ msgstr "Брой технически събития за тази аларме�
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ctrl_id_num
-msgid "Number of the controller in the module (0 - 255) whose event this is."
-msgstr "Номер на контролера в модула (0 - 255), към който принадлежи това събитие."
+msgid "Number of the controller in the module (1 - 255) whose event this is; 0 for what the module says about itself."
+msgstr "Номер на контролера в модула (1 - 255), чието е това събитие; 0 за това, което модулът съобщава за себе си."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_last_n
@@ -8206,6 +8296,18 @@ msgstr "Настройка на изход №8 за това събитие (0-
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "Output %(number)s off"
+msgstr "Изход %(number)s изключен"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "Output %(number)s on"
+msgstr "Изход %(number)s включен"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "Output %(output)d working with TS %(schedule)s"
 msgstr "Изход %(output)d, работещ с график %(schedule)s"
@@ -8254,6 +8356,7 @@ msgstr "Времеви графици на изходите"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__outputs
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__io_outputs
 msgid "Outputs"
 msgstr "Изходи"
 
@@ -9418,6 +9521,11 @@ msgid "Report Lost"
 msgstr "Обявяване за изгубена"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__io_reported_at
+msgid "Reported At"
+msgstr "Отчетено на"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_card.py:0
 msgid "Reported lost: %(cards)s. If a card is back, open it and press \"Card Found\"."
@@ -9874,6 +9982,16 @@ msgstr "Задава се при команда, която чете реда \"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__waits_for_start
 msgid "Set on the form while the card has to wait: its start is ahead, or its holder may not use it yet. It tells such a card from one that somebody stopped, also when the start comes before the form is saved."
 msgstr "Задава се във формуляра, докато картата трябва да изчака: началото ѝ предстои или притежателят ѝ все още няма право да я използва. Така тази карта се отличава от карта, която някой е спрял, включително когато началото настъпи преди запазването на формуляра."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "Set one on the page of the module, then write the same one in Module Password here."
+msgstr "Задайте парола на страницата на модула, след което въведете същата тук в полето „Парола за модула“."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "Set one on the page of the module."
+msgstr "Задайте парола на страницата на модула."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_department_change_default_access_group_action
@@ -11376,6 +11494,12 @@ msgid "The module refused the password: %(reason)s(%(code)s). Write the password
 msgstr "Модулът отказа паролата: %(reason)s(%(code)s). Запишете паролата, зададена на неговата страница на адрес http://%(address)s, в „Парола за модула“ във формуляра му в Odoo."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "The module reported a change of its inputs or outputs that Odoo could not read."
+msgstr "Модулът отчете промяна на входовете или изходите си, която Odoo не успя да прочете."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__body_is_latin1
 msgid "The module sent characters that are not UTF-8 text; they were read as Latin-1."
 msgstr "Модулът е изпратил знаци, които не са текст в UTF-8; те са прочетени като Latin-1."
@@ -11424,6 +11548,16 @@ msgid "The module whose barcode reader this is. Such a reader is not wired to a 
 msgstr "Модулът, на който е този баркод четец. Такъв четец не е свързан към контролер: това е портът за четец на самия модул и се създава, когато модулът за първи път съобщи за него: при сканиране, при свързването му или при прочитане на настройките му. Номер 1 е входният четец, номер 2 - изходният. Задава се само от системата: определя чии сканирания носи четецът."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_inputs
+msgid "The module's own inputs as it last reported them: closed means that the contact is closed. Computed from the last report of the module, not stored."
+msgstr "Собствените входове на модула, както ги е отчел последно: затворен означава, че контактът е затворен. Изчислява се от последния отчет на модула и не се съхранява."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_outputs
+msgid "The module's own outputs as it last reported them: on means that the relay is switched on. Computed from the last report of the module, not stored."
+msgstr "Собствените изходи на модула, както ги е отчел последно: включен означава, че релето е включено. Изчислява се от последния отчет на модула и не се съхранява."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__humidity
 msgid "The most recent humidity reading from this sensor (as a percentage). This value updates automatically when the sensor sends new data."
 msgstr "Най-скорошното отчитане на влажност от този сензор (като процент). Тази стойност се актуализира автоматично, когато сензорът изпрати нови данни."
@@ -11453,6 +11587,11 @@ msgstr "Мрежовият модул (webstack), който свързва ко
 #: code:addons/hr_rfid/models/hr_rfid_webstack_barcode.py:0
 msgid "The new module already has a barcode door with access groups: %s. Tick Replace Existing to give its place to the door of the old module, or remove the door from its access groups first."
 msgstr "Новият модул вече има баркод врата с групи за достъп: %s. Отметнете „Замени съществуващи“, за да заеме вратата на стария модул нейното място, или първо премахнете вратата от нейните групи за достъп."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_report
+msgid "The newest state of the module's own inputs and outputs, as the module sent it. Inputs and Outputs show it in words."
+msgstr "Най-новото състояние на собствените входове и изходи на модула, така както модулът го е изпратил. „Входове и изходи“ го показва с думи."
 
 #. module: hr_rfid
 #. odoo-python
@@ -11952,6 +12091,21 @@ msgid ""
 "                    inherit nothing; under each one are the groups that open its doors and add their own.\n"
 "                    Create access groups and set \"Inherited access groups\" on them to see the tree."
 msgstr "Това е картата на това коя група за достъп се надгражда върху коя. На върха стоят групите, които не наследяват нищо; под всяка от тях са групите, които отварят нейните врати и добавят свои. Създайте групи за достъп и задайте \"Наследени групи за достъп\" върху тях, за да видите дървото."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "This module has no password for commands."
+msgstr "Този модул няма парола за команди."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "This module has no password for its settings."
+msgstr "Този модул няма парола за настройките си."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "This module has no password."
+msgstr "Този модул няма парола."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12860,8 +13014,8 @@ msgstr "Какво представлява кодът. Карта за дост
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ev_sig
-msgid "What the event is: its code, reader, card and extra data. Two passages in the same second take the same place in the memory of the controller when the first is read and erased before the second comes; this tells them apart. \"-\" for a claim kept without it."
-msgstr "Какво представлява събитието: неговия код, четец, карта и допълнителни данни. Две преминавания в една и съща секунда заемат едно и също място в паметта на контролера, когато първото е прочетено и изтрито, преди да дойде второто; това поле ги различава. \"-\" за заявка, запазена без него."
+msgid "What the event is: its code, reader, card and extra data. Two passages in the same second take the same place in the memory of the controller when the first is read and erased before the second comes; this tells them apart. \"-\" for a claim kept without it. For what the module says about itself: the kind of the message and its number."
+msgstr "Какво представлява събитието: неговият код, четец, карта и допълнителни данни. Две преминавания в една и съща секунда заемат едно и също място в паметта на контролера, когато първото е прочетено и изтрито, преди да настъпи второто; по това поле те се различават. „-“ за отбелязване, запазено без тези данни. За това, което модулът съобщава за себе си: видът на съобщението и неговият номер."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__fw_type
@@ -12974,6 +13128,11 @@ msgid "When the first message with a wrong key of the current count came."
 msgstr "Кога е пристигнало първото съобщение с грешен ключ от текущото броене."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_reported_at
+msgid "When the module last told the state of its own inputs and outputs. Empty for a module that never did."
+msgstr "Кога модулът за последен път е съобщил състоянието на собствените си входове и изходи. Празно за модул, който никога не го е правил."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__received_at
 msgid "When the request reached us."
 msgstr "Кога заявката е достигнала до нас."
@@ -13031,6 +13190,11 @@ msgstr "Активиране на постоянната връзка в реа�
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__can_be_changed
 msgid "Whether you may change this validator. One with no company decides for every company, so only the system administrator may. Computed from the company and from who is asking."
 msgstr "Дали можете да променяте този валидатор. Валидатор без фирма решава за всички фирми, затова само системният администратор може да го променя. Изчислява се според фирмата и според това кой пита."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__no_password
+msgid "Which password is not set on the module, as the module itself says. Empty when it has them, and for a module with older firmware, which does not say it."
+msgstr "Коя парола не е зададена на модула, според самия модул. Празно, когато паролите са зададени, както и при модул с по-стар фърмуер, който не съобщава това."
 
 #. module: hr_rfid
 #. odoo-python
@@ -13092,6 +13256,12 @@ msgstr "Wiegand 34 бита (5d+5d)"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__owner
 msgid "With its owner"
 msgstr "Заедно с притежателя"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__no_password
+#: model_terms:ir.ui.view,arch_db:hr_rfid.webstack_view_search
+msgid "Without a Password"
+msgstr "Без парола"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__ws_refused__tls

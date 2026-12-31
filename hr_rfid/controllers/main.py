@@ -6,6 +6,7 @@ import time
 import psycopg2
 
 from ..models.hr_rfid_barcode_exchange import compact_json
+from ..models.hr_rfid_webstack_io import IO_EVENT
 from odoo.addons.hr_rfid.models.hr_rfid_webstack import BadTimeException
 from odoo.addons.hr_rfid.models.hr_rfid_event_system import HrRfidSystemEvent
 from odoo import http, fields, exceptions, _, SUPERUSER_ID
@@ -329,6 +330,18 @@ class WebRfidController(http.Controller):
         order = (getattr(request, 'rfid_reply_shape', None) or {}).get('date_order')
         return webstack.with_context(hw_date_order=order) if order else webstack
 
+    def _reply_with_settings(self, webstack, post_data, result, plain):
+        """The reply with what it says besides the answer to the report. A
+        command goes alone in a ``plain`` one. A module that does not announce
+        that it can send the changes of its inputs and outputs gets the reply it
+        always got."""
+        if plain and 'cmd' in result:
+            result = {'cmd': result['cmd']}
+        result = webstack._ws_provision_payload(result)
+        if 'heartbeat' in post_data and webstack._io_is_announced(post_data):
+            result = dict(result, **{IO_EVENT: 1})
+        return result
+
     def _make_response(self, result):
         """Wrap the result for the wire the module speaks. THREE shapes:
 
@@ -623,9 +636,13 @@ class WebRfidController(http.Controller):
                 elif 'response' in post_data:
                     _logger.info('Command response from %s/%s', webstack_id.name, webstack_id.company_id.name)
                     result = webstack_id.parse_response(post_data=post_data)
-                if not post and 'cmd' in result:
-                    result = {'cmd': result['cmd']}
-                result = webstack_id._ws_provision_payload(result)
+                elif IO_EVENT in post_data:
+                    _logger.info('Inputs or outputs of %s/%s', webstack_id.name, webstack_id.company_id.name)
+                    # No command goes with this answer: below, a command may
+                    # push the status out of it, and by the status the module
+                    # knows that the change was taken.
+                    result = {'status': webstack_id._io_take_block(post_data[IO_EVENT])}
+                result = self._reply_with_settings(webstack_id, post_data, result, plain=not post)
                 webstack_id._touch_from_device(_ws_db_update_dict())
             return self._make_response(result)
         except polimex.RUN_AGAIN_ERRORS:

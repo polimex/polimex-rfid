@@ -54,9 +54,45 @@ msgstr "\"Περίμετρος Αποθήκης\" - Όλοι οι αισθητή
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "%(change)s. Changes before it that did not reach Odoo: %(count)s"
+msgstr "%(change)s. Αλλαγές πριν από αυτήν που δεν έφτασαν στο Odoo: %(count)s"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "%(change)s. The module did not say when it happened, so the time is when Odoo received it"
+msgstr "%(change)s. Η μονάδα δεν ανέφερε πότε συνέβη, επομένως η ώρα είναι αυτή κατά την οποία το έλαβε το Odoo"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid "%(hw_type)s SN:%(serial)s ID:%(id)s (not managed)"
 msgstr "%(hw_type)s SN:%(serial)s ID:%(id)s (χωρίς διαχείριση)"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "%(number)s closed"
+msgstr "%(number)s κλειστή"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "%(number)s off"
+msgstr "%(number)s ανενεργή"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "%(number)s on"
+msgstr "%(number)s ενεργή"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "%(number)s open"
+msgstr "%(number)s ανοιχτή"
 
 #. module: hr_rfid
 #. odoo-python
@@ -2638,6 +2674,17 @@ msgid "Changed before the controller had said how its inputs are set: sent as so
 msgstr "Άλλαξε πριν ο ελεγκτής αναφέρει πώς είναι ρυθμισμένες οι είσοδοί του: θα σταλεί μόλις απαντήσει."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__io_lost
+msgid "Changes Not Received"
+msgstr "Μη ληφθείσες αλλαγές"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "Changes that did not reach Odoo: %(count)s"
+msgstr "Αλλαγές που δεν έφτασαν στο Odoo: %(count)s"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_check_code
 msgid "Check Code"
 msgstr "Κωδικός ελέγχου"
@@ -3286,8 +3333,8 @@ msgstr "Επαναφόρτωση καρτών ελεγκτή"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ev_ts
-msgid "Controller date+time string of the event."
-msgstr "Συμβολοσειρά ημερομηνίας+ώρας του ελεγκτή για το συμβάν."
+msgid "Controller date+time string of the event; for what the module says about itself, the number of its start."
+msgstr "Συμβολοσειρά ημερομηνίας και ώρας του συμβάντος από τον ελεγκτή· για όσα αναφέρει η μονάδα για τον εαυτό της, ο αριθμός της εκκίνησής της."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__mode_selection
@@ -5358,6 +5405,21 @@ msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Γραμματοσειρά awesome π.χ. fa-tasks"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__no_password__sdk
+msgid "For Commands"
+msgstr "Για εντολές"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__no_password__admin
+msgid "For Its Settings"
+msgstr "Για τις ρυθμίσεις της"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__no_password__both
+msgid "For Settings and Commands"
+msgstr "Για ρυθμίσεις και εντολές"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__26
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__26
 msgid "Forced Door Open"
@@ -5794,6 +5856,11 @@ msgstr "Πόσες σαρώσεις barcode αυτής της μονάδας έ�
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__temperature_limits_size
 msgid "How many bytes this controller uses for its temperature limits, as it last answered. Its firmware decides it, and the limits are sent back to it the same way. Zero until the controller has been asked for its limits."
 msgstr "Πόσα byte χρησιμοποιεί αυτός ο ελεγκτής για τα όρια θερμοκρασίας του, σύμφωνα με την τελευταία του απόκριση. Καθορίζεται από το υλικολογισμικό του και τα όρια αποστέλλονται πίσω σε αυτόν με τον ίδιο τρόπο. Είναι μηδέν μέχρι να ζητηθούν από τον ελεγκτή τα όριά του."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_lost
+msgid "How many changes of its inputs and outputs the module had to drop since it was last started, because it could not send them in time. They are not in the system events. Computed from the last report of the module, not stored."
+msgstr "Πόσες αλλαγές των εισόδων και εξόδων της χρειάστηκε να απορρίψει η μονάδα από την τελευταία εκκίνησή της, επειδή δεν μπόρεσε να τις στείλει εγκαίρως. Δεν περιλαμβάνονται στα συμβάντα συστήματος. Υπολογίζεται από την τελευταία αναφορά της μονάδας και δεν αποθηκεύεται."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__contact_count
@@ -6295,6 +6362,18 @@ msgid "Input"
 msgstr "Είσοδος"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "Input %(number)s closed"
+msgstr "Είσοδος %(number)s κλειστή"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "Input %(number)s open"
+msgstr "Είσοδος %(number)s ανοιχτή"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__input_js
 msgid "Input JSON"
 msgstr "JSON Εισόδου"
@@ -6332,6 +6411,7 @@ msgstr "Πίνακας Εισόδου/Εξόδου"
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__inputs
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_input_mask__input_count
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__io_inputs
 msgid "Inputs"
 msgstr "Είσοδοι"
 
@@ -6344,6 +6424,16 @@ msgstr "Γνωστές είσοδοι"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__inputs_mask
 msgid "Inputs Mask"
 msgstr "Μάσκα εισόδων"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "Inputs and Outputs"
+msgstr "Είσοδοι και έξοδοι"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__io_report
+msgid "Inputs and Outputs as Reported"
+msgstr "Είσοδοι και έξοδοι όπως αναφέρθηκαν"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__36
@@ -7846,8 +7936,8 @@ msgstr "Αριθμός τεχνικών συμβάντων για αυτήν τ�
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ctrl_id_num
-msgid "Number of the controller in the module (0 - 255) whose event this is."
-msgstr "Αριθμός του ελεγκτή στη μονάδα (0 - 255) στον οποίο ανήκει αυτό το συμβάν."
+msgid "Number of the controller in the module (1 - 255) whose event this is; 0 for what the module says about itself."
+msgstr "Αριθμός του ελεγκτή στη μονάδα (1 - 255) στον οποίο ανήκει το συμβάν· 0 για όσα αναφέρει η μονάδα για τον εαυτό της."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_last_n
@@ -8209,6 +8299,18 @@ msgstr "Ρύθμιση εξόδου #8 για αυτό το συμβάν (0-99).
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "Output %(number)s off"
+msgstr "Έξοδος %(number)s ανενεργή"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "Output %(number)s on"
+msgstr "Έξοδος %(number)s ενεργή"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "Output %(output)d working with TS %(schedule)s"
 msgstr "Έξοδος %(output)d που λειτουργεί με χρονοπρόγραμμα %(schedule)s"
@@ -8257,6 +8359,7 @@ msgstr "Χρονοδιαγράμματα Εξόδου"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__outputs
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__io_outputs
 msgid "Outputs"
 msgstr "Έξοδοι"
 
@@ -9421,6 +9524,11 @@ msgid "Report Lost"
 msgstr "Δήλωση απώλειας"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__io_reported_at
+msgid "Reported At"
+msgstr "Αναφέρθηκε στις"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_card.py:0
 msgid "Reported lost: %(cards)s. If a card is back, open it and press \"Card Found\"."
@@ -9873,6 +9981,16 @@ msgstr "Ορίζεται σε εντολή που διαβάζει τη γραμ
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__waits_for_start
 msgid "Set on the form while the card has to wait: its start is ahead, or its holder may not use it yet. It tells such a card from one that somebody stopped, also when the start comes before the form is saved."
 msgstr "Ορίζεται στη φόρμα όσο η κάρτα πρέπει να περιμένει: η έναρξή της είναι μελλοντική ή ο κάτοχός της δεν μπορεί ακόμη να τη χρησιμοποιήσει. Διακρίνει μια τέτοια κάρτα από μια κάρτα που διέκοψε κάποιος, ακόμη και όταν η έναρξη επέλθει πριν αποθηκευτεί η φόρμα."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "Set one on the page of the module, then write the same one in Module Password here."
+msgstr "Ορίστε έναν στη σελίδα της μονάδας και, στη συνέχεια, καταχωρίστε τον ίδιο στο πεδίο «Κωδικός Πρόσβασης Μονάδας» εδώ."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "Set one on the page of the module."
+msgstr "Ορίστε έναν στη σελίδα της μονάδας."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_department_change_default_access_group_action
@@ -11374,6 +11492,12 @@ msgid "The module refused the password: %(reason)s(%(code)s). Write the password
 msgstr "Η μονάδα απέρριψε τον κωδικό πρόσβασης: %(reason)s(%(code)s). Καταχωρίστε τον κωδικό πρόσβασης που έχει οριστεί στη δική της σελίδα, στη διεύθυνση http://%(address)s, στο πεδίο \"Κωδικός Πρόσβασης Μονάδας\" στη φόρμα της στο Odoo."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "The module reported a change of its inputs or outputs that Odoo could not read."
+msgstr "Η μονάδα ανέφερε μια αλλαγή στις εισόδους ή τις εξόδους της, την οποία το Odoo δεν μπόρεσε να διαβάσει."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__body_is_latin1
 msgid "The module sent characters that are not UTF-8 text; they were read as Latin-1."
 msgstr "Η μονάδα έστειλε χαρακτήρες που δεν είναι κείμενο UTF-8. Διαβάστηκαν ως Latin-1."
@@ -11422,6 +11546,16 @@ msgid "The module whose barcode reader this is. Such a reader is not wired to a 
 msgstr "Η μονάδα στην οποία ανήκει αυτός ο αναγνώστης barcode. Ένας τέτοιος αναγνώστης δεν είναι καλωδιωμένος σε ελεγκτή: είναι η θύρα αναγνώστη της ίδιας της μονάδας και δημιουργείται όταν η μονάδα ενημερώσει για πρώτη φορά για αυτόν: με μια σάρωση, όταν συνδεθεί ή όταν διαβαστούν οι ρυθμίσεις της. Ο αριθμός 1 είναι ο αναγνώστης εισόδου και ο αριθμός 2 ο αναγνώστης εξόδου. Ορίζεται μόνο από το σύστημα: καθορίζει ποιας μονάδας τις σαρώσεις φέρνει ο αναγνώστης."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_inputs
+msgid "The module's own inputs as it last reported them: closed means that the contact is closed. Computed from the last report of the module, not stored."
+msgstr "Οι είσοδοι της ίδιας της μονάδας, όπως τις ανέφερε την τελευταία φορά: «κλειστή» σημαίνει ότι η επαφή είναι κλειστή. Υπολογίζεται από την τελευταία αναφορά της μονάδας και δεν αποθηκεύεται."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_outputs
+msgid "The module's own outputs as it last reported them: on means that the relay is switched on. Computed from the last report of the module, not stored."
+msgstr "Οι έξοδοι της ίδιας της μονάδας, όπως τις ανέφερε την τελευταία φορά: «ενεργή» σημαίνει ότι το ρελέ είναι ενεργοποιημένο. Υπολογίζεται από την τελευταία αναφορά της μονάδας και δεν αποθηκεύεται."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__humidity
 msgid "The most recent humidity reading from this sensor (as a percentage). This value updates automatically when the sensor sends new data."
 msgstr "Η πιο πρόσφατη μέτρηση υγρασίας από αυτόν τον αισθητήρα (ως ποσοστό). Αυτή η τιμή ενημερώνεται αυτόματα όταν ο αισθητήρας στέλνει νέα δεδομένα."
@@ -11451,6 +11585,11 @@ msgstr "Η μονάδα δικτύου (Webstack) που συνδέει τον �
 #: code:addons/hr_rfid/models/hr_rfid_webstack_barcode.py:0
 msgid "The new module already has a barcode door with access groups: %s. Tick Replace Existing to give its place to the door of the old module, or remove the door from its access groups first."
 msgstr "Η νέα μονάδα έχει ήδη μια πόρτα barcode με ομάδες πρόσβασης: %s. Επιλέξτε «Αντικατάσταση υπαρχόντων» για να πάρει τη θέση της η πόρτα της παλιάς μονάδας ή αφαιρέστε πρώτα την πόρτα από τις ομάδες πρόσβασής της."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_report
+msgid "The newest state of the module's own inputs and outputs, as the module sent it. Inputs and Outputs show it in words."
+msgstr "Η νεότερη κατάσταση των εισόδων και εξόδων της ίδιας της μονάδας, όπως την έστειλε η μονάδα. Το πεδίο «Είσοδοι και έξοδοι» την εμφανίζει με λέξεις."
 
 #. module: hr_rfid
 #. odoo-python
@@ -11953,6 +12092,21 @@ msgstr ""
 "Αυτός είναι ο χάρτης του ποια ομάδα πρόσβασης βασίζεται σε ποια. Στην κορυφή βρίσκονται οι ομάδες που\n"
 "                    δεν κληρονομούν καμία· κάτω από καθεμία βρίσκονται οι ομάδες που ανοίγουν τις πόρτες της και προσθέτουν τις δικές τους.\n"
 "                    Δημιουργήστε ομάδες πρόσβασης και ορίστε σε αυτές τις «Κληρονομούμενες Ομάδες Πρόσβασης» για να δείτε το δέντρο."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "This module has no password for commands."
+msgstr "Αυτή η μονάδα δεν έχει κωδικό πρόσβασης για εντολές."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "This module has no password for its settings."
+msgstr "Αυτή η μονάδα δεν έχει κωδικό πρόσβασης για τις ρυθμίσεις της."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "This module has no password."
+msgstr "Αυτή η μονάδα δεν έχει κωδικό πρόσβασης."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12861,8 +13015,8 @@ msgstr "Τι αντιπροσωπεύει ο κωδικός. Κάρτα πρόσ
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ws_dedup__ev_sig
-msgid "What the event is: its code, reader, card and extra data. Two passages in the same second take the same place in the memory of the controller when the first is read and erased before the second comes; this tells them apart. \"-\" for a claim kept without it."
-msgstr "Τι είναι το συμβάν: ο κωδικός του, ο αναγνώστης, η κάρτα και τα πρόσθετα δεδομένα. Δύο διελεύσεις στο ίδιο δευτερόλεπτο καταλαμβάνουν την ίδια θέση στη μνήμη του ελεγκτή όταν η πρώτη διαβάζεται και διαγράφεται πριν έρθει η δεύτερη· το πεδίο αυτό τις διακρίνει. \"-\" για καταχώριση δέσμευσης που διατηρείται χωρίς αυτό."
+msgid "What the event is: its code, reader, card and extra data. Two passages in the same second take the same place in the memory of the controller when the first is read and erased before the second comes; this tells them apart. \"-\" for a claim kept without it. For what the module says about itself: the kind of the message and its number."
+msgstr "Τι είναι το συμβάν: ο κωδικός του, ο αναγνώστης, η κάρτα και τα πρόσθετα δεδομένα. Δύο διελεύσεις στο ίδιο δευτερόλεπτο καταλαμβάνουν την ίδια θέση στη μνήμη του ελεγκτή, όταν η πρώτη διαβαστεί και διαγραφεί πριν έρθει η δεύτερη· αυτό το πεδίο τις διακρίνει. \"-\" για δέσμευση που διατηρείται χωρίς αυτό. Για όσα αναφέρει η μονάδα για τον εαυτό της: το είδος του μηνύματος και ο αριθμός του."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__fw_type
@@ -12975,6 +13129,11 @@ msgid "When the first message with a wrong key of the current count came."
 msgstr "Πότε ελήφθη το πρώτο μήνυμα με λανθασμένο κλειδί της τρέχουσας καταμέτρησης."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_reported_at
+msgid "When the module last told the state of its own inputs and outputs. Empty for a module that never did."
+msgstr "Πότε η μονάδα ανέφερε τελευταία φορά την κατάσταση των δικών της εισόδων και εξόδων. Κενό για μονάδα που δεν το έκανε ποτέ."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__received_at
 msgid "When the request reached us."
 msgstr "Πότε το αίτημα έφτασε σε εμάς."
@@ -13032,6 +13191,11 @@ msgstr "Εάν η μόνιμη σύνδεση Πραγματικού Χρόνο�
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__can_be_changed
 msgid "Whether you may change this validator. One with no company decides for every company, so only the system administrator may. Computed from the company and from who is asking."
 msgstr "Αν μπορείτε να αλλάξετε αυτόν τον επικυρωτή. Ένας επικυρωτής χωρίς εταιρεία αποφασίζει για όλες τις εταιρείες, επομένως μόνο ο διαχειριστής του συστήματος μπορεί να τον αλλάξει. Υπολογίζεται από την εταιρεία και από το ποιος το ζητά."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__no_password
+msgid "Which password is not set on the module, as the module itself says. Empty when it has them, and for a module with older firmware, which does not say it."
+msgstr "Ποιος κωδικός πρόσβασης δεν έχει οριστεί στη μονάδα, όπως το αναφέρει η ίδια η μονάδα. Κενό όταν έχει τους κωδικούς, καθώς και για μονάδα με παλαιότερο υλικολογισμικό, η οποία δεν το αναφέρει."
 
 #. module: hr_rfid
 #. odoo-python
@@ -13093,6 +13257,12 @@ msgstr "Wiegand 34 bit (5d+5d)"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__owner
 msgid "With its owner"
 msgstr "Μαζί με τον κάτοχό της"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__no_password
+#: model_terms:ir.ui.view,arch_db:hr_rfid.webstack_view_search
+msgid "Without a Password"
+msgstr "Χωρίς κωδικό πρόσβασης"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__ws_refused__tls

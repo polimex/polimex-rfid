@@ -321,7 +321,9 @@ class HrRfidSystemEvent(models.Model):
 
             self._check_save_comms(vals)
 
-            dupe = self._check_duplicate_sys_ev(vals)
+            # A caller that has told the repeats apart itself asks for a row for
+            # each event (hr.rfid.webstack._io_record_change, _io_record_loss).
+            dupe = not self.env.context.get('sys_ev_own_row') and self._check_duplicate_sys_ev(vals)
             if dupe:
                 # grouped into an existing row: keep create()'s contract and
                 # hand the caller that row instead of dropping it

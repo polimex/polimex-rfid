@@ -48,7 +48,13 @@ class Firmware:
         self.env.invalidate_all()
         return [call.args[-2:] for call in sendone.call_args_list]
 
-    def hello(self, enroll=False):
+    def send(self, kind, **said):
+        """A signed message after the hello."""
+        self.counter += 1
+        frame = {"v": 4, "t": kind, "s": self.serial, "k": LABEL, **said}
+        return self._serve(proto4.sign_frame(self.session, frame, self.counter))
+
+    def hello(self, enroll=False, **said):
         nonce = secrets.token_hex(16)
         frame = {
             "v": 4,
@@ -61,6 +67,7 @@ class Firmware:
             "hw": "100.1",
             "ctrl": [],
             "ch": ["hr_rfid"],
+            **said,
         }
         if enroll:
             frame["enroll"] = {"secret": self.secret}

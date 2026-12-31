@@ -400,10 +400,7 @@ class HrRfidWebstack(models.Model):
         key = self._report_key(event)
         if not key:
             return False
-        Dedup = self.env['hr.rfid.ws.dedup']
-        # Seen first: the usual repeat is answered without a refused INSERT,
-        # which the database log would show as an error each time.
-        return Dedup._seen(self, *key) or not Dedup._claim(self, *key)
+        return self.env['hr.rfid.ws.dedup']._is_handled_or_claim(self, *key)
 
     def _settle_the_report_claim(self, event, result):
         """Give the claim back when the event was not accepted after all.
@@ -1592,6 +1589,7 @@ class HrRfidWebstack(models.Model):
         # check_for_unsent_cmd(200) below - no explicit send (see the method doc).
         self._provision_detected_controllers(post_data.get('controllers'))
         self._ws_note_refused_address(post_data.get('ws_refused'))
+        self._note_no_password(post_data.get('health'))
         return self.check_for_unsent_cmd(200)
 
     def _provision_detected_controllers(self, detected_ids):

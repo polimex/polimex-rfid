@@ -117,3 +117,4 @@ from . import test_a_module_is_asked_with_its_password
 from . import test_a_module_refuses_a_new_address
 from . import test_a_module_without_a_number
 from . import test_every_door_opens_in_an_emergency
+from . import test_a_module_says_its_inputs_and_outputs
