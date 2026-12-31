@@ -1,5 +1,4 @@
 from odoo import fields, models, api
-from datetime import timedelta, datetime
 
 
 class VendingEvents(models.Model):
@@ -87,17 +86,8 @@ class VendingEvents(models.Model):
 
     @api.autovacuum
     def _gc_delete_old_vending_events(self):
-        event_lifetime = self.env['ir.config_parameter'].sudo().get_param('hr_rfid.event_lifetime')
-        if event_lifetime is None:
-            return False
-
-        lifetime = timedelta(days=int(event_lifetime))
-        today = datetime.today()
-        res = self.search([
-            ('event_time', '<', today-lifetime)
-        ])
-        res.unlink()
-
+        self.env['res.company']._delete_old_events(
+            'hr.rfid.vending.event', 'event_time')
         return True
 
     def _check_save_comms(self, vals):

@@ -57,14 +57,12 @@ class AliasMixin(models.AbstractModel):
                 'sticky': sticky,
             }}
         if links:
-            f_links = []
-            for l in links:
-                action = self.env.ref(l['action']).sudo()
-                f_links.append({
-                    'label': l['label'],
-                    'url' : f"#action={action.id}&id={l['res_id']}&model={l['model']}&view_type=form"
-                })
-            action['params']['links']=f_links
+            # The web client puts each link where the message has a %s.
+            action['params']['message'] = ' '.join([message] + ['%s'] * len(links))
+            action['params']['links'] = [{
+                'label': link['label'],
+                'url': f"/web#action={self.env.ref(link['action']).id}&id={link['res_id']}&model={link['model']}&view_type=form",
+            } for link in links]
         return action
 
         # cmd_id = cmd_env.create([cmd_dict])

@@ -150,17 +150,9 @@ class HrRfidSystemEvent(models.Model):
 
     @api.autovacuum
     def _gc_events_life(self):
-        event_lifetime = self.env['ir.config_parameter'].sudo().get_param('hr_rfid.event_lifetime')
-        if event_lifetime is None:
-            return False
-
-        lifetime = timedelta(days=int(event_lifetime))
-        today = fields.Date.today()
-        res = self.search([
-            ('timestamp', '<', today - lifetime)
-        ])
-        res.unlink()
-
+        # A row that still repeats is as old as its last repeat.
+        self.env['res.company']._delete_old_events(
+            'hr.rfid.event.system', 'timestamp', 'last_occurrence')
         return True
 
     @api.depends('webstack_id.name', 'controller_id.name', 'timestamp')
@@ -194,7 +186,8 @@ class HrRfidSystemEvent(models.Model):
         are the same. Another event may have been written in between.
         """
         window_start = fields.Datetime.to_datetime(vals['timestamp']) \
-            - timedelta(seconds=SYS_EV_DEDUP_WINDOW_SECONDS)
+            - timedelta(
+                seconds=self.env.context.get('rfid_repeats_within', SYS_EV_DEDUP_WINDOW_SECONDS))
         return self.env['hr.rfid.event.system'].search([
             ('webstack_id', '=', vals['webstack_id']),
             ('controller_id', '=', False),

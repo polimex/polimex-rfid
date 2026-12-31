@@ -3,7 +3,8 @@
 <odoo>
   <data noupdate="1">
 
-    <record id="hr_rfid_events_age" model="ir.config_parameter">
+    <!-- A database without it keeps all events: 0 was chosen there. -->
+    <record id="hr_rfid_events_age" model="ir.config_parameter" forcecreate="0">
       <field name="key">hr_rfid.event_lifetime</field>
       <field name="value">365</field>
     </record>

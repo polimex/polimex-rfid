@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2022-08-30 13:42+0000\n"
-"PO-Revision-Date: 2022-08-30 16:44+0300\n"
+"PO-Revision-Date: 2026-12-31 20:29\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -320,7 +320,7 @@ msgstr "Информация за отстраняване на грешки"
 #. module: hr_rfid_vending
 #: model:ir.model,name:hr_rfid_vending.model_digest_digest
 msgid "Digest"
-msgstr "Доклад"
+msgstr "Публикация"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee_vending_balance_wiz__display_name
@@ -333,6 +333,7 @@ msgid "Display Name"
 msgstr "Име за показване"
 
 #. module: hr_rfid_vending
+#. odoo-python
 #: code:addons/hr_rfid_vending/models/digest.py:0
 #, python-format
 msgid "Do not have access, skip this data for user's digest email"
@@ -440,8 +441,8 @@ msgstr "Фиксиран"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_refill_type
 msgid ""
-"Fixed type just adds the refill amount to the user's balance every month. "
-"Up To type adds to the user's balance every month with a maximum the auto "
+"Fixed type just adds the refill amount to the user's balance every month. Up"
+" To type adds to the user's balance every month with a maximum the auto "
 "refill will never go over."
 msgstr ""
 "Фиксираният тип добавя сумата за зареждане към потребителският баланс всеки "
@@ -459,7 +460,7 @@ msgstr "Групирай по"
 #: model:ir.cron,cron_name:hr_rfid_vending.hr_rfid_vending_employees_auto_refill
 #: model:ir.cron,name:hr_rfid_vending.hr_rfid_vending_employees_auto_refill
 msgid "HR RFID Vending: Employees Auto Refill"
-msgstr ""
+msgstr "HR RFID Вендинг: Автоматично зареждане на служители"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_refill_amount
@@ -491,7 +492,7 @@ msgstr "Номер (ID)"
 msgid ""
 "ID the controller differentiates itself from the others with on the same "
 "webstack"
-msgstr ""
+msgstr "ID на Контролерът в Модул"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__input_js
@@ -499,6 +500,7 @@ msgid "Input JSON"
 msgstr "Входящ JSON"
 
 #. module: hr_rfid_vending
+#. odoo-python
 #: code:addons/hr_rfid_vending/controllers/main.py:0
 #, python-format
 msgid "Item %s has the cost of %f but vending reported it costs %f!"
@@ -518,6 +520,7 @@ msgid "Item Sold Number"
 msgstr "Номер на продаден продукт"
 
 #. module: hr_rfid_vending
+#. odoo-python
 #: code:addons/hr_rfid_vending/controllers/main.py:0
 #, python-format
 msgid "Item number %d missing from vending machine configuration"
@@ -551,17 +554,17 @@ msgstr "Продукт/Цена"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_digest_digest__kpi_hr_rfid_vending_refill_value
 msgid "Kpi Hr Rfid Vending Refill Value"
-msgstr ""
+msgstr "KPI стойност на зарежданията за HR RFID Вендинг"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_digest_digest__kpi_hr_rfid_vending_sale_count_value
 msgid "Kpi Hr Rfid Vending Sale Count Value"
-msgstr ""
+msgstr "KPI стойност на броя продажби за HR RFID Вендинг"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_digest_digest__kpi_hr_rfid_vending_sale_value
 msgid "Kpi Hr Rfid Vending Sale Value"
-msgstr ""
+msgstr "KPI стойност на продажбите за HR RFID Вендинг"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee_vending_balance_wiz____last_update
@@ -599,6 +602,7 @@ msgid "Limit"
 msgstr "Лимит"
 
 #. module: hr_rfid_vending
+#. odoo-python
 #: code:addons/hr_rfid_vending/models/hr_employee.py:0
 #, python-format
 msgid "Manual updated employee personal balance from %d to %d"
@@ -607,8 +611,8 @@ msgstr "Ръчно актуализиран личен баланс на слу�
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_daily_limit
 msgid ""
-"Maximum amount of funds allowed for the employee to spend each day. No "
-"limit if set to 0."
+"Maximum amount of funds allowed for the employee to spend each day. No limit"
+" if set to 0."
 msgstr ""
 "Максимално разрешена сума за харчене на служителя за всеки ден. 0 означава "
 "без лимит."
@@ -676,14 +680,14 @@ msgid "Prices"
 msgstr "Цени"
 
 #. module: hr_rfid_vending
+#: model:ir.model,name:hr_rfid_vending.model_product_template
+msgid "Product"
+msgstr "Продукт"
+
+#. module: hr_rfid_vending
 #: model:ir.ui.menu,name:hr_rfid_vending.hr_rfid_vending_products_pricelist_menu
 msgid "Product Price list"
 msgstr "Ценова листа на продукта"
-
-#. module: hr_rfid_vending
-#: model:ir.model,name:hr_rfid_vending.model_product_template
-msgid "Product Template"
-msgstr "Шаблон за продукт"
 
 #. module: hr_rfid_vending
 #: model:ir.ui.menu,name:hr_rfid_vending.hr_rfid_vending_products_menu
@@ -841,6 +845,7 @@ msgid "The limit of cash the auto refill should never go over"
 msgstr "Лимитът, който автоматичното зареждане не трябва да превишава"
 
 #. module: hr_rfid_vending
+#. odoo-python
 #: code:addons/hr_rfid_vending/models/hr_rfid_ctrl.py:0
 #, python-format
 msgid "The value of %s is invalid. Must be between 0 and 255"
@@ -1053,7 +1058,18 @@ msgstr ""
 "означава, че не сте създали етикет на работния код на страницата с кодове."
 
 #. module: hr_rfid_vending
+#. odoo-python
 #: code:addons/hr_rfid_vending/models/hr_rfid_ctrl.py:0
 #, python-format
 msgid "item %s: %f is not a valid price. Must be between %f and %f"
 msgstr "продукт %s: %f е с невалидна цена. Трябва да бъде между %f и %f"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_vending
+msgid "RFID Vending Control"
+msgstr "RFID Управление на Вендинг"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_vending
+msgid "Manage EXECUTIVE based vending machines"
+msgstr "Управление на вендинг машини, базирани на EXECUTIVE"

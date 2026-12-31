@@ -25,7 +25,7 @@
                                         <field name="event_lifetime"/>
                                     </div>
                                     <div class="text-muted">
-                                        Define how long the Events in the system will live in DAYS! After this period of days, the system will delete old events.
+                                        Define how long the Events in the system will live in DAYS! After this period of days, the system will delete old events. 0 keeps all events.
                                     </div>
 
                                 </div>

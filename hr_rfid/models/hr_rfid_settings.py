@@ -4,9 +4,9 @@ from odoo import fields, models
 class RfidSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
-    event_lifetime = fields.Integer(string='Event life time', default=365,
+    event_lifetime = fields.Integer(string='Event life time',
                                     config_parameter='hr_rfid.event_lifetime',
-                                    help='Enter event lifetime. Older events will be deleted')
+                                    help='Number of days events are kept. Older ones are deleted every night. 0 keeps all events.')
     save_new_webstacks = fields.Boolean(string="Accept new Modules",
                                         help='Permit automatic adding modules from communication. This feature do not support Multi Company.',
                                         default=False,
@@ -20,5 +20,13 @@ class RfidSettings(models.TransientModel):
     module_hr_rfid_vending = fields.Boolean(string="Vending Control")
     module_rfid_pms_base = fields.Boolean(string="PMS Base functionality")
     module_hr_rfid_andromeda_import = fields.Boolean(string="Andromeda Import")
+
+    def set_values(self):
+        res = super().set_values()
+        # A number set to 0 is deleted by core, and an update of the module would
+        # write the number of days of a new installation in its place.
+        self.env['ir.config_parameter'].sudo().set_param(
+            'hr_rfid.event_lifetime', str(max(self.event_lifetime, 0)))
+        return res
 
 

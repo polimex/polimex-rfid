@@ -26,7 +26,7 @@ class TestASilentControllerIsNotNamed(TransactionCase):
         self.module = self.env["hr.rfid.webstack"].create(
             {
                 "name": "Damaged Answer Module",
-                "serial": "773698",
+                "serial": "470398",
                 "key": "A1B2",
                 "hw_version": "10.3",
                 "version": "1.35",

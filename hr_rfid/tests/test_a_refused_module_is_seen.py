@@ -9,15 +9,13 @@ off module wrote a new row every minute.
 import datetime
 import json
 from datetime import date, timedelta
-from types import SimpleNamespace
-
-from lxml import etree
 
 from odoo import fields
 from odoo.tests.common import HttpCase, new_test_user, tagged
-from odoo.tools.safe_eval import safe_eval
 
 from odoo.addons.hr_rfid.models.hr_rfid_event_system import SYS_EV_DEDUP_WINDOW_SECONDS
+
+from .common import domain_of_the_filter
 
 WRONG_KEY = "Webstack key and key in json did not match"
 SWITCHED_OFF = "Webstack is not active"
@@ -241,20 +239,8 @@ class TestARefusedModuleIsSeen(HttpCase):
     def _shown(self, name, today):
         """The events a filter of the screen shows on that day, in UTC."""
 
-        class Today(date):
-            @classmethod
-            def today(cls):
-                return today
-
         view = self.env.ref("hr_rfid.hr_rfid_sys_ev_view_search")
-        chosen = etree.fromstring(view.arch).find(f".//filter[@name='{name}']")
-        domain = safe_eval(
-            chosen.get("domain"),
-            {
-                "datetime": SimpleNamespace(date=Today, timedelta=timedelta),
-                "context_today": lambda: today,
-            },
-        )
+        domain = domain_of_the_filter(view, name, today)
         return (
             self.env["hr.rfid.event.system"]
             .search([("webstack_id", "=", self.module.id), *domain])

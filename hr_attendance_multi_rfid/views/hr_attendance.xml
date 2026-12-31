@@ -37,7 +37,7 @@
                 <xpath expr="//group" position="before">
                     <filter string="With Check Out" name="withcheckout" domain="[('check_out', '!=', False)]" />
                     <filter name="today" string="Attendance for today"
-                            domain="[('check_in', '&gt;',  (context_today()-datetime.timedelta(days=1)).strftime('%%Y-%%m-%%d')),('check_in', '&lt;',  (context_today()+datetime.timedelta(days=1)).strftime('%%Y-%%m-%%d'))]"/>
+                            domain="[('check_in', '&gt;=', (datetime.datetime.combine(context_today(), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S')), ('check_in', '&lt;', (datetime.datetime.combine(context_today()+datetime.timedelta(days=1), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S'))]"/>
                 </xpath>
                 <xpath expr="//group" position="inside">
                     <filter string="Departments" name="department" context="{'group_by': 'department_id'}"/>

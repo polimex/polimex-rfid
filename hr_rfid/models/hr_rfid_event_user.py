@@ -129,16 +129,9 @@ class HrRfidUserEvent(models.Model):
 
     @api.autovacuum
     def _gc_user_events_life(self):
-        event_lifetime = self.env['ir.config_parameter'].sudo().get_param('hr_rfid.event_lifetime')
-        if event_lifetime is None:
-            return False
-
-        lifetime = timedelta(days=int(event_lifetime))
-        today = fields.Date.today()
-        res = self.search([
-            ('event_time', '<', today-lifetime)
-        ])
-        res.unlink()
+        self.env['res.company']._delete_old_events(
+            'hr.rfid.event.user', 'event_time')
+        return True
 
     @api.depends('employee_id.name', 'contact_id.name', 'door_id.name', 'event_action')
     def _compute_user_ev_name(self):

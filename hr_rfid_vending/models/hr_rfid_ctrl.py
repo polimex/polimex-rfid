@@ -1,5 +1,4 @@
 from odoo import fields, models, api, _, exceptions
-from decimal import Decimal
 
 
 
@@ -26,6 +25,23 @@ class HrRfidControllerVending(models.Model):
         'product.pricelist',
         string='Pricelist',
     )
+
+    def _vending_price_of(self, item, step=None):
+        """What the item costs in this machine: by its price list, in the money
+        and the steps the machine can show, else the sales price.
+
+        :param step: the scale factor that is about to be sent to the machine
+        """
+        self.ensure_one()
+        if not self.pricelist_id:
+            return item.list_price
+        # A machine reports its sales with no user, so the company is named.
+        company = self.webstack_id.company_id or self.env.company
+        prices = self.pricelist_id.with_company(company)
+        price = prices.currency_id._convert(
+            prices._get_product_price(item.with_company(company), 1), company.currency_id, company, fields.Date.today())
+        step = step or self.scale_factor or 1
+        return int(round(price * 100)) // step * step / 100
 
     def _compute_show_price_timeout(self):
         for ctrl in self:
@@ -163,21 +179,14 @@ class HrRfidVendingSettingsWiz(models.TransientModel):
                     new_io_table += '0F0F'
                     continue
 
-                price = None
+                item_price = self.controller_id._vending_price_of(item, self.scale_factor)
 
-                if self.controller_id.pricelist_id:
-                    price = self.controller_id.pricelist_id.get_product_price(item, 1, None)
-
-                if price is None:
-                    price = Decimal(str(item.list_price))
-
-                price *= 100
-                price /= self.scale_factor
-                price = int(price)
+                # Whole cents first: 1.15 * 100 / 5 is 22.999... in floats.
+                price = int(round(item_price * 100)) // self.scale_factor
                 if price < 0 or price > 255:
                     raise exceptions.ValidationError(
                         _('item %s: %f is not a valid price. Must be between %f and %f')
-                        % (item.name, item.list_price, 0*(self.scale_factor/100), 255*(self.scale_factor/100))
+                        % (item.name, item_price, 0*(self.scale_factor/100), 255*(self.scale_factor/100))
                     )
                 new_io_table += '%02X%02X' % (int((price & 0xF0) / 0x10), price & 0x0F)
 

@@ -45,6 +45,9 @@ READ_ITS_CONTROLLERS = 'controllers'
 # What `requests` raises is not Python's own ConnectionError.
 NO_CONNECTION = (ConnectionError, requests.exceptions.ConnectionError)
 
+# A module that refuses a command is asked again by the next one.
+REFUSED_COMMAND_REPEATS_WITHIN_S = 3600
+
 
 class LoginRefused(exceptions.ValidationError):
     """The module did nothing: the password Odoo has for it is missing or wrong."""
@@ -635,6 +638,8 @@ class HrRfidWebstack(models.Model):
             except KeyError as __:
                 raise exceptions.ValidationError(
                     _('Information returned by the webstack at {} is invalid').format(ws.last_ip))
+            except polimex.RUN_AGAIN_ERRORS:
+                raise
             except Exception as e:
                 raise exceptions.ValidationError(_('Unexpected communication error:\n') + str(e))
         if controllers:
@@ -749,7 +754,8 @@ class HrRfidWebstack(models.Model):
             _logger.info('Direct sending %s' % str(cmd))
             if cmd['cmd']['c'] in ['F9']:
                 timeout = 5
-            response = self._ask_the_module(requests.post, '/sdk/cmd.json', json=cmd, timeout=timeout)
+            response = self._in_the_language_of_its_company()._ask_the_module(
+                requests.post, '/sdk/cmd.json', json=cmd, timeout=timeout)
             if response.status_code == 200:
                 result = response.json()
             else:  # response.status_code != 200:
@@ -767,10 +773,13 @@ class HrRfidWebstack(models.Model):
         except LoginRefused as refused:
             # Not tried again: the same login is refused the next time too.
             _logger.error('Module %s did not take a command. %s', self.serial, refused)
+            self._report_a_refused_command(refused)
         except requests.exceptions.ReadTimeout as __:
             _logger.error(f'Timeout {str(__.args)}')
         # except json.decoder.JSONDecodeError as __:
         #     _logger.error(f'JSON decoder error {str(__.args)} in {}')
+        except polimex.RUN_AGAIN_ERRORS:
+            raise
         except Exception as e:
             _logger.exception(tools.exception_to_unicode(e))
             # raise
@@ -946,6 +955,26 @@ class HrRfidWebstack(models.Model):
         return sys_ev_env.create(sys_ev)
         # sys_ev_env.refresh_views()
 
+    def _in_the_language_of_its_company(self):
+        """What is written about a module is for the people of its company."""
+        self.ensure_one()
+        return self.with_context(lang=get_lang(self.env, self.sudo().company_id.partner_id.lang).code)
+
+    def _report_a_refused_command(self, refused):
+        """Write down that the module wants another password for a command.
+
+        Some controllers are asked for their state every 5 minutes: as long as
+        the module refuses, it is one row that is counted.
+        """
+        self.ensure_one()
+        return self.with_context(
+            rfid_a_refusal=True, rfid_repeats_within=REFUSED_COMMAND_REPEATS_WITHIN_S,
+        ).report_sys_ev(str(refused), sys_ev_dict={
+            # Named, because the search for the same event compares it.
+            'event_action': '99',
+            'timestamp': fields.Datetime.now(),
+        })
+
     def _report_a_refusal(self, reason, post_data):
         """Write down that a report of this module was not accepted, and why.
 
@@ -957,7 +986,7 @@ class HrRfidWebstack(models.Model):
         """
         self.ensure_one()
         # The translation looks for its language in a variable of this name.
-        context = {'lang': get_lang(self.env, self.sudo().company_id.partner_id.lang).code}
+        context = {'lang': self._in_the_language_of_its_company().env.context['lang']}
         told = self.with_context(rfid_a_refusal=True, **context)
         return told.report_sys_ev(str(reason), post_data=post_data, sys_ev_dict={
             # Named, because the search for the same event compares it.
@@ -1019,7 +1048,11 @@ class HrRfidWebstack(models.Model):
                     does_not_say_to_what and response['e'] == ANSWER_IS_DAMAGED and command.cmd not in ('DB', 'DB2')):
                 # A module that Odoo called takes no command with its answer: it
                 # gets this one again, and the try is counted, when it reports.
-                return not direct_cmd and self._retry_command(200, command)
+                if direct_cmd:
+                    # For the person who pressed the button and waits for the answer.
+                    command.error = str(response['e'])
+                    return False
+                return self._retry_command(200, command)
             command.write({
                 'status': 'Failure',
                 'error': str(response['e']),
@@ -1030,6 +1063,7 @@ class HrRfidWebstack(models.Model):
 
         command.write({
             'status': 'Success',
+            'error': '0',
             'ex_timestamp': fields.Datetime.now(),
             'response': json.dumps(post_data),
         })

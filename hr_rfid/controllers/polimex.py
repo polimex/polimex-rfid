@@ -3,6 +3,11 @@ from psycopg2 import errors
 # Another transaction took the same records: Odoo runs the request again by
 # itself, so whoever catches errors lets these pass.
 RUN_AGAIN_ERRORS = (errors.LockNotAvailable, errors.SerializationFailure, errors.DeadlockDetected)
+# No good answer came: whether the controller did what it was told is not known.
+ERRORS_OUTCOME_UNKNOWN = ('-1', '20', '22', '30', '31')
+
+# Not of the hardware: Odoo did not send the command.
+ERROR_MODULE_NOT_ACTIVE = '410'
 
 # The module took no login: it did nothing, and the same login is refused again.
 LOGIN_REFUSED_HTTP_STATUS = 401
