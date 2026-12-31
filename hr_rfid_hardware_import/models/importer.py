@@ -1241,6 +1241,8 @@ class HardwareImporter:
 
     def _step_report(self):
         run = self.run
+        # The controllers described themselves before they had any groups here.
+        run.ctrl_ids.ctrl_rec_id.sudo()._tell_schedules_are_misread()
         rels = (
             self.env["hr.rfid.card.door.rel"]
             .sudo()

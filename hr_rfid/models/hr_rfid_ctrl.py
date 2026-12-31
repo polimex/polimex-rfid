@@ -1483,6 +1483,42 @@ class HrRfidController(models.Model):
         self.ensure_one()
         return (self.hw_version, self.sw_version) in polimex.CARD_SCHEDULE_MISREAD_BY
 
+    def _misread_permissions(self):
+        """The doors in access groups whose schedule this firmware reads wrongly.
+
+        The same two cases a new choice is refused for
+        (hr.rfid.access.group.door.rel._check_schedule_fits_the_controller).
+        """
+        self.ensure_one()
+        permissions = self.env['hr.rfid.access.group.door.rel']
+        if not self._misreads_card_schedule():
+            return permissions
+        permissions = permissions.search([('door_id.controller_id', '=', self.id)])
+        return permissions.filtered(
+            lambda rel: rel.time_schedule_id.number > polimex.CARD_SCHEDULE_MISREAD_MAX
+            or any(
+                other.door_id != rel.door_id and other.time_schedule_id != rel.time_schedule_id
+                for other in rel._on_the_same_cards() & permissions))
+
+    def _tell_schedules_are_misread(self):
+        """Name the access groups set up before a new choice of the kind was refused.
+
+        Nothing is changed: which hours are right is for a person to say.
+        """
+        for ctrl in self:
+            groups = ctrl._misread_permissions().access_group_id
+            if not groups:
+                continue
+            ctrl = ctrl.with_env(ctrl.webstack_id._bc_in_company_lang().env)
+            ctrl.report_sys_ev(ctrl.env._(
+                'This controller has firmware %(version)s, which reads the time schedule of a card wrongly. The cards '
+                'of these access groups may open its doors at hours the schedule does not allow: %(groups)s. In each '
+                'of them give the doors of this controller one and the same schedule, numbered 0 to %(highest)d. Two '
+                'groups that one person has must also have the same one.',
+                version=ctrl._firmware_version_name(),
+                groups=', '.join(sorted(groups.mapped('name'))),
+                highest=polimex.CARD_SCHEDULE_MISREAD_MAX))
+
     def _model_name(self):
         """The controller's model as its form shows it, for a message."""
         self.ensure_one()

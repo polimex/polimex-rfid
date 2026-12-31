@@ -6104,12 +6104,6 @@ msgid "Information returned by the webstack invalid: \n"
 msgstr ""
 
 #. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid "Information sent to the Module. If everything is fine, the Module have to start communication with this instance. The URL in use is http://%s on port %d."
-msgstr ""
-
-#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid "Inherited Access Groups"
 msgstr ""
@@ -9814,6 +9808,7 @@ msgstr ""
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
 msgid "Setup the Module"
 msgstr ""
 
@@ -11260,6 +11255,12 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The module is set up for this system, but its serial port for controllers is used by another device, and it was left so. If controllers are connected to the module, choose them for that port on the page of the module."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid "The module is writing firmware to one of its controllers and takes no other commands meanwhile. Changes of cards and settings wait and go out by themselves after that."
 msgstr ""
@@ -11545,8 +11546,20 @@ msgid "The scans this request carried."
 msgstr ""
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "The serial port for controllers of these modules is used by another device, and it was left so: %(modules)s. If controllers are connected to them, choose controllers for that port on the page of each module, then press \"Read controllers\" on its form in Odoo."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_auth_fail__serial
 msgid "The serial the request gave."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The settings are sent to the module. If everything is fine, it starts to report to this system, to http://%(address)s on port %(port)s."
 msgstr ""
 
 #. module: hr_rfid
@@ -11799,6 +11812,12 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_form_view
 msgid "This alarm is currently DISARMED and not monitoring. Click to ARM and start monitoring for intrusions."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "This controller has firmware %(version)s, which reads the time schedule of a card wrongly. The cards of these access groups may open its doors at hours the schedule does not allow: %(groups)s. In each of them give the doors of this controller one and the same schedule, numbered 0 to %(highest)d. Two groups that one person has must also have the same one."
 msgstr ""
 
 #. module: hr_rfid

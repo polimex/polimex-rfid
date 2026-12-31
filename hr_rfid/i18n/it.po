@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-30 17:38\n"
+"PO-Revision-Date: 2026-12-31 18:05\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -6255,12 +6255,6 @@ msgid "Information returned by the webstack invalid: \n"
 msgstr "Informazioni restituite dal WebStack non valide: \n"
 
 #. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid "Information sent to the Module. If everything is fine, the Module have to start communication with this instance. The URL in use is http://%s on port %d."
-msgstr "Informazioni inviate al modulo. Se tutto è corretto, il modulo inizierà la comunicazione con questa istanza. L'URL in uso è http://%s sulla porta %d."
-
-#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid "Inherited Access Groups"
 msgstr "Gruppi di Accesso Ereditati"
@@ -9986,6 +9980,7 @@ msgstr "Configura il modulo per questo Odoo"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
 msgid "Setup the Module"
 msgstr "Configurare il modulo"
 
@@ -11393,6 +11388,12 @@ msgstr "Il modulo è nuovo e funziona solo dopo aver ricevuto una password di am
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The module is set up for this system, but its serial port for controllers is used by another device, and it was left so. If controllers are connected to the module, choose them for that port on the page of the module."
+msgstr "Il modulo è configurato per questo sistema, ma la sua porta seriale per i controller è utilizzata da un altro dispositivo, ed è stata lasciata così. Se al modulo sono collegati dei controller, selezionarli per quella porta nella pagina del modulo."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid "The module is writing firmware to one of its controllers and takes no other commands meanwhile. Changes of cards and settings wait and go out by themselves after that."
 msgstr "Il modulo sta scrivendo il firmware su uno dei suoi controller e nel frattempo non accetta altri comandi. Le modifiche di tessere e impostazioni restano in attesa e vengono inviate automaticamente al termine."
@@ -11660,9 +11661,21 @@ msgid "The scans this request carried."
 msgstr "Le scansioni contenute in questa richiesta."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "The serial port for controllers of these modules is used by another device, and it was left so: %(modules)s. If controllers are connected to them, choose controllers for that port on the page of each module, then press \"Read controllers\" on its form in Odoo."
+msgstr "La porta seriale per i controller di questi moduli è utilizzata da un altro dispositivo, ed è stata lasciata così: %(modules)s. Se a questi moduli sono collegati dei controller, selezionare i controller per quella porta nella pagina di ciascun modulo, quindi premere \"Leggi controller\" nel relativo modulo in Odoo."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_auth_fail__serial
 msgid "The serial the request gave."
 msgstr "Il numero di serie indicato nella richiesta."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The settings are sent to the module. If everything is fine, it starts to report to this system, to http://%(address)s on port %(port)s."
+msgstr "Le impostazioni vengono inviate al modulo. Se tutto va bene, il modulo inizia a comunicare con questo sistema, all'indirizzo http://%(address)s sulla porta %(port)s."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_system__door_id
@@ -11920,6 +11933,12 @@ msgstr "Questo allarme è attualmente INSERITO e sta monitorando le intrusioni. 
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_form_view
 msgid "This alarm is currently DISARMED and not monitoring. Click to ARM and start monitoring for intrusions."
 msgstr "Questo allarme è attualmente DISINSERITO e non sta monitorando. Fare clic per INSERIRE e avviare il monitoraggio delle intrusioni."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "This controller has firmware %(version)s, which reads the time schedule of a card wrongly. The cards of these access groups may open its doors at hours the schedule does not allow: %(groups)s. In each of them give the doors of this controller one and the same schedule, numbered 0 to %(highest)d. Two groups that one person has must also have the same one."
+msgstr "Questo controller ha il firmware %(version)s, che legge in modo errato la pianificazione oraria di una tessera. Le tessere di questi gruppi di accesso potrebbero aprire le sue porte in orari non consentiti dalla pianificazione oraria: %(groups)s. In ciascuno di essi assegnare alle porte di questo controller una sola e medesima pianificazione oraria, con numero compreso tra 0 e %(highest)d. Anche due gruppi di accesso assegnati alla stessa persona devono avere la medesima."
 
 #. module: hr_rfid
 #. odoo-python

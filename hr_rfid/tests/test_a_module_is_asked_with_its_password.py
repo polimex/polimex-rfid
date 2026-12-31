@@ -61,6 +61,7 @@ class Module:
                 "devFound": self.found,
             },
             "netConfig": {"Host_Name": "gate"},
+            "uartConfig": [{"port": 0, "usage": 0}, {"port": 2, "usage": 1}],
             "sdkSettings": {
                 "checkbox_SDK_Password_Require": "checked" if self.sdk_password else "",
                 **(self.bridge or {}),
@@ -496,6 +497,55 @@ class TestAModuleIsAskedWithItsPassword(TransactionCase):
                     self._with(module, self.gate.action_set_webstack_settings)
                 self.assertEqual(module.set_up_form().get("sets"), told)
 
+    def _ports_after_the_set_up(self, *said):
+        """The serial ports the set up sent, when the module says these."""
+        module = Module(bridge=BRIDGE_OFF)
+        config = module.config
+        module.config = lambda: {**config(), "uartConfig": list(said)}
+        self.told = self._with(module, self.gate.action_set_webstack_settings)["params"]
+        sent = next(
+            sent["json"]
+            for page, _auth, _status, sent in module.asked
+            if page == "/protect/uart/conf"
+        )
+        return {port["port"]: port for port in sent}
+
+    def test_the_set_up_leaves_the_device_on_the_other_port_working(self):
+        """A barcode reader, a cash register or a terminal is on a serial port:
+        the set up of the controllers must not switch it off."""
+        self.gate.hw_version = "100.1"
+        plain = self._ports_after_the_set_up(
+            {"port": 0, "usage": 0}, {"port": 2, "usage": 1}
+        )
+        self.assertEqual({port: plain[port]["usage"] for port in plain}, {0: 0, 2: 1})
+        for usage in (2, 3, 4, 5, 6, 7, 8, 9):
+            with self.subTest(usage=usage):
+                other = {**plain[0], "usage": usage, "br": 115200, "pr": 2}
+                ports = self._ports_after_the_set_up(other, plain[2])
+                self.assertEqual(ports, {0: other, 2: plain[2]})
+                self.assertEqual(self.told["type"], "success")
+        reader = {**plain[2], "usage": 2}
+        self.assertEqual(
+            self._ports_after_the_set_up(plain[0], reader), {0: plain[0], 2: reader}
+        )
+        self.assertEqual(self.told["type"], "warning")
+        self.assertIn("used by another device", self.told["message"])
+
+    def test_the_set_up_puts_the_controllers_on_their_port(self):
+        """NEGATIVE: a free port, or one for controllers, is set as always; so
+        is one the module says nothing about, and the log tells of it."""
+        self.gate.hw_version = "100.1"
+        with self.assertLogs(WEBSTACK, "WARNING") as log:
+            plain = self._ports_after_the_set_up({"port": 0, "br": 115200})
+        self.assertIn("serial ports 0, 2", log.output[0])
+        for first, second in ((0, 0), (1, 0), (1, 1)):
+            with self.subTest(first=first, second=second):
+                ports = self._ports_after_the_set_up(
+                    {**plain[0], "usage": first, "br": 57600},
+                    {**plain[2], "usage": second, "br": 57600},
+                )
+                self.assertEqual(ports, plain)
+
     def _bridge_after_the_set_up(self, module):
         """What the set up told the module about its bridge."""
         self._with(module, self.gate.action_set_webstack_settings)
@@ -668,6 +718,67 @@ class TestAModuleIsAskedWithItsPassword(TransactionCase):
         told = self._with(network, self._found("470218").setup_modules)
         self.assertEqual(told["type"], "ir.actions.act_window")
         self.assertTrue(self._added("470218").barcode_reader_ids)
+
+    def _another_device_on(self, *ports, found=0):
+        """These ports of the module are for something else than controllers."""
+        network = Module(found=found)
+        config = network.config
+        network.config = lambda: {
+            **config(),
+            "uartConfig": [{"port": port, "usage": usage} for port, usage in ports],
+        }
+        return network
+
+    def test_a_found_module_with_its_port_taken_says_so(self):
+        """Nobody can find controllers on a port given to a cash register: the
+        person is told where to give it back, not to look for controllers."""
+        told = self._with(
+            self._another_device_on((0, 0), (2, 5)), self._found("470219").setup_modules
+        )
+        said = told["params"]["message"]
+        self.assertIn("used by another device, and it was left so: 470219.", said)
+        self.assertNotIn("find its controllers", said)
+        self.assertEqual(told["params"]["next"]["type"], "ir.actions.act_window")
+
+        # Its controllers were read, and from now on nobody hears them.
+        told = self._with(
+            self._another_device_on((0, 0), (2, 5), found=1),
+            self._found("470223").setup_modules,
+        )
+        self.assertTrue(self._added("470223").controllers)
+        said = told["params"]["message"]
+        self.assertIn("used by another device, and it was left so: 470223.", said)
+        self.assertNotIn("find its controllers", said)
+
+        # NEGATIVE: two barcode readers and nothing else is a ready module.
+        told = self._with(
+            self._another_device_on((0, 2), (2, 2)), self._found("470220").setup_modules
+        )
+        self.assertEqual(told["type"], "ir.actions.act_window")
+
+    def test_a_module_typed_in_with_its_port_taken_says_so(self):
+        for serial, usage, kind in (
+            ("470221", 5, "ir.actions.client"),
+            ("470222", 1, "ir.actions.act_window"),
+        ):
+            with self.subTest(usage=usage):
+                window = self.env["hr.rfid.webstack.manual.create"].create(
+                    {
+                        "webstack_name": serial,
+                        "webstack_serial": serial,
+                        "behind_nat": False,
+                        "local_ip_address": serial,
+                    }
+                )
+                told = self._with(
+                    self._another_device_on((0, 0), (2, usage)), window.create_webstack
+                )
+                self.assertEqual(told["type"], kind)
+                if kind == "ir.actions.client":
+                    self.assertIn("used by another device", told["params"]["message"])
+                    self.assertEqual(
+                        told["params"]["next"]["type"], "ir.actions.act_window"
+                    )
 
     def test_a_module_that_does_not_answer_does_not_stop_the_others(self):
         """One module was switched off meanwhile, one wants a password. The third

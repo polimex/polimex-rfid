@@ -43,7 +43,7 @@ registry.category("web_tour.tours").add("hr_rfid_a_refused_address_is_given_agai
         },
         {
             content: "The module was set up",
-            trigger: ".o_notification:contains(Information sent to the Module)",
+            trigger: ".o_notification:contains(The settings are sent to the module)",
         },
     ],
 });

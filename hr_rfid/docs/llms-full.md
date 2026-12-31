@@ -252,7 +252,8 @@ cp -r hr_rfid /path/to/odoo/addons/
      serial number and key
    - On the module's own settings page, set the port of the reader to barcode, turn
      on checking the codes in the cloud and enter the address of your Odoo with the
-     path `hr/rfid/barcode`
+     path `hr/rfid/barcode`. **Setup module for this odoo** leaves a port given to
+     another device (a reader, a cash register, a terminal) as it is
    - Scan any code once. The module's readers and one door for them appear on the
      **Barcode** page of the module. Reader 1 is the way in, reader 2 the way out
    - Rename the door, and add it to the access groups of the people who may pass.
@@ -510,6 +511,7 @@ access_group.emergency_open()
 - **"The door ... takes time schedules numbered 0 to 8 for a card"** - iCON115 (hotel too) and the turnstile accept schedules 9-15 but do not keep their hours: on an iCON115 one that has started never ends, so the card would be let in at any hour. Choose a schedule numbered 8 or lower. An access group that already has such a schedule stays as it is until you change it; check these groups and give them a lower number.
 - **Dual Person Mode is not on the form of a relay iCON115** - it needs controller firmware 7.52 or newer. Update the firmware, then read the controller again.
 - **"The door ... is on a ... controller with firmware 7.44, which reads a card's time schedule right only for numbers 0 to 3"** (or firmware 7.46) - an iCON115 with one of these two firmware versions takes a schedule numbered above 3 and then lets the card in at hours the schedule does not allow. Choose a schedule numbered 3 or lower for the doors of such a controller, until its firmware is updated.
+- **"This controller has firmware 7.44, which reads the time schedule of a card wrongly"** (or firmware 7.46), in the system events of an iCON115 - the access groups named there were set up before Odoo began to refuse such schedules, and their cards may open the doors at any hour. Nothing was changed by itself. In each of the groups give the doors of this controller one and the same schedule, numbered 0 to 3; two groups that one person has must also have the same one. It is written when Odoo is updated, when a controller comes with such a firmware, and after an import from another Odoo or from the controllers.
 - **"The doors ... and ... are on one ... controller with firmware ..., which checks a card at both doors against the time schedule of the first one"** - the same two firmware versions of the iCON115 check a card at the second door by the hours of the first. Give the two doors of the controller the same time schedule, in every access group one person has.
 - **"Card ... was not written to the controller: its time schedule is number ..."** in a controller's system events - the controller refused the card because of its schedule (an access group set up before the check existed). Give the door a schedule in the controller's range in the access group and reload the cards.
 - **"No answer came to "..." for card ... after N attempts, so it may not have been carried out"** in a controller's system events - a change of that card's access was handed to the module and no answer came back, so it is not known whether the controller took it. Check that the module is in touch and that the controller answers it (the line, the controller's address, its power). The command is in Events > Commands as "Command Execution Unsuccessful" with the error "No response from the Module" or "No Response from controller".

@@ -173,10 +173,7 @@ def _unlink_what_can_go(records, refused):
     except Exception:  # pylint: disable=broad-except
         if len(records) == 1:
             if not refused:
-                _logger.exception(
-                    "%s was left behind by a deleted record and could not be removed.",
-                    records,
-                )
+                _logger.exception("%s could not be removed.", records)
             refused.append(records.id)
             return 0
         half = len(records) // 2

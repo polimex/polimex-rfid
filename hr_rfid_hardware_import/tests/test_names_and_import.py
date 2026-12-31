@@ -23,6 +23,7 @@ from .common import (
     MODULE_A_SERIAL,
     MODULE_B_IP,
     HwImportCase,
+    card_record,
     choose_slot_source,
     make_f0,
     site_script,
@@ -371,15 +372,17 @@ class TestNamesAndImport(HwImportCase):
 
         def fake_settings(webstack):
             calls.append(webstack.serial)
-            return True
+            return "its port is used by another device", True
 
-        self.patch(
-            type(module.webstack_id), "action_set_webstack_settings", fake_settings
-        )
+        self.patch(type(module.webstack_id), "_set_it_up_to_report_here", fake_settings)
         self.assertFalse(module.pointed_at)
         module.action_point_to_server()
         self.assertEqual(calls, [MODULE_A_SERIAL])
         self.assertTrue(module.pointed_at)
+        self.assertIn(
+            "its port is used by another device",
+            " ".join(run.message_ids.mapped("body")),
+        )
         self.assertFalse(
             module.webstack_id.active,
             "pointing does not enable; that is the next button",
@@ -504,6 +507,37 @@ class TestNamesAndImport(HwImportCase):
             self.assertEqual(actual, expected, card.number)
             checked += 1
         self.assertEqual(checked, 9)
+
+    def _said_of_misread_schedules(self, card_schedules):
+        """Import a site whose iCON115, with firmware 7.44 and two doors, holds
+        one card with these schedules; return what is said of it."""
+        script = site_script()
+        script["modules"][MODULE_B_IP]["devices"][ADDR_115].update(
+            F0=make_f0(11, 1151, 744, 5, 4, 2, 15, 28, 1, 0x02, 9727, 3056),
+            F5="02",
+            cards=[card_record("0000100009", "", card_schedules, 0b0011, 0x00)],
+        )
+        self._with_script(script)
+        run = self._resolved_survey(upload=False)
+        self._import(run)
+        self.assertEqual(run.state, "done", run.last_error)
+        ctrl = run.ctrl_ids.filtered(lambda c: c.address == ADDR_115).ctrl_rec_id
+        self.assertTrue(ctrl._misreads_card_schedule())
+        self.assertEqual(len(ctrl.door_ids), 2)
+        return self.env["hr.rfid.event.system"].search(
+            [
+                ("controller_id", "=", ctrl.id),
+                ("error_description", "like", "reads the time schedule"),
+            ]
+        )
+
+    def test_schedules_the_controller_misreads_are_said_after_the_import(self):
+        """It checks both its doors by the hours of the first."""
+        self.assertEqual(len(self._said_of_misread_schedules([1, 3, 0, 0])), 1)
+
+    def test_schedules_the_controller_reads_right_are_not_spoken_of(self):
+        """NEGATIVE: the same firmware, one schedule for both doors."""
+        self.assertFalse(self._said_of_misread_schedules([3, 3, 0, 0]))
 
     def test_a_right_on_a_schedule_this_company_lacks_is_left_out_not_widened(self):
         """A card limited to a schedule must never come out of the import with

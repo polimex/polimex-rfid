@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-30 17:37\n"
+"PO-Revision-Date: 2026-12-31 18:03\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -6250,12 +6250,6 @@ msgid "Information returned by the webstack invalid: \n"
 msgstr "Μη έγκυρες πληροφορίες από το WebStack: \n"
 
 #. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid "Information sent to the Module. If everything is fine, the Module have to start communication with this instance. The URL in use is http://%s on port %d."
-msgstr "Οι πληροφορίες στάλθηκαν στο module. Αν όλα είναι εντάξει, το module θα ξεκινήσει την επικοινωνία με αυτή την εγκατάσταση. Η URL που χρησιμοποιείται είναι http://%s στη θύρα %d."
-
-#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid "Inherited Access Groups"
 msgstr "Κληρονομούμενες Ομάδες Πρόσβασης"
@@ -9972,6 +9966,7 @@ msgstr "Ρύθμιση μονάδας για αυτό το Odoo"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
 msgid "Setup the Module"
 msgstr "Ρύθμιση του module"
 
@@ -11352,6 +11347,12 @@ msgstr "Η μονάδα είναι καινούργια και λειτουργ�
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The module is set up for this system, but its serial port for controllers is used by another device, and it was left so. If controllers are connected to the module, choose them for that port on the page of the module."
+msgstr "Η μονάδα έχει ρυθμιστεί για αυτό το σύστημα, αλλά η σειριακή θύρα της για ελεγκτές χρησιμοποιείται από άλλη συσκευή και παρέμεινε ως έχει. Εάν υπάρχουν ελεγκτές συνδεδεμένοι στη μονάδα, επιλέξτε τους για αυτή τη θύρα στη σελίδα της μονάδας."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid "The module is writing firmware to one of its controllers and takes no other commands meanwhile. Changes of cards and settings wait and go out by themselves after that."
 msgstr "Η μονάδα εγγράφει υλικολογισμικό σε έναν από τους ελεγκτές της και στο μεταξύ δεν δέχεται άλλες εντολές. Οι αλλαγές σε κάρτες και ρυθμίσεις περιμένουν και αποστέλλονται αυτόματα μετά την ολοκλήρωση της εγγραφής."
@@ -11619,9 +11620,21 @@ msgid "The scans this request carried."
 msgstr "Οι σαρώσεις που περιείχε αυτό το αίτημα."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "The serial port for controllers of these modules is used by another device, and it was left so: %(modules)s. If controllers are connected to them, choose controllers for that port on the page of each module, then press \"Read controllers\" on its form in Odoo."
+msgstr "Η σειριακή θύρα για τους ελεγκτές αυτών των μονάδων χρησιμοποιείται από άλλη συσκευή και παρέμεινε έτσι: %(modules)s. Αν υπάρχουν ελεγκτές συνδεδεμένοι σε αυτές, επιλέξτε ελεγκτές για τη συγκεκριμένη θύρα στη σελίδα κάθε μονάδας και στη συνέχεια πατήστε «Ανάγνωση ελεγκτών» στη φόρμα της στο Odoo."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_auth_fail__serial
 msgid "The serial the request gave."
 msgstr "Ο σειριακός αριθμός που έδωσε το αίτημα."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The settings are sent to the module. If everything is fine, it starts to report to this system, to http://%(address)s on port %(port)s."
+msgstr "Οι ρυθμίσεις αποστέλλονται στη μονάδα. Εάν όλα είναι εντάξει, η μονάδα αρχίζει να αναφέρει σε αυτό το σύστημα, στη διεύθυνση http://%(address)s στη θύρα %(port)s."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_system__door_id
@@ -11879,6 +11892,12 @@ msgstr "Αυτός ο συναγερμός είναι αυτή τη στιγμή
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_form_view
 msgid "This alarm is currently DISARMED and not monitoring. Click to ARM and start monitoring for intrusions."
 msgstr "Αυτός ο συναγερμός είναι αυτή τη στιγμή ΑΠΕΝΕΡΓΟΠΟΙΗΜΕΝΟΣ και δεν παρακολουθεί. Κάντε κλικ για ΕΝΕΡΓΟΠΟΙΗΣΗ και έναρξη παρακολούθησης για εισβολές."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "This controller has firmware %(version)s, which reads the time schedule of a card wrongly. The cards of these access groups may open its doors at hours the schedule does not allow: %(groups)s. In each of them give the doors of this controller one and the same schedule, numbered 0 to %(highest)d. Two groups that one person has must also have the same one."
+msgstr "Αυτός ο ελεγκτής έχει υλικολογισμικό %(version)s, το οποίο διαβάζει λανθασμένα το χρονοδιάγραμμα μιας κάρτας. Οι κάρτες αυτών των ομάδων πρόσβασης ενδέχεται να ανοίγουν τις πόρτες του σε ώρες που το χρονοδιάγραμμα δεν επιτρέπει: %(groups)s. Σε καθεμία από αυτές, ορίστε στις πόρτες αυτού του ελεγκτή ένα και το αυτό χρονοδιάγραμμα, με αριθμό από 0 έως %(highest)d. Δύο ομάδες που έχει το ίδιο άτομο πρέπει επίσης να έχουν το ίδιο χρονοδιάγραμμα."
 
 #. module: hr_rfid
 #. odoo-python

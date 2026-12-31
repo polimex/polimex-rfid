@@ -2275,6 +2275,7 @@ class HrRfidCommands(models.Model):
                 'hotel_readers_buttons_pressed': 0,
                 'holidays_written': False,
             })
+        misread_before = self.controller_id._misreads_card_schedule()
         other_firmware = ctrl_already_existed and self.controller_id.sw_version != sw_ver
         if other_firmware or (self.controller_id.hw_version, self.controller_id.serial_number) != (hw_ver, serial_num):
             # Another device, or a firmware that may read the same bytes about
@@ -2302,6 +2303,8 @@ class HrRfidCommands(models.Model):
                 self.controller_id._write_all_cards_again()
         else:
             self.controller_id.with_context({'from_controller': True}).write(ctrl_dict)
+        if not misread_before:
+            self.controller_id._tell_schedules_are_misread()
         if not self.controller_id.inputs_known:
             self.controller_id._hold_back_inputs()
             if ctrl_already_existed:

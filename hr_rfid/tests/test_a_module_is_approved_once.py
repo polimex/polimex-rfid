@@ -324,8 +324,11 @@ class TestAModuleIsApprovedOnce(TransactionCase):
         wizard = self.env["hr.rfid.webstack.manual.create"].create(
             {"webstack_name": "Again", "webstack_serial": SERIAL}
         )
-        with self.assertRaisesRegex(ValidationError, "already registered"):
-            wizard.create_webstack()
+        for active in (True, False):
+            with self.subTest(active=active):
+                self.module.active = active
+                with self.assertRaisesRegex(ValidationError, "already registered"):
+                    wizard.create_webstack()
 
         wizard = self.env["hr.rfid.webstack.manual.create"].create(
             {"webstack_name": "Nothing said", "webstack_serial": ""}

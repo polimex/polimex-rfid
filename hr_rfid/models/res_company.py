@@ -44,8 +44,17 @@ class ResCompany(models.Model):
         :param self: one company, or none for what belongs to no company: that
             is kept as long as a new company keeps its events
         """
-        days = self.event_lifetime if self else \
-            self.default_get(['event_lifetime']).get('event_lifetime', 0)
+        return self._lifetime_cutoff('event_lifetime')
+
+    def _lifetime_cutoff(self, field_name):
+        """The moment before which what is kept for a number of days is
+        deleted, or False when it is all kept.
+
+        :param self: one company, or none: the days of a new company count
+        :param field_name: the field of the company with the days
+        """
+        days = self[field_name] if self else \
+            self.default_get([field_name]).get(field_name, 0)
         if days <= 0:
             return False
         try:

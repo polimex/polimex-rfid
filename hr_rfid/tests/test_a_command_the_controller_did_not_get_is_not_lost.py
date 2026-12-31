@@ -106,6 +106,106 @@ class TestADamagedAnswer(LostCommandCase):
 
 
 @tagged("post_install", "-at_install", "rfid", "rfid_conversation", "rfid_lost")
+class TestASilentControllerIsNotNamed(LostCommandCase):
+    """The module says who stayed silent (e=20), but "00" for the command."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.other_ctrl = cls.new_ctrl.copy(
+            {"name": "Next to it", "ctrl_id": 35, "serial_number": "7713"}
+        )
+
+    def silence(self, controller, error=SILENT):
+        return self.say(
+            controller.webstack_id,
+            {"response": {"id": controller.ctrl_id, "c": "00", "e": error, "d": ""}},
+        )
+
+    def test_the_command_is_handed_over_again_at_once(self):
+        for error in (SILENT, DAMAGED):
+            with self.subTest(error=error):
+                change = self.a_change_of_access(self.new_ctrl)
+                self.heartbeat(self.new)
+
+                reply = self.silence(self.new_ctrl, error)
+
+                self.assertEqual(reply.command["c"], "D1")
+                self.assertEqual((change.status, change.retries), ("Process", 1))
+                self.assertFalse(self.lines_with("never sent"))
+                self.answer(self.new_ctrl, reply.command)
+                self.assertEqual(change.status, "Success")
+
+    def test_the_controllers_next_to_it_do_not_wait(self):
+        lost = self.a_change_of_access(self.new_ctrl)
+        waiting = self.a_change_of_access(self.other_ctrl)
+        self.heartbeat(self.new)
+        for _attempt in range(CMD_MAX_RETRIES):
+            self.silence(self.new_ctrl)
+
+        reply = self.silence(self.new_ctrl)
+
+        self.assertEqual((lost.status, waiting.status), ("Failure", "Process"))
+        self.assertEqual(reply.command["id"], self.other_ctrl.ctrl_id)
+
+    def test_the_command_of_another_controller_is_not_touched(self):
+        """NEGATIVE: the module says who stayed silent."""
+        change = self.a_change_of_access(self.other_ctrl)
+        self.heartbeat(self.new)
+
+        self.silence(self.new_ctrl)
+
+        self.assertEqual((change.status, change.retries), ("Process", 0))
+
+    def test_of_two_commands_out_it_is_about_the_first_sent(self):
+        """A door opened from the screen went out, and a command of the queue
+        after it although it was written down earlier. The door is not opened
+        a second time, and the change is still waited for."""
+        change = self.a_change_of_access(self.new_ctrl)
+        self.new_door.open_door()
+        door = self.the_door_command()
+        self.assertTrue(door.single_attempt)
+        now = fields.Datetime.now()
+        door.write({"status": "Process", "sent_at": now - timedelta(seconds=2)})
+        change.write({"status": "Process", "sent_at": now})
+
+        reply = self.silence(self.new_ctrl)
+
+        self.assertEqual(reply.told, {"status": 200})
+        self.assertEqual((door.status, door.error), ("Failure", str(SILENT)))
+        self.assertEqual((change.status, change.retries), ("Process", 0))
+
+    def test_after_the_last_attempt_the_queue_moves_on(self):
+        change = self.a_change_of_access(self.new_ctrl)
+        after = self.a_change_of_access(self.new_ctrl, card_number="0012340002")
+        self.heartbeat(self.new)
+        for _attempt in range(CMD_MAX_RETRIES):
+            self.silence(self.new_ctrl)
+        self.assertEqual((change.status, after.status), ("Process", "Wait"))
+
+        self.silence(self.new_ctrl)
+
+        self.assertEqual((change.status, change.error), ("Failure", str(SILENT)))
+        self.assertEqual(after.status, "Process")
+
+    def test_an_answer_to_nothing_is_still_said(self):
+        """NEGATIVE: nothing was sent to that controller."""
+        reply = self.silence(self.new_ctrl)
+        self.assertEqual(reply.told, {"status": 200})
+        self.assertEqual(len(self.lines_with("never sent")), 1)
+
+    def test_a_good_answer_without_a_command_closes_nothing(self):
+        """NEGATIVE: only a refusal may come without saying to what."""
+        change = self.a_change_of_access(self.new_ctrl)
+        self.heartbeat(self.new)
+        self.say(
+            self.new,
+            {"response": {"id": self.new_ctrl.ctrl_id, "c": "00", "e": 0, "d": ""}},
+        )
+        self.assertEqual(change.status, "Process")
+
+
+@tagged("post_install", "-at_install", "rfid", "rfid_conversation", "rfid_lost")
 class TestTheLineIsTaken(LostCommandCase):
     def test_the_change_waits_and_goes_out_by_itself(self):
         for error in (WRITES_FIRMWARE, BRIDGED):

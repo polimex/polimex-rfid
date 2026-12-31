@@ -843,4 +843,10 @@ class DoorRelFinisher(PhaseImporter):
         worker = AccessImporter(self.b)
         results = worker.steps(worker._import_ag_door_rels)
         self.results.extend(results)
-        return self.results
+        return self.steps(self._say_which_schedules_are_misread)
+
+    def _say_which_schedules_are_misread(self):
+        """The controllers came before their groups, so none had what to say."""
+        model = 'hr.rfid.ctrl'
+        brought = self.b.all_brought(model, self.b._scoped_domain('webstack_id'))
+        self.env[model].browse(brought.values()).exists()._tell_schedules_are_misread()

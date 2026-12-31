@@ -291,6 +291,12 @@ msgstr ""
 
 #. module: hr_rfid_hardware_import
 #. odoo-python
+#: code:addons/hr_rfid_hardware_import/models/hw_import_module.py:0
+msgid "%(module)s: %(message)s"
+msgstr ""
+
+#. module: hr_rfid_hardware_import
+#. odoo-python
 #: code:addons/hr_rfid_hardware_import/models/importer.py:0
 msgid "%(n)s cards are in place."
 msgstr ""

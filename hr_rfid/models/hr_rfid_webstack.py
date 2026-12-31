@@ -21,6 +21,19 @@ _logger = logging.getLogger(__name__)
 # module. The hardware bus tops out at 64 devices (`maxDevInList` in the module
 # SDK), so a larger list is never a real bus and is ignored wholesale.
 MAX_DETECTED_CONTROLLERS = 64
+# What a 100.1 writes for the command when the controller stayed silent (e=20)
+# or its answer came damaged (e=22), so that the answer has no code of its own.
+ANSWER_WITHOUT_A_COMMAND = '00'
+SERIAL_PORT_OF_THE_CONTROLLERS = 2
+# The serial ports of a 100.1 as the set up wants them: the controllers on
+# theirs (usage 1), the other one free (usage 0).
+SET_UP_SERIAL_PORTS = (
+    {"br": 9600, "db": 3, "fc": 0, "ft": 122, "port": 0, "pr": 0, "rt": False, "sb": 1, "usage": 0},
+    {"br": 9600, "db": 3, "fc": 0, "ft": 122, "port": SERIAL_PORT_OF_THE_CONTROLLERS, "pr": 0, "rt": False, "sb": 1, "usage": 1},
+)
+# Any other usage is a device of its own on the port: a barcode reader, a cash
+# register, a terminal.
+SERIAL_USAGES_OF_THE_SET_UP = (0, 1)
 
 # Not a fault of the module or its connection: two people saved the same record
 # at once, which Odoo repeats by itself; the serial number is already taken,
@@ -667,14 +680,41 @@ class HrRfidWebstack(models.Model):
         if config.get('mustSetPassword'):
             self._say_it_has_no_password_yet()
 
-    def _what_the_set_up_keeps(self):
+    def _serial_ports_after_the_set_up(self, config):
+        """The serial ports as the set up sends them.
+
+        A port somebody gave to another device goes back as the module says it
+        is: the set up is about the controllers, and the barcode reader or the
+        cash register on the other port has to go on working. Both ports are
+        always sent - older firmware applies the settings only then.
+
+        :param config: what the module says in /config.json
+        :return: the ports to send, and whether the one for controllers was
+                 left to another device
+        """
+        self.ensure_one()
+        said = {
+            port.get('port'): port for port in config.get('uartConfig') or []
+            if isinstance(port, dict) and 'usage' in port}
+        unsaid = [str(port['port']) for port in SET_UP_SERIAL_PORTS if port['port'] not in said]
+        if unsaid:
+            _logger.warning('Module %s does not say what is on its serial ports %s: they are set up as before',
+                            self.serial, ', '.join(unsaid))
+        kept = {
+            number: port for number, port in said.items() if port['usage'] not in SERIAL_USAGES_OF_THE_SET_UP}
+        ports = [
+            {name: kept.get(port['port'], port).get(name, wanted) for name, wanted in port.items()}
+            for port in SET_UP_SERIAL_PORTS]
+        return ports, SERIAL_PORT_OF_THE_CONTROLLERS in kept
+
+    def _what_the_set_up_keeps(self, config):
         """What was chosen on the module's own page, as its form takes it.
 
         The module switches off what the form does not name, so the set up has
         to say again what it does not mean to change.
+
+        :param config: what the module says in /config.json
         """
-        config = self._read_config(timeout=5)
-        self._go_on_only_with_a_password(config)
         settings = config.get('sdkSettings') or {}
         unsaid = [name for name in ('checkbox_SDK_Password_Require', 'checkbox_Enable_TCP_Bridge')
                   if name not in settings]
@@ -714,10 +754,17 @@ class HrRfidWebstack(models.Model):
         return action
 
     def action_set_webstack_settings(self):
-        """
-        Set webstack settings for the module.
+        """Set the module up to report here, and say how it went."""
+        message, controllers_port_is_taken = self._set_it_up_to_report_here()
+        balloon = self.balloon_warning_sticky if controllers_port_is_taken else self.balloon_success_sticky
+        return balloon(title=self.env._('Setup the Module'), message=message)
 
-        :return: None
+    def _set_it_up_to_report_here(self):
+        """Tell the module to report to this system.
+
+        :return: what to tell the person, and whether the serial port for
+                 controllers was left to another device: controllers connected
+                 there are not heard until a person gives it back to them
         """
         self.ensure_one()
         bad_hosts = ['localhost', '127.0.0.1', '.local']
@@ -736,19 +783,18 @@ class HrRfidWebstack(models.Model):
                 _logger.info(f"After investigation, the system url is: {odoo_url}")
         odoo_url += '/hr/rfid/event'
 
-        uart_conf = [
-            {"br": 9600, "db": 3, "fc": 0, "ft": 122, "port": 0, "pr": 0, "rt": False, "sb": 1, "usage": 0},
-            {"br": 9600, "db": 3, "fc": 0, "ft": 122, "port": 2, "pr": 0, "rt": False, "sb": 1, "usage": 1}
-        ]
         config_params_dict = {
             'sdk': 1, 'stsd': 1, 'sdts': 1, 'stsu': odoo_url, 'prt': str(odoo_port),
             'hb': 1, 'thb': 60, 'odoo': 1,
         }
+        controllers_port_is_taken = False
         try:
-            config_params_dict.update(self._what_the_set_up_keeps())
+            config = self._read_config(timeout=5)
+            self._go_on_only_with_a_password(config)
+            config_params_dict.update(self._what_the_set_up_keeps(config))
             if self._has_the_pages_of_a_100_1():
-                response = self._ask_the_module(
-                    requests.post, '/protect/uart/conf', json=uart_conf, timeout=2)
+                ports, controllers_port_is_taken = self._serial_ports_after_the_set_up(config)
+                response = self._ask_the_module(requests.post, '/protect/uart/conf', json=ports, timeout=2)
                 if response.status_code != 200:
                     raise exceptions.ValidationError(
                         _('''Error received while trying to setup the module!\n 
@@ -784,11 +830,15 @@ class HrRfidWebstack(models.Model):
             # Once set up, the module takes the next address of the real-time
             # connection it is told, whatever it remembers: tell it again.
             self.sudo().ws_provision_pending = True
-        return self.balloon_success_sticky(
-            title=_('Setup the Module'),
-            message=_('Information sent to the Module. If everything is fine, the Module have to start '
-                      'communication with this instance. The URL in use is http://%s on port %d.', odoo_url, odoo_port)
-        )
+        if controllers_port_is_taken:
+            _logger.warning('Module %s: its serial port for controllers is left to another device', self.serial)
+            return self.env._(
+                'The module is set up for this system, but its serial port for controllers is used by '
+                'another device, and it was left so. If controllers are connected to the module, choose '
+                'them for that port on the page of the module.'), True
+        return self.env._(
+            'The settings are sent to the module. If everything is fine, it starts to report to this system, '
+            'to http://%(address)s on port %(port)s.', address=odoo_url, port=odoo_port), False
 
     def action_check_if_ws_available(self):
         for ws in self:
@@ -1631,8 +1681,8 @@ class HrRfidWebstack(models.Model):
             no_output=True)
         if not controller and response.get('e'):
             # A module that did not take the command answers for itself, with
-            # no controller in it (id 255, command FF). One command is out at
-            # a time, so it is about that one.
+            # no controller in it (id 255, command FF). It is about what it was
+            # given last: with something else still out, it takes no more.
             if command is None and str(response['e']) in (*polimex.ERRORS_LINE_TAKEN, polimex.ERROR_NO_ROOM):
                 command = command_env.search([
                     ('webstack_id', '=', self.id), ('status', '=', 'Process')], order='id desc', limit=1) or None
@@ -1654,6 +1704,16 @@ class HrRfidWebstack(models.Model):
                                               ('controller_id', '=', controller.id),
                                               ('status', '=', 'Process'),
                                               ('cmd', '=', 'DB2'), ], limit=1)
+
+            if not command and response['e'] and response['c'] == ANSWER_WITHOUT_A_COMMAND:
+                # Nothing was heard from the controller, and the answer does not
+                # say to what. Taken for an answer to nothing, it would hold
+                # back the commands of every other controller of the module.
+                # Two may be out (a door answered at once, next to one of the
+                # queue): it is about the one that went out first.
+                command = command_env.search([
+                    ('webstack_id', '=', self.id), ('controller_id', '=', controller.id),
+                    ('status', '=', 'Process')], order='sent_at, id', limit=1)
 
         if len(command) == 0:
             controller.report_sys_ev(_('Controller sent us a response to a command we never sent'))
