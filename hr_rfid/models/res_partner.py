@@ -8,7 +8,7 @@ def widened_period(old_start, old_end, start=None, end=None):
 
     The earlier start and the later end; an empty end is no end at all, so
     it stays empty, and a value not given leaves the old one as it is. One that
-    starts after the old end and is given no end has none: it is a new access.
+    starts at the old end or later and is given no end has none: it is a new access.
     """
     # The API gives them as text.
     start, end = (fields.Datetime.to_datetime(moment) for moment in (start, end))
@@ -18,7 +18,7 @@ def widened_period(old_start, old_end, start=None, end=None):
         new_end = False
     elif end:
         new_end = max(old_end, end)
-    elif start and start > old_end:
+    elif start and start >= old_end:
         new_end = False
     else:
         new_end = old_end

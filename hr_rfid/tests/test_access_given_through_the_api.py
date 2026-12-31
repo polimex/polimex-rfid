@@ -208,7 +208,8 @@ class TestAccessGivenThroughTheApi(TransactionCase):
             activate_on=datetime(2026, 1, 1),
             expire_on=datetime(2026, 1, 10),
         )
-        self.contact.add_access_group(self.group.id, activate_on="2026-02-01 00:00:00")
+        # Right from the end of the old one: the periods only touch.
+        self.contact.add_access_group(self.group.id, activate_on="2026-01-10 00:00:00")
         self.assertFalse(self._membership().expiration)
 
     def test_a_card_given_twice_widens_its_period(self):
