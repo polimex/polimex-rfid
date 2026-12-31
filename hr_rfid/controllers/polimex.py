@@ -1,3 +1,38 @@
+from psycopg2 import errors
+
+# Another transaction took the same records: Odoo runs the request again by
+# itself, so whoever catches errors lets these pass.
+RUN_AGAIN_ERRORS = (errors.LockNotAvailable, errors.SerializationFailure, errors.DeadlockDetected)
+
+# The module took no login: it did nothing, and the same login is refused again.
+LOGIN_REFUSED_HTTP_STATUS = 401
+
+
+def is_bare(report):
+    """Whether a report came without the envelope of JSON-RPC: an old module,
+    which reads only the status line of the answer."""
+    return not (report.get('id') or report.get('jsonrpc'))
+
+
+def ask_as_the_right_user(send, page, chosen):
+    """The answer of a page to the first user it takes, or its last refusal.
+
+    A module has two users, each for its own pages: `sdk` for /sdk and `admin`
+    for the rest (Authentication.cpp of the 100.1, 1.66 and 2.0; a later one
+    takes `admin` for /sdk too). The one a person chose is asked after it. A
+    login is refused before anything is done, so asking again carries nothing
+    out twice.
+
+    :param send: sends the request as the user it is given
+    """
+    of_the_page = 'sdk' if page.startswith('/sdk/') else 'admin'
+    for user in dict.fromkeys((of_the_page, chosen or of_the_page)):
+        response = send(user)
+        if response.status_code != LOGIN_REFUSED_HTTP_STATUS:
+            break
+    return response
+
+
 MAX_DIRECT_EXECUTE = 10  # command count for direct execute
 MAX_DIRECT_EXECUTE_TIME = 5  # last X seconds for counting executed cmds
 

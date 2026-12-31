@@ -1,0 +1,1 @@
+from . import test_a_refused_vending_module_is_seen

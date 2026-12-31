@@ -1,48 +1,55 @@
 # -*- coding: utf-8 -*-
 import json
 
+import werkzeug.wrappers
+
 from odoo import http
 import logging
 
 from odoo.http import Response
-from odoo.tools import date_utils
+
+from .controllers import polimex
 
 _logger = logging.getLogger(__name__)
 
-# def _json_response(self, result=None, error=None):
-#     response = {
-#         'jsonrpc': '2.0',
-#         'id': self.jsonrequest.get('id')
-#         }
-#     if error is not None:
-#         response['error'] = error
-#     if result is not None:
-#         response['result'] = result
-#
-#     mime = 'application/json'
-#     if not self.jsonrequest.get('id', False) and not self.jsonrequest.get('jsonrpc', False) and (result is not None):
-#         # Non RPC Request not needed to respond with RPC structure
-#         body = json.dumps(result, default=date_utils.json_default)
-#         if result.get('status', False) and len(result) == 1:
-#             body = ''
-#             return Response(
-#                 body, status=result.get('status', 200),
-#                 headers=[('Content-Type', mime), ('Content-Length', len(body))]
-#             )
-#     else:
-#         body = json.dumps(response, default=date_utils.json_default)
-#
-#     return Response(
-#         body, status=error and error.pop('http_status', 200) or 200,
-#         headers=[('Content-Type', mime), ('Content-Length', len(body))]
-#     )
+#: Where the modules send their reports.
+REPORTS_PATH = '/hr/rfid/event'
+#: The database was busy with the same records through all of Odoo's own tries.
+BUSY_DATABASE = tuple(error.__name__ for error in polimex.RUN_AGAIN_ERRORS)
+
+
+def _is_a_bare_report(self):
+    """An old module sends its report alone and knows no envelope of JSON-RPC."""
+    return self.request.httprequest.path == REPORTS_PATH and polimex.is_bare(self.jsonrequest)
+
+
+def _must_come_again(error):
+    """Whether a module that reads only the status line must keep its report.
+
+    With "200" it would erase the event from the controller.
+    """
+    return (error.get('data') or {}).get('name', '').rpartition('.')[2] in BUSY_DATABASE
+
+
 def _response(self, result=None, error=None):
+    # A refusal (WebRfidController._refuse_the_module) is a ready reply.
+    if isinstance(result, werkzeug.wrappers.Response):
+        return result
+
+    if _is_a_bare_report(self):
+        if error is not None and _must_come_again(error):
+            return Response('', status=500)
+        if isinstance(result, dict):
+            if list(result) == ['status']:
+                # Handled: only a refusal has another code.
+                return Response('', status=200)
+            return self.request.make_json_response(result)
+
     request_id = self.jsonrequest.get('id')
-    status = 200
     response = {'jsonrpc': '2.0', 'id': request_id}
     if error is not None:
         response['error'] = error
-        status = error.pop('http_status', 200)
+        error.pop('http_status', None)
     if result is not None:
         response['result'] = result
 

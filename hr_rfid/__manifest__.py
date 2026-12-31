@@ -3,7 +3,7 @@
 
 {
     'name': 'RFID Access Control',
-    'version': '2.1.2',
+    'version': '16.0.2.1.3',
     'category': 'Human Resources',
     'summary': 'Manage employee access control',
     'company': 'Polimex Holding Ltd',
@@ -55,6 +55,12 @@
     'qweb': [
         'static/src/xml/pivot_view_field_selection.xml',
     ],
+
+    'assets': {
+        'web.assets_tests': [
+            'hr_rfid/static/tests/tours/*.js',
+        ],
+    },
 
     "images": [
         'static/images/main_screenshot.png',

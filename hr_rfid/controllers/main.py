@@ -4,8 +4,9 @@ import traceback
 import time
 import psycopg2
 
+from . import polimex
 from ..models.hr_rfid_webstack import BadTimeException
-from odoo import http, fields, exceptions, _, SUPERUSER_ID
+from odoo import http, fields, exceptions, _, _lt, SUPERUSER_ID
 from odoo.http import request
 
 
@@ -492,6 +493,24 @@ class WebRfidController(http.Controller):
             "body": {"cmd": {"reader": 1, "type": 0}}
         }]
 
+    def _decode_post(self, post):
+        """The report: alone in the request of an old module, else in its envelope."""
+        # Controllers with no odoo functionality use the dd/mm/yyyy format
+        return post or request.dispatcher.jsonrequest
+
+    def _refuse_the_module(self):
+        """What a module is told when it is not accepted here: nobody
+        registered it, it is switched off, or its key is another one.
+
+        An old module reads only the status line, and "HTTP 200" means
+        delivered: it would erase from the controller every passage it tried
+        to hand over. With a real error code it keeps them and offers them
+        again until it is accepted.
+        """
+        if polimex.is_bare(request.dispatcher.jsonrequest):
+            return http.Response('', status=400)
+        return {'status': 400}
+
     @http.route(['/hr/rfid/event'], type='json', auth='none', methods=['POST'], cors='*', csrf=False,
                 save_session=False)
     def post_event(self, **post):
@@ -500,11 +519,7 @@ class WebRfidController(http.Controller):
 
         """
         t0 = time.time()
-        if not post:
-            # Controllers with no odoo functionality use the dd/mm/yyyy format
-            post_data = request.jsonrequest
-        else:
-            post_data = post
+        post_data = self._decode_post(post)
         _logger.info('Received=' + str(post_data))
 
         if 'convertor' not in post_data:
@@ -530,7 +545,7 @@ class WebRfidController(http.Controller):
                     webstack_id = request.env['hr.rfid.webstack'].sudo().with_context(
                         tz=request.env['res.users'].sudo().browse(2).tz).create(new_webstack_dict)
                 else:
-                    return {'status': 400}
+                    return self._refuse_the_module()
 
             if not webstack_id.key:
                 webstack_id.key = post_data['key']
@@ -540,13 +555,13 @@ class WebRfidController(http.Controller):
                 )
 
             elif webstack_id.key != post_data['key']:
-                webstack_id.report_sys_ev('Webstack key and key in json did not match', post_data=post_data)
-                return {'status': 400}
+                webstack_id._report_a_refusal(_lt('Webstack key and key in json did not match'), post_data)
+                return self._refuse_the_module()
 
             if not webstack_id.active:
                 webstack_id.write(self._ws_db_update_dict())
-                webstack_id.report_sys_ev('Webstack is not active', post_data=post_data)
-                return {'status': 400}
+                webstack_id._report_a_refusal(_lt('Webstack is not active'), post_data)
+                return self._refuse_the_module()
 
             result = {
                 'status': 400
@@ -567,6 +582,8 @@ class WebRfidController(http.Controller):
             t1 = time.time()
             _logger.debug('Took %2.03f time to form response=%s' % ((t1 - t0), str(result)))
             return result
+        except polimex.RUN_AGAIN_ERRORS:
+            raise
         except (KeyError, exceptions.UserError, exceptions.AccessError, exceptions.AccessDenied,
                 exceptions.MissingError, exceptions.ValidationError,
                 psycopg2.DataError, ValueError) as e:

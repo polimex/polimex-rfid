@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
-from odoo import http, fields, exceptions, _
+from odoo import http, fields, _
 from odoo.http import request
 from functools import reduce
+from odoo.addons.hr_rfid.controllers import polimex
 from odoo.addons.hr_rfid.controllers.main import WebRfidController, BadTimeException
 
 import operator
 import datetime
 import traceback
 import json
-import psycopg2
 import logging
 import time
 
@@ -20,11 +20,11 @@ class HrRfidVending(WebRfidController):
     @http.route(['/hr/rfid/event'], type='json', auth='none', methods=['POST'], cors='*', csrf=False,
                 save_session=False)
     def post_event(self, **post):
-        if not post:
-            # Controllers with no odoo functionality use the dd/mm/yyyy format
-            post_data = request.jsonrequest
-        else:
-            post_data = post
+        post_data = self._decode_post(post)
+
+        # Without it this is not a report of a module: the base answers it.
+        if 'convertor' not in post_data:
+            return super().post_event(**post)
 
         cmd_env = request.env['hr.rfid.command'].sudo()
         ev_env = request.env['hr.rfid.vending.event'].sudo()
@@ -32,6 +32,11 @@ class HrRfidVending(WebRfidController):
 
         webstack_id = request.env['hr.rfid.webstack'].sudo().search([('serial', '=', str(post_data['convertor']))])
         status_code = 200
+
+        # A sale is money: it is believed only from the module with the right
+        # key. The base refuses the other one and writes it down.
+        if webstack_id.key and webstack_id.key != post_data.get('key'):
+            return super().post_event(**post)
 
         item_missing_err_str = _('Item number %d missing from vending machine configuration')
         item_cost_diff_err_str = _('Item %s has the cost of %f but vending reported it costs %f!')
@@ -198,8 +203,10 @@ class HrRfidVending(WebRfidController):
                     ev = create_ev(controller, event, card, '47', item, purchase_money, item_number=item_sold)
                     card.employee_id.hr_rfid_vending_purchase(purchase_money, ev.id)
                 else:
-                    controller.cash_contained = controller.cash_contained + item_price
-                    ev = create_ev(controller, event, card, '47', item, item_price, item_number=item_sold)
+                    # An item missing from the price table counts at the price
+                    # the machine reported, never as the mark that it is missing.
+                    controller.cash_contained = controller.cash_contained + purchase_money
+                    ev = create_ev(controller, event, card, '47', item, purchase_money, item_number=item_sold)
 
                 return ret_local(controller.webstack_id.check_for_unsent_cmd(status_code, ev))
             # TODO Move into function "deal_with_err_evs"
@@ -226,21 +233,15 @@ class HrRfidVending(WebRfidController):
             if 'event' in post_data:
                 t0 = time.time()
                 _logger.debug('Vending: Received=' + str(post_data))
-                ret = parse_event()
+                # A sale that failed is undone whole: no money moves for it.
+                with request.env.cr.savepoint():
+                    ret = parse_event()
                 t1 = time.time()
                 _logger.debug('Took %2.03f time to form response=%s' % ((t1 - t0), str(ret)))
             else:
                 ret = ret_super()
 
             return ret
-        except (KeyError, exceptions.UserError, exceptions.AccessError, exceptions.AccessDenied,
-                exceptions.MissingError, exceptions.ValidationError,
-                psycopg2.DataError, ValueError) as __:
-            # commented DeferredException ^
-            webstack_id.sys_event(error_description=traceback.format_exc(),
-                                   input_json=json.dumps(post_data))
-            _logger.debug('Vending: Caught an exception, returning status=500 and creating a system event')
-            return {'status': 500}
         except BadTimeException:
             t = post_data['event']['date'] + ' ' + post_data['event']['time']
             ev_num = str(post_data['event']['event_n'])
@@ -250,3 +251,15 @@ class HrRfidVending(WebRfidController):
                                input_json=json.dumps(post_data))
             _logger.debug('Caught a time error, returning status=200 and creating a system event')
             return {'status': 200}
+        except polimex.RUN_AGAIN_ERRORS:
+            raise
+        except Exception:
+            # The event is not read again: it may be what the error is about.
+            machine = webstack_id.controllers.filtered(
+                lambda controller: controller.ctrl_id == (post_data.get('event') or {}).get('id'))
+            webstack_id.report_sys_ev(traceback.format_exc(), controller_id=machine, sys_ev_dict={
+                'timestamp': fields.Datetime.now(),
+                'input_js': json.dumps(post_data),
+            })
+            _logger.exception('Vending: a sale could not be handled, a system event says why')
+            return {'status': 500}
