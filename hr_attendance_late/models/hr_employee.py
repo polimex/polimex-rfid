@@ -1,15 +1,28 @@
 # -*- coding: utf-8 -*-
-from collections import defaultdict
-from dateutil.rrule import rrule, DAILY
+import logging
+from collections import defaultdict, namedtuple
+from datetime import datetime, time, timedelta
+
+from pytz import UTC, timezone
 
 from odoo import api, fields, models
-from datetime import datetime, timedelta, time, date
-from pytz import timezone, UTC
-import logging
-
 from odoo.tools import float_compare
 
 _logger = logging.getLogger(__name__)
+
+A_MINUTE = 1 / 60  # in hours: a calendar row typed until 23:59 reaches midnight
+# On a calendar whose rows are shifts, two rows that meet at midnight are one
+# shift up to this many hours (22-24 and 0-6, 18-24 and 0-6); longer, they are
+# two shifts that follow one another (16-24 and 0-8).
+A_SHIFT_ON_TWO_ROWS_IS_UP_TO = 12
+# Whoever comes for a shift that begins at midnight badges the evening before.
+# Up to this long before midnight they are early for it; earlier, it is a stay
+# of the evening. An hour is what other systems give an early arrival.
+EARLY_FOR_MIDNIGHT_MINUTES = 60
+
+# A shift over midnight: its first and its last moment, naive UTC, and its
+# calendar rows on either side of that midnight.
+NightShift = namedtuple('NightShift', ('begins', 'ends', 'evening_rows', 'morning_rows'))
 
 
 class HrEmployee(models.Model):
@@ -35,34 +48,234 @@ class HrEmployee(models.Model):
                         if end1 and end2 and start1 <= end2 and start2 <= end1]
         return intersection
 
-    def _line_to_tz_datetime(self, for_date, line, tz):
-        """Convert resource calendar line to UTC datetime range."""
-        ht = line.hour_to
-        dt = for_date
-        if float_compare(ht, 24.00, 2) == 0:
-            ht = 0.0
-            dt = for_date + timedelta(days=1)
+    def _schedule_tz(self):
+        """The zone the days of this person are read in: the one of their
+        calendar, and their own where they have none."""
+        self.ensure_one()
+        return timezone(self.resource_calendar_id.tz or self._get_tz())
+
+    def _schedule_moment(self, day, hour):
+        """That hour of a day on the wall, as naive UTC; 24 is the midnight it ends with, -1 an hour before it."""
+        self.ensure_one()
+        wall = datetime.combine(day, time.min) + timedelta(minutes=round(hour * 60))
+        return self._schedule_tz().localize(wall).astimezone(UTC).replace(tzinfo=None)
+
+    def _schedule_day(self, moment):
+        """The date a moment (naive UTC) has on the wall."""
+        self.ensure_one()
+        return UTC.localize(moment).astimezone(self._schedule_tz()).date()
+
+    def _schedule_rows(self, day):
+        """The calendar rows of a day, in the calendar's own order: of its
+        weekday, and on a two-week calendar of its week."""
+        self.ensure_one()
+        calendar = self.resource_calendar_id
+        rows = calendar.attendance_ids.filtered(
+            lambda row: row.dayofweek == str(day.weekday()) and not row.display_type)
+        if calendar.two_weeks_calendar:
+            week = str(rows.get_week_type(day))
+            rows = rows.filtered(lambda row: row.week_type == week)
+        return rows
+
+    def _timed_rows(self, day):
+        """Those of them that last, by the clock."""
+        return self._schedule_rows(day).filtered(lambda row: row.hour_from < row.hour_to).sorted('hour_from')
+
+    def _rows_at_midnight(self, evening):
+        """The calendar rows that reach the midnight after a day, and those that begin at it."""
+        self.ensure_one()
+        before, after = self._timed_rows(evening), self._timed_rows(evening + timedelta(days=1))
         return (
-            tz.localize(
-                datetime.combine(for_date,
-                                 time(hour=int(line.hour_from),
-                                      minute=int((line.hour_from % 1) * 60)))).astimezone(UTC).replace(tzinfo=None),
-            tz.localize(
-                datetime.combine(dt,
-                                 time(hour=int(ht),
-                                      minute=int((ht % 1) * 60)))).astimezone(UTC).replace(tzinfo=None)
-        )
+            before.filtered(lambda row: float_compare(24 - row.hour_to, A_MINUTE, 2) <= 0),
+            after.filtered(lambda row: not row.hour_from))
 
-    def _convert_day_period_to_utc(self, day_period, tz, for_date):
-        """Convert day period tuple to UTC time tuple."""
-        start_time_local = datetime.combine(for_date, day_period[0])
-        end_time_local = datetime.combine(for_date, day_period[1])
+    def _night_shift_from(self, evening):
+        """The shift that begins on a day and runs through the midnight after it.
 
-        start_time_utc = tz.localize(start_time_local).astimezone(UTC)
-        end_time_utc = tz.localize(end_time_local).astimezone(UTC)
+        A calendar row cannot run past midnight, so ten at night to six is
+        entered as two: until 24:00 (or 23:59) and from 00:00 of the next day.
+        The rows that go straight on from one another around that midnight are
+        one shift, of the day it began.
 
-        day_period_utc = (start_time_utc.time(), end_time_utc.time())
-        return day_period_utc
+        Where every row is a shift of its own (Daily Ranges Are Shifts), only
+        the two rows that meet at midnight are joined, and only up to
+        A_SHIFT_ON_TWO_ROWS_IS_UP_TO hours: longer, they are two shifts.
+
+        :param evening: date
+        :return: NightShift; None when nothing runs through that midnight, or
+                 when the work has been going on since the midnight before or
+                 goes on until the next one - it has no night to speak of.
+        """
+        self.ensure_one()
+        until_midnight, from_midnight = self._rows_at_midnight(evening)
+        if not until_midnight or not from_midnight:
+            return None
+        if self.resource_calendar_id.daily_ranges_are_shifts:
+            before, after = until_midnight[-1], from_midnight[0]
+            begins, ends = before.hour_from, after.hour_to
+            if 24 - begins + ends > A_SHIFT_ON_TWO_ROWS_IS_UP_TO:
+                return None
+        else:
+            def goes_on(stop, start):
+                return float_compare(start - stop, A_MINUTE, 2) <= 0
+
+            before, after = self._timed_rows(evening), self._timed_rows(evening + timedelta(days=1))
+            begins, ends = 24, 0
+            for row in reversed(before):
+                if goes_on(row.hour_to, begins):
+                    begins = min(begins, row.hour_from)
+            for row in after:
+                if goes_on(ends, row.hour_from):
+                    ends = max(ends, row.hour_to)
+            if not begins or goes_on(ends, 24):
+                return None
+            before = before.filtered(lambda row: row.hour_from >= begins)
+            after = after.filtered(lambda row: row.hour_to <= ends)
+        return NightShift(
+            self._schedule_moment(evening, begins),
+            self._schedule_moment(evening + timedelta(days=1), ends),
+            before, after)
+
+    def _is_early_for_midnight(self, moment, day):
+        """Whether a stay that began late on a day is for the shift from the next midnight.
+
+        Not where a night shift runs through that midnight: the stay is of
+        that night. Nor for whoever is still on the shift that ends at it
+        (_was_there_most) and only badged again. Nor where the work never stops: there nobody is
+        early for anything.
+
+        :param moment: naive UTC datetime
+        :param day: the date that moment has on the wall
+        """
+        self.ensure_one()
+        if self._schedule_moment(day, 24) - moment > timedelta(minutes=EARLY_FOR_MIDNIGHT_MINUTES):
+            return False
+        until_midnight, from_midnight = self._rows_at_midnight(day)
+        if not from_midnight or self._night_shift_from(day):
+            return False
+        if not until_midnight:
+            return True
+        begins = min(until_midnight.mapped('hour_from'))
+        if not begins or not self.resource_calendar_id.daily_ranges_are_shifts:
+            return False
+        began = self._schedule_moment(day, begins)
+        stays = self.env['hr.attendance'].search([
+            ('employee_id', '=', self.id),
+            ('check_in', '<', moment),
+            '|', ('check_out', '=', False), ('check_out', '>', began),
+        ], order='check_in')
+        if stays and self._working_day_of(stays[-1].check_in) > day:
+            # Already here for the shift from midnight, only badging again.
+            return True
+        return not self._was_there_most(stays, began, moment)
+
+    @api.model
+    def _was_there_most(self, stays, began, moment):
+        """Whether these stays fill most of a shift since the person came on it.
+
+        :param stays: hr.attendance in the order they began, all of them on the shift
+        :param began: naive UTC datetime, the beginning of the shift
+        :param moment: naive UTC datetime until which it is asked
+        """
+        if not stays:
+            return False
+        came = max(began, stays[0].check_in)
+        there = sum(
+            (min(stay.check_out or moment, moment) - max(stay.check_in, began) for stay in stays),
+            timedelta())
+        return there * 2 > moment - came
+
+    def _working_day_of(self, moment):
+        """The day a stay that began at a moment is counted on, whole.
+
+        The day on the wall (_schedule_tz) - except inside last evening's
+        night shift, which is of the evening it began, and shortly before a
+        shift that begins at midnight, which is of the next day
+        (_is_early_for_midnight).
+
+        Where every row of the schedule is a shift, the next one may begin as
+        the night one ends. Whoever has been there for most of the night since
+        they came is still on it; anybody else is on the shift whose beginning
+        is nearer - ten minutes before the morning one is early for it.
+
+        :param moment: naive UTC datetime
+        :return: date
+        """
+        self.ensure_one()
+        day = self._schedule_day(moment)
+        evening = day - timedelta(days=1)
+        night = self._night_shift_from(evening)
+        if not night or moment >= night.ends:
+            return day + timedelta(days=1) if self._is_early_for_midnight(moment, day) else day
+        if not self.resource_calendar_id.daily_ranges_are_shifts:
+            return evening
+        stays = self.env['hr.attendance'].search([
+            ('employee_id', '=', self.id),
+            ('check_in', '<', moment),
+            ('check_out', '>', night.begins),
+        ], order='check_in')
+        if stays:
+            last = stays[-1].check_in
+            if last >= self._schedule_moment(day, 0) and self._working_day_of(last) == day:
+                # Already here for the morning, only badging again.
+                return day
+            if self._was_there_most(stays, night.begins, moment):
+                return evening
+        # Nearer than the beginning of the night is the next shift of the day,
+        # where there is one. What begins at midnight is the night, also when
+        # it is entered twice.
+        later = self._timed_rows(day).filtered('hour_from') - night.morning_rows
+        if later and self._schedule_moment(day, later[0].hour_from) - moment < moment - night.begins:
+            return day
+        return evening
+
+    def _stays_of_working_days(self, from_day, to_day):
+        """The attendances of each of these days, in the order they began.
+
+        :return: dict {date: hr.attendance}; it may hold the days next to them
+        """
+        self.ensure_one()
+        stays = defaultdict(self.env['hr.attendance'].browse)
+        # An hour before: early for a shift from midnight. A day more: the
+        # night of the last day is entered after its midnight.
+        for stay in self.env['hr.attendance'].search([
+            ('employee_id', '=', self.id),
+            ('check_in', '>=', self._schedule_moment(from_day, -EARLY_FOR_MIDNIGHT_MINUTES / 60)),
+            ('check_in', '<', self._schedule_moment(to_day, 48)),
+        ], order='check_in'):
+            stays[self._working_day_of(stay.check_in)] |= stay
+        return stays
+
+    def _working_day_ranges(self, day):
+        """The schedule of a day with a night shift whole on the day it begins.
+
+        :return: list of (place of the row among those of the day, (start, stop))
+        """
+        self.ensure_one()
+        rows = self._schedule_rows(day)
+        last_night = self._night_shift_from(day - timedelta(days=1))
+        night = self._night_shift_from(day)
+        ranges = [
+            (place, (self._schedule_moment(day, row.hour_from), self._schedule_moment(day, row.hour_to)))
+            for place, row in enumerate(rows)
+            if not last_night or row not in last_night.morning_rows]
+        if night:
+            joined, *later = night.morning_rows
+            next_day = day + timedelta(days=1)
+            place = list(rows).index(night.evening_rows[-1])
+            ranges = [
+                (n, (start, self._schedule_moment(next_day, joined.hour_to)) if n == place else (start, stop))
+                for n, (start, stop) in ranges]
+            ranges += [
+                (place, (self._schedule_moment(next_day, row.hour_from), self._schedule_moment(next_day, row.hour_to)))
+                for row in later]
+            ranges.sort(key=lambda numbered: numbered[1])
+        return ranges
+
+    def _day_period(self, day):
+        """Six in the morning and ten at night of a day, in UTC."""
+        self.ensure_one()
+        return self._schedule_moment(day, 6), self._schedule_moment(day, 22)
 
     def update_extra_attendance_data(self, from_datetime, to_datetime=None, overwrite_existing=False):
         # Validate input dates
@@ -74,12 +287,8 @@ class HrEmployee(models.Model):
 
         for e in self:
             _logger.info('Attendance extra calculation for %s' % e.name)
-            tz = timezone(e.resource_calendar_id.tz) if e.resource_calendar_id.tz else UTC
 
             # Batch prefetch - ONE query for all attendance_extra records in period
-            period_start = datetime.combine(from_datetime, datetime.min.time())
-            period_end = datetime.combine(to_datetime, datetime.max.time())
-
             existing_extras = self.env['hr.attendance.extra'].sudo().search([
                 ('employee_id', '=', e.id),
                 ('for_date', '>=', from_datetime),
@@ -89,23 +298,8 @@ class HrEmployee(models.Model):
             extras_by_date = {extra.for_date: extra for extra in existing_extras}
 
             # Batch prefetch - ONE query for all attendances in period
-            all_attendances = self.env['hr.attendance'].search([
-                ('employee_id', '=', e.id),
-                '|',
-                '&',
-                ('check_in', '>=', period_start),
-                ('check_in', '<=', period_end),
-                '&',
-                ('check_in', '<', period_start),
-                '|',
-                ('check_out', '>=', period_start),
-                ('check_out', '=', False)
-            ], order='check_in')
-
-            # Pre-group calendar lines by weekday (cache)
-            calendar_lines_by_weekday = defaultdict(list)
-            for line in e.resource_calendar_id.attendance_ids:
-                calendar_lines_by_weekday[line.dayofweek].append(line)
+            # A stay belongs whole to the day it began, also past midnight
+            stays_by_day = e._stays_of_working_days(from_datetime, to_datetime)
 
             # Prepare bulk operations
             extras_to_create = []
@@ -120,14 +314,7 @@ class HrEmployee(models.Model):
                     current_date += timedelta(days=1)
                     continue
 
-                # Filter attendances for current date from pre-fetched recordset
-                current_date_start = datetime.combine(current_date, datetime.min.time())
-                current_date_end = datetime.combine(current_date, datetime.max.time())
-
-                attendances = all_attendances.filtered(
-                    lambda a: (a.check_in >= current_date_start and a.check_in < current_date_end) or
-                             (a.check_in < current_date_start and (not a.check_out or a.check_out >= current_date_start))
-                )
+                attendances = stays_by_day[current_date]
 
                 # Process attendances, including those without check_out
                 attendance_ranges = []
@@ -177,10 +364,8 @@ class HrEmployee(models.Model):
                     current_date += timedelta(days=1)
                     continue
 
-                # Use pre-grouped calendar lines
-                weekday = str(current_date.weekday())
-                line_ids = calendar_lines_by_weekday.get(weekday, [])
-                work_time_ranges = [self._line_to_tz_datetime(current_date, line, tz) for line in line_ids]
+                numbered_ranges = e._working_day_ranges(current_date)
+                work_time_ranges = [row_range for _place, row_range in numbered_ranges]
 
                 shift_number = None
                 if e.resource_calendar_id.daily_ranges_are_shifts:
@@ -188,15 +373,16 @@ class HrEmployee(models.Model):
                                            for wr in work_time_ranges]
                     if shift_intersections:
                         max_shift_time = max(shift_intersections)
-                        shift_number = shift_intersections.index(max_shift_time)
-                        work_time_ranges = [work_time_ranges[shift_number]]
+                        shift_number, shift_range = numbered_ranges[shift_intersections.index(max_shift_time)]
+                        work_time_ranges = [shift_range]
 
                 try:
                     att_extra_vals = self.get_work_time_details(
                         for_date=current_date,
                         work_time_ranges=work_time_ranges,
                         attendance_ranges=attendance_ranges,
-                        day_period=self._convert_day_period_to_utc((time(6, 0), time(22, 0)), tz, current_date)
+                        day_periods=[
+                            e._day_period(current_date + timedelta(days=days)) for days in (-1, 0, 1)],
                     )
                 except Exception as ex:
                     _logger.error('ERROR in Attendance extra calculation for %s on date %s: %s' % (e.name, current_date, str(ex)))
@@ -207,10 +393,21 @@ class HrEmployee(models.Model):
 
                 if shift_number is not None:
                     att_extra_vals['shift_number'] = shift_number + 1
+                elif attendance_extra_id and any(attendance_extra_id.mapped('shift_number')):
+                    # The row holds the shift of a schedule that has none now.
+                    att_extra_vals['shift_number'] = 0
                 if att_extra_vals.get('theoretical_work_time', None) is not None and att_extra_vals['theoretical_work_time'] > 20:
-                    att_extra_vals['theoretical_work_time'] = min(att_extra_vals['theoretical_work_time'], e.resource_calendar_id.hours_per_day)
+                    # Rows entered twice or a wrong schedule: the hours of a day of the calendar
+                    # instead. A day and a night on duty may be that long - from its beginning
+                    # to its end, not more.
+                    limit = e.resource_calendar_id.hours_per_day
+                    if e._night_shift_from(current_date):
+                        limit = (max(stop for _start, stop in work_time_ranges)
+                                 - min(start for start, _stop in work_time_ranges)).total_seconds() / 3600
+                    att_extra_vals['theoretical_work_time'] = min(att_extra_vals['theoretical_work_time'], limit)
 
-                if att_extra_vals and (sum(att_extra_vals.values()) - att_extra_vals.get('theoretical_work_time', 0.0)) > 0:
+                # A row that is there is written also when nothing is left to say.
+                if attendance_extra_id or (sum(att_extra_vals.values()) - att_extra_vals.get('theoretical_work_time', 0.0)) > 0:
                     if e.department_id.ignore_early_come_time >= att_extra_vals['early_come_time']:
                         att_extra_vals['early_come_time'] = 0
                     if e.department_id.ignore_late_time >= att_extra_vals['late_time']:
@@ -250,16 +447,13 @@ class HrEmployee(models.Model):
 
     @api.model
     def get_work_time_details(self, for_date, work_time_ranges, attendance_ranges,
-                              day_period=(time(6, 0), time(22, 0))):
+                              day_period=(time(6, 0), time(22, 0)), day_periods=None):
 
         def day_time_intersection():
-            return [
-                (datetime.combine(for_date - timedelta(days=1), day_period[0]),
-                 datetime.combine(for_date - timedelta(days=1), day_period[1])),
-                (datetime.combine(for_date, day_period[0]), datetime.combine(for_date, day_period[1])),
-                (datetime.combine(for_date + timedelta(days=1), day_period[0]),
-                 datetime.combine(for_date + timedelta(days=1), day_period[1])),
-            ]
+            # The day before and the day after too: a stay may reach into them.
+            return day_periods or [
+                tuple(datetime.combine(for_date + timedelta(days=days), clock) for clock in day_period)
+                for days in (-1, 0, 1)]
 
         def day_time(time_ranges):
             if not time_ranges:
@@ -281,7 +475,7 @@ class HrEmployee(models.Model):
 
         def early_leave_time(work_time_ranges, attendance_ranges):
             attendance_ranges = [range for range in attendance_ranges if range[1]]
-            if not attendance_ranges:
+            if not attendance_ranges or not work_time_ranges:
                 return 0
             last_attendance, last_work = (attendance_ranges[-1][1] or attendance_ranges[-1][0]), work_time_ranges[-1][1]
             return max(0, (last_work - last_attendance).total_seconds())
@@ -331,7 +525,8 @@ class HrEmployee(models.Model):
                 formatted_start_time = start_time.strftime('%Y-%m-%d %H:%M')
                 formatted_end_time = end_time.strftime('%Y-%m-%d %H:%M') if end_time else "-"
                 debug_msg += f'{formatted_start_time} - {formatted_end_time}\n'
-            debug_msg += f"Daily period:\n{day_period[0].strftime('%H:%M')} - {day_period[1].strftime('%H:%M')}\n"
+            debug_msg += "Daily period:\n%s\n" % ', '.join(
+                f"{begins} - {ends}" for begins, ends in day_time_intersection())
             _logger.debug(debug_msg)
 
         theoretical_work_time = self._total_time(work_time_ranges)

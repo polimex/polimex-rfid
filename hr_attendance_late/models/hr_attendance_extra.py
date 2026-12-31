@@ -30,7 +30,8 @@ class HrAttendanceExtra(models.Model):
     def _compute_counts(self):
         """Compute attendance count using batch prefetch pattern.
 
-        Optimized to use ONE query instead of N queries when computing for multiple records.
+        One query for all the attendances; on a calendar of shifts one more for
+        each stay that began in or just before a night (hr.employee._working_day_of).
         Pattern: Similar to hr_attendance._update_overtime batch processing.
         """
         if not self:
@@ -46,7 +47,7 @@ class HrAttendanceExtra(models.Model):
         if not valid_records:
             return
 
-        # Batch prefetch - ONE query for all attendances in range
+        # All attendances in range at once
         # Filter out any False values from dates
         dates = [d for d in valid_records.mapped('for_date') if d]
 
@@ -59,14 +60,15 @@ class HrAttendanceExtra(models.Model):
 
         all_attendances = self.env['hr.attendance'].search([
             ('employee_id', 'in', employee_ids),
-            ('check_in', '>=', datetime.combine(min_date, time(0, 0))),
-            ('check_in', '<', datetime.combine(max_date + timedelta(days=1), time(0, 0)))
+            # A day either side: the days are local ones, and a night ends in the next.
+            ('check_in', '>=', datetime.combine(min_date - timedelta(days=1), time(0, 0))),
+            ('check_in', '<', datetime.combine(max_date + timedelta(days=2), time(0, 0)))
         ])
 
-        # Group by (employee_id, date) in memory - O(N) complexity
+        # Group by (employee_id, date) in memory
         counts = defaultdict(int)
         for att in all_attendances:
-            att_date = att.check_in.date()
+            att_date = att.employee_id._working_day_of(att.check_in)
             key = (att.employee_id.id, att_date)
             counts[key] += 1
 
@@ -82,8 +84,7 @@ class HrAttendanceExtra(models.Model):
         self.ensure_one()
         domain = [
             ('employee_id', '=', self.employee_id.id),
-            ('check_in', '>=', datetime.combine(self.for_date, time(0, 0))),
-            ('check_in', '<=', datetime.combine(self.for_date, time(0, 0)) + timedelta(days=1))
+            ('id', 'in', self.employee_id._stays_of_working_days(self.for_date, self.for_date)[self.for_date].ids),
         ]
         res = self.env['ir.actions.act_window']._for_xml_id('hr_attendance.hr_attendance_action')
         res.update(

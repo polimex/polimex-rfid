@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from . import test_a_stay_is_of_the_day_it_began
 from . import test_attendance_calculation
 from . import test_attendance_calculation_simple
 from . import test_attendance_auto_close
