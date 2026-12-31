@@ -327,12 +327,17 @@ class HrRfidWebstack(models.Model):
             return ask(url=f'http://{self.last_ip}{page}', auth=(user, self.module_password or ''), **sent)
 
         response = polimex.ask_as_the_right_user(send, page, self.module_username)
-        if response.status_code == polimex.LOGIN_REFUSED_HTTP_STATUS:
+        if response.status_code != polimex.LOGIN_REFUSED_HTTP_STATUS:
+            return response
+        said = {'reason': response.reason, 'code': response.status_code, 'address': self.last_ip}
+        if self.behind_nat:
+            # Until then the form shows neither the password nor the buttons.
             raise LoginRefused(_(
-                'The module refused the password: %(reason)s(%(code)s). Write the password set on its own page '
-                'at http://%(address)s in "Module Password" on its form in Odoo.',
-                reason=response.reason, code=response.status_code, address=self.last_ip))
-        return response
+                'The module refused the password: %(reason)s(%(code)s). On its form in Odoo switch off "Behind NAT" '
+                'and write the password set on its own page at http://%(address)s in "Module Password".', **said))
+        raise LoginRefused(_(
+            'The module refused the password: %(reason)s(%(code)s). Write the password set on its own page '
+            'at http://%(address)s in "Module Password" on its form in Odoo.', **said))
 
     def _read_config(self, timeout):
         """What the module says of itself. This page never wants a login."""

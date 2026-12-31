@@ -12,7 +12,13 @@ import requests
 
 from odoo.exceptions import UserError, ValidationError
 from odoo.http import serialize_exception
-from odoo.tests.common import HttpCase, TransactionCase, new_test_user, tagged
+from odoo.tests.common import (
+    Form,
+    HttpCase,
+    TransactionCase,
+    new_test_user,
+    tagged,
+)
 
 ADDRESS = "192.0.2.13"
 WEBSTACK = "odoo.addons.hr_rfid.models.hr_rfid_webstack"
@@ -549,6 +555,19 @@ class TestAModuleIsAskedWithItsPassword(TransactionCase):
                     self.assertNotIn("/protect/config.htm", self._done_by(module))
                     self.assertEqual(module.pages()[-1][1], 401)
                     self.assertEqual(self.gate.key, "1A2B")
+
+    def test_behind_nat_the_person_reads_how_to_see_the_password_first(self):
+        """The restart is offered behind NAT too, and the password is not."""
+        self.gate.behind_nat = True
+        form = Form(self.gate)
+        self.assertTrue(form._get_modifier("module_password", "invisible"))
+        form.behind_nat = False
+        self.assertFalse(form._get_modifier("module_password", "invisible"))
+        with self.assertRaises(ValidationError) as caught:
+            self._with(Module({"admin": "another"}), self.gate.reboot_cmd)
+        said = str(caught.exception)
+        self.assertIn(ADDRESS, said)
+        self.assertIn('in "Module Password"', said.split('"Behind NAT"')[1])
 
     def _done_by(self, module):
         return [page for page, status in module.pages() if status == 200]

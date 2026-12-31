@@ -7449,6 +7449,16 @@ msgstr ""
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 #, python-format
 msgid ""
+"The module refused the password: %(reason)s(%(code)s). On its form in Odoo "
+"switch off \"Behind NAT\" and write the password set on its own page at "
+"http://%(address)s in \"Module Password\"."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#, python-format
+msgid ""
 "The module refused the password: %(reason)s(%(code)s). Write the password "
 "set on its own page at http://%(address)s in \"Module Password\" on its form"
 " in Odoo."
