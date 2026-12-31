@@ -10,6 +10,7 @@ class ResourceCalendar(models.Model):
         help="""Treat each daily time range as a separate shift for attendance calculations.
         
         • When enabled: Each time range (e.g., 9-12, 13-17) is considered a separate shift
+        • Night shift: Two ranges that meet at midnight (e.g., 22-24 and 0-6 of the next day) are one shift, up to 12 hours
         • When disabled: All time ranges for a day are treated as one continuous work period
         • Effect: Affects overtime and break calculations
         
