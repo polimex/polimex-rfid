@@ -117,6 +117,7 @@ class HrRfidCommands(models.Model):
         ('24', _('Internal Error, Try Again (WebSDK)')),
         ('30', _('No response from the Module')),
         ('31', _('Incorrect Data Response')),
+        (polimex.ERROR_MODULE_NOT_ACTIVE, _('Not Sent: the Module Is Not Active in Odoo')),
     ]
 
     error_codes = list(map(lambda a: a[0], errors))
@@ -380,6 +381,47 @@ class HrRfidCommands(models.Model):
                 total_deleted,
                 exc_info=True
             )
+
+    def _why_not_carried_out(self):
+        """Why the command a person gave at a button is not carried out.
+
+        :return: (whether it surely was not, a sentence for that person), or
+            nothing when it was carried out
+        """
+        self.ensure_one()
+        if self.status == 'Success':
+            return None
+        if not self.webstack_id.active:
+            return True, _('The module is not active in Odoo, so the command is not sent. Activate the module.')
+        if self.status == 'Failure':
+            if self.error in polimex.ERRORS_OUTCOME_UNKNOWN:
+                return False, _('No good answer came from the controller, so it is not known what it did. Check on the spot.')
+            return True, _('The controller did not carry out the command.')
+        if self.error == '20':
+            return False, _('The controller does not answer the module. The command is given to it again when the module gets in touch. Check on the spot.')
+        if self.webstack_id.behind_nat:
+            return False, _('The command waits for the module to get in touch.')
+        return False, _('The module did not confirm the command. The command waits for the module to get in touch.')
+
+    def _surely_not_carried_out(self):
+        undone = self._why_not_carried_out()
+        return bool(undone and undone[0])
+
+    @api.model
+    def _what_is_not_carried_out(self, named_commands):
+        """What to tell the person who gave several commands at once.
+
+        :param named_commands: pairs of a name and the command given to it
+        :return: a sentence for every reason with the names it is about; empty
+            when all are carried out
+        """
+        names_by_reason = {}
+        for name, command in named_commands:
+            undone = command._why_not_carried_out()
+            if undone:
+                names_by_reason.setdefault(undone[1], []).append(name)
+        return ' '.join(
+            '%s: %s' % (', '.join(names), reason) for reason, names in names_by_reason.items())
 
     def resend_action(self):
         over = self.filtered(lambda cmd: cmd.status in ['Failure', 'Process'])

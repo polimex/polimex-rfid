@@ -27,3 +27,10 @@ from . import test_a_refused_module_keeps_its_events
 from . import test_a_failed_event_stays_in_the_controller
 from . import test_a_100_2_module_is_handled_like_a_100_1
 from . import test_every_door_opens_in_an_emergency
+from . import test_a_refused_module_is_seen
+from . import test_a_module_is_asked_with_its_password
+from . import test_a_module_is_added_once
+from . import test_access_given_through_the_api
+from . import test_what_a_direct_command_leaves
+from . import test_the_filters_of_the_cards
+from . import test_the_badge_goes_by_mail

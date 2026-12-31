@@ -554,8 +554,7 @@ class HrRfidController(models.Model):
     def _inverse_emergency_state(self):
         for c in self.with_user(SUPERUSER_ID):
             if c.emergency_state != 'hard':
-                c.change_output_state(99, c.emergency_state == 'soft' and 1 or 0)
-                c._update_input_state(14, c.emergency_state == 'soft' and 1 or 0)
+                c._command_the_emergency(c.emergency_state == 'soft' and 1 or 0)
 
     @api.depends('mode')
     def _compute_controller_mode(self):
@@ -601,15 +600,92 @@ class HrRfidController(models.Model):
     @api.depends('output_states')
     def _compute_siren_state(self):
         for c in self:
-            siren_out = (c.alarm_lines == 1) and 4 or 10
-            c.siren_state = c._get_output_state(siren_out)
+            c.siren_state = c._get_output_state(c._siren_output())
+
+    def _siren_output(self):
+        self.ensure_one()
+        return 4 if self.alarm_lines == 1 else 10
+
+    def _switch_for_a_person(self, output, state, time):
+        """Switch an output for somebody who pressed a button and waits.
+
+        :return: the command
+        """
+        command = self.change_output_state(output, state, time)
+        if command.status == 'Wait' and not self.sudo().webstack_id.active:
+            # A door must not move on the day the module is activated; neither
+            # by the "off" that some controllers are given before an "on".
+            self.env['hr.rfid.command'].sudo().search([
+                ('controller_id', '=', self.id),
+                ('cmd', '=', 'DB'),
+                ('status', '=', 'Wait'),
+                ('cmd_data', '=like', command.cmd_data[:2] + '%'),
+            ]).write({
+                'status': 'Failure',
+                'error': polimex.ERROR_MODULE_NOT_ACTIVE,
+                'ex_timestamp': fields.Datetime.now(),
+            })
+        return command
+
+    def _switch_and_remember(self, output, state):
+        """Switch an output for good and keep that it is so, unless it surely
+        was not done.
+
+        :return: the command
+        """
+        command = self._switch_for_a_person(output, state, 99)
+        if not command._surely_not_carried_out():
+            self._update_output_state(output, state)
+        return command
+
+    def _emergency_is_not_confirmed(self):
+        """Whether nobody knows if the doors did what they were told last."""
+        self.ensure_one()
+        last = self.env['hr.rfid.command'].sudo().search([
+            ('controller_id', '=', self.id), ('cmd', '=', 'DB'), ('cmd_data', '=like', '63%'),
+        ], order='id desc', limit=1)
+        return bool(last) and last.status != 'Success' and not last._surely_not_carried_out()
+
+    def _command_the_emergency(self, state):
+        """Open all doors in an emergency (1) or end it (0).
+
+        :return: pairs of the name of a controller and the command given to it
+        """
+        commands = []
+        for c in self:
+            command = c._switch_for_a_person(99, state, 0)
+            if not command._surely_not_carried_out():
+                c._update_input_state(14, state)
+            commands.append((c.name, command))
+        return commands
+
+    def _command_the_sirens(self, state):
+        """Switch the sirens on (1) or off (0).
+
+        :return: what the person who pressed the button is told
+        """
+        if not self:
+            return self.balloon_warning(
+                title=_('Nothing was switched'),
+                message=_('No controller is set here.'),
+            )
+        said = self.env['hr.rfid.command']._what_is_not_carried_out(
+            [(c.name, c._switch_and_remember(c._siren_output(), state)) for c in self])
+        if said:
+            return self.balloon_warning_sticky(title=_('Not every siren confirmed'), message=said)
+        return self.balloon_success(
+            title=_('Siren Control'),
+            message=_('Siren turned On successful') if state else _('Siren turned Off successful'),
+        )
 
     def _set_siren_state(self):
         for c in self:
-            siren_out = (c.alarm_lines == 1) and 4 or 10
-            if not self.env.context.get('no_output', False):
-                c.change_output_state(siren_out, int(c.siren_state), 99)
-            c._update_output_state(siren_out, c.siren_state)
+            if self.env.context.get('no_output', False):
+                c._update_output_state(c._siren_output(), c.siren_state)
+            else:
+                c._switch_and_remember(c._siren_output(), int(c.siren_state))
+                # Shown as it is now, not as it was asked for.
+                c.invalidate_cache(['siren_state'], c.ids)
 
     @api.depends('hw_version')
     def _compute_default_io_table(self):
@@ -958,12 +1034,15 @@ class HrRfidController(models.Model):
         Output Number from 1
         State 0 or 1, True or False
         '''
+        # One bit per output; the column holds outputs 1-31.
+        if not 1 <= output_number <= 31:
+            return
+        bit = 1 << (output_number - 1)
         for c in self.with_user(SUPERUSER_ID):
             if state:  # !=0
-                if c.output_states and (2 ** (output_number - 1)) != (2 ** (output_number - 1)):
-                    c.output_states += (2 ** (output_number - 1))
-            elif c.output_states and (2 ** (output_number - 1)) == (2 ** (output_number - 1)):
-                c.output_states -= (2 ** (output_number - 1))
+                c.output_states |= bit
+            else:
+                c.output_states &= ~bit
 
     def convert_int_to_cmd_data_for_output_control(self, data):
         self.ensure_one()
@@ -1167,8 +1246,11 @@ class HrRfidController(models.Model):
                     and not self.env.context.get('rfid_only_queue')):
                 try:
                     c.webstack_id.direct_execute({}, c)
-                except Exception as e:
-                    pass  # the exception have to be logged before
+                except polimex.RUN_AGAIN_ERRORS:
+                    # The transaction is broken: Odoo starts it again.
+                    raise
+                except Exception:
+                    _logger.exception('Command %s to module %s failed', c.id, c.webstack_id.serial)
 
         return commands
 
@@ -1228,7 +1310,7 @@ class HrRfidController(models.Model):
         sender = self.with_user(SUPERUSER_ID)
         if self._still_counts_when_told_to_stay_on(out_number, cmd_data):
             sender._base_command('DB', cmd_data[:2] + polimex.OUTPUT_OFF_BEFORE_ON)
-        sender._base_command('DB', cmd_data)
+        return sender._base_command('DB', cmd_data)
 
     def read_controller_information_cmd(self):
         return self._base_command('F0')

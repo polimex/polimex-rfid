@@ -6,6 +6,7 @@ import uuid
 
 from odoo import fields
 from odoo.addons.hr_rfid.tests.controller import RFIDController
+from odoo.addons.rfid_service_base.tests.test_services import AtNoon
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import HttpCase, tagged, Form
 from odoo.tools.safe_eval import pytz
@@ -17,7 +18,7 @@ _logger = logging.getLogger(__name__)
 
 
 @tagged('rfid_service')
-class RFIDServicesComplete(RFIDController, HttpCase):
+class RFIDServicesComplete(AtNoon, RFIDController, HttpCase):
     """Complete test coverage for rfid_service_base module"""
 
     def setUp(self):
@@ -142,15 +143,27 @@ class RFIDServicesComplete(RFIDController, HttpCase):
         # 2. Progress state (current)
         sale_current = self._create_service_sale(
             self.test_partner_2, service,
-            start_offset_days=0, end_offset_days=5
+            start_offset_days=0, end_offset_days=4
         )
         self.assertEqual(sale_current.state, 'progress')
         
-        # 3. Finished state (past)
+        # 3. A period that is over is not sold
+        with self.assertRaises(UserError) as cm:
+            self._create_service_sale(
+                self.test_partner_2, service,
+                start_offset_days=-10, end_offset_days=-5
+            )
+        self.assertIn('finish in the past', str(cm.exception))
+
+        # Finished state (a sale whose dates have passed)
         sale_past = self._create_service_sale(
             self.test_partner_2, service,
-            start_offset_days=-10, end_offset_days=-5
+            start_offset_days=12, end_offset_days=15
         )
+        sale_past.write({
+            'start_date': fields.Datetime.now() - timedelta(days=10),
+            'end_date': fields.Datetime.now() - timedelta(days=5),
+        })
         self.assertEqual(sale_past.state, 'finished')
         
         # 4. Test extend service
@@ -162,8 +175,10 @@ class RFIDServicesComplete(RFIDController, HttpCase):
         self.assertEqual(action['domain'], [('partner_id', '=', self.test_partner_2.id)])
         
         # 6. Test email card (no email)
-        with self.assertRaises(UserError):
+        self.test_partner_2.email = False
+        with self.assertRaises(UserError) as cm:
             sale_current.email_card()
+        self.assertIn('Please fill the Customer e-mail', str(cm.exception))
             
         # 7. Test email card (with email)
         self.test_partner_2.email = 'test@example.com'
@@ -223,6 +238,7 @@ class RFIDServicesComplete(RFIDController, HttpCase):
         # Test 2: Reuse existing card
         existing_card = self.env['hr.rfid.card'].create({
             'number': '1111222233',
+            'company_id': self.test_company_id,
             'card_type': service.card_type.id,
             'contact_id': self.test_partner.id,
         })
@@ -233,26 +249,33 @@ class RFIDServicesComplete(RFIDController, HttpCase):
             default_partner_id=self.test_partner_2.id,
         ).create({})
         
-        wizard2._gen_partner()
-        # Card should be reassigned
+        # A card its holder still enters with is not taken from them
+        with self.assertRaises(UserError) as cm:
+            wizard2._gen_partner(wizard2.partner_id)
+        self.assertIn('is already used by partner', str(cm.exception))
+        self.assertEqual(existing_card.contact_id, self.test_partner)
+
+        # Card stopped by hand should be reassigned
+        existing_card.active = False
+        wizard2._gen_partner(wizard2.partner_id)
         self.assertEqual(existing_card.contact_id, self.test_partner_2)
         
         # Test 3: Validation errors
         wizard3 = self.env['rfid.service.sale.wiz'].with_context(
             default_service_id=service.id,
-        ).create({})
+        ).create({'card_number': ''})
         
         # No card number
         with self.assertRaises(UserError) as cm:
             wizard3.write_card()
-        self.assertIn('enter Card Number', str(cm.exception))
+        self.assertIn('Please scan a card', str(cm.exception))
         
         # Past end date
         wizard3.card_number = '4444555566'
         wizard3.end_date = fields.Datetime.now() - timedelta(days=1)
         with self.assertRaises(UserError) as cm:
             wizard3.write_card()
-        self.assertIn('past date', str(cm.exception))
+        self.assertIn('finish in the past', str(cm.exception))
         
         # No doors in access group
         service_no_doors = self._create_test_service()
@@ -265,7 +288,7 @@ class RFIDServicesComplete(RFIDController, HttpCase):
         
         with self.assertRaises(UserError) as cm:
             wizard4.write_card()
-        self.assertIn('No doors configured', str(cm.exception))
+        self.assertIn('no any doors', str(cm.exception))
         
     def test_rfid_service_sale_fix_partner(self):
         """Test fix_partner method scenarios"""
@@ -288,40 +311,39 @@ class RFIDServicesComplete(RFIDController, HttpCase):
         sale.fix_partner()
         self.assertEqual(sale.partner_id, self.test_partner_2)
         
-        # Scenario 2: Update card reference
+        # Scenario 2: Sale with partner but without card, and the card has no
+        # reference, so its name is its number
         card2 = self.env['hr.rfid.card'].create({
             'number': '5552223334',
-            'name': '5552223334',  # Same as number
             'card_type': service.card_type.id,
-            'contact_id': self.test_partner.id,
+            'contact_id': self.test_partner_child.id,
         })
+        self.assertEqual(card2.name, card2.number)
         
         sale2 = self.env['rfid.service.sale'].create({
             'name': 'SALE/001',
             'service_id': service.id,
             'start_date': fields.Datetime.now(),
             'end_date': fields.Datetime.now() + timedelta(days=1),
-            'card_id': card2.id,
-            'partner_id': self.test_partner.id,
+            'partner_id': self.test_partner_child.id,
         })
         
         sale2.fix_partner()
-        # Card reference should be updated when name differs from number
-        if card2.name == card2.number:
-            self.assertEqual(card2.card_reference, 'SALE/001')
+        self.assertEqual(sale2.card_id, card2)
+        self.assertEqual(card2.card_reference, 'SALE/001')
         
     def test_rfid_service_overlap_validation_complete(self):
         """Test comprehensive overlap validation"""
+        self._end_the_standing_access()
         service = self._create_test_service()
         
-        # Create base sale
-        base_start = fields.Datetime.now()
-        base_end = base_start + timedelta(days=10)
-        
+        # Create base sale, far enough ahead for the periods before it to be sold too
         sale1 = self._create_service_sale(
             self.test_partner, service,
-            start_offset_days=0, end_offset_days=10
+            start_offset_days=20, end_offset_days=30
         )
+        base_start = sale1.start_date
+        self.assertEqual(sale1.end_date, base_start + timedelta(days=10))
         
         # Test all overlap scenarios
         test_cases = [
@@ -336,8 +358,8 @@ class RFIDServicesComplete(RFIDController, HttpCase):
             (-10, -5, False, "Completely before"),
         ]
         
-        for start_offset, end_offset, should_fail, description in test_cases:
-            card_number = f'99{start_offset:02d}{end_offset:02d}0000'
+        for number, (start_offset, end_offset, should_fail, description) in enumerate(test_cases):
+            card_number = f'99{number:08d}'
             wizard = self.env['rfid.service.sale.wiz'].with_context(
                 default_service_id=service.id,
                 default_card_number=card_number,
@@ -348,14 +370,16 @@ class RFIDServicesComplete(RFIDController, HttpCase):
             wizard.end_date = base_start + timedelta(days=end_offset)
             
             if should_fail:
-                with self.assertRaises(UserError, msg=f"Should fail: {description}"):
+                with self.assertRaises(UserError, msg=f"Should fail: {description}") as cm:
                     wizard.write_card()
+                self.assertIn('already has a service for this period', str(cm.exception), description)
             else:
                 wizard.write_card()  # Should succeed
                 # Clean up for next test
                 sale = self.env['rfid.service.sale'].search([
                     ('card_id.number', '=', card_number)
                 ])
+                self.assertEqual(len(sale), 1, description)
                 sale.unlink()
                 
     # ===== RES.PARTNER TESTS =====
@@ -374,7 +398,7 @@ class RFIDServicesComplete(RFIDController, HttpCase):
         # Test action_rfid_sales
         action = self.test_partner_2.action_rfid_sales()
         self.assertEqual(action['res_model'], 'rfid.service.sale')
-        self.assertEqual(action['domain'], [('partner_id', 'in', [self.test_partner_2.id])])
+        self.assertEqual(action['domain'], [('partner_id', '=', self.test_partner_2.id)])
         
         # Test button_doors_list
         door = self._create_test_door()
@@ -412,7 +436,7 @@ class RFIDServicesComplete(RFIDController, HttpCase):
         self.assertIn(door1, doors)
         self.assertIn(door2, doors)
         
-        doors = self.test_partner.get_doors(excluding_acc_gr=self.test_ag_partner_1)
+        doors = self.test_partner.get_doors(excluding_acc_grs=self.test_ag_partner_1)
         self.assertFalse(doors)
         
         ag2 = self.env['hr.rfid.access.group'].create({
@@ -420,9 +444,10 @@ class RFIDServicesComplete(RFIDController, HttpCase):
             'company_id': self.test_company_id,
         })
         ag2.add_doors(door1)
-        self.test_partner.add_acc_gr(ag2)
         
-        doors = self.test_partner.get_doors(including_acc_gr=ag2)
+        # In the place of the access group of the partner, one they do not have
+        doors = self.test_partner.get_doors(
+            excluding_acc_grs=self.test_ag_partner_1, including_acc_grs=ag2)
         self.assertIn(door1, doors)
         self.assertNotIn(door2, doors)
         
@@ -437,7 +462,10 @@ class RFIDServicesComplete(RFIDController, HttpCase):
         with self.assertRaises(ValidationError):
             self.test_partner_2.hr_rfid_pin_code = '123'
             
-        self.test_partner_2.hr_rfid_pin_code = ''  # Should be allowed
+        # Four zeroes mean that the contact has no PIN, an empty one is refused
+        with self.assertRaises(ValidationError):
+            self.test_partner_2.hr_rfid_pin_code = ''
+        self.test_partner_2.hr_rfid_pin_code = '0000'
         
         # Test PIN change tracking
         card = self.env['hr.rfid.card'].create({
@@ -468,61 +496,56 @@ class RFIDServicesComplete(RFIDController, HttpCase):
         )
         self.assertTrue(card)
         
-        # Test add_access_group with visits
+    def test_res_partner_access_group_with_visits(self):
+        """An access group is given with the number of visits it allows"""
         ag = self.env['hr.rfid.access.group'].create({
             'name': f'Visit AG {self.unique_suffix}',
             'company_id': self.test_company_id,
         })
         
-        self.test_partner_2.add_access_group(
-            ag,
-            visits_counting=True,
-            permitted_visits=5,
-            visits_counter=2
-        )
+        self.test_partner_2.add_access_group(ag.id, visits=5)
         
         ag_rel = self.test_partner_2.hr_rfid_access_group_ids.filtered(
             lambda r: r.access_group_id == ag
         )
         self.assertTrue(ag_rel.visits_counting)
         self.assertEqual(ag_rel.permitted_visits, 5)
-        self.assertEqual(ag_rel.visits_counter, 2)
+        self.assertEqual(ag_rel.visits_counter, 0)
         
     def test_res_partner_generate_and_cascade(self):
         """Test partner generation and cascade operations"""
         # Test generate_partner with new partner
-        partner_data = {
-            'name': f'Generated Partner {self.unique_suffix}',
-            'email': f'generated_{self.unique_suffix}@test.com',
-            'phone': '+359888999000',
-        }
         card_number = '1122334455'
+        until = fields.Datetime.now() + timedelta(days=1)
         
-        partner = self.env['res.partner'].generate_partner(
-            partner_data=partner_data,
-            card_numbers=[card_number],
-            contact_ids=[],
-            access_groups=[self.test_ag_partner_1],
-            card_type=self.env.ref('hr_rfid.hr_rfid_card_type_barcode')
+        partner = self.env['res.partner'].with_context(deactivate_on=until).generate_partner(
+            'Generated Partner',
+            card_number=card_number,
+            access_group_id=self.test_ag_partner_1,
         )
         
-        self.assertEqual(partner.name, partner_data['name'])
+        self.assertEqual(partner.name, 'Generated Partner')
         self.assertEqual(len(partner.hr_rfid_card_ids), 1)
         self.assertEqual(partner.hr_rfid_card_ids[0].number, card_number)
+        self.assertEqual(partner.hr_rfid_card_ids[0].deactivate_on, until)
         self.assertEqual(len(partner.hr_rfid_access_group_ids), 1)
+        self.assertEqual(partner.hr_rfid_access_group_ids.expiration, until)
         
-        # Test with existing partner
-        card_number_2 = '5566778899'
-        partner = self.env['res.partner'].generate_partner(
-            partner_data={'name': self.test_partner_2.name},
-            card_numbers=[card_number_2],
-            contact_ids=[self.test_partner_2.id],
-            access_groups=[self.test_ag_partner_1],
-            card_type=self.env.ref('hr_rfid.hr_rfid_card_type_barcode')
+        # Test with a card another partner has: it is kept, and changes hands
+        card = self.env['hr.rfid.card'].create({
+            'number': '5566778899',
+            'card_type': self.env.ref('hr_rfid.hr_rfid_card_type_barcode').id,
+            'contact_id': self.test_partner_2.id,
+        })
+
+        partner = self.env['res.partner'].with_context(deactivate_on=until).generate_partner(
+            'Next Partner',
+            card_number=card.number,
+            unlink_card_if_exsist=False,
         )
         
-        self.assertEqual(partner.id, self.test_partner_2.id)
-        self.assertIn(card_number_2, partner.hr_rfid_card_ids.mapped('number'))
+        self.assertEqual(partner.hr_rfid_card_ids, card)
+        self.assertFalse(self.test_partner_2.hr_rfid_card_ids)
         
         # Test cascade deletion
         test_partner = self.env['res.partner'].create({
@@ -546,30 +569,31 @@ class RFIDServicesComplete(RFIDController, HttpCase):
     def test_res_partner_mrz_decoding(self):
         """Test MRZ decoding functionality"""
         # Test valid passport MRZ
-        mrz_data = [
-            "P<BGRBULGARIAN<<IVAN<PETROV<<<<<<<<<<<<<<<",
-            "1234567890BG8010011M2501011<<<<<<<<<<<<<<8"
-        ]
+        # A passport has two lines of 44 characters
+        mrz_data = "\n".join([
+            "P<BGRBULGARIAN<<IVAN<PETROV".ljust(44, "<"),
+            "1234567897BGR8001014M3501017".ljust(44, "<"),
+        ])
         
         result = self.env['res.partner'].decode_mrz(mrz_data)
-        self.assertEqual(result['type'], 'passport')
-        self.assertEqual(result['first_name'], 'IVAN PETROV')
-        self.assertEqual(result['last_name'], 'BULGARIAN')
-        self.assertEqual(result['country'], 'BG')
+        self.assertEqual(result['document_type'], 'P')
+        self.assertEqual(result['first_name'].strip(), 'IVAN PETROV')
+        self.assertEqual(result['last_name'].strip(), 'BULGARIAN')
+        self.assertEqual(result['country_code'], 'BGR')
         
         # Test invalid MRZ
-        with self.assertRaises(ValidationError):
-            self.env['res.partner'].decode_mrz(["INVALID"])
+        with self.assertRaises(ValueError):
+            self.env['res.partner'].decode_mrz("INVALID")
             
-        # Test ID card MRZ (3 lines)
-        id_mrz = [
-            "IDBGR1234567890<<<<<<<<<<<<",
-            "8010011M2501011BULGARIAN<<<<<",
-            "IVAN<PETROV<<<<<<<<<<<<<<<<<<<"
-        ]
+        # Test ID card MRZ (3 lines of 30)
+        id_mrz = "\n".join([
+            "IDBGR1234567897".ljust(30, "<"),
+            "8001014M3501017BGR".ljust(30, "<"),
+            "BULGARIAN<<IVAN<PETROV".ljust(30, "<"),
+        ])
         
         result = self.env['res.partner'].decode_mrz(id_mrz)
-        self.assertEqual(result['type'], 'id')
+        self.assertEqual(result['document_type'], 'I')
         
     def test_res_partner_check_inconsistencies(self):
         """Test timestamp inconsistency checks"""
@@ -600,18 +624,18 @@ class RFIDServicesComplete(RFIDController, HttpCase):
             'name': f'Relay Controller {self.unique_suffix}',
             'ctrl_id': 888,
             'webstack_id': self.test_webstack_10_3_id.id,
-            'hw_version': 10,
-            'mode': 1,  # Relay mode
+            'hw_version': '31',
+            'mode': 3,  # One relay for a card
         })
         
-        door = self.env['hr.rfid.door'].create({
-            'name': 'Relay Door',
-            'number': 1,
+        door, door2 = self.env['hr.rfid.door'].create([{
+            'name': f'Relay Door {number}',
+            'number': number,
             'controller_id': controller.id,
             'card_type': self.env.ref('hr_rfid.hr_rfid_card_type_barcode').id,
-        })
+        } for number in (1, 2)])
         
-        # Create two access groups with same door
+        # Create two access groups, each with one of its doors
         ag1 = self.env['hr.rfid.access.group'].create({
             'name': f'AG Relay 1 {self.unique_suffix}',
             'company_id': self.test_company_id,
@@ -622,15 +646,15 @@ class RFIDServicesComplete(RFIDController, HttpCase):
             'name': f'AG Relay 2 {self.unique_suffix}',
             'company_id': self.test_company_id,
         })
-        ag2.add_doors(door)
+        ag2.add_doors(door2)
         
         # Add first access group
-        self.test_partner_2.add_acc_gr(ag1)
+        self.test_partner_2.write({'hr_rfid_access_group_ids': [(0, 0, {'access_group_id': ag1.id})]})
         
-        # Try to add second - should fail
+        # Try to add second, as on the form of the contact - should fail
         with self.assertRaises(ValidationError) as cm:
-            self.test_partner_2.add_acc_gr(ag2)
-        self.assertIn('Cannot have more than one access group', str(cm.exception))
+            self.test_partner_2.write({'hr_rfid_access_group_ids': [(0, 0, {'access_group_id': ag2.id})]})
+        self.assertIn('cannot give access to multiple doors', str(cm.exception))
         
     # ===== RES.COMPANY TESTS =====
     
@@ -704,6 +728,7 @@ class RFIDServicesComplete(RFIDController, HttpCase):
         
     def test_service_time_calculations(self):
         """Test all time interval calculations"""
+        self.env.user.tz = 'Europe/Sofia'
         test_cases = [
             ('hours', 10, 14, 4),
             ('days', 0, 0, 1),
@@ -723,13 +748,16 @@ class RFIDServicesComplete(RFIDController, HttpCase):
                 default_card_number=f'7777{interval_type[:2]}{start_hour:02d}{end_hour:02d}',
             ).create({})
             
-            start = wizard._calc_start()
-            end = wizard._calc_end()
+            # The hours of a service are those of the customer's clock
+            start = self._in_sofia(wizard._calc_start())
+            end = self._in_sofia(wizard._calc_end())
             
             if interval_type == 'hours':
                 self.assertEqual(start.hour, start_hour)
                 # For hours, end should be on same day
-                self.assertEqual(start.date(), end.date())
+                # (a service whose hours are over for today starts tomorrow)
+                self.assertEqual(self._in_sofia(wizard.start_date).date(), end.date())
+                self.assertEqual(end.hour, end_hour)
             else:
                 # For other intervals, should start at midnight
                 self.assertEqual(start.hour, 0)
@@ -776,6 +804,16 @@ class RFIDServicesComplete(RFIDController, HttpCase):
             'card_type': self.env.ref('hr_rfid.hr_rfid_card_type_barcode').id,
         })
         
+    def _end_the_standing_access(self):
+        """The customer of the base class may enter for ever: nothing can be sold to them."""
+        self.test_partner_ag_rel.write({
+            'activate_on': fields.Datetime.now() - timedelta(days=2),
+            'expiration': fields.Datetime.now() - timedelta(days=1),
+        })
+
+    def _in_sofia(self, moment):
+        return pytz.UTC.localize(moment).astimezone(pytz.timezone('Europe/Sofia'))
+
     def _create_service_sale(self, partner, service, **kwargs):
         """Create service sale via wizard"""
         start_offset = kwargs.get('start_offset_days', 0)
@@ -796,4 +834,4 @@ class RFIDServicesComplete(RFIDController, HttpCase):
         return self.env['rfid.service.sale'].search([
             ('partner_id', '=', partner.id),
             ('service_id', '=', service.id),
-        ], order='create_date desc', limit=1)
+        ], order='id desc', limit=1)  # all are created at one moment here

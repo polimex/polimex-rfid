@@ -120,36 +120,34 @@ class HrRfidCtrlAlarm(models.Model):
 
     # Commands to lines
 
-    def disarm(self):
-        for l in self:
-            cmd_id = l.controller_id.change_output_state(l.control_output, 0, 99)
+    def _command_the_lines(self, state):
+        """Arm (1) or disarm (0) the lines.
 
-        return self.balloon_success(
+        :return: the warning about those that did not do it, or nothing
+        """
+        if not self:
+            return self.balloon_warning(
+                title=_('Nothing was switched'), message=_('There are no alarm lines here. Add a line first.'))
+        said = self.env['hr.rfid.command']._what_is_not_carried_out([
+            (line.name, line.controller_id._switch_for_a_person(line.control_output, state, 99))
+            for line in self
+        ])
+        return said and self.balloon_warning_sticky(title=_('Not every alarm line confirmed'), message=said)
+
+    def disarm(self):
+        return self._command_the_lines(0) or self.balloon_success(
             title=_('Disarm command success'),
             message=_('Success Line(s) Disarm')
         )
 
     def arm(self):
-        for l in self:
-            cmd_id = l.controller_id.change_output_state(l.control_output, 1, 99)
-
-        return self.balloon_success(
+        return self._command_the_lines(1) or self.balloon_success(
             title=_('Arm command success'),
             message=_('Success Line(s) Arm')
         )
 
     def siren_off(self):
-        for s in self:
-            s.controller_id.with_user(SUPERUSER_ID).siren_state = False
-        return self.balloon_success(
-            title=_('Siren Control'),
-            message=_('Siren turned Off successful')
-        )
+        return self.controller_id.with_user(SUPERUSER_ID)._command_the_sirens(0)
 
     def siren_on(self):
-        for s in self:
-            s.controller_id.with_user(SUPERUSER_ID).siren_state = True
-        return self.balloon_success(
-            title=_('Siren Control'),
-            message=_('Siren turned On successful')
-        )
+        return self.controller_id.with_user(SUPERUSER_ID)._command_the_sirens(1)

@@ -208,8 +208,8 @@ class HrEmployee(models.Model):
                     new_vend_balance += new_recharge_balance
                     new_recharge_balance = 0
                 elif abs(new_recharge_balance) > new_vend_balance:
-                    new_vend_balance = 0
                     new_recharge_balance += new_vend_balance
+                    new_vend_balance = 0
 
             e.write({
                 'hr_rfid_vending_balance': new_vend_balance,

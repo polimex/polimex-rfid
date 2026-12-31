@@ -1,5 +1,7 @@
 # Copyright 2026 Polimex Holding Ltd..
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+from unittest.mock import patch
+
 from odoo.tests.common import TransactionCase, tagged
 
 DAMAGED = 22
@@ -22,7 +24,7 @@ class TestADamagedAnswerDropsNoChange(TransactionCase):
         self.module = self.env["hr.rfid.webstack"].create(
             {
                 "name": "Damaged Answer Module",
-                "serial": "773698",
+                "serial": "470398",
                 "key": "A1B2",
                 "hw_version": "10.3",
                 "version": "1.35",
@@ -118,3 +120,129 @@ class TestADamagedAnswerDropsNoChange(TransactionCase):
 
         self.assertNotIn("cmd", told or {})
         self.assertEqual((door.status, door.error), ("Failure", str(DAMAGED)))
+
+
+@tagged("post_install", "-at_install", "rfid", "rfid_damaged")
+class TestASilentControllerIsNotNamed(TestADamagedAnswerDropsNoChange):
+    """The module says who stayed silent (e=20), but "00" for the command."""
+
+    def setUp(self):
+        super().setUp()
+        self.other = self.ctrl.copy(
+            {"name": "Next to it", "ctrl_id": 37, "serial_number": "7737"}
+        )
+        self.env["hr.rfid.command"].search(
+            [("webstack_id", "=", self.module.id)]
+        ).unlink()
+
+    def _answer(self, command, error, **how):
+        """As in the tests above, but the answer does not name the command."""
+        return (
+            self._silence(command.controller_id, error, **how)
+            if error
+            else (super()._answer(command, error))
+        )
+
+    def _silence(self, ctrl, error=SILENT, **how):
+        return self.module.parse_response(
+            {
+                "convertor": self.module.serial,
+                "response": {"id": ctrl.ctrl_id, "c": "00", "e": error, "d": ""},
+            },
+            **how,
+        )
+
+    def _never_sent(self):
+        return self.env["hr.rfid.event.system"].search_count(
+            [
+                ("webstack_id", "=", self.module.id),
+                ("error_description", "like", "never sent"),
+            ]
+        )
+
+    def test_it_is_not_called_an_answer_to_nothing(self):
+        change = self._change()
+        again = self._silence(self.ctrl)
+        self.assertEqual(again["cmd"]["c"], "D1")
+        self.assertEqual((change.status, change.retries), ("Process", 1))
+        self.assertFalse(self._never_sent())
+
+    def test_the_command_of_another_controller_is_not_touched(self):
+        """NEGATIVE: the module says who stayed silent."""
+        change = self._change()
+        change_there = change.copy({"controller_id": self.other.id})
+        change_there.status = "Process"
+        self._silence(self.ctrl)
+        self.assertEqual((change.retries, change_there.retries), (1, 0))
+        self._silence(self.other)
+        self.assertEqual((change.retries, change_there.retries), (1, 1))
+
+    def test_of_two_commands_out_it_is_about_the_first_sent(self):
+        """A door answered at once goes out next to a command of the queue."""
+        change = self._change()
+        door = self._handed("F6")
+        self.env["base"].flush()
+        for command, second in ((change, 2), (door, 1)):
+            self.env.cr.execute(
+                "UPDATE hr_rfid_command SET write_date = %s WHERE id = %s",
+                (f"2026-12-31 10:00:0{second}", command.id),
+            )
+        self.env["base"].invalidate_cache()
+        self._silence(self.ctrl)
+        self.assertEqual((change.retries, door.retries), (0, 1))
+
+    def test_a_module_odoo_calls_itself_answers_about_that_call(self):
+        """An older change is out as well: the answer in the same conversation
+        is about the command that was just given."""
+        change = self._change()
+        asked = self._handed("F6")
+        self._called_by_odoo(asked, 4)
+        self.assertEqual((change.status, asked.status), ("Process", "Failure"))
+        self.assertFalse(self._never_sent())
+
+    def _called_by_odoo(self, command, error):
+        self.module.write({"behind_nat": False, "last_ip": "192.0.2.14"})
+        answer = {"response": {"id": 36, "c": "00", "e": error, "d": ""}}
+        with patch.object(
+            type(self.module), "_execute_direct_cmd", return_value=answer
+        ):
+            self.module.direct_execute({}, command)
+
+    def test_only_what_was_sent_is_counted_after_a_call_of_odoo(self):
+        """A module that Odoo calls gets nothing with its answer: the command
+        goes again with its next report, and the log says how often it went."""
+        change = self._change()
+        self._called_by_odoo(change, SILENT)
+        self.assertEqual((change.status, change.retries), ("Process", 0))
+        sent = 1
+        while self.module.check_for_unsent_cmd(200).get("cmd"):
+            sent += 1
+            self.assertLess(sent, 20)
+        self.assertEqual(change.status, "Failure")
+        told = self.env["hr.rfid.event.system"].search(
+            [
+                ("webstack_id", "=", self.module.id),
+                ("error_description", "like", "No valid answer came"),
+            ]
+        )
+        self.assertIn(f"after {sent} attempts", told.error_description)
+
+    def test_an_answer_to_nothing_is_still_said(self):
+        """NEGATIVE: nothing was sent to that controller."""
+        self.assertEqual(self._silence(self.ctrl), {"status": 200})
+        self.assertEqual(self._never_sent(), 1)
+
+    def test_a_good_answer_without_a_command_closes_nothing(self):
+        """NEGATIVE: only a refusal may come without saying to what."""
+        change = self._change()
+        self._silence(self.ctrl, 0)
+        self.assertEqual(change.status, "Process")
+        self.assertEqual(self._never_sent(), 1)
+
+    def test_an_unknown_code_is_still_an_answer_to_nothing(self):
+        """NEGATIVE: an error with a code of its own is about that code."""
+        self._change()
+        self.module.parse_response(
+            {"response": {"id": 36, "c": "F9", "e": SILENT, "d": ""}}
+        )
+        self.assertEqual(self._never_sent(), 1)

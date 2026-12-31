@@ -1,5 +1,4 @@
 from odoo import models, fields, exceptions, _
-from decimal import Decimal
 
 
 class HrRfidVendingSettingsWiz(models.TransientModel):
@@ -81,21 +80,14 @@ class HrRfidVendingSettingsWiz(models.TransientModel):
                     new_io_table += '0F0F'
                     continue
 
-                price = None
+                item_price = self.controller_id._vending_price_of(item, self.scale_factor)
 
-                if self.controller_id.pricelist_id:
-                    price = self.controller_id.pricelist_id.get_product_price(item, 1, None)
-
-                if price is None:
-                    price = Decimal(str(item.list_price))
-
-                price *= 100
-                price /= self.scale_factor
-                price = int(price)
+                # Whole cents first: 1.15 * 100 / 5 is 22.999... in floats.
+                price = int(round(item_price * 100)) // self.scale_factor
                 if price < 0 or price > 255:
                     raise exceptions.ValidationError(
                         _('item %s: %f is not a valid price. Must be between %f and %f')
-                        % (item.name, item.list_price, 0*(self.scale_factor/100), 255*(self.scale_factor/100))
+                        % (item.name, item_price, 0*(self.scale_factor/100), 255*(self.scale_factor/100))
                     )
                 new_io_table += '%02X%02X' % (int((price & 0xF0) / 0x10), price & 0x0F)
 

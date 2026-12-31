@@ -150,7 +150,7 @@ class HrRfidUserEvent(models.Model):
         batch_size = 1000
         max_batches_per_company = 20
 
-        companies = self.env['res.company'].search([])
+        companies = list(self.env['res.company']._each_with_its_events_cutoff())
         total_deleted = 0
 
         _logger.info(
@@ -158,25 +158,16 @@ class HrRfidUserEvent(models.Model):
             len(companies)
         )
 
-        for company in companies:
-            if company.event_lifetime is None:
-                _logger.debug(
-                    "[USER EVENTS] Company %s has no event_lifetime set, skipping",
-                    company.name
-                )
-                continue
-
+        for company, cutoff_date in companies:
             try:
-                cutoff_date = fields.Datetime.now() - timedelta(days=int(company.event_lifetime))
                 company_deleted = 0
                 batch_num = 0
 
                 _logger.info(
-                    "[USER EVENTS] Company %s (ID: %d) - deleting events older than %s (%d days)",
+                    "[USER EVENTS] Company %s (ID: %d) - deleting events older than %s",
                     company.name,
                     company.id,
-                    cutoff_date,
-                    company.event_lifetime
+                    cutoff_date
                 )
 
                 while batch_num < max_batches_per_company:
@@ -189,15 +180,15 @@ class HrRfidUserEvent(models.Model):
                             WHERE id IN (
                                 SELECT e.id
                                 FROM hr_rfid_event_user e
-                                INNER JOIN hr_rfid_reader r ON e.reader_id = r.id
-                                INNER JOIN hr_rfid_ctrl c ON r.controller_id = c.id
-                                INNER JOIN hr_rfid_webstack w ON c.webstack_id = w.id
+                                JOIN hr_rfid_reader r ON e.reader_id = r.id
+                                JOIN hr_rfid_ctrl c ON r.controller_id = c.id
+                                JOIN hr_rfid_webstack w ON c.webstack_id = w.id
                                 WHERE e.event_time < %s
-                                  AND w.company_id = %s
+                                  AND w.company_id IS NOT DISTINCT FROM %s
                                 ORDER BY e.id
                                 LIMIT %s
                             )
-                        """, (cutoff_date, company.id, batch_size))
+                        """, (cutoff_date, company.id or None, batch_size))
 
                         deleted_count = self._cr.rowcount
 

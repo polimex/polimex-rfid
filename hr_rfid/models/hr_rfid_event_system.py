@@ -72,7 +72,9 @@ class HrRfidSystemEvent(models.Model):
     _order = 'timestamp desc'
 
     name = fields.Char(
-        compute='_compute_sys_ev_name'
+        compute='_compute_sys_ev_name',
+        # It says where it happened also to those who may not open the module.
+        compute_sudo=True,
     )
 
     webstack_id = fields.Many2one(
@@ -167,7 +169,7 @@ class HrRfidSystemEvent(models.Model):
         batch_size = 1000
         max_batches_per_company = 20
 
-        companies = self.env['res.company'].search([])
+        companies = list(self.env['res.company']._each_with_its_events_cutoff())
         total_deleted = 0
 
         _logger.info(
@@ -175,25 +177,16 @@ class HrRfidSystemEvent(models.Model):
             len(companies)
         )
 
-        for company in companies:
-            if company.event_lifetime is None:
-                _logger.debug(
-                    "[SYSTEM EVENTS] Company %s has no event_lifetime set, skipping",
-                    company.name
-                )
-                continue
-
+        for company, cutoff_date in companies:
             try:
-                cutoff_date = fields.Datetime.now() - timedelta(days=int(company.event_lifetime))
                 company_deleted = 0
                 batch_num = 0
 
                 _logger.info(
-                    "[SYSTEM EVENTS] Company %s (ID: %d) - deleting events older than %s (%d days)",
+                    "[SYSTEM EVENTS] Company %s (ID: %d) - deleting events older than %s",
                     company.name,
                     company.id,
-                    cutoff_date,
-                    company.event_lifetime
+                    cutoff_date
                 )
 
                 while batch_num < max_batches_per_company:
@@ -206,13 +199,13 @@ class HrRfidSystemEvent(models.Model):
                             WHERE id IN (
                                 SELECT e.id
                                 FROM hr_rfid_event_system e
-                                INNER JOIN hr_rfid_webstack w ON e.webstack_id = w.id
-                                WHERE e.timestamp < %s
-                                  AND w.company_id = %s
+                                JOIN hr_rfid_webstack w ON e.webstack_id = w.id
+                                WHERE COALESCE(e.last_occurrence, e.timestamp) < %s
+                                  AND w.company_id IS NOT DISTINCT FROM %s
                                 ORDER BY e.id
                                 LIMIT %s
                             )
-                        """, (cutoff_date, company.id, batch_size))
+                        """, (cutoff_date, company.id or None, batch_size))
 
                         deleted_count = self._cr.rowcount
 
@@ -276,8 +269,8 @@ class HrRfidSystemEvent(models.Model):
     def _compute_sys_ev_name(self):
         for record in self:
             key_val_dict = dict(record._fields['event_action'].selection)
-            record.name = key_val_dict[record.event_action] + ' on ' + str(record.webstack_id.name) + '/' + str(
-                record.controller_id.name)
+            where = '/'.join(filter(None, (record.webstack_id.name, record.controller_id.name)))
+            record.name = ' on '.join(filter(None, (key_val_dict[record.event_action], where)))
             #               ' at ' + str(record.timestamp)
 
     def _check_save_comms(self, vals):
@@ -306,6 +299,9 @@ class HrRfidSystemEvent(models.Model):
         (a door held open pings every few seconds -> one row). A repeat after
         a longer quiet gap is a NEW incident and must get its own row.
 
+        The payload of a refused module (``rfid_any_payload`` in the context)
+        is not compared: it counts its own reports, so no two are the same.
+
         Note: the previous implementation compared the new door/alarm line
         against the candidate's CONTROLLER id and matched only the single
         newest event of the module, with no time limit - door-level events
@@ -315,17 +311,20 @@ class HrRfidSystemEvent(models.Model):
         if not vals.get('webstack_id') or not vals.get('timestamp'):
             return False
         window_start = fields.Datetime.to_datetime(vals['timestamp']) \
-            - timedelta(seconds=SYS_EV_DEDUP_WINDOW_SECONDS)
-        dupe = self.env['hr.rfid.event.system'].search([
+            - timedelta(
+                seconds=self.env.context.get('rfid_repeats_within', SYS_EV_DEDUP_WINDOW_SECONDS))
+        same = [
             ('webstack_id', '=', vals['webstack_id']),
             ('controller_id', '=', vals.get('controller_id', False)),
             ('door_id', '=', vals.get('door_id', False)),
             ('alarm_line_id', '=', vals.get('alarm_line_id', False)),
             ('event_action', '=', vals.get('event_action', False)),
             ('error_description', '=', vals.get('error_description', False)),
-            ('input_js', '=', vals.get('input_js', False)),
             ('last_occurrence', '>=', window_start),
-        ], limit=1, order='last_occurrence desc')
+        ]
+        if not self.env.context.get('rfid_any_payload'):
+            same.append(('input_js', '=', vals.get('input_js', False)))
+        dupe = self.env['hr.rfid.event.system'].search(same, limit=1, order='last_occurrence desc')
 
         if not dupe:
             return False

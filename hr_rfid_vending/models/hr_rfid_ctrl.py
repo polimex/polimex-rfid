@@ -26,22 +26,33 @@ class HrRfidControllerVending(models.Model):
         string='Pricelist',
     )
 
+    def _vending_price_of(self, item, step=None):
+        """What the item costs in this machine: by its price list, in the money
+        and the steps the machine can show, else the sales price.
+
+        :param step: the scale factor that is about to be sent to the machine
+        """
+        self.ensure_one()
+        if not self.pricelist_id:
+            return item.list_price
+        # A machine reports its sales with no user, so the company is named.
+        company = self.webstack_id.company_id or self.env.company
+        prices = self.pricelist_id.with_company(company)
+        price = prices.currency_id._convert(
+            prices.get_product_price(item.with_company(company), 1, None), company.currency_id, company, fields.Date.today())
+        step = step or self.scale_factor or 1
+        return int(round(price * 100)) // step * step / 100
+
     @api.model
     def _convert_balance_to_ctrl(self, balance):
         self.ensure_one()
-        # convert balance in units for machine
-        balance *= 100
-        if self.scale_factor > 0:
-            balance /= self.scale_factor
-        else:
-            balance = 0
-        balance = int(balance)
-        if balance > 0xFF:
-            balance = 0xFF
+        # Whole cents first, then the whole units they pay for: 1.15 * 100 / 5 is
+        # 22.999... and a unit was missing at the machine.
+        cents = int(round(balance * 100))
+        balance = min(cents // self.scale_factor, 0xFF) if self.scale_factor > 0 else 0
         b1 = (balance & 0xF0) // 0x10
         b2 = balance & 0x0F
         return '%02X%02X' % (b1, b2), balance
-
 
     def _compute_show_price_timeout(self):
         for ctrl in self:

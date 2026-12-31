@@ -5,8 +5,7 @@ class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
     event_lifetime = fields.Integer(string='Event life time', default=365, readonly=False,
-                                    related='company_id.event_lifetime',
-                                    help='Enter event lifetime. Older events will be deleted')
+                                    related='company_id.event_lifetime')
     save_new_webstacks = fields.Boolean(string="Accept new Modules",
                                         help='Permit automatic adding modules from communication. This feature do not support Multi Company.',
                                         default=False,
