@@ -74,6 +74,12 @@ action_selection = [
         ('54', 'Temperature Error'),
         ('64', 'Cloud Card Request'),  # User Event
         ('99', 'System Event'),
+        # The fire panel gives numbers of its own meaning (hr.rfid.ctrl._fire_panel_event).
+        ('fire', 'Fire Alarm'),
+        ('fire_fault', 'Fire Panel Fault'),
+        ('fire_line', 'Fire Line Changed'),
+        ('fire_command', 'Fire Panel Command'),
+        ('fire_supply', 'Fire Panel Power Supply'),
     ]
 
 class HrRfidSystemEvent(models.Model):
@@ -166,6 +172,13 @@ class HrRfidSystemEvent(models.Model):
         string='Card number from this event',
         readonly=True,
         help="RFID card number that triggered this system event. Only populated for card-related errors (unknown card, etc.)."
+    )
+
+    waits_for_type = fields.Boolean(
+        readonly=True,
+        copy=False,
+        help="The report came before the controller said what type it is, and what it means depends on the type. It is "
+             "read again when the controller answers.",
     )
 
     input_js = fields.Char(
@@ -339,8 +352,8 @@ class HrRfidSystemEvent(models.Model):
 
             self._check_save_comms(vals)
 
-            # A caller that has told the repeats apart itself asks for a row for
-            # each event (hr.rfid.webstack._io_record_change, _io_record_loss).
+            # Where each event is a change of its own, the caller asks for a
+            # row for each.
             dupe = not self.env.context.get('sys_ev_own_row') and self._check_duplicate_sys_ev(vals)
             if dupe:
                 # grouped into an existing row: keep create()'s contract and

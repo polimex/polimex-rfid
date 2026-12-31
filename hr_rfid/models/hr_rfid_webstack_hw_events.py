@@ -43,7 +43,7 @@ class HrRfidWebstackHwEvents(models.Model):
                 'the vending add-on is not installed here'), post_data=post_data)
         return self.check_for_unsent_cmd(200)
 
-    def _hw_description_is_on_its_way(self, controller):
+    def _hw_description_is_on_its_way(self, controller, again=False):
         """Has the controller been asked what it is, with the answer still to come?
 
         A controller is first known only by its number - from the list of what
@@ -55,6 +55,9 @@ class HrRfidWebstackHwEvents(models.Model):
         NOT asked again from here: a controller that will not say what it is
         must not hold back everything else the module has to report. The
         operator asks again from the controller's form.
+
+        :param again: ask also after a question that has ended; the answer is
+            then not waited for
         """
         self.ensure_one()
         asked = self.env['hr.rfid.command'].sudo().search([
@@ -65,7 +68,41 @@ class HrRfidWebstackHwEvents(models.Model):
         if not asked:
             controller.read_controller_information_cmd()
             return True
-        return asked.status in ('Wait', 'Process')
+        if asked.status in ('Wait', 'Process'):
+            return True
+        if again:
+            controller.read_controller_information_cmd()
+        return False
+
+    def _hw_keep_what_may_be_a_fire(self, controller, post_data):
+        """It is not known yet whether this is a fire panel. A new module keeps
+        its report (400) and sends it again; an old one (10.3) cannot be told
+        that, so the report is written down here and is read when the
+        controller says what it is (hr.rfid.ctrl._recognised_as)."""
+        event = post_data['event']
+        if event['event_n'] in polimex.FIRE_PANEL_EVENTS and not self._hw_is_written_down(controller, event):
+            controller.with_context(keep_report=True, sys_ev_own_row=True).report_sys_ev(
+                self.env._('It is not known yet what controller sent this report. If it is a fire panel, it may be a '
+                           'fire: look at the panel.'),
+                post_data=post_data,
+                sys_ev_dict={
+                    'event_action': str(event['event_n']),
+                    'timestamp': self._time_of_report(event, controller),
+                    'waits_for_type': True,
+                })
+        elif event['event_n'] == 30:
+            # Its start says how to read the first test of the battery.
+            controller.report_sys_ev('Controller restarted or Power Fail', post_data=post_data)
+
+    def _hw_is_written_down(self, controller, event):
+        """Told to keep a report, the module sends it again, and by then it may
+        have been read from what was written down."""
+        kept = self.env['hr.rfid.event.system'].sudo().search([
+            ('controller_id', '=', controller.id),
+            ('input_js', 'like', '"event_n"'),
+            ('create_date', '>', fields.Datetime.subtract(fields.Datetime.now(), days=1)),
+        ])
+        return any(json.loads(row.input_js).get('event') == event for row in kept)
 
     def _hw_resolve_workcode(self, event_dict, dt, card_id):
         """Fill the work code of a card event into ``event_dict``.
@@ -171,6 +208,7 @@ class HrRfidWebstackHwEvents(models.Model):
                 'ctrl_id': post_data['event']['id'],
                 'webstack_id': self.id,
             })
+            self._hw_keep_what_may_be_a_fire(controller_id, post_data)
             command = controller_id.read_controller_information_cmd()
             # EXIT New controller and we need setup information first
             return self._reply_with_command(command, 400)
@@ -188,6 +226,29 @@ class HrRfidWebstackHwEvents(models.Model):
 
         # Get Event ID
         event_action = post_data['event']['event_n']
+
+        # The fire panel means something else by the same numbers
+        if event_action in polimex.FIRE_PANEL_EVENTS and controller_id:
+            # Where another one has answered, the one with doors may be back.
+            is_known = controller_id.hw_version or controller_id.not_managed_type
+            if not is_known or controller_id.another_one_answers:
+                # Before the question: a module Odoo reaches answers it at once.
+                self._hw_keep_what_may_be_a_fire(controller_id, post_data)
+                is_asked = self._hw_description_is_on_its_way(
+                    controller_id, again=controller_id.not_managed or controller_id.another_one_answers)
+                return self.check_for_unsent_cmd(400 if is_asked else 200)
+        kind, said, readable = controller_id._fire_panel_event(post_data['event'])
+        if kind:
+            if not self._hw_is_written_down(controller_id, post_data['event']):
+                # Every change is a row: the power lost twice in five minutes is
+                # not one event, and what stands on top must be how it is now.
+                controller_id.with_context(sys_ev_own_row=True, keep_report=not readable).report_sys_ev(
+                    said, post_data=post_data, sys_ev_dict={
+                        'event_action': kind,
+                        'timestamp': self._time_of_report(post_data['event'], controller_id),
+                        'siren': kind == 'fire',
+                    })
+            return self.check_for_unsent_cmd(200)
 
         # Find Reader
         reader_num = post_data['event']['reader']

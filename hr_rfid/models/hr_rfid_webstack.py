@@ -1573,7 +1573,7 @@ class HrRfidWebstack(models.Model):
             'door_id': id,
             'alarm_line_id': id,
             'timestamp': timestamp,             * auto
-            'event_action': str event number,
+            'event_action': a key of action_selection (hr.rfid.event.system),
             'error_description': str,
             'input_js': str Input JSON
         }

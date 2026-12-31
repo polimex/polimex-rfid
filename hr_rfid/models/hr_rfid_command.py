@@ -2020,7 +2020,10 @@ class HrRfidCommands(models.Model):
         hw_ver = f0_parse[F0Parse.hw_ver]
         if hw_ver in polimex.NOT_MANAGED_HW_VERSIONS and not int(data[30:32], 16):
             self._name_a_controller_not_managed(hw_ver, f0_parse, post_data)
+            self.controller_id._recognised_as(hw_ver)
             return
+        # Whatever comes of the rest, the one at this address is of this type.
+        self.controller_id._recognised_as(hw_ver, managed=True)
         ctrl_mode = int(data[42:44], 16)
         external_db = (ctrl_mode & 0x20) > 0
         relay_time_factor = '1' if ctrl_mode & 0x40 else '0'
@@ -2067,8 +2070,9 @@ class HrRfidCommands(models.Model):
                 module, serial_num, hw_ver):
             # Not set up: setting a controller up erases the cards in it.
             # Only the empty record made for a new address goes; one that
-            # was a working controller keeps its doors and its events.
-            if not self.controller_id.serial_number:
+            # was a working controller keeps its doors and its events, and so
+            # does one that is not managed: a fire panel has its fires there.
+            if not (self.controller_id.serial_number or self.controller_id.not_managed):
                 self.controller_id.unlink()
             else:
                 self.controller_id._another_one_answered()

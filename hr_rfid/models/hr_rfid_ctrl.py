@@ -234,6 +234,12 @@ class HrRfidController(models.Model):
         help="The controller said it is of a type that is not managed from Odoo (fire, temperature, power or "
              "input-output). It has no doors here, and only the question what it is goes to it.",
     )
+    not_managed_type = fields.Char(
+        readonly=True,
+        copy=False,
+        help="The number of the type said by the device at this address that is not managed from Odoo. Its events are "
+             "read by it. Empty for a controller that is managed.",
+    )
     leaves_a_door_closed = fields.Boolean(
         string="Leaves a Door Closed",
         compute='_compute_leaves_a_door_closed',
@@ -1642,11 +1648,10 @@ class HrRfidController(models.Model):
         return self.hw_version in polimex.HOTEL_HW_VERSIONS or self.hotel_readers > 0
 
     def _report_a_wrong_clock(self, event):
-        """Once a day: a controller that asks about every card would fill the list."""
+        """Once a day: one that reports often would fill the list."""
         self.ensure_one()
         text = self.env._(
-            'The clock of the controller is wrong. A card shown at it was answered, and its request is written '
-            'with the time of the server.')
+            'The clock of the controller is wrong. What it reported is written with the time of the server.')
         told = self.env['hr.rfid.event.system'].sudo().search_count([
             ('controller_id', '=', self.id), ('error_description', '=', text),
             ('last_occurrence', '>', fields.Datetime.subtract(fields.Datetime.now(), days=1)),
@@ -1709,6 +1714,122 @@ class HrRfidController(models.Model):
                     'event_action': '99',
                 })
         return '1'
+
+    def _recognised_as(self, hw_version, managed=False):
+        """The device at this address said what it is. What was reported before
+        that and depends on the type was kept as it came, and is read now."""
+        self.ensure_one()
+        self.not_managed_type = not managed and hw_version
+        for row in self.env['hr.rfid.event.system'].sudo().search([
+            ('controller_id', '=', self.id), ('waits_for_type', '=', True),
+        ]):
+            kind, said, _readable = self._fire_panel_event(json.loads(row.input_js)['event'], hw_version)
+            if kind:
+                read = {'event_action': kind, 'error_description': said, 'siren': kind == 'fire'}
+            else:
+                read = {'error_description': self.env._(
+                    'Reported before the controller said what it is. It is not a fire panel, so this is not an alarm of a fire line.')}
+            row.with_context(keep_report=True).write({**read, 'waits_for_type': False})
+
+    def _fire_panel_event(self, event, hw_version=None):
+        """What the fire panel reports by an event whose number means something
+        else for the other controllers (protocol team, 31.12.2026, from the
+        firmware F_210_741_8).
+
+        The reader byte says which line or which part, the second byte of the
+        data its state. The only alarm is event 20: event 40 of the same line
+        comes right after it, and also for each line when the panel starts.
+
+        :param hw_version: the type it has just said, before it is written
+        :return: (event type, text, whether all of it was read); the type is
+            None when the event is read as usual
+        """
+        number = event.get('event_n')
+        hw_version = hw_version or self.not_managed_type or self.hw_version
+        if number not in polimex.FIRE_PANEL_EVENTS or hw_version != polimex.FIRE_PANEL_HW_VERSION:
+            return None, None, True
+        try:
+            what, state = int(event['reader']), int(event['dt'][2:4], 16)
+        except (KeyError, TypeError, ValueError):
+            what = state = None
+        # An old module does not send the reader byte: it comes as 0.
+        if not what:
+            _logger.warning('%s: a report of a fire panel cannot be read: %s', self.name, event)
+            # A fire is a fire, whatever else could not be read.
+            if number == 20:
+                return 'fire', self.env._('Fire alarm, the module does not say on which line'), False
+            return 'fire_fault', self.env._(
+                'The panel reported a change, and the module does not say of what. Look at the panel.'), False
+        read = {
+            20: self._fire_alarm, 31: self._fire_command, 39: self._fire_supply, 40: self._fire_line,
+        }[number]
+        return *read(what, state, event), True
+
+    def _fire_alarm(self, line, state, _event):
+        if state & 0x10 and not state & 0x02:
+            return 'fire', self.env._('Fire alarm on line %(line)s: a short circuit to the shield of the cable', line=line)
+        return 'fire', self.env._('Fire alarm on line %(line)s', line=line)
+
+    def _fire_line(self, line, state, _event):
+        states = (
+            (0x02, 'fire_line', self.env._('fire alarm')),
+            (0x10, 'fire_fault', self.env._('short circuit to the shield of the cable')),
+            (0x01, 'fire_fault', self.env._('short circuit')),
+            (0x08, 'fire_fault', self.env._('broken wire')),
+            (0x04, 'fire_line', self.env._('normal')),
+        )
+        kind, said = next(
+            ((kind, said) for bit, kind, said in states if state & bit),
+            ('fire_line', f'0x{state:02X}'))
+        return kind, self.env._('Line %(line)s: %(state)s', line=line, state=said)
+
+    def _fire_command(self, what, state, _event):
+        said = {
+            1: self.env._('Siren'),
+            2: self.env._('Relay'),
+            3: self.env._('Programmable output'),
+            4: self.env._('Muting of the siren'),
+            5: self.env._('Muting of the buzzer'),
+        }.get(what, f'0x{what:02X}')
+        if state:
+            return 'fire_command', self.env._('Switched on by a command: %(what)s', what=said)
+        return 'fire_command', self.env._('Switched off by a command: %(what)s', what=said)
+
+    def _fire_supply(self, what, state, event):
+        if (what == 3 or (what, state) == (2, 1)) and self._has_just_started(event):
+            # At the start the firmware writes "connected" without measuring,
+            # and the result of the test the other way round.
+            return 'fire_supply', (
+                self.env._('The battery was tested at the start of the panel') if what == 3
+                else self.env._('The battery is not measured yet: the panel has just started'))
+        said = {
+            (1, 0): self.env._('The mains power is lost'),
+            (1, 1): self.env._('The mains power is back'),
+            (2, 0): self.env._('The battery is disconnected or discharged'),
+            (2, 1): self.env._('The battery is connected'),
+            (3, 0): self.env._('The battery failed the test'),
+            (3, 1): self.env._('The battery passed the test'),
+            (4, 0): self.env._('The 24 V supply is low'),
+            (4, 1): self.env._('The 24 V supply is normal'),
+            (6, 0): self.env._('The internal supply is lost'),
+            (6, 1): self.env._('The internal supply is back'),
+        }.get((what, state))
+        if said:
+            return ('fire_supply' if state else 'fire_fault'), said
+        if what == 5:
+            return 'fire_supply', self.env._('The line of the siren changed: %(state)s', state=f'0x{state:02X}')
+        return 'fire_supply', self.env._(
+            'The power supply changed: %(what)s, %(state)s', what=what, state=f'0x{state:02X}')
+
+    def _has_just_started(self, event):
+        """Whether the controller was switched on in the minute before this event."""
+        happened = fields.Datetime.to_datetime(self.webstack_id._time_of_report(event))
+        return bool(self.env['hr.rfid.event.system'].sudo().search_count([
+            ('controller_id', '=', self.id),
+            ('event_action', '=', '30'),
+            ('last_occurrence', '>=', happened - timedelta(minutes=1)),
+            ('last_occurrence', '<=', happened),
+        ], limit=1))
 
     def is_temperature_ctrl(self, hw_version=None):
         if hw_version:
@@ -2891,7 +3012,7 @@ class HrRfidController(models.Model):
             'webstack_id': id,
             'controller_id': id,
             'timestamp': timestamp,
-            'event_action': str event number,
+            'event_action': a key of action_selection (hr.rfid.event.system),
             'error_description': str,
             'input_js': str Input JSON
         }

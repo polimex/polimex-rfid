@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-31 21:51\n"
+"PO-Revision-Date: 2026-12-31 22:21\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -5318,6 +5318,49 @@ msgid "Find the connected controllers"
 msgstr "Намиране на свързаните контролери"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__fire
+msgid "Fire Alarm"
+msgstr "Пожарна аларма"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__fire_line
+msgid "Fire Line Changed"
+msgstr "Промяна на пожарна линия"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__fire_command
+msgid "Fire Panel Command"
+msgstr "Команда към пожароизвестителна централа"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__fire_fault
+msgid "Fire Panel Fault"
+msgstr "Повреда в пожароизвестителна централа"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__fire_supply
+msgid "Fire Panel Power Supply"
+msgstr "Захранване на пожароизвестителна централа"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Fire alarm on line %(line)s"
+msgstr "Пожарна аларма по линия %(line)s"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Fire alarm on line %(line)s: a short circuit to the shield of the cable"
+msgstr "Пожарна аларма по линия %(line)s: късо съединение към екрана на кабела"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Fire alarm, the module does not say on which line"
+msgstr "Пожарна аларма, модулът не посочва по коя линия"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__19
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__19
 msgid "Fire/Emergency"
@@ -6591,6 +6634,12 @@ msgstr "Следи"
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_hw_events.py:0
+msgid "It is not known yet what controller sent this report. If it is a fire panel, it may be a fire: look at the panel."
+msgstr "Все още не е известно кой контролер е изпратил този отчет. Ако е пожароизвестителна централа, може да има пожар: проверете централата."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
 msgid "Its scans are recorded. No door was opened for them."
 msgstr "Сканиранията в нея са записани. За тях не е отворена врата."
@@ -6810,6 +6859,12 @@ msgstr "Оставя врата затворена"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__temperature_limits_size
 msgid "Length of the Temperature Limits"
 msgstr "Дължина на температурните граници"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Line %(line)s: %(state)s"
+msgstr "Линия %(line)s: %(state)s"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__line_number
@@ -7354,6 +7409,18 @@ msgid "Move controllers to ..."
 msgstr "Преместване на контролери към ..."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Muting of the buzzer"
+msgstr "Заглушаване на зумера"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Muting of the siren"
+msgstr "Заглушаване на сирената"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr "Краен срок на моята дейност"
@@ -7645,6 +7712,11 @@ msgstr "Нормален"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__not_managed
 msgid "Not Managed"
 msgstr "Не се управлява"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__not_managed_type
+msgid "Not Managed Type"
+msgstr "Неуправляван тип"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__32
@@ -8618,6 +8690,12 @@ msgid "Programmable logic table in hexadecimal format. Defines automated respons
 msgstr "Програмируема логическа таблица в шестнадесетичен формат. Дефинира автоматизирани реакции, свързващи входове с изходи (напр. \"когато вход 1 се задейства, активирай изход 3 за 5 секунди\"). Разширена функция за персонализирана автоматизация."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Programmable output"
+msgstr "Програмируем изход"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_res_config_settings__module_rfid_pms_base
 msgid "Property Management System integration. Allows using RFID system for hotel room access and guest management."
 msgstr "Интеграция със система за управление на имоти. Позволява използването на RFID система за достъп до хотелски стаи и управление на гости."
@@ -9393,6 +9471,12 @@ msgid "Relation between access groups and employees"
 msgstr "Връзка между групи за достъп и служители"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Relay"
+msgstr "Реле"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__relay_output_mask
 msgid "Relay Output Mask"
 msgstr "Маска на релеен изход"
@@ -9550,6 +9634,12 @@ msgstr "Обявяване за изгубена"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__io_reported_at
 msgid "Reported At"
 msgstr "Отчетено на"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Reported before the controller said what it is. It is not a fire panel, so this is not an alarm of a fire line."
+msgstr "Отчетено, преди контролерът да съобщи какъв е. Той не е пожароизвестителна централа, така че това не е аларма от пожарна линия."
 
 #. module: hr_rfid
 #. odoo-python
@@ -10186,6 +10276,8 @@ msgid "Sign in to the module's page and set what the table says. Its page is in 
 msgstr "Влезте в страницата на модула и задайте посоченото в таблицата. Страницата му е на английски език."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__siren
 msgid "Siren"
 msgstr "Сирена"
@@ -10405,6 +10497,18 @@ msgstr "Неделя"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__active
 msgid "Switch off to stop checking this kind of code without deleting the validator."
 msgstr "Изключете, за да спрете проверката на този вид код, без да изтривате валидатора."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Switched off by a command: %(what)s"
+msgstr "Изключено с команда: %(what)s"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Switched on by a command: %(what)s"
+msgstr "Включено с команда: %(what)s"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__switches_alarm_lines
@@ -10671,6 +10775,18 @@ msgid "Test module connection"
 msgstr "Тест на връзката с модула"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The 24 V supply is low"
+msgstr "Захранването 24 V е ниско"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The 24 V supply is normal"
+msgstr "Захранването 24 V е нормално"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_replace_wiz__destination_active_state
 msgid "The Active state of the destination module."
 msgstr "Активното състояние на целевия модул."
@@ -10913,6 +11029,42 @@ msgstr "Баркод заявките на този модул от адрес %
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The battery failed the test"
+msgstr "Батерията не премина теста"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The battery is connected"
+msgstr "Батерията е свързана"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The battery is disconnected or discharged"
+msgstr "Батерията е изключена или разредена"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The battery is not measured yet: the panel has just started"
+msgstr "Батерията все още не е измерена: централата току-що е стартирала"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The battery passed the test"
+msgstr "Батерията премина теста"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The battery was tested at the start of the panel"
+msgstr "Батерията беше тествана при стартирането на централата"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "The begin time have to be before end time"
 msgstr "Началният час трябва да бъде преди крайния час"
@@ -10962,8 +11114,8 @@ msgstr "Картите, които контролерът съхранява, м
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "The clock of the controller is wrong. A card shown at it was answered, and its request is written with the time of the server."
-msgstr "Часовникът на контролера е грешен. На поднесена към него карта е отговорено, а заявката ѝ е записана с времето на сървъра."
+msgid "The clock of the controller is wrong. What it reported is written with the time of the server."
+msgstr "Часовникът на контролера е грешен. Отчетеното от него е записано с времето на сървъра."
 
 #. module: hr_rfid
 #. odoo-python
@@ -11413,6 +11565,18 @@ msgstr "Вътрешният идентификационен номер, при
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The internal supply is back"
+msgstr "Вътрешното захранване е възстановено"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The internal supply is lost"
+msgstr "Вътрешното захранване е прекъснато"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "The intervals for day %d are overlapping"
 msgstr "Интервалите за ден %d се припокриват"
@@ -11444,6 +11608,24 @@ msgstr "Последната врата на този контролер ост�
 #: code:addons/hr_rfid/models/res_company.py:0
 msgid "The life time of events is a number of days. Enter 0 to keep all events."
 msgstr "Времето на живот на събитията е брой дни. Въведете 0, за да се пазят всички събития."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The line of the siren changed: %(state)s"
+msgstr "Линията на сирената се промени: %(state)s"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The mains power is back"
+msgstr "Мрежовото захранване е възстановено"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The mains power is lost"
+msgstr "Мрежовото захранване е прекъснато"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__can_dual_person_mode
@@ -11683,6 +11865,17 @@ msgid "The number of the input the fire panel is connected to on this controller
 msgstr "Номерът на входа, към който е свързана пожароизвестителната централа на този контролер; 0, когато моделът няма такъв вход или фърмуерът му не обръща този вход."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__not_managed_type
+msgid "The number of the type said by the device at this address that is not managed from Odoo. Its events are read by it. Empty for a controller that is managed."
+msgstr "Номерът на типа, съобщен от устройството на този адрес, което не се управлява от Odoo. Събитията му се разчитат според този номер. Празно за контролер, който се управлява."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The panel reported a change, and the module does not say of what. Look at the panel."
+msgstr "Централата отчете промяна, а модулът не посочва на какво. Проверете централата."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__pass_event_id
 msgid "The pass written when the module confirmed that the door opened. This is the one attendance and visits count."
 msgstr "Преминаването, записано, когато модулът е потвърдил, че вратата се е отворила. Именно то се отчита за присъствията и посещенията."
@@ -11744,6 +11937,12 @@ msgid "The position number of this sensor in the controller's sensor list. This 
 msgstr "Позиционният номер на този сензор в списъка със сензори на контролера. Този номер се присвоява автоматично и не може да бъде променян."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The power supply changed: %(what)s, %(state)s"
+msgstr "Захранването се промени: %(what)s, %(state)s"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__door_id
 msgid "The primary door controlled by this reader. This field is shown when the reader controls exactly one door."
 msgstr "Основната врата, контролирана от този четец. Това поле се показва, когато четецът контролира точно една врата."
@@ -11777,6 +11976,11 @@ msgstr "Настройките за реално време са промене�
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__relay_output_mask_waits
 msgid "The relay output setting was changed before the controller had said how its inputs are set: sent as soon as it answers."
 msgstr "Настройката на релейния изход беше променена, преди контролерът да е съобщил как са настроени входовете му: ще бъде изпратена веднага щом той отговори."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_system__waits_for_type
+msgid "The report came before the controller said what type it is, and what it means depends on the type. It is read again when the controller answers."
+msgstr "Отчетът пристигна, преди контролерът да съобщи от какъв тип е, а значението му зависи от типа. Той се разчита отново, когато контролерът отговори."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12969,6 +13173,11 @@ msgid "Waits For Start"
 msgstr "Чака начало"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__waits_for_type
+msgid "Waits For Type"
+msgstr "Изчаква тип"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_input_mask__waits_to_be_sent
 msgid "Waits To Be Sent"
 msgstr "Чака изпращане"
@@ -13595,6 +13804,12 @@ msgid "barcode"
 msgstr "баркод"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "broken wire"
+msgstr "прекъснат проводник"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
 msgid "by Activation Date"
 msgstr "по дата на активиране"
@@ -13661,6 +13876,12 @@ msgstr "контролер(и)"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_validator_view_list
 msgid "e.g. [0-9A-F]{8}"
 msgstr "напр. [0-9A-F]{8}"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "fire alarm"
+msgstr "пожарна аларма"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__22
@@ -13777,6 +13998,12 @@ msgstr ""
 "                                        контакт."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "normal"
+msgstr "нормално"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "or"
 msgstr "или"
@@ -13802,6 +14029,18 @@ msgstr "резервиран"
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "resource_id"
 msgstr "resource_id"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "short circuit"
+msgstr "късо съединение"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "short circuit to the shield of the cable"
+msgstr "късо съединение към екрана на кабела"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_view_kanban

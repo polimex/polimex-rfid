@@ -58,7 +58,9 @@ class RFIDNotification(models.Model):
              "Leave empty if you want to trigger on system events instead."
     )
     system_event = fields.Selection(
-        selection=system_action_selection[19:],
+        # Not those of the fire panel: a zone notifies about its doors, and the
+        # panel has none.
+        selection=[kind for kind in system_action_selection[19:] if not kind[0].startswith('fire')],
         string='System Event',
         help="Select a system-related event that will trigger this notification. "
              "Examples: Controller offline, Door forced open, Emergency activated, etc. "

@@ -266,9 +266,12 @@ HOTEL_HW_VERSIONS = ('13', '14')
 INTERLOCK_MODE_BY_HW_VERSION = {'10': 4, '11': 2, '17': 4}
 # The name of a controller added by itself, until it has said what it is.
 NEW_CONTROLLER_NAME = 'Controller'
+# FireControl, the fire panel: its events have meanings of their own.
+FIRE_PANEL_HW_VERSION = '18'
+FIRE_PANEL_EVENTS = (20, 31, 39, 40)
 # Controllers that describe themselves with no readers and are not managed
 # from here: fire, temperature, power and input-output controllers.
-NOT_MANAGED_HW_VERSIONS = ('18', '23', '24', '26', '34', '35')
+NOT_MANAGED_HW_VERSIONS = (FIRE_PANEL_HW_VERSION, '23', '24', '26', '34', '35')
 # Hardware codes that carry out dual person mode (bit 3 of the mode byte, D5 /
 # F0). Read by the protocol team in the firmware sources (19.11.2026): only
 # iCON130, from build 7.36_3. The turnstile reports itself as an iCON130 by

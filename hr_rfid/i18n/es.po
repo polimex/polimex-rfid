@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-31 21:53\n"
+"PO-Revision-Date: 2026-12-31 22:23\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -5331,6 +5331,49 @@ msgid "Find the connected controllers"
 msgstr "Buscar los controladores conectados"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__fire
+msgid "Fire Alarm"
+msgstr "Alarma de incendio"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__fire_line
+msgid "Fire Line Changed"
+msgstr "Cambio en la línea de incendio"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__fire_command
+msgid "Fire Panel Command"
+msgstr "Comando de la central de incendios"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__fire_fault
+msgid "Fire Panel Fault"
+msgstr "Fallo de la central de incendios"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__fire_supply
+msgid "Fire Panel Power Supply"
+msgstr "Alimentación de la central de incendios"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Fire alarm on line %(line)s"
+msgstr "Alarma de incendio en la línea %(line)s"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Fire alarm on line %(line)s: a short circuit to the shield of the cable"
+msgstr "Alarma de incendio en la línea %(line)s: cortocircuito al blindaje del cable"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Fire alarm, the module does not say on which line"
+msgstr "Alarma de incendio, el módulo no indica en qué línea"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__19
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__19
 msgid "Fire/Emergency"
@@ -6604,6 +6647,12 @@ msgstr "Es Seguidor"
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_hw_events.py:0
+msgid "It is not known yet what controller sent this report. If it is a fire panel, it may be a fire: look at the panel."
+msgstr "Aún no se sabe qué controlador envió este informe. Si es una central de incendios, puede tratarse de un incendio: revise la central."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
 msgid "Its scans are recorded. No door was opened for them."
 msgstr "Sus lecturas quedan registradas. No se abrió ninguna puerta por ellas."
@@ -6823,6 +6872,12 @@ msgstr "Deja una puerta cerrada"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__temperature_limits_size
 msgid "Length of the Temperature Limits"
 msgstr "Longitud de los límites de temperatura"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Line %(line)s: %(state)s"
+msgstr "Línea %(line)s: %(state)s"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__line_number
@@ -7367,6 +7422,18 @@ msgid "Move controllers to ..."
 msgstr "Mover controladores a ..."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Muting of the buzzer"
+msgstr "Silenciamiento del zumbador"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Muting of the siren"
+msgstr "Silenciamiento de la sirena"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr "Mi Fecha Límite de Actividad"
@@ -7658,6 +7725,11 @@ msgstr "Normal"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__not_managed
 msgid "Not Managed"
 msgstr "No gestionado"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__not_managed_type
+msgid "Not Managed Type"
+msgstr "Tipo no gestionado"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__32
@@ -8631,6 +8703,12 @@ msgid "Programmable logic table in hexadecimal format. Defines automated respons
 msgstr "Tabla de lógica programable en formato hexadecimal. Define respuestas automatizadas que vinculan entradas con salidas (p. ej., \"cuando la entrada 1 se activa, activar la salida 3 durante 5 segundos\"). Función avanzada para automatización personalizada."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Programmable output"
+msgstr "Salida programable"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_res_config_settings__module_rfid_pms_base
 msgid "Property Management System integration. Allows using RFID system for hotel room access and guest management."
 msgstr "Integración con el Sistema de Gestión de Propiedades (PMS). Permite utilizar el sistema RFID para el acceso a habitaciones de hotel y la gestión de huéspedes."
@@ -9406,6 +9484,12 @@ msgid "Relation between access groups and employees"
 msgstr "Relación entre grupos de acceso y empleados"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Relay"
+msgstr "Relé"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__relay_output_mask
 msgid "Relay Output Mask"
 msgstr "Máscara de salida del relé"
@@ -9559,6 +9643,12 @@ msgstr "Notificar pérdida"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__io_reported_at
 msgid "Reported At"
 msgstr "Informado el"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Reported before the controller said what it is. It is not a fire panel, so this is not an alarm of a fire line."
+msgstr "Notificado antes de que el controlador indicara qué es. No es una central de incendios, por lo que no se trata de una alarma de una línea de incendio."
 
 #. module: hr_rfid
 #. odoo-python
@@ -10195,6 +10285,8 @@ msgid "Sign in to the module's page and set what the table says. Its page is in 
 msgstr "Inicie sesión en la página del módulo y configure lo que indica la tabla. Su página está en inglés."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__siren
 msgid "Siren"
 msgstr "Sirena"
@@ -10414,6 +10506,18 @@ msgstr "Domingo"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__active
 msgid "Switch off to stop checking this kind of code without deleting the validator."
 msgstr "Desactívelo para dejar de verificar este tipo de código sin eliminar el validador."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Switched off by a command: %(what)s"
+msgstr "Desactivado mediante un comando: %(what)s"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Switched on by a command: %(what)s"
+msgstr "Activado mediante un comando: %(what)s"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_io_table_wiz__switches_alarm_lines
@@ -10680,6 +10784,18 @@ msgid "Test module connection"
 msgstr "Probar conexión del módulo"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The 24 V supply is low"
+msgstr "La alimentación de 24 V es baja"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The 24 V supply is normal"
+msgstr "La alimentación de 24 V es normal"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack_replace_wiz__destination_active_state
 msgid "The Active state of the destination module."
 msgstr "El estado activo del módulo de destino."
@@ -10942,6 +11058,42 @@ msgstr "Las solicitudes de código de barras de este módulo desde la dirección
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The battery failed the test"
+msgstr "La batería no superó la prueba"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The battery is connected"
+msgstr "La batería está conectada"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The battery is disconnected or discharged"
+msgstr "La batería está desconectada o descargada"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The battery is not measured yet: the panel has just started"
+msgstr "La batería aún no se ha medido: la central acaba de arrancar"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The battery passed the test"
+msgstr "La batería superó la prueba"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The battery was tested at the start of the panel"
+msgstr "La batería se comprobó al arrancar la central"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "The begin time have to be before end time"
 msgstr "La hora de inicio debe ser anterior a la hora de fin"
@@ -10991,8 +11143,8 @@ msgstr "Las tarjetas que contiene el controlador menos las tarjetas que tienen a
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-msgid "The clock of the controller is wrong. A card shown at it was answered, and its request is written with the time of the server."
-msgstr "El reloj del controlador está mal ajustado. Se respondió a una tarjeta presentada en él, y su solicitud se registra con la hora del servidor."
+msgid "The clock of the controller is wrong. What it reported is written with the time of the server."
+msgstr "El reloj del controlador es incorrecto. Lo que este notificó se registra con la hora del servidor."
 
 #. module: hr_rfid
 #. odoo-python
@@ -11447,6 +11599,18 @@ msgstr "El número de identificación interno asignado por el controlador. Se ut
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The internal supply is back"
+msgstr "La alimentación interna se ha restablecido"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The internal supply is lost"
+msgstr "Se ha perdido la alimentación interna"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "The intervals for day %d are overlapping"
 msgstr "Los intervalos del día %d se superponen"
@@ -11479,6 +11643,24 @@ msgstr "La última puerta de este controlador permanece cerrada cuando la entrad
 #: code:addons/hr_rfid/models/res_company.py:0
 msgid "The life time of events is a number of days. Enter 0 to keep all events."
 msgstr "El tiempo de vida de los eventos es un número de días. Introduzca 0 para conservar todos los eventos."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The line of the siren changed: %(state)s"
+msgstr "La línea de la sirena ha cambiado: %(state)s"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The mains power is back"
+msgstr "La alimentación de red se ha restablecido"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The mains power is lost"
+msgstr "Se ha perdido la alimentación de red"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__can_dual_person_mode
@@ -11718,6 +11900,17 @@ msgid "The number of the input the fire panel is connected to on this controller
 msgstr "El número de la entrada a la que está conectada la central de incendios en este controlador; 0 cuando el modelo no dispone de ninguna o su firmware no invierte esa entrada."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__not_managed_type
+msgid "The number of the type said by the device at this address that is not managed from Odoo. Its events are read by it. Empty for a controller that is managed."
+msgstr "El número de tipo que indica el dispositivo de esta dirección que no se gestiona desde Odoo. Sus eventos se interpretan según dicho número. Vacío para un controlador gestionado."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The panel reported a change, and the module does not say of what. Look at the panel."
+msgstr "La central notificó un cambio y el módulo no indica de qué. Revise la central."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__pass_event_id
 msgid "The pass written when the module confirmed that the door opened. This is the one attendance and visits count."
 msgstr "El paso registrado cuando el módulo confirmó que la puerta se abrió. Es el que cuentan la asistencia y las visitas."
@@ -11779,6 +11972,12 @@ msgid "The position number of this sensor in the controller's sensor list. This 
 msgstr "El número de posición de este sensor en la lista de sensores del controlador. Se asigna automáticamente y no se puede cambiar."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "The power supply changed: %(what)s, %(state)s"
+msgstr "La alimentación ha cambiado: %(what)s, %(state)s"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__door_id
 msgid "The primary door controlled by this reader. This field is shown when the reader controls exactly one door."
 msgstr "La puerta principal controlada por este lector. Este campo se muestra cuando el lector controla exactamente una puerta."
@@ -11812,6 +12011,11 @@ msgstr "Los ajustes en tiempo real cambiaron y se entregarán en el próximo che
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__relay_output_mask_waits
 msgid "The relay output setting was changed before the controller had said how its inputs are set: sent as soon as it answers."
 msgstr "El ajuste de la salida del relé se modificó antes de que el controlador indicara cómo están configuradas sus entradas: se enviará en cuanto responda."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_system__waits_for_type
+msgid "The report came before the controller said what type it is, and what it means depends on the type. It is read again when the controller answers."
+msgstr "El informe llegó antes de que el controlador indicara de qué tipo es, y su significado depende del tipo. Se vuelve a leer cuando el controlador responde."
 
 #. module: hr_rfid
 #. odoo-python
@@ -13007,6 +13211,11 @@ msgid "Waits For Start"
 msgstr "Espera su inicio"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__waits_for_type
+msgid "Waits For Type"
+msgstr "En espera del tipo"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_input_mask__waits_to_be_sent
 msgid "Waits To Be Sent"
 msgstr "Pendiente de envío"
@@ -13636,6 +13845,12 @@ msgid "barcode"
 msgstr "código de barras"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "broken wire"
+msgstr "cable cortado"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
 msgid "by Activation Date"
 msgstr "por Fecha de activación"
@@ -13702,6 +13917,12 @@ msgstr "controlador(es)"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_validator_view_list
 msgid "e.g. [0-9A-F]{8}"
 msgstr "p. ej. [0-9A-F]{8}"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "fire alarm"
+msgstr "alarma de incendio"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__22
@@ -13817,6 +14038,12 @@ msgstr ""
 "                                        desmarcada solo cuando la central de incendios esté conectada a ella mediante un contacto normalmente cerrado (NC)."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "normal"
+msgstr "normal"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "or"
 msgstr "o"
@@ -13842,6 +14069,18 @@ msgstr "reservado"
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "resource_id"
 msgstr "resource_id"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "short circuit"
+msgstr "cortocircuito"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "short circuit to the shield of the cable"
+msgstr "cortocircuito al blindaje del cable"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_view_kanban

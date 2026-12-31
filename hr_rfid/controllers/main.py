@@ -619,7 +619,8 @@ class WebRfidController(http.Controller):
                     result = webstack_id.parse_heartbeat(post_data=post_data)
                 elif 'event' in post_data:
                     _logger.info(
-                        'Event (%s) from %s/%s',
+                        'Event %s (%s) from %s/%s',
+                        post_data['event']['event_n'],
                         ''.join(a[1] for a in system_action_selection
                                 if a[0] == str(post_data['event']['event_n'])),
                         webstack_id.name, webstack_id.company_id.name)

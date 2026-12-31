@@ -11,6 +11,7 @@
 """
 
 from datetime import timedelta
+from unittest.mock import patch
 
 from lxml import etree
 
@@ -484,6 +485,192 @@ class TestAControllerNotManagedFromHere(RFIDController, HttpCase):
         self.assertEqual(ctrl.name, "Boiler")
         self.assertTrue(ctrl.not_managed)
 
+    def _reports(self, ctrl, number, reader, dt, clock="10:00:00", again=False):
+        """What is written down for a report of the controller, sent by the wire.
+        An old module (10.3) reads the answer as delivered, whatever is in it."""
+        module = ctrl.webstack_id
+        rows = self.env["hr.rfid.event.system"]
+        before = rows.search([])
+        self.reply = self._send_cmd(
+            {
+                "convertor": module.serial,
+                "key": module.key,
+                "event": {
+                    "bos": 1,
+                    "tos": 1,
+                    "card": "0000000000",
+                    "cmd": "FA",
+                    "date": self.test_date_10_3,
+                    "day": self.test_dow_10_3,
+                    "time": clock,
+                    "dt": dt,
+                    "err": 0,
+                    "event_n": number,
+                    "id": ctrl.ctrl_id,
+                    "reader": reader,
+                },
+            },
+            system_event=not again,
+        )
+        return rows.search([]) - before
+
+    def test_a_fire_panel_that_said_what_it_is_reports_a_fire(self):
+        ctrl = self._new_ctrl(82)
+        self._answers(ctrl, hw_version="18")
+        self.assertTrue(ctrl.not_managed)
+        row = self._reports(ctrl, 20, 2, "0042000000")
+        self.assertEqual(
+            (row.event_action, row.error_description, row.siren),
+            ("fire", "Fire alarm on line 2", True),
+        )
+
+    def test_a_fire_before_the_panel_said_what_it_is_becomes_one(self):
+        """The old module does not send it again, so what was written down is read
+        when the panel says what it is."""
+        ctrl = self._new_ctrl(83)
+        asked = self._asked(ctrl)
+        row = self._reports(ctrl, 20, 3, "0042000000")
+        self.assertIn("look at the panel", row.error_description)
+        self._answers_to(asked, hw_version="18")
+        self.assertEqual(
+            (row.event_action, row.error_description, row.siren),
+            ("fire", "Fire alarm on line 3", True),
+        )
+        # A module that was told to keep it sends it again: one fire, one row.
+        self.assertFalse(self._reports(ctrl, 20, 3, "0042000000", again=True))
+
+    def test_the_very_first_report_may_be_a_fire(self):
+        """Nobody has added the controller: the report itself adds it."""
+        absent = self.env["hr.rfid.ctrl"].new(
+            {"ctrl_id": 84, "webstack_id": self.test_webstack_10_3_id.id}
+        )
+        row = self._reports(absent, 20, 1, "0042000000")
+        self.assertEqual(row.controller_id.ctrl_id, 84)
+        self.assertIn("look at the panel", row.error_description)
+
+    def test_one_that_does_not_say_what_it_is_is_read_as_before(self):
+        ctrl = self._new_ctrl(85)
+        ctrl.read_controller_information_cmd().write({"status": "Failure"})
+        self.assertEqual(self._reports(ctrl, 20, 1, "0042000000").event_action, "20")
+
+    def test_a_fire_before_an_answer_is_read_when_there_is_one(self):
+        """Its line was silent when it was asked. The module is not held back,
+        and no fire is left as a siren once the panel says what it is."""
+        ctrl = self._new_ctrl(89)
+        ctrl.read_controller_information_cmd().write({"status": "Failure"})
+        self.env["ir.config_parameter"].sudo().set_param(
+            "hr_rfid.save_webstack_communications", False
+        )
+        row = self._reports(ctrl, 20, 2, "0042000000")
+        self._answers(ctrl, hw_version="18")
+        self.assertEqual(row.event_action, "fire")
+
+    def test_one_not_managed_of_no_type_is_asked_again(self):
+        ctrl = self._new_ctrl(90, not_managed=True)
+        ctrl.read_controller_information_cmd().write({"status": "Failure"})
+        row = self._reports(ctrl, 20, 2, "0042000000")
+        self._answers_to(self.reply, hw_version="18")
+        self.assertEqual(row.event_action, "fire")
+
+    def test_a_module_that_answers_at_once_loses_no_fire(self):
+        """Odoo reaches it: what the panel is comes while its first report is
+        still being handled."""
+        ctrl = self._new_ctrl(91)
+
+        def says_at_once(asked):
+            asked._recognised_as("18")
+            return self.env["hr.rfid.command"]
+
+        with patch.object(type(ctrl), "read_controller_information_cmd", says_at_once):
+            row = self._reports(ctrl, 20, 2, "0042000000")
+        self.assertEqual(
+            (row.event_action, row.error_description), ("fire", "Fire alarm on line 2")
+        )
+
+    def test_the_start_of_a_new_panel_is_kept(self):
+        """By it the first test of its battery is not judged."""
+        absent = self.env["hr.rfid.ctrl"].new(
+            {"ctrl_id": 92, "webstack_id": self.test_webstack_10_3_id.id}
+        )
+        ctrl = self._reports(absent, 30, 0, "0000000000").controller_id
+        asked = self.reply
+        row = self._reports(ctrl, 39, 3, "0000000000", clock="10:00:20")
+        self._answers_to(asked, hw_version="18")
+        self.assertEqual(
+            row.error_description, "The battery was tested at the start of the panel"
+        )
+
+    def test_the_controller_that_is_back_is_not_a_fire_panel(self):
+        """A panel answered at its address for a while. Its siren is not called a
+        fire: who is there now is asked first."""
+        ctrl = self._new_ctrl(93, hw_version="11", serial_number="77")
+        self._answers(ctrl, hw_version="18")
+        self.assertTrue(ctrl.another_one_answers)
+        row = self._reports(ctrl, 20, 1, "0042000000")
+        self.assertEqual((row.event_action, row.siren), ("20", False))
+        self._answers_to(
+            self._waiting(ctrl),
+            hw_version="11",
+            serial_number=77,
+            readers=4,
+            mode=4,
+        )
+        self.assertEqual(row.event_action, "20")
+        self.assertIn("not a fire panel", row.error_description)
+        self.assertFalse(row.waits_for_type or ctrl.not_managed_type)
+
+    def _waiting(self, ctrl):
+        """The question that waits for the controller, as the module gets it."""
+        asked = self.env["hr.rfid.command"].search(
+            [
+                ("controller_id", "=", ctrl.id),
+                ("cmd", "=", "F0"),
+                ("status", "in", ("Wait", "Process")),
+            ]
+        )
+        self.assertEqual(len(asked), 1)
+        return {"cmd": {"id": ctrl.ctrl_id, "c": "F0"}}
+
+    def test_the_fires_stay_when_a_controller_of_another_module_comes(self):
+        ctrl = self._new_ctrl(95)
+        self._answers(ctrl, hw_version="18")
+        fire = self._reports(ctrl, 20, 1, "0042000000")
+        with patch.object(
+            self.env.registry["hr.rfid.command"],
+            "_is_a_controller_of_another_module",
+            lambda *args: True,
+        ):
+            self._answers(ctrl, hw_version="6", serial_number=4321, readers=2, mode=1)
+        self.assertEqual(fire.exists().event_action, "fire")
+
+    def test_a_fire_by_a_wrong_clock_is_a_fire(self):
+        ctrl = self._new_ctrl(94, hw_version="18")
+        rows = self._reports(ctrl, 20, 1, "0042000000", clock="99:99:99")
+        self.assertIn("fire", rows.mapped("event_action"))
+        self.assertTrue(
+            rows.filtered(lambda row: "clock" in (row.error_description or ""))
+        )
+
+    def test_the_siren_of_a_controller_whose_place_it_took_stays_a_siren(self):
+        ctrl = self._new_ctrl(86, hw_version="11", serial_number="77")
+        row = self._reports(ctrl, 20, 1, "0000000000")
+        self._answers(ctrl, hw_version="18")
+        self.assertEqual(row.event_action, "20")
+        fire = self._reports(ctrl, 20, 1, "0042000000", clock="10:20:00")
+        self._answers_to(self._waiting(ctrl), hw_version="18")
+        self.assertEqual(fire.event_action, "fire")
+        self.assertEqual(row.event_action, "20")
+
+    def test_the_ones_of_before_are_asked_what_they_are(self):
+        nameless = self._new_ctrl(87, not_managed=True)
+        surveyed = self._new_ctrl(88, not_managed=True, hw_version="18")
+        run_post_migration(self.env, "19.0.2.38.34", "19.0.2.38.33")
+        waits = self.env["hr.rfid.command"].search(
+            [("status", "=", "Wait"), ("cmd", "=", "F0")]
+        )
+        self.assertIn(nameless, waits.controller_id)
+        self.assertNotIn(surveyed, waits.controller_id)
+
     def test_one_with_doors_in_its_place_is_managed(self):
         ctrl = self._new_ctrl(74)
         self._answers(ctrl)
@@ -499,7 +686,7 @@ class TestAControllerNotManagedFromHere(RFIDController, HttpCase):
             max_cards_count=1526,
             max_events_count=3056,
         )
-        self.assertFalse(ctrl.not_managed)
+        self.assertFalse(ctrl.not_managed or ctrl.not_managed_type)
         self.assertTrue(ctrl.door_ids)
         self.assertEqual(ctrl.synchronize_clock_cmd().cmd, "D7")
 
