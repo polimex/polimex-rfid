@@ -41,6 +41,13 @@ class TestThePriceShownIsThePricePaid(VendingMoneyCase):
             }
         )
 
+    def _sales(self):
+        """What the machine sold, the newest first."""
+        return self.env["hr.rfid.vending.event"].search(
+            [("controller_id", "=", self.machine.id), ("event_action", "=", "47")],
+            order="id desc",
+        )
+
     def _refusal(self, settings):
         with self.assertRaises(ValidationError) as refused:
             settings.save_settings()
@@ -252,8 +259,10 @@ class TestThePriceShownIsThePricePaid(VendingMoneyCase):
 
         self.assertAlmostEqual(self.machine.cash_contained, 1, 2)
 
-    def test_a_report_shifted_by_one_field_is_paid_at_its_price(self):
-        """000000 0003 000A: item 3 at ten steps of 0.05, not at three."""
+    def test_a_sale_without_an_item_and_with_change_is_paid_at_its_price(self):
+        """000000 0003 000A: no item, three steps of 0.05 paid, ten given back.
+
+        It was read as item 3 at ten steps, and took 0.50 instead of 0.15."""
         self._on_sale(
             *(self._a_product(name, 0.50) for name in ("Tea", "Milk", "Cake"))
         )
@@ -267,9 +276,33 @@ class TestThePriceShownIsThePricePaid(VendingMoneyCase):
                 self._report(47, "0000000003000A")
                 self._report(47, "0000000003000A", card="0000000000")
 
-                self._assert_balances(4.50, 0)
-                self.assertAlmostEqual(self.machine.cash_contained, 0.50, 2)
+                self._assert_balances(4.85, 0)
+                self.assertAlmostEqual(self.machine.cash_contained, 0.15, 2)
                 self.assertFalse(self._difference())
+                sales = self._sales()[:2]
+                self.assertEqual(len(sales), 2)
+                for sale in sales:
+                    self.assertFalse(sale.item_sold_id)
+                    self.assertFalse(sale.item_sold)
+                    self.assertAlmostEqual(sale.transaction_price, 0.15, 2)
+
+    def test_a_sale_report_cut_short_is_refused_whole(self):
+        """The price came through and the change did not: nobody pays on half a report."""
+        self._on_sale(self._a_product("Tea", 0.50))
+        self._balances(5, 0)
+        self.machine.cash_contained = 0
+        for card in (None, "0000000000"):
+            with self.subTest(card=card):
+                # Not assertRaises: it takes back what was written before the
+                # refusal, and that is what is looked at below.
+                try:
+                    self._report(47, "0000000003", card=card)
+                except ValueError:
+                    continue
+                self.fail("half a report was taken for a whole one")
+        self._assert_balances(5, 0)
+        self.assertEqual(self.machine.cash_contained, 0)
+        self.assertFalse(self._sales())
 
     # ------------------------------------------------------------------
     # A machine whose table says no price for the slot

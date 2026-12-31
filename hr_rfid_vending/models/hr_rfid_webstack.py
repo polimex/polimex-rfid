@@ -378,24 +378,11 @@ class HrRfidWebstack(models.Model):
         in_cash = event["card"] == NO_CARD
 
         item_number = int(event["dt"][4:6], 16)  # 00 0019 000c 0000
-        # A record that arrives shifted by one field (000000 0003 000a): the
-        # item number sits where the low digits of the price should be, and
-        # the price where the change should be. Where it came from is not
-        # known; carried over as it was. Item 0 with a price of its own is a
-        # sale without an item.
-        shifted_item_number = int(event["dt"][8:10], 16)
+        # Item 0 is a sale without an item: it is paid at the price reported.
         reported = self._hw_vending_units(event)
-        # Read whole even where it decides nothing: a report cut short is
+        # The change decides nothing here, but it is read: a report cut short is
         # refused as a whole, never booked on the half that could be read.
-        second_amount = self._hw_vending_units(event, second=True)
-        if (
-            item_number == 0
-            and event["dt"][6:8] == "00"
-            and shifted_item_number != 0
-            and second_amount != 0
-        ):
-            item_number = shifted_item_number
-            reported = second_amount
+        self._hw_vending_units(event, second=True)
 
         item = self.env["product.template"]
         purchase_money = controller._vending_money(
