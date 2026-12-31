@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <record id="hr_rfid_event_system_action" model="ir.actions.act_window">
             <field name="name">System Events</field>
             <field name="res_model">hr.rfid.event.system</field>
@@ -115,7 +114,8 @@
             <field name="name">hr.rfid.sys.ev.tree</field>
             <field name="model">hr.rfid.event.system</field>
             <field name="arch" type="xml">
-                <tree create="0" delete="0" decoration-success="event_action in ['21','31','35']"
+                <tree create="0" delete="0" default_order="last_occurrence desc"
+                      decoration-success="event_action in ['21','31','35']"
                       decoration-danger="event_action in ['1','2','19','20','25','26']"
                       decoration-warning="event_action in ['4','8','12','16','31','34']" sample="1">
                     <field name="event_action"/>
@@ -200,5 +200,4 @@
             </field>
         </record>
 
-    </data>
 </odoo>

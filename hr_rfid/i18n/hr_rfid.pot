@@ -8273,6 +8273,15 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+#, python-format
+msgid ""
+"When a module answers again, switch off \"Behind NAT\" on its form in Odoo "
+"and press \"Setup module for this odoo\"."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_notification.py:0
 #, python-format
 msgid "When: %s"

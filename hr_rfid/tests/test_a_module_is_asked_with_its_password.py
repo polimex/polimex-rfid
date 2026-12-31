@@ -644,6 +644,43 @@ class TestAModuleIsAskedWithItsPassword(TransactionCase):
         )
         self.assertEqual(len(added), 3)
 
+    def test_a_found_module_that_does_not_answer_does_not_undo_the_others(self):
+        """The first is set up and reports here already: it stays in Odoo. The
+        silent one is there too, named with the reason."""
+        for silent_at in ("/config.json", "/protect/config.htm"):
+            with self.subTest(silent_at=silent_at):
+                self._added().unlink()
+                modules = [self._with_the_other_port_at(1) for _n in range(3)]
+                ask = modules[1].ask
+
+                def silent(url=None, ask=ask, silent_at=silent_at, **sent):
+                    if url.endswith(silent_at):
+                        raise requests.exceptions.ConnectTimeout("no answer")
+                    return ask(url=url, **sent)
+
+                modules[1].ask = silent
+                found, network = self._network(
+                    _21=modules[0], _22=modules[1], _23=modules[2]
+                )
+                with self.assertLogs(f"{WEBSTACK}_discovery", "WARNING"):
+                    told = self._with(network, found.setup_modules)["params"]
+                for module in (modules[0], modules[2]):
+                    self.assertIn("/protect/config.htm", self._done_by(module))
+                self.assertEqual(
+                    told["title"], "Some modules were added, but are not set up yet"
+                )
+                self.assertIn("Found 192.0.2.22 (192.0.2.22): ", told["message"])
+                self.assertIn("no answer", told["message"])
+                self.assertIn('press "Setup module for this odoo"', told["message"])
+                self.assertNotIn("want a password", told["message"])
+                for other in ("192.0.2.21", "192.0.2.23"):
+                    self.assertNotIn(other, told["message"])
+                added = self.env["hr.rfid.webstack"].search(
+                    [("last_ip", "in", ("192.0.2.21", "192.0.2.22", "192.0.2.23"))]
+                )
+                self.assertEqual(len(added), 3)
+                added.unlink()
+
     def test_a_refused_and_a_taken_port_are_told_in_one_message(self):
         self._added().unlink()
         found, network = self._network(

@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2024-11-04 13:15+0000\n"
-"PO-Revision-Date: 2026-12-31 19:15\n"
+"PO-Revision-Date: 2026-12-31 19:30\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -8543,6 +8543,17 @@ msgstr "Какво прави потребителят, когато подад�
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_form
 msgid "When"
 msgstr "Кога"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+#, python-format
+msgid ""
+"When a module answers again, switch off \"Behind NAT\" on its form in Odoo "
+"and press \"Setup module for this odoo\"."
+msgstr ""
+"Когато даден модул отново отговори, изключете „Зад NAT“ във формата му в "
+"Odoo и натиснете „Настрой модула за работа с този сървър“."
 
 #. module: hr_rfid
 #. odoo-python

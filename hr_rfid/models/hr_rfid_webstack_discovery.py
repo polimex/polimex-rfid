@@ -119,7 +119,8 @@ class HrRfidWebstackDiscovery(models.TransientModel):
     )
 
     def setup_modules(self):
-        port_is_taken = not_set_up = self.env['hr.rfid.webstack'].sudo()
+        port_is_taken = wants_password = self.env['hr.rfid.webstack'].sudo()
+        failed = []
         for ws in self.found_webstacks:
             ws_dict = {
                 'name': ws.name,
@@ -132,26 +133,33 @@ class HrRfidWebstackDiscovery(models.TransientModel):
                 'last_ip': ws.last_ip,
             }
             ws_id = self.env['hr.rfid.webstack'].sudo().create([ws_dict])
-            ws_id.action_check_if_ws_available()
             # Behind NAT the controllers come with the reports of the module and
             # its commands need no password; its own pages may still want one.
             try:
+                ws_id.action_check_if_ws_available()
                 _message, _something_is_left, taken = ws_id._set_it_up_to_report_here()
-            except LoginRefused as refused:
-                # The others are set up all the same.
+            except exceptions.UserError as refused:
+                # The others are set up all the same: they report here already.
                 _logger.warning('Module %s was found and added, but not set up. %s', ws_id.serial, refused)
-                not_set_up |= ws_id
+                if isinstance(refused, LoginRefused):
+                    wants_password |= ws_id
+                else:
+                    failed.append(f'{ws_id.name} ({ws_id.last_ip}): {" ".join(str(refused).split())}')
                 continue
             if taken:
                 port_is_taken |= ws_id
 
         to_do = []
-        if not_set_up:
+        if wants_password:
             to_do.append(_(
                 'These modules want a password: %(modules)s. On the form of each in Odoo switch off "Behind '
                 'NAT", write the password set on its own page in "Module Password", then press "Read controllers" '
                 'and "Setup module for this odoo".',
-                modules=', '.join(not_set_up.mapped('name'))))
+                modules=', '.join(wants_password.mapped('name'))))
+        if failed:
+            to_do += failed + [_(
+                'When a module answers again, switch off "Behind NAT" on its form in Odoo and press "Setup module '
+                'for this odoo".')]
         if port_is_taken:
             to_do.append(_(
                 'The serial port for controllers of these modules is used by another device, and it was left so: '
@@ -159,7 +167,8 @@ class HrRfidWebstackDiscovery(models.TransientModel):
                 'of each module.', modules=', '.join(port_is_taken.mapped('name'))))
         warning = None
         if to_do:
-            title = _('Some modules were added, but are not set up yet') if not_set_up else _('Setup the Module')
+            title = (_('Some modules were added, but are not set up yet') if wants_password or failed
+                     else _('Setup the Module'))
             warning = port_is_taken.balloon_warning_sticky(title=title, message=' '.join(to_do))
         return port_is_taken._open_the_modules(warning)
 
