@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 16:33+0000\n"
-"PO-Revision-Date: 2026-12-26 01:51\n"
+"PO-Revision-Date: 2026-12-31 17:18\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: Polimex Team\n"
 "Language: de\n"
@@ -2404,6 +2404,17 @@ msgid "Camera online"
 msgstr "Kamera online"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_res_company__event_snapshot_lifetime
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_res_config_settings__event_snapshot_lifetime
+msgid "Camera picture life time"
+msgstr "Aufbewahrungsdauer Kamerabilder"
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.res_config_settings_view_form
+msgid "Camera pictures life"
+msgstr "Aufbewahrung Kamerabilder"
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__port
 msgid "Camera port (usually 80 or 8000)"
 msgstr "Kamera-Port (normalerweise 80 oder 8000)"
@@ -2610,6 +2621,11 @@ msgid "Commands from today"
 msgstr "Heutige Befehle"
 
 #. module: polimex_ip_cam
+#: model:ir.model,name:polimex_ip_cam.model_res_company
+msgid "Companies"
+msgstr "Unternehmen"
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__company_id
 msgid "Company"
 msgstr "Unternehmen"
@@ -2630,6 +2646,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_vending_event__anpr_confidence
 msgid "Confidence Level"
 msgstr "Konfidenzgrad"
+
+#. module: polimex_ip_cam
+#: model:ir.model,name:polimex_ip_cam.model_res_config_settings
+msgid "Config Settings"
+msgstr "Konfigurationseinstellungen"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__connection_message
@@ -2777,6 +2798,8 @@ msgstr "Erkennungsvorgang, der diese Kamera gefunden hat."
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_event_system__display_name
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_event_user__display_name
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_reader__display_name
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_res_company__display_name
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "Anzeigename"
 
@@ -3637,6 +3660,8 @@ msgstr "HTTP-Port"
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_event_system__id
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_event_user__id
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_hr_rfid_reader__id
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_res_company__id
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_res_config_settings__id
 msgid "ID"
 msgstr "ID"
 
@@ -4198,6 +4223,28 @@ msgstr ""
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Anzahl der Aktionen"
+
+#. module: polimex_ip_cam
+#: model_terms:ir.ui.view,arch_db:polimex_ip_cam.res_config_settings_view_form
+msgid ""
+"Number of days the pictures of camera events are kept. Then only the picture"
+" is deleted, the event stays. 0 keeps each picture as long as its event."
+msgstr ""
+"Anzahl der Tage, die die Bilder von Kameraereignissen aufbewahrt werden. "
+"Danach wird nur das Bild gelöscht, das Ereignis bleibt erhalten. Bei 0 wird "
+"jedes Bild so lange aufbewahrt wie sein Ereignis."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_res_company__event_snapshot_lifetime
+#: model:ir.model.fields,help:polimex_ip_cam.field_res_config_settings__event_snapshot_lifetime
+msgid ""
+"Number of days the pictures of camera events are kept. Then only the picture"
+" is deleted, the event stays. 0 or empty keeps each picture as long as its "
+"event."
+msgstr ""
+"Anzahl der Tage, die die Bilder von Kameraereignissen aufbewahrt werden. "
+"Danach wird nur das Bild gelöscht, das Ereignis bleibt erhalten. Bei 0 oder "
+"leerem Feld wird jedes Bild so lange aufbewahrt wie sein Ereignis."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__message_has_error_counter
@@ -5404,6 +5451,27 @@ msgstr "Das von der Kamera erkannte Kennzeichen"
 
 #. module: polimex_ip_cam
 #. odoo-python
+#: code:addons/polimex_ip_cam/models/res_company.py:0
+msgid ""
+"The life time of camera pictures is a number of days. Enter 0 to keep each "
+"picture as long as its event."
+msgstr ""
+"Die Aufbewahrungsdauer der Kamerabilder ist eine Anzahl von Tagen. Geben Sie"
+" 0 ein, um jedes Bild so lange aufzubewahren wie sein Ereignis."
+
+#. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_hr_rfid_event_system__snapshot
+#: model:ir.model.fields,help:polimex_ip_cam.field_hr_rfid_event_user__snapshot
+msgid ""
+"The picture the camera sent with this event. It is deleted after the days "
+"set in Camera picture life time of the company; the event stays."
+msgstr ""
+"Das Bild, das die Kamera mit diesem Ereignis gesendet hat. Es wird nach der "
+"Anzahl von Tagen gelöscht, die beim Unternehmen unter „Aufbewahrungsdauer "
+"Kamerabilder“ eingestellt ist; das Ereignis bleibt erhalten."
+
+#. module: polimex_ip_cam
+#. odoo-python
 #: code:addons/polimex_ip_cam/models/cctv_camera.py:0
 msgid ""
 "The plate list of %(cameras)s could not be read to its end. The plates kept "
@@ -5458,8 +5526,6 @@ msgstr ""
 "besagt %(want)s."
 
 #. module: polimex_ip_cam
-#: model:ir.model.fields,help:polimex_ip_cam.field_hr_rfid_event_system__snapshot
-#: model:ir.model.fields,help:polimex_ip_cam.field_hr_rfid_event_user__snapshot
 #: model:ir.model.fields,help:polimex_ip_cam.field_hr_rfid_vending_event__snapshot
 msgid "The snapshot of the camera"
 msgstr "Der Schnappschuss der Kamera"

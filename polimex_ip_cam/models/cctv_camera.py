@@ -16,6 +16,7 @@ from ..controllers.anpr_controller import (
 from ..helpers.camera_api import (
     HikvisionCamera,  # import our Hikvision-specific class
 )
+from .event_snapshots import snapshot_to_keep
 
 _logger = logging.getLogger(__name__)
 
@@ -1144,6 +1145,10 @@ class CctvCamera(models.Model):
                 snapshot_b64 = files_data.get('detectionPicture.jpg', False)
                 if snapshot_b64 and snapshot_b64.startswith('data:'):
                     snapshot_b64 = snapshot_b64.split(',', 1)[1]
+                if plate_number != 'unknown':
+                    # Of an unknown one nothing is recorded.
+                    snapshot_b64 = snapshot_to_keep(
+                        self, snapshot_b64, plate_number, event_datetime)
 
                 if plate_number == 'unknown': # fix camera bug
                     _logger.warning('Plate number is unknown for camera %s', self.name)

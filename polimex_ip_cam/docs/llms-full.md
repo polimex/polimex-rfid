@@ -2,7 +2,7 @@
 id: polimex_ip_cam
 title: IP Camera Management
 module: polimex_ip_cam
-module_version: 19.0.1.21.1
+module_version: 19.0.1.21.2
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Module for managing IP cameras via manufacturers integration integration
-last_updated: '2026-12-26'
-source_digest: sha256:0c6b63761244c56edfee1500981d9ea5d3022ab3c4b8f8a48797f2e703c43378
+last_updated: '2026-12-31'
+source_digest: sha256:d9620e2ae7d4e10ff36c754d7ff31133f514593a36beef234626589c77d25b2f
 depends:
 - hr_rfid
 entities:
@@ -30,6 +30,8 @@ entities:
   - hr.rfid.card.door.rel
   - hr.rfid.event.system
   - hr.rfid.event.user
+  - res.company
+  - res.config.settings
 keywords:
 - cam
 - camera
@@ -51,8 +53,8 @@ installable: true
 application: false
 auto_install: false
 counts:
-  models: 13
-  views: 18
+  models: 15
+  views: 20
   access_rules: 9
   record_rules: 7
   crons: 1
@@ -76,7 +78,7 @@ chunking:
 ---
 
 
-# IP Camera Management - `polimex_ip_cam` v19.0.1.21.1
+# IP Camera Management - `polimex_ip_cam` v19.0.1.21.2
 
 Module for managing IP cameras via manufacturers integration integration
 
@@ -88,7 +90,7 @@ Module for managing IP cameras via manufacturers integration integration
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `polimex_ip_cam`
-- **Version**: `19.0.1.21.1`
+- **Version**: `19.0.1.21.2`
 - **Category**: Hidden/Tools
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -188,6 +190,11 @@ Configuration
    - Commands execute automatically upon creation. Only plate changes are sent again by themselves; the barrier,
      a snapshot and the rest happen once. *Restart sending* sends any of them again by hand.
 
+5. **How long the pictures are kept:**
+
+   - *Settings > RFID System > Camera pictures life*, or *Camera picture life time* on the *RFID* tab of the company:
+     30 days unless you change it. See *The pictures of the events* below.
+
 Usage
 -----
 
@@ -242,6 +249,42 @@ list in the camera itself.
 past are not sent as they were. For their plates, for stopped cards and for terms
 with one end only, each camera is sent what it has to hold today. For anything
 older use *Reload Whitelist* on the camera.
+
+The pictures of the events
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Every car that passes leaves an event with a picture. The pictures take nearly
+all of the disk space the events need, so they are kept for a shorter time than
+the events and at a moderate size:
+
+- Each company says for how many days it keeps the pictures of its cameras. It
+  is 30 days until somebody changes it. Every night the older pictures are
+  deleted. The event stays, with its plate, time, confidence and camera; only its
+  picture is empty.
+- 0 keeps each picture as long as its event. A negative number is refused.
+- A picture is deleted when both the time of the event and the day the picture
+  came are that long ago. A camera whose clock went back does not lose the
+  pictures of today.
+- A camera that is moved to another company follows the days of the company it is
+  in now.
+- A camera with no company set keeps its pictures as long as the company that
+  keeps them the longest, archived companies included. When one company has 0,
+  they are not deleted at all.
+- The pictures of the cameras of an archived company are not deleted.
+- A picture with a long side over 1280 pixels is made smaller when it arrives,
+  with the same proportions. A smaller one is kept as it came.
+- When a picture arrives empty or damaged and cannot be read, the event is
+  recorded without a picture. The log of the server names the camera, the plate
+  and the time.
+
+A file that a person attached to an event is not a picture of the camera and is
+not deleted by this. The last picture on the form of the camera itself is not
+touched either.
+
+**When upgrading from a version without this setting:** the first night after
+the update deletes all pictures older than 30 days. To keep them longer, change
+the number of days right after the update, before the night. A deleted picture
+does not come back.
 
 While data is being brought over from another system
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -411,7 +454,7 @@ Installation requirements and configuration entry points. Use this section to an
 Each model below is an atomic concept: one H3 per model. Inherited models (extending core) are marked explicitly.
 
 ### `cctv.camera` <a id='model-cctv-camera'></a>
-Python class `CctvCamera` in `models/cctv_camera.py:65`.  Model.  Inherits: `mail.thread`, `mail.activity.mixin`, `balloon.mixin`.  Description: *CCTV Camera Management*.
+Python class `CctvCamera` in `models/cctv_camera.py:66`.  Model.  Inherits: `mail.thread`, `mail.activity.mixin`, `balloon.mixin`.  Description: *CCTV Camera Management*.
 
 #### Fields
 
@@ -713,7 +756,7 @@ Python class `HrRfidCardDoorRel` in `models/hr_rfid_door.py:28`.  Model.  Inheri
   - calls `super() `unlink``
 
 ### `hr.rfid.event.system` <a id='model-hr-rfid-event-system'></a>
-Python class `HrRfidSystemEvent` in `models/hr_rfid_event_system.py:10`.  Model.  Inherits: `hr.rfid.event.system`.
+Python class `HrRfidSystemEvent` in `models/hr_rfid_event_system.py:13`.  Model.  Inherits: `hr.rfid.event.system`.
 
 #### Fields
 
@@ -721,11 +764,11 @@ Python class `HrRfidSystemEvent` in `models/hr_rfid_event_system.py:10`.  Model.
 |---|---|---|---|---|---|
 | `camera_id` | Many2one → \`cctv.camera\` | Camera |  | ✓ | Camera to use |
 | `license_plate` | Char | License Plate |  | ✓ | The license plate recognized by the camera |
-| `snapshot` | Image | Snapshot |  | ✓ | The snapshot of the camera |
+| `snapshot` | Image | Snapshot |  | ✓ | The picture the camera sent with this event. It is deleted after the days set in Camera picture life time of the company; the event stays. |
 | `anpr_confidence` | Integer | Confidence Level |  | ✓ | The confidence level of the event |
 
 ### `hr.rfid.event.user` <a id='model-hr-rfid-event-user'></a>
-Python class `HrRfidEventUser` in `models/hr_rfid_event_user.py:5`.  Model.  Inherits: `hr.rfid.event.user`.
+Python class `HrRfidEventUser` in `models/hr_rfid_event_user.py:8`.  Model.  Inherits: `hr.rfid.event.user`.
 
 #### Fields
 
@@ -733,8 +776,31 @@ Python class `HrRfidEventUser` in `models/hr_rfid_event_user.py:5`.  Model.  Inh
 |---|---|---|---|---|---|
 | `camera_id` | Many2one → \`cctv.camera\` | Camera |  | ✓ | Camera to use |
 | `license_plate` | Char | License Plate |  | ✓ | The license plate recognized by the camera |
-| `snapshot` | Image | Snapshot |  | ✓ | The snapshot of the camera |
+| `snapshot` | Image | Snapshot |  | ✓ | The picture the camera sent with this event. It is deleted after the days set in Camera picture life time of the company; the event stays. |
 | `anpr_confidence` | Integer | Confidence Level |  | ✓ | The confidence level of the event |
+
+### `res.company` <a id='model-res-company'></a>
+Python class `ResCompany` in `models/res_company.py:7`.  Model.  Inherits: `res.company`.
+
+#### Fields
+
+| Name | Type | Label | Required | Store | Help |
+|---|---|---|---|---|---|
+| `event_snapshot_lifetime` | Integer | Camera picture life time |  | ✓ | Number of days the pictures of camera events are kept. Then only the picture is deleted, the event stays. 0 or empty keeps each picture as long as its event. |
+
+#### Notable methods
+
+- **`_check_event_snapshot_lifetime(self)`** - decorators: `@api.constrains`
+  - effects: `raise:ValidationError`
+
+### `res.config.settings` <a id='model-res-config-settings'></a>
+Python class `ResConfigSettings` in `models/res_config_settings.py:6`.  TransientModel (wizard).  Inherits: `res.config.settings`.
+
+#### Fields
+
+| Name | Type | Label | Required | Store | Help |
+|---|---|---|---|---|---|
+| `event_snapshot_lifetime` | Integer | *from company_id.event_snapshot_lifetime* |  | - |  |
 
 
 ## Module Constants <a id='constants'></a>
@@ -774,16 +840,16 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/cctv_camera.py`
 
-- **`BARRIER_GATE_IN_LIST`** *(scalar)* = `'1'`  - line 31
-- **`EVENT_PATH`** *(scalar)* = `'/ipcam/anpr/event'`  - line 39
-- **`OWN_EVENT_ADDRESS`** *(expression)* = `re.compile(re.escape(EVENT_PATH) + '(?:/[^/?#]*)?(?=[?#]|$)')`  - line 42
-- **`KEY_NOT_SHOWN`** *(scalar)* = `'***'`  - line 43
-- **`PLATE_SYNC_BATCH`** *(scalar)* = `50`  - line 51
-- **`SILENCE_PAUSE_MIN`** *(expression)* = `timedelta(minutes=1)`  - line 55
-- **`SILENCE_PAUSE_MAX`** *(expression)* = `timedelta(minutes=5)`  - line 56
-- **`WAITING_IS_TOLD_AFTER`** *(expression)* = `timedelta(minutes=30)`  - line 58
-- **`NOBODY_TOLD_IS_NOTED_EVERY`** *(expression)* = `timedelta(days=1)`  - line 60
-- **`PLATES_WARNING`** *(scalar)* = `'polimex_ip_cam.mail_activity_plates_not_sent'`  - line 62
+- **`BARRIER_GATE_IN_LIST`** *(scalar)* = `'1'`  - line 32
+- **`EVENT_PATH`** *(scalar)* = `'/ipcam/anpr/event'`  - line 40
+- **`OWN_EVENT_ADDRESS`** *(expression)* = `re.compile(re.escape(EVENT_PATH) + '(?:/[^/?#]*)?(?=[?#]|$)')`  - line 43
+- **`KEY_NOT_SHOWN`** *(scalar)* = `'***'`  - line 44
+- **`PLATE_SYNC_BATCH`** *(scalar)* = `50`  - line 52
+- **`SILENCE_PAUSE_MIN`** *(expression)* = `timedelta(minutes=1)`  - line 56
+- **`SILENCE_PAUSE_MAX`** *(expression)* = `timedelta(minutes=5)`  - line 57
+- **`WAITING_IS_TOLD_AFTER`** *(expression)* = `timedelta(minutes=30)`  - line 59
+- **`NOBODY_TOLD_IS_NOTED_EVERY`** *(expression)* = `timedelta(days=1)`  - line 61
+- **`PLATES_WARNING`** *(scalar)* = `'polimex_ip_cam.mail_activity_plates_not_sent'`  - line 63
 
 ### `models/cctv_camera_command.py`
 
@@ -800,6 +866,15 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 - **`LIST_TYPE_MAP`** *(collection)* = `{'whitelist': '0', 'blacklist': '1'}`  - line 6
 - **`CARDS_TOLD_BY_THE_CALLER`** *(scalar)* = `'camera_cards_told_by_the_caller'`  - line 12
+
+### `models/event_snapshots.py`
+
+- **`SNAPSHOT_MAX_SIZE`** *(scalar)* = `1280`  - line 22
+- **`SNAPSHOTS_PER_BATCH`** *(scalar)* = `1000`  - line 26
+- **`BATCHES_PER_COMPANY`** *(scalar)* = `20`  - line 27
+- **`LIFETIME_FIELD`** *(scalar)* = `'event_snapshot_lifetime'`  - line 30
+- **`QUALITY_PARAMETER`** *(scalar)* = `'base.image_autoresize_quality'`  - line 34
+- **`QUALITY_DEFAULT`** *(scalar)* = `80`  - line 35
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -890,6 +965,12 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - Safely parse untrusted XML and return an ``lxml.etree._Element``.
 - **`parse_untrusted_xml_stdlib(data)`** - `helpers/safe_xml.py:52`
   - Safely parse untrusted XML and return a stdlib ``ElementTree.Element``.
+- **`snapshot_to_keep(camera, picture, plate, moment)`** - `models/event_snapshots.py:38`
+  - The picture a camera sent, as it is to be written on its event.
+  - effects: `log_warn`
+- **`delete_old_snapshots(events, time_field)`** - `models/event_snapshots.py:118`
+  - Delete the pictures older than the company of their camera keeps them.
+  - effects: `log_exception`
 
 ### Private helpers
 
@@ -963,7 +1044,19 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `log_warn`
 - **`_safe_parser()`** - `helpers/safe_xml.py:18`
   - Build a hardened lxml parser.
-- **`_tz_get(self)`** - `models/cctv_camera.py:35`
+- **`_tz_get(self)`** - `models/cctv_camera.py:36`
+- **`_log_without_picture(camera, plate, moment)`** - `models/event_snapshots.py:91`
+  - effects: `log_warn`
+- **`_quality(env)`** - `models/event_snapshots.py:102`
+  - effects: `log_warn`, `sudo`
+- **`_cutoff(company)`** - `models/event_snapshots.py:153`
+  - The moment before which the pictures of this company go, or False.
+  - effects: `with_context`
+- **`_delete_of_company(events, time_field, company)`** - `models/event_snapshots.py:169`
+  - effects: `log_error`, `log_info`, `sudo`
+- **`_old_snapshots(events, time_field, company, cutoff, last_id)`** - `models/event_snapshots.py:211`
+  - The next pictures to go, by the files and not by the events: most events have lost theirs. The company is that of the camera: its events have no module.
+  - effects: `sql`
 
 
 ## Views & Inheritance <a id='views'></a>
@@ -990,6 +1083,8 @@ List of `ir.ui.view` records created or extended by this module.
 | `view_hr_rfid_user_ev_list_anpr_ext` | `hr.rfid.event.user` | - | hr_rfid.hr_rfid_user_ev_view_list | `views/hr_rfid_event_user.xml` |
 | `hr_rfid_reader_view_list` | `hr.rfid.reader` | - | hr_rfid.hr_rfid_reader_view_list | `views/hr_rfid_reader.xml` |
 | `hr_rfid_reader_view_form_camera` | `hr.rfid.reader` | - | hr_rfid.hr_rfid_reader_view_form | `views/hr_rfid_reader.xml` |
+| `res_company_view_form` | `res.company` | - | hr_rfid.rfid_form_inherit_res_company | `views/res_company.xml` |
+| `res_config_settings_view_form` | `res.config.settings` | - | hr_rfid.res_config_settings_view_form | `views/res_config_settings_views.xml` |
 
 #### Sample XPath operations
 
@@ -1175,7 +1270,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (3): `static/tests/tours/ipcam_address_tours.js`, `static/tests/tours/ipcam_discovery_tour.js`, `static/tests/tours/ipcam_waiting_plates_tours.js`
+**Other static JS/SCSS loaded by these bundles** (4): `static/tests/tours/ipcam_address_tours.js`, `static/tests/tours/ipcam_discovery_tour.js`, `static/tests/tours/ipcam_picture_term_tours.js`, `static/tests/tours/ipcam_waiting_plates_tours.js`
 
 
 
@@ -1282,7 +1377,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: - set a default image
 
-**TODO** in `models/cctv_camera.py:169`
+**TODO** in `models/cctv_camera.py:170`
 
 > - set a default image
 
@@ -1360,6 +1455,6 @@ Commit `5613cc9c06` (2025-03-28): Fix typo in method name for danger balloon not
 ## Source provenance <a id='provenance'></a>
 
 - Module: `polimex_ip_cam`
-- Source digest: `sha256:0c6b63761244c56edfee1500981d9ea5d3022ab3c4b8f8a48797f2e703c43378`
-- Generated at: `2026-12-26T00:40:00+00:00`
+- Source digest: `sha256:d9620e2ae7d4e10ff36c754d7ff31133f514593a36beef234626589c77d25b2f`
+- Generated at: `2026-12-31T15:34:46+00:00`
 - Generator: `polimex_module_knowledge`

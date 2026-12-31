@@ -95,29 +95,19 @@ def unlink_left_behind(records, kinds):
     :return: (how many went, whether there may be more) - what an
              ``@api.autovacuum`` method returns
     """
-    env = records.env
     removed, more = 0, False
     for name, model_field in kinds:
         of_kind, more_of_kind = _unlink_left_behind_of_kind(records, name, model_field)
-        if of_kind:
-            _logger.info(
-                "Removed %d %s left behind by deleted %s records.",
-                of_kind,
-                env[name]._description,
-                records._name,
-            )
         removed += of_kind
-        # Called again it begins from the start: with nothing removed it would
-        # only meet the same ones.
-        more = more or bool(more_of_kind and of_kind)
+        more = more or more_of_kind
     return removed, more
 
 
 def _unlink_left_behind_of_kind(records, name, model_field):
     env = records.env
     LeftBehind = env[name].sudo()
-    removed, last_id, more, refused = 0, 0, False, []
-    for _batch in range(ORPHAN_BATCHES_PER_SWEEP):
+
+    def left_behind_after(last_id):
         env.cr.execute(
             SQL(
                 """
@@ -138,23 +128,51 @@ def _unlink_left_behind_of_kind(records, name, model_field):
                 ORPHANS_PER_BATCH,
             )
         )
-        ids = [row[0] for row in env.cr.fetchall()]
-        if ids:
-            removed += _unlink_what_can_go(LeftBehind.browse(ids), refused)
-            env["ir.cron"]._commit_progress()
-            last_id = ids[-1]
-        more = len(ids) == ORPHANS_PER_BATCH
-        if not more:
-            break
-    if refused:
-        _logger.error(
-            "%d %s left behind by deleted %s records could not be removed: %s",
-            len(refused),
-            LeftBehind._description,
-            records._name,
-            refused,
-        )
-    return removed, more
+        return [row[0] for row in env.cr.fetchall()]
+
+    return unlink_in_batches(
+        LeftBehind,
+        left_behind_after,
+        ORPHANS_PER_BATCH,
+        ORPHAN_BATCHES_PER_SWEEP,
+        f"{LeftBehind._description} left behind by deleted {records._name} records",
+    )
+
+
+def unlink_in_batches(records, ids_after, per_batch, batches, what):
+    """Remove many records through the ORM, a part at a time, each part saved.
+
+    What cannot be removed does not hold the others back: it is passed over
+    and named in the log at the end. What went is in the log also when a later
+    part fails: the parts before it are saved and gone.
+
+    :param records: any recordset of their model, with the rights to use
+    :param ids_after: function of an id that gives the next ``per_batch`` ids
+        after it, in order
+    :param batches: how many parts at most in one call
+    :param what: what they are, for the log
+    :return: (how many went, whether there may be more). Called again it
+             begins from the start: with nothing removed it would only meet
+             the same ones, so then there are no more.
+    """
+    removed, last_id, more, refused = 0, 0, False, []
+    try:
+        for _batch in range(batches):
+            ids = ids_after(last_id)
+            if ids:
+                gone = _unlink_what_can_go(records.browse(ids), refused)
+                records.env["ir.cron"]._commit_progress()
+                removed += gone
+                last_id = ids[-1]
+            more = len(ids) == per_batch
+            if not more:
+                break
+    finally:
+        if removed:
+            _logger.info("Removed %d %s.", removed, what)
+        if refused:
+            _logger.error("%d %s could not be removed: %s", len(refused), what, refused)
+    return removed, bool(more and removed)
 
 
 def _unlink_what_can_go(records, refused):

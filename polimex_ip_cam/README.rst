@@ -87,6 +87,11 @@ Configuration
    - Commands execute automatically upon creation. Only plate changes are sent again by themselves; the barrier,
      a snapshot and the rest happen once. *Restart sending* sends any of them again by hand.
 
+5. **How long the pictures are kept:**
+
+   - *Settings > RFID System > Camera pictures life*, or *Camera picture life time* on the *RFID* tab of the company:
+     30 days unless you change it. See *The pictures of the events* below.
+
 Usage
 -----
 
@@ -141,6 +146,42 @@ list in the camera itself.
 past are not sent as they were. For their plates, for stopped cards and for terms
 with one end only, each camera is sent what it has to hold today. For anything
 older use *Reload Whitelist* on the camera.
+
+The pictures of the events
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Every car that passes leaves an event with a picture. The pictures take nearly
+all of the disk space the events need, so they are kept for a shorter time than
+the events and at a moderate size:
+
+- Each company says for how many days it keeps the pictures of its cameras. It
+  is 30 days until somebody changes it. Every night the older pictures are
+  deleted. The event stays, with its plate, time, confidence and camera; only its
+  picture is empty.
+- 0 keeps each picture as long as its event. A negative number is refused.
+- A picture is deleted when both the time of the event and the day the picture
+  came are that long ago. A camera whose clock went back does not lose the
+  pictures of today.
+- A camera that is moved to another company follows the days of the company it is
+  in now.
+- A camera with no company set keeps its pictures as long as the company that
+  keeps them the longest, archived companies included. When one company has 0,
+  they are not deleted at all.
+- The pictures of the cameras of an archived company are not deleted.
+- A picture with a long side over 1280 pixels is made smaller when it arrives,
+  with the same proportions. A smaller one is kept as it came.
+- When a picture arrives empty or damaged and cannot be read, the event is
+  recorded without a picture. The log of the server names the camera, the plate
+  and the time.
+
+A file that a person attached to an event is not a picture of the camera and is
+not deleted by this. The last picture on the form of the camera itself is not
+touched either.
+
+**When upgrading from a version without this setting:** the first night after
+the update deletes all pictures older than 30 days. To keep them longer, change
+the number of days right after the update, before the night. A deleted picture
+does not come back.
 
 While data is being brought over from another system
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

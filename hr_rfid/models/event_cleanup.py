@@ -43,19 +43,33 @@ def delete_old_events(events, old_events):
     :return: (how many went, whether there may be more) - what an
              ``@api.autovacuum`` method returns
     """
+    return by_company(
+        events.env["res.company"].search([]),
+        lambda company: _delete_of_company(events, company, old_events),
+        f"{events._name} records",
+    )
+
+
+def by_company(companies, delete_of_company, what):
+    """Clean up one company after another.
+
+    The error of one is logged and does not stop the others.
+
+    :param companies: iterable of res.company; one of them may be empty
+    :param delete_of_company: function of a company that deletes what is old
+        and gives (how many went, whether there may be more)
+    :param what: what is deleted, for the log
+    :return: the same two for all of them
+    """
     deleted, more = 0, False
-    for company in events.env["res.company"].search([]):
+    for company in companies:
         try:
-            of_company, more_of_company = _delete_of_company(
-                events, company, old_events
-            )
+            of_company, more_of_company = delete_of_company(company)
         except Exception:  # pylint: disable=broad-except
             _logger.exception(
-                "The old %s records of company %s could not be deleted.",
-                events._name,
-                company.id,
+                "The old %s of company %s could not be deleted.", what, company.id
             )
-            events.env.cr.rollback()
+            company.env.cr.rollback()
             continue
         deleted += of_company
         more = more or more_of_company
@@ -68,32 +82,35 @@ def _delete_of_company(events, company, old_events):
         return 0, False
     env = events.env
     deleted, more = 0, False
-    for _batch in range(BATCHES_PER_COMPANY):
-        env.cr.execute(
-            SQL(
-                "DELETE FROM %s WHERE id IN (%s ORDER BY e.id LIMIT %s) RETURNING id",
-                SQL.identifier(events._table),
-                old_events(company, cutoff),
-                EVENTS_PER_BATCH,
+    try:
+        for _batch in range(BATCHES_PER_COMPANY):
+            env.cr.execute(
+                SQL(
+                    "DELETE FROM %s WHERE id IN (%s ORDER BY e.id LIMIT %s) RETURNING id",
+                    SQL.identifier(events._table),
+                    old_events(company, cutoff),
+                    EVENTS_PER_BATCH,
+                )
             )
-        )
-        ids = [row[0] for row in env.cr.fetchall()]
-        unlink_attachments_of(env, events._name, ids)
-        unlink_correspondence_of(env, events._name, ids)
-        # Every batch is saved, as core's clean-ups do.
-        env["ir.cron"]._commit_progress()
-        deleted += len(ids)
-        more = len(ids) == EVENTS_PER_BATCH
-        if not more:
-            break
-    if deleted:
-        _logger.info(
-            "Deleted %d %s record(s) of company %s from before %s.",
-            deleted,
-            events._name,
-            company.id,
-            cutoff,
-        )
+            ids = [row[0] for row in env.cr.fetchall()]
+            unlink_attachments_of(env, events._name, ids)
+            unlink_correspondence_of(env, events._name, ids)
+            # Every batch is saved, as core's clean-ups do.
+            env["ir.cron"]._commit_progress()
+            deleted += len(ids)
+            more = len(ids) == EVENTS_PER_BATCH
+            if not more:
+                break
+    finally:
+        # Also when a later part fails: those before it are saved and gone.
+        if deleted:
+            _logger.info(
+                "Deleted %d %s record(s) of company %s from before %s.",
+                deleted,
+                events._name,
+                company.id,
+                cutoff,
+            )
     return deleted, more
 
 

@@ -1,6 +1,6 @@
 {
     'name': "IP Camera Management",
-    'version': '19.0.1.21.2',
+    'version': '19.0.1.21.3',
     'summary': "Module for managing IP cameras via manufacturers integration integration",
     'author': "Polimex Dev Team",
     'website': "https://polimex.co",
@@ -23,6 +23,8 @@
         'views/hr_rfid_event_user.xml',
         'views/hr_rfid_event_system.xml',
         'views/hr_rfid_reader.xml',
+        'views/res_company.xml',
+        'views/res_config_settings_views.xml',
         'views/cctv_camera_diagnostic.xml',
     ],
     # 'images': ['static/images/main_screenshot.png'],
@@ -32,6 +34,7 @@
             'polimex_ip_cam/static/tests/tours/ipcam_discovery_tour.js',
             'polimex_ip_cam/static/tests/tours/ipcam_address_tours.js',
             'polimex_ip_cam/static/tests/tours/ipcam_waiting_plates_tours.js',
+            'polimex_ip_cam/static/tests/tours/ipcam_picture_term_tours.js',
         ],
     },
 

@@ -4,6 +4,9 @@ from datetime import timedelta
 from odoo import fields, models, api, exceptions, _
 
 import logging
+
+from .event_snapshots import SNAPSHOT_MAX_SIZE, delete_old_snapshots
+
 _logger = logging.getLogger(__name__)
 
 
@@ -24,10 +27,18 @@ class HrRfidSystemEvent(models.Model):
     )
     snapshot = fields.Image(
         string='Snapshot',
-        help="The snapshot of the camera"
+        max_width=SNAPSHOT_MAX_SIZE,
+        max_height=SNAPSHOT_MAX_SIZE,
+        help="The picture the camera sent with this event. It is deleted after the days set in "
+             "Camera picture life time of the company; the event stays."
     )
     # Може да добавите и други специфични полета, например:
     anpr_confidence = fields.Integer(
         string='Confidence Level',
         help="The confidence level of the event"
     )
+
+    @api.autovacuum
+    def _gc_event_snapshots(self):
+        """Delete the pictures of system events older than their company keeps them."""
+        return delete_old_snapshots(self, 'timestamp')
