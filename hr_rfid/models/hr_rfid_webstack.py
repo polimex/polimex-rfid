@@ -337,13 +337,25 @@ class HrRfidWebstack(models.Model):
         """Send one request, with the login, to a page that may want one.
 
         :param ask: `requests.get` or `requests.post`
+        :raise LoginRefused: the module wants another password
         """
         self.ensure_one()
 
         def send(user):
             return ask(url=f'http://{self.last_ip}{page}', auth=(user, self.module_password or ''), **sent)
 
-        return polimex.ask_as_the_right_user(send, page, self.module_username)
+        response = polimex.ask_as_the_right_user(send, page, self.module_username)
+        if response.status_code != polimex.LOGIN_REFUSED_HTTP_STATUS:
+            return response
+        said = {'reason': response.reason, 'code': response.status_code, 'address': self.last_ip}
+        if self.behind_nat:
+            # Until then the form shows neither the password nor the buttons.
+            raise LoginRefused(self.env._(
+                'The module refused the password: %(reason)s(%(code)s). On its form in Odoo switch off "Behind NAT" '
+                'and write the password set on its own page at http://%(address)s in "Module Password".', **said))
+        raise LoginRefused(self.env._(
+            'The module refused the password: %(reason)s(%(code)s). Write the password set on its own page '
+            'at http://%(address)s in "Module Password" on its form in Odoo.', **said))
 
     def _read_config(self, timeout):
         """What the module says of itself. This page never wants a login."""
@@ -416,35 +428,50 @@ class HrRfidWebstack(models.Model):
         self.ensure_one()
         try:
             status = self._ask_the_module(requests.get, '/sdk/status.json?dev=0', timeout=5).status_code
+        except LoginRefused:
+            return True
         except requests.exceptions.RequestException as e:
             status = e
-        if status not in (200, polimex.LOGIN_REFUSED_HTTP_STATUS):
+        if status != 200:
             _logger.warning('Module %s did not say whether it takes the commands: %s', self.serial, status)
-        return status == polimex.LOGIN_REFUSED_HTTP_STATUS
+        return False
 
     @api.model
     def _open_the_modules(self, warning=None):
         """Open the list of the modules, after the warning when there is one."""
-        action = self.env.ref('hr_rfid.hr_rfid_webstack_action').sudo().read()[0]
+        action = self.env['ir.actions.act_window']._for_xml_id('hr_rfid.hr_rfid_webstack_action')
         if not warning:
             return action
         warning['params']['next'] = action
         return warning
 
+    def _open_to_set_it_up(self, refused):
+        """The module stays in Odoo: its form opens, with what to do on it.
+
+        :param refused: the LoginRefused with which it was not set up
+        """
+        self.ensure_one()
+        action = self.balloon_warning_sticky(
+            title=self.env._('%s was added, but it is not set up yet', self.name),
+            message=self.env._(
+                '%(why)s Then press "Read controllers" and "Setup module for this odoo".', why=refused))
+        action['params']['next'] = self.get_formview_action()
+        return action
+
     def action_set_webstack_settings(self):
         """Set the module up to report here, and say how it went."""
-        message, controllers_port_is_taken, commands_are_refused = self._set_it_up_to_report_here()
-        balloon = (self.balloon_warning_sticky if controllers_port_is_taken or commands_are_refused
-                   else self.balloon_success_sticky)
+        message, something_is_left, _port_is_taken = self._set_it_up_to_report_here()
+        balloon = self.balloon_warning_sticky if something_is_left else self.balloon_success_sticky
         return balloon(title=self.env._('Setup the Module'), message=message)
 
     def _set_it_up_to_report_here(self):
         """Tell the module to report to this system.
 
-        :return: what to tell the person; whether the serial port for
-                 controllers was left to another device: controllers connected
-                 there are not heard until a person gives it back to them; and
-                 whether the module wants another password for the commands
+        :return: what to tell the person; whether something is left for them to
+                 do; and whether that is, among others, the serial port for
+                 controllers: it was left to another device, and controllers
+                 connected there are not heard until it is given back to them
+        :raise LoginRefused: nothing was set up
         """
         self.ensure_one()
         bad_hosts = ['localhost', '127.0.0.1', '.local']
@@ -496,6 +523,8 @@ class HrRfidWebstack(models.Model):
             commands_are_refused = not self.behind_nat and self._refuses_the_commands()
             if self.hw_version == '10.3':
                 self._ask_to_restart()
+        except LoginRefused:
+            raise
         except NO_CONNECTION as e:
             raise exceptions.ValidationError(_('Could not connect to the module. \n'
                                                "Check if it is turned on or if it's on a different ip.\n") +
@@ -522,7 +551,7 @@ class HrRfidWebstack(models.Model):
         message = ' '.join(to_do) or _(
             'Information sent to the Module. If everything is fine, the Module have to start '
             'communication with this instance. The URL in use is http://%s on port %d.', odoo_url, odoo_port)
-        return message, controllers_port_is_taken, commands_are_refused
+        return message, bool(to_do), controllers_port_is_taken
 
     def action_check_if_ws_available(self):
         for ws in self:
@@ -572,8 +601,7 @@ class HrRfidWebstack(models.Model):
                     response = ws._ask_the_module(requests.get, f'/sdk/status.json?dev={dev}', timeout=5)
 
                     if response.status_code != 200:
-                        refused = response.status_code == polimex.LOGIN_REFUSED_HTTP_STATUS
-                        raise (LoginRefused if refused else exceptions.ValidationError)(
+                        raise exceptions.ValidationError(
                             _('Webstack sent us error {}({}) \n'
                               ' while requesting information for controller {}')
                             .format(response.reason, response.status_code, dev))
@@ -755,8 +783,7 @@ class HrRfidWebstack(models.Model):
                 _logger.error('While trying to send the command to the module, '
                               'it returned code ' + str(response.status_code) + ' with body:\n'
                               + response.content.decode())
-                # The same login is refused the next time too.
-                if retry < 3 and response.status_code != polimex.LOGIN_REFUSED_HTTP_STATUS:
+                if retry < 3:
                     result = self._execute_direct_cmd(cmd, retry + 1)
                 if not result:
                     message = self.env._('While trying to send the command to the module, '
@@ -765,6 +792,9 @@ class HrRfidWebstack(models.Model):
                         message.format(response.status_code) + response.content.decode())
             _logger.info('Direct receiving %s' % str(result))
             return result
+        except LoginRefused as refused:
+            # Not tried again: the same login is refused the next time too.
+            _logger.error('Module %s did not take a command. %s', self.serial, refused)
         except requests.exceptions.ReadTimeout as __:
             _logger.error(f'Timeout {str(__.args)}')
         # except json.decoder.JSONDecodeError as __:
@@ -1107,7 +1137,9 @@ class HrRfidWebstack(models.Model):
             # what it did is not known: sent again too, except for a door, which
             # must not open a second time.
             if response['e'] == 20 or (response['e'] == 22 and command.cmd not in ('DB', 'DB2')):
-                return self._retry_command(200, command, error=str(response['e']))
+                # A module that Odoo called takes no command with its answer: it
+                # gets this one again, and the try is counted, when it reports.
+                return not direct_cmd and self._retry_command(200, command, error=str(response['e']))
             command.write({
                 'status': 'Failure',
                 'error': str(response['e']),

@@ -196,13 +196,34 @@ class TestASilentControllerIsNotNamed(TestADamagedAnswerDropsNoChange):
         is about the command that was just given."""
         change = self._change()
         asked = self._handed("F6")
+        self._called_by_odoo(asked, 4)
+        self.assertEqual((change.status, asked.status), ("Process", "Failure"))
+        self.assertFalse(self._never_sent())
+
+    def _called_by_odoo(self, command, error):
         self.module.write({"behind_nat": False, "last_ip": "192.0.2.14"})
-        answer = {"response": {"id": 36, "c": "00", "e": SILENT, "d": ""}}
+        answer = {"response": {"id": 36, "c": "00", "e": error, "d": ""}}
         with patch.object(
             type(self.module), "_execute_direct_cmd", return_value=answer
         ):
-            self.module.direct_execute({}, asked)
-        self.assertEqual((change.retries, asked.retries), (0, 1))
+            self.module.direct_execute({}, command)
+
+    def test_only_what_was_sent_is_counted_after_a_call_of_odoo(self):
+        """A module that Odoo calls gets nothing with its answer: the command
+        goes again with its next report, and the log says how often it went."""
+        for error in (SILENT, DAMAGED):
+            with self.subTest(error=error):
+                before = self._lines()
+                change = self._change()
+                self._called_by_odoo(change, error)
+                self.assertEqual((change.status, change.retries), ("Process", 0))
+                sent = 1
+                while self.module.check_for_unsent_cmd(200).get("cmd"):
+                    sent += 1
+                    self.assertLess(sent, 20)
+                self.assertEqual(change.status, "Failure")
+                told = self._lines() - before
+                self.assertIn(f"after {sent} attempts", told.error_description)
 
     def test_an_answer_to_nothing_is_still_said(self):
         """NEGATIVE: nothing was sent to that controller."""

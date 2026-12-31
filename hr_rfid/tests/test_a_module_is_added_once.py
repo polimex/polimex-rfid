@@ -6,7 +6,7 @@ had been added.
 """
 
 from odoo.exceptions import ValidationError
-from odoo.tests.common import TransactionCase, tagged
+from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 
 @tagged("post_install", "-at_install", "rfid", "rfid_webstack")
@@ -42,6 +42,29 @@ class TestAModuleIsAddedOnce(TransactionCase):
         with self.assertRaises(ValidationError) as caught:
             self._window(webstack_serial="470301").create_webstack()
         self.assertIn("is already registered", str(caught.exception))
+
+    def test_a_number_of_another_company_is_refused_the_same_way(self):
+        """The person cannot see that module, so the message says whom to ask."""
+        ours, theirs = self.env["res.company"].create(
+            [{"name": "Added Here"}, {"name": "Added There"}]
+        )
+        self.modules.create(
+            {"name": "Gate", "serial": "470301", "company_id": theirs.id}
+        )
+        manager = new_test_user(
+            self.env,
+            "adds_modules",
+            "base.group_user,hr_rfid.hr_rfid_group_manager",
+            company_id=ours.id,
+            company_ids=[(6, 0, ours.ids)],
+        )
+        window = self._window(webstack_serial="470301").with_user(manager)
+        self.assertFalse(
+            self.modules.with_user(manager).search([("serial", "=", "470301")])
+        )
+        with self.assertRaises(ValidationError) as caught:
+            window.create_webstack()
+        self.assertIn("belongs to another company", str(caught.exception))
 
     def test_without_a_number_the_person_is_asked_for_it(self):
         with self.assertRaises(ValidationError) as caught:

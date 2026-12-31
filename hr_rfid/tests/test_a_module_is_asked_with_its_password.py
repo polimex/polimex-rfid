@@ -11,6 +11,8 @@ from unittest.mock import patch
 import requests
 
 from odoo.exceptions import UserError, ValidationError
+from odoo.http import serialize_exception
+from odoo.tests import Form
 from odoo.tests.common import HttpCase, TransactionCase, new_test_user, tagged
 
 ADDRESS = "192.0.2.13"
@@ -174,14 +176,15 @@ class TestAModuleIsAskedWithItsPassword(TransactionCase):
                 module = Module({"admin": "another", "sdk": "another"})
                 with self.assertRaises(ValidationError) as caught:
                     self._with(module, self.gate.get_controllers)
-                self.assertIn("401", str(caught.exception))
+                self.assertIn('"Module Password" on its form', str(caught.exception))
                 self.assertEqual(
                     module.pages()[1:], [("/sdk/status.json?dev=0", 401)] * tries
                 )
                 module.asked.clear()
                 with self.assertLogs(WEBSTACK, "ERROR") as log:
                     self._with(module, self.gate._execute_direct_cmd, self._command())
-                self.assertIn("returned code 401", log.output[0])
+                self.assertEqual(len(log.output), 1)
+                self.assertIn("Unauthorized(401)", log.output[0])
                 self.assertEqual(module.pages(), [("/sdk/cmd.json", 401)] * tries)
         self.assertFalse(self.gate.controllers)
 
@@ -520,6 +523,161 @@ class TestAModuleIsAskedWithItsPassword(TransactionCase):
         self.assertFalse(self._added().controllers)
         self.assertIn("/protect/config.htm", dict(module.pages()))
 
+    def _like(self, hw_version, users, **how):
+        """A module of that kind; both kinds say what they are."""
+        module = Module(users, bridge=BRIDGE_OFF, **how)
+        config = module.config
+        module.config = lambda: {
+            **config(),
+            "sdk": {"sdkVersion": "1.99", "sdkHardware": hw_version, "devFound": 1},
+        }
+        return module
+
+    def test_a_module_that_refuses_its_password_is_not_set_up(self):
+        """The person reads where the password is written, not only a number."""
+        for hw_version in ("100.1", "10.3"):
+            for button in ("action_set_webstack_settings", "reboot_cmd"):
+                with self.subTest(hw_version=hw_version, button=button):
+                    self.gate.write({"hw_version": hw_version, "key": "1A2B"})
+                    module = self._like(hw_version, {"admin": "another"})
+                    with self.assertRaises(ValidationError) as caught:
+                        self._with(module, getattr(self.gate, button))
+                    said = str(caught.exception)
+                    self.assertTrue(said.startswith("The module refused the password"))
+                    self.assertIn('"Module Password" on its form', said)
+                    self.assertNotIn("Behind NAT", said)
+                    self.assertIn(ADDRESS, said)
+                    self.assertNotIn("/protect/config.htm", self._done_by(module))
+                    self.assertEqual(module.pages()[-1][1], 401)
+                    self.assertEqual(self.gate.key, "1A2B")
+
+    def test_behind_nat_the_person_reads_how_to_see_the_password_first(self):
+        """The restart is offered behind NAT too, and the password is not."""
+        self.gate.behind_nat = True
+        form = Form(self.gate)
+        self.assertTrue(form._get_modifier("module_password", "invisible"))
+        form.behind_nat = False
+        self.assertFalse(form._get_modifier("module_password", "invisible"))
+        with self.assertRaises(ValidationError) as caught:
+            self._with(Module({"admin": "another"}), self.gate.reboot_cmd)
+        said = str(caught.exception)
+        self.assertTrue(said.startswith("The module refused the password"))
+        self.assertIn(ADDRESS, said)
+        self._assert_in_this_order(
+            said, 'switch off "Behind NAT"', 'in "Module Password"'
+        )
+
+    def _assert_in_this_order(self, said, *parts):
+        """Each step is said once, and after the one that makes it possible."""
+        self.assertEqual([said.count(part) for part in parts], [1] * len(parts), said)
+        self.assertEqual(sorted(parts, key=said.index), list(parts))
+
+    def _done_by(self, module):
+        return [page for page, status in module.pages() if status == 200]
+
+    def test_a_module_added_that_refuses_its_password_stays_to_be_set_up(self):
+        """The window has no place for a password: the module is added, and its
+        form opens with what to write there and what to press after that. Added
+        by its address it is behind NAT: that is switched off first, to see the
+        password and the buttons."""
+        for hw_version in ("100.1", "10.3"):
+            for way in ("typed in", "typed in by address"):
+                for users in ({"admin": "x", "sdk": "x"}, {"admin": "x"}):
+                    with self.subTest(hw_version=hw_version, way=way, users=users):
+                        self._added().unlink()
+                        module = self._like(hw_version, users)
+                        told = self._with(module, self._windows()[way]())["params"]
+                        added = self._added()
+                        self.assertEqual(len(added), 1)
+                        self.assertEqual(told["type"], "warning")
+                        self.assertEqual(
+                            told["title"], "Gate was added, but it is not set up yet"
+                        )
+                        hidden = way == "typed in by address"
+                        self.assertEqual(added.behind_nat, hidden)
+                        self._assert_in_this_order(
+                            told["message"],
+                            *['switch off "Behind NAT"'] * hidden,
+                            'in "Module Password"',
+                            'press "Read controllers" and "Setup module for this odoo"',
+                        )
+                        self.assertEqual("Behind NAT" in told["message"], hidden)
+                        self.assertNotIn("controllers were not read", told["message"])
+                        self.assertEqual(told["next"]["res_id"], added.id)
+                        self.assertEqual(
+                            [kind for _view, kind in told["next"]["views"]], ["form"]
+                        )
+                        self.assertEqual(
+                            added.controllers.mapped("ctrl_id"),
+                            [] if hidden or "sdk" in users else [7],
+                        )
+                        self.assertNotIn("/protect/config.htm", self._done_by(module))
+
+    def _network(self, **modules):
+        """Modules at addresses of their own, and the window that found them."""
+        network = {f"192.0.2.{last[1:]}": module for last, module in modules.items()}
+        for ip, module in network.items():
+            config = module.config
+            number = f"4702{ip[-2:]}"
+            module.config = lambda config=config, number=number: {
+                **config(),
+                "convertor": number,
+            }
+        return self._found(*network), SimpleNamespace(
+            ask=lambda url=None, **sent: network[url.split("/")[2]].ask(url=url, **sent)
+        )
+
+    def test_a_found_module_that_refuses_its_password_does_not_stop_the_others(self):
+        """The first and the last are set up; of the second the person reads
+        what to do. Its password and its two buttons are hidden behind NAT."""
+        self._added().unlink()
+        first, last = (self._with_the_other_port_at(1) for _n in range(2))
+        refuses = self._like("100.1", {"admin": "another"})
+        found, network = self._network(_21=first, _22=refuses, _23=last)
+        with self.assertLogs(f"{WEBSTACK}_discovery", "WARNING") as log:
+            told = self._with(network, found.setup_modules)["params"]
+        self.assertIn("470222", log.output[0])
+        for module, done in ((first, True), (refuses, False), (last, True)):
+            self.assertEqual("/protect/config.htm" in self._done_by(module), done)
+        self.assertEqual(told["type"], "warning")
+        self.assertEqual(
+            told["title"], "Some modules were added, but are not set up yet"
+        )
+        self._assert_in_this_order(
+            told["message"],
+            "want a password: Found 192.0.2.22.",
+            'switch off "Behind NAT"',
+            'in "Module Password"',
+            'press "Read controllers" and "Setup module for this odoo"',
+        )
+        self.assertNotIn("used by another device", told["message"])
+        self.assertEqual(told["next"]["res_model"], "hr.rfid.webstack")
+        added = self.env["hr.rfid.webstack"].search(
+            [("serial", "in", ("470221", "470222", "470223"))]
+        )
+        self.assertEqual(len(added), 3)
+
+    def test_a_refused_and_a_taken_port_are_told_in_one_message(self):
+        self._added().unlink()
+        found, network = self._network(
+            _21=self._with_the_other_port_at(5),
+            _22=self._like("10.3", {"admin": "another"}),
+        )
+        said = self._with(network, found.setup_modules)["params"]["message"]
+        self.assertIn("want a password: Found 192.0.2.22.", said)
+        self.assertIn("left so: Found 192.0.2.21.", said)
+
+    def test_a_refusal_is_shown_as_a_message_and_not_as_a_failure_of_odoo(self):
+        """The screen knows the refusals of Odoo by name, and not this one."""
+        with self.assertRaises(ValidationError) as caught:
+            self._with(
+                Module({"admin": "another"}), self.gate.action_set_webstack_settings
+            )
+        self.assertEqual(
+            serialize_exception(caught.exception)["context"]["exception_class"],
+            "odoo.exceptions.ValidationError",
+        )
+
     def test_a_module_found_behind_nat_is_not_asked_about_the_commands(self):
         """NEGATIVE: Odoo does not call it, so nothing is left to do on it."""
         for way in ("found", "typed in by address"):
@@ -583,23 +741,15 @@ class TestAModuleIsAskedWithItsPassword(TransactionCase):
     def test_of_several_found_modules_only_those_to_look_at_are_named(self):
         """A password for the commands is nothing to do: they are behind NAT."""
         self._added().unlink()
-        network = {}
-        for ip, module in (
-            ("192.0.2.21", self._with_the_other_port_at(1)),
-            ("192.0.2.22", self._with_the_other_port_at(5)),
-            (
-                "192.0.2.23",
-                self._with_the_other_port_at(1, users={"sdk": "x"}, sdk_password=True),
-            ),
-        ):
-            config = module.config
-            module.config = lambda config=config, ip=ip: {**config(), "convertor": ip}
-            network[ip] = module
-        found = self._found(*network)
-        all_of_them = SimpleNamespace(
-            ask=lambda url=None, **sent: network[url.split("/")[2]].ask(url=url, **sent)
+        found, network = self._network(
+            _21=self._with_the_other_port_at(1),
+            _22=self._with_the_other_port_at(5),
+            _23=self._with_the_other_port_at(1, users={"sdk": "x"}, sdk_password=True),
         )
-        said = self._with(all_of_them, found.setup_modules)["params"]["message"]
+        told = self._with(network, found.setup_modules)["params"]
+        self.assertEqual(told["title"], "Setup the Module")
+        said = told["message"]
+        self.assertNotIn("want a password", said)
         self.assertIn("left so: Found 192.0.2.22.", said)
         self.assertNotIn("192.0.2.23", said)
         self.assertNotIn("for the commands", said)
@@ -675,6 +825,26 @@ class TestAModuleIsSetUpOnTheScreen(HttpCase):
         )
         added = self.env["hr.rfid.webstack"].search([("serial", "=", "470201")])
         self.assertEqual(added.mapped("name"), ["Yard"])
+        self.assertEqual(added.controllers.mapped("ctrl_id"), [7])
+
+    def test_a_person_adds_a_module_that_wants_a_password_for_everything(self):
+        """The form of the module opens. Without the password the person reads
+        again where to write it; with it, the module is set up and read."""
+        module = Module({"admin": "another", "sdk": "another"}, bridge=BRIDGE_OFF)
+        self._walk(module, "hr_rfid_a_module_with_a_password_is_added_tour")
+        self.assertEqual(module.set_up_form()["sdk"], 1)
+        added = self.env["hr.rfid.webstack"].search([("serial", "=", "470201")])
+        self.assertEqual(added.mapped("name"), ["Yard"])
+        self.assertEqual(added.controllers.mapped("ctrl_id"), [7])
+
+    def test_a_person_sets_up_a_found_module_that_wants_a_password(self):
+        """It is behind NAT: the password and the buttons come into sight when
+        the person does the first thing the message says."""
+        module = Module({"admin": "another", "sdk": "another"}, bridge=BRIDGE_OFF)
+        self._walk(module, "hr_rfid_a_module_with_a_password_is_found_tour")
+        self.assertEqual(module.pages().count(("/protect/config.htm", 200)), 1)
+        added = self.env["hr.rfid.webstack"].search([("serial", "=", "470201")])
+        self.assertEqual(added.mapped("name"), ["Gate"])
         self.assertEqual(added.controllers.mapped("ctrl_id"), [7])
 
     def test_a_person_adds_a_found_module_with_its_port_taken(self):

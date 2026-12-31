@@ -248,6 +248,8 @@ Network modules that connect controllers to Odoo.
 
 If the module is set up but something is left to do on it, Odoo says so in a message that stays until you close it: another device is on the serial port for controllers, or the module wants another password for the commands. Write the same password for users admin and sdk on the page of the module and in "Module Password" on its form in Odoo, then press "Read controllers". A module behind NAT does not need this password.
 
+A module that refuses the password is added, but not set up. When you add it by hand, its form opens: write the password set on the page of the module in "Module Password", then press "Read controllers" and "Setup module for this odoo". Of modules found on the network the others are set up all the same, and the message names those that want a password. They are added with "Behind NAT" on: switch it off first, and the password and the two buttons are shown.
+
 ### Module Discovery
 
 Automatic search in local network:

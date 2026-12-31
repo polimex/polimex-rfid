@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2024-07-19 11:37+0000\n"
-"PO-Revision-Date: 2026-12-31 18:14\n"
+"PO-Revision-Date: 2026-12-31 19:07\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -34,6 +34,14 @@ msgstr "\"Warehouse Perimeter\" - Всички сензори за врати и
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "%(why)s Then press \"Read controllers\" and \"Setup module for this odoo\"."
+msgstr ""
+"%(why)s Drücken Sie danach „Controller lesen“ und „Modul für dieses Odoo "
+"einrichten“."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0
 msgid ""
 "%d is not a valid number for the io table. Valid values range from 0 to 99"
@@ -46,6 +54,12 @@ msgstr ""
 #: code:addons/hr_rfid/models/hr_rfid_card.py:0
 msgid "%s list"
 msgstr "%s-Liste"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "%s was added, but it is not set up yet"
+msgstr "%s wurde hinzugefügt, ist aber noch nicht eingerichtet"
 
 #. module: hr_rfid
 #: model:ir.actions.report,print_report_name:hr_rfid.action_report_hr_rfid_card_foldable_badge
@@ -9661,6 +9675,12 @@ msgid "Software Emergency"
 msgstr "Software-Notfall"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid "Some modules were added, but are not set up yet"
+msgstr "Einige Module wurden hinzugefügt, sind aber noch nicht eingerichtet"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_replace_wiz__source_controller_ids
 msgid "Source Controller"
 msgstr "Quell-Controller"
@@ -10653,6 +10673,31 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
+"The module refused the password: %(reason)s(%(code)s). On its form in Odoo "
+"switch off \"Behind NAT\" and write the password set on its own page at "
+"http://%(address)s in \"Module Password\"."
+msgstr ""
+"Das Modul hat das Passwort abgelehnt: %(reason)s(%(code)s). Deaktivieren Sie"
+" in seinem Formular in Odoo „Hinter NAT“ und tragen Sie unter „Module "
+"Passwort“ das Passwort ein, das auf der eigenen Seite des Moduls unter "
+"http://%(address)s festgelegt ist."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid ""
+"The module refused the password: %(reason)s(%(code)s). Write the password "
+"set on its own page at http://%(address)s in \"Module Password\" on its form"
+" in Odoo."
+msgstr ""
+"Das Modul hat das Passwort abgelehnt: %(reason)s(%(code)s). Tragen Sie in "
+"seinem Formular in Odoo unter „Module Passwort“ das Passwort ein, das auf "
+"der eigenen Seite des Moduls unter http://%(address)s festgelegt ist."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid ""
 "The module was rebooted. It takes up to 10 sec to restore the work "
 "conditions"
 msgstr ""
@@ -11052,6 +11097,19 @@ msgid ""
 msgstr ""
 "Die Zone, die Sie ändern. Dieses Feld ist schreibgeschützt, da Sie mit der "
 "aktuell ausgewählten Zone arbeiten."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid ""
+"These modules want a password: %(modules)s. On the form of each in Odoo "
+"switch off \"Behind NAT\", write it in \"Module Password\", then press "
+"\"Read controllers\" and \"Setup module for this odoo\"."
+msgstr ""
+"Diese Module verlangen ein Passwort: %(modules)s. Deaktivieren Sie im "
+"Formular jedes dieser Module in Odoo „Hinter NAT“, tragen Sie das Passwort "
+"unter „Module Passwort“ ein und drücken Sie dann „Controller lesen“ und "
+"„Modul für dieses Odoo einrichten“."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_department_add_def_acc_grs__acc_gr
