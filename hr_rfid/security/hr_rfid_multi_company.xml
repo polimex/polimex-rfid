@@ -155,7 +155,14 @@
             <field name="name">HR RFID System Events: Multi Company</field>
             <field name="model_id" ref="model_hr_rfid_event_system"/>
             <field name="global" eval="True"/>
-            <field name="domain_force">[('controller_id.webstack_id.company_id', 'in', company_ids)]</field>
+            <!-- An event with a module and no controller (another key, a switched
+                 off module) belongs to the company of the module. -->
+            <field name="domain_force">[
+                '|',
+                ('controller_id.webstack_id.company_id', 'in', company_ids),
+                '&amp;', ('controller_id', '=', False),
+                ('webstack_id.company_id', 'in', company_ids)
+            ]</field>
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="True"/>
             <field name="perm_create" eval="True"/>

@@ -1,12 +1,44 @@
-from dateutil.relativedelta import relativedelta
-
-from odoo.api import Environment
-from odoo import models, fields
-from odoo.tests import common
 import json
+from datetime import datetime, time, timedelta
+from types import SimpleNamespace
+
+import pytz
+from dateutil.relativedelta import relativedelta
+from lxml import etree
+
+from odoo import fields
+from odoo.api import Environment
+from odoo.tests import common
+from odoo.tools.safe_eval import safe_eval
+
 from odoo.addons.hr_rfid.controllers.polimex import get_default_io_table
 
 _controllers_created = 0
+
+
+def domain_of_the_filter(view, name, today, tz="UTC"):
+    """What a filter of a search view asks for on that day, for a person whose
+    clock shows the time of ``tz``."""
+    zone = pytz.timezone(tz)
+
+    class BrowserTime(datetime):
+        @classmethod
+        def now(cls):
+            moment = datetime.now(zone)
+            return cls.combine(moment.date(), moment.time())
+
+        def to_utc(self):
+            return zone.localize(self).astimezone(pytz.utc)
+
+    chosen = etree.fromstring(view.arch).find(f".//filter[@name='{name}']")
+    return safe_eval(
+        chosen.get("domain"),
+        {
+            "datetime": SimpleNamespace(datetime=BrowserTime, time=time, timedelta=timedelta),
+            "context_today": lambda: today,
+            "relativedelta": relativedelta,
+        },
+    )
 
 
 class RFIDAppCase(common.TransactionCase):
@@ -338,7 +370,8 @@ class RFIDAppCase(common.TransactionCase):
             response = self._send_cmd_response(response)  # To F0 to confirm the mode
 
         response = self._send_cmd_response(response, '00')  # To FC read APB
-        pass
+        # The answers were read by the server, not through the records here.
+        ctrl.invalidate_cache()
 
     def _ev64(self, ctrl):
         if not ctrl.external_db:

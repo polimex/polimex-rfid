@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 14.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2022-11-24 13:21+0000\n"
-"PO-Revision-Date: 2022-11-24 15:27+0200\n"
+"PO-Revision-Date: 2026-12-31 21:13\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -18,16 +18,32 @@ msgstr ""
 "X-Generator: Poedit 3.2.1\n"
 
 #. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#, python-format
+msgid "%(why)s Then press \"Read controllers\" and \"Setup module for this odoo\"."
+msgstr ""
+"%(why)s След това натиснете „Прочети контролерите“ и „Настрой модула за "
+"работа с този сървър“."
+
+#. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0
 #, python-format
-msgid "%d is not a valid number for the io table. Valid values range from 0 to 99"
-msgstr "%d не е валидно число за IO таблицата. Валидните стойности са от 0 до 99"
+msgid ""
+"%d is not a valid number for the io table. Valid values range from 0 to 99"
+msgstr ""
+"%d не е валидно число за IO таблицата. Валидните стойности са от 0 до 99"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_card.py:0
 #, python-format
 msgid "%s list"
 msgstr "%s списък"
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#, python-format
+msgid "%s was added, but it is not set up yet"
+msgstr "%s беше добавен, но все още не е настроен"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__relay_time_factor__1
@@ -72,24 +88,37 @@ msgstr "2 x 16 Релета"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
 msgid "<i class=\"fa fa-fw fa-bell text-danger\" role=\"img\" aria-label=\"Siren On\"/>"
-msgstr "<i class=\"fa fa-fw fa-bell text-danger\" role=\"img\" aria-label=\"Включи сирена\"/>"
+msgstr ""
+"<i class=\"fa fa-fw fa-bell text-danger\" role=\"img\" aria-label=\"Включи "
+"сирена\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
-msgid "<i class=\"fa fa-fw fa-bell-slash-o text-success\" role=\"img\" aria-label=\"Siren Off\"/>"
-msgstr "<i class=\"fa fa-fw fa-bell-slash-o text-success\" role=\"img\" aria-label=\"Изключи Сирена\"/>"
-
-#. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_view_kanban
-msgid "<i class=\"fa fa-fw fa-fire text-danger\" role=\"img\" aria-label=\"Turn on Emergency for this Group manually\"/>"
-msgstr "<i class=\"fa fa-fw fa-fire text-danger\" role=\"img\" aria-label=\"Включи ПИС за тази група ръчно\"/>"
+msgid ""
+"<i class=\"fa fa-fw fa-bell-slash-o text-success\" role=\"img\" aria-"
+"label=\"Siren Off\"/>"
+msgstr ""
+"<i class=\"fa fa-fw fa-bell-slash-o text-success\" role=\"img\" aria-"
+"label=\"Изключи Сирена\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_view_kanban
 msgid ""
-"<i class=\"fa fa-fw fa-free-code-camp text-success\" role=\"img\" aria-label=\"Turn off Emergency for this Group manually\"/>"
-msgstr "<i class=\"fa fa-fw fa-free-code-camp text-success\" role=\"img\" aria-label=\"Изключи ПИС за тази група ръчно\"/>"
+"<i class=\"fa fa-fw fa-fire text-danger\" role=\"img\" aria-label=\"Turn on "
+"Emergency for this Group manually\"/>"
+msgstr ""
+"<i class=\"fa fa-fw fa-fire text-danger\" role=\"img\" aria-label=\"Включи "
+"ПИС за тази група ръчно\"/>"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.emergency_group_view_kanban
+msgid ""
+"<i class=\"fa fa-fw fa-free-code-camp text-success\" role=\"img\" aria-"
+"label=\"Turn off Emergency for this Group manually\"/>"
+msgstr ""
+"<i class=\"fa fa-fw fa-free-code-camp text-success\" role=\"img\" aria-"
+"label=\"Изключи ПИС за тази група ръчно\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
@@ -111,8 +140,12 @@ msgstr "<i class=\"fa fa-fw fa-list\" role=\"img\" aria-label=\"Потребит
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
-msgid "<i class=\"fa fa-fw fa-lock text-danger\" role=\"img\" aria-label=\"Lock the Door\"/>"
-msgstr "<i class=\"fa fa-fw fa-lock text-danger\" role=\"img\" aria-label=\"Заключи вратата\"/>"
+msgid ""
+"<i class=\"fa fa-fw fa-lock text-danger\" role=\"img\" aria-label=\"Lock the"
+" Door\"/>"
+msgstr ""
+"<i class=\"fa fa-fw fa-lock text-danger\" role=\"img\" aria-label=\"Заключи "
+"вратата\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
@@ -131,18 +164,30 @@ msgstr "<i class=\"fa fa-fw fa-rss\" role=\"img\" aria-label=\"Четци\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
-msgid "<i class=\"fa fa-fw fa-shield text-danger\" role=\"img\" aria-label=\"Arm the Door\"/>"
-msgstr "<i class=\"fa fa-fw fa-shield text-danger\" role=\"img\" aria-label=\"Охранявай стаята\"/>"
+msgid ""
+"<i class=\"fa fa-fw fa-shield text-danger\" role=\"img\" aria-label=\"Arm "
+"the Door\"/>"
+msgstr ""
+"<i class=\"fa fa-fw fa-shield text-danger\" role=\"img\" aria-"
+"label=\"Охранявай стаята\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_view_kanban
-msgid "<i class=\"fa fa-fw fa-shield text-danger\" role=\"img\" aria-label=\"Arm the Group manually\"/>"
-msgstr "<i class=\"fa fa-fw fa-shield text-danger\" role=\"img\" aria-label=\"Включи ръчно охраната на групата\"/>"
+msgid ""
+"<i class=\"fa fa-fw fa-shield text-danger\" role=\"img\" aria-label=\"Arm "
+"the Group manually\"/>"
+msgstr ""
+"<i class=\"fa fa-fw fa-shield text-danger\" role=\"img\" aria-label=\"Включи"
+" ръчно охраната на групата\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
-msgid "<i class=\"fa fa-fw fa-shield text-danger\" role=\"img\" aria-label=\"Arm the Line manually\"/>"
-msgstr "<i class=\"fa fa-fw fa-shield text-danger\" role=\"img\" aria-label=\"Включи ръчна охрана\"/>"
+msgid ""
+"<i class=\"fa fa-fw fa-shield text-danger\" role=\"img\" aria-label=\"Arm "
+"the Line manually\"/>"
+msgstr ""
+"<i class=\"fa fa-fw fa-shield text-danger\" role=\"img\" aria-label=\"Включи"
+" ръчна охрана\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
@@ -157,28 +202,48 @@ msgstr "<i class=\"fa fa-fw fa-sign-in\" role=\"img\" aria-label=\"Врати\"/
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
-msgid "<i class=\"fa fa-fw fa-thermometer-full text-info\" role=\"img\" title=\"Temperature\"/>"
-msgstr "<i class=\"fa fa-fw fa-thermometer-full text-info\" role=\"img\" title=\"Температура\"/>"
+msgid ""
+"<i class=\"fa fa-fw fa-thermometer-full text-info\" role=\"img\" "
+"title=\"Temperature\"/>"
+msgstr ""
+"<i class=\"fa fa-fw fa-thermometer-full text-info\" role=\"img\" "
+"title=\"Температура\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
-msgid "<i class=\"fa fa-fw fa-universal-access text-success\" role=\"img\" aria-label=\"Disarm the Door\"/>"
-msgstr "<i class=\"fa fa-fw fa-universal-access text-success\" role=\"img\" aria-label=\"Изключи охрана на вратата\"/>"
+msgid ""
+"<i class=\"fa fa-fw fa-universal-access text-success\" role=\"img\" aria-"
+"label=\"Disarm the Door\"/>"
+msgstr ""
+"<i class=\"fa fa-fw fa-universal-access text-success\" role=\"img\" aria-"
+"label=\"Изключи охрана на вратата\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_group_view_kanban
-msgid "<i class=\"fa fa-fw fa-universal-access text-success\" role=\"img\" aria-label=\"Disarm the Group manually\"/>"
-msgstr "<i class=\"fa fa-fw fa-universal-access text-success\" role=\"img\" aria-label=\"Изключи ръчно охраната на групата\"/>"
+msgid ""
+"<i class=\"fa fa-fw fa-universal-access text-success\" role=\"img\" aria-"
+"label=\"Disarm the Group manually\"/>"
+msgstr ""
+"<i class=\"fa fa-fw fa-universal-access text-success\" role=\"img\" aria-"
+"label=\"Изключи ръчно охраната на групата\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
-msgid "<i class=\"fa fa-fw fa-universal-access text-success\" role=\"img\" aria-label=\"Disarm the Line manually\"/>"
-msgstr "<i class=\"fa fa-fw fa-universal-access text-success\" role=\"img\" aria-label=\"Изключи охраната на линията ръчно\"/>"
+msgid ""
+"<i class=\"fa fa-fw fa-universal-access text-success\" role=\"img\" aria-"
+"label=\"Disarm the Line manually\"/>"
+msgstr ""
+"<i class=\"fa fa-fw fa-universal-access text-success\" role=\"img\" aria-"
+"label=\"Изключи охраната на линията ръчно\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
-msgid "<i class=\"fa fa-fw fa-unlock text-success\" role=\"img\" aria-label=\"Unlock the Door\"/>"
-msgstr "<i class=\"fa fa-fw fa-unlock text-success\" role=\"img\" aria-label=\"Отключи вратата\"/>"
+msgid ""
+"<i class=\"fa fa-fw fa-unlock text-success\" role=\"img\" aria-"
+"label=\"Unlock the Door\"/>"
+msgstr ""
+"<i class=\"fa fa-fw fa-unlock text-success\" role=\"img\" aria-"
+"label=\"Отключи вратата\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
@@ -197,7 +262,9 @@ msgid ""
 "<p class=\"o_view_nocontent\">\n"
 "                    No accessible doors for this employee.\n"
 "                </p>"
-msgstr "<p class=\"o_view_nocontent\">Няма достъпни врати за този служител.                </p>"
+msgstr ""
+"<p class=\"o_view_nocontent\">Няма достъпни врати за този служител."
+"                </p>"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/res_partner.py:0
@@ -206,7 +273,9 @@ msgid ""
 "<p class=\"o_view_nocontent\">\n"
 "                    No accessible doors for this partner.\n"
 "                </p>"
-msgstr "<p class=\"o_view_nocontent\">Няма достъпни врати за този партньор.                </p>"
+msgstr ""
+"<p class=\"o_view_nocontent\">Няма достъпни врати за този партньор."
+"                </p>"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_employee.py:0
@@ -227,7 +296,9 @@ msgid ""
 "<p class=\"o_view_nocontent\">\n"
 "                    No events for this partner.\n"
 "                </p>"
-msgstr "<p class=\"o_view_nocontent\">Никакви събития за този партньор.                </p>"
+msgstr ""
+"<p class=\"o_view_nocontent\">Никакви събития за този партньор."
+"                </p>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
@@ -237,43 +308,52 @@ msgstr "<span class=\"fa fa-bars fa-lg\" title=\"Настройки\"/>"
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
 msgid ""
-"<span class=\"fa fa-circle text-danger\" role=\"img\" aria-label=\"Disabled\" title=\"Disabled\" name=\"webstack_disabled\"/>"
+"<span class=\"fa fa-circle text-danger\" role=\"img\" aria-"
+"label=\"Disabled\" title=\"Disabled\" name=\"webstack_disabled\"/>"
 msgstr ""
-"<span class=\"fa fa-circle text-danger\" role=\"img\" aria-label=\"Неактивен\" title=\"Неактивен\" name=\"webstack_disabled"
-"\"/>"
+"<span class=\"fa fa-circle text-danger\" role=\"img\" aria-"
+"label=\"Неактивен\" title=\"Неактивен\" name=\"webstack_disabled\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
 msgid ""
-"<span class=\"fa fa-circle text-success\" role=\"img\" aria-label=\"Up and running\" title=\"Up and running\" name="
-"\"webstack_enabled_and_running\"/>"
+"<span class=\"fa fa-circle text-success\" role=\"img\" aria-label=\"Up and "
+"running\" title=\"Up and running\" name=\"webstack_enabled_and_running\"/>"
 msgstr ""
-"<span class=\"fa fa-circle text-success\" role=\"img\" aria-label=\"Работи коректно\" title=\"Работи коректно\" name="
-"\"webstack_enabled_and_running\"/>"
+"<span class=\"fa fa-circle text-success\" role=\"img\" aria-label=\"Работи "
+"коректно\" title=\"Работи коректно\" name=\"webstack_enabled_and_running\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
 msgid ""
-"<span class=\"fa fa-circle text-warning\" role=\"img\" aria-label=\"Enabled but not running\" title=\"Enabled but not running"
-"\" name=\"webstack_enabled\"/>"
-msgstr ""
-"<span class=\"fa fa-circle text-warning\" role=\"img\" aria-label=\"Активен но не работи\" title=\"Активен но не работи\" "
+"<span class=\"fa fa-circle text-warning\" role=\"img\" aria-label=\"Enabled "
+"but not running\" title=\"Enabled but not running\" "
 "name=\"webstack_enabled\"/>"
+msgstr ""
+"<span class=\"fa fa-circle text-warning\" role=\"img\" aria-label=\"Активен "
+"но не работи\" title=\"Активен но не работи\" name=\"webstack_enabled\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
 msgid ""
-"<span class=\"fa fa-lg fa-building-o\" title=\"Values set here are company-specific.\" aria-label=\"Values set here are "
-"company-specific.\" groups=\"base.group_multi_company\" role=\"img\"/>"
+"<span class=\"fa fa-lg fa-building-o\" title=\"Values set here are company-"
+"specific.\" aria-label=\"Values set here are company-specific.\" "
+"groups=\"base.group_multi_company\" role=\"img\"/>"
 msgstr ""
-"<span class=\"fa fa-lg fa-building-o\" title=\"Зададените тук стойности са специфични за компанията.\" role=\"img\" aria-"
-"label=\"Зададените тук стойности са специфични за компанията.\" groups=\"base.group_multi_company\"/>"
+"<span class=\"fa fa-lg fa-building-o\" title=\"Зададените тук стойности са "
+"специфични за компанията.\" role=\"img\" aria-label=\"Зададените тук "
+"стойности са специфични за компанията.\" "
+"groups=\"base.group_multi_company\"/>"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__cloud_card
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_sys_wiz__cloud_card
-msgid "A cloud card will not be added to controllers that are in the \"externalDB\" mode."
-msgstr "Облачните карти няма да бъдат добавени към контролери, които са в режим \"externalDB\"."
+msgid ""
+"A cloud card will not be added to controllers that are in the \"externalDB\""
+" mode."
+msgstr ""
+"Облачните карти няма да бъдат добавени към контролери, които са в режим "
+"\"externalDB\"."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__name
@@ -294,6 +374,18 @@ msgstr "Етикет, който да помогне за различаване
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_workcode__name
 msgid "A label to remind what the workcode represents."
 msgstr "Етикет, който да напомня какво представлява работният код."
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+#, python-format
+msgid ""
+"A module with this serial number is already registered. Open it from the "
+"list of modules; if it is not there, it belongs to another company - ask "
+"your administrator."
+msgstr ""
+"Вече е регистриран модул с този сериен номер. Отворете го от списъка с "
+"модули; ако не е там, той принадлежи на друга фирма - обърнете се към вашия "
+"администратор."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__ctrl_id
@@ -390,13 +482,21 @@ msgstr "Група за достъп ще се активира от конта�
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_contact_rel__expiration
-msgid "Access group will remove itself from the contact on the expiration date. Will never expire if blank."
-msgstr "Групата за достъп ще се премахне от контакта на датата на изтичане. Няма да се премахне, ако е празно."
+msgid ""
+"Access group will remove itself from the contact on the expiration date. "
+"Will never expire if blank."
+msgstr ""
+"Групата за достъп ще се премахне от контакта на датата на изтичане. Няма да "
+"се премахне, ако е празно."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_employee_rel__expiration
-msgid "Access group will remove itself from the employee on the expiration date. Will never expire if blank."
-msgstr "Групата за достъп ще се премахне от служителя на датата на изтичане. Няма да се премахне, ако е празно."
+msgid ""
+"Access group will remove itself from the employee on the expiration date. "
+"Will never expire if blank."
+msgstr ""
+"Групата за достъп ще се премахне от служителя на датата на изтичане. Няма да"
+" се премахне, ако е празно."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__inheritor_ids
@@ -598,14 +698,16 @@ msgstr "Управление на групи за достъп за служит
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_zone_doors_action
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_zone_doors_wiz_action
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_doors_wiz model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_doors_wiz
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_view_form
 msgid "Add/Remove Doors"
 msgstr "Добавяне/премахване на врати"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_department_mass_wiz
 msgid "Add/remove multiple access groups from users in a department"
-msgstr "Добавяне/премахване на множество групи за достъп от потребители в отдел"
+msgstr ""
+"Добавяне/премахване на множество групи за достъп от потребители в отдел"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
@@ -624,7 +726,8 @@ msgstr "Добавя групата към всички служители в о
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_department_def_acc_gr_wiz
-msgid "Adds access group to employees in the department without any access groups"
+msgid ""
+"Adds access group to employees in the department without any access groups"
 msgstr "Добавя групата на служителите в отдела без групи за достъп"
 
 #. module: hr_rfid
@@ -745,7 +848,8 @@ msgid "Alarm line state"
 msgstr "Състояние на алармена линия"
 
 #. module: hr_rfid
-#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_alarm_lines model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_alarm_lines
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid "Alarm lines"
 msgstr "Алармени линии"
 
@@ -813,13 +917,19 @@ msgstr "Всички контакти"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
-msgid "All contacts assigned to this access group, including ones from inheritor access groups"
+msgid ""
+"All contacts assigned to this access group, including ones from inheritor "
+"access groups"
 msgstr "Всички контакти от тази група, включително тези от наследените групи"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__all_contact_ids
-msgid "All contacts that use this access group, including the ones from the inheritors"
-msgstr "Всички контакти, които използват тази група за достъп, включително тези от наследниците"
+msgid ""
+"All contacts that use this access group, including the ones from the "
+"inheritors"
+msgstr ""
+"Всички контакти, които използват тази група за достъп, включително тези от "
+"наследниците"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__all_door_ids
@@ -838,13 +948,20 @@ msgstr "Всички служители"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
-msgid "All employees assigned to this access group, including ones from inheritor access groups"
-msgstr "Всички служители от тази група, включително на наследените групи за достъп"
+msgid ""
+"All employees assigned to this access group, including ones from inheritor "
+"access groups"
+msgstr ""
+"Всички служители от тази група, включително на наследените групи за достъп"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__all_employee_ids
-msgid "All employees that use this access group, including the ones from the inheritors"
-msgstr "Всички служители, които използват тази група за достъп, включително тези от наследниците"
+msgid ""
+"All employees that use this access group, including the ones from the "
+"inheritors"
+msgstr ""
+"Всички служители, които използват тази група за достъп, включително тези от "
+"наследниците"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__cards_count
@@ -853,8 +970,12 @@ msgstr "Брой карти в контролера."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door_open_close_wiz__time
-msgid "Amount of time (in seconds) the doors will stay open or closed. 0 for infinity."
-msgstr "Време (в секунди) за което вратите ще останат отворени или затворени. 0 за постоянно."
+msgid ""
+"Amount of time (in seconds) the doors will stay open or closed. 0 for "
+"infinity."
+msgstr ""
+"Време (в секунди) за което вратите ще останат отворени или затворени. 0 за "
+"постоянно."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
@@ -870,7 +991,7 @@ msgstr "Импорт от Андромеда"
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__anti_pass_back
 msgid "Anti-Pass Back"
-msgstr ""
+msgstr "Anti-Passback"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
@@ -1018,7 +1139,7 @@ msgstr "Карта №37 или просто 37"
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_balloon_mixin
 msgid "Balloon Messages Mixin"
-msgstr ""
+msgstr "Mixin за балонни съобщения"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
@@ -1034,11 +1155,11 @@ msgstr "Базова хотелска функционалност"
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #, python-format
 msgid ""
-"Because the webstack is behind NAT, we have to wait for the webstack to call us, so we created a command. The door will open/"
-"close as soon as possible."
+"Because the webstack is behind NAT, we have to wait for the webstack to call"
+" us, so we created a command. The door will open/close as soon as possible."
 msgstr ""
-"Тъй като модула е зад NAT, ние трябва да чакаме той да ни се обади. Създадохме команда. Вратата ще се отвори/затвори "
-"възможно най-скоро."
+"Тъй като модула е зад NAT, ние трябва да чакаме той да ни се обади. "
+"Създадохме команда. Вратата ще се отвори/затвори възможно най-скоро."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_ts_line__begin
@@ -1195,12 +1316,14 @@ msgid "Card Owner (Partner)"
 msgstr "Собственик на карта ( Патньор )"
 
 #. module: hr_rfid
-#: model:ir.model,name:hr_rfid.model_hr_rfid_card_type model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
+#: model:ir.model,name:hr_rfid.model_hr_rfid_card_type
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
 msgid "Card Type"
 msgstr "Тип на карта"
 
 #. module: hr_rfid
-#: model:ir.actions.act_window,name:hr_rfid.hr_rfid_card_type_action model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_card_types
+#: model:ir.actions.act_window,name:hr_rfid.hr_rfid_card_type_action
+#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_card_types
 msgid "Card Types"
 msgstr "Типове карти"
 
@@ -1240,7 +1363,8 @@ msgid "Card list"
 msgstr "Списък с карти"
 
 #. module: hr_rfid
-#: code:addons/hr_rfid/models/hr_rfid_card.py:0 model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_card_card_uniq
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
+#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_card_card_uniq
 #, python-format
 msgid "Card number already exists!"
 msgstr "Номерът на картата вече съществува!"
@@ -1251,6 +1375,7 @@ msgid "Card number from this event"
 msgstr "Номер на картата от това събитие"
 
 #. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_card.py:0
 #: code:addons/hr_rfid/models/hr_rfid_card.py:0
 #, python-format
 msgid "Card number must be exactly 10 digits"
@@ -1287,11 +1412,12 @@ msgstr "Вътрешна референция"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_card__card_reference
 msgid ""
-"Card reference provide human recognizable label or any other text. It can be used for Badge Printed ID, or other "
-"identification"
+"Card reference provide human recognizable label or any other text. It can be"
+" used for Badge Printed ID, or other identification"
 msgstr ""
-"Наименование или код на картата изписан/напечатан на самата карта. Може да се бъде и всякакъв текст или код свързан с "
-"конкретната карта. Предуставя удобство за търсене по това поле"
+"Наименование или код на картата изписан/напечатан на самата карта. Може да "
+"се бъде и всякакъв текст или код свързан с конкретната карта. Предуставя "
+"удобство за търсене по това поле"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__card_number
@@ -1309,8 +1435,12 @@ msgstr "Тип на карта"
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_card.py:0
 #, python-format
-msgid "Card user and contact cannot both be set in the same time, and cannot both be empty."
-msgstr "Потребителят и контактът на картата не могат да бъдат зададени едновременно и двете не могат да бъдат празни."
+msgid ""
+"Card user and contact cannot both be set in the same time, and cannot both "
+"be empty."
+msgstr ""
+"Потребителят и контактът на картата не могат да бъдат зададени едновременно "
+"и двете не могат да бъдат празни."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_form
@@ -1330,7 +1460,8 @@ msgstr "Карти/Врати Връзки"
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_card_action
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__card_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__card_rel_ids
-#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_cards model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_form
+#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_cards
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_employee_form_inherit_hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_view_partner_form_inherit_hr_rfid
 msgid "Cards"
@@ -1455,6 +1586,7 @@ msgstr "Затворете врата"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #, python-format
 msgid "Close door command success"
 msgstr "Успешна команда за затваряне на вратата"
@@ -1465,6 +1597,7 @@ msgid "Close doors"
 msgstr "Затворете врати"
 
 #. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #, python-format
 msgid "Closed the door for %d seconds."
@@ -1581,7 +1714,8 @@ msgid "Command to send/have sent to the module"
 msgstr "Команда към модула"
 
 #. module: hr_rfid
-#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_commands model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_commands
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
@@ -1755,7 +1889,10 @@ msgid "Controller"
 msgstr "Контролер"
 
 #. module: hr_rfid
-#: code:addons/hr_rfid/models/hr_rfid_command.py:0 code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #, python-format
 msgid "Controller %s has mode=%d, which is not supported!"
@@ -1771,7 +1908,9 @@ msgstr "Алармени линии на контролера"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__12
 #, python-format
 msgid "Controller Busy, Local Menu Active or Master Card Mode in Use"
-msgstr "Контролерът е зает, Локалното меню е активно или Master Card режима се използва"
+msgstr ""
+"Контролерът е зает, Локалното меню е активно или Master Card режима се "
+"използва"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__ctrl_addr
@@ -1820,7 +1959,8 @@ msgstr "Режим на Контролера"
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 #, python-format
 msgid "Controller sent us a response to a command we never sent"
-msgstr "Контролерът ни изпрати отговор на команда, която никога не сме изпращали"
+msgstr ""
+"Контролерът ни изпрати отговор на команда, която никога не сме изпращали"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_alarm__controller_id
@@ -1845,7 +1985,8 @@ msgstr "Контролера за който е предназначена ко�
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_ctrl_action
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__controllers
-#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_controllers model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_controllers
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
 msgid "Controllers"
 msgstr "Контролери"
@@ -1861,6 +2002,8 @@ msgid "Controllers that this WebStack manages"
 msgstr "Контролерите управлявани от този Модул"
 
 #. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 #, python-format
 msgid ""
@@ -1882,17 +2025,22 @@ msgstr ""
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/controllers/main.py:0
+#: code:addons/hr_rfid/controllers/main.py:0
+#: code:addons/hr_rfid/controllers/main.py:0
+#: code:addons/hr_rfid/controllers/main.py:0
 #, python-format
 msgid "Could not find the card"
 msgstr "Картата не можа да бъде намерена"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #, python-format
 msgid "Created a command to close the door for %d seconds."
 msgstr "Създадена команда за затваряне на вратата за %d секунди."
 
 #. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #, python-format
 msgid "Created a command to open the door for %d seconds."
@@ -2015,14 +2163,14 @@ msgstr "Текущ статус на командата"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__28
 #, python-format
 msgid "DELAY ZONE OFF (if in) Z4,Z3,Z2,Z1"
-msgstr ""
+msgstr "ЗАКЪСНЕНИЕ ИЗКЛ. НА ЗОНА (ако е вътре) Z4,Z3,Z2,Z1"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_event_system.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__27
 #, python-format
 msgid "DELAY ZONE ON (if out) Z4,Z3,Z2,Z1"
-msgstr ""
+msgstr "ЗАКЪСНЕНИЕ ВКЛ. НА ЗОНА (ако е навън) Z4,Z3,Z2,Z1"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__hb_dnd
@@ -2098,15 +2246,17 @@ msgstr "Група за достъп по подразбиране"
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__default_io_table
 msgid "Default Io Table"
-msgstr "Таблица IО по подразбиране"
+msgstr "Таблица IO по подразбиране"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
 msgid ""
-"Define how long the Events in the system will live in DAYS! After this period of days, the system will delete old events."
+"Define how long the Events in the system will live in DAYS! After this "
+"period of days, the system will delete old events. 0 keeps all events."
 msgstr ""
-"Дефинира колко продължително Събитията в системата ще се съхраняват (в дни)! След този период системата ще ги изтрие "
-"автоматично."
+"Задайте колко ДНИ да се пазят събитията в системата! След изтичането на този"
+" брой дни системата ще изтрива старите събития. При 0 се пазят всички "
+"събития."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__delay_between_events
@@ -2158,7 +2308,8 @@ msgstr "Групи на отделите"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__department_ids
-#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_department model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
+#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_department
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid "Departments"
 msgstr "Отдели"
 
@@ -2196,7 +2347,7 @@ msgstr "Описание на причината за грешка"
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_digest_digest
 msgid "Digest"
-msgstr "Доклад"
+msgstr "Публикация"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_alarm__state__disabled
@@ -2207,8 +2358,10 @@ msgstr "Неактивно"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__anti_pass_back
-msgid "Disallow people in the zone to enter again, or leave if they're not in it"
-msgstr "Забранете хората в зоната да влизат отново или да напускат, ако не са в нея"
+msgid ""
+"Disallow people in the zone to enter again, or leave if they're not in it"
+msgstr ""
+"Забранете хората в зоната да влизат отново или да напускат, ако не са в нея"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_form_view
@@ -2353,7 +2506,8 @@ msgid "Door Name"
 msgstr "Име на врата"
 
 #. module: hr_rfid
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0 code:addons/hr_rfid/models/hr_rfid_event_system.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_iotable.py:0
+#: code:addons/hr_rfid/models/hr_rfid_event_system.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_io_table_row__event_number__25
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__25
 #, python-format
@@ -2386,7 +2540,8 @@ msgstr "Събития от вратата"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__door_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__door_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone_doors_wiz__door_ids
-#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_doors model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
+#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_doors
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
@@ -2397,17 +2552,20 @@ msgid "Doors"
 msgstr "Врати"
 
 #. module: hr_rfid
-#: code:addons/hr_rfid/models/hr_employee.py:0 code:addons/hr_rfid/models/hr_rfid_access_group.py:0
+#: code:addons/hr_rfid/models/hr_employee.py:0
+#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
 #: code:addons/hr_rfid/models/res_partner.py:0
 #, python-format
 msgid ""
-"Doors \"%s\" and \"%s\" both belong to a controller that cannot give access to multiple doors with same card type in a group."
+"Doors \"%s\" and \"%s\" both belong to a controller that cannot give access "
+"to multiple doors with same card type in a group."
 msgstr ""
-"Вратите \"%s\" и \"%s\" принадлежат на контролер, който не може да даде достъп до много врати с един и същи тип карта в "
-"група."
+"Вратите \"%s\" и \"%s\" принадлежат на контролер, който не може да даде "
+"достъп до много врати с един и същи тип карта в група."
 
 #. module: hr_rfid
-#: code:addons/hr_rfid/models/hr_employee.py:0 code:addons/hr_rfid/models/res_partner.py:0
+#: code:addons/hr_rfid/models/hr_employee.py:0
+#: code:addons/hr_rfid/models/res_partner.py:0
 #, python-format
 msgid "Doors accessible from {}"
 msgstr "Врати, достъпни от {}"
@@ -2507,18 +2665,24 @@ msgid "Duress Error"
 msgstr "Грешен код принуда"
 
 #. module: hr_rfid
+#: code:addons/hr_rfid/controllers/main.py:0
+#, python-format
+msgid "Duress mode"
+msgstr "Режим на принуда"
+
+#. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_event_system.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__2
 #, python-format
 msgid "DuressError"
-msgstr ""
+msgstr "Грешка при принуда"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_event_system.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__1
 #, python-format
 msgid "DuressOK"
-msgstr ""
+msgstr "Принуда OK"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -2652,16 +2816,19 @@ msgstr "Служител свързан с това събитие"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__employee_ids
-#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_employees model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
+#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_employees
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_zone_view_form
 msgid "Employees"
 msgstr "Служители"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
+#: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
 #, python-format
 msgid "Employees (%s) can't have the same access group twice (%s)!"
-msgstr "Служителите (%s) не могат да имат една и съща група за достъп два пъти (%s)!"
+msgstr ""
+"Служителите (%s) не могат да имат една и съща група за достъп два пъти (%s)!"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -2707,13 +2874,9 @@ msgstr "Крайна дата"
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_workcode__user_action__stop
 msgid "End last action (return from break, leave work, etc)"
-msgstr "Прекратете последното действие (връщане от почивка, напускане на работа и т.н.)"
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_res_company__event_lifetime
-#: model:ir.model.fields,help:hr_rfid.field_res_config_settings__event_lifetime
-msgid "Enter event lifetime. Older events will be deleted"
-msgstr "Въведете живот на събитията. Старите събития ще бъдат изтрити"
+msgstr ""
+"Прекратете последното действие (връщане от почивка, напускане на работа и "
+"т.н.)"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_form
@@ -2767,6 +2930,8 @@ msgid "Error response from Webstack. {} ({})"
 msgstr "Отговор за грешка от Webstack. {} ({})"
 
 #. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 #, python-format
 msgid "Error while trying to connect to the module. Information:\n"
@@ -2837,7 +3002,10 @@ msgid "Events concerning this reader"
 msgstr "Събития свързани с този четец"
 
 #. module: hr_rfid
-#: code:addons/hr_rfid/models/hr_employee.py:0 code:addons/hr_rfid/models/hr_rfid_event_user.py:0
+#: code:addons/hr_rfid/models/hr_employee.py:0
+#: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
+#: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
+#: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: code:addons/hr_rfid/models/res_partner.py:0
 #, python-format
 msgid "Events for {}"
@@ -2874,6 +3042,7 @@ msgstr "Живот на събитията"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
+#: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #, python-format
 msgid "Events on {}"
 msgstr "Събития на {}"
@@ -2881,7 +3050,9 @@ msgstr "Събития на {}"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_department__hr_rfid_default_access_group
 msgid "Every user added to this department gets this access group by default"
-msgstr "Всеки потребител, добавен към този отдел получава тази група за достъп по подразбиране"
+msgstr ""
+"Всеки потребител, добавен към този отдел получава тази група за достъп по "
+"подразбиране"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
@@ -2933,8 +3104,8 @@ msgstr "Бутон за изход"
 #. module: hr_rfid
 #: code:addons/hr_rfid/controllers/main.py:0
 #, python-format
-msgid "Exit button pressed"
-msgstr "Натиснат бутон за излизане"
+msgid "Exit button %d pressed "
+msgstr "Натиснат бутон за изход %d "
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_department_mass_wiz__expiration
@@ -2978,7 +3149,8 @@ msgstr "Стойността на температурата от външен �
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid "Find the \"RFID information\" tab and add a group with expiration time"
-msgstr "Намерете раздела \"RFID информация\" и добавете групата с време на изтичане"
+msgstr ""
+"Намерете раздела \"RFID информация\" и добавете групата с време на изтичане"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_event_system.py:0
@@ -3100,7 +3272,9 @@ msgstr "Генерирайте събития на всички контроле
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_door_rel__alarm_rights
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_wizard__alarm_rights
 msgid "Give alarm rights for this door. The user can Arm/Disarm door."
-msgstr "Дава алармени права за тази врата. Потребителя може да Взема и Сваля охраната на вратата."
+msgstr ""
+"Дава алармени права за тази врата. Потребителя може да Взема и Сваля "
+"охраната на вратата."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -3125,7 +3299,8 @@ msgstr "Отидете на \"Настройки на отдела\" в меню
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
 msgid "Go to Employee Form and add card to Employee in tab RFID Information"
-msgstr "Отидете във формата на служител и добавете карта в раздела RFID информация"
+msgstr ""
+"Отидете във формата на служител и добавете карта в раздела RFID информация"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -3143,8 +3318,11 @@ msgstr "Отидете в ЛОКАЛЕНИЯТ IP адрес на модул, В
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
-msgid "Go to module LOCAL IP address. On Module home you will find Serial Number"
-msgstr "Отидете в ЛОКАЛЕНИЯТ IP адрес на модул. В началната страница на модула ще намерите серийният номер на модула"
+msgid ""
+"Go to module LOCAL IP address. On Module home you will find Serial Number"
+msgstr ""
+"Отидете в ЛОКАЛЕНИЯТ IP адрес на модул. В началната страница на модула ще "
+"намерите серийният номер на модула"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_workcode__user_action__break
@@ -3184,17 +3362,20 @@ msgstr "Охранител"
 #: model:ir.cron,cron_name:hr_rfid.hr_rfid_set_card_active_inactive_status
 #: model:ir.cron,name:hr_rfid.hr_rfid_set_card_active_inactive_status
 msgid "HR RFID: Check if any cards need to be activated or deactivated"
-msgstr "HR RFID: Проверka дали има нужда от активиране или деактивиране на карти"
+msgstr ""
+"HR RFID: Проверка дали има нужда от активиране или деактивиране на карти"
 
 #. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_read_ctrl_status_cron_ir_actions_server
-#: model:ir.cron,cron_name:hr_rfid.hr_rfid_read_ctrl_status_cron model:ir.cron,name:hr_rfid.hr_rfid_read_ctrl_status_cron
+#: model:ir.cron,cron_name:hr_rfid.hr_rfid_read_ctrl_status_cron
+#: model:ir.cron,name:hr_rfid.hr_rfid_read_ctrl_status_cron
 msgid "HR RFID: Read controller statuses"
 msgstr "HR RFID: Прочитане на състоянията на контролера"
 
 #. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_sync_ctrl_clock_cron_ir_actions_server
-#: model:ir.cron,cron_name:hr_rfid.hr_rfid_sync_ctrl_clock_cron model:ir.cron,name:hr_rfid.hr_rfid_sync_ctrl_clock_cron
+#: model:ir.cron,cron_name:hr_rfid.hr_rfid_sync_ctrl_clock_cron
+#: model:ir.cron,name:hr_rfid.hr_rfid_sync_ctrl_clock_cron
 msgid "HR RFID: Synchronize controller clocks"
 msgstr "HR RFID: Синхронизиране на часовниците на контролера"
 
@@ -3261,7 +3442,8 @@ msgid "Holiday"
 msgstr "Празник"
 
 #. module: hr_rfid
-#: code:addons/hr_rfid/models/hr_rfid_event_system.py:0 code:addons/hr_rfid/models/hr_rfid_event_user.py:0
+#: code:addons/hr_rfid/models/hr_rfid_event_system.py:0
+#: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__38
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__12
 #, python-format
@@ -3342,6 +3524,7 @@ msgstr "Хистерезис за задействане на събития. О
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__1
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__2
 #, python-format
@@ -3395,11 +3578,13 @@ msgstr "Грешка в I2C"
 #: model:ir.model.fields,field_description:hr_rfid.field_res_config_settings__id
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner__id
 msgid "ID"
-msgstr "Номер (ID)"
+msgstr "ID"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__ctrl_addr
-msgid "ID the controller differentiates itself from the others with on the same webstack"
+msgid ""
+"ID the controller differentiates itself from the others with on the same "
+"webstack"
 msgstr "ID на Контролерът в Модул"
 
 #. module: hr_rfid
@@ -3440,16 +3625,22 @@ msgstr "Икон за индикация на грешка в дейност."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_contact_rel__visits_counting
-msgid "If True, the access group will counting card visits. The feature is used for RFID services in general"
-msgstr "Ако е избрано, групата за достъп ще брои посещенията с с карти. Това се използва предимно в модул Услуги"
+msgid ""
+"If True, the access group will counting card visits. The feature is used for"
+" RFID services in general"
+msgstr ""
+"Ако е избрано, групата за достъп ще брои посещенията с с карти. Това се "
+"използва предимно в модул Услуги"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__log_every_read
 msgid ""
-"If True, the value will be logged every time. If False, the value will be logged only if value has changed from previous read"
+"If True, the value will be logged every time. If False, the value will be "
+"logged only if value has changed from previous read"
 msgstr ""
-"Ако е True(Вярно), стойността ще се записва всеки път. Ако е False (Невярно), стойността ще се записва само ако се е "
-"променила спрямо предишното четене"
+"Ако е True(Вярно), стойността ще се записва всеки път. Ако е False "
+"(Невярно), стойността ще се записва само ако се е променила спрямо "
+"предишното четене"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__message_needaction
@@ -3503,7 +3694,9 @@ msgstr "Ако е избрано някой съобщения имат греш
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__lock_state
-msgid "If in the controller check box for read state is True, the status is present."
+msgid ""
+"If in the controller check box for read state is True, the status is "
+"present."
 msgstr "Ако в контролер четенето на статус е включено, статусът ще е наличен."
 
 #. module: hr_rfid
@@ -3513,8 +3706,12 @@ msgstr "Ако не е зададено, ще приемаме GMT"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__error
-msgid "If status is \"Command Unsuccessful\" this field is updated to the reason for why it was unsuccessful"
-msgstr "Ако статусът е \"Неуспешно командата\", това поле се актуализира с причината за неуспешното изпълнение"
+msgid ""
+"If status is \"Command Unsuccessful\" this field is updated to the reason "
+"for why it was unsuccessful"
+msgstr ""
+"Ако статусът е \"Неуспешно командата\", това поле се актуализира с причината"
+" за неуспешното изпълнение"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__external_db
@@ -3524,7 +3721,8 @@ msgstr "Ако контролерът използва функцията \"Exte
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
 msgid "Import Employees, Contacts, Cards, Access Groups, Card Access Rights"
-msgstr "Импортиране на Служители, Контакти, Карти, Групи за достъп, Права на карти"
+msgstr ""
+"Импортиране на Служители, Контакти, Карти, Групи за достъп, Права на карти"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_card.py:0
@@ -3533,7 +3731,8 @@ msgid "Import Template for Cards"
 msgstr "Импортен шаблон за карти"
 
 #. module: hr_rfid
-#: code:addons/hr_rfid/models/hr_rfid_command.py:0 code:addons/hr_rfid/models/hr_rfid_ctrl_reader.py:0
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_reader.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_reader__reader_type__0
 #, python-format
 msgid "In"
@@ -3542,12 +3741,16 @@ msgstr "Вход"
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "In \"Device Manager\" menu use \"Scan\" to detect all available controllers"
-msgstr "В \"Device Manager\" меню използвайте \"Scan\" за откриване на всички налични контролери"
+msgstr ""
+"В \"Device Manager\" меню използвайте \"Scan\" за откриване на всички "
+"налични контролери"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "In \"Setup/Services\" menu Enable \"SDK sends events\", \"RPC JSON format (Odoo)\""
-msgstr "В меню \"Setup/Services\" разрешете \"SDK sends events\" и \"RPC JSON format (Odoo)\""
+msgstr ""
+"В меню \"Setup/Services\" разрешете \"SDK sends events\" и \"RPC JSON format"
+" (Odoo)\""
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
@@ -3557,7 +3760,9 @@ msgstr "В меню \"Setup/Services\" натиснете \"Save settings\""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "In \"Setup/Services\" menu fill \"HTTP Port\" if not standard one"
-msgstr "В меню \"Setup/Services\" попълнете \"HTTP Port\" ако е различен от стандартния"
+msgstr ""
+"В меню \"Setup/Services\" попълнете \"HTTP Port\" ако е различен от "
+"стандартния"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
@@ -3612,11 +3817,13 @@ msgstr "Информацията, върната от webstack, е невали�
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 #, python-format
 msgid ""
-"Information sent to the Module. If everything is fine, the Module have to start communication with this instance. The URL in "
-"use is http://%s on port %d."
+"Information sent to the Module. If everything is fine, the Module have to "
+"start communication with this instance. The URL in use is http://%s on port "
+"%d."
 msgstr ""
-"Информацията е изпратена до модула. Ако всичко е наред, Модулът трябва да започне комуникация с тази инстанция. Използваният "
-"URL адрес е http://%s на порт %d."
+"Информацията е изпратена до модула. Ако всичко е наред, Модулът трябва да "
+"започне комуникация с тази инстанция. Използваният URL адрес е http://%s на "
+"порт %d."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -3678,11 +3885,12 @@ msgstr "Поставена карта"
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
 msgid ""
-"Install Basic PMS for manage Reservation Cards, Room Energy Safe Readers, Room management controllers, Clean, DND BMS "
-"functionality"
+"Install Basic PMS for manage Reservation Cards, Room Energy Safe Readers, "
+"Room management controllers, Clean, DND BMS functionality"
 msgstr ""
-"Инсталира базов хотел за управление на Карти за резервации, Четци за енергийна ефективност, Управление на стаи, Почистване, "
-"Не ме безпокой, BMS функционалност"
+"Инсталира базов хотел за управление на Карти за резервации, Четци за "
+"енергийна ефективност, Управление на стаи, Почистване, Не ме безпокой, BMS "
+"функционалност"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
@@ -3736,6 +3944,16 @@ msgid "Is Follower"
 msgstr "Е последовател"
 
 #. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#, python-format
+msgid ""
+"Its controllers were not read: once the password is right, press \"Read "
+"controllers\" on its form in Odoo."
+msgstr ""
+"Контролерите му не бяха прочетени: след като паролата е вярна, натиснете "
+"„Прочети контролерите“ във формата му в Odoo."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__key
 msgid "Key"
 msgstr "Ключ"
@@ -3743,27 +3961,27 @@ msgstr "Ключ"
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_digest_digest__kpi_hr_rfid_card_value
 msgid "Kpi Hr Rfid Card Value"
-msgstr ""
+msgstr "Стойност на KPI за HR RFID карта"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_digest_digest__kpi_hr_rfid_command_value
 msgid "Kpi Hr Rfid Command Value"
-msgstr ""
+msgstr "Стойност на KPI за HR RFID команда"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_digest_digest__kpi_hr_rfid_denied_value
 msgid "Kpi Hr Rfid Denied Value"
-msgstr ""
+msgstr "Стойност на KPI за отказан HR RFID достъп"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_digest_digest__kpi_hr_rfid_granted_value
 msgid "Kpi Hr Rfid Granted Value"
-msgstr ""
+msgstr "Стойност на KPI за разрешен HR RFID достъп"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_digest_digest__kpi_hr_rfid_system_value
 msgid "Kpi Hr Rfid System Value"
-msgstr ""
+msgstr "Стойност на KPI за HR RFID Система"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_time_schedule__name
@@ -4047,13 +4265,18 @@ msgstr "Регистрирай всяко четене"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
-msgid "Log all JSON data from communication to events. Visible only in debug mode"
-msgstr "Регистрирай цялата JSON комуникаця от/към контролерите. Видима само в режим Разработчици"
+msgid ""
+"Log all JSON data from communication to events. Visible only in debug mode"
+msgstr ""
+"Регистрирай цялата JSON комуникаця от/към контролерите. Видима само в режим "
+"Разработчици"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_res_config_settings__save_webstack_communications
-msgid "Log all hardware communication. Debug purpose only and work in debug mode"
-msgstr "Регистрира цялата комуникация с хардуера. Информация за програмисти само"
+msgid ""
+"Log all hardware communication. Debug purpose only and work in debug mode"
+msgstr ""
+"Регистрира цялата комуникация с хардуера. Информация за програмисти само"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
@@ -4082,7 +4305,7 @@ msgstr "Ниска температура"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__48
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__49
 msgid "MFReader"
-msgstr ""
+msgstr "MFReader"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__message_main_attachment_id
@@ -4105,7 +4328,9 @@ msgstr "Основен прикачен файл"
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
 msgid "Make additional Attendance calculations as Late, Early leave, Overtime"
-msgstr "Извършва допълнителни изчисления за присъствие като Закъснения, Ранно напускане, Извънредно"
+msgstr ""
+"Извършва допълнителни изчисления за присъствие като Закъснения, Ранно "
+"напускане, Извънредно"
 
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_department_add_access_group_action
@@ -4116,7 +4341,9 @@ msgstr "Управление на групи"
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
 msgid "Manage Attendance records for Employees based on Access control system"
-msgstr "Управление на записите за Присъствие на Служителите на база на контрола на достъп"
+msgstr ""
+"Управление на записите за Присъствие на Служителите на база на контрола на "
+"достъп"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
@@ -4161,7 +4388,8 @@ msgstr "Максималният брой карти, които контрол�
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__max_events_count
 msgid "Maximum amount of events the controller can hold in memory"
-msgstr "Максималния брой събития, които контролера може да съхрание в паметта си"
+msgstr ""
+"Максималния брой събития, които контролера може да съхрание в паметта си"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_th_log_search_view
@@ -4229,11 +4457,15 @@ msgstr "Съобщения"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group__delay_between_events
 msgid ""
-"Minimum time in seconds between events on listed doors.The card will be rejected if this time is not pass since last event. "
-"0 means disabled. IMPORTANT: The function works ONLY with controllers(doors) with enabled External DB."
+"Minimum time in seconds between events on listed doors.The card will be "
+"rejected if this time is not pass since last event. 0 means disabled. "
+"IMPORTANT: The function works ONLY with controllers(doors) with enabled "
+"External DB."
 msgstr ""
-"Минимално време в секунди между събитията на изброените врати.Картата ще бъде отхвърлена, ако това време не е минало от "
-"последното събитие. 0 означава изключено. ВАЖНО: Функцията работи САМО с контролери (врати) с активирана външна база данни."
+"Минимално време в секунди между събитията на изброените врати.Картата ще "
+"бъде отхвърлена, ако това време не е минало от последното събитие. 0 "
+"означава изключено. ВАЖНО: Функцията работи САМО с контролери (врати) с "
+"активирана външна база данни."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_reader__mode
@@ -4311,7 +4543,8 @@ msgid "Module's Name"
 msgstr "Име на модула"
 
 #. module: hr_rfid
-#: model:ir.actions.act_window,name:hr_rfid.hr_rfid_webstack_action model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_modules
+#: model:ir.actions.act_window,name:hr_rfid.hr_rfid_webstack_action
+#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_modules
 msgid "Modules"
 msgstr "Модули"
 
@@ -4418,6 +4651,13 @@ msgid "No Response from controller (WebSDK)"
 msgstr "Няма отговор от контролера (WebSDK)"
 
 #. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+#, python-format
+msgid "No controller is set here."
+msgstr "Тук не е зададен контролер."
+
+#. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 #, python-format
 msgid "No controllers detected in the Module or the Module is Archived"
@@ -4425,10 +4665,30 @@ msgstr "В модула не са открити контролери или м�
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#, python-format
+msgid ""
+"No good answer came from the controller, so it is not known what it did. "
+"Check on the spot."
+msgstr ""
+"От контролера не е получен коректен отговор, затова не е известно какво е "
+"направил. Проверете на място."
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__30
 #, python-format
 msgid "No response from the Module"
 msgstr "Няма отговор от модула"
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/res_partner.py:0
+#, python-format
+msgid ""
+"No visits would be left. To stop the access, end the access group of the "
+"person."
+msgstr ""
+"Няма да останат посещения. За да спрете достъпа, прекратете групата за "
+"достъп на лицето."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
@@ -4443,6 +4703,14 @@ msgstr "Нормално"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__410
+#, python-format
+msgid "Not Sent: the Module Is Not Active in Odoo"
+msgstr "Не е изпратено: модулът не е активен в Odoo"
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__11
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__8
 #, python-format
@@ -4450,10 +4718,42 @@ msgid "Not Use"
 msgstr "Не използвай"
 
 #. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
+#, python-format
+msgid "Not every alarm line confirmed"
+msgstr "Не всяка алармена линия е потвърдила"
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+#, python-format
+msgid "Not every controller confirmed"
+msgstr "Не всички контролери потвърдиха"
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#, python-format
+msgid "Not every door confirmed"
+msgstr "Не всяка врата е потвърдила"
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+#, python-format
+msgid "Not every siren confirmed"
+msgstr "Не всички сирени потвърдиха"
+
+#. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 #, python-format
 msgid "Not using TS"
 msgstr "Не се използва ВГ"
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+#, python-format
+msgid "Nothing was switched"
+msgstr "Нищо не беше превключено"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_ts_line__number
@@ -4479,6 +4779,16 @@ msgstr "Брой"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Брой действия"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_res_company__event_lifetime
+#: model:ir.model.fields,help:hr_rfid.field_res_config_settings__event_lifetime
+msgid ""
+"Number of days events are kept. Older ones are deleted every night. 0 keeps "
+"all events."
+msgstr ""
+"Брой дни, за които се пазят събитията. По-старите се изтриват всяка нощ. При"
+" 0 се пазят всички събития."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__message_has_error_counter
@@ -4647,6 +4957,7 @@ msgstr "Отворете врата"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #, python-format
 msgid "Open door command success"
 msgstr "Успешна команда за отваряне на врата"
@@ -4698,6 +5009,7 @@ msgstr "Отворена врата 4 от Вход 4"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #, python-format
 msgid "Opened the door for %d seconds."
 msgstr "Отвори вратата за %d секунди."
@@ -4714,7 +5026,8 @@ msgstr ""
 "                                            ще виждате <strong>само</strong> групата за достъп по подразбиране!!!"
 
 #. module: hr_rfid
-#: code:addons/hr_rfid/models/hr_rfid_command.py:0 code:addons/hr_rfid/models/hr_rfid_ctrl_reader.py:0
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_reader.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_reader__reader_type__1
 #, python-format
 msgid "Out"
@@ -4830,17 +5143,22 @@ msgstr "Парола за администраторския акаунт на �
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_res_config_settings__save_new_webstacks
-msgid "Permit automatic adding modules from communication. This feature do not support Multi Company."
-msgstr "Позволява автоматично добавяне на модули от комуникацията. Тази функция НЕ поддържа многофирмена инсталация."
+msgid ""
+"Permit automatic adding modules from communication. This feature do not "
+"support Multi Company."
+msgstr ""
+"Позволява автоматично добавяне на модули от комуникацията. Тази функция НЕ "
+"поддържа многофирмена инсталация."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
 msgid ""
-"Permit automatic adding modules from communication. This feature do not support Multi Company. New Modules are added to "
-"first company!"
+"Permit automatic adding modules from communication. This feature do not "
+"support Multi Company. New Modules are added to first company!"
 msgstr ""
-"Позволява автоматично добавяне на модули от комуникацията. Тази функция НЕ поддържа многофирмена инсталация. Новите модули "
-"се добавят към първата намерена фирма!"
+"Позволява автоматично добавяне на модули от комуникацията. Тази функция НЕ "
+"поддържа многофирмена инсталация. Новите модули се добавят към първата "
+"намерена фирма!"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_contact_rel__permited_visits
@@ -4865,18 +5183,27 @@ msgstr "Пин код (информация за отстраняване на �
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_res_partner__hr_rfid_pin_code
 #: model:ir.model.fields,help:hr_rfid.field_res_users__hr_rfid_pin_code
-msgid "Pin code for this contact, four zeroes means that the contact has no pin code."
-msgstr "PIN код за този контакт, четири нули означава, че контактът няма ПИН код."
+msgid ""
+"Pin code for this contact, four zeroes means that the contact has no pin "
+"code."
+msgstr ""
+"PIN код за този контакт, четири нули означава, че контактът няма ПИН код."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_employee__hr_rfid_pin_code
-msgid "Pin code for this user, four zeroes means that the user has no pin code."
-msgstr "PIN код за този потребител, четири нули означава, че потребителят няма ПИН код."
+msgid ""
+"Pin code for this user, four zeroes means that the user has no pin code."
+msgstr ""
+"PIN код за този потребител, четири нули означава, че потребителят няма ПИН "
+"код."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_command_view_form
-msgid "Please confirm! The execution again may override already executed commands."
-msgstr "Моля потвърди! Повторното изпълнение може да промени данни, които вече са променени от друга команда."
+msgid ""
+"Please confirm! The execution again may override already executed commands."
+msgstr ""
+"Моля потвърди! Повторното изпълнение може да промени данни, които вече са "
+"променени от друга команда."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
@@ -4891,15 +5218,21 @@ msgstr "Моля посочете серийният номер на модул�
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_discovery_wiz
-msgid "Please remove unwanted modules from list. Choose the operation for rest of them. Press Add to add them in the system!"
+msgid ""
+"Please remove unwanted modules from list. Choose the operation for rest of "
+"them. Press Add to add them in the system!"
 msgstr ""
-"Моля премахнете нежеланите модули от списъка. Изберете желаната операция за останалите. Натиснете Продължи за да ги добавите "
-"в системата!"
+"Моля премахнете нежеланите модули от списъка. Изберете желаната операция за "
+"останалите. Натиснете Продължи за да ги добавите в системата!"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
-msgid "Polimex SmartVend Controllers provide full management of Vending sales with any Executive compatible Vending Machines"
-msgstr "Контролерите Polimex SmartVend позволяват пълно управление на продажби с вендинг машини работещи с Executive протокол"
+msgid ""
+"Polimex SmartVend Controllers provide full management of Vending sales with "
+"any Executive compatible Vending Machines"
+msgstr ""
+"Контролерите Polimex SmartVend позволяват пълно управление на продажби с "
+"вендинг машини работещи с Executive протокол"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_event_system.py:0
@@ -5092,7 +5425,8 @@ msgid "RFID Settings"
 msgstr "RFID Настройки"
 
 #. module: hr_rfid
-#: model:ir.ui.menu,name:hr_rfid.hr_rfid_root_menu model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
+#: model:ir.ui.menu,name:hr_rfid.hr_rfid_root_menu
+#: model_terms:ir.ui.view,arch_db:hr_rfid.res_config_settings_view_form
 msgid "RFID System"
 msgstr "RFID Система"
 
@@ -5418,7 +5752,8 @@ msgstr "Събития от четеца"
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_reader_action
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__readers
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__reader_ids
-#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_readers model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_readers
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_form
 msgid "Readers"
@@ -5468,8 +5803,7 @@ msgid ""
 "Realtime dashboards provide pre-defined boards with mix of all available data in one screen.\n"
 "                                        Suitable for Monitoring centers and guards screens"
 msgstr ""
-"Информационните табла в реално време предоставят предварително дефинирани табла с комбинация от всички налични данни на един "
-"екран.\n"
+"Информационните табла в реално време предоставят предварително дефинирани табла с комбинация от всички налични данни на един екран.\n"
 "                                        Подходящи за центрове за наблюдение и екрани за охрана"
 
 #. module: hr_rfid
@@ -5545,7 +5879,7 @@ msgstr "Релеен контролер"
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__30
 msgid "RelayControl110"
-msgstr ""
+msgstr "RelayControl110"
 
 #. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.action_reload_controller_information
@@ -5578,6 +5912,7 @@ msgid "Request"
 msgstr "Заявка"
 
 #. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: code:addons/hr_rfid/models/hr_rfid_event_user.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_user__event_action__64
 #, python-format
@@ -5628,7 +5963,7 @@ msgstr "Данни за маска (Информация за разработч
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__module_username__sdk
 msgid "SDK"
-msgstr ""
+msgstr "SDK"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_ts_line__day__5
@@ -5757,11 +6092,13 @@ msgstr "Удобно за Вас име"
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid ""
-"Set the webstack up to work with this odoo. Module username and password must be set to the admin username and password on "
-"the module. Last ip must be set to the correct ip of the module"
+"Set the webstack up to work with this odoo. Module username and password "
+"must be set to the admin username and password on the module. Last ip must "
+"be set to the correct ip of the module"
 msgstr ""
-"Настройте Модулът да работи с тази инсталация на Odoo. Pотребителско име и парола трябва да бъде настроен с admin "
-"потребителско име и парола на модула. Последният IP трябва да бъде настроен на правилния IP на модула"
+"Настройте Модулът да работи с тази инсталация на Odoo. Потребителско име и "
+"парола трябва да бъде настроен с admin потребителско име и парола на модула."
+" Последният IP трябва да бъде настроен на правилния IP на модула"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_department_def_acc_gr
@@ -5794,6 +6131,7 @@ msgstr "Настрой модула за работа с този сървър"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 #, python-format
 msgid "Setup the Module"
 msgstr "Настрой Модула"
@@ -5804,7 +6142,8 @@ msgid "Short"
 msgstr "Късо"
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search model_terms:ir.ui.view,arch_db:hr_rfid.webstack_view_search
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
+#: model_terms:ir.ui.view,arch_db:hr_rfid.webstack_view_search
 msgid "Show all"
 msgstr "Покажи всички"
 
@@ -5819,7 +6158,7 @@ msgid "Siren"
 msgstr "Сирена"
 
 #. module: hr_rfid
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0 code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 #, python-format
 msgid "Siren Control"
 msgstr "Управление на сирена"
@@ -5851,13 +6190,13 @@ msgid "Siren State"
 msgstr "Статус сирена"
 
 #. module: hr_rfid
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0 code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 #, python-format
 msgid "Siren turned Off successful"
 msgstr "Сирената е изключена успешно"
 
 #. module: hr_rfid
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0 code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 #, python-format
 msgid "Siren turned On successful"
 msgstr "Сирената в Включена успешно"
@@ -5877,6 +6216,12 @@ msgstr "Софтуер"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__version
 msgid "Software version of the module"
 msgstr "Софтуерна версия на модула"
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+#, python-format
+msgid "Some modules were added, but are not set up yet"
+msgstr "Някои модули бяха добавени, но все още не са настроени"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
@@ -5929,7 +6274,7 @@ msgstr "Статус на алармените линии"
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_search
 msgid "Status: Denied"
-msgstr "Резултат: Oтказан"
+msgstr "Резултат: Отказан"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_search
@@ -5975,7 +6320,8 @@ msgstr "Брой системни събития"
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_event_system_action
 #: model:ir.model.fields,field_description:hr_rfid.field_digest_digest__kpi_hr_rfid_system
-#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_system_events model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_system_events
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_form_view
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
@@ -6016,6 +6362,7 @@ msgid "System event"
 msgstr "Системно събитие"
 
 #. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_event_system.py:0
 #: code:addons/hr_rfid/models/hr_rfid_event_system.py:0
 #, python-format
 msgid "System event does not have a card number in it"
@@ -6107,11 +6454,16 @@ msgstr "Нормална Температура"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__high_temperature
-msgid "Temperature above the controller will trigger High temperature event. Range -55..125 ℃"
-msgstr "Температура над контролера ще предизвика събитие за висока температура. Обхват -55..125 ℃"
+msgid ""
+"Temperature above the controller will trigger High temperature event. Range "
+"-55..125 ℃"
+msgstr ""
+"Температура над контролера ще предизвика събитие за висока температура. "
+"Обхват -55..125 ℃"
 
 #. module: hr_rfid
-#: model:ir.actions.act_window,name:hr_rfid.hr_rfid_ctrl_th_action model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_th
+#: model:ir.actions.act_window,name:hr_rfid.hr_rfid_ctrl_th_action
+#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_th
 msgid "Temperature and Humidity"
 msgstr "Температура и Влажност"
 
@@ -6130,7 +6482,8 @@ msgid "Temperature and Humidity Log"
 msgstr "Регистър Температура и Влажност"
 
 #. module: hr_rfid
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_th.py:0 code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_th.py:0
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #, python-format
 msgid "Temperature and Humidity Log for {}"
 msgstr "Регистър Температура и Влажност за {}"
@@ -6147,8 +6500,12 @@ msgstr "Регистър Температура и Влажност"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__low_temperature
-msgid "Temperature below the controller will trigger Low temperature event. Range -55..125 ℃"
-msgstr "Температура под тази на контролера ще задейства събитие за ниска температура. Обхват -55..125 ℃"
+msgid ""
+"Temperature below the controller will trigger Low temperature event. Range "
+"-55..125 ℃"
+msgstr ""
+"Температура под тази на контролера ще задейства събитие за ниска "
+"температура. Обхват -55..125 ℃"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
@@ -6163,12 +6520,12 @@ msgstr "Тест на връзката с модула"
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__th_id
 msgid "Th"
-msgstr ""
+msgstr "TH"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_th__th_log_ids
 msgid "Th Log"
-msgstr ""
+msgstr "Дневник TH"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_form_view
@@ -6213,6 +6570,28 @@ msgid "The command is marked for execution again."
 msgstr "Командата е маркирана за повторно изпълнение."
 
 #. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#, python-format
+msgid "The command waits for the module to get in touch."
+msgstr "Командата изчаква модулът да се свърже."
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#, python-format
+msgid "The controller did not carry out the command."
+msgstr "Контролерът не изпълни командата."
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#, python-format
+msgid ""
+"The controller does not answer the module. The command is given to it again "
+"when the module gets in touch. Check on the spot."
+msgstr ""
+"Контролерът не отговаря на модула. Командата му се подава отново, когато "
+"модулът се свърже. Проверете на място."
+
+#. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 #, python-format
 msgid "The controller mode value is invalid. Please check it!"
@@ -6222,6 +6601,18 @@ msgstr "Режимът на контролера не е валиден. Мол�
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_ts_line__day
 msgid "The day for this interval"
 msgstr "Денят за този интервал"
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#, python-format
+msgid "The door did not confirm"
+msgstr "Вратата не потвърди"
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#, python-format
+msgid "The door did not move"
+msgstr "Вратата не се задейства"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/controllers/main.py:0
@@ -6268,15 +6659,100 @@ msgid "The mode of the controller"
 msgstr "Режимът на контролера"
 
 #. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#, python-format
+msgid ""
+"The module did not confirm the command. The command waits for the module to "
+"get in touch."
+msgstr ""
+"Модулът не потвърди командата. Командата изчаква модулът да се свърже."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "The module does not be behind NAT!"
 msgstr "Модулът не трябва да е зад NAT!"
 
 #. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#, python-format
+msgid ""
+"The module is not active in Odoo, so the command is not sent. Activate the "
+"module."
+msgstr ""
+"Модулът не е активен в Odoo, затова командата не се изпраща. Активирайте "
+"модула."
+
+#. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 #, python-format
-msgid "The module was rebooted. It takes up to 10 sec to restore the work conditions"
-msgstr "Модулът е рестартиран. Възстановяването на работните условия отнема до 10 сек"
+msgid ""
+"The module is set up for this system, but its serial port for controllers is"
+" used by another device, and it was left so. If controllers are connected to"
+" the module, choose them for that port on the page of the module."
+msgstr ""
+"Модулът е настроен за тази система, но серийният му порт за контролери се "
+"използва от друго устройство и беше оставен така. Ако към модула са свързани"
+" контролери, изберете ги за този порт от страницата на модула."
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#, python-format
+msgid ""
+"The module is set up, but it did not say its settings, and some of them may "
+"be changed. Check on the page of the module the password for the commands, "
+"the TCP bridge and the devices on its serial ports."
+msgstr ""
+"Модулът е настроен, но не съобщи настройките си и някои от тях може да са "
+"променени. Проверете на страницата на модула паролата за командите, TCP "
+"моста и устройствата на серийните му портове."
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#, python-format
+msgid ""
+"The module is set up, but it wants a password for the commands, and the one "
+"in Odoo is not that of user sdk. Write the same password for users admin and"
+" sdk on the page of the module, and in \"Module Password\" on its form in "
+"Odoo."
+msgstr ""
+"Модулът е настроен, но изисква парола за командите, а тази в Odoo не е "
+"паролата на потребител sdk. Задайте една и съща парола за потребителите "
+"admin и sdk на страницата на модула, както и в „Парола на модула“ във "
+"формата му в Odoo."
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#, python-format
+msgid ""
+"The module refused the password: %(reason)s(%(code)s). On its form in Odoo "
+"switch off \"Behind NAT\" and write the password set on its own page at "
+"http://%(address)s in \"Module Password\"."
+msgstr ""
+"Модулът отказа паролата: %(reason)s(%(code)s). Във формуляра му в Odoo "
+"изключете „Зад NAT“ и въведете в „Парола на модула“ паролата, зададена на "
+"собствената му страница на адрес http://%(address)s."
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#, python-format
+msgid ""
+"The module refused the password: %(reason)s(%(code)s). Write the password "
+"set on its own page at http://%(address)s in \"Module Password\" on its form"
+" in Odoo."
+msgstr ""
+"Модулът отхвърли паролата: %(reason)s(%(code)s). Въведете паролата, зададена"
+" на собствената му страница на адрес http://%(address)s, в „Парола на "
+"модула“ във формата му в Odoo."
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#, python-format
+msgid ""
+"The module was rebooted. It takes up to 10 sec to restore the work "
+"conditions"
+msgstr ""
+"Модулът е рестартиран. Възстановяването на работните условия отнема до 10 "
+"сек"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
@@ -6292,8 +6768,7 @@ msgid ""
 "                                users in the system as follow:"
 msgstr ""
 "Системата не позволява да се даде директен достъп до врата. Трябва да създадете\n"
-"                                група за достъп и да добавите врати към нея. След това имате две възможности да дадете "
-"достъп на\n"
+"                                група за достъп и да добавите врати към нея. След това имате две възможности да дадете достъп на\n"
 "                                потребители в системата, както следва:"
 
 #. module: hr_rfid
@@ -6305,8 +6780,9 @@ msgid ""
 "                    <br>\n"
 "                    Please find detailed instruction in the menu \"Hardware Manager / Add Module\""
 msgstr ""
-"Системата е защитена от нерегистрирани модули!<br>Трябва да добавите сериен номер на модула от менюто по-горе.<br>Моля, "
-"вижте подробна инструкция в менюто \"Хардуер мениджър / Добавяне на модул\""
+"Системата е защитена от нерегистрирани модули!<br>Трябва да добавите сериен "
+"номер на модула от менюто по-горе.<br>Моля, вижте подробна инструкция в "
+"менюто \"Хардуер мениджър / Добавяне на модул\""
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__lock_time
@@ -6321,14 +6797,48 @@ msgstr "Версията на софтуера на контролера"
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
 #, python-format
-msgid "This serial number already exist in the system!"
-msgstr "Този сериен номер вече съществува в системата!"
+msgid ""
+"Then press \"Read controllers\" and \"Setup module for this odoo\" on the "
+"form of each."
+msgstr ""
+"След това натиснете „Прочети контролерите“ и „Настрой модула за работа с "
+"този сървър“ във формата на всеки от тях."
 
 #. module: hr_rfid
-#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0 code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
+#, python-format
+msgid "There are no alarm lines here. Add a line first."
+msgstr "Тук няма алармени линии. Първо добавете ред."
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+#, python-format
+msgid ""
+"These controllers have an emergency of their own, from the fire alarm "
+"connected to them. It ends there: %s."
+msgstr ""
+"Тези контролери имат собствена авария от свързаната към тях пожарна "
+"сигнализация. Тя се прекратява оттам: %s."
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+#, python-format
+msgid ""
+"These modules want a password: %(modules)s. On the form of each in Odoo "
+"write the password set on its own page in \"Module Password\"."
+msgstr ""
+"Тези модули изискват парола: %(modules)s. Във формата на всеки от тях в Odoo"
+" впишете в „Парола на модула“ паролата, зададена на собствената му страница."
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
 #, python-format
 msgid "This will take time. For more information check controller's commands"
-msgstr "Това ще отнеме малко време. Проверете командите на контролера за повече информация"
+msgstr ""
+"Това ще отнеме малко време. Проверете командите на контролера за повече "
+"информация"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_4__3
@@ -6404,7 +6914,8 @@ msgstr "Време, в което Модулът връща отговор на 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__event_interval
 msgid "Time in minutes. 0 means disable function. Range 0..99 min"
-msgstr "Време в минути. 0 означава деактивиране на функцията. Обхват 0..99 мин"
+msgstr ""
+"Време в минути. 0 означава деактивиране на функцията. Обхват 0..99 мин"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group_door_rel__time_schedule_id
@@ -6464,7 +6975,7 @@ msgstr "За да настроите модул, изпълнете следни
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__ts_data
 msgid "Ts Data"
-msgstr ""
+msgstr "Данни за времевия график"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl_ts_line__day__1
@@ -6505,7 +7016,7 @@ msgstr "Тип на четеца"
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_th__uid
 msgid "Uid"
-msgstr ""
+msgstr "UID"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__available__u
@@ -6524,7 +7035,8 @@ msgid "Unique number to differentiate all modules"
 msgstr "Уникален номер за разграничаване на всички модули"
 
 #. module: hr_rfid
-#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0 code:addons/hr_rfid/models/hr_rfid_ctrl_reader.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_reader.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_31__0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection_4__0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__mode_selection__0
@@ -6610,7 +7122,9 @@ msgstr "До 10 цифри номер на картата"
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "Use this serial number in the field below and add Module to the system"
-msgstr "Използвайте този сериен номер в полето по-долу и добавете Модул към системата"
+msgstr ""
+"Използвайте този сериен номер в полето по-долу и добавете Модул към "
+"системата"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__user_event_count
@@ -6620,7 +7134,8 @@ msgid "User Event Count"
 msgstr "Брой на потребителските събития"
 
 #. module: hr_rfid
-#: model:ir.actions.act_window,name:hr_rfid.hr_rfid_event_user_action model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_user_events
+#: model:ir.actions.act_window,name:hr_rfid.hr_rfid_event_user_action
+#: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_user_events
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_form_view
@@ -6853,7 +7368,7 @@ msgstr "Откриване на Webstack"
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_webstack_discovery_row
 msgid "Webstack discovery rows"
-msgstr ""
+msgstr "Редове от откриване на Webstack"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
@@ -6862,14 +7377,16 @@ msgid "Webstack gave us bad data when requesting /config.json"
 msgstr "Webstack ни даде лоши данни при заявка на /config.json"
 
 #. module: hr_rfid
-#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#: code:addons/hr_rfid/controllers/main.py:0
 #, python-format
-msgid ""
-"Webstack sent us error {}({}) \n"
-" while requesting device list"
-msgstr ""
-"Webstack ни изпрати грешка {}({})\n"
-" при заявка на списък с устройства"
+msgid "Webstack is not active"
+msgstr "Модулът не е активен"
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/controllers/main.py:0
+#, python-format
+msgid "Webstack key and key in json did not match"
+msgstr "Ключът на модула и ключът в JSON не съвпадат"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
@@ -6932,8 +7449,11 @@ msgstr "Дали картата е активна или не"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__available
-msgid "Whether the module was available the last time Odoo tried to connect to it."
-msgstr "Дали модулът е бил на разположение последния път, когато ОДУ се опитал да се свърже с него."
+msgid ""
+"Whether the module was available the last time Odoo tried to connect to it."
+msgstr ""
+"Дали модулът е бил на разположение последния път, когато ОДУ се опитал да се"
+" свърже с него."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__log_out_on_exit
@@ -6969,19 +7489,36 @@ msgstr "Кои врати използват този времеви графи�
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid "The module was not restarted: Odoo cannot restart this type of module. Restart it from the module's own page."
-msgstr "Модулът не беше рестартиран: Odoo не може да рестартира този тип модул. Рестартирайте го от собствената страница на модула."
-
-#. module: hr_rfid
-#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid "The module was not restarted: its type is not known yet. If Odoo can reach the module at its address, switch off \"Behind NAT\", press \"Test module connection\" and restart the module again. If the test fails, switch \"Behind NAT\" on again and restart the module from its own page."
-msgstr "Модулът не беше рестартиран: типът му все още не е известен. Ако Odoo може да достъпи модула на неговия адрес, изключете „Зад NAT“, натиснете „Тест на връзката с модула“ и рестартирайте модула отново. Ако тестът е неуспешен, включете отново „Зад NAT“ и рестартирайте модула от собствената му страница."
+#, python-format
+msgid ""
+"The module was not restarted: Odoo cannot restart this type of module. "
+"Restart it from the module's own page."
+msgstr ""
+"Модулът не беше рестартиран: Odoo не може да рестартира този тип модул. "
+"Рестартирайте го от собствената страница на модула."
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 #, python-format
-msgid "While trying to send the command to the module, it returned code {} with body:\n"
-msgstr "При опит за изпращане на командата към модула той върна код {} с тяло:\n"
+msgid ""
+"The module was not restarted: its type is not known yet. If Odoo can reach "
+"the module at its address, switch off \"Behind NAT\", press \"Test module "
+"connection\" and restart the module again. If the test fails, switch "
+"\"Behind NAT\" on again and restart the module from its own page."
+msgstr ""
+"Модулът не беше рестартиран: типът му все още не е известен. Ако Odoo може "
+"да достъпи модула на неговия адрес, изключете „Зад NAT“, натиснете „Тест на "
+"връзката с модула“ и рестартирайте модула отново. Ако тестът е неуспешен, "
+"включете отново „Зад NAT“ и рестартирайте модула от собствената му страница."
+
+#. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#, python-format
+msgid ""
+"While trying to send the command to the module, it returned code {} with "
+"body:\n"
+msgstr ""
+"При опит за изпращане на командата към модула той върна код {} с тяло:\n"
 
 #. module: hr_rfid
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
@@ -7030,11 +7567,12 @@ msgstr "Работен код, пристигнал от събитието"
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__workcode
 msgid ""
-"Workcode that arrived from the event. If you are seeing this version, it means that you haven't created a workcode label for "
-"this one in the workcodes page."
+"Workcode that arrived from the event. If you are seeing this version, it "
+"means that you haven't created a workcode label for this one in the "
+"workcodes page."
 msgstr ""
-"Работен код, пристигнал от събитието. Ако виждате тази версия, това означава, че не сте създали етикет на работния код на "
-"страницата с кодове."
+"Работен код, пристигнал от събитието. Ако виждате тази версия, това "
+"означава, че не сте създали етикет на работния код на страницата с кодове."
 
 #. module: hr_rfid
 #: model:ir.actions.act_window,name:hr_rfid.hr_rfid_workcode_action
@@ -7283,73 +7821,73 @@ msgstr "по Сензор"
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__6
 msgid "iCON110"
-msgstr ""
+msgstr "iCON110"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__11
 msgid "iCON115"
-msgstr ""
+msgstr "iCON115"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__5
 msgid "iCON120"
-msgstr ""
+msgstr "iCON120"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__17
 msgid "iCON130"
-msgstr ""
+msgstr "iCON130"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__4
 msgid "iCON140"
-msgstr ""
+msgstr "iCON140"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__2
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__3
 msgid "iCON150"
-msgstr ""
+msgstr "iCON150"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__7
 msgid "iCON160"
-msgstr ""
+msgstr "iCON160"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__8
 msgid "iCON170"
-msgstr ""
+msgstr "iCON170"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__10
 msgid "iCON180"
-msgstr ""
+msgstr "iCON180"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__1
 msgid "iCON200"
-msgstr ""
+msgstr "iCON200"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__12
 msgid "iCON50"
-msgstr ""
+msgstr "iCON50"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__25
 msgid "iGas"
-msgstr ""
+msgstr "iGas"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__50
 msgid "iMotor"
-msgstr ""
+msgstr "iMotor"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__24
 msgid "iTemp"
-msgstr ""
+msgstr "iTemp"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_form
@@ -7367,6 +7905,7 @@ msgid "or"
 msgstr "или"
 
 #. module: hr_rfid
+#: code:addons/hr_rfid/models/hr_rfid_event_system.py:0
 #: code:addons/hr_rfid/models/hr_rfid_event_system.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__29
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__32
@@ -7395,3 +7934,13 @@ msgid ""
 msgstr ""
 "℃\n"
 "                                                    <i class=\"fa fa-fw fa-tint text-info\" role=\"img\" title=\"Влажност\"/>"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid
+msgid "RFID Access Control"
+msgstr "Контрол на достъпа с RFID"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid
+msgid "Manage employee access control"
+msgstr "Управление на контрола на достъпа на служителите"

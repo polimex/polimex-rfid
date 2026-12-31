@@ -106,14 +106,10 @@ class HrEmployee(models.Model):
             limit -= Decimal(str(self.hr_rfid_vending_spent_today))
             if limit < balance:
                 balance = limit
-        balance *= 100
-        if controller.scale_factor > 0:
-            balance /= controller.scale_factor
-        else:
-            balance = 0
-        balance = int(balance)
-        if balance > 0xFF:
-            balance = 0xFF
+        # Whole cents first, then the whole units they pay for: a balance of 1.90
+        # is 1.8999... in the database, and a unit was missing at the machine.
+        cents = int(round(balance * 100))
+        balance = min(cents // controller.scale_factor, 0xFF) if controller.scale_factor > 0 else 0
         b1 = (balance & 0xF0) // 0x10
         b2 = balance & 0x0F
         return '%02X%02X' % (b1, b2), balance

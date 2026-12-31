@@ -1,5 +1,38 @@
 import math
 
+from psycopg2.extensions import TransactionRollbackError
+
+# The database asks for the same work once more: Odoo repeats the request.
+RUN_AGAIN_ERRORS = (TransactionRollbackError,)
+# No good answer came: whether the controller did what it was told is not known.
+ERRORS_OUTCOME_UNKNOWN = ('-1', '20', '22', '30', '31')
+
+# Not of the hardware: Odoo did not send the command.
+ERROR_MODULE_NOT_ACTIVE = '410'
+
+# The module took no login: it did nothing, and the same login is refused again.
+LOGIN_REFUSED_HTTP_STATUS = 401
+
+
+def ask_as_the_right_user(send, page, chosen):
+    """The answer of a page to the first user it takes, or its last refusal.
+
+    A module has two users, each for its own pages: `sdk` for /sdk and `admin`
+    for the rest (Authentication.cpp of the 100.1, 1.66 and 2.0; a later one
+    takes `admin` for /sdk too). The one a person chose is asked after it. A
+    login is refused before anything is done, so asking again carries nothing
+    out twice.
+
+    :param send: sends the request as the user it is given
+    """
+    of_the_page = 'sdk' if page.startswith('/sdk/') else 'admin'
+    for user in dict.fromkeys((of_the_page, chosen or of_the_page)):
+        response = send(user)
+        if response.status_code != LOGIN_REFUSED_HTTP_STATUS:
+            break
+    return response
+
+
 MAX_DIRECT_EXECUTE = 10  # command count for direct execute
 MAX_DIRECT_EXECUTE_TIME = 5  # last X seconds for counting executed cmds
 

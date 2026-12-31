@@ -26,6 +26,23 @@ class HrRfidControllerVending(models.Model):
         string='Pricelist',
     )
 
+    def _vending_price_of(self, item, step=None):
+        """What the item costs in this machine: by its price list, in the money
+        and the steps the machine can show, else the sales price.
+
+        :param step: the scale factor that is about to be sent to the machine
+        """
+        self.ensure_one()
+        if not self.pricelist_id:
+            return item.list_price
+        # A machine reports its sales with no user, so the company is named.
+        company = self.webstack_id.company_id or self.env.company
+        prices = self.pricelist_id.with_company(company)
+        price = prices.currency_id._convert(
+            prices.get_product_price(item.with_company(company), 1, None), company.currency_id, company, fields.Date.today())
+        step = step or self.scale_factor or 1
+        return int(round(price * 100)) // step * step / 100
+
     def _compute_show_price_timeout(self):
         for ctrl in self:
             if not ctrl.io_table or ctrl.io_table == '' or ctrl.hw_version != '16':

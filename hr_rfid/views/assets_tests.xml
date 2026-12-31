@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="assets_tests" name="RFID Access Control Tests Assets" inherit_id="web.assets_tests">
+        <xpath expr="." position="inside">
+            <script type="text/javascript" src="/hr_rfid/static/tests/tours/module_added_tour.js"/>
+            <script type="text/javascript" src="/hr_rfid/static/tests/tours/module_set_up_tour.js"/>
+            <script type="text/javascript" src="/hr_rfid/static/tests/tours/refused_module_tour.js"/>
+            <script type="text/javascript" src="/hr_rfid/static/tests/tours/door_opened_tour.js"/>
+        </xpath>
+    </template>
+</odoo>

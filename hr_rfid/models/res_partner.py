@@ -2,6 +2,28 @@
 from odoo import api, fields, models, exceptions, http, _
 
 
+def widened_period(old_start, old_end, start=None, end=None):
+    """The period that holds both ``old_start``-``old_end`` and a new one.
+
+    The earlier start and the later end; an empty end is no end at all, so
+    it stays empty, and a value not given leaves the old one as it is. One that
+    starts after the old end and is given no end has none: it is a new access.
+    """
+    # The API gives them as text.
+    start, end = (fields.Datetime.to_datetime(moment) for moment in (start, end))
+    starts = [moment for moment in (old_start, start) if moment]
+    new_start = min(starts) if starts else False
+    if not old_end:
+        new_end = False
+    elif end:
+        new_end = max(old_end, end)
+    elif start and start > old_end:
+        new_end = False
+    else:
+        new_end = old_end
+    return new_start, new_end
+
+
 class ResPartner(models.Model):
     _inherit = 'res.partner'
 
@@ -174,7 +196,7 @@ class ResPartner(models.Model):
     def _check_pin_code(self):
         for contact in self:
             pin = contact.hr_rfid_pin_code
-            if len(pin) != 4:
+            if not pin or len(pin) != 4:
                 raise exceptions.ValidationError('Pin code must have exactly 4 characters')
 
             # If char is not a valid hex number, int(char, 16) will raise an error
@@ -270,21 +292,25 @@ class ResPartner(models.Model):
         '''
         Adding access group
         '''
+        # 0 would permit any number of visits.
+        no_visits = _('No visits would be left. To stop the access, end the access group of the person.')
         for p in self:
             if access_group_id in p.hr_rfid_access_group_ids.mapped('access_group_id.id'):
                 existing = p.hr_rfid_access_group_ids.filtered(lambda ag: ag.access_group_id.id == access_group_id)
-                existing.visits_counting = visits > 0
-                existing.write({
-                    'activate_on': (activate_on < existing.activate_on) and activate_on or existing.activate_on,
-                    'expiration': (expire_on > existing.expire_on) and expire_on or existing.expire_on,
-                })
-
-                if (existing.permited_visits + visits) > 0:
-                    existing.permited_visits += visits
-                else:
-                    existing.permited_visits = None
+                start, end = widened_period(
+                    existing.activate_on, existing.expiration, activate_on, expire_on)
+                vals = {'activate_on': start, 'expiration': end}
+                # Who comes and goes with no limit keeps it so.
+                if existing.visits_counting and existing.permited_visits > 0:
+                    permitted = existing.permited_visits + visits
+                    if permitted <= 0 or (visits < 0 and permitted <= existing.visits_counter):
+                        raise exceptions.ValidationError(no_visits)
+                    vals['permited_visits'] = permitted
+                existing.write(vals)
 
             else:
+                if visits < 0:
+                    raise exceptions.ValidationError(no_visits)
                 p.write({'hr_rfid_access_group_ids': [(0, 0, {
                     'access_group_id': access_group_id,
                     'activate_on': activate_on or fields.Datetime.now(),
@@ -297,9 +323,11 @@ class ResPartner(models.Model):
         for p in self:
             if card_number in p.hr_rfid_card_ids.mapped('number'):
                 existing = p.hr_rfid_card_ids.filtered(lambda c: c.number == card_number)
+                start, end = widened_period(
+                    existing.activate_on, existing.deactivate_on, activate_on, expire_on)
                 existing.write({
-                    'activate_on': (activate_on < existing.activate_on) and activate_on or existing.activate_on,
-                    'deactivate_on': (expire_on > existing.deactivate_on) and expire_on or existing.deactivate_on,
+                    'activate_on': start,
+                    'deactivate_on': end,
                 })
             else:
                 p.write({

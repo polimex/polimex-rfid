@@ -139,7 +139,7 @@
 <!--                            ('event_time', '>=', (datetime.datetime.combine(context_today(), datetime.time(0,0,0)).to_utc()).strftime('%Y-01-01 %H:%M:%S'))]"/>-->
                     <filter name="filter_last_week" string="Events from last week" domain="[
                         ('event_time', '>=', (datetime.datetime.combine(context_today() + relativedelta(weeks=-2,days=1,weekday=0), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S')),
-                        ('event_time', '&lt;', (datetime.datetime.combine(context_today() + relativedelta(weeks=-1, days=0,weekday=0), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S'))]"/>
+                        ('event_time', '&lt;', (datetime.datetime.combine(context_today() + relativedelta(weeks=-1, days=1,weekday=0), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S'))]"/>
 <!--                    <filter name="filter_last_month" string="Events from last month" domain="[-->
 <!--                        ('event_time', '>=', (datetime.datetime.combine(context_today() + relativedelta(months=-1), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-01 %H:%M:%S')),-->
 <!--                        ('event_time', '&lt;', (datetime.datetime.combine(context_today() , datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-01 %H:%M:%S'))]"/>-->

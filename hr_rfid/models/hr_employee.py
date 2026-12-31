@@ -182,7 +182,7 @@ class HrEmployee(models.Model):
     def _check_pin_code(self):
         for user in self:
             pin = user.hr_rfid_pin_code
-            if len(pin) != 4:
+            if not pin or len(pin) != 4:
                 raise exceptions.ValidationError('Pin code must have exactly 4 characters')
 
             # If char is not a valid decimal number, int(char, 10) will raise an error

@@ -26,12 +26,21 @@ class HrRfidVending(WebRfidController):
         else:
             post_data = post
 
+        # Without it this is not a report of a module: the base answers it.
+        if 'convertor' not in post_data:
+            return super().post_event(**post)
+
         cmd_env = request.env['hr.rfid.command'].sudo()
         ev_env = request.env['hr.rfid.vending.event'].sudo()
         sys_ev_env = request.env['hr.rfid.event.system'].sudo()
 
         webstack_id = request.env['hr.rfid.webstack'].sudo().search([('serial', '=', str(post_data['convertor']))])
         status_code = 200
+
+        # A sale is money: it is believed only from the module with the right
+        # key. The base refuses the other one and writes it down.
+        if webstack_id.key and webstack_id.key != post_data.get('key'):
+            return super().post_event(**post)
 
         item_missing_err_str = _('Item number %d missing from vending machine configuration')
         item_cost_diff_err_str = _('Item %s has the cost of %f but vending reported it costs %f!')
@@ -46,9 +55,16 @@ class HrRfidVending(WebRfidController):
 
         def create_ev(controller, event, card, ev_num, item_sold_id=None, transaction_price=None,
                       item_number=None):
+            try:
+                event_time = controller.webstack_id.get_ws_time_str(post_data=event)
+            except BadTimeException:
+                # The money is already in the machine: written down with the time of now.
+                controller.report_sys_ev(
+                    f"Controller sent us an invalid date or time: {event['date']} {event['time']}", event)
+                event_time = fields.Datetime.now()
             ev = {
                 'event_action': ev_num,
-                'event_time': controller.webstack_id.get_ws_time_str(post_data=event),
+                'event_time': event_time,
                 'controller_id': controller.id,
                 'ctrl_addr': controller.ctrl_id,
                 'reader_id': controller.reader_ids.filtered(lambda r: r.number == event['reader']).id,
@@ -79,7 +95,7 @@ class HrRfidVending(WebRfidController):
             if len(item) == 0:
                 controller.report_sys_ev(err_msg, event)
                 return -1
-            return item.list_price
+            return controller._vending_price_of(item)
 
         def calc_balance(controller, event, second=False):
             if not second:
@@ -148,8 +164,6 @@ class HrRfidVending(WebRfidController):
                         return ret_super()
 
                 item_number = int(event['dt'][4:6], 16)
-                item_price = (int(event['dt'][6:8], 16) * 16 + int(event['dt'][8:10],
-                                                                   16)) * controller.scale_factor / 100
                 calced_price = calc_balance(controller, event)
                 item = None
                 purchase_money = calced_price
@@ -189,10 +203,14 @@ class HrRfidVending(WebRfidController):
 
                     item_price = get_item_price(controller, item, event, item_missing_err_str % item_number)
                     if item_price >= 0:
-                        purchase_money = item_price
+                        # In the cash box is what the buyer put in the machine. By a price
+                        # list a card pays what the machine showed: the list may have
+                        # changed after its prices were sent.
+                        if not calced_price or (len(card) > 0 and not controller.pricelist_id):
+                            purchase_money = item_price
                         if item_price != calced_price:
                             controller.report_sys_ev(
-                                item_cost_diff_err_str % (item.name, item.list_price, calced_price), event)
+                                item_cost_diff_err_str % (item.name, item_price, calced_price), event)
 
                     # TODO Reduce item quantity
 
@@ -200,8 +218,8 @@ class HrRfidVending(WebRfidController):
                     ev = create_ev(controller, event, card, '47', item, purchase_money, item_number=item_sold)
                     card.employee_id.hr_rfid_vending_purchase(purchase_money, ev.id)
                 else:
-                    controller.cash_contained += item_price
-                    ev = create_ev(controller, event, card, '47', item, item_price, item_number=item_sold)
+                    controller.cash_contained += purchase_money
+                    ev = create_ev(controller, event, card, '47', item, purchase_money, item_number=item_sold)
 
                 return ret_local(controller.webstack_id.check_for_unsent_cmd(status_code, ev))
             # TODO Move into function "deal_with_err_evs"
@@ -228,7 +246,9 @@ class HrRfidVending(WebRfidController):
             if 'event' in post_data:
                 t0 = time.time()
                 _logger.debug('Vending: Received=' + str(post_data))
-                ret = parse_event()
+                # A sale that failed is undone whole: no money moves for it.
+                with request.env.cr.savepoint():
+                    ret = parse_event()
                 t1 = time.time()
                 _logger.debug('Took %2.03f time to form response=%s' % ((t1 - t0), str(ret)))
             else:

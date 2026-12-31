@@ -282,7 +282,7 @@ class VendingController(RFIDAppCase, HttpCase):
                       "err": 15, "event_n": 64, "id": id, "reader": 1},
             "key": key
         })
-        self.assertEqual(response, {'cmd': {'id': 7, 'c': 'DB', 'd': '4000010203040501020304050208'}})
+        self.assertEqual(response, {'cmd': {'id': 7, 'c': 'DB', 'd': '4000010203040501020304050206'}})
         response = self._send_cmd_response(response, '0000')
         self.assertEqual(response, {})
 
@@ -315,7 +315,7 @@ class VendingController(RFIDAppCase, HttpCase):
                       "err": 0, "event_n": 64, "id": id, "reader": 1},
             "key": key
         })
-        self.assertEqual(response, {'cmd': {'id': 7, 'c': 'DB', 'd': '4000010203040501020304050207'}})
+        self.assertEqual(response, {'cmd': {'id': 7, 'c': 'DB', 'd': '4000010203040501020304050205'}})
         response = self._send_cmd_response(response, '0000')
         self.assertEqual(response, {})
 
@@ -337,5 +337,6 @@ class VendingController(RFIDAppCase, HttpCase):
             "key": key
         })
         self.assertEqual(response, {})
-        self.assertEqual(self.c_vending.cash_contained, 0.05)
-        pass
+        # The second one for cash: both are in the box.
+        self.c_vending.invalidate_cache()
+        self.assertAlmostEqual(self.c_vending.cash_contained, 0.1)

@@ -6,7 +6,7 @@ import psycopg2
 
 from odoo.addons.hr_rfid.models.hr_rfid_webstack import BadTimeException
 from odoo.addons.hr_rfid.models.hr_rfid_event_system import HrRfidSystemEvent
-from odoo import http, fields, exceptions, _, SUPERUSER_ID
+from odoo import http, fields, exceptions, _, _lt, SUPERUSER_ID
 from odoo.http import request
 from odoo.addons.hr_rfid.controllers import polimex
 
@@ -614,14 +614,14 @@ class WebRfidController(http.Controller):
                 )
 
             elif webstack_id.key != post_data['key']:
-                webstack_id.report_sys_ev('Webstack key and key in json did not match', post_data=post_data)
+                webstack_id._report_a_refusal(_lt('Webstack key and key in json did not match'), post_data)
                 _logger.info(f'Wrong Module key for {webstack_id.name}/{webstack_id.company_id.name}! Received=' + str(
                     post_data))
                 return {'status': 400}
 
             if not webstack_id.active:
                 webstack_id.write(self._ws_db_update_dict())
-                webstack_id.report_sys_ev('Webstack is not active', post_data=post_data)
+                webstack_id._report_a_refusal(_lt('Webstack is not active'), post_data)
                 return {'status': 400}
 
             result = {
@@ -645,6 +645,9 @@ class WebRfidController(http.Controller):
                 result = {'cmd': result['cmd']}
             webstack_id.write(self._ws_db_update_dict())
             return result
+        except polimex.RUN_AGAIN_ERRORS:
+            # The transaction is broken: Odoo starts it again.
+            raise
         except (KeyError, exceptions.UserError, exceptions.AccessError, exceptions.AccessDenied,
                 exceptions.MissingError, exceptions.ValidationError,
                 psycopg2.DataError, ValueError) as e:
