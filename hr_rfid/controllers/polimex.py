@@ -62,6 +62,29 @@ FAILED_EVENT_REFUSALS_MAX = 5
 # The event with which a controller asks whether a card may pass.
 EVENT_ASKS_THE_SERVER = 64
 
+# The module took no login: it did nothing, and the same login is refused again.
+LOGIN_REFUSED_HTTP_STATUS = 401
+
+
+def ask_as_the_right_user(send, page, chosen):
+    """The answer of a page to the first user it takes, or its last refusal.
+
+    A module has two users, each for its own pages: `sdk` for /sdk and `admin`
+    for the rest (Authentication.cpp of the 100.1, 1.66 and 2.0; a later one
+    takes `admin` for /sdk too). The one a person chose is asked after it. A
+    login is refused before anything is done, so asking again carries nothing
+    out twice.
+
+    :param send: sends the request as the user it is given
+    """
+    of_the_page = 'sdk' if page.startswith('/sdk/') else 'admin'
+    for user in dict.fromkeys((of_the_page, chosen or of_the_page)):
+        response = send(user)
+        if response.status_code != LOGIN_REFUSED_HTTP_STATUS:
+            break
+    return response
+
+
 """Polimex Hardware version list"""
 HW_TYPES = [('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'),
             ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'),

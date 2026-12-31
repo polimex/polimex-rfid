@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
-from odoo import api, fields, models, exceptions, _, SUPERUSER_ID
+from odoo import api, fields, models, exceptions, SUPERUSER_ID
 import socket
 import http.client
 import json
+
+from .hr_rfid_webstack import LoginRefused
 
 
 class HrRfidWebstackDiscoveryRow(models.TransientModel):
@@ -111,6 +113,7 @@ class HrRfidWebstackDiscovery(models.TransientModel):
     )
 
     def setup_modules(self):
+        port_is_taken = self.env['hr.rfid.webstack'].sudo()
         for ws in self.found_webstacks:
             ws_dict = {
                 'name': ws.name,
@@ -124,10 +127,21 @@ class HrRfidWebstackDiscovery(models.TransientModel):
             }
             ws_id = self.env['hr.rfid.webstack'].sudo().create([ws_dict])
             ws_id.action_check_if_ws_available()
-            ws_id.action_set_webstack_settings()
-            ws_id.get_controllers()
+            # Behind NAT nothing else is left to do: the controllers come with
+            # the reports of the module, and its commands need no password.
+            _message, taken, _refused = ws_id._set_it_up_to_report_here()
+            if taken:
+                port_is_taken |= ws_id
 
-        return self.env.ref('hr_rfid.hr_rfid_webstack_action').sudo().read()[0]
+        warning = None
+        if port_is_taken:
+            warning = port_is_taken.balloon_warning_sticky(
+                title=self.env._('Setup the Module'),
+                message=self.env._(
+                    'The serial port for controllers of these modules is used by another device, and it was left so: '
+                    '%(modules)s. If controllers are connected to them, choose controllers for that port on the page '
+                    'of each module.', modules=', '.join(port_is_taken.mapped('name'))))
+        return port_is_taken._open_the_modules(warning)
 
 
 class HrRfidWebstackManualCreate(models.TransientModel):
@@ -155,9 +169,34 @@ class HrRfidWebstackManualCreate(models.TransientModel):
         if self.webstack_serial:
             self.webstack_name = f"Module {self.webstack_serial}"
 
+    @api.model
+    def _set_up(self, module):
+        """Read the controllers of a module just added and set it up.
+
+        :return: the action that shows a warning about what is left to do on it,
+                 or None when nothing is
+        """
+        module.action_check_if_ws_available()
+        controllers_are_read = True
+        try:
+            module.get_controllers()
+        except LoginRefused:
+            controllers_are_read = False
+        message, controllers_port_is_taken, commands_are_refused = module._set_it_up_to_report_here()
+        if not controllers_are_read:
+            message += ' ' + self.env._(
+                'Its controllers were not read: once the password is right, press "Read controllers" on its form '
+                'in Odoo.')
+        if controllers_port_is_taken or commands_are_refused or not controllers_are_read:
+            return module.balloon_warning_sticky(title=self.env._('Setup the Module'), message=message)
+        return None
+
     def create_webstack(self):
+        warning = None
         if self.webstack_serial:
-            if not self.env['hr.rfid.webstack'].with_user(SUPERUSER_ID).search([('serial', '=', self.webstack_serial)]):
+            # The list of modules shows the switched off ones too.
+            known = self.env['hr.rfid.webstack'].with_user(SUPERUSER_ID).with_context(active_test=False)
+            if not known.search([('serial', '=', self.webstack_serial)]):
                 ws_id = self.env['hr.rfid.webstack'].create({
                     'name': self.webstack_name,
                     'serial': self.webstack_serial,
@@ -167,11 +206,12 @@ class HrRfidWebstackManualCreate(models.TransientModel):
                     'last_ip': self.local_ip_address
                 })
                 if not self.behind_nat and ws_id:
-                    ws_id.action_check_if_ws_available()
-                    ws_id.get_controllers()
-                    ws_id.action_set_webstack_settings()
+                    warning = self._set_up(ws_id)
             else:
-                exceptions.ValidationError(_('This serial number already exist in the system!'))
+                raise exceptions.ValidationError(self.env._(
+                    'A module with this serial number is already registered. Open it from the list of modules; '
+                    'if it is not there, it belongs to another company - ask your administrator.'
+                ))
         elif self.local_ip_address:  # not used at this moment
             ws_id = self.env['hr.rfid.webstack'].create({
                 'name': self.webstack_name,
@@ -181,10 +221,8 @@ class HrRfidWebstackManualCreate(models.TransientModel):
                 'last_ip': self.local_ip_address
             })
             if not self.behind_nat and ws_id:
-                ws_id.action_check_if_ws_available()
-                ws_id.get_controllers()
-                ws_id.action_set_webstack_settings()
+                warning = self._set_up(ws_id)
         else:
-            exceptions.ValidationError(_('Please provide module serial number!'))
+            raise exceptions.ValidationError(self.env._('Please provide module serial number!'))
 
-        return self.env.ref('hr_rfid.hr_rfid_webstack_action').sudo().read()[0]
+        return self.env['hr.rfid.webstack']._open_the_modules(warning)

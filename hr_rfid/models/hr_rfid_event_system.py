@@ -76,6 +76,8 @@ class HrRfidSystemEvent(models.Model):
 
     name = fields.Char(
         compute='_compute_sys_ev_name',
+        # It says where it happened also to those who may not open the module.
+        compute_sudo=True,
         help="Auto-generated system event description combining event type and location"
     )
 
@@ -301,8 +303,8 @@ class HrRfidSystemEvent(models.Model):
     def _compute_sys_ev_name(self):
         for record in self:
             key_val_dict = dict(record._fields['event_action'].selection)
-            record.name = key_val_dict[record.event_action] + ' on ' + str(record.webstack_id.name) + '/' + str(
-                record.controller_id.name)
+            where = '/'.join(filter(None, (record.webstack_id.name, record.controller_id.name)))
+            record.name = ' on '.join(filter(None, (key_val_dict[record.event_action], where)))
             #               ' at ' + str(record.timestamp)
 
     def _check_save_comms(self, vals):
@@ -331,6 +333,9 @@ class HrRfidSystemEvent(models.Model):
         (a door held open pings every few seconds -> one row). A repeat after
         a longer quiet gap is a NEW incident and must get its own row.
 
+        The payload of a refused module (``rfid_any_payload`` in the context)
+        is not compared: it counts its own reports, so no two are the same.
+
         Note: the previous implementation compared the new door/alarm line
         against the candidate's CONTROLLER id and matched only the single
         newest event of the module, with no time limit - door-level events
@@ -341,16 +346,18 @@ class HrRfidSystemEvent(models.Model):
             return False
         window_start = fields.Datetime.to_datetime(vals['timestamp']) \
             - timedelta(seconds=SYS_EV_DEDUP_WINDOW_SECONDS)
-        dupe = self.env['hr.rfid.event.system'].search([
+        same = [
             ('webstack_id', '=', vals['webstack_id']),
             ('controller_id', '=', vals.get('controller_id', False)),
             ('door_id', '=', vals.get('door_id', False)),
             ('alarm_line_id', '=', vals.get('alarm_line_id', False)),
             ('event_action', '=', vals.get('event_action', False)),
             ('error_description', '=', vals.get('error_description', False)),
-            ('input_js', '=', vals.get('input_js', False)),
             ('last_occurrence', '>=', window_start),
-        ], limit=1, order='last_occurrence desc')
+        ]
+        if not self.env.context.get('rfid_any_payload'):
+            same.append(('input_js', '=', vals.get('input_js', False)))
+        dupe = self.env['hr.rfid.event.system'].search(same, limit=1, order='last_occurrence desc')
 
         if not dupe:
             return False

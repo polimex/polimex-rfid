@@ -731,7 +731,8 @@ class WebRfidController(http.Controller):
             )
 
         elif not consteq(webstack_id.key.encode(), str(post_data['key']).encode()):
-            webstack_id.report_sys_ev('Webstack key and key in json did not match', post_data=post_data)
+            told = webstack_id._in_the_language_of_its_company()
+            told._report_a_refusal(told.env._('Webstack key and key in json did not match'), post_data)
             _logger.info(
                 'Wrong Module key for %s/%s! Received=%s',
                 webstack_id.name, webstack_id.company_id.name, post_data)
@@ -739,7 +740,8 @@ class WebRfidController(http.Controller):
 
         if not webstack_id.active:
             webstack_id.write(_ws_db_update_dict())
-            webstack_id.report_sys_ev('Webstack is not active', post_data=post_data)
+            told = webstack_id._in_the_language_of_its_company()
+            told._report_a_refusal(told.env._('Webstack is not active'), post_data)
             return webstack_id, self._refuse_the_module()
 
         # The route has no user of its own (auth='none'), and hr of this version

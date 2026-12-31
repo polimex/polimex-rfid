@@ -792,6 +792,15 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid ""
+"A module with this serial number is already registered. Open it from the "
+"list of modules; if it is not there, it belongs to another company - ask "
+"your administrator."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__apb_mode
 msgid "APB Mode"
 msgstr ""
@@ -5557,6 +5566,14 @@ msgid "Is Follower"
 msgstr ""
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid ""
+"Its controllers were not read: once the password is right, press \"Read "
+"controllers\" on its form in Odoo."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__key
 msgid "Key"
 msgstr ""
@@ -8425,6 +8442,7 @@ msgstr ""
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
 msgid "Setup the Module"
 msgstr ""
 
@@ -9336,6 +9354,25 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
+"The module is set up for this system, but its serial port for controllers is"
+" used by another device, and it was left so. If controllers are connected to"
+" the module, choose them for that port on the page of the module."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid ""
+"The module is set up, but it wants a password for the commands, and the one "
+"in Odoo is not that of user sdk. Write the same password for users admin and"
+" sdk on the page of the module, and in \"Module Password\" on its form in "
+"Odoo."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid ""
 "The module was rebooted. It takes up to 10 sec to restore the work "
 "conditions"
 msgstr ""
@@ -9463,6 +9500,15 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "The requested day is not in the range!"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid ""
+"The serial port for controllers of these modules is used by another device, "
+"and it was left so: %(modules)s. If controllers are connected to them, "
+"choose controllers for that port on the page of each module."
 msgstr ""
 
 #. module: hr_rfid
@@ -9667,12 +9713,6 @@ msgstr ""
 msgid ""
 "This is a automatic Todo activity based on communication statistics with the"
 " module."
-msgstr ""
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
-msgid "This serial number already exist in the system!"
 msgstr ""
 
 #. module: hr_rfid
@@ -10454,10 +10494,14 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
-msgid ""
-"Webstack sent us error {}({}) \n"
-" while requesting device list"
+#: code:addons/hr_rfid/controllers/main.py:0
+msgid "Webstack is not active"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/controllers/main.py:0
+msgid "Webstack key and key in json did not match"
 msgstr ""
 
 #. module: hr_rfid
@@ -11220,4 +11264,3 @@ msgid ""
 "may not have been carried out. Check the module and the cable between it and"
 " the controller."
 msgstr ""
-

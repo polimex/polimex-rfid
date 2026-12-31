@@ -3,7 +3,7 @@
 
 {
     'name': 'RFID Access Control',
-    'version': '18.0.2.5.37',
+    'version': '18.0.2.5.38',
     'category': 'Human Resources',
     'summary': 'Manage employee access control',
     'description': """
@@ -140,6 +140,9 @@ For detailed documentation, visit: https://polimex.co/
         ],
         'web.report_assets_pdf': [
             '/hr_rfid/static/src/scss/card_full_page_ticket_report_pdf.scss',
+        ],
+        'web.assets_tests': [
+            'hr_rfid/static/tests/tours/*.js',
         ],
     },
     'application': True,
