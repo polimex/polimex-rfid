@@ -9712,8 +9712,9 @@ msgstr ""
 #: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
 msgid ""
 "These modules want a password: %(modules)s. On the form of each in Odoo "
-"switch off \"Behind NAT\", write it in \"Module Password\", then press "
-"\"Read controllers\" and \"Setup module for this odoo\"."
+"switch off \"Behind NAT\", write the password set on its own page in "
+"\"Module Password\", then press \"Read controllers\" and \"Setup module for "
+"this odoo\"."
 msgstr ""
 
 #. module: hr_rfid
@@ -10587,6 +10588,14 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_sys_ev_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_form
 msgid "When"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid ""
+"When a module answers again, switch off \"Behind NAT\" on its form in Odoo "
+"and press \"Setup module for this odoo\"."
 msgstr ""
 
 #. module: hr_rfid

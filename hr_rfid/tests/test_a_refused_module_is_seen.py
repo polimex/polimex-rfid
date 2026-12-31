@@ -9,6 +9,8 @@ off module wrote a new row every minute.
 import json
 from datetime import date, timedelta
 
+from lxml import etree
+
 from odoo import fields
 from odoo.tests.common import HttpCase, new_test_user, tagged
 
@@ -219,6 +221,19 @@ class TestARefusedModuleIsSeen(RFIDAppCase, HttpCase):
             .search([("webstack_id", "=", self.module.id), *domain])
             .mapped("error_description")
         )
+
+    def test_a_refusal_that_goes_on_is_above_what_happened_before_it(self):
+        """It began days ago and stays on one row: the list shows it by its
+        last time, or it would be under everything that came after its first."""
+        began = self._event("goes on", "2026-12-10 10:00:00", "2026-12-28 12:00:00")
+        since = self._event("once", "2026-12-28 09:00:00", "2026-12-28 09:00:00")
+        view = self.env.ref("hr_rfid.hr_rfid_sys_ev_view_list")
+        arch = self.env["hr.rfid.event.system"].get_view(view.id, "list")["arch"]
+        shown = self.env["hr.rfid.event.system"].search(
+            [("id", "in", (began + since).ids)],
+            order=etree.fromstring(arch).get("default_order"),
+        )
+        self.assertEqual(shown.ids, [began.id, since.id])
 
     def test_the_events_of_a_week_are_those_that_went_on_in_it(self):
         """From Monday to Sunday: a row is in every week between its first and

@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-06-23 09:57+0000\n"
-"PO-Revision-Date: 2026-12-31 19:06\n"
+"PO-Revision-Date: 2026-12-31 19:30\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -11043,12 +11043,14 @@ msgstr ""
 #: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
 msgid ""
 "These modules want a password: %(modules)s. On the form of each in Odoo "
-"switch off \"Behind NAT\", write it in \"Module Password\", then press "
-"\"Read controllers\" and \"Setup module for this odoo\"."
+"switch off \"Behind NAT\", write the password set on its own page in "
+"\"Module Password\", then press \"Read controllers\" and \"Setup module for "
+"this odoo\"."
 msgstr ""
-"Тези модули изискват парола: %(modules)s. Във формуляра на всеки от тях в "
-"Odoo изключете „Зад NAT“, въведете паролата в „Парола за модула“, след което"
-" натиснете „Прочети контролери“ и „Настройка на модула за този Odoo“."
+"Тези модули изискват парола: %(modules)s. Във формата на всеки от тях в Odoo"
+" изключете „Зад NAT“, въведете в „Парола за модула“ паролата, зададена на "
+"собствената му страница, след което натиснете „Прочети контролери“ и "
+"„Настройка на модула за този Odoo“."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_department_add_def_acc_grs__acc_gr
@@ -12025,6 +12027,16 @@ msgstr "Какво да направите"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_form
 msgid "When"
 msgstr "Кога"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+msgid ""
+"When a module answers again, switch off \"Behind NAT\" on its form in Odoo "
+"and press \"Setup module for this odoo\"."
+msgstr ""
+"Когато модулът отново отговори, изключете „Зад NAT“ във формата му в Odoo и "
+"натиснете „Настройка на модула за този Odoo“."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__alarm_sensor_events
