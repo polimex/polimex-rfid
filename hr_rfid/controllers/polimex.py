@@ -54,6 +54,8 @@ MODULE_NOT_ACCEPTED_HTTP_STATUS = 403
 # key is taken as a module's own; anything else is not a key it can have.
 MODULE_KEY = re.compile(r'[0-9A-Fa-f]{4}')
 UNPROVISIONED_MODULE_KEY = '0000'
+#: The card number in an event that no card made.
+NO_CARD = '0000000000'
 # The event with which a controller ASKS: may this card pass, how much credit
 # has it (external database mode, vending). Its answer is for the person
 # standing there, so it is never kept to be asked again later.

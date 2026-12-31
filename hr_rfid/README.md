@@ -339,6 +339,10 @@ card.add_to_controllers()
 access_group.emergency_open()
 ```
 
+### Messages on a Screen Next to a Door
+
+A module that says it has a screen gets a record (`hr.rfid.screen`), and a person chooses the readers it stands next to. What the screen shows is decided by a module on top of this one; without such a module nothing is sent. That module overrides, on `hr.rfid.webstack`, `_screens_are_welcome()` to return True, and `_screen_say_after_event(screen, event)` to return nothing or a dict with `text`, `kind`, `show_s` (3 to 60 seconds) and `lang`; it is called right after a card is used at one of the readers, and an error in it never changes what is recorded. A text longer than `screen.text_max` bytes is refused and not cut: `screen._text_that_fits(compose, variable)` shortens only the variable part, such as the name of a door. A message without a passage is sent with `screen._say(...)`. When a message has ended, `_on_ended()` is called on its record (`hr.rfid.screen.message`), with what became of it in `state`; the text is already deleted then. It is called once: an error in it is logged and told in the system events of the module, and the message stays ended. When the last card came too late for a message, `why_empty` on the screen says so until a card comes in time. A card at a vending machine is not asked about.
+
 ## 🐛 Troubleshooting
 
 ### Common Issues

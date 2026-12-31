@@ -152,6 +152,24 @@ class HrRfidWebstackIo(models.Model):
             for name in ("boot", "n")
         }
 
+    def _io_refuse_block(self, kind, block, description):
+        """Write down a block that cannot be read; return what the module is told.
+
+        :param kind: the name of the block in the message
+        :param description: what the administrator reads, in the company's language
+        """
+        _logger.warning("Module %s sent an unreadable %s block", self.serial, kind)
+        # The module does not send it again: this event is its only copy.
+        self.with_context(keep_report=True)._bc_tell(description, {kind: block})
+        return 400
+
+    def _io_is_handled(self, kind, block):
+        """Whether this block was handled already; if not, it is claimed. Each
+        kind has its own numbers."""
+        Dedup = self.env["hr.rfid.ws.dedup"]
+        key = Dedup._message_key(kind, block["boot"], block["n"])
+        return Dedup._is_handled_or_claim(self, *key)
+
     def _io_take_block(self, block):
         """Handle one block; return what the module is told: 200 it was taken, 400
         it cannot be read and is not wanted again.
@@ -163,21 +181,15 @@ class HrRfidWebstackIo(models.Model):
         module = self._bc_in_company_lang()
         said = self._io_read_block(block)
         if said is None:
-            _logger.warning(
-                "Module %s sent an unreadable %s block", self.serial, IO_EVENT
-            )
-            # The module does not send it again: this event is its only copy.
-            module.with_context(keep_report=True)._bc_tell(
+            return module._io_refuse_block(
+                IO_EVENT,
+                block,
                 module.env._(
                     "The module reported a change of its inputs or outputs that Odoo could not read."
                 ),
-                {IO_EVENT: block},
             )
-            return 400
         if "change" in said:
-            Dedup = self.env["hr.rfid.ws.dedup"]
-            key = Dedup._message_key(IO_EVENT, said["boot"], said["n"])
-            if Dedup._is_handled_or_claim(self, *key):
+            if self._io_is_handled(IO_EVENT, said):
                 return 200
             module._io_record_change(said, block)
         else:

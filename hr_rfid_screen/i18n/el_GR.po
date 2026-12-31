@@ -1,0 +1,740 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* hr_rfid_screen
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-31 20:39+0000\n"
+"PO-Revision-Date: 2026-12-31 22:47\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: el_GR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid ""
+"A message can stand on the screen from %(least)s to %(most)s seconds. Change"
+" the seconds."
+msgstr ""
+"Ένα μήνυμα μπορεί να μένει στην οθόνη από %(least)s έως %(most)s "
+"δευτερόλεπτα. Αλλάξτε τα δευτερόλεπτα."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.actions.act_window,help:hr_rfid_screen.hr_rfid_screen_note_action
+msgid ""
+"A note comes out on the screen next to the door when the person passes with "
+"their card. Write one here, or with the button on the employee or the "
+"contact."
+msgstr ""
+"Το σημείωμα εμφανίζεται στην οθόνη δίπλα στην πόρτα όταν το άτομο περνά με "
+"την κάρτα του. Γράψτε ένα εδώ ή με το κουμπί στον εργαζόμενο ή στην επαφή."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen__say_note
+msgid ""
+"A note written for an employee or a contact comes out here when their card "
+"is accepted. Everybody at the door can read it."
+msgstr ""
+"Ένα σημείωμα γραμμένο για εργαζόμενο ή επαφή εμφανίζεται εδώ όταν η κάρτα "
+"του συγκεκριμένου ατόμου γίνεται δεκτή. Μπορούν να το διαβάσουν όλοι στην "
+"πόρτα."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.actions.act_window,help:hr_rfid_screen.hr_rfid_screen_action
+msgid ""
+"A screen appears here by itself when its module says that it has one. Then "
+"choose the readers it stands next to and the messages it shows."
+msgstr ""
+"Μια οθόνη εμφανίζεται εδώ αυτόματα όταν η μονάδα της αναφέρει ότι διαθέτει "
+"οθόνη. Στη συνέχεια, επιλέξτε τους αναγνώστες δίπλα στους οποίους βρίσκεται "
+"και τα μηνύματα που εμφανίζει."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_message__about
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_search
+msgid "About"
+msgstr "Σχετικά"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_note__valid_until
+msgid ""
+"After this moment the note does not come out any more. Empty: it waits until"
+" it is shown."
+msgstr ""
+"Μετά από αυτή τη στιγμή το σημείωμα δεν εμφανίζεται πλέον. Κενό: περιμένει "
+"μέχρι να εμφανιστεί."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_search
+msgid "Archived"
+msgstr "Αρχειοθετημένο"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields.selection,name:hr_rfid_screen.selection__hr_rfid_screen_message__about__attendance
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_search
+msgid "Attendance"
+msgstr "Παρουσία"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen__say_attendance
+msgid "Attendance Recorded"
+msgstr "Η παρουσία καταγράφηκε"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen__offers_attendance
+msgid ""
+"Attendance is counted by the passages on this system, so the screen can say "
+"what was recorded. Computed from the installed applications."
+msgstr ""
+"Η παρουσία υπολογίζεται από τις διελεύσεις σε αυτό το σύστημα, ώστε η οθόνη "
+"να μπορεί να αναφέρει τι καταγράφηκε. Υπολογίζεται από τις εγκατεστημένες "
+"εφαρμογές."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_form
+msgid "Choose the readers next to the screen"
+msgstr "Επιλέξτε τους αναγνώστες δίπλα στην οθόνη"
+
+#. module: hr_rfid_screen
+#: model:ir.model.constraint,message:hr_rfid_screen.constraint_hr_rfid_screen_note_one_person
+msgid "Choose who the note is for: one employee or one contact."
+msgstr "Επιλέξτε για ποιον είναι το σημείωμα: έναν εργαζόμενο ή μία επαφή."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__company_id
+msgid "Company"
+msgstr "Εταιρία"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__contact_id
+msgid "Contact"
+msgstr "Επαφή"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__create_uid
+msgid "Created by"
+msgstr "Δημιουργήθηκε από"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__create_date
+msgid "Created on"
+msgstr "Δημιουργήθηκε στις"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form_dialog
+msgid "Discard"
+msgstr "Απόρριψη"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen__display_name
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_message__display_name
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__display_name
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_webstack__display_name
+msgid "Display Name"
+msgstr "Εμφάνιση Ονόματος"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.actions.act_window,help:hr_rfid_screen.hr_rfid_screen_message_action
+msgid ""
+"Each message Odoo sends to a screen next to a door is here for 30 days: "
+"when, on which screen, what it was about and whether it was shown."
+msgstr ""
+"Κάθε μήνυμα που στέλνει το Odoo σε οθόνη δίπλα σε πόρτα παραμένει εδώ για 30"
+" ημέρες: πότε, σε ποια οθόνη, τι αφορούσε και αν εμφανίστηκε."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__employee_id
+msgid "Employee"
+msgstr "Υπάλληλος"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Entry recorded %(time)s"
+msgstr "Καταγράφηκε είσοδος %(time)s"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form_dialog
+msgid ""
+"Everybody at the door can read this note. Do not write anything private."
+msgstr ""
+"Όλοι στην πόρτα μπορούν να διαβάσουν αυτό το σημείωμα. Μη γράφετε τίποτα "
+"προσωπικό."
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Exit recorded %(time)s"
+msgstr "Καταγράφηκε έξοδος %(time)s"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields.selection,name:hr_rfid_screen.selection__hr_rfid_screen_note__state__expired
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_search
+msgid "Expired"
+msgstr "Ληγμένο"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen__show_s
+msgid ""
+"For how many seconds a message stands on the screen, 3 to 60. The next "
+"message may take its place sooner."
+msgstr ""
+"Για πόσα δευτερόλεπτα μένει ένα μήνυμα στην οθόνη, από 3 έως 60. Το επόμενο "
+"μήνυμα μπορεί να πάρει τη θέση του νωρίτερα."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen__id
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_message__id
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__id
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_webstack__id
+msgid "ID"
+msgstr "Κωδικός"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__write_uid
+msgid "Last Updated by"
+msgstr "Τελευταία Ενημέρωση από"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__write_date
+msgid "Last Updated on"
+msgstr "Τελευταία Ενημέρωση στις"
+
+#. module: hr_rfid_screen
+#: model:ir.model,name:hr_rfid_screen.model_hr_rfid_screen_message
+msgid "Message on a Screen Next to a Door"
+msgstr "Μήνυμα σε οθόνη δίπλα σε πόρτα"
+
+#. module: hr_rfid_screen
+#: model:ir.model,name:hr_rfid_screen.model_hr_rfid_webstack
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_search
+msgid "Module"
+msgstr "Μονάδα"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.actions.act_window,help:hr_rfid_screen.hr_rfid_screen_note_action
+msgid "No notes here"
+msgstr "Δεν υπάρχουν σημειώματα εδώ"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen_note.py:0
+msgid ""
+"No screen shows personal notes now, so this one waits. A manager turns them "
+"on in Hardware Manager, Screens."
+msgstr ""
+"Καμία οθόνη δεν εμφανίζει τώρα προσωπικά σημειώματα, οπότε αυτό περιμένει. "
+"Ένας διαχειριστής τα ενεργοποιεί στον Διαχειριστή Υλικού, Οθόνες."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.actions.act_window,help:hr_rfid_screen.hr_rfid_screen_action
+msgid "No screens yet"
+msgstr "Δεν υπάρχουν ακόμη οθόνες"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_search
+msgid "Not Connected"
+msgstr "Χωρίς σύνδεση"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_search
+msgid "Not Shown"
+msgstr "Δεν εμφανίστηκε"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Not recorded"
+msgstr "Δεν καταγράφηκε"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Not recorded: it is not clear whether this is an entry or an exit"
+msgstr "Δεν καταγράφηκε: δεν είναι σαφές αν πρόκειται για είσοδο ή έξοδο"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Not recorded: there is no entry before this exit"
+msgstr "Δεν καταγράφηκε: δεν υπάρχει είσοδος πριν από αυτή την έξοδο"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Not recorded: this time is already entered by hand"
+msgstr "Δεν καταγράφηκε: αυτή η ώρα έχει ήδη καταχωριστεί χειροκίνητα"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Not recorded: you are already inside"
+msgstr "Δεν καταγράφηκε: βρίσκεστε ήδη μέσα"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Not recorded: your attendance is not counted at this door"
+msgstr "Δεν καταγράφηκε: η παρουσία σας δεν υπολογίζεται σε αυτή την πόρτα"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Not recorded: your later entry was recorded instead"
+msgstr "Δεν καταγράφηκε: ίσχυσε νεότερη καταχώριση"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields.selection,name:hr_rfid_screen.selection__hr_rfid_screen_message__about__note
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_search
+msgid "Note for a Person"
+msgstr "Σημείωμα για άτομο"
+
+#. module: hr_rfid_screen
+#: model:ir.model,name:hr_rfid_screen.model_hr_rfid_screen_note
+msgid "Note for a Person on the Screen Next to a Door"
+msgstr "Σημείωμα για άτομο στην οθόνη δίπλα σε πόρτα"
+
+#. module: hr_rfid_screen
+#: model:ir.actions.act_window,name:hr_rfid_screen.hr_rfid_screen_note_action
+#: model:ir.ui.menu,name:hr_rfid_screen.hr_rfid_screen_note_menu
+msgid "Notes"
+msgstr "Σημειώσεις"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen__say_note
+msgid "Notes for a Person"
+msgstr "Σημειώματα για άτομο"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid ""
+"Nothing is sent to this screen: no message is switched on. Switch on at "
+"least one below."
+msgstr ""
+"Δεν στέλνεται τίποτα σε αυτή την οθόνη: κανένα μήνυμα δεν είναι "
+"ενεργοποιημένο. Ενεργοποιήστε τουλάχιστον ένα παρακάτω."
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid ""
+"Nothing is sent to this screen: no reader is chosen. Choose the readers it "
+"stands next to, then the messages it shows."
+msgstr ""
+"Δεν στέλνεται τίποτα σε αυτή την οθόνη: δεν έχει επιλεγεί αναγνώστης. "
+"Επιλέξτε τους αναγνώστες δίπλα στους οποίους βρίσκεται και έπειτα τα "
+"μηνύματα που εμφανίζει."
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid ""
+"Nothing is sent to this screen: none of its doors counts attendance. Choose "
+"a reader of a door that does, or switch on another message."
+msgstr ""
+"Δεν στέλνεται τίποτα σε αυτή την οθόνη: καμία από τις πόρτες της δεν "
+"υπολογίζει παρουσίες. Επιλέξτε αναγνώστη πόρτας που υπολογίζει ή "
+"ενεργοποιήστε άλλο μήνυμα."
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid ""
+"Nothing is sent to this screen: the module does not report this screen now. "
+"Check whether it is connected to the module."
+msgstr ""
+"Δεν στέλνεται τίποτα σε αυτή την οθόνη: η μονάδα δεν την αναφέρει τώρα. "
+"Ελέγξτε αν είναι συνδεδεμένη στη μονάδα."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.actions.act_window,help:hr_rfid_screen.hr_rfid_screen_message_action
+msgid "Nothing was sent to a screen yet"
+msgstr "Δεν έχει σταλεί ακόμη τίποτα σε οθόνη"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen__offers_attendance
+msgid "Offers Attendance"
+msgstr "Προσφέρει παρουσίες"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Outside the allowed hours"
+msgstr "Εκτός επιτρεπόμενων ωρών"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_list
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_search
+msgid "Person"
+msgstr "Άτομο"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_message__note_id
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form
+msgid "Personal Note"
+msgstr "Προσωπικό σημείωμα"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Please ask at the reception"
+msgstr "Απευθυνθείτε στην υποδοχή"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields.selection,name:hr_rfid_screen.selection__hr_rfid_screen_message__about__refusal
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_search
+msgid "Refused Card"
+msgstr "Κάρτα που απορρίφθηκε"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_list
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_search
+msgid "Result"
+msgstr "Αποτέλεσμα"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form_dialog
+msgid "Save"
+msgstr "Αποθήκευση"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_search
+msgid "Screen"
+msgstr "Οθόνη"
+
+#. module: hr_rfid_screen
+#: model:ir.model,name:hr_rfid_screen.model_hr_rfid_screen
+msgid "Screen Next to a Door"
+msgstr "Οθόνη δίπλα σε πόρτα"
+
+#. module: hr_rfid_screen
+#: model:ir.actions.act_window,name:hr_rfid_screen.hr_rfid_screen_action
+#: model:ir.ui.menu,name:hr_rfid_screen.hr_rfid_screen_menu
+msgid "Screens"
+msgstr "Οθόνες"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen__show_s
+msgid "Seconds on the Screen"
+msgstr "Δευτερόλεπτα στην οθόνη"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen__several_doors
+msgid "Several Doors"
+msgstr "Πολλές πόρτες"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields.selection,name:hr_rfid_screen.selection__hr_rfid_screen_note__state__shown
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_search
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_search
+msgid "Shown"
+msgstr "Εμφανίστηκε"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__shown_at
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_search
+msgid "Shown At"
+msgstr "Εμφανίστηκε στις"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__shown_screen_id
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_search
+msgid "Shown On"
+msgstr "Εμφανίστηκε σε"
+
+#. module: hr_rfid_screen
+#: model:ir.actions.act_window,name:hr_rfid_screen.hr_rfid_screen_message_action
+#: model:ir.ui.menu,name:hr_rfid_screen.hr_rfid_screen_message_menu
+msgid "Shown on the Screen"
+msgstr "Εμφανίστηκε στην οθόνη"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__state
+msgid "State"
+msgstr "Κατάσταση"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__text
+msgid "Text"
+msgstr "Κείμενο"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_form
+msgid "The Screen Itself"
+msgstr "Η ίδια η οθόνη"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen__several_doors
+msgid ""
+"The chosen readers are at more than one door, so each message begins with "
+"the name of its door. Computed from the chosen readers."
+msgstr ""
+"Οι επιλεγμένοι αναγνώστες βρίσκονται σε περισσότερες από μία πόρτα, οπότε "
+"κάθε μήνυμα ξεκινά με το όνομα της πόρτας του. Υπολογίζεται από τους "
+"επιλεγμένους αναγνώστες."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_note__company_id
+msgid ""
+"The company of the person. For a contact of no company, the one of whoever "
+"wrote the note."
+msgstr ""
+"Η εταιρεία του ατόμου. Για επαφή χωρίς εταιρεία, η εταιρεία όποιου έγραψε το"
+" σημείωμα."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_note__contact_id
+msgid ""
+"The contact the note is for, when it is not for an employee. It comes out "
+"when their card is accepted."
+msgstr ""
+"Η επαφή για την οποία είναι το σημείωμα, όταν δεν είναι για εργαζόμενο. "
+"Εμφανίζεται όταν η κάρτα της επαφής γίνεται δεκτή."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen__say_attendance
+msgid ""
+"The employee reads that the entry or the exit was recorded, and when, or why"
+" it was not. Only at doors that count attendance."
+msgstr ""
+"Στην οθόνη αναγράφεται ότι καταγράφηκε η είσοδος ή η έξοδος του εργαζομένου "
+"και πότε, ή γιατί δεν καταγράφηκε. Μόνο σε πόρτες που υπολογίζουν παρουσίες."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_note__employee_id
+msgid ""
+"The employee the note is for. It comes out when their card is accepted."
+msgstr ""
+"Ο εργαζόμενος για τον οποίο είναι το σημείωμα. Εμφανίζεται όταν η κάρτα του "
+"συγκεκριμένου εργαζομένου γίνεται δεκτή."
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen_note.py:0
+msgid ""
+"The note is too long for a screen and will not come out there. Make it "
+"shorter by %(count)s characters."
+msgstr ""
+"Το σημείωμα είναι πολύ μεγάλο για οθόνη και δεν θα εμφανιστεί εκεί. "
+"Χαρακτήρες που πρέπει να αφαιρεθούν: %(count)s."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_message__note_id
+msgid ""
+"The note this message carried to the screen. The note is marked as shown "
+"when the module says that the message was."
+msgstr ""
+"Το σημείωμα που μετέφερε αυτό το μήνυμα στην οθόνη. Το σημείωμα "
+"επισημαίνεται ότι εμφανίστηκε όταν η μονάδα αναφέρει ότι εμφανίστηκε το "
+"μήνυμα."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_note__shown_screen_id
+msgid "The screen the note was shown on."
+msgstr "Η οθόνη στην οποία εμφανίστηκε το σημείωμα."
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen_note.py:0
+msgid "This person has no active card, so the note waits until they get one."
+msgstr ""
+"Αυτό το άτομο δεν έχει ενεργή κάρτα, οπότε το σημείωμα περιμένει μέχρι να "
+"αποκτήσει."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_form
+msgid ""
+"This screen serves several doors, so each message begins with the name of "
+"its door. When the doors are busy, the messages replace each other quickly."
+msgstr ""
+"Αυτή η οθόνη εξυπηρετεί πολλές πόρτες, οπότε κάθε μήνυμα ξεκινά με το όνομα "
+"της πόρτας του. Όταν υπάρχει μεγάλη κίνηση στις πόρτες, τα μηνύματα "
+"αντικαθιστούν γρήγορα το ένα το άλλο."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form_dialog
+msgid "Until it is shown"
+msgstr "Μέχρι να εμφανιστεί"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__valid_until
+msgid "Valid Until"
+msgstr "Ισχύει έως"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Wait for the other door"
+msgstr "Περιμένετε την άλλη πόρτα"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields.selection,name:hr_rfid_screen.selection__hr_rfid_screen_note__state__waiting
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_search
+msgid "Waiting"
+msgstr "Σε αναμονή"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_note__state
+msgid ""
+"Waiting: it comes out at the next passage of the person. Shown: it stood on "
+"a screen. Expired: its time passed before it was shown. Computed from when "
+"it was shown and until when it is good."
+msgstr ""
+"Σε αναμονή: εμφανίζεται στην επόμενη διέλευση του ατόμου. Εμφανίστηκε: "
+"προβλήθηκε σε οθόνη. Έληξε: ο χρόνος του πέρασε πριν εμφανιστεί. "
+"Υπολογίζεται από το πότε εμφανίστηκε και έως πότε ισχύει."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_form
+msgid "What It Shows"
+msgstr "Τι εμφανίζει"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__why_waiting
+msgid "What Keeps It From the Screen"
+msgstr "Τι το εμποδίζει να εμφανιστεί στην οθόνη"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen__why_silent
+msgid ""
+"What is missing for Odoo to send messages to this screen. Empty when nothing"
+" is missing. Computed from the settings of the screen."
+msgstr ""
+"Τι λείπει ώστε το Odoo να στέλνει μηνύματα σε αυτή την οθόνη. Κενό όταν δεν "
+"λείπει τίποτα. Υπολογίζεται από τις ρυθμίσεις της οθόνης."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_message__about
+msgid ""
+"What the message was about: why a card was refused, a note somebody wrote "
+"for the person, or what was recorded as attendance."
+msgstr ""
+"Τι αφορούσε το μήνυμα: γιατί απορρίφθηκε μια κάρτα, ένα σημείωμα που έγραψε "
+"κάποιος για το άτομο ή τι καταγράφηκε ως παρουσία."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_note__text
+msgid ""
+"What the person reads on the screen at the next passage, exactly as it is "
+"written here. Everybody at the door can read it."
+msgstr ""
+"Αυτό που διαβάζει το άτομο στην οθόνη στην επόμενη διέλευση, ακριβώς όπως "
+"είναι γραμμένο εδώ. Μπορούν να το διαβάσουν όλοι στην πόρτα."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_list
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_search
+msgid "When"
+msgstr "Πότε"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_note__shown_at
+msgid ""
+"When Odoo learned that the note stood on a screen long enough to be read."
+msgstr ""
+"Πότε το Odoo ενημερώθηκε ότι το σημείωμα έμεινε στην οθόνη αρκετή ώρα ώστε "
+"να διαβαστεί."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_form
+msgid "Where It Stands"
+msgstr "Πού βρίσκεται"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen__say_refusal
+msgid ""
+"Whoever is refused at the readers of this screen reads why: outside the "
+"allowed hours, already inside, another door is open. In any other case the "
+"screen sends them to the reception."
+msgstr ""
+"Όποιος δεν γίνεται δεκτός στους αναγνώστες αυτής της οθόνης διαβάζει τον "
+"λόγο: εκτός επιτρεπόμενων ωρών, βρίσκεται ήδη μέσα, άλλη πόρτα είναι "
+"ανοιχτή. Σε κάθε άλλη περίπτωση η οθόνη παραπέμπει στην υποδοχή."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen__why_silent
+msgid "Why Nothing Is Sent"
+msgstr "Γιατί δεν στέλνεται τίποτα"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen__say_refusal
+msgid "Why a Card Was Refused"
+msgstr "Γιατί απορρίφθηκε μια κάρτα"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_note__why_waiting
+msgid ""
+"Why the note would not come out as it is now. Empty when nothing is in the "
+"way. Computed from the screens that show personal notes and the cards of the"
+" person."
+msgstr ""
+"Γιατί το σημείωμα δεν θα εμφανιζόταν όπως είναι τώρα. Κενό όταν δεν υπάρχει "
+"κανένα εμπόδιο. Υπολογίζεται από τις οθόνες που εμφανίζουν προσωπικά "
+"σημειώματα και τις κάρτες του ατόμου."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_search
+msgid "Without a Reader"
+msgstr "Χωρίς αναγνώστη"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_employee_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.res_partner_view_form
+msgid "Write a Note"
+msgstr "Σύνταξη σημειώματος"
+
+#. module: hr_rfid_screen
+#: model:ir.actions.act_window,name:hr_rfid_screen.hr_rfid_screen_note_action_write
+msgid "Write a Note for the Screen"
+msgstr "Σύνταξη σημειώματος για την οθόνη"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_list
+msgid "Written By"
+msgstr "Συντάχθηκε από"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "You are already inside"
+msgstr "Βρίσκεστε ήδη μέσα"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "You are already outside"
+msgstr "Βρίσκεστε ήδη έξω"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_form
+msgid "e.g. Front entrance"
+msgstr "π.χ. Κεντρική είσοδος"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form_dialog
+msgid "e.g. You have a parcel at the reception"
+msgstr "π.χ. Έχετε ένα δέμα στην υποδοχή"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_screen
+msgid "RFID Messages on the Screen Next to a Door"
+msgstr "Μηνύματα RFID στην Οθόνη δίπλα σε πόρτα"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_screen
+msgid "Why a card was refused, a note for the person, attendance recorded"
+msgstr ""
+"Γιατί απορρίφθηκε μια κάρτα, σημείωμα για το άτομο, καταγραφή παρουσίας"

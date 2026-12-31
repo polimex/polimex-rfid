@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-31 22:22\n"
+"PO-Revision-Date: 2026-12-31 22:33\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -1024,6 +1024,34 @@ msgid "A hotel controller cannot refuse a second entry. Anti-passback does not w
 msgstr "Ένας ελεγκτής ξενοδοχείου δεν μπορεί να απορρίψει μια δεύτερη είσοδο. Το Anti-Passback δεν λειτουργεί σε:"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_screen.py:0
+msgid ""
+"A message for %(name)s is over, but this was refused: %(reason)s\n"
+"It is tried again every minute."
+msgstr ""
+"Ένα μήνυμα για %(name)s ολοκληρώθηκε, αλλά απορρίφθηκε το εξής: %(reason)s\n"
+"Γίνεται νέα προσπάθεια κάθε λεπτό."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
+msgid "A message for the screen could not be prepared. The log of the server says why."
+msgstr "Δεν ήταν δυνατή η προετοιμασία ενός μηνύματος για την οθόνη. Η αιτία αναφέρεται στο αρχείο καταγραφής του διακομιστή."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
+msgid "A message for the screen could not be sent. The log of the server says why."
+msgstr "Δεν ήταν δυνατή η αποστολή ενός μηνύματος για την οθόνη. Η αιτία αναφέρεται στο αρχείο καταγραφής του διακομιστή."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_screen.py:0
+msgid "A message on the screen has ended, but what had to follow from it was not done. The log of the server says why."
+msgstr "Ένα μήνυμα στην οθόνη ολοκληρώθηκε, αλλά δεν εκτελέστηκε αυτό που έπρεπε να ακολουθήσει. Η αιτία αναφέρεται στο αρχείο καταγραφής του διακομιστή."
+
+#. module: hr_rfid
 #: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_ctrl_rfid_controller_unique
 msgid "A module cannot have two controllers of the same type with the same serial number."
 msgstr "Μια μονάδα δεν μπορεί να έχει δύο ελεγκτές του ίδιου τύπου με τον ίδιο σειριακό αριθμό."
@@ -1347,6 +1375,7 @@ msgstr "Ημερομηνία Ενεργοποίησης"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__active
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_th__active
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_sys_wiz__active
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__active
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__active
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Active"
@@ -1788,6 +1817,16 @@ msgid "Allow users in this group to arm/disarm the door's alarm system. This is 
 msgstr "Επιτρέψτε στους χρήστες αυτής της ομάδας να ενεργοποιούν/απενεργοποιούν το σύστημα συναγερμού της πόρτας. Αυτό χορηγείται συνήθως σε προσωπικό ασφαλείας ή διευθυντές που χρειάζεται να ενεργοποιούν/απενεργοποιούν συστήματα ασφαλείας."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__alphabets
+msgid "Alphabets"
+msgstr "Αλφάβητα"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__active
+msgid "An archived screen gets no messages from Odoo."
+msgstr "Μια αρχειοθετημένη οθόνη δεν λαμβάνει μηνύματα από το Odoo."
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
 msgid ""
 "An emergency group links several controllers. When one of them receives an\n"
@@ -1825,6 +1864,11 @@ msgstr "Άλλος διακομιστής"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__95
 msgid "Answer Came Without Its Data"
 msgstr "Η απάντηση ήρθε χωρίς τα δεδομένα της"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__answer
+msgid "Answered"
+msgstr "Απαντήθηκε"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_exchange__kind__results
@@ -2841,6 +2885,11 @@ msgid "Close doors"
 msgstr "Κλείσιμο πορτών"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__closed
+msgid "Closed Without an Answer"
+msgstr "Έκλεισε χωρίς απάντηση"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
 msgid "Closed the door for %d seconds."
@@ -3061,6 +3110,7 @@ msgstr "Εταιρίες"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__company_id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_workcode__company_id
@@ -3183,6 +3233,11 @@ msgstr "Επιβεβαιώθηκε"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Connect to the module and request for information."
 msgstr "Συνδεθείτε με τη μονάδα και ζητήστε πληροφορίες."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__announced
+msgid "Connected"
+msgstr "Συνδεδεμένη"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__available
@@ -3467,6 +3522,11 @@ msgid "Correction on Its Way"
 msgstr "Η διόρθωση είναι καθ' οδόν"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__bad
+msgid "Could Not Be Shown"
+msgstr "Δεν ήταν δυνατή η εμφάνιση"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
@@ -3632,6 +3692,8 @@ msgstr "Δημιουργήθηκε εντολή ανοίγματος της πό
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__create_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__create_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__create_uid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__create_uid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__create_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__create_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__create_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__create_uid
@@ -3681,6 +3743,8 @@ msgstr "Δημιουργήθηκε από"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__create_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__create_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__create_date
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__create_date
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__create_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__create_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__create_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__create_date
@@ -4360,6 +4424,8 @@ msgstr "Εκτέλεση οδηγού ανίχνευσης που εντόπισ
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__display_name
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__display_name
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__display_name
@@ -4966,6 +5032,11 @@ msgid "End time for this access period. Enter in 24-hour format (e.g., 17.5 for 
 msgstr "Ώρα λήξης αυτής της περιόδου πρόσβασης. Εισάγετε σε μορφή 24 ωρών (π.χ., 17.5 για 17:30, 23.75 για 23:45). Πρέπει να είναι μετά την ώρα έναρξης. Ορίστε σε 0:00 για απενεργοποίηση αυτού του διαστήματος."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__ended_at
+msgid "Ended At"
+msgstr "Ολοκληρώθηκε στις"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_alarm_group__name
 msgid "Enter a descriptive name for this alarm group (e.g., 'First Floor Alarms', 'Warehouse Security', 'Office Area'). Groups help you manage multiple alarms together."
 msgstr "Εισάγετε ένα περιγραφικό όνομα για αυτήν την ομάδα συναγερμού (π.χ., «Συναγερμοί Πρώτου Ορόφου», «Ασφάλεια Αποθήκης», «Περιοχή Γραφείου»). Οι ομάδες σας βοηθούν να διαχειρίζεστε πολλούς συναγερμούς μαζί."
@@ -5481,6 +5552,11 @@ msgid "For Settings and Commands"
 msgstr "Για ρυθμίσεις και εντολές"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__show_s
+msgid "For how long the message stands on the screen."
+msgstr "Για πόσο χρόνο παραμένει το μήνυμα στην οθόνη."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__26
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__26
 msgid "Forced Door Open"
@@ -5713,6 +5789,11 @@ msgid "HR RFID: Real-time command re-publish"
 msgstr "HR RFID: Επανα-δημοσίευση εντολών πραγματικού χρόνου"
 
 #. module: hr_rfid
+#: model:ir.actions.server,name:hr_rfid.hr_rfid_screen_message_cron_ir_actions_server
+msgid "HR RFID: Screen messages without an answer"
+msgstr "HR RFID: Μηνύματα οθόνης χωρίς απάντηση"
+
+#. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_sync_ctrl_clock_cron_ir_actions_server
 msgid "HR RFID: Synchronize controller clocks"
 msgstr "HR RFID: Συγχρονισμός ρολογιών ελεγκτών"
@@ -5804,6 +5885,11 @@ msgstr "Έκδοση υλικού που αναφέρεται από την αν
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__has_message
 msgid "Has Message"
 msgstr "Έχει Μήνυμα"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__has_screens
+msgid "Has Screens"
+msgstr "Διαθέτει οθόνες"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_event
@@ -5962,6 +6048,11 @@ msgid "How many real-time messages came with a wrong key within one minute of th
 msgstr "Πόσα μηνύματα πραγματικού χρόνου ελήφθησαν με λανθασμένο κλειδί εντός ενός λεπτού από την παρακάτω ώρα. Μετά από αυτό το λεπτό η καταμέτρηση ξεκινά από την αρχή. Οι διαχειριστές ειδοποιούνται μία φορά όταν τα μηνύματα είναι υπερβολικά πολλά."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__late_by
+msgid "How many seconds after its own time the last card reached Odoo, when that was too late for a message. Zero as soon as a card comes in time."
+msgstr "Πόσα δευτερόλεπτα μετά τη δική της ώρα έφτασε στο Odoo η τελευταία κάρτα, όταν αυτό ήταν πολύ αργά για μήνυμα. Μηδενίζεται μόλις μια κάρτα φτάσει εγκαίρως."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__attempts
 msgid "How many times handling this request was tried again after it failed."
 msgstr "Πόσες φορές επιχειρήθηκε ξανά η επεξεργασία αυτού του αιτήματος μετά την αποτυχία του."
@@ -6094,6 +6185,8 @@ msgstr "Σφάλμα I2C"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__id
@@ -6669,6 +6762,7 @@ msgstr "Βασικά χαρακτηριστικά:"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__kind
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__kind
 msgid "Kind"
 msgstr "Είδος"
 
@@ -6704,9 +6798,19 @@ msgid "Kpi Hr Rfid System Value"
 msgstr "Τιμή KPI συστήματος RFID"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__lang
+msgid "Language"
+msgstr "Γλώσσα"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_search
 msgid "Last 7 days"
 msgstr "Τελευταίες 7 ημέρες"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__late_by
+msgid "Last Card Came Late By (Seconds)"
+msgstr "Καθυστέρηση τελευταίας κάρτας (δευτερόλεπτα)"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__last_ip
@@ -6727,6 +6831,11 @@ msgstr "Αριθμός τελευταίας επαληθευμένης σύνδ�
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_seen
 msgid "Last Real-time Activity"
 msgstr "Τελευταία δραστηριότητα πραγματικού χρόνου"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__announced_at
+msgid "Last Reported"
+msgstr "Τελευταία αναφορά"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__last_f0_read
@@ -6775,6 +6884,8 @@ msgstr "Τελευταία Ενημέρωση"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__write_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__write_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__write_uid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__write_uid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__write_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__write_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__write_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__write_uid
@@ -6825,6 +6936,8 @@ msgstr "Τελευταία Ενημέρωση από"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__write_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__write_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__write_date
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__write_date
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__write_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__write_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__write_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__write_date
@@ -7041,6 +7154,11 @@ msgid "Logout on Exit"
 msgstr "Αποσύνδεση κατά την Έξοδο"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__text_max
+msgid "Longest Text (Bytes)"
+msgstr "Μέγιστο μήκος κειμένου (byte)"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__lost
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
@@ -7226,6 +7344,11 @@ msgid "Message Delivery error"
 msgstr "Σφάλμα παράδοσης μηνύματος"
 
 #. module: hr_rfid
+#: model:ir.model,name:hr_rfid.model_hr_rfid_screen_message
+msgid "Message on a Screen Next to a Door"
+msgstr "Μήνυμα σε οθόνη δίπλα σε πόρτα"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__message_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__message_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__message_ids
@@ -7274,6 +7397,7 @@ msgstr "Η λειτουργία αναμένει αποστολή"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__webstack_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__webstack_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__webstack_id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__webstack_id
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_exchange_view_search
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_command_view_search
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_sys_ev_view_search
@@ -7447,6 +7571,7 @@ msgstr "Η Προθεσμία της Δραστηριότητάς Μου"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__name
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery_row__name
@@ -7526,6 +7651,11 @@ msgid "Next Activity Type"
 msgstr "Επόμενος Τύπος Δραστηριότητας"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__reader_ids
+msgid "Next to Readers"
+msgstr "Δίπλα σε αναγνώστες"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
 msgid "No Alarm"
 msgstr "Χωρίς συναγερμό"
@@ -7536,6 +7666,11 @@ msgstr "Χωρίς συναγερμό"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_door__alarm_state__no_alarm
 msgid "No Alarm functionality"
 msgstr "Χωρίς λειτουργία Συναγερμού"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__no_answer
+msgid "No Answer From the Module"
+msgstr "Καμία απάντηση από τη μονάδα"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__10
@@ -7556,6 +7691,11 @@ msgstr "Χωρίς Σφάλμα"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__20
 msgid "No Response from controller (WebSDK)"
 msgstr "Χωρίς Απόκριση από Ελεγκτή (WebSDK)"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__no_screen
+msgid "No Screen"
+msgstr "Χωρίς οθόνη"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_acc_gr_contact_rel_action
@@ -7699,6 +7839,11 @@ msgid "No working time has been defined yet. Create one before granting access t
 msgstr "Δεν έχει οριστεί ακόμη ωράριο εργασίας. Δημιουργήστε ένα πριν χορηγήσετε πρόσβαση σε πόρτες."
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__timeout
+msgid "Nobody Answered"
+msgstr "Δεν απάντησε κανείς"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
 msgid "Nobody was let in for a scan more than %s minutes old. Check the clock of the module: when it is behind, no code opens the door."
@@ -7802,6 +7947,7 @@ msgstr "Ειδοποίηση επαφής"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_ts_line__number
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__number
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__number
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__number
 msgid "Number"
 msgstr "Αριθμός"
 
@@ -9417,6 +9563,11 @@ msgid "Refused Since"
 msgstr "Απορρίψεις από"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__insecure
+msgid "Refused Without Encryption"
+msgstr "Απορρίφθηκε χωρίς κρυπτογράφηση"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/onboarding_onboarding_step.py:0
 msgid "Register Card"
@@ -9618,6 +9769,11 @@ msgstr ""
 "Θα καταργηθεί ο υπάρχων ελεγκτής στη μονάδα προορισμού. Αν η μονάδα έχει ήδη πόρτα barcode, καταργείται και η πρόσβαση που έχει δοθεί σε αυτή την πόρτα και τη θέση της παίρνει η πόρτα της μονάδας προέλευσης."
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__replaced
+msgid "Replaced by a Newer One"
+msgstr "Αντικαταστάθηκε από νεότερο"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_replace_wiz_view_form
 msgid "Replacement Wizard"
 msgstr "Οδηγός Αντικατάστασης"
@@ -9783,6 +9939,33 @@ msgstr "Ώρα σάρωσης"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__scan_ids
 msgid "Scans"
 msgstr "Σαρώσεις"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__screen_id
+msgid "Screen"
+msgstr "Οθόνη"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
+msgid "Screen %(number)s"
+msgstr "Οθόνη %(number)s"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_screen.py:0
+msgid "Screen %(screen)s can stand only next to readers of its own module. Remove the readers of another module."
+msgstr "Η οθόνη %(screen)s μπορεί να βρίσκεται μόνο δίπλα σε αναγνώστες της δικής της μονάδας. Αφαιρέστε τους αναγνώστες άλλης μονάδας."
+
+#. module: hr_rfid
+#: model:ir.model,name:hr_rfid.model_hr_rfid_screen
+msgid "Screen Next to a Door"
+msgstr "Οθόνη δίπλα σε πόρτα"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__show_s
+msgid "Seconds on the Screen"
+msgstr "Δευτερόλεπτα στην οθόνη"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_key_state
@@ -9998,6 +10181,11 @@ msgstr "Αριθμός Αισθητήρα"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__sensor_ids
 msgid "Sensors"
 msgstr "Αισθητήρες"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__sent
+msgid "Sent"
+msgstr "Εστάλη"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__sent_at
@@ -10242,6 +10430,11 @@ msgid "Show all"
 msgstr "Εμφάνιση όλων"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__shown
+msgid "Shown"
+msgstr "Εμφανίστηκε"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_th_form_view
 msgid "Showroom"
 msgstr "Αίθουσα επίδειξης"
@@ -10418,6 +10611,7 @@ msgstr "Ώρα έναρξης για αυτή την περίοδο πρόσβα
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__state
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__state
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_emergency_group__state
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__state
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_exchange_view_search
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_search
 msgid "State"
@@ -10774,6 +10968,11 @@ msgid "Test module connection"
 msgstr "Δοκιμή σύνδεσης μονάδας"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__text
+msgid "Text"
+msgstr "Κείμενο"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The 24 V supply is low"
@@ -10956,6 +11155,11 @@ msgstr "Η γραμμή εισόδου/εξόδου συναγερμού που 
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid "The alarm lines were not switched: the controller did not carry it out. Check the connection, open the IO table, set Out8 of the row \"On Delay\" again and save."
 msgstr "Η κατάσταση των γραμμών συναγερμού δεν άλλαξε: ο ελεγκτής δεν εκτέλεσε την ενέργεια. Ελέγξτε τη σύνδεση, ανοίξτε τον Πίνακα I/O, ορίστε ξανά το Έξοδος8 της γραμμής \"Καθυστέρηση ενεργοποίησης\" και αποθηκεύστε."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__alphabets
+msgid "The alphabets the screen can write, as the module names them. For information."
+msgstr "Τα αλφάβητα στα οποία μπορεί να γράψει η οθόνη, όπως τα ονομάζει η μονάδα. Για ενημέρωση."
 
 #. module: hr_rfid
 #. odoo-python
@@ -11180,6 +11384,11 @@ msgstr "Η εντολή δεν εκτελέστηκε"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__webstack_id
 msgid "The communication module (webstack) that connects to the physical controller. This module acts as a bridge between the system and the RFID hardware."
 msgstr "Η μονάδα επικοινωνίας (Webstack) που συνδέεται με τον φυσικό ελεγκτή. Αυτή η μονάδα λειτουργεί ως γέφυρα μεταξύ του συστήματος και του υλικού RFID."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__company_id
+msgid "The company of the module."
+msgstr "Η εταιρεία της μονάδας."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__company_id
@@ -11581,6 +11790,17 @@ msgid "The intervals for day %d are overlapping"
 msgstr "Τα χρονικά διαστήματα για την ημέρα %d αλληλεπικαλύπτονται"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__lang
+msgid "The language of the words the screen itself puts around the message."
+msgstr "Η γλώσσα των λέξεων που η ίδια η οθόνη προσθέτει γύρω από το μήνυμα."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_screen.py:0
+msgid "The last card came %(seconds)s seconds after its own time, too late for a message. Check the clock of the controller, unless the module was out of touch."
+msgstr "Η τελευταία κάρτα έφτασε %(seconds)s δευτερόλεπτα μετά τη δική της ώρα, πολύ αργά για μήνυμα. Ελέγξτε το ρολόι του ελεγκτή, εκτός αν η μονάδα ήταν εκτός επικοινωνίας."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
 "The last door of this controller stays closed when the emergency input is on or a duress code\n"
@@ -11602,6 +11822,11 @@ msgid "The last door of this controller stays closed when the emergency input is
 msgstr "Η τελευταία πόρτα αυτού του ελεγκτή παραμένει κλειστή όταν είναι ενεργή η είσοδος έκτακτης ανάγκης ή όταν εισάγεται κωδικός εξαναγκασμού. Ανοίξτε τον ελεγκτή και πατήστε «Διόρθωση του πίνακα εισόδων/εξόδων»."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__until
+msgid "The latest moment at which the message may come out on the screen."
+msgstr "Η τελευταία χρονική στιγμή κατά την οποία μπορεί να εμφανιστεί το μήνυμα στην οθόνη."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/res_company.py:0
 msgid "The life time of events is a number of days. Enter 0 to keep all events."
@@ -11612,6 +11837,11 @@ msgstr "Η διάρκεια ζωής των συμβάντων είναι ένα
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The line of the siren changed: %(state)s"
 msgstr "Η γραμμή της σειρήνας άλλαξε: %(state)s"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__text_max
+msgid "The longest message the screen takes, as the module says. A Cyrillic or Greek letter takes two bytes. A longer message is not sent."
+msgstr "Το μεγαλύτερο μήνυμα που δέχεται η οθόνη, όπως δηλώνει η μονάδα. Ένα κυριλλικό ή ελληνικό γράμμα καταλαμβάνει δύο byte. Μεγαλύτερο μήνυμα δεν αποστέλλεται."
 
 #. module: hr_rfid
 #. odoo-python
@@ -11629,6 +11859,11 @@ msgstr "Η τροφοδοσία δικτύου διακόπηκε"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__can_dual_person_mode
 msgid "The model and the firmware of this controller can open a door only for two persons together. Computed from the two; Dual Person Mode is offered only then."
 msgstr "Το μοντέλο και το υλικολογισμικό αυτού του ελεγκτή μπορούν να ανοίγουν μια πόρτα μόνο για δύο άτομα μαζί. Υπολογίζεται από τα δύο αυτά στοιχεία· η Λειτουργία Δύο Ατόμων προσφέρεται μόνο τότε."
+
+#. module: hr_rfid
+#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_screen_number_uniq
+msgid "The module already has a screen with this number."
+msgstr "Η μονάδα έχει ήδη οθόνη με αυτόν τον αριθμό."
 
 #. module: hr_rfid
 #. odoo-python
@@ -11752,6 +11987,28 @@ msgid "The module reported a change of its inputs or outputs that Odoo could not
 msgstr "Η μονάδα ανέφερε μια αλλαγή στις εισόδους ή τις εξόδους της, την οποία το Odoo δεν μπόρεσε να διαβάσει."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
+msgid "The module reported what became of a message on its screen, and Odoo could not read it."
+msgstr "Η μονάδα ανέφερε τι απέγινε ένα μήνυμα στην οθόνη της, αλλά το Odoo δεν μπόρεσε να διαβάσει την αναφορά."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
+msgid "The module says it has a screen that Odoo cannot read, so nothing is shown on it. Check whether there is newer firmware for the module."
+msgstr "Η μονάδα δηλώνει ότι διαθέτει οθόνη που το Odoo δεν μπορεί να διαβάσει, γι' αυτό δεν εμφανίζεται τίποτα σε αυτήν. Ελέγξτε αν υπάρχει νεότερο υλικολογισμικό για τη μονάδα."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__has_screens
+msgid "The module says that it has at least one screen. Kept on the module, so that a passage at a module without a screen asks nothing about screens."
+msgstr "Η μονάδα δηλώνει ότι διαθέτει τουλάχιστον μία οθόνη. Αποθηκεύεται στη μονάδα, ώστε μια διέλευση από μονάδα χωρίς οθόνη να μην ελέγχει τίποτα σχετικά με οθόνες."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__announced
+msgid "The module says that the screen is there. When it stops saying so, the screen is missing: it gets no messages and keeps its settings."
+msgstr "Η μονάδα δηλώνει ότι η οθόνη υπάρχει. Όταν σταματήσει να το δηλώνει, η οθόνη θεωρείται ότι λείπει: δεν λαμβάνει μηνύματα και διατηρεί τις ρυθμίσεις της."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__body_is_latin1
 msgid "The module sent characters that are not UTF-8 text; they were read as Latin-1."
 msgstr "Η μονάδα έστειλε χαρακτήρες που δεν είναι κείμενο UTF-8. Διαβάστηκαν ως Latin-1."
@@ -11765,6 +12022,11 @@ msgstr "Η μονάδα που έστειλε το συμβάν."
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__webstack_id
 msgid "The module that sent the request."
 msgstr "Η μονάδα που έστειλε το αίτημα."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__webstack_id
+msgid "The module the screen is connected to. It says by itself that it has a screen."
+msgstr "Η μονάδα στην οποία είναι συνδεδεμένη η οθόνη. Δηλώνει από μόνη της ότι διαθέτει οθόνη."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_cloud_validation
@@ -11868,6 +12130,11 @@ msgid "The number of the type said by the device at this address that is not man
 msgstr "Ο αριθμός τύπου που δηλώνει η συσκευή σε αυτή τη διεύθυνση, η οποία δεν διαχειρίζεται από το Odoo. Τα συμβάντα της διαβάζονται με βάση αυτόν. Κενό για διαχειριζόμενο ελεγκτή."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__number
+msgid "The number the module gives to the screen."
+msgstr "Ο αριθμός που δίνει η μονάδα στην οθόνη."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The panel reported a change, and the module does not say of what. Look at the panel."
@@ -11961,6 +12228,11 @@ msgid "The reader mode was changed here before the controller reported its reade
 msgstr "Η λειτουργία αναγνώστη άλλαξε εδώ προτού ο ελεγκτής αναφέρει τη ρύθμιση χρονοδιαγράμματος του αναγνώστη. Η λειτουργία αποστέλλεται μόλις την αναφέρει ο ελεγκτής, ώστε να διατηρηθεί το χρονοδιάγραμμα που έχει οριστεί στον ελεγκτή."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__reader_ids
+msgid "The readers the screen stands next to. Only a card at one of them brings a message to the screen; without a reader it shows nothing from Odoo."
+msgstr "Οι αναγνώστες δίπλα στους οποίους βρίσκεται η οθόνη. Μόνο μια κάρτα σε έναν από αυτούς εμφανίζει μήνυμα στην οθόνη· χωρίς αναγνώστη δεν εμφανίζει τίποτα από το Odoo."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__endpoint_id
 msgid "The real-time connection of the module, found by its serial number. A device that is also an IoT gateway shares this one connection."
 msgstr "Η σύνδεση πραγματικού χρόνου της μονάδας, η οποία εντοπίζεται με τον σειριακό αριθμό της. Μια συσκευή που είναι επίσης πύλη IoT μοιράζεται αυτή τη μία σύνδεση."
@@ -12033,6 +12305,11 @@ msgstr "Οι εγγραφές που ανοίγουν την τελευταία 
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__scan_ids
 msgid "The scans this request carried."
 msgstr "Οι σαρώσεις που περιείχε αυτό το αίτημα."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__screen_id
+msgid "The screen the message was meant for."
+msgstr "Η οθόνη για την οποία προοριζόταν το μήνυμα."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12628,6 +12905,11 @@ msgid "Todo Check communication or contact with support team"
 msgstr "Εργασία: Έλεγχος επικοινωνίας ή επικοινωνία με την ομάδα υποστήριξης"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__late
+msgid "Too Late to Be Shown"
+msgstr "Πολύ αργά για εμφάνιση"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner__partner_event_count
 #: model:ir.model.fields,field_description:hr_rfid.field_res_users__partner_event_count
 msgid "Total Events"
@@ -12887,6 +13169,11 @@ msgstr "Ξεκλειδωμένο"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_open_connection
 msgid "Unprotected Connection"
 msgstr "Μη προστατευμένη σύνδεση"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__until
+msgid "Until"
+msgstr "Έως"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
@@ -13149,6 +13436,11 @@ msgid "Waiting for Approval"
 msgstr "Αναμονή έγκρισης"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__waiting
+msgid "Waiting for the Module"
+msgstr "Αναμονή της μονάδας"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__state__decided
 msgid "Waiting for the module"
 msgstr "Αναμονή της μονάδας"
@@ -13302,6 +13594,11 @@ msgid "What To Do"
 msgstr "Τι να γίνει"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__state
+msgid "What became of the message. Shown means that it stood on the screen long enough to be read."
+msgstr "Τι απέγινε το μήνυμα. «Εμφανίστηκε» σημαίνει ότι παρέμεινε στην οθόνη αρκετό χρόνο ώστε να διαβαστεί."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__validator_type
 msgid "What the code stands for. Access card: the 8 characters printed on a barcode or QR card, checked against the access rights of its holder."
 msgstr "Τι αντιπροσωπεύει ο κωδικός. Κάρτα πρόσβασης: οι 8 χαρακτήρες που είναι τυπωμένοι σε μια κάρτα barcode ή QR, οι οποίοι ελέγχονται με βάση τα δικαιώματα πρόσβασης του κατόχου της."
@@ -13312,9 +13609,20 @@ msgid "What the event is: its code, reader, card and extra data. Two passages in
 msgstr "Τι είναι το συμβάν: ο κωδικός του, ο αναγνώστης, η κάρτα και τα πρόσθετα δεδομένα. Δύο διελεύσεις στο ίδιο δευτερόλεπτο καταλαμβάνουν την ίδια θέση στη μνήμη του ελεγκτή, όταν η πρώτη διαβαστεί και διαγραφεί πριν έρθει η δεύτερη· αυτό το πεδίο τις διακρίνει. \"-\" για δέσμευση που διατηρείται χωρίς αυτό. Για όσα αναφέρει η μονάδα για τον εαυτό της: το είδος του μηνύματος και ο αριθμός του."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__kind
+msgid "What the message was about, as named by the module that composed it."
+msgstr "Το θέμα του μηνύματος, όπως το ονομάζει η εφαρμογή που το συνέταξε."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__fw_type
 msgid "What the module itself made of the code when it read it. A code it could not check on its own is asked of Odoo."
 msgstr "Πώς χαρακτήρισε η ίδια η μονάδα τον κωδικό όταν τον διάβασε. Για κωδικό που δεν μπορεί να ελέγξει μόνη της, ρωτά το Odoo."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
+msgid "What the module says of its screens could not be kept. The log of the server says why."
+msgstr "Δεν ήταν δυνατή η αποθήκευση όσων δηλώνει η μονάδα για τις οθόνες της. Η αιτία αναφέρεται στο αρχείο καταγραφής του διακομιστή."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__reply
@@ -13342,6 +13650,11 @@ msgid "What the request carried: a scan somebody is waiting for, old scans from 
 msgstr "Τι περιείχε το αίτημα: μια σάρωση για την οποία κάποιος περιμένει, παλαιές σαρώσεις από τη μνήμη της μονάδας ή την αναφορά της μονάδας για το πώς εκτέλεσε τις απαντήσεις μας. Άλλο: σφάλμα που ανέφερε η μονάδα ή αίτημα που δεν έχει υποβληθεί ακόμη σε επεξεργασία."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__text
+msgid "What the screen has to show. It is deleted as soon as the message has ended."
+msgstr "Τι πρέπει να εμφανίσει η οθόνη. Διαγράφεται μόλις ολοκληρωθεί το μήνυμα."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__name
 msgid "What this validator checks, for example \"Access cards\"."
 msgstr "Τι ελέγχει αυτός ο επικυρωτής, για παράδειγμα «Κάρτες πρόσβασης»."
@@ -13367,6 +13680,11 @@ msgstr "Πότε"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__decided_at
 msgid "When Odoo gave its answer."
 msgstr "Πότε έδωσε το Odoo την απάντησή του."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__ended_at
+msgid "When Odoo learned what became of the message. Empty while it is on its way."
+msgstr "Πότε το Odoo έμαθε τι απέγινε το μήνυμα. Κενό όσο το μήνυμα βρίσκεται καθ' οδόν."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__alarm_sensor_events
@@ -13422,6 +13740,11 @@ msgid "When the first message with a wrong key of the current count came."
 msgstr "Πότε ελήφθη το πρώτο μήνυμα με λανθασμένο κλειδί της τρέχουσας καταμέτρησης."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__announced_at
+msgid "When the module last said that it has this screen. A module connected in real time says it only when it connects."
+msgstr "Πότε δήλωσε η μονάδα τελευταία φορά ότι διαθέτει αυτή την οθόνη. Μια μονάδα συνδεδεμένη σε πραγματικό χρόνο το δηλώνει μόνο κατά τη σύνδεσή της."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_reported_at
 msgid "When the module last told the state of its own inputs and outputs. Empty for a module that never did."
 msgstr "Πότε η μονάδα ανέφερε τελευταία φορά την κατάσταση των δικών της εισόδων και εξόδων. Κενό για μονάδα που δεν το έκανε ποτέ."
@@ -13458,6 +13781,11 @@ msgstr "Πού"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "Where on the module's page"
 msgstr "Πού στη σελίδα της μονάδας"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__name
+msgid "Where the screen is, in the words of the people who look after the site."
+msgstr "Πού βρίσκεται η οθόνη, με τα λόγια των ατόμων που φροντίζουν την εγκατάσταση."
 
 #. module: hr_rfid
 #. odoo-python
@@ -13525,9 +13853,19 @@ msgid "Why a card that was working no longer works. By hand: somebody stopped it
 msgstr "Γιατί μια κάρτα που λειτουργούσε δεν λειτουργεί πλέον. Χειροκίνητα: κάποιος τη διέκοψε και λειτουργεί ξανά μόνο όταν ενεργοποιηθεί ή της δοθούν νέες ημερομηνίες. Μαζί με τον κάτοχό της: το άτομο αρχειοθετήθηκε και η κάρτα λειτουργεί ξανά όταν το άτομο επαναφερθεί. Κενό όταν η κάρτα λειτουργεί, αναμένει τις ημερομηνίες της ή είναι ανενεργή μόνο επειδή έχει χαθεί."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__why_empty
+msgid "Why the Screen Is Empty"
+msgstr "Γιατί η οθόνη είναι κενή"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__reason
 msgid "Why the code was refused. Unknown code: no validator recognised it. No holder: the card is given to nobody. Does not open this door now: check the access groups of the person, the time schedule, the expiry and the visits left. Empty for a code that was let in and for an old scan."
 msgstr "Γιατί απορρίφθηκε ο κωδικός. Άγνωστος κωδικός: κανένας επικυρωτής δεν τον αναγνώρισε. Χωρίς κάτοχο: η κάρτα δεν έχει δοθεί σε κανέναν. Δεν ανοίγει αυτή την πόρτα τώρα: ελέγξτε τις ομάδες πρόσβασης του ατόμου, το χρονοδιάγραμμα, τη λήξη και τις επισκέψεις που απομένουν. Κενό για κωδικό που έγινε δεκτός και για παλαιά σάρωση."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__why_empty
+msgid "Why the last card brought nothing to the screen. Empty when it came in time. Computed from how late the last card came."
+msgstr "Γιατί η τελευταία κάρτα δεν εμφάνισε τίποτα στην οθόνη. Κενό όταν έφτασε εγκαίρως. Υπολογίζεται από το πόσο καθυστερημένα έφτασε η τελευταία κάρτα."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_refused

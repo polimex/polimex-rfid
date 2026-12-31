@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="hr_rfid_screen_menu" name="Screens" parent="hr_rfid.hr_rfid_root_menu_hardware_manager" action="hr_rfid_screen_action" groups="hr_rfid.hr_rfid_group_manager" sequence="45"/>
+    <menuitem id="hr_rfid_screen_note_menu" name="Notes" parent="hr_rfid.hr_rfid_card_management" action="hr_rfid_screen_note_action" groups="hr_rfid.hr_rfid_group_officer" sequence="9"/>
+    <menuitem id="hr_rfid_screen_message_menu" name="Shown on the Screen" parent="hr_rfid.hr_rfid_events_menu" action="hr_rfid_screen_message_action" groups="hr_rfid.hr_rfid_group_viewer" sequence="7"/>
+</odoo>

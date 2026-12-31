@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_rfid_screen_view_form" model="ir.ui.view">
+        <field name="name">hr.rfid.screen.view.form</field>
+        <field name="model">hr.rfid.screen</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0">
+                <div class="alert alert-warning mb-0" role="alert" name="why_silent" invisible="not why_silent">
+                    <field name="why_silent" nolabel="1"/>
+                </div>
+                <div class="alert alert-warning mb-0" role="alert" name="why_empty" invisible="not why_empty">
+                    <field name="why_empty" nolabel="1"/>
+                </div>
+                <div class="alert alert-warning mb-0" role="alert" name="several_doors" invisible="not several_doors">
+                    This screen serves several doors, so each message begins with the name of its door. When the doors are busy, the messages replace each other quickly.
+                </div>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Front entrance"/></h1>
+                    </div>
+                    <group>
+                        <group string="Where It Stands" name="where">
+                            <field name="webstack_id"/>
+                            <field name="reader_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Choose the readers next to the screen"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="What It Shows" name="what" invisible="not reader_ids">
+                            <field name="say_refusal" widget="boolean_toggle" options="{'autosave': False}"/>
+                            <field name="say_note" widget="boolean_toggle" options="{'autosave': False}"/>
+                            <field name="say_attendance" widget="boolean_toggle" options="{'autosave': False}" invisible="not offers_attendance"/>
+                            <field name="show_s"/>
+                        </group>
+                        <group string="The Screen Itself" name="device">
+                            <field name="number"/>
+                            <field name="text_max"/>
+                            <field name="alphabets" invisible="not alphabets"/>
+                            <field name="announced_at"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="hr_rfid_screen_view_list" model="ir.ui.view">
+        <field name="name">hr.rfid.screen.view.list</field>
+        <field name="model">hr.rfid.screen</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" decoration-muted="not announced">
+                <field name="name"/>
+                <field name="webstack_id"/>
+                <field name="reader_ids" widget="many2many_tags"/>
+                <field name="why_silent" optional="show"/>
+                <field name="why_empty" optional="hide"/>
+                <field name="announced" optional="hide"/>
+                <field name="company_id" optional="hide" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_rfid_screen_view_kanban" model="ir.ui.view">
+        <field name="name">hr.rfid.screen.view.kanban</field>
+        <field name="model">hr.rfid.screen</field>
+        <field name="arch" type="xml">
+            <kanban create="0" delete="0" group_create="0" class="o_kanban_mobile">
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold fs-5"/>
+                        <field name="webstack_id" class="text-muted"/>
+                        <field name="reader_ids" widget="many2many_tags"/>
+                        <field name="why_silent" class="text-warning-emphasis"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="hr_rfid_screen_view_search" model="ir.ui.view">
+        <field name="name">hr.rfid.screen.view.search</field>
+        <field name="model">hr.rfid.screen</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="webstack_id"/>
+                <field name="reader_ids"/>
+                <filter name="without_reader" string="Without a Reader" domain="[('reader_ids', '=', False)]"/>
+                <filter name="missing" string="Not Connected" domain="[('announced', '=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_by_module" string="Module" context="{'group_by': 'webstack_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="hr_rfid_screen_action" model="ir.actions.act_window">
+        <field name="name">Screens</field>
+        <field name="res_model">hr.rfid.screen</field>
+        <field name="path">rfid-screens</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No screens yet</p>
+            <p>A screen appears here by itself when its module says that it has one. Then choose the readers it stands next to and the messages it shows.</p>
+        </field>
+    </record>
+</odoo>

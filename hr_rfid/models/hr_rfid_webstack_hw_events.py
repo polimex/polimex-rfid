@@ -176,7 +176,7 @@ class HrRfidWebstackHwEvents(models.Model):
 
         :param about: the door and the alarm line it happened at
         """
-        controller.report_sys_ev(
+        return controller.report_sys_ev(
             description=description or self.env._('Could not find the card'),
             post_data=post_data,
             sys_ev_dict={
@@ -216,7 +216,7 @@ class HrRfidWebstackHwEvents(models.Model):
         # Find the Card. The module may be shared with other companies, so the
         # card can belong to the owner OR to any company in the sharing list.
         card_num = post_data['event']['card']
-        is_card_event = card_num != '0000000000'
+        is_card_event = card_num != polimex.NO_CARD
         if is_card_event:
             card_id = self.with_user(SUPERUSER_ID)._find_card_by_number(
                 card_num,
@@ -327,6 +327,7 @@ class HrRfidWebstackHwEvents(models.Model):
                 post_data=post_data,
                 sys_ev_dict=sys_event_dict
             )
+            self._screen_event_written(event, reader_id, post_data['event'])
             # _logger.error('Not Implemented event 1 or 2 (Duress mode)')
             return self.check_for_unsent_cmd(200)
         # Card Events
@@ -387,6 +388,7 @@ class HrRfidWebstackHwEvents(models.Model):
                     post_data=post_data,
                     sys_ev_dict=sys_event_dict
                 )
+            self._screen_event_written(event, reader_id, post_data['event'])
             return self.check_for_unsent_cmd(200)
         # Emergency open
         elif event_action in [19]:
@@ -547,7 +549,8 @@ class HrRfidWebstackHwEvents(models.Model):
                 if reader_id.mode == '03' and not controller_id.is_vending_ctrl():  # Card and workcode
                     self._hw_resolve_workcode(event_dict, dt, card_id)
 
-                ev_env.create(event_dict)
+                event = ev_env.create(event_dict)
+                self._screen_event_written(event, reader_id, post_data['event'])
                 return self.check_for_unsent_cmd(200)
             # No cardholder identified - record as system event so the
             # controller still gets a 200 and stops retrying.
@@ -562,11 +565,12 @@ class HrRfidWebstackHwEvents(models.Model):
                 'event_action': str(event_action),
                 'error_description': msg,
             }
-            controller_id.report_sys_ev(
+            event = controller_id.report_sys_ev(
                 description=msg,
                 post_data=post_data,
                 sys_ev_dict=sys_event_dict,
             )
+            self._screen_event_written(event, reader_id, post_data['event'])
             return self.check_for_unsent_cmd(200)
         # Zone Arm/Disarm Denied
         elif event_action in [33]:
@@ -588,6 +592,7 @@ class HrRfidWebstackHwEvents(models.Model):
 
                 # card_id.get_owner(event_dict)
                 event = ev_env.create(event_dict)
+                self._screen_event_written(event, reader_id, post_data['event'])
                 return self.check_for_unsent_cmd(200)
             else:
                 # Refused for a card nobody here knows, or with no card at
@@ -595,10 +600,11 @@ class HrRfidWebstackHwEvents(models.Model):
                 # as that. It used to raise, and an error tells the module
                 # to keep the report - so it would have sent this one for
                 # ever and nothing after it.
-                self._hw_keep_with_no_known_card(
+                event = self._hw_keep_with_no_known_card(
                     controller_id, post_data, card_num, {'door_id': door and door.id or False},
                     None if is_card_event
                     else self.env._('Arming or disarming was refused, and the report names no card'))
+                self._screen_event_written(event, reader_id, post_data['event'])
                 return self.check_for_unsent_cmd(200)
         # Siren On/Off, Zone Alarm, Zone Arm/Disarm
         elif event_action in [20, 34, 35]:
@@ -623,7 +629,7 @@ class HrRfidWebstackHwEvents(models.Model):
                 'alarm_line_id': line_id and line_id.id or None,
             }
             if is_card_event and not card_id:
-                self._hw_keep_with_no_known_card(controller_id, post_data, card_num, event_dict)
+                event = self._hw_keep_with_no_known_card(controller_id, post_data, card_num, event_dict)
             elif is_card_event:  # User event only for event 35
                 event_dict.update({
                     'ctrl_addr': controller_id.ctrl_id,
@@ -645,6 +651,7 @@ class HrRfidWebstackHwEvents(models.Model):
                 event = controller_id.report_sys_ev(_('Hardware Event'), post_data=post_data, sys_ev_dict=event_dict)
                 controller_id.siren_state = siren
 
+            self._screen_event_written(event, reader_id, post_data['event'])
             # return controller_id.read_status().send_command(200)
             return self.check_for_unsent_cmd(200)
         # Hotel reader events
@@ -673,6 +680,7 @@ class HrRfidWebstackHwEvents(models.Model):
                     post_data=post_data,
                     sys_ev_dict=sys_event_dict
                 )
+                self._screen_event_written(event, reader_id, post_data['event'])
                 return self.check_for_unsent_cmd(200)
             if event_action in [38]:  # button
                 event_dict['more_json'] = json.dumps({"state": int(pin) == 1})
@@ -697,6 +705,7 @@ class HrRfidWebstackHwEvents(models.Model):
                     post_data=post_data,
                     sys_ev_dict=sys_event_dict
                 )
+            self._screen_event_written(event, reader_id, post_data['event'])
             return self.check_for_unsent_cmd(200)
         # Temperature Control
         elif event_action in [51, 52, 53, 54]:
@@ -733,6 +742,7 @@ class HrRfidWebstackHwEvents(models.Model):
                     post_data=post_data,
                     sys_ev_dict=sys_event_dict
                 )
+                self._screen_event_written(event, reader_id, post_data['event'])
                 return self.check_for_unsent_cmd(200)
             if controller_id.is_vending_ctrl():
                 return self._hw_vending_request_for_balance(controller_id, post_data)
@@ -797,5 +807,5 @@ class HrRfidWebstackHwEvents(models.Model):
         card.get_owner(event)
         cmd = cmd_env.create(cmd)
         event['command_id'] = cmd.id
-        ev_env.create(event)
+        self._screen_event_written(ev_env.create(event), reader, post_data['event'])
         return cmd.send_command(200)

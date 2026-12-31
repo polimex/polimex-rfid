@@ -25,6 +25,8 @@ from . import hr_rfid_ctrl
 from . import hr_rfid_ctrl_time_schedule
 from . import hr_rfid_ctrl_iotable
 from . import hr_rfid_ctrl_reader
+from . import hr_rfid_screen
+from . import hr_rfid_webstack_screen
 from . import hr_rfid_ctrl_alarm
 from . import hr_rfid_ctrl_alarm_group
 from . import hr_rfid_ctrl_emergency_group

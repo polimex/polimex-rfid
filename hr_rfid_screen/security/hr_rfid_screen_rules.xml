@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_rfid_screen_note_rule_company" model="ir.rule">
+        <field name="name">HR RFID Screen Notes: Multi Company</field>
+        <field name="model_id" ref="model_hr_rfid_screen_note"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- The same as for the cards and the events of the people
+         (hr_rfid/security/hr_rfid_security.xml), and the notes they wrote
+         themselves: a note may be left for anybody. -->
+    <record id="hr_rfid_screen_note_rule_own_department" model="ir.rule">
+        <field name="name">HR RFID Screen Notes: Only own department and own notes</field>
+        <field name="model_id" ref="model_hr_rfid_screen_note"/>
+        <field name="domain_force">['|', ('create_uid', '=', user.id), ('employee_id.department_id', 'in', user.employee_ids.department_id.ids)]</field>
+        <field name="groups" eval="[Command.set([ref('hr_rfid.hr_rfid_view_own_department')])]"/>
+    </record>
+</odoo>

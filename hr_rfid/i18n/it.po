@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-31 22:24\n"
+"PO-Revision-Date: 2026-12-31 22:35\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -1024,6 +1024,34 @@ msgid "A hotel controller cannot refuse a second entry. Anti-passback does not w
 msgstr "Un controller per hotel non può rifiutare un secondo ingresso. L'anti-passback non funziona su:"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_screen.py:0
+msgid ""
+"A message for %(name)s is over, but this was refused: %(reason)s\n"
+"It is tried again every minute."
+msgstr ""
+"Un messaggio per %(name)s è terminato, ma questo è stato rifiutato: %(reason)s\n"
+"Viene effettuato un nuovo tentativo ogni minuto."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
+msgid "A message for the screen could not be prepared. The log of the server says why."
+msgstr "Non è stato possibile preparare un messaggio per lo schermo. Il log del server ne indica il motivo."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
+msgid "A message for the screen could not be sent. The log of the server says why."
+msgstr "Non è stato possibile inviare un messaggio per lo schermo. Il log del server ne indica il motivo."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_screen.py:0
+msgid "A message on the screen has ended, but what had to follow from it was not done. The log of the server says why."
+msgstr "Un messaggio sullo schermo è terminato, ma ciò che doveva seguirne non è stato eseguito. Il log del server ne indica il motivo."
+
+#. module: hr_rfid
 #: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_ctrl_rfid_controller_unique
 msgid "A module cannot have two controllers of the same type with the same serial number."
 msgstr "Un modulo non può avere due controller dello stesso tipo con lo stesso numero di serie."
@@ -1352,6 +1380,7 @@ msgstr "Data di Attivazione"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__active
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_th__active
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_sys_wiz__active
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__active
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__active
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Active"
@@ -1793,6 +1822,16 @@ msgid "Allow users in this group to arm/disarm the door's alarm system. This is 
 msgstr "Consente agli utenti di questo gruppo di attivare/disattivare il sistema di allarme della porta. Viene tipicamente assegnato al personale di sicurezza o ai responsabili che devono attivare/disattivare i sistemi di sicurezza."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__alphabets
+msgid "Alphabets"
+msgstr "Alfabeti"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__active
+msgid "An archived screen gets no messages from Odoo."
+msgstr "Uno schermo archiviato non riceve messaggi da Odoo."
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.emergency_group_act
 msgid ""
 "An emergency group links several controllers. When one of them receives an\n"
@@ -1830,6 +1869,11 @@ msgstr "Un altro server"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__95
 msgid "Answer Came Without Its Data"
 msgstr "Risposta ricevuta senza i relativi dati"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__answer
+msgid "Answered"
+msgstr "Risposto"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_exchange__kind__results
@@ -2846,6 +2890,11 @@ msgid "Close doors"
 msgstr "Chiudi porte"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__closed
+msgid "Closed Without an Answer"
+msgstr "Chiuso senza risposta"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
 msgid "Closed the door for %d seconds."
@@ -3066,6 +3115,7 @@ msgstr "Aziende"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__company_id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__company_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_workcode__company_id
@@ -3188,6 +3238,11 @@ msgstr "Confermato"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Connect to the module and request for information."
 msgstr "Connettiti al modulo e richiedi informazioni."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__announced
+msgid "Connected"
+msgstr "Connesso"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__available
@@ -3472,6 +3527,11 @@ msgid "Correction on Its Way"
 msgstr "Correzione in arrivo"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__bad
+msgid "Could Not Be Shown"
+msgstr "Impossibile da mostrare"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid ""
@@ -3637,6 +3697,8 @@ msgstr "È stato creato un comando per aprire la porta per %d secondi."
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__create_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__create_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__create_uid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__create_uid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__create_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__create_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__create_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__create_uid
@@ -3686,6 +3748,8 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__create_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__create_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__create_date
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__create_date
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__create_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__create_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__create_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__create_date
@@ -4365,6 +4429,8 @@ msgstr "Esecuzione della procedura guidata di rilevamento che ha trovato questo 
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__display_name
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__display_name
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__display_name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__display_name
@@ -4971,6 +5037,11 @@ msgid "End time for this access period. Enter in 24-hour format (e.g., 17.5 for 
 msgstr "Ora di fine per questo periodo di accesso. Inserire in formato 24 ore (es. 17.5 per le 17:30, 23.75 per le 23:45). Deve essere successiva all'ora di inizio. Impostare a 0:00 per disabilitare questo intervallo."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__ended_at
+msgid "Ended At"
+msgstr "Terminato il"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_alarm_group__name
 msgid "Enter a descriptive name for this alarm group (e.g., 'First Floor Alarms', 'Warehouse Security', 'Office Area'). Groups help you manage multiple alarms together."
 msgstr "Inserire un nome descrittivo per questo gruppo di allarme (es. 'Allarmi Primo Piano', 'Sicurezza Magazzino', 'Area Ufficio'). I gruppi aiutano a gestire più allarmi insieme."
@@ -5486,6 +5557,11 @@ msgid "For Settings and Commands"
 msgstr "Per impostazioni e comandi"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__show_s
+msgid "For how long the message stands on the screen."
+msgstr "Per quanto tempo il messaggio rimane sullo schermo."
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_event_system__event_action__26
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_notification__system_event__26
 msgid "Forced Door Open"
@@ -5718,6 +5794,11 @@ msgid "HR RFID: Real-time command re-publish"
 msgstr "HR RFID: Ripubblicazione comando in tempo reale"
 
 #. module: hr_rfid
+#: model:ir.actions.server,name:hr_rfid.hr_rfid_screen_message_cron_ir_actions_server
+msgid "HR RFID: Screen messages without an answer"
+msgstr "HR RFID: Messaggi dello schermo senza risposta"
+
+#. module: hr_rfid
 #: model:ir.actions.server,name:hr_rfid.hr_rfid_sync_ctrl_clock_cron_ir_actions_server
 msgid "HR RFID: Synchronize controller clocks"
 msgstr "HR RFID: Sincronizza orologi controller"
@@ -5809,6 +5890,11 @@ msgstr "Versione hardware riportata dal modulo rilevato."
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__has_message
 msgid "Has Message"
 msgstr "Ha Messaggi"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__has_screens
+msgid "Has Screens"
+msgstr "Ha schermi"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_event
@@ -5967,6 +6053,11 @@ msgid "How many real-time messages came with a wrong key within one minute of th
 msgstr "Numero di messaggi in tempo reale arrivati con una chiave errata entro un minuto dall'orario indicato di seguito; trascorso quel minuto il conteggio ricomincia. Gli amministratori vengono avvisati una sola volta quando sono troppi."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__late_by
+msgid "How many seconds after its own time the last card reached Odoo, when that was too late for a message. Zero as soon as a card comes in time."
+msgstr "Quanti secondi dopo il proprio orario l'ultima tessera è arrivata a Odoo, quando era troppo tardi per un messaggio. Il valore torna a zero non appena una tessera arriva in tempo."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__attempts
 msgid "How many times handling this request was tried again after it failed."
 msgstr "Il numero di volte in cui si è tentato di nuovo di elaborare questa richiesta dopo che non era riuscita."
@@ -6099,6 +6190,8 @@ msgstr "Errore I2C"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__id
@@ -6674,6 +6767,7 @@ msgstr "Funzionalità principali:"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__kind
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__kind
 msgid "Kind"
 msgstr "Tipo"
 
@@ -6709,9 +6803,19 @@ msgid "Kpi Hr Rfid System Value"
 msgstr "Valore KPI Sistema HR RFID"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__lang
+msgid "Language"
+msgstr "Lingua"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_search
 msgid "Last 7 days"
 msgstr "Ultimi 7 giorni"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__late_by
+msgid "Last Card Came Late By (Seconds)"
+msgstr "Ritardo dell'ultima tessera (secondi)"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__last_ip
@@ -6732,6 +6836,11 @@ msgstr "Numero dell'ultima connessione verificata"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_seen
 msgid "Last Real-time Activity"
 msgstr "Ultima attività in tempo reale"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__announced_at
+msgid "Last Reported"
+msgstr "Ultima segnalazione"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__last_f0_read
@@ -6780,6 +6889,8 @@ msgstr "Ultimo Aggiornamento"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__write_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__write_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__write_uid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__write_uid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__write_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__write_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__write_uid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__write_uid
@@ -6830,6 +6941,8 @@ msgstr "Ultimo Aggiornamento da"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__write_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__write_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__write_date
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__write_date
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__write_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__write_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__write_date
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery__write_date
@@ -7046,6 +7159,11 @@ msgid "Logout on Exit"
 msgstr "Disconnetti all'Uscita"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__text_max
+msgid "Longest Text (Bytes)"
+msgstr "Lunghezza massima del testo (byte)"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__lost
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
@@ -7231,6 +7349,11 @@ msgid "Message Delivery error"
 msgstr "Errore di consegna messaggio"
 
 #. module: hr_rfid
+#: model:ir.model,name:hr_rfid.model_hr_rfid_screen_message
+msgid "Message on a Screen Next to a Door"
+msgstr "Messaggio su uno schermo accanto a una porta"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__message_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card__message_ids
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_card_type__message_ids
@@ -7279,6 +7402,7 @@ msgstr "La modalità è in attesa di invio"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__webstack_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__webstack_id
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__webstack_id
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__webstack_id
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_exchange_view_search
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_command_view_search
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_sys_ev_view_search
@@ -7452,6 +7576,7 @@ msgstr "Scadenza Mia Attività"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_system__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_event_user__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__name
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_time_schedule__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__name
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_discovery_row__name
@@ -7531,6 +7656,11 @@ msgid "Next Activity Type"
 msgstr "Tipo Prossima Attività"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__reader_ids
+msgid "Next to Readers"
+msgstr "Accanto ai lettori"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
 msgid "No Alarm"
 msgstr "Nessun allarme"
@@ -7541,6 +7671,11 @@ msgstr "Nessun allarme"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_door__alarm_state__no_alarm
 msgid "No Alarm functionality"
 msgstr "Nessuna funzionalità di allarme"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__no_answer
+msgid "No Answer From the Module"
+msgstr "Nessuna risposta dal modulo"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__10
@@ -7561,6 +7696,11 @@ msgstr "Nessun Errore"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__20
 msgid "No Response from controller (WebSDK)"
 msgstr "Nessuna risposta dal controller (WebSDK)"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__no_screen
+msgid "No Screen"
+msgstr "Nessuno schermo"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_acc_gr_contact_rel_action
@@ -7704,6 +7844,11 @@ msgid "No working time has been defined yet. Create one before granting access t
 msgstr "Non è stato ancora definito alcun orario di lavoro. Creane uno prima di concedere l'accesso alle porte."
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__timeout
+msgid "Nobody Answered"
+msgstr "Nessuno ha risposto"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
 msgid "Nobody was let in for a scan more than %s minutes old. Check the clock of the module: when it is behind, no code opens the door."
@@ -7807,6 +7952,7 @@ msgstr "Notifica Partner"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_ts_line__number
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_door__number
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_reader__number
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__number
 msgid "Number"
 msgstr "Numero"
 
@@ -9427,6 +9573,11 @@ msgid "Refused Since"
 msgstr "Rifiutati dal"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__insecure
+msgid "Refused Without Encryption"
+msgstr "Rifiutato senza crittografia"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/onboarding_onboarding_step.py:0
 msgid "Register Card"
@@ -9628,6 +9779,11 @@ msgstr ""
 "In questo modo il controller esistente nel modulo di destinazione viene rimosso. Se il modulo di destinazione ha già una porta con codice a barre, viene rimosso anche l'accesso concesso a tale porta, e la porta del modulo di origine ne prende il posto."
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__replaced
+msgid "Replaced by a Newer One"
+msgstr "Sostituito da uno più recente"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_replace_wiz_view_form
 msgid "Replacement Wizard"
 msgstr "Procedura Guidata di Sostituzione"
@@ -9798,6 +9954,33 @@ msgstr "Scansionato il"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__scan_ids
 msgid "Scans"
 msgstr "Scansioni"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__screen_id
+msgid "Screen"
+msgstr "Schermo"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
+msgid "Screen %(number)s"
+msgstr "Schermo %(number)s"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_screen.py:0
+msgid "Screen %(screen)s can stand only next to readers of its own module. Remove the readers of another module."
+msgstr "Lo schermo %(screen)s può stare solo accanto ai lettori del proprio modulo. Rimuovere i lettori di un altro modulo."
+
+#. module: hr_rfid
+#: model:ir.model,name:hr_rfid.model_hr_rfid_screen
+msgid "Screen Next to a Door"
+msgstr "Schermo accanto a una porta"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__show_s
+msgid "Seconds on the Screen"
+msgstr "Secondi sullo schermo"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_key_state
@@ -10012,6 +10195,11 @@ msgstr "Numero Sensore"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__sensor_ids
 msgid "Sensors"
 msgstr "Sensori"
+
+#. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__sent
+msgid "Sent"
+msgstr "Inviata"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_command__sent_at
@@ -10256,6 +10444,11 @@ msgid "Show all"
 msgstr "Mostra tutti"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__shown
+msgid "Shown"
+msgstr "Mostrato"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_th_form_view
 msgid "Showroom"
 msgstr "Showroom"
@@ -10432,6 +10625,7 @@ msgstr "Ora di inizio per questo periodo di accesso. Inserire in formato 24 ore 
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__state
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm_group__state
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_emergency_group__state
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__state
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_exchange_view_search
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_search
 msgid "State"
@@ -10788,6 +10982,11 @@ msgid "Test module connection"
 msgstr "Verifica connessione modulo"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__text
+msgid "Text"
+msgstr "Testo"
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The 24 V supply is low"
@@ -10990,6 +11189,11 @@ msgstr "La linea di ingresso/uscita allarme che ha attivato questo evento. Utili
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid "The alarm lines were not switched: the controller did not carry it out. Check the connection, open the IO table, set Out8 of the row \"On Delay\" again and save."
 msgstr "Le linee di allarme non sono state commutate: il controller non ha eseguito l'operazione. Controllare il collegamento, aprire la Tabella I/O, impostare di nuovo Uscita8 della riga \"Ritardo Accensione\" e salvare."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__alphabets
+msgid "The alphabets the screen can write, as the module names them. For information."
+msgstr "Gli alfabeti che lo schermo è in grado di scrivere, con i nomi indicati dal modulo. A scopo informativo."
 
 #. module: hr_rfid
 #. odoo-python
@@ -11214,6 +11418,11 @@ msgstr "Il comando non è stato eseguito"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__webstack_id
 msgid "The communication module (webstack) that connects to the physical controller. This module acts as a bridge between the system and the RFID hardware."
 msgstr "Il modulo di comunicazione (webstack) che si connette al controller fisico. Questo modulo funge da ponte tra il sistema e l'hardware RFID."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__company_id
+msgid "The company of the module."
+msgstr "L'azienda del modulo."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__company_id
@@ -11620,6 +11829,17 @@ msgid "The intervals for day %d are overlapping"
 msgstr "Gli intervalli per il giorno %d si sovrappongono"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__lang
+msgid "The language of the words the screen itself puts around the message."
+msgstr "La lingua delle parole che lo schermo stesso aggiunge attorno al messaggio."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_screen.py:0
+msgid "The last card came %(seconds)s seconds after its own time, too late for a message. Check the clock of the controller, unless the module was out of touch."
+msgstr "L'ultima tessera è arrivata %(seconds)s secondi dopo il proprio orario, troppo tardi per un messaggio. Controllare l'orologio del controller, a meno che il modulo non fosse irraggiungibile."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
 "The last door of this controller stays closed when the emergency input is on or a duress code\n"
@@ -11643,6 +11863,11 @@ msgid "The last door of this controller stays closed when the emergency input is
 msgstr "L'ultima porta di questo controller rimane chiusa quando l'ingresso di emergenza è attivo o viene inserito un codice di coercizione. Aprire il controller e premere \"Correggere la tabella I/O\"."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__until
+msgid "The latest moment at which the message may come out on the screen."
+msgstr "L'ultimo momento in cui il messaggio può apparire sullo schermo."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/res_company.py:0
 msgid "The life time of events is a number of days. Enter 0 to keep all events."
@@ -11653,6 +11878,11 @@ msgstr "La durata degli eventi è un numero di giorni. Inserire 0 per conservare
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The line of the siren changed: %(state)s"
 msgstr "La linea della sirena è cambiata: %(state)s"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__text_max
+msgid "The longest message the screen takes, as the module says. A Cyrillic or Greek letter takes two bytes. A longer message is not sent."
+msgstr "Il messaggio più lungo accettato dallo schermo, secondo quanto indicato dal modulo. Una lettera cirillica o greca occupa due byte. Un messaggio più lungo non viene inviato."
 
 #. module: hr_rfid
 #. odoo-python
@@ -11670,6 +11900,11 @@ msgstr "L'alimentazione di rete è mancata"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__can_dual_person_mode
 msgid "The model and the firmware of this controller can open a door only for two persons together. Computed from the two; Dual Person Mode is offered only then."
 msgstr "Il modello e il firmware di questo controller consentono di aprire una porta solo per due persone insieme. Calcolato in base a questi due elementi; la Modalità Due Persone viene proposta solo in questo caso."
+
+#. module: hr_rfid
+#: model:ir.model.constraint,message:hr_rfid.constraint_hr_rfid_screen_number_uniq
+msgid "The module already has a screen with this number."
+msgstr "Il modulo ha già uno schermo con questo numero."
 
 #. module: hr_rfid
 #. odoo-python
@@ -11793,6 +12028,28 @@ msgid "The module reported a change of its inputs or outputs that Odoo could not
 msgstr "Il modulo ha comunicato una modifica dei propri ingressi o uscite che Odoo non è riuscito a leggere."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
+msgid "The module reported what became of a message on its screen, and Odoo could not read it."
+msgstr "Il modulo ha comunicato l'esito di un messaggio sul proprio schermo e Odoo non è riuscito a leggerlo."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
+msgid "The module says it has a screen that Odoo cannot read, so nothing is shown on it. Check whether there is newer firmware for the module."
+msgstr "Il modulo comunica di avere uno schermo che Odoo non riesce a leggere, quindi su di esso non viene mostrato nulla. Verificare se è disponibile un firmware più recente per il modulo."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__has_screens
+msgid "The module says that it has at least one screen. Kept on the module, so that a passage at a module without a screen asks nothing about screens."
+msgstr "Il modulo comunica di avere almeno uno schermo. Il dato è memorizzato sul modulo, affinché un passaggio presso un modulo senza schermo non comporti alcuna verifica sugli schermi."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__announced
+msgid "The module says that the screen is there. When it stops saying so, the screen is missing: it gets no messages and keeps its settings."
+msgstr "Il modulo comunica che lo schermo è presente. Quando smette di comunicarlo, lo schermo risulta mancante: non riceve messaggi e conserva le proprie impostazioni."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__body_is_latin1
 msgid "The module sent characters that are not UTF-8 text; they were read as Latin-1."
 msgstr "Il modulo ha inviato caratteri che non sono testo UTF-8; sono stati letti come Latin-1."
@@ -11806,6 +12063,11 @@ msgstr "Il modulo che ha inviato l'evento."
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__webstack_id
 msgid "The module that sent the request."
 msgstr "Il modulo che ha inviato la richiesta."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__webstack_id
+msgid "The module the screen is connected to. It says by itself that it has a screen."
+msgstr "Il modulo a cui è collegato lo schermo. È il modulo stesso a comunicare di avere uno schermo."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_cloud_validation
@@ -11909,6 +12171,11 @@ msgid "The number of the type said by the device at this address that is not man
 msgstr "Il numero del tipo dichiarato dal dispositivo a questo indirizzo che non è gestito da Odoo. I suoi eventi vengono letti in base a tale numero. Vuoto per un controller gestito."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__number
+msgid "The number the module gives to the screen."
+msgstr "Il numero che il modulo assegna allo schermo."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "The panel reported a change, and the module does not say of what. Look at the panel."
@@ -12002,6 +12269,11 @@ msgid "The reader mode was changed here before the controller reported its reade
 msgstr "La modalità lettore è stata modificata qui prima che il controller comunicasse l'impostazione della pianificazione del lettore. La modalità viene inviata non appena il controller la comunica, in modo da mantenere la pianificazione impostata sul controller."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__reader_ids
+msgid "The readers the screen stands next to. Only a card at one of them brings a message to the screen; without a reader it shows nothing from Odoo."
+msgstr "I lettori accanto ai quali si trova lo schermo. Solo una tessera presentata a uno di essi fa apparire un messaggio sullo schermo; senza un lettore lo schermo non mostra nulla proveniente da Odoo."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__endpoint_id
 msgid "The real-time connection of the module, found by its serial number. A device that is also an IoT gateway shares this one connection."
 msgstr "La connessione in tempo reale del modulo, individuata tramite il suo numero di serie. Un dispositivo che è anche un gateway IoT condivide questa unica connessione."
@@ -12074,6 +12346,11 @@ msgstr "Le righe che aprono l'ultima porta in caso di emergenza sono state invia
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__scan_ids
 msgid "The scans this request carried."
 msgstr "Le scansioni contenute in questa richiesta."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__screen_id
+msgid "The screen the message was meant for."
+msgstr "Lo schermo a cui era destinato il messaggio."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12669,6 +12946,11 @@ msgid "Todo Check communication or contact with support team"
 msgstr "Attività: Verificare la comunicazione o contattare il team di supporto"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__late
+msgid "Too Late to Be Shown"
+msgstr "Troppo tardi per essere mostrato"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_res_partner__partner_event_count
 #: model:ir.model.fields,field_description:hr_rfid.field_res_users__partner_event_count
 msgid "Total Events"
@@ -12928,6 +13210,11 @@ msgstr "Sbloccato"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_open_connection
 msgid "Unprotected Connection"
 msgstr "Connessione non protetta"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen_message__until
+msgid "Until"
+msgstr "Fino a"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
@@ -13190,6 +13477,11 @@ msgid "Waiting for Approval"
 msgstr "In attesa di approvazione"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__waiting
+msgid "Waiting for the Module"
+msgstr "In attesa del modulo"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_scan__state__decided
 msgid "Waiting for the module"
 msgstr "In attesa del modulo"
@@ -13343,6 +13635,11 @@ msgid "What To Do"
 msgstr "Cosa Fare"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__state
+msgid "What became of the message. Shown means that it stood on the screen long enough to be read."
+msgstr "L'esito del messaggio. «Mostrato» significa che è rimasto sullo schermo abbastanza a lungo da essere letto."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__validator_type
 msgid "What the code stands for. Access card: the 8 characters printed on a barcode or QR card, checked against the access rights of its holder."
 msgstr "Che cosa rappresenta il codice. Tessera di accesso: gli 8 caratteri stampati su una tessera con codice a barre o QR, verificati in base ai diritti di accesso del titolare."
@@ -13353,9 +13650,20 @@ msgid "What the event is: its code, reader, card and extra data. Two passages in
 msgstr "Che cos'è l'evento: il suo codice, il lettore, la tessera e i dati aggiuntivi. Due passaggi nello stesso secondo occupano la stessa posizione nella memoria del controller quando il primo viene letto e cancellato prima che arrivi il secondo; questo valore li distingue. \"-\" per una presa in carico conservata senza di esso. Per ciò che il modulo comunica su se stesso: il tipo di messaggio e il suo numero."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__kind
+msgid "What the message was about, as named by the module that composed it."
+msgstr "L'argomento del messaggio, con il nome indicato dal modulo che lo ha composto."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__fw_type
 msgid "What the module itself made of the code when it read it. A code it could not check on its own is asked of Odoo."
 msgstr "Il risultato ottenuto dal modulo stesso alla lettura del codice. Un codice che non può verificare autonomamente viene richiesto a Odoo."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
+msgid "What the module says of its screens could not be kept. The log of the server says why."
+msgstr "Non è stato possibile memorizzare ciò che il modulo comunica sui propri schermi. Il log del server ne indica il motivo."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__reply
@@ -13383,6 +13691,11 @@ msgid "What the request carried: a scan somebody is waiting for, old scans from 
 msgstr "Il contenuto della richiesta: una scansione per la quale qualcuno è in attesa, scansioni vecchie dalla memoria del modulo, oppure la comunicazione del modulo su come ha eseguito le nostre risposte. Altro: un errore segnalato dal modulo o una richiesta non ancora elaborata."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__text
+msgid "What the screen has to show. It is deleted as soon as the message has ended."
+msgstr "Ciò che lo schermo deve mostrare. Viene eliminato non appena il messaggio è terminato."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_validator__name
 msgid "What this validator checks, for example \"Access cards\"."
 msgstr "Che cosa verifica questo validatore, ad esempio \"Tessere di accesso\"."
@@ -13408,6 +13721,11 @@ msgstr "Quando"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__decided_at
 msgid "When Odoo gave its answer."
 msgstr "Quando Odoo ha dato la sua risposta."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__ended_at
+msgid "When Odoo learned what became of the message. Empty while it is on its way."
+msgstr "Il momento in cui Odoo ha appreso l'esito del messaggio. Vuoto finché il messaggio è in transito."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__alarm_sensor_events
@@ -13463,6 +13781,11 @@ msgid "When the first message with a wrong key of the current count came."
 msgstr "Quando è arrivato il primo messaggio con una chiave errata del conteggio attuale."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__announced_at
+msgid "When the module last said that it has this screen. A module connected in real time says it only when it connects."
+msgstr "L'ultimo momento in cui il modulo ha comunicato di avere questo schermo. Un modulo connesso in tempo reale lo comunica solo quando si connette."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_reported_at
 msgid "When the module last told the state of its own inputs and outputs. Empty for a module that never did."
 msgstr "Quando il modulo ha comunicato l'ultima volta lo stato dei propri ingressi e uscite. Vuoto per un modulo che non lo ha mai fatto."
@@ -13499,6 +13822,11 @@ msgstr "Dove"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "Where on the module's page"
 msgstr "Dove nella pagina del modulo"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__name
+msgid "Where the screen is, in the words of the people who look after the site."
+msgstr "La posizione dello schermo, descritta con le parole di chi gestisce il sito."
 
 #. module: hr_rfid
 #. odoo-python
@@ -13566,9 +13894,19 @@ msgid "Why a card that was working no longer works. By hand: somebody stopped it
 msgstr "Il motivo per cui una tessera che funzionava non funziona più. A mano: qualcuno l'ha fermata e torna a funzionare solo se viene attivata o se riceve nuove date. Con il titolare: la persona è stata archiviata e la tessera torna a funzionare quando la persona viene ripristinata. Vuoto quando la tessera funziona, è in attesa delle sue date o è disattivata solo perché smarrita."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__why_empty
+msgid "Why the Screen Is Empty"
+msgstr "Perché lo schermo è vuoto"
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__reason
 msgid "Why the code was refused. Unknown code: no validator recognised it. No holder: the card is given to nobody. Does not open this door now: check the access groups of the person, the time schedule, the expiry and the visits left. Empty for a code that was let in and for an old scan."
 msgstr "Il motivo per cui il codice è stato rifiutato. Codice sconosciuto: nessun validatore lo ha riconosciuto. Nessun titolare: la tessera non è assegnata a nessuno. Non apre questa porta in questo momento: controllare i gruppi di accesso della persona, la pianificazione oraria, la scadenza e le visite rimanenti. Vuoto per un codice ammesso e per una scansione vecchia."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__why_empty
+msgid "Why the last card brought nothing to the screen. Empty when it came in time. Computed from how late the last card came."
+msgstr "Il motivo per cui l'ultima tessera non ha fatto apparire nulla sullo schermo. Vuoto quando la tessera è arrivata in tempo. Calcolato in base al ritardo con cui è arrivata l'ultima tessera."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_refused

@@ -86,6 +86,18 @@
             <field name="priority">10</field>
         </record>
 
+        <!-- Screens next to the doors: a message the module never told the end
+             of is ended here, and its text goes with it. -->
+        <record id="hr_rfid_screen_message_cron" model="ir.cron" forcecreate="True">
+            <field name="name">HR RFID: Screen messages without an answer</field>
+            <field name="model_id" ref="model_hr_rfid_screen_message"/>
+            <field name="code">model._cron_end_unanswered()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">minutes</field>
+            <field name="priority">10</field>
+        </record>
+
         <!-- Barcode endpoint: handle again the requests that failed. -->
         <record id="hr_rfid_barcode_reprocess_cron" model="ir.cron">
             <field name="name">HR RFID: Barcode requests handled again</field>

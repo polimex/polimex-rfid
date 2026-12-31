@@ -3016,6 +3016,9 @@ class HrRfidController(models.Model):
             'error_description': str,
             'input_js': str Input JSON
         }
+        Return the events.
         '''
+        events = self.env['hr.rfid.event.system']
         for ctrl in self:
-            ctrl.webstack_id.report_sys_ev(description, post_data, ctrl, sys_ev_dict)
+            events += ctrl.webstack_id.report_sys_ev(description, post_data, ctrl, sys_ev_dict)
+        return events

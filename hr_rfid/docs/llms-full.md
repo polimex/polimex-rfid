@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.33
+module_version: 19.0.2.38.34
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-31'
-source_digest: sha256:d510b46f87ccbc0551ec3f3abb6f3b3662fe4b7447ad39b7a060090983a35525
+source_digest: sha256:cab29f67e83bed8dd3d96cb6b8c64017c6eb8425c628c1018815420049de9228
 depends:
 - hr
 - contacts
@@ -57,11 +57,11 @@ installable: true
 application: true
 auto_install: false
 counts:
-  models: 67
+  models: 71
   views: 110
-  access_rules: 82
-  record_rules: 44
-  crons: 10
+  access_rules: 85
+  record_rules: 46
+  crons: 11
   images: 8
 images:
 - path: static/description/icon.png
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.33
+# RFID Access Control - `hr_rfid` v19.0.2.38.34
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.33`
+- **Version**: `19.0.2.38.34`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -475,6 +475,10 @@ card.add_to_controllers()
 #### Emergency open all doors
 access_group.emergency_open()
 ```
+
+###### Messages on a Screen Next to a Door
+
+A module that says it has a screen gets a record (`hr.rfid.screen`), and a person chooses the readers it stands next to. What the screen shows is decided by a module on top of this one; without such a module nothing is sent. That module overrides, on `hr.rfid.webstack`, `_screens_are_welcome()` to return True, and `_screen_say_after_event(screen, event)` to return nothing or a dict with `text`, `kind`, `show_s` (3 to 60 seconds) and `lang`; it is called right after a card is used at one of the readers, and an error in it never changes what is recorded. A text longer than `screen.text_max` bytes is refused and not cut: `screen._text_that_fits(compose, variable)` shortens only the variable part, such as the name of a door. A message without a passage is sent with `screen._say(...)`. When a message has ended, `_on_ended()` is called on its record (`hr.rfid.screen.message`), with what became of it in `state`; the text is already deleted then. It is called once: an error in it is logged and told in the system events of the module, and the message stays ended. When the last card came too late for a message, `why_empty` on the screen says so until a card comes in time. A card at a vending machine is not asked about.
 
 ##### 🐛 Troubleshooting
 
@@ -2126,6 +2130,66 @@ Python class `RFIDNotification` in `models/hr_rfid_notification.py:11`.  Model. 
 - **`check_recipients(self)`** - decorators: `@api.constrains`
   - effects: `raise:UserError`
 
+### `hr.rfid.screen` <a id='model-hr-rfid-screen'></a>
+Python class `HrRfidScreen` in `models/hr_rfid_screen.py:46`.  Model.  Description: *Screen Next to a Door*.  Default order: `webstack_id, number`.
+
+#### Fields
+
+| Name | Type | Label | Required | Store | Help |
+|---|---|---|---|---|---|
+| `name` | Char | Name | ✓ | ✓ | Where the screen is, in the words of the people who look after the site. |
+| `active` | Boolean | Active |  | ✓ | An archived screen gets no messages from Odoo. |
+| `webstack_id` | Many2one → \`hr.rfid.webstack\` | Module | ✓ | ✓ | The module the screen is connected to. It says by itself that it has a screen. |
+| `company_id` | Many2one | *from webstack_id.company_id* |  | - | The company of the module. |
+| `number` | Integer | Number | ✓ | ✓ | The number the module gives to the screen. |
+| `reader_ids` | Many2many → \`hr.rfid.reader\` | Next to Readers |  | ✓ | The readers the screen stands next to. Only a card at one of them brings a message to the screen; without a reader it shows nothing from Odoo. |
+| `text_max` | Integer | Longest Text (Bytes) |  | ✓ | The longest message the screen takes, as the module says. A Cyrillic or Greek letter takes two bytes. A longer message is not sent. |
+| `alphabets` | Char | Alphabets |  | ✓ | The alphabets the screen can write, as the module names them. For information. |
+| `announced` | Boolean | Connected |  | ✓ | The module says that the screen is there. When it stops saying so, the screen is missing: it gets no messages and keeps its settings. |
+| `announced_at` | Datetime | Last Reported |  | ✓ | When the module last said that it has this screen. A module connected in real time says it only when it connects. |
+| `late_by` | Integer | Last Card Came Late By (Seconds) |  | ✓ | How many seconds after its own time the last card reached Odoo, when that was too late for a message. Zero as soon as a card comes in time. |
+| `why_empty` | Char | Why the Screen Is Empty |  | - | Why the last card brought nothing to the screen. Empty when it came in time. Computed from how late the last card came. |
+
+#### Notable methods
+
+- **`_compute_why_empty(self)`** - decorators: `@api.depends`, `@api.depends_context`
+- **`_check_readers_of_the_module(self)`** - decorators: `@api.constrains`
+  - effects: `raise:ValidationError`
+- **`_good_until(self, happened_at)`** - decorators: `@api.model`
+  - The latest moment for a message about what happened then. A controller whose clock runs ahead does not keep the message longer.
+
+### `hr.rfid.screen.message` <a id='model-hr-rfid-screen-message'></a>
+Python class `HrRfidScreenMessage` in `models/hr_rfid_screen.py:244`.  Model.  Description: *Message on a Screen Next to a Door*.  Default order: `id desc`.
+
+#### Fields
+
+| Name | Type | Label | Required | Store | Help |
+|---|---|---|---|---|---|
+| `screen_id` | Many2one → \`hr.rfid.screen\` | Screen | ✓ | ✓ | The screen the message was meant for. |
+| `kind` | Char | Kind | ✓ | ✓ | What the message was about, as named by the module that composed it. |
+| `text` | Char | Text |  | ✓ | What the screen has to show. It is deleted as soon as the message has ended. |
+| `show_s` | Integer | Seconds on the Screen |  | ✓ | For how long the message stands on the screen. |
+| `lang` | Char | Language |  | ✓ | The language of the words the screen itself puts around the message. |
+| `until` | Datetime | Until | ✓ | ✓ | The latest moment at which the message may come out on the screen. |
+| `state` | Selection | State | ✓ | ✓ | What became of the message. Shown means that it stood on the screen long enough to be read. |
+| `ended_at` | Datetime | Ended At |  | ✓ | When Odoo learned what became of the message. Empty while it is on its way. |
+
+#### Notable methods
+
+- **`_cron_end_unanswered(self)`** - decorators: `@api.model`
+  - End the messages nobody told us about: one that never went out is too late, one that did has no answer.
+
+### `hr.rfid.ctrl` <a id='model-hr-rfid-ctrl'></a>
+Python class `HrRfidCtrlScreen` in `models/hr_rfid_screen.py:392`.  Model.  Inherits: `hr.rfid.ctrl`.
+
+#### Notable methods
+
+- **`write(self, vals)`** - decorators: -
+  - A controller moved to another module leaves the screens of the old one: a screen shows only what happens at its own module.
+  - super-split (super `write`): pre=- · post=`with_context`
+  - effects: `with_context`
+  - touches: `hr.rfid.screen`
+
 ### `res.config.settings` <a id='model-res-config-settings'></a>
 Python class `ResConfigSettings` in `models/hr_rfid_settings.py:4`.  TransientModel (wizard).  Inherits: `res.config.settings`.
 
@@ -2345,6 +2409,27 @@ Python class `HrRfidWebstackReplaceWiz` in `models/hr_rfid_webstack_replace_wiz.
 - **`confirm_transfer(self)`** - decorators: -
   - effects: `message_post`, `raise:ValidationError`, `sudo`
   - touches: `hr.rfid.command`, `ir.config_parameter`
+
+### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
+Python class `HrRfidWebstackScreen` in `models/hr_rfid_webstack_screen.py:54`.  Model.  Inherits: `hr.rfid.webstack`.
+
+#### Fields
+
+| Name | Type | Label | Required | Store | Help |
+|---|---|---|---|---|---|
+| `has_screens` | Boolean | Has Screens |  | ✓ | The module says that it has at least one screen. Kept on the module, so that a passage at a module without a screen asks nothing about screens. |
+
+#### Notable methods
+
+- **`_screens_are_welcome(self)`** - decorators: `@api.model`
+  - Whether the modules are told that Odoo talks to their screens. Nothing here has anything to say, so they are not.
+- **`_screens_said(self, message)`** - decorators: `@api.model`
+  - What a heartbeat or a hello says of the screens, as it came.
+- **`_screens_in(self, message)`** - decorators: `@api.model`
+  - The screens a heartbeat or a hello speaks of, by number. What cannot be read is passed over: a heartbeat is still one.
+- **`_screen_alphabets(self, names)`** - decorators: `@api.model`
+- **`parse_heartbeat(self, post_data)`** - decorators: `@api.private`
+  - calls `super() `parse_heartbeat``
 
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
 Python class `HrRfidWebstackWs` in `models/hr_rfid_webstack_ws.py:57`.  Model.  Inherits: `hr.rfid.webstack`, `polimex.ws.mixin`.
@@ -2620,8 +2705,8 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `controllers/main.py`
 
-- **`BARCODE_BODY_MAX_BYTES`** *(expression)* = `128 * 1024`  - line 26
-- **`BARCODE_MAX_ITEMS`** *(scalar)* = `100`  - line 27
+- **`BARCODE_BODY_MAX_BYTES`** *(expression)* = `128 * 1024`  - line 27
+- **`BARCODE_MAX_ITEMS`** *(scalar)* = `100`  - line 28
 
 ### `controllers/polimex.py`
 
@@ -2637,82 +2722,83 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`MODULE_NOT_ACCEPTED_HTTP_STATUS`** *(scalar)* = `403`  - line 50
 - **`MODULE_KEY`** *(expression)* = `re.compile('[0-9A-Fa-f]{4}')`  - line 55
 - **`UNPROVISIONED_MODULE_KEY`** *(scalar)* = `'0000'`  - line 56
-- **`EVENT_ASKS_THE_SERVER`** *(scalar)* = `64`  - line 60
-- **`ROUTINE_COMMANDS`** *(collection)* = `('D7', 'B3')`  - line 64
-- **`HOW_MANY_CARDS`** *(scalar)* = `'000000000000'`  - line 66
-- **`ERROR_NO_ANSWER`** *(scalar)* = `'30'`  - line 69
-- **`ERROR_NOT_SENT`** *(scalar)* = `'32'`  - line 72
-- **`ERROR_NOT_BUILT`** *(scalar)* = `'4'`  - line 75
-- **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 76
-- **`ERROR_ANSWER_DAMAGED`** *(scalar)* = `'22'`  - line 80
-- **`ERROR_LINE_WRITES_FIRMWARE`** *(scalar)* = `'15'`  - line 85
-- **`ERROR_LINE_IS_BRIDGED`** *(scalar)* = `'23'`  - line 86
-- **`ERRORS_LINE_TAKEN`** *(collection)* = `(ERROR_LINE_WRITES_FIRMWARE, ERROR_LINE_IS_BRIDGED)`  - line 87
-- **`ERROR_NO_ROOM`** *(scalar)* = `'24'`  - line 90
-- **`LINE_TAKEN_PAUSE_S`** *(scalar)* = `60`  - line 92
-- **`ERROR_ANSWER_NOT_KEPT`** *(scalar)* = `'95'`  - line 99
-- **`READS_THAT_BRING_DATA`** *(collection)* = `('F0', 'F2', 'F3', 'F4', 'F6', 'F9', 'FB', 'FF', 'B3')`  - line 102
-- **`ERRORS_OUTCOME_UNKNOWN`** *(collection)* = `(ERROR_NO_ANSWER, ERROR_CONTROLLER_SILENT, ERROR_ANSWER_DAMAGED, ERROR_ANSWER_NOT_KEPT)`  - line 104
-- **`ERROR_LOGIN_REFUSED`** *(scalar)* = `'401'`  - line 108
-- **`MODULE_HAS_NO_PASSWORD`** *(scalar)* = `103`  - line 111
-- **`OUTPUT_STAYS_ON_AT_99_HW_VERSIONS`** *(collection)* = `('6', '8', '12')`  - line 155
-- **`OUTPUT_STAYS_ON`** *(scalar)* = `99`  - line 156
-- **`OUTPUT_TURNS_OVER`** *(scalar)* = `98`  - line 157
-- **`OUTPUT_LONGEST`** *(scalar)* = `255`  - line 158
-- **`OUTPUT_KEEPS_COUNTING_HW_VERSIONS`** *(collection)* = `('10', '11', '14', '17')`  - line 162
-- **`TURNSTILE_HW_VERSION`** *(scalar)* = `'9'`  - line 165
-- **`EMERGENCY_INPUT_BY_HW_VERSION`** *(collection)* = `{'9': (9, 747), '10': (10, 747), '11': (5, 746), '17': (9, 746)}`  - line 169
-- **`EMERGENCY_OUTPUT`** *(scalar)* = `99`  - line 172
-- **`EMERGENCY_FROM_ODOO_INPUT`** *(scalar)* = `14`  - line 173
-- **`EMERGENCY_COMMAND_START`** *(expression)* = `'%02X' % EMERGENCY_OUTPUT`  - line 175
-- **`NO_EMERGENCY_HW_VERSIONS`** *(collection)* = `('12',)`  - line 179
-- **`EMERGENCY_WAITS_S`** *(scalar)* = `60`  - line 182
-- **`RELAY_EMERGENCY_SINCE_BY_HW_VERSION`** *(collection)* = `{'31': 747}`  - line 188
-- **`RELAY_EMERGENCY_UNUSED_BYTES`** *(expression)* = `'00' * 12`  - line 189
-- **`RELAY_MODE_EMERGENCY_END_LIKE_START`** *(scalar)* = `2`  - line 192
-- **`EMERGENCY_END_TOLD_SINCE_BY_HW_VERSION`** *(collection)* = `{'6': 741, '8': 741, '10': 742, '11': 742, '17': 742, '22': 744, '31': 747}`  - line 198
-- **`CARDS_IN_A_PORTION`** *(scalar)* = `200`  - line 202
-- **`INPUTS_IN_A_MASK_BYTE`** *(scalar)* = `7`  - line 205
-- **`INPUT_MASK_BYTES`** *(scalar)* = `2`  - line 206
-- **`TURNSTILE_COUNTING_OUTPUT`** *(scalar)* = `3`  - line 207
-- **`ALARM_STATE_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('10', '14')`  - line 211
-- **`ALARM_STATE_IO_LINES`** *(collection)* = `(27, 28)`  - line 212
-- **`ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('14',)`  - line 215
-- **`ALARM_LINES_IO_LINE`** *(scalar)* = `27`  - line 216
-- **`ROWS_LEAVING_A_DOOR_CLOSED`** *(collection)* = `{(17, 2): {1: '0000000000000303', 19: '0000000000006363'}, (17, 3): {1: '0000000000030303', 19: '0000000000636363'}}`  - line 222
-- **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 228
-- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 231
-- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 248
-- **`NO_OUTPUT_SCHEDULES_HW_VERSIONS`** *(collection)* = `(*VENDING_HW_VERSIONS, '25', '12')`  - line 253
-- **`OUTPUTS_WITH_SCHEDULE`** *(scalar)* = `8`  - line 255
-- **`HOTEL_HW_VERSIONS`** *(collection)* = `('13', '14')`  - line 261
-- **`INTERLOCK_MODE_BY_HW_VERSION`** *(collection)* = `{'10': 4, '11': 2, '17': 4}`  - line 266
-- **`NEW_CONTROLLER_NAME`** *(scalar)* = `'Controller'`  - line 268
-- **`FIRE_PANEL_HW_VERSION`** *(scalar)* = `'18'`  - line 270
-- **`FIRE_PANEL_EVENTS`** *(collection)* = `(20, 31, 39, 40)`  - line 271
-- **`NOT_MANAGED_HW_VERSIONS`** *(collection)* = `(FIRE_PANEL_HW_VERSION, '23', '24', '26', '34', '35')`  - line 274
-- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 281
-- **`RELAY_DUAL_PERSON_SINCE_BY_HW_VERSION`** *(collection)* = `{'31': 752}`  - line 284
-- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 293
-- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 300
-- **`WORKING_CARD_SCHEDULE_MAX`** *(collection)* = `{'9': 8, '11': 8, '13': 8}`  - line 305
-- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 316
-- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 317
-- **`TS_HOURS_LENGTH`** *(expression)* = `8 * 4 * 8`  - line 320
-- **`TS_HOLIDAY_ROW`** *(scalar)* = `7`  - line 321
-- **`HOLIDAY_LIST_NUMBER`** *(scalar)* = `8`  - line 326
-- **`HOLIDAYS_IN_A_LIST`** *(scalar)* = `32`  - line 327
-- **`NO_HOLIDAYS_HW_VERSIONS`** *(collection)* = `('12',)`  - line 329
-- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 338
-- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 339
-- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 340
-- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 344
-- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 345
-- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 838
-- **`TEMPERATURE_LIMITS_SIZE`** *(scalar)* = `7`  - line 928
-- **`TEMPERATURE_LIMITS_WITH_HUMIDITY`** *(scalar)* = `10`  - line 929
-- **`TEMPERATURE_LIMITS_SIZES`** *(collection)* = `(TEMPERATURE_LIMITS_SIZE, TEMPERATURE_LIMITS_WITH_HUMIDITY, 11, 12)`  - line 930
-- **`TEMPERATURE_LIMITS_SIZE_SINCE`** *(collection)* = `((747, 12), (745, 11))`  - line 933
+- **`NO_CARD`** *(scalar)* = `'0000000000'`  - line 58
+- **`EVENT_ASKS_THE_SERVER`** *(scalar)* = `64`  - line 62
+- **`ROUTINE_COMMANDS`** *(collection)* = `('D7', 'B3')`  - line 66
+- **`HOW_MANY_CARDS`** *(scalar)* = `'000000000000'`  - line 68
+- **`ERROR_NO_ANSWER`** *(scalar)* = `'30'`  - line 71
+- **`ERROR_NOT_SENT`** *(scalar)* = `'32'`  - line 74
+- **`ERROR_NOT_BUILT`** *(scalar)* = `'4'`  - line 77
+- **`ERROR_CONTROLLER_SILENT`** *(scalar)* = `'20'`  - line 78
+- **`ERROR_ANSWER_DAMAGED`** *(scalar)* = `'22'`  - line 82
+- **`ERROR_LINE_WRITES_FIRMWARE`** *(scalar)* = `'15'`  - line 87
+- **`ERROR_LINE_IS_BRIDGED`** *(scalar)* = `'23'`  - line 88
+- **`ERRORS_LINE_TAKEN`** *(collection)* = `(ERROR_LINE_WRITES_FIRMWARE, ERROR_LINE_IS_BRIDGED)`  - line 89
+- **`ERROR_NO_ROOM`** *(scalar)* = `'24'`  - line 92
+- **`LINE_TAKEN_PAUSE_S`** *(scalar)* = `60`  - line 94
+- **`ERROR_ANSWER_NOT_KEPT`** *(scalar)* = `'95'`  - line 101
+- **`READS_THAT_BRING_DATA`** *(collection)* = `('F0', 'F2', 'F3', 'F4', 'F6', 'F9', 'FB', 'FF', 'B3')`  - line 104
+- **`ERRORS_OUTCOME_UNKNOWN`** *(collection)* = `(ERROR_NO_ANSWER, ERROR_CONTROLLER_SILENT, ERROR_ANSWER_DAMAGED, ERROR_ANSWER_NOT_KEPT)`  - line 106
+- **`ERROR_LOGIN_REFUSED`** *(scalar)* = `'401'`  - line 110
+- **`MODULE_HAS_NO_PASSWORD`** *(scalar)* = `103`  - line 113
+- **`OUTPUT_STAYS_ON_AT_99_HW_VERSIONS`** *(collection)* = `('6', '8', '12')`  - line 157
+- **`OUTPUT_STAYS_ON`** *(scalar)* = `99`  - line 158
+- **`OUTPUT_TURNS_OVER`** *(scalar)* = `98`  - line 159
+- **`OUTPUT_LONGEST`** *(scalar)* = `255`  - line 160
+- **`OUTPUT_KEEPS_COUNTING_HW_VERSIONS`** *(collection)* = `('10', '11', '14', '17')`  - line 164
+- **`TURNSTILE_HW_VERSION`** *(scalar)* = `'9'`  - line 167
+- **`EMERGENCY_INPUT_BY_HW_VERSION`** *(collection)* = `{'9': (9, 747), '10': (10, 747), '11': (5, 746), '17': (9, 746)}`  - line 171
+- **`EMERGENCY_OUTPUT`** *(scalar)* = `99`  - line 174
+- **`EMERGENCY_FROM_ODOO_INPUT`** *(scalar)* = `14`  - line 175
+- **`EMERGENCY_COMMAND_START`** *(expression)* = `'%02X' % EMERGENCY_OUTPUT`  - line 177
+- **`NO_EMERGENCY_HW_VERSIONS`** *(collection)* = `('12',)`  - line 181
+- **`EMERGENCY_WAITS_S`** *(scalar)* = `60`  - line 184
+- **`RELAY_EMERGENCY_SINCE_BY_HW_VERSION`** *(collection)* = `{'31': 747}`  - line 190
+- **`RELAY_EMERGENCY_UNUSED_BYTES`** *(expression)* = `'00' * 12`  - line 191
+- **`RELAY_MODE_EMERGENCY_END_LIKE_START`** *(scalar)* = `2`  - line 194
+- **`EMERGENCY_END_TOLD_SINCE_BY_HW_VERSION`** *(collection)* = `{'6': 741, '8': 741, '10': 742, '11': 742, '17': 742, '22': 744, '31': 747}`  - line 200
+- **`CARDS_IN_A_PORTION`** *(scalar)* = `200`  - line 204
+- **`INPUTS_IN_A_MASK_BYTE`** *(scalar)* = `7`  - line 207
+- **`INPUT_MASK_BYTES`** *(scalar)* = `2`  - line 208
+- **`TURNSTILE_COUNTING_OUTPUT`** *(scalar)* = `3`  - line 209
+- **`ALARM_STATE_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('10', '14')`  - line 213
+- **`ALARM_STATE_IO_LINES`** *(collection)* = `(27, 28)`  - line 214
+- **`ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS`** *(collection)* = `('14',)`  - line 217
+- **`ALARM_LINES_IO_LINE`** *(scalar)* = `27`  - line 218
+- **`ROWS_LEAVING_A_DOOR_CLOSED`** *(collection)* = `{(17, 2): {1: '0000000000000303', 19: '0000000000006363'}, (17, 3): {1: '0000000000030303', 19: '0000000000636363'}}`  - line 224
+- **`OUTPUT_OFF_BEFORE_ON`** *(scalar)* = `'0001'`  - line 230
+- **`HW_TYPES`** *(collection)* = `[('1', 'iCON200'), ('2', 'iCON150'), ('3', 'iCON150'), ('4', 'iCON140'), ('5', 'iCON120'), ('6', 'iCON110'), ('7', 'iCON160'), ('8', 'iCON170'), ('9', 'Turnstile'), ('10', 'iCON180'), ('11', 'iCON115'), ('12', 'iCON50'), ('13', 'iCON115 hot  # ...truncated`  - line 233
+- **`VENDING_HW_VERSIONS`** *(collection)* = `('16', '20', '21')`  - line 250
+- **`NO_OUTPUT_SCHEDULES_HW_VERSIONS`** *(collection)* = `(*VENDING_HW_VERSIONS, '25', '12')`  - line 255
+- **`OUTPUTS_WITH_SCHEDULE`** *(scalar)* = `8`  - line 257
+- **`HOTEL_HW_VERSIONS`** *(collection)* = `('13', '14')`  - line 263
+- **`INTERLOCK_MODE_BY_HW_VERSION`** *(collection)* = `{'10': 4, '11': 2, '17': 4}`  - line 268
+- **`NEW_CONTROLLER_NAME`** *(scalar)* = `'Controller'`  - line 270
+- **`FIRE_PANEL_HW_VERSION`** *(scalar)* = `'18'`  - line 272
+- **`FIRE_PANEL_EVENTS`** *(collection)* = `(20, 31, 39, 40)`  - line 273
+- **`NOT_MANAGED_HW_VERSIONS`** *(collection)* = `(FIRE_PANEL_HW_VERSION, '23', '24', '26', '34', '35')`  - line 276
+- **`DUAL_PERSON_HW_VERSIONS`** *(collection)* = `('17',)`  - line 283
+- **`RELAY_DUAL_PERSON_SINCE_BY_HW_VERSION`** *(collection)* = `{'31': 752}`  - line 286
+- **`RELAY_HW_VERSIONS_NAMING_THE_READER`** *(collection)* = `('31',)`  - line 295
+- **`CARD_SCHEDULE_MAX`** *(collection)* = `{'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}`  - line 302
+- **`WORKING_CARD_SCHEDULE_MAX`** *(collection)* = `{'9': 8, '11': 8, '13': 8}`  - line 307
+- **`CARD_SCHEDULE_MISREAD_BY`** *(expression)* = `frozenset({('11', '744'), ('11', '746')})`  - line 318
+- **`CARD_SCHEDULE_MISREAD_MAX`** *(scalar)* = `3`  - line 319
+- **`TS_HOURS_LENGTH`** *(expression)* = `8 * 4 * 8`  - line 322
+- **`TS_HOLIDAY_ROW`** *(scalar)* = `7`  - line 323
+- **`HOLIDAY_LIST_NUMBER`** *(scalar)* = `8`  - line 328
+- **`HOLIDAYS_IN_A_LIST`** *(scalar)* = `32`  - line 329
+- **`NO_HOLIDAYS_HW_VERSIONS`** *(collection)* = `('12',)`  - line 331
+- **`DATE_DAY_FIRST`** *(scalar)* = `'dmy'`  - line 340
+- **`DATE_MONTH_FIRST`** *(scalar)* = `'mdy'`  - line 341
+- **`DATE_FORMAT_OF_ORDER`** *(collection)* = `{DATE_DAY_FIRST: '%d.%m.%y %H:%M:%S', DATE_MONTH_FIRST: '%m.%d.%y %H:%M:%S'}`  - line 342
+- **`PUSH_DRIVER_USER_AGENT`** *(scalar)* = `'Polimex-Device/'`  - line 346
+- **`DEFAULT_IO_TABLES`** *(collection)* = `[[6, 2, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   # ...truncated`  - line 347
+- **`READ_CARDS_BLOCK_SIZE`** *(scalar)* = `5`  - line 840
+- **`TEMPERATURE_LIMITS_SIZE`** *(scalar)* = `7`  - line 930
+- **`TEMPERATURE_LIMITS_WITH_HUMIDITY`** *(scalar)* = `10`  - line 931
+- **`TEMPERATURE_LIMITS_SIZES`** *(collection)* = `(TEMPERATURE_LIMITS_SIZE, TEMPERATURE_LIMITS_WITH_HUMIDITY, 11, 12)`  - line 932
+- **`TEMPERATURE_LIMITS_SIZE_SINCE`** *(collection)* = `((747, 12), (745, 11))`  - line 935
 
 ### `models/barcode_pattern.py`
 
@@ -2815,6 +2901,15 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`DENIED_EVENT_ACTIONS`** *(collection)* = `('2', '3', '4', '5', '8', '15', '16')`  - line 21
 - **`WORKCODE_MEMORY_HOURS`** *(scalar)* = `12`  - line 23
 
+### `models/hr_rfid_screen.py`
+
+- **`MESSAGE_FRESH_S`** *(scalar)* = `30`  - line 21
+- **`ANSWER_WAIT_S`** *(expression)* = `120 + 60`  - line 27
+- **`MESSAGES_KEPT_DAYS`** *(scalar)* = `30`  - line 28
+- **`GC_UNLINK_LIMIT`** *(scalar)* = `1000`  - line 29
+- **`SHORTENED`** *(scalar)* = `'...'`  - line 30
+- **`SAID_BY_THE_MODULE`** *(collection)* = `[('shown', 'Shown'), ('answer', 'Answered'), ('timeout', 'Nobody Answered'), ('closed', 'Closed Without an Answer'), ('replaced', 'Replaced by a Newer One'), ('late', 'Too Late to Be Shown'), ('no_screen', 'No Screen'), ('bad', 'Could Not B  # ...truncated`  - line 33
+
 ### `models/hr_rfid_webstack.py`
 
 - **`MAX_DETECTED_CONTROLLERS`** *(scalar)* = `64`  - line 23
@@ -2837,6 +2932,16 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 - **`IO_EVENT`** *(scalar)* = `'io_event'`  - line 18
 - **`IO_NUMBER_MAX`** *(expression)* = `2 ** 32 - 1`  - line 20
+
+### `models/hr_rfid_webstack_screen.py`
+
+- **`SCREENS`** *(scalar)* = `'screens'`  - line 29
+- **`SAID`** *(scalar)* = `'said'`  - line 31
+- **`SCREEN_NUMBER_MAX`** *(scalar)* = `255`  - line 33
+- **`SCREEN_TEXT_MAX`** *(expression)* = `2 ** 31 - 1`  - line 34
+- **`ALPHABET_NAME_MAX`** *(scalar)* = `32`  - line 35
+- **`DURESS_EVENTS`** *(collection)* = `(1, 2)`  - line 37
+- **`ENDS`** *(expression)* = `{state for state, _label in SAID_BY_THE_MODULE}`  - line 38
 
 ### `models/hr_rfid_webstack_ws.py`
 
@@ -2863,38 +2968,38 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 ### Public helpers
 
-- **`WebRfidController.post_barcode(self, **post)`** (`@http.route`) - `controllers/main.py:78`
+- **`WebRfidController.post_barcode(self, **post)`** (`@http.route`) - `controllers/main.py:79`
   - The barcode entry of a module with a barcode reader.
-- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:540`
+- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:551`
   - This method handles the POST request to the '/hr/rfid/event' route. It processes the received data from the request and performs necessary actions based on the data.
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
-- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:759`
-- **`has_no_password_yet(response)`** - `controllers/polimex.py:114`
+- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:766`
+- **`has_no_password_yet(response)`** - `controllers/polimex.py:116`
   - Whether this is the refusal of a new module: 403 with 103 in its body. A module answers 403 for other reasons too.
-- **`users_of_a_page(page, chosen)`** - `controllers/polimex.py:125`
+- **`users_of_a_page(page, chosen)`** - `controllers/polimex.py:127`
   - The users to ask a page of a module with, the likely one first.
-- **`ask_as_the_right_user(send, page, chosen)`** - `controllers/polimex.py:138`
+- **`ask_as_the_right_user(send, page, chosen)`** - `controllers/polimex.py:140`
   - The answer of a page to the first user it takes, or its last refusal.
-- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:841`
-- **`io_table_row(io_table, line)`** - `controllers/polimex.py:850`
+- **`get_default_io_table(hw_version, mode, as_string=True)`** - `controllers/polimex.py:843`
+- **`io_table_row(io_table, line)`** - `controllers/polimex.py:852`
   - Row ``line`` of an I/O table, counted from 1; eight bytes as text.
-- **`with_io_table_row(io_table, line, row)`** - `controllers/polimex.py:855`
-- **`rows_leaving_a_door_closed(hw_version, mode)`** - `controllers/polimex.py:859`
+- **`with_io_table_row(io_table, line, row)`** - `controllers/polimex.py:857`
+- **`rows_leaving_a_door_closed(hw_version, mode)`** - `controllers/polimex.py:861`
   - {row: (the factory rows that leave a door of this mode closed, what it should hold)}
-- **`input_masks_from_bytes(data)`** - `controllers/polimex.py:880`
+- **`input_masks_from_bytes(data)`** - `controllers/polimex.py:882`
   - The first bytes of FB and DD as one number, input 1 in its lowest bit.
-- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:886`
-- **`str_hex_to_array(str)`** - `controllers/polimex.py:896`
-- **`str_dec_to_array(str)`** - `controllers/polimex.py:898`
-- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:901`
-- **`get_status_temperature(digits)`** - `controllers/polimex.py:909`
+- **`bytes_to_num(data, start, digits)`** - `controllers/polimex.py:888`
+- **`str_hex_to_array(str)`** - `controllers/polimex.py:898`
+- **`str_dec_to_array(str)`** - `controllers/polimex.py:900`
+- **`get_temperature(h, l, precision=0.5)`** - `controllers/polimex.py:903`
+- **`get_status_temperature(digits)`** - `controllers/polimex.py:911`
   - The temperature of a status answer (B3): four decimal digits, tenths.
-- **`read_temperature_limits(data)`** - `controllers/polimex.py:935`
+- **`read_temperature_limits(data)`** - `controllers/polimex.py:937`
   - (high, low, hysteresis) of a B1 answer.
-- **`write_temperature_limits(high, low, hysteresis, size)`** - `controllers/polimex.py:943`
+- **`write_temperature_limits(high, low, hysteresis, size)`** - `controllers/polimex.py:945`
   - The data of the B1 command that sets them, `size` bytes long.
-- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:953`
+- **`get_reverse_temperature(temp)`** - `controllers/polimex.py:955`
 - **`check_pattern(pattern)`** - `models/barcode_pattern.py:58`
   - Raise :class:`PatternTooSlow` for a pattern that may not finish.
 - **`_PatternWays.of_sequence(self, items, follow)`** - `models/barcode_pattern.py:195`
@@ -2941,68 +3046,71 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 ### Private helpers
 
-- **`_ws_db_update_dict()`** - `controllers/main.py:30`
-- **`_get_remote_ip_address()`** - `controllers/main.py:37`
-- **`_number_or_its_text(digits)`** - `controllers/main.py:46`
+- **`_ws_db_update_dict()`** - `controllers/main.py:31`
+- **`_get_remote_ip_address()`** - `controllers/main.py:38`
+- **`_number_or_its_text(digits)`** - `controllers/main.py:47`
   - A number of a JSON document; one too long for Python stays the text it is, so only the part of the request that has it cannot be read.
-- **`_key_bytes(key)`** - `controllers/main.py:55`
+- **`_key_bytes(key)`** - `controllers/main.py:56`
   - A key as bytes: as text only plain letters can be compared.
-- **`WebRfidController._parse_event(self, post_data, webstack)`** - `controllers/main.py:62`
+- **`WebRfidController._parse_event(self, post_data, webstack)`** - `controllers/main.py:63`
   - Thin delegate - the parsing core lives on ``hr.rfid.webstack`` (``models/hr_rfid_webstack_hw_events.py``) so the websocket ingress can reuse it. Kept as a method so route overrides that call it keep working unchanged.
-- **`WebRfidController._respond_to_ev_64(self, open_door, controller, reader, card, post_data)`** - `controllers/main.py:69`
+- **`WebRfidController._respond_to_ev_64(self, open_door, controller, reader, card, post_data)`** - `controllers/main.py:70`
   - Thin delegate - core on hr.rfid.webstack (see _hw_respond_to_ev_64).
-- **`WebRfidController._body_text()`** (`@staticmethod`) - `controllers/main.py:107`
+- **`WebRfidController._body_text()`** (`@staticmethod`) - `controllers/main.py:108`
   - The body of the request as text, and whether it had to be read as Latin-1 because it is not UTF-8 (every byte is then kept as a sign of its own, so nothing of a code is lost).
-- **`WebRfidController._is_barcode_request(data)`** (`@staticmethod`) - `controllers/main.py:118`
+- **`WebRfidController._is_barcode_request(data)`** (`@staticmethod`) - `controllers/main.py:119`
   - The shape of a barcode request: serial + security + scans, answers or an error of the module, and none of the ``convertor`` of the reports of the controllers' modules.
-- **`WebRfidController._may_hold_codes(data)`** (`@staticmethod`) - `controllers/main.py:127`
+- **`WebRfidController._may_hold_codes(data)`** (`@staticmethod`) - `controllers/main.py:128`
   - Whether this is a barcode request that lost its serial or its key: it is not handled as one, and its scans are still no text for the log. No report of a controllers' module has these parts without ``convertor``.
-- **`WebRfidController._serial_for_the_log(data)`** (`@staticmethod`) - `controllers/main.py:134`
+- **`WebRfidController._serial_for_the_log(data)`** (`@staticmethod`) - `controllers/main.py:135`
   - The serial of a request nobody has checked, when it reads as one.
-- **`WebRfidController._barcode_refuse(self, unreadable=None)`** - `controllers/main.py:139`
+- **`WebRfidController._barcode_refuse(self, unreadable=None)`** - `controllers/main.py:140`
   - The one answer of a refusal at the barcode entry.
   - effects: `log_info`
-- **`WebRfidController._barcode_reply(commands)`** (`@staticmethod`) - `controllers/main.py:153`
+- **`WebRfidController._barcode_reply(commands)`** (`@staticmethod`) - `controllers/main.py:154`
   - The commands for the module as a bare JSON array, compact.
-- **`WebRfidController._is_more_than_a_module_sends(data)`** (`@staticmethod`) - `controllers/main.py:159`
+- **`WebRfidController._is_more_than_a_module_sends(data)`** (`@staticmethod`) - `controllers/main.py:160`
   - Whether this barcode request is bigger than any a module can send, so that nothing of it is looked at or kept.
-- **`WebRfidController._log_barcode_request(serial, data)`** (`@staticmethod`) - `controllers/main.py:167`
+- **`WebRfidController._log_barcode_request(serial, data)`** (`@staticmethod`) - `controllers/main.py:168`
   - The line of a barcode request in the log. A code opens a door for whoever shows it and the key speaks for the module, so neither is written: only how much came and of which types.
   - effects: `log_info`
-- **`WebRfidController._is_an_own_key(key)`** (`@staticmethod`) - `controllers/main.py:182`
+- **`WebRfidController._is_an_own_key(key)`** (`@staticmethod`) - `controllers/main.py:183`
   - Whether this is a key the firmware can have as its own: four hexadecimal digits, not the factory "0000".
-- **`WebRfidController._module_by_serial(serial)`** (`@staticmethod`) - `controllers/main.py:189`
+- **`WebRfidController._module_by_serial(serial)`** (`@staticmethod`) - `controllers/main.py:190`
   - The module with this serial, switched off ones too.
   - touches: `hr.rfid.webstack`
-- **`WebRfidController._barcode_exchange(self, data, latin1=False)`** - `controllers/main.py:196`
+- **`WebRfidController._barcode_exchange(self, data, latin1=False)`** - `controllers/main.py:197`
   - Authenticate a barcode request, write it down, handle it, answer it.
   - effects: `log_info`
   - touches: `hr.rfid.barcode.auth.fail`, `hr.rfid.barcode.exchange`, `hr.rfid.webstack`
-- **`WebRfidController._decode_post(self, post)`** - `controllers/main.py:268`
+- **`WebRfidController._decode_post(self, post)`** - `controllers/main.py:269`
   - What the module sent, unwrapped - and, settled here once, the shape its reply must have (:meth:`_make_response`).
   - touches: `hr.rfid.webstack`
-- **`WebRfidController._date_order_of_a_bare_report(self, serial)`** - `controllers/main.py:304`
+- **`WebRfidController._date_order_of_a_bare_report(self, serial)`** - `controllers/main.py:305`
   - The order of day and month in a report that came without the JSON-RPC envelope, when the request itself says it - else nothing.
   - touches: `hr.rfid.webstack`
-- **`WebRfidController._in_the_date_order_of_this_report(self, webstack)`** - `controllers/main.py:328`
+- **`WebRfidController._in_the_date_order_of_this_report(self, webstack)`** - `controllers/main.py:329`
   - The module, reading dates the way THIS report writes them.
   - effects: `with_context`
-- **`WebRfidController._reply_with_settings(self, webstack, post_data, result, plain)`** - `controllers/main.py:333`
+- **`WebRfidController._reply_with_settings(self, webstack, post_data, result, plain)`** - `controllers/main.py:334`
   - The reply with what it says besides the answer to the report. A command goes alone in a ``plain`` one. A module that does not announce that it can send the changes of its inputs and outputs gets the reply it always got.
-- **`WebRfidController._make_response(self, result)`** - `controllers/main.py:345`
+- **`WebRfidController._take_a_block(self, webstack, post_data)`** - `controllers/main.py:346`
+  - What the module keeps until it is answered: a change of its inputs or outputs, or what became of a message on its screen.
+  - effects: `log_info`
+- **`WebRfidController._make_response(self, result)`** - `controllers/main.py:356`
   - Wrap the result for the wire the module speaks. THREE shapes:
-- **`WebRfidController._refuse_the_module(self)`** - `controllers/main.py:391`
+- **`WebRfidController._refuse_the_module(self)`** - `controllers/main.py:402`
   - What a module is told when it is not accepted here: nobody registered it, it is switched off, or its key is not the one on record.
-- **`WebRfidController._authenticate_webstack(self, post_data)`** - `controllers/main.py:411`
+- **`WebRfidController._authenticate_webstack(self, post_data)`** - `controllers/main.py:422`
   - Find and authenticate the webstack behind a hardware POST.
-- **`WebRfidController._authenticate_module(self, serial, key, post_data, wrap=None)`** - `controllers/main.py:436`
+- **`WebRfidController._authenticate_module(self, serial, key, post_data, wrap=None)`** - `controllers/main.py:447`
   - Find the module by its serial and prove its key.
   - effects: `log_info`, `message_post`, `sudo`, `with_context`
   - touches: `hr.rfid.webstack`, `ir.config_parameter`, `res.company`, `res.users`
-- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:704`
+- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:711`
   - What a module is told when the handling of its report failed here.
   - effects: `log_warn`
-- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:738`
+- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:745`
   - Answer a device that speaks a shape this endpoint does not handle.
   - effects: `log_info`
 - **`_looks_around(parsed)`** - `models/barcode_pattern.py:72`
@@ -3044,6 +3152,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - The objects of a list the module sent, and how many things in it cannot be read as one (something that is no list at all is one such thing).
 - **`_tz_get(self)`** - `models/hr_rfid_webstack.py:108`
 - **`_is_whole(value, lowest, highest=IO_NUMBER_MAX)`** - `models/hr_rfid_webstack_io.py:23`
+- **`WrittenEvents.__init__(self)`** - `models/hr_rfid_webstack_screen.py:50`
 
 
 ## Views & Inheritance <a id='views'></a>
@@ -3344,6 +3453,12 @@ Who can do what. Answer access-related questions from this section.
 
 | `access_hr_rfid_manager_access_group_tree` | `model_hr_rfid_access_group_tree` | `hr_rfid.hr_rfid_group_manager` | ✓ |  |  |  |
 
+| `access_hr_rfid_viewer_screen` | `model_hr_rfid_screen` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+
+| `access_hr_rfid_manager_screen` | `model_hr_rfid_screen` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ |  |  |
+
+| `access_hr_rfid_viewer_screen_message` | `model_hr_rfid_screen_message` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+
 | `access_hr_rfid_viewer_barcode_scan` | `model_hr_rfid_barcode_scan` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
 
 | `access_hr_rfid_erp_manager_barcode_scan` | `model_hr_rfid_barcode_scan` | `base.group_erp_manager` | ✓ |  |  | ✓ |
@@ -3475,6 +3590,8 @@ Who can do what. Answer access-related questions from this section.
                 '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False)
             ]`
 - **`ir_rule_hr_rfid_barcode_scan_multi_company_write`** on `model_hr_rfid_barcode_scan` - perms=`WCD`, groups=`global`, domain=`['|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]`
+- **`ir_rule_hr_rfid_screen_multi_company`** on `model_hr_rfid_screen` - perms=`RWCD`, groups=`global`, domain=`['|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]`
+- **`ir_rule_hr_rfid_screen_message_multi_company`** on `model_hr_rfid_screen_message` - perms=`RWCD`, groups=`global`, domain=`['|', ('screen_id.webstack_id.company_id', '=', False), ('screen_id.webstack_id.company_id', 'in', company_ids)]`
 - **`ir_rule_hr_rfid_barcode_validator_multi_company`** on `model_hr_rfid_barcode_validator` - perms=`R`, groups=`global`, domain=`[('company_id', 'in', company_ids + [False])]`
 - **`ir_rule_hr_rfid_barcode_validator_multi_company_write`** on `model_hr_rfid_barcode_validator` - perms=`WCD`, groups=`global`, domain=`[('company_id', 'in', company_ids + ([False] if user.has_group('base.group_system') else []))]`
 - **`hr_rfid_group_officer_department_cards_rule`** on `hr_rfid.model_hr_rfid_card` - perms=`RWCD`, groups=`hr_rfid_view_own_department`, domain=`[('employee_id.department_id', 'in', user.employee_ids.department_id.ids)]`
@@ -3497,6 +3614,7 @@ XML records seeded at install and scheduled actions.
 - **`hr_rfid_check_module_presence_cron`** (HR RFID: Check module presence) on `model_hr_rfid_webstack`, runs every 5 minutes, active=True
 - **`hr_rfid_ws_republish_cron`** (HR RFID: Real-time command re-publish) on `model_hr_rfid_command`, runs every 1 minutes, active=True
 - **`hr_rfid_barcode_expire_cron`** (HR RFID: Barcode answers not confirmed) on `model_hr_rfid_barcode_scan`, runs every 1 minutes, active=True
+- **`hr_rfid_screen_message_cron`** (HR RFID: Screen messages without an answer) on `model_hr_rfid_screen_message`, runs every 1 minutes, active=True
 - **`hr_rfid_barcode_reprocess_cron`** (HR RFID: Barcode requests handled again) on `model_hr_rfid_barcode_exchange`, runs every 10 minutes, active=True
 - **`hr_rfid_write_holidays_cron`** (HR RFID: Public holidays in the controllers) on `model_hr_rfid_ctrl`, runs every 1 days, active=True
 - **`hr_rfid_write_cards_cron`** (HR RFID: Cards of a controller in a new mode) on `model_hr_rfid_ctrl`, runs every 1 hours, active=True
@@ -3505,9 +3623,9 @@ XML records seeded at install and scheduled actions.
 ### Data records summary
 
 - `ir.actions.act_window`: 48 record(s)
+- `ir.cron`: 11 record(s)
 - `hr.rfid.event.user`: 11 record(s)
 - `hr.rfid.card.type`: 10 record(s)
-- `ir.cron`: 10 record(s)
 - `ir.actions.server`: 10 record(s)
 - `hr.rfid.card`: 7 record(s)
 - `onboarding.onboarding.step`: 5 record(s)
@@ -4092,7 +4210,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:2857`
+**TODO** in `models/hr_rfid_ctrl.py:2853`
 
 > Check if result is usless and delete command as previos function
 
@@ -4122,7 +4240,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Reader number in relay controller hold the door 1 or 2!!!!!
 
-**TODO** in `models/hr_rfid_webstack_hw_events.py:430`
+**TODO** in `models/hr_rfid_webstack_hw_events.py:432`
 
 > Reader number in relay controller hold the door 1 or 2!!!!!
 
@@ -4268,6 +4386,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:d510b46f87ccbc0551ec3f3abb6f3b3662fe4b7447ad39b7a060090983a35525`
-- Generated at: `2026-12-31T20:25:20+00:00`
+- Source digest: `sha256:cab29f67e83bed8dd3d96cb6b8c64017c6eb8425c628c1018815420049de9228`
+- Generated at: `2026-12-31T20:30:39+00:00`
 - Generator: `polimex_module_knowledge`

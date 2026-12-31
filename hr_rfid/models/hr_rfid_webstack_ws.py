@@ -523,29 +523,37 @@ class HrRfidWebstackWs(models.Model):
         self._ws_send('hr_rfid.ev_ack', ack)
 
     def _ws_on_io_event(self, data):
-        """A change of the module's own inputs or outputs - the same core as over
+        """A change of the module's own inputs or outputs."""
+        self._ws_answer_a_block(data, IO_EVENT, 'hr_rfid.io_ack', '_io_take_block')
+
+    def _ws_answer_a_block(self, data, kind, answer, method):
+        """A block the module keeps until it is answered - the same core as over
         HTTP. The answer is what lets the module drop the block, so it always
-        goes out: 500 makes it send the block again later."""
+        goes out: 500 makes it send the block again later.
+
+        :param kind: the name of the block in the message
+        :param answer: the name of the message that answers it
+        :param method: takes the block and returns the status of the answer
+        """
         self.ensure_one()
         rec = self.sudo()
-        block = data.get(IO_EVENT)
+        block = data.get(kind)
         try:
             with self.env.cr.savepoint():
-                status = rec._io_take_block(block)
+                status = getattr(rec, method)(block)
         except polimex.RUN_AGAIN_ERRORS:
             # Another transaction wrote the same row; Odoo replays the whole
             # message when this reaches it (polimex.ws.mixin._ws_dispatch).
             raise
         except Exception as error:
             _logger.warning(
-                'WS: a change of the inputs or outputs of %s failed to be recorded',
-                rec.serial, exc_info=True)
+                'WS: %s of %s failed to be recorded', kind, rec.serial, exc_info=True)
             self._ws_report_sys_ev(
                 rec.with_context(keep_report=True),
                 'Real-time event could not be processed',
-                {IO_EVENT: block, 'error': tools.exception_to_unicode(error)})
+                {kind: block, 'error': tools.exception_to_unicode(error)})
             status = 500
-        self._ws_send('hr_rfid.io_ack', {**rec._io_block_name(block), 'status': status})
+        self._ws_send(answer, {**rec._io_block_name(block), 'status': status})
 
     def _ws_on_cmd_response(self, data):
         """A command response over WS (SPEC §5.4) - same core as HTTP;

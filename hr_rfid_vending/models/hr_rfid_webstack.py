@@ -17,6 +17,7 @@ import logging
 from odoo import fields, models
 from odoo.tools import format_amount
 
+from odoo.addons.hr_rfid.controllers.polimex import NO_CARD
 from odoo.addons.hr_rfid.models.hr_rfid_webstack import BadTimeException
 
 from .hr_rfid_ctrl import ITEMS_PER_ROW, PRICE_TABLE_ROWS
@@ -34,7 +35,6 @@ CASH_ON_CARD_ITEM = 99
 # that reaches Odoo later than this is recorded and given nothing: the person
 # has walked away from the machine.
 CREDIT_REQUEST_ANSWERED_WITHIN = datetime.timedelta(minutes=5)
-NO_CARD = "0000000000"
 
 
 class HrRfidWebstack(models.Model):

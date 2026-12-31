@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_rfid_screen_note_view_form" model="ir.ui.view">
+        <field name="name">hr.rfid.screen.note.view.form</field>
+        <field name="model">hr.rfid.screen.note</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="waiting,shown"/>
+                </header>
+                <div class="alert alert-info mb-0" role="alert" name="others_read_it" invisible="state != 'waiting'">
+                    Everybody at the door can read this note. Do not write anything private.
+                </div>
+                <div class="alert alert-warning mb-0" role="alert" name="why_waiting" invisible="not why_waiting">
+                    <field name="why_waiting" nolabel="1"/>
+                </div>
+                <sheet>
+                    <group>
+                        <group string="Personal Note" name="note">
+                            <field name="employee_id" readonly="shown_at" invisible="contact_id" required="not contact_id" options="{'no_create': True}"/>
+                            <field name="contact_id" readonly="shown_at" invisible="employee_id" required="not employee_id" options="{'no_create': True}" domain="[('is_company', '=', False), ('employee', '=', False)]"/>
+                            <field name="text" readonly="shown_at" placeholder="e.g. You have a parcel at the reception"/>
+                            <field name="valid_until" readonly="shown_at" placeholder="Until it is shown"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Shown" name="shown" invisible="not shown_at">
+                            <field name="shown_at"/>
+                            <field name="shown_screen_id" options="{'no_open': True}"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- The window that the button on an employee or a contact opens. -->
+    <record id="hr_rfid_screen_note_view_form_dialog" model="ir.ui.view">
+        <field name="name">hr.rfid.screen.note.view.form.dialog</field>
+        <field name="model">hr.rfid.screen.note</field>
+        <field name="priority">32</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="alert alert-info" role="alert" name="others_read_it">
+                    Everybody at the door can read this note. Do not write anything private.
+                </div>
+                <div class="alert alert-warning" role="alert" name="why_waiting" invisible="not why_waiting">
+                    <field name="why_waiting" nolabel="1"/>
+                </div>
+                <group>
+                    <field name="employee_id" readonly="1" force_save="1" invisible="not employee_id"/>
+                    <field name="contact_id" readonly="1" force_save="1" invisible="not contact_id"/>
+                    <field name="text" placeholder="e.g. You have a parcel at the reception"/>
+                    <field name="valid_until" placeholder="Until it is shown"/>
+                </group>
+                <footer>
+                    <button string="Save" special="save" class="btn-primary" data-hotkey="q"/>
+                    <button string="Discard" special="cancel" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="hr_rfid_screen_note_view_list" model="ir.ui.view">
+        <field name="name">hr.rfid.screen.note.view.list</field>
+        <field name="model">hr.rfid.screen.note</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'expired'">
+                <field name="display_name" string="Person"/>
+                <field name="text"/>
+                <field name="why_waiting" optional="show"/>
+                <field name="valid_until" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'shown'" decoration-info="state == 'waiting'"/>
+                <field name="shown_at" optional="show"/>
+                <field name="shown_screen_id" optional="hide"/>
+                <field name="create_uid" string="Written By" optional="hide"/>
+                <field name="company_id" optional="hide" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_rfid_screen_note_view_kanban" model="ir.ui.view">
+        <field name="name">hr.rfid.screen.note.view.kanban</field>
+        <field name="model">hr.rfid.screen.note</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" quick_create="false" group_create="0">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex align-items-baseline">
+                            <field name="display_name" class="fw-bold fs-5 me-2"/>
+                            <field name="state" class="ms-auto flex-shrink-0" widget="badge" decoration-success="state == 'shown'" decoration-info="state == 'waiting'"/>
+                        </div>
+                        <field name="text"/>
+                        <div class="text-muted" invisible="not shown_at">
+                            <field name="shown_at"/> <field name="shown_screen_id"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="hr_rfid_screen_note_view_search" model="ir.ui.view">
+        <field name="name">hr.rfid.screen.note.view.search</field>
+        <field name="model">hr.rfid.screen.note</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id" string="Person" filter_domain="['|', ('employee_id', 'ilike', self), ('contact_id', 'ilike', self)]"/>
+                <field name="text"/>
+                <filter name="waiting" string="Waiting" domain="[('state', '=', 'waiting')]"/>
+                <filter name="shown" string="Shown" domain="[('state', '=', 'shown')]"/>
+                <filter name="expired" string="Expired" domain="[('state', '=', 'expired')]"/>
+                <separator/>
+                <filter name="shown_at" string="Shown At" date="shown_at"/>
+                <group>
+                    <filter name="group_by_screen" string="Shown On" context="{'group_by': 'shown_screen_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="hr_rfid_screen_note_action" model="ir.actions.act_window">
+        <field name="name">Notes</field>
+        <field name="res_model">hr.rfid.screen.note</field>
+        <field name="path">rfid-screen-notes</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_waiting': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No notes here</p>
+            <p>A note comes out on the screen next to the door when the person passes with their card. Write one here, or with the button on the employee or the contact.</p>
+        </field>
+    </record>
+
+    <record id="hr_rfid_screen_note_action_write" model="ir.actions.act_window">
+        <field name="name">Write a Note for the Screen</field>
+        <field name="res_model">hr.rfid.screen.note</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="hr_rfid_screen_note_view_form_dialog"/>
+        <field name="target">new</field>
+    </record>
+</odoo>

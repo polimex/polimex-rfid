@@ -24,6 +24,8 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import mute_logger
 
+from odoo.addons.hr_rfid.controllers.polimex import NO_CARD
+
 _logger = logging.getLogger(__name__)
 
 #: How far back the first run reaches, so a fresh demo has weeks to show.
@@ -86,7 +88,6 @@ EVENT_MEMORY_PLACES = 3000
 CREDIT_RETURNED = 49
 #: What a report carries when it has nothing of its own to say.
 NO_DATA = "00000000000000"
-NO_CARD = "0000000000"
 #: What a demo person starts with at the machine, and gets again every month
 #: through the vending add-on's own refill.
 VENDING_STARTING_CREDIT = 30.0

@@ -121,3 +121,4 @@ from . import test_a_module_says_its_inputs_and_outputs
 from . import test_last_week_is_shown_on_a_monday
 from . import test_a_refused_module_is_seen
 from . import test_what_the_fire_panel_reports
+from . import test_a_screen_next_to_a_door

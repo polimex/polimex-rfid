@@ -554,6 +554,22 @@
             <field name="perm_unlink" eval="True"/>
         </record>
 
+        <!-- A screen is the owner's, like its module: a company the module is
+             shared with neither sees nor sets it. -->
+        <record id="ir_rule_hr_rfid_screen_multi_company" model="ir.rule">
+            <field name="name">HR RFID Screens: Multi Company</field>
+            <field name="model_id" ref="model_hr_rfid_screen"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="ir_rule_hr_rfid_screen_message_multi_company" model="ir.rule">
+            <field name="name">HR RFID Screen Messages: Multi Company</field>
+            <field name="model_id" ref="model_hr_rfid_screen_message"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('screen_id.webstack_id.company_id', '=', False), ('screen_id.webstack_id.company_id', 'in', company_ids)]</field>
+        </record>
+
         <record id="ir_rule_hr_rfid_barcode_validator_multi_company" model="ir.rule">
             <field name="name">HR RFID Barcode Validators: Multi Company</field>
             <field name="model_id" ref="model_hr_rfid_barcode_validator"/>
