@@ -1,5 +1,8 @@
 # Copyright 2026 Polimex Holding Ltd.
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+from datetime import timedelta
+
+from odoo import fields
 from odoo.tests import HttpCase, tagged
 
 
@@ -114,3 +117,44 @@ class TestVotingTours(HttpCase):
         self.assertEqual(new_session.display_id, self.display)
         self.assertEqual(new_session.participant_group_id, self.participants)
         self.assertIn(self.item, new_session.item_ids)
+
+    def test_votes_of_today_tour(self):
+        """The organiser looks at the votes of today."""
+        session = self.env["voting.session"].create({
+            "name": "Votes Of Today",
+            "display_id": self.display.id,
+            "participant_group_id": self.participants.id,
+            "item_ids": [(6, 0, self.item.ids)],
+        })
+        reader = self.env["hr.rfid.reader"].create({
+            "name": "VoteTourReader",
+            "number": 1,
+            "reader_type": "0",
+            "controller_id": self.controller.id,
+        })
+        now = fields.Datetime.now()
+        for name, vote_time in (
+            ("Voted Now", now),
+            ("Voted Before", now - timedelta(days=2)),
+        ):
+            voter = self.env["res.partner"].create({"name": name})
+            self.env["voting.vote"].create({
+                "voting_session_id": session.id,
+                "voting_item_id": self.item.id,
+                "voter_id": voter.id,
+                "vote": "yes",
+                "vote_event_id": self.env["hr.rfid.event.user"].create({
+                    "contact_id": voter.id,
+                    "door_id": self.door.id,
+                    "reader_id": reader.id,
+                    "ctrl_addr": self.controller.ctrl_id,
+                    "event_action": "1",
+                    "event_time": vote_time,
+                }).id,
+            })
+        self.env.ref("hr_rfid_vertical_elections.voting_vote_action").context = {}
+        self.start_tour(
+            "/odoo/action-hr_rfid_vertical_elections.voting_vote_action",
+            "elections_votes_of_today_tour",
+            login="admin",
+        )

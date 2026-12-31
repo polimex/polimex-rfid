@@ -290,9 +290,7 @@ class HwImportModule(models.Model):
                     "module_password": self.sudo().module_password,
                 }
             )
-        message, controllers_port_is_taken = (
-            self.webstack_id._set_it_up_to_report_here()
-        )
+        message, left_to_do = self.webstack_id._set_it_up_to_report_here()
         self.write(
             {"pointed_at": fields.Datetime.now(), "pointed_by_id": self.env.user.id}
         )
@@ -303,7 +301,7 @@ class HwImportModule(models.Model):
                 ip=self._display_address(),
             )
         )
-        if controllers_port_is_taken:
+        if left_to_do:
             self.run_id.message_post(
                 body=self.env._(
                     "%(module)s: %(message)s",

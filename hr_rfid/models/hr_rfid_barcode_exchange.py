@@ -610,10 +610,7 @@ class HrRfidBarcodeExchange(models.Model):
         of no company are kept as long as a new company keeps its events."""
         deleted = 0
         has_more = False
-        Company = self.env["res.company"]
-        # Every company, and none for the modules of no company.
-        # pylint: disable-next=no-search-all
-        for company in [*Company.search([]), Company]:
+        for company in self.env["res.company"]._all_that_keep_events():
             cutoff = company._events_cutoff()
             if not cutoff:
                 continue

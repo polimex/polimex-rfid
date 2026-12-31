@@ -110,6 +110,7 @@ Technical events from hardware:
 - Connection loss
 - Connection recovery
 - Hardware errors and warnings
+- A module that is not accepted: its key is another one, or it is switched off (archived). The same refusal stays on one row while the module keeps trying, and the count says how many times it was repeated
 
 ### Commands
 
@@ -244,6 +245,8 @@ Network modules that connect controllers to Odoo.
 2. Set 6-digit serial number
 3. Change security key (from 0000)
 4. Test connection
+
+If the module is set up but something is left to do on it, Odoo says so in a message that stays until you close it: another device is on the serial port for controllers, or the module wants another password for the commands. Write the same password for users admin and sdk on the page of the module and in "Module Password" on its form in Odoo, then press "Read controllers". A module behind NAT does not need this password.
 
 **Approving a module with newer firmware:**
 

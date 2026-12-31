@@ -1036,10 +1036,41 @@ class HrRfidController(models.Model):
         if not self.env.context.get('no_output', False):
             self._check_command_right(RIGHT_ARM_DISARM)
         for c in self:
-            siren_out = c._siren_output()
-            if not self.env.context.get('no_output', False):
-                c.change_output_state(siren_out, int(c.siren_state), 99)
-            c._update_output_state(siren_out, c.siren_state)
+            if self.env.context.get('no_output', False):
+                c._update_output_state(c._siren_output(), c.siren_state)
+            else:
+                self.env['hr.rfid.door']._tell_what_is_not_done([(c.name, c._command_the_siren(int(c.siren_state)))])
+            c.invalidate_recordset(['siren_state'])
+
+    def _command_the_siren(self, state):
+        """Switch the siren on (1) or off (0). It is shown so, unless the
+        controller surely did not do it.
+
+        :return: the command
+        """
+        self.ensure_one()
+        Door = self.env['hr.rfid.door']
+        output = self._siren_output()
+        command = Door._command_of(self.change_output_state(output, state, 99))
+        if not Door._surely_not_done(command):
+            self._update_output_state(output, state)
+        return command
+
+    def _switch_the_sirens(self, state):
+        """The same for a person at a button, who is told how it went."""
+        Door = self.env['hr.rfid.door']
+        given = [(c.name, c._command_the_siren(state)) for c in self]
+        said = Door._what_failed(given) + Door._what_waits(given)
+        if said:
+            unsure = any(Door._may_have_moved(command) for _name, command in given if command)
+            return self.balloon_warning_sticky(
+                title=self.env._('Check the sirens: some may not be switched') if unsure
+                else self.env._('Some sirens are not switched'),
+                message=' '.join(filter(None, said)))
+        return self.balloon_success(
+            title=self.env._('Siren Control'),
+            message=self.env._('Siren turned On successful') if state else self.env._('Siren turned Off successful'),
+        )
 
     @api.depends('hw_version')
     def _compute_default_io_table(self):

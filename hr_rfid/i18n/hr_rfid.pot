@@ -2619,6 +2619,18 @@ msgstr ""
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "Check on the spot: the command may not have been carried out"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
+msgid "Check the alarm lines: some may not be switched"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
 msgid "Check the door: it may not be closed"
 msgstr ""
 
@@ -2638,6 +2650,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
 msgid "Check the doors: some may not be opened"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Check the sirens: some may not be switched"
 msgstr ""
 
 #. module: hr_rfid
@@ -6388,6 +6406,7 @@ msgstr ""
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_employee.py:0
+#: code:addons/hr_rfid/models/res_partner.py:0
 msgid "Invalid pin code, digits must be from 0 to 9"
 msgstr ""
 
@@ -7441,6 +7460,12 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/res_partner.py:0
+msgid "No visits would be left. To stop the access, end the access group of the person."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "No working time has been defined yet. Create one before granting access to doors."
 msgstr ""
@@ -8388,6 +8413,7 @@ msgstr ""
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_employee.py:0
+#: code:addons/hr_rfid/models/res_partner.py:0
 msgid "Pin code must have exactly 4 characters"
 msgstr ""
 
@@ -10003,7 +10029,7 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
 msgid "Siren Control"
 msgstr ""
@@ -10030,15 +10056,13 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
-#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "Siren turned Off successful"
 msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
-#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "Siren turned On successful"
 msgstr ""
 
@@ -10052,6 +10076,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
 msgid "Software Emergency"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
+msgid "Some alarm lines are not switched"
 msgstr ""
 
 #. module: hr_rfid
@@ -10082,6 +10112,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
 msgid "Some of what the barcode module sent could not be read and is not recorded. Update the firmware of the module; if it happens again, tell your administrator."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Some sirens are not switched"
 msgstr ""
 
 #. module: hr_rfid
@@ -10814,13 +10850,31 @@ msgstr ""
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
-msgid "The command failed for: %(doors)s."
+msgid "The command failed for: %(names)s."
 msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid "The command is marked for execution again."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "The command waits"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "The command waits for the module to get in touch: %(names)s."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "The command was not carried out"
 msgstr ""
 
 #. module: hr_rfid
@@ -11368,6 +11422,12 @@ msgstr ""
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The module is new and works only after it gets an administrator password. Open its page at http://%(address)s and set the password, then on its form in Odoo switch off \"Behind NAT\" and write it in \"Module Password\"."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "The module is new and works only after it gets an administrator password. Open its page at http://%(address)s and set the password, then write it in \"Module Password\" on its form in Odoo."
 msgstr ""
 
@@ -11375,6 +11435,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "The module is set up for this system, but its serial port for controllers is used by another device, and it was left so. If controllers are connected to the module, choose them for that port on the page of the module."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The module is set up, but it wants a password for the commands, and the one in Odoo is not that of user sdk. Write the same password for users admin and sdk on the page of the module, and in \"Module Password\" on its form in Odoo."
 msgstr ""
 
 #. module: hr_rfid
@@ -11391,6 +11457,12 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "The module receives its access keys and commands within seconds, even behind NAT. It keeps working the classic way whenever the real-time connection is unavailable."
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The module refused the password: %(reason)s(%(code)s). On its form in Odoo switch off \"Behind NAT\" and write the password set on its own page at http://%(address)s in \"Module Password\"."
 msgstr ""
 
 #. module: hr_rfid
@@ -12860,6 +12932,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "Webstack gave us bad data when requesting /config.json"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "Webstack is not active"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "Webstack key and key in json did not match"
 msgstr ""
 
 #. module: hr_rfid

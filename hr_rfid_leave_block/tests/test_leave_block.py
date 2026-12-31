@@ -92,6 +92,8 @@ class TestRfidLeaveBlock(TransactionCase):
         self.assertFalse(card.active)
         self.assertEqual(leave.rfid_block_ids.state, "active")
         self.assertEqual(leave.rfid_block_ids.blocked_card_ids, card)
+        # The title of its screen and the row in a list of blocks.
+        self.assertEqual(leave.rfid_block_ids.display_name, self.employee.name)
 
     def test_a_person_archived_during_the_leave_gets_no_cards_at_its_end(self):
         card = self._card("0000000073")

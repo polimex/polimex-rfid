@@ -17,3 +17,4 @@ from . import test_the_type_of_a_service_decides
 from . import test_the_next_paid_visits_begin
 from . import test_a_cancelled_sale_stays_cancelled
 from . import test_two_tills_sell_to_one_customer
+from . import test_last_week_is_shown_on_a_monday

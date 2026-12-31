@@ -37,6 +37,13 @@ class ResCompany(models.Model):
             raise ValidationError(self.env._(
                 'The life time of events is a number of days. Enter 0 to keep all events.'))
 
+    @api.model
+    def _all_that_keep_events(self):
+        """Every company, an archived one too, and none: a module may belong
+        to no company, and its events are deleted like all the others."""
+        # pylint: disable-next=no-search-all
+        return [*self.with_context(active_test=False).search([]), self.browse()]
+
     def _events_cutoff(self):
         """The moment before which the events of this company are deleted, or
         False when they are all kept.

@@ -151,11 +151,12 @@ Contains technical details about the hardware communication."""
                 """
                 SELECT e.id
                   FROM hr_rfid_vending_event e
-                  JOIN hr_rfid_ctrl c ON c.id = e.controller_id
+             LEFT JOIN hr_rfid_reader r ON r.id = e.reader_id
+                  JOIN hr_rfid_ctrl c ON c.id = COALESCE(e.controller_id, r.controller_id)
                   JOIN hr_rfid_webstack w ON w.id = c.webstack_id
                  WHERE e.event_time < %s
-                   AND w.company_id = %s
-                """, cutoff, company.id))
+                   AND w.company_id IS NOT DISTINCT FROM %s
+                """, cutoff, company.id or None))
 
     def _check_save_comms(self, vals):
         save_comms = self.env['ir.config_parameter'].sudo().get_param('hr_rfid.save_webstack_communications') in ['true', 'True']

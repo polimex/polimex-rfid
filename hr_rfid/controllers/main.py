@@ -519,14 +519,14 @@ class WebRfidController(http.Controller):
         # A report that shows no key at all is a report with the wrong key:
         # refused, never an error (anyone can post here without one).
         elif not consteq(_key_bytes(webstack.key), _key_bytes(key_text)):
-            webstack.report_sys_ev('Webstack key and key in json did not match', post_data=post_data)
+            webstack._report_a_refusal('key', post_data)
             _logger.info(
                 f'Wrong Module key for {webstack.name}/{webstack.company_id.name}! Received=' + str(post_data))
             return webstack, 'key'
 
         if not webstack.active:
             webstack._touch_from_device(_ws_db_update_dict())
-            webstack.report_sys_ev('Webstack is not active', post_data=post_data)
+            webstack._report_a_refusal('inactive', post_data)
             return webstack, 'inactive'
 
         return webstack, None

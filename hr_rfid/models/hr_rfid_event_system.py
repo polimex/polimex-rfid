@@ -85,6 +85,8 @@ class HrRfidSystemEvent(models.Model):
     # Every new event asks whether its module said the same a moment ago
     # (_check_duplicate_sys_ev).
     _webstack_last_occurrence_idx = models.Index('(webstack_id, last_occurrence)')
+    # The list opens in this order (_order_field_to_sql).
+    _last_occurrence_idx = models.Index('(last_occurrence DESC NULLS LAST)')
 
     name = fields.Char(
         compute='_compute_sys_ev_name',
@@ -193,7 +195,11 @@ class HrRfidSystemEvent(models.Model):
 
     @api.autovacuum
     def _gc_events_life(self):
-        """Delete the system events older than their company keeps its events."""
+        """Delete the system events older than their company keeps its events.
+
+        A row that still repeats is as old as its last repeat. A row of no
+        module (a camera's) stays: its company is not here.
+        """
         return delete_old_events(
             self,
             lambda company, cutoff: SQL(
@@ -201,9 +207,9 @@ class HrRfidSystemEvent(models.Model):
                 SELECT e.id
                   FROM hr_rfid_event_system e
                   JOIN hr_rfid_webstack w ON w.id = e.webstack_id
-                 WHERE e.timestamp < %s
-                   AND w.company_id = %s
-                """, cutoff, company.id))
+                 WHERE COALESCE(e.last_occurrence, e.timestamp) < %s
+                   AND w.company_id IS NOT DISTINCT FROM %s
+                """, cutoff, company.id or None))
 
     @api.depends('webstack_id.name', 'controller_id.name', 'timestamp')
     def _compute_sys_ev_name(self):
@@ -263,6 +269,13 @@ class HrRfidSystemEvent(models.Model):
             else:
                 vals.pop('input_js')
 
+    def _order_field_to_sql(self, alias, field_name, direction, nulls, query):
+        # Old and imported rows may not say when they were last, and the
+        # database would put them above everything new.
+        if field_name == 'last_occurrence' and not nulls:
+            nulls = SQL('NULLS LAST')
+        return super()._order_field_to_sql(alias, field_name, direction, nulls, query)
+
     def _check_duplicate_sys_ev(self, vals):
         """Group a repeating identical system event into its existing row.
 
@@ -279,6 +292,9 @@ class HrRfidSystemEvent(models.Model):
         incident of today. Reports of one incident may come out of order, so
         the row lasts from the earliest of them to the latest.
 
+        The payload of a refused module (``rfid_any_payload`` in the context)
+        is not compared: it counts its own reports, so no two are the same.
+
         Note: the previous implementation compared the new door/alarm line
         against the candidate's CONTROLLER id and matched only the single
         newest event of the module, with no time limit - door-level events
@@ -289,17 +305,19 @@ class HrRfidSystemEvent(models.Model):
             return False
         happened = fields.Datetime.to_datetime(vals['timestamp'])
         window = timedelta(seconds=SYS_EV_DEDUP_WINDOW_SECONDS)
-        dupe = self.env['hr.rfid.event.system'].search([
+        same = [
             ('webstack_id', '=', vals['webstack_id']),
             ('controller_id', '=', vals.get('controller_id', False)),
             ('door_id', '=', vals.get('door_id', False)),
             ('alarm_line_id', '=', vals.get('alarm_line_id', False)),
             ('event_action', '=', vals.get('event_action', False)),
             ('error_description', '=', vals.get('error_description', False)),
-            ('input_js', '=', vals.get('input_js', False)),
             ('last_occurrence', '>=', happened - window),
             ('timestamp', '<=', happened + window),
-        ], limit=1, order='last_occurrence desc')
+        ]
+        if not self.env.context.get('rfid_any_payload'):
+            same.append(('input_js', '=', vals.get('input_js', False)))
+        dupe = self.env['hr.rfid.event.system'].search(same, limit=1, order='last_occurrence desc')
 
         if not dupe:
             return dupe

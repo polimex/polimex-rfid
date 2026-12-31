@@ -122,8 +122,8 @@ def delete_old_snapshots(events, time_field):
     """Delete the pictures older than the company of their camera keeps them.
 
     The company is the one the camera is in now. The cameras of an archived
-    company are passed over, as the clean-up of the events does with its
-    modules. The events are not written to, so nothing that records a passage
+    company are passed over: its days cannot be seen or changed on a screen,
+    and a deleted picture does not come back. The events are not written to, so nothing that records a passage
     waits. The error of one company is logged and does not stop the others.
 
     :param events: any recordset of the model of the events

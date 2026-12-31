@@ -95,7 +95,12 @@ class TestA100_2ModuleIsHandledLikeA100_1(TransactionCase):
                 self._with_the_module(module.action_set_webstack_settings)
                 self.assertEqual(
                     self._pages(),
-                    ["/config.json", "/protect/uart/conf", "/protect/config.htm"],
+                    [
+                        "/config.json",
+                        "/protect/uart/conf",
+                        "/protect/config.htm",
+                        "/sdk/status.json?dev=0",
+                    ],
                 )
                 self.assertEqual(self.asked[1][2]["json"], PORTS)
                 self.assertEqual(self.asked[2][2]["data"]["odoo"], 1)
@@ -106,7 +111,12 @@ class TestA100_2ModuleIsHandledLikeA100_1(TransactionCase):
         self._with_the_module(module.action_set_webstack_settings)
         self.assertEqual(
             self._pages(),
-            ["/config.json", "/protect/config.htm", "/protect/reboot.cgi"],
+            [
+                "/config.json",
+                "/protect/config.htm",
+                "/sdk/status.json?dev=0",
+                "/protect/reboot.cgi",
+            ],
         )
         self.assertNotIn("odoo", self.asked[1][2]["data"])
 
@@ -234,6 +244,7 @@ class TestA100_2ModuleOnTheScreen(HttpCase):
                     "/config.json",
                     "/protect/uart/conf",
                     "/protect/config.htm",
+                    "/sdk/status.json?dev=0",
                     "/protect/restart",
                 ],
             ),

@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-31 18:03\n"
+"PO-Revision-Date: 2026-12-31 21:52\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -2708,6 +2708,18 @@ msgstr "Επιλέξτε αν η μονάδα βρίσκεται πίσω από
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "Check on the spot: the command may not have been carried out"
+msgstr "Ελέγξτε επιτόπου: η εντολή ενδέχεται να μην έχει εκτελεστεί"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
+msgid "Check the alarm lines: some may not be switched"
+msgstr "Ελέγξτε τις γραμμές συναγερμού: ορισμένες ενδέχεται να μην έχουν αλλάξει κατάσταση"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
 msgid "Check the door: it may not be closed"
 msgstr "Ελέγξτε την πόρτα: ενδέχεται να μην έχει κλείσει"
 
@@ -2728,6 +2740,12 @@ msgstr "Ελέγξτε τις πόρτες: ορισμένες ενδέχετα�
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
 msgid "Check the doors: some may not be opened"
 msgstr "Ελέγξτε τις πόρτες: ορισμένες ενδέχεται να μην έχουν ανοίξει"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Check the sirens: some may not be switched"
+msgstr "Ελέγξτε τις σειρήνες: ορισμένες ενδέχεται να μην έχουν αλλάξει κατάσταση"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__log_every_read
@@ -6534,6 +6552,7 @@ msgstr "Μη έγκυρος αριθμός γραμμής IO"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_employee.py:0
+#: code:addons/hr_rfid/models/res_partner.py:0
 msgid "Invalid pin code, digits must be from 0 to 9"
 msgstr "Μη έγκυρος κωδικός PIN, τα ψηφία πρέπει να είναι από 0 έως 9"
 
@@ -7602,6 +7621,12 @@ msgstr "Δεν βρέθηκαν συμβάντα πρόσβασης χρηστώ
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/res_partner.py:0
+msgid "No visits would be left. To stop the access, end the access group of the person."
+msgstr "Δεν θα απομείνουν επισκέψεις. Για να διακόψετε την πρόσβαση, τερματίστε την ομάδα πρόσβασης του ατόμου."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "No working time has been defined yet. Create one before granting access to doors."
 msgstr "Δεν έχει οριστεί ακόμη ωράριο εργασίας. Δημιουργήστε ένα πριν χορηγήσετε πρόσβαση σε πόρτες."
@@ -8532,6 +8557,7 @@ msgstr "Κωδικός PIN (πληροφορίες εντοπισμού σφαλ
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_employee.py:0
+#: code:addons/hr_rfid/models/res_partner.py:0
 msgid "Pin code must have exactly 4 characters"
 msgstr "Ο κωδικός PIN πρέπει να έχει ακριβώς 4 χαρακτήρες"
 
@@ -10165,7 +10191,7 @@ msgstr "Σειρήνα"
 
 #. module: hr_rfid
 #. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
 msgid "Siren Control"
 msgstr "Έλεγχος σειρήνας"
@@ -10192,15 +10218,13 @@ msgstr "Κατάσταση Σειρήνας"
 
 #. module: hr_rfid
 #. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
-#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "Siren turned Off successful"
 msgstr "Η σειρήνα απενεργοποιήθηκε επιτυχώς"
 
 #. module: hr_rfid
 #. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
-#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "Siren turned On successful"
 msgstr "Η σειρήνα ενεργοποιήθηκε επιτυχώς"
 
@@ -10215,6 +10239,12 @@ msgstr "Λογισμικό"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
 msgid "Software Emergency"
 msgstr "Έκτακτη ανάγκη λογισμικού"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
+msgid "Some alarm lines are not switched"
+msgstr "Ορισμένες γραμμές συναγερμού δεν έχουν αλλάξει κατάσταση"
 
 #. module: hr_rfid
 #. odoo-python
@@ -10245,6 +10275,12 @@ msgstr "Ορισμένες μονάδες δεν προστέθηκαν"
 #: code:addons/hr_rfid/models/hr_rfid_barcode_exchange.py:0
 msgid "Some of what the barcode module sent could not be read and is not recorded. Update the firmware of the module; if it happens again, tell your administrator."
 msgstr "Ορισμένα από τα δεδομένα που έστειλε η μονάδα barcode δεν ήταν δυνατό να διαβαστούν και δεν καταγράφονται. Ενημερώστε το υλικολογισμικό της μονάδας. Αν αυτό συμβεί ξανά, ειδοποιήστε τον διαχειριστή σας."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Some sirens are not switched"
+msgstr "Ορισμένες σειρήνες δεν έχουν αλλάξει κατάσταση"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_wrong_key
@@ -10961,14 +10997,32 @@ msgstr "Δεν είναι δυνατή η ανάγνωση του μοτίβου
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
-msgid "The command failed for: %(doors)s."
-msgstr "Η εντολή απέτυχε για: %(doors)s."
+msgid "The command failed for: %(names)s."
+msgstr "Η εντολή απέτυχε για: %(names)s."
 
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 msgid "The command is marked for execution again."
 msgstr "Η εντολή σημειώθηκε για εκ νέου εκτέλεση."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "The command waits"
+msgstr "Η εντολή βρίσκεται σε αναμονή"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "The command waits for the module to get in touch: %(names)s."
+msgstr "Η εντολή αναμένει την επικοινωνία της μονάδας: %(names)s."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "The command was not carried out"
+msgstr "Η εντολή δεν εκτελέστηκε"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__webstack_id
@@ -11460,6 +11514,12 @@ msgstr "Η μονάδα βρίσκεται πίσω από NAT, οπότε η ε
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The module is new and works only after it gets an administrator password. Open its page at http://%(address)s and set the password, then on its form in Odoo switch off \"Behind NAT\" and write it in \"Module Password\"."
+msgstr "Η μονάδα είναι καινούρια και λειτουργεί μόνο αφού αποκτήσει κωδικό πρόσβασης διαχειριστή. Ανοίξτε τη σελίδα της στη διεύθυνση http://%(address)s και ορίστε τον κωδικό πρόσβασης και, στη συνέχεια, στη φόρμα της στο Odoo απενεργοποιήστε το \"Πίσω από NAT\" και γράψτε τον στο πεδίο \"Κωδικός Πρόσβασης Μονάδας\"."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "The module is new and works only after it gets an administrator password. Open its page at http://%(address)s and set the password, then write it in \"Module Password\" on its form in Odoo."
 msgstr "Η μονάδα είναι καινούργια και λειτουργεί μόνο αφού οριστεί σε αυτήν κωδικός πρόσβασης διαχειριστή. Ανοίξτε τη σελίδα της στη διεύθυνση http://%(address)s και ορίστε τον κωδικό πρόσβασης και, στη συνέχεια, καταχωρίστε τον στο πεδίο \"Κωδικός Πρόσβασης Μονάδας\" στη φόρμα της στο Odoo."
 
@@ -11468,6 +11528,12 @@ msgstr "Η μονάδα είναι καινούργια και λειτουργ�
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "The module is set up for this system, but its serial port for controllers is used by another device, and it was left so. If controllers are connected to the module, choose them for that port on the page of the module."
 msgstr "Η μονάδα έχει ρυθμιστεί για αυτό το σύστημα, αλλά η σειριακή θύρα της για ελεγκτές χρησιμοποιείται από άλλη συσκευή και παρέμεινε ως έχει. Εάν υπάρχουν ελεγκτές συνδεδεμένοι στη μονάδα, επιλέξτε τους για αυτή τη θύρα στη σελίδα της μονάδας."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The module is set up, but it wants a password for the commands, and the one in Odoo is not that of user sdk. Write the same password for users admin and sdk on the page of the module, and in \"Module Password\" on its form in Odoo."
+msgstr "Η μονάδα έχει ρυθμιστεί, αλλά ζητά κωδικό πρόσβασης για τις εντολές, και αυτός που έχει οριστεί στο Odoo δεν είναι ο κωδικός του χρήστη sdk. Καταχωρίστε τον ίδιο κωδικό πρόσβασης για τους χρήστες admin και sdk στη σελίδα της μονάδας, καθώς και στο πεδίο «Κωδικός Πρόσβασης Μονάδας» στη φόρμα της στο Odoo."
 
 #. module: hr_rfid
 #. odoo-python
@@ -11484,6 +11550,12 @@ msgstr "Η μονάδα χάνει τη σύνδεση πραγματικού χ
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "The module receives its access keys and commands within seconds, even behind NAT. It keeps working the classic way whenever the real-time connection is unavailable."
 msgstr "Η μονάδα λαμβάνει τα κλειδιά πρόσβασης και τις εντολές της μέσα σε δευτερόλεπτα, ακόμη και πίσω από NAT. Συνεχίζει να λειτουργεί με τον κλασικό τρόπο όποτε η σύνδεση πραγματικού χρόνου δεν είναι διαθέσιμη."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "The module refused the password: %(reason)s(%(code)s). On its form in Odoo switch off \"Behind NAT\" and write the password set on its own page at http://%(address)s in \"Module Password\"."
+msgstr "Η μονάδα απέρριψε τον κωδικό πρόσβασης: %(reason)s(%(code)s). Στη φόρμα της στο Odoo απενεργοποιήστε το \"Πίσω από NAT\" και γράψτε στο πεδίο \"Κωδικός Πρόσβασης Μονάδας\" τον κωδικό πρόσβασης που έχει οριστεί στη δική της σελίδα στη διεύθυνση http://%(address)s."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12972,6 +13044,18 @@ msgstr "Γραμμές ανακάλυψης Webstack"
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "Webstack gave us bad data when requesting /config.json"
 msgstr "Το WebStack επέστρεψε μη έγκυρα δεδομένα κατά την αίτηση /config.json"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "Webstack is not active"
+msgstr "Το Webstack δεν είναι ενεργό"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+msgid "Webstack key and key in json did not match"
+msgstr "Το κλειδί του Webstack και το κλειδί στο json δεν ταιριάζουν"
 
 #. module: hr_rfid
 #. odoo-python

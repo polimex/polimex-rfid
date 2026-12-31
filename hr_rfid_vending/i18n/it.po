@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-05 16:24+0000\n"
-"PO-Revision-Date: 2026-12-26 21:59\n"
+"PO-Revision-Date: 2026-12-31 20:31\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -2063,6 +2063,18 @@ msgstr ""
 "Il contatto esterno (visitatore, collaboratore esterno) che ha attivato "
 "questo evento di accesso. Utilizzato per il monitoraggio degli accessi di "
 "soggetti non dipendenti."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_webstack.py:0
+msgid ""
+"The machine reported a payment with a time that cannot be read (%(date)s "
+"%(time)s), so it was written down with the time it arrived. Synchronize the "
+"clock of the controller."
+msgstr ""
+"Il distributore ha segnalato un pagamento con un orario non leggibile "
+"(%(date)s %(time)s), pertanto è stato registrato con l'orario di ricezione. "
+"Sincronizzare l'orologio del controller."
 
 #. module: hr_rfid_vending
 #. odoo-python

@@ -96,7 +96,7 @@ tours.add("hr_rfid_commands_alarm_tour", {
             trigger: ".o-dropdown--menu .dropdown-item:contains(/^Arm Group/)",
             run: "click",
         },
-        ...told("Arm command success"),
+        ...told("Some alarm lines are not switched"),
     ],
 });
 

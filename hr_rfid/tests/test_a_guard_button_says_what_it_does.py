@@ -185,7 +185,10 @@ class TestAGuardButtonSaysWhatItDoes(GuardedSite):
         action = self.building.arm()
 
         self.assertEqual(sorted(self._switched()), [(11, "01"), (12, "01"), (13, "01")])
-        self.assertEqual(action["params"]["type"], "success")
+        # The module of this site has not been in touch yet.
+        self.assertEqual(action["params"]["type"], "warning")
+        for line in self.lines[:3]:
+            self.assertIn(line.name, action["params"]["message"])
 
     def test_a_group_leaves_the_one_above_it_alone(self):
         self.room.arm()

@@ -107,6 +107,15 @@ class TestCleanedVendingEventsTakeTheirFiles(TransactionCase):
             [bool(sale.exists()) for sale in sales], [True, True, False, True]
         )
 
+    def test_a_sale_known_only_by_its_reader_goes_with_its_company(self):
+        sale = self._event(40)
+        sale.controller_id = False
+        self.env.flush_all()
+
+        self.env["hr.rfid.vending.event"]._gc_delete_old_vending_events()
+
+        self.assertFalse(sale.exists())
+
     def test_files_left_by_deleted_vending_events_are_removed(self):
         gone, here = self._event(2), self._event(2)
         orphan, kept = self._file_of(gone), self._file_of(here)

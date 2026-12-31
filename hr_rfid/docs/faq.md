@@ -166,6 +166,7 @@ controllers - for whoever maintains or supports this module.
 - **The module's own inputs and outputs** (`models/hr_rfid_webstack_io.py`): a 100.1 sends a block for every change (`io_event` by `POST /hr/rfid/event` or as a real-time message) and repeats it until it is told 200. `hr.rfid.ws.dedup` claims serial + kind + `boot` + `n` (`_message_key`), one claim for both ways; the claim is taken back with everything else when the block fails (500, the module sends it again). 400 = it cannot be read and is not wanted again. A change is a system event of its own (context `sys_ev_own_row` skips the counting together of `_check_duplicate_sys_ev`); a block without `kind`, `num`, `on` only updates the state. An older block never replaces a newer state of the same `boot`. Odoo says that it takes the blocks (`"io_event": 1`) only to a module that announces them: in the heartbeat, or in `cap` of the hello (`_ws_hello_ack_from`, polimex_ws 19.0.1.7.0; with an older one the real-time connection stays silent about it). Everybody else gets the reply as it always was.
 - **`no_password`** of a module comes from `health.no_password` of its heartbeat, hello or real-time heartbeat. Silence clears it.
 - **A report with no key** is refused like a wrong key (400, "Webstack key and key in json did not match"); it used to raise.
+- **A refused report** (wrong key, archived module) is written by `webstack._report_a_refusal`: one row per reason, counted in `occurrences`. The payload is not compared (context `rfid_any_payload`), because a module counts its own reports in it; for every other system event it still is.
 - **Events 27/28** (alarm zone delay) are logged and acknowledged; they used to raise.
 - **A late passage** (`hr.rfid.zone._passage_is_overtaken`): a granted passage more than `LATE_PASSAGE_AFTER_MINUTES` (10) old on arrival, with a newer one of the same person through a door of the zone, does not change the zone's people or the anti-passback flags; it is still recorded and still counts for attendance by its own time. A "newer" passage stamped after the server's own time is not counted (a controller with its clock ahead), and a passage that is not late always moves the zone. Each skip is logged at INFO with both passages.
 - **Vending without a server for it** (`_hw_vending_request_for_balance`): logged as "the vending add-on is not installed here" and accepted. Reached only on a site without `hr_rfid_vending`: the add-on overrides `_hw_parse_event` and answers the reports of vending controllers itself, on the classic route and in real time alike.
@@ -426,6 +427,12 @@ The set up button also used to switch the `/sdk` password off: the form of the m
 off every switch that is not named in it. Now Odoo reads the present setting first and
 keeps it. A module set up by an older version may have been left without a password: look at
 "SDK password required" on its own page.
+
+The set up ends with a question to `/sdk/status.json` (`_refuses_the_commands`), before a 10.3
+restarts and only for a module that is not behind NAT. Only a refused login (401) is told to the
+person, as a warning; any other answer, or none, goes to the server log and the set up goes on.
+`_set_it_up_to_report_here` returns the message, whether the port for controllers was left to
+another device, and whether the commands are refused.
 
 A new module with later firmware answers 403 with `status` 103 until it gets an administrator
 password. `Test module connection`, the set up, reading the controllers and the restart say so.

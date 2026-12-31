@@ -107,6 +107,40 @@ class TestEventsKeptForEver(HttpCase):
 
         self.assertEqual(len(self._left(records)), 3)
 
+    def test_the_events_of_an_archived_company_go_too(self):
+        closed = self.env["res.company"].create(
+            {"name": "Closed Shop", "event_lifetime": 30}
+        )
+        self.module.company_id = closed
+        closed.active = False
+        old, recent = self._old_records(31), self._old_records(29)
+
+        self._clean_up()
+
+        self.assertFalse(self._left(old))
+        self.assertEqual(len(self._left(recent)), 3)
+
+    def test_the_events_of_no_company_go_by_the_days_of_a_new_one(self):
+        self.module.company_id = False
+        old, recent = self._old_records(366), self._old_records(364)
+
+        self._clean_up()
+
+        self.assertFalse(self._left(old))
+        self.assertEqual(len(self._left(recent)), 3)
+
+    def test_the_events_of_no_module_stay(self):
+        """Those of a camera: their company is the camera's, not known here."""
+        old = self._old_records(4000)
+        old[0].reader_id = self.env["hr.rfid.reader"].create(
+            {"name": "Plate", "number": 1, "reader_type": "0"}
+        )
+        old[1].webstack_id = False
+
+        self._clean_up()
+
+        self.assertEqual(len(self._left(old[:2])), 2)
+
     def test_with_a_number_of_days_the_older_ones_go(self):
         self.company.event_lifetime = 30
         old, recent = self._old_records(31), self._old_records(29)

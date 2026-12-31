@@ -43,8 +43,8 @@ registry.category("web_tour.tours").add("hr_rfid_guard_disarms_a_line_tour", {
             run: "click",
         },
         {
-            content: "The line was told to disarm",
-            trigger: ".o_notification:contains(Disarm command success)",
+            content: "The module has not taken the command yet: the line is named",
+            trigger: ".o_notification:contains(Some alarm lines are not switched):contains(GuardTour Line 1)",
         },
     ],
 });
@@ -76,8 +76,8 @@ registry.category("web_tour.tours").add("hr_rfid_guard_arms_a_group_tour", {
         },
         confirm("Arm all lines"),
         {
-            content: "The lines were told to arm",
-            trigger: ".o_notification:contains(Arm command success)",
+            content: "Both lines wait for the module and are named",
+            trigger: ".o_notification:contains(GuardTour Line 2):contains(GuardTour Line 3)",
         },
     ],
 });

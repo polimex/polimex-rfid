@@ -57,6 +57,10 @@ class LoginRefused(exceptions.ValidationError):
     context = {'exception_class': 'odoo.exceptions.ValidationError'}
 
 
+class HasNoPasswordYet(LoginRefused):
+    """The module is new: it takes nothing until a person sets its password."""
+
+
 # The modules with the pages and the reports of the iCON1XX 100.1. The 100.2 is
 # the newer one of the same family (its firmware session tried both pages of the
 # set up and the restart on the board, 26.12.2026).
@@ -636,6 +640,7 @@ class HrRfidWebstack(models.Model):
 
         :param ask: `requests.get` or `requests.post`
         :raise LoginRefused: the module wants another password, or has none yet
+                             (HasNoPasswordYet)
         """
         self.ensure_one()
 
@@ -644,17 +649,28 @@ class HrRfidWebstack(models.Model):
 
         response = polimex.ask_as_the_right_user(send, page, self.module_username)
         if response.status_code == 401:
+            said = {'reason': response.reason, 'code': response.status_code, 'address': self.last_ip}
+            if self.behind_nat:
+                # Until then the form shows neither the password nor the buttons.
+                raise LoginRefused(self.env._(
+                    'The module refused the password: %(reason)s(%(code)s). On its form in Odoo switch off '
+                    '"Behind NAT" and write the password set on its own page at http://%(address)s in '
+                    '"Module Password".', **said))
             raise LoginRefused(self.env._(
                 'The module refused the password: %(reason)s(%(code)s). Write the password set on its own page '
-                'at http://%(address)s in "Module Password" on its form in Odoo.',
-                reason=response.reason, code=response.status_code, address=self.last_ip))
+                'at http://%(address)s in "Module Password" on its form in Odoo.', **said))
         if polimex.has_no_password_yet(response):
             self._say_it_has_no_password_yet()
         return response
 
     def _say_it_has_no_password_yet(self):
         """Works for the refusal of a page and for what /config.json says."""
-        raise LoginRefused(self.env._(
+        if self.behind_nat:
+            raise HasNoPasswordYet(self.env._(
+                'The module is new and works only after it gets an administrator password. '
+                'Open its page at http://%(address)s and set the password, then on its form in Odoo switch off '
+                '"Behind NAT" and write it in "Module Password".', address=self.last_ip))
+        raise HasNoPasswordYet(self.env._(
             'The module is new and works only after it gets an administrator password. '
             'Open its page at http://%(address)s and set the password, then write it in "Module Password" '
             'on its form in Odoo.', address=self.last_ip))
@@ -734,6 +750,26 @@ class HrRfidWebstack(models.Model):
             kept['sets'] = 1
         return kept
 
+    def _refuses_the_commands(self):
+        """Whether the module wants another password for the commands.
+
+        It has two, of `admin` and of `sdk`, and Odoo keeps one. The page that
+        is asked only reads. No answer, or any other one, says nothing and goes
+        to the log.
+        """
+        self.ensure_one()
+        try:
+            said = self._ask_the_module(requests.get, '/sdk/status.json?dev=0', timeout=5).status_code
+        except HasNoPasswordYet as e:
+            said = e
+        except LoginRefused:
+            return True
+        except requests.exceptions.RequestException as e:
+            said = e
+        if said != 200:
+            _logger.warning('Module %s did not say whether it takes the commands: %s', self.serial, said)
+        return False
+
     def _open_to_set_it_up(self, refused):
         """The module stays in Odoo: its form opens, with what to do on it."""
         self.ensure_one()
@@ -752,16 +788,18 @@ class HrRfidWebstack(models.Model):
 
     def action_set_webstack_settings(self):
         """Set the module up to report here, and say how it went."""
-        message, controllers_port_is_taken = self._set_it_up_to_report_here()
-        balloon = self.balloon_warning_sticky if controllers_port_is_taken else self.balloon_success_sticky
+        message, left_to_do = self._set_it_up_to_report_here()
+        balloon = self.balloon_warning_sticky if left_to_do else self.balloon_success_sticky
         return balloon(title=self.env._('Setup the Module'), message=message)
 
     def _set_it_up_to_report_here(self):
         """Tell the module to report to this system.
 
-        :return: what to tell the person, and whether the serial port for
-                 controllers was left to another device: controllers connected
-                 there are not heard until a person gives it back to them
+        :return: what to tell the person, and what is left for them to do:
+                 'port' - the serial port for controllers was left to another
+                 device, and controllers connected there are not heard until a
+                 person gives it back to them; 'password' - the module wants
+                 another password for the commands
         """
         self.ensure_one()
         bad_hosts = ['localhost', '127.0.0.1', '.local']
@@ -808,6 +846,10 @@ class HrRfidWebstack(models.Model):
                                                  error returned {reason}({code}) with body:\n''').format(
                     reason=response.reason, code=response.status_code) +
                                                  response.text)
+            # Before the restart: a 10.3 does not answer for a while after it.
+            # The commands to a module behind NAT travel in the answers to its
+            # own reports: they need no password.
+            commands_are_refused = not self.behind_nat and self._refuses_the_commands()
             if self.hw_version == '10.3':
                 self._ask_to_restart()
         except exceptions.UserError:
@@ -827,15 +869,26 @@ class HrRfidWebstack(models.Model):
             # Once set up, the module takes the next address of the real-time
             # connection it is told, whatever it remembers: tell it again.
             self.sudo().ws_provision_pending = True
+        to_do = {}
         if controllers_port_is_taken:
             _logger.warning('Module %s: its serial port for controllers is left to another device', self.serial)
-            return self.env._(
+            to_do['port'] = self.env._(
                 'The module is set up for this system, but its serial port for controllers is used by '
                 'another device, and it was left so. If controllers are connected to the module, choose '
-                'them for that port on the page of the module.'), True
-        return self.env._(
+                'them for that port on the page of the module.')
+        if commands_are_refused:
+            to_do['password'] = self._what_the_commands_want()
+        message = ' '.join(to_do.values()) or self.env._(
             'The settings are sent to the module. If everything is fine, it starts to report to this system, '
-            'to http://%(address)s on port %(port)s.', address=odoo_url, port=odoo_port), False
+            'to http://%(address)s on port %(port)s.', address=odoo_url, port=odoo_port)
+        return message, set(to_do)
+
+    def _what_the_commands_want(self):
+        """What a person does about a module that refuses the commands."""
+        return self.env._(
+            'The module is set up, but it wants a password for the commands, and the one in Odoo is not that '
+            'of user sdk. Write the same password for users admin and sdk on the page of the module, and in '
+            '"Module Password" on its form in Odoo.')
 
     def action_check_if_ws_available(self):
         for ws in self:
@@ -1561,6 +1614,25 @@ class HrRfidWebstack(models.Model):
 
         return sys_ev_env.create(sys_ev)
         # sys_ev_env.refresh_views()
+
+    def _report_a_refusal(self, reason, post_data):
+        """Write down that a report of this module was not accepted, and why.
+
+        A refused module goes on reporting, every minute or more often: the same
+        reason within a few minutes is the same row, whatever the report was.
+
+        :param reason: 'key' - it showed another key; 'inactive' - it is
+                       switched off here
+        """
+        # In one language, whoever asks: the text is what makes it the same row.
+        told = self._bc_in_company_lang()
+        said = {
+            'key': told.env._('Webstack key and key in json did not match'),
+            'inactive': told.env._('Webstack is not active'),
+        }[reason]
+        # Now, and not when a passage it hands over happened.
+        return told.with_context(rfid_any_payload=True)._bc_tell(
+            said, post_data, timestamp=fields.Datetime.now())
 
     @api.private
     def parse_heartbeat(self, post_data: dict):

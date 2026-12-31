@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.29
+module_version: 19.0.2.38.31
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2026-12-31'
-source_digest: sha256:c8fc55fc95ba0e6c727a65235290bf7e011f4355142b211af5551abacdfd6a5d
+source_digest: sha256:abc1f6fe4bfe2c26697ae068a8cdfcf9e5540ad09122aac2ee8ae41bafbe9af7
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.29
+# RFID Access Control - `hr_rfid` v19.0.2.38.31
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.29`
+- **Version**: `19.0.2.38.31`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -540,6 +540,7 @@ access_group.emergency_open()
 - **"The old cards were not erased from the controller, so they may still open its doors"** in a controller's system events - the controller did not confirm that its cards are gone. They are erased after a change of its mode, by **Reload cards**, and when a new controller is read for the first time. After a change of the mode the cards are not written over the old ones, because the old rights may open doors nobody was given; in the other two cases the cards already queued still go out and are added to them. Check the connection and press **Reload cards** in the Actions menu of the controller; the warning on its form goes away when the cards are erased.
 - **"The emergency was not switched on"** or **"The emergency was not switched off: the controller did not confirm it"** in a controller's system events - the controller refused the command or did not answer it. Go to its doors first: they may still be locked, or still be open. An emergency goes to the module before everything that waits for it, cards included, and is tried several times. Until the controller answers, "Waiting for an Answer" is shown on it and its group has both buttons, to switch the emergency on and off.
 - **"The controller has not confirmed the emergency yet"** or **"The controller has not confirmed the end of the emergency yet"** in a controller's system events - a minute has passed and the module has no connection, or its line to the controllers is in use by a program. Go to the doors: they may still be locked, or still be open. It is said once; the command keeps its place in the queue and goes out by itself, however late, so if the emergency is over by then, switch it off in Odoo too.
+- **"The command waits"**, **"Check on the spot: the command may not have been carried out"** or **"The command was not carried out"** after the siren is switched on the form of a controller - the message names the controller. It waits: the module only calls in, and takes the command when it does. Check on the spot: no clear answer came, so it may have been switched. Not carried out: the controller or the module refused it, the reason is in the brackets, and the form keeps showing the old state.
 - **"Not all doors are closed"** when an emergency group is switched off - the fire alarm connected to the listed controllers is still on, and it keeps their doors open. They are asked again at once. When the alarm on site is over and the group is still in emergency, switch it off again. The system events of such a controller say **"The emergency was not switched off: the fire alarm connected to the controller was still on..."**. A turnstile and older firmware never report that their fire alarm is over, so they are told to close with the group; if the alarm is still on, they open again by themselves.
 - **"Card Denied Interlock"** - the card has the right, but another door of the same controller was open (**Interlocking Mode**). Close that door and show the card again. **"Card Denied APB"** is a second entry without an exit. They are notified of separately; when the module was updated, every notification for the one got one for the other beside it.
 - **"The controller was recognised: ..., it is not managed from Odoo"** - a fire, temperature, power or input-output controller on the same line. It is shown by its type and serial number, with no doors, and nothing is sent to it. **"Another device answers at the address of this controller"** - such a controller was put at the address of one with doors: check the addresses on the line.
@@ -547,10 +548,10 @@ access_group.emergency_open()
 - **"Output ... of the controller works by time schedule number ..., and there is none with this number in Odoo"** in a controller's system events - the schedule was set before the controller came to Odoo, and what the form shows for this output is not what the controller does. Create the schedule and choose it for the output in the form of the controller, or choose another one: the choice is written to the controller.
 - **"Nothing was switched"** when an alarm group is armed or disarmed - there are no alarm lines in it and in the groups under it. Add lines to it first.
 - **"A controller with serial number ... answered on this module, and one of the same type and serial number is registered as ..."** in a module's system events - a controller turned up by itself on a module while the same type and serial number is on record under another module of the company. That is how a controller looks when its module was replaced, and setting it up as a new one would erase the cards in it, so it was not added. If this module replaces the other one, use **Get controllers from ...** in the Actions menu of this module. Two different controllers may carry one serial number - the system holds it unique only within a module - and both are kept when they come with their serial numbers on record, from a transfer or a survey of the hardware.
-- **A module that is not accepted keeps its passages** - a module is not accepted when nobody has registered it here, when it is switched off (archived), or when the key it shows is not the one on record. An older 10.3 module in that position is refused in a way it understands (the access log shows its reports answered with 403): it keeps every passage in the controller and offers it again about every ten seconds, so nothing is lost while the module waits to be registered or switched on - the passages come in as soon as it is accepted. A controller holds a limited number of events, so do not leave a working site unaccepted for long. A 100.1 module is told the same in its reply. A module nobody registered leaves only a line in the server log; a switched-off module and a wrong key are written in the module's system events.
+- **A module that is not accepted keeps its passages** - a module is not accepted when nobody has registered it here, when it is switched off (archived), or when the key it shows is not the one on record. An older 10.3 module in that position is refused in a way it understands (the access log shows its reports answered with 403): it keeps every passage in the controller and offers it again about every ten seconds, so nothing is lost while the module waits to be registered or switched on - the passages come in as soon as it is accepted. A controller holds a limited number of events, so do not leave a working site unaccepted for long. A 100.1 module is told the same in its reply. A module nobody registered leaves only a line in the server log; a switched-off module and a wrong key are written in the module's system events, in the language of its company. The module repeats its report, so the same refusal is one row with a count while it goes on; the filters for today, this week and last week show the row in every period it went on in, and the list puts on top what happened last.
 - **A passage that could not be processed** - when the system fails to process a passage a module reports, the module is told to keep it and send it again; a passing fault loses no passage. The failure is written in the module's system events with the report as it came. An older 10.3 module holds back the controller's other passages while it repeats one, so after five refusals the passage is accepted and stays only in that system event. A controller's question about a card (may it pass, how much credit it has) is never asked again later: its answer is for the person standing there.
 - **"The module was not restarted: Odoo cannot restart this type of module"** - **Reboot** works with 10.3, 100.1 and 100.2 modules. Nothing was sent to the module; restart it from its own page.
-- **"The module is new and works only after it gets an administrator password"** - a new module with recent firmware refuses everything until its password is set. Open the module's own page at its address, set the password there, then write the same password in **Module Password** on the module's form in Odoo and press the button again. A module added with **Add Module** or found by **Module Discovery** stays in Odoo meanwhile and its form opens for the password. Modules that already work are not affected by an update.
+- **"The module is new and works only after it gets an administrator password"** - a new module with recent firmware refuses everything until its password is set. Open the module's own page at its address, set the password there, then write the same password in **Module Password** on the module's form in Odoo and press the button again. The form shows the password only while **Behind NAT** is off. A module added with **Add Module** or found by **Module Discovery** stays in Odoo meanwhile and its form opens for the password. Modules that already work are not affected by an update.
 - **"This module has no password"** (or none for its settings, or for commands) on a module's form - the module itself says so. Anybody who reaches it on the network can work with it. Set the password on the module's own page; if Odoo reaches the module at its address, write the same password in **Module Password** on its form. The warning goes away when the module reports again.
 - **"Input 2 closed. Changes before it that did not reach Odoo: ..."** in a module's system events - the module could not send its changes for so long (no connection) that it had to drop the oldest ones. The state on the form is right; the dropped changes are not written anywhere. **Changes Not Received** on the form counts them since the module was last started. **"Changes that did not reach Odoo: ..."** is the same, said when the module reports only its state, without a new change.
 - **"Input 2 closed. The module did not say when it happened, so the time is when Odoo received it"** in a module's system events - the clock of the module was not set. The change itself is right; it may have happened earlier than the time shown.
@@ -558,7 +559,8 @@ access_group.emergency_open()
 - **Another program no longer reaches the controllers through the module** - a module has a direct bridge to its controllers (port 5000, unless another one is set on it) for other programs. It has no password, so anybody on the same network can send commands to the controllers. Odoo does not use it: **Setup module for this odoo** and **Module Discovery** leave the bridge and its port as they are set on the module's own page. Only a module whose firmware does not tell Odoo about its bridge gets it switched on by the set up, as before; switch it off on its page afterwards if nobody needs it. If a program of yours needs the bridge, switch it on there; otherwise keep it off.
 - **"Some modules were added, but are not set up yet"** after **Module Discovery** - the other modules are set up. The message names the ones that want a password and says why each of the others was not set up. Put each right as it says, then press **Read controllers** and **Setup module for this odoo** on its form. **"No controllers were found"** - the modules it names are set up, but have not found any controller yet: on the module's own page choose Device Manager > Scan > Start, then press **Read controllers** on its form in Odoo.
 - **"This module has no serial number yet"**, or **"Some modules were not added"** after **Module Discovery** - a 100.2 module gets its serial number at the factory, once and for good. Without it the module works on its own, but sends nothing to Odoo, so it is not added. Contact the supplier of the module; when it has its number, add it as any other module.
-- **"The module refused the password: Unauthorized(401)"** - the module asks for a password and the one in **Module Password** is empty or wrong. Write the password that is set on the module's own page. The user is chosen by Odoo: `sdk` for reading and commands, `admin` for the settings. If the two have different passwords on the module, make them the same on its page.
+- **"The module refused the password: Unauthorized(401)"** - the module asks for a password and the one in **Module Password** is empty or wrong. Write the password that is set on the module's own page; the form shows the field only while **Behind NAT** is off. The user is chosen by Odoo: `sdk` for reading and commands, `admin` for the settings. If the two have different passwords on the module, make them the same on its page.
+- **"The module is set up, but it wants a password for the commands, and the one in Odoo is not that of user sdk"** after **Setup module for this odoo** - the module reports to Odoo, but refuses to read its controllers and to open a door from Odoo. Write the same password for users `admin` and `sdk` on the page of the module and in **Module Password** on its form in Odoo, then press **Read controllers**. A module behind NAT does not need this password: it takes its commands with the answers to its own reports.
 - **"The door was not opened"** (or closed) - the module or the controller refused the command, and the message says why; the door stayed as it was. **"Check the door: it may not be opened"** - no good answer came in time, so it is not known whether the door moved: look at it before you press again. With several doors chosen, the message names each door whose command failed.
 - **"The module was not restarted: its type is not known yet"** - the module added itself by its first report, which does not say its type. If Odoo can reach the module at its address, switch off **Behind NAT** on its form, press **Test module connection** and then **Reboot** again. If the connection test fails, switch **Behind NAT** on again - the commands to the doors go through it - and restart the module from its own page.
 - **Enable real-time is not on the form** - the real-time connection exists on iCON1XX 100.1 and 100.2 modules. A 10.3 module works the classic way only: it reports in and takes its commands in the reply. On a module that waits for approval, press **Approve**: that turns the real-time connection on.
@@ -1997,7 +1999,7 @@ Python class `HrRfidSystemEvent` in `models/hr_rfid_event_system.py:79`.  Model.
   - calls `super() `write``
 
 ### `hr.rfid.event.sys.wiz` <a id='model-hr-rfid-event-sys-wiz'></a>
-Python class `HrRfidSystemEventWizard` in `models/hr_rfid_event_system.py:365`.  TransientModel (wizard).  Description: *Add card to employee/contact*.
+Python class `HrRfidSystemEventWizard` in `models/hr_rfid_event_system.py:377`.  TransientModel (wizard).  Description: *Add card to employee/contact*.
 
 #### Fields
 
@@ -2141,7 +2143,7 @@ Python class `ResConfigSettings` in `models/hr_rfid_settings.py:4`.  TransientMo
   - calls `super() `set_values``
 
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
-Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:99`.  Model.  Inherits: `mail.activity.mixin`, `mail.thread`, `balloon.mixin`.  Description: *Module*.
+Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:116`.  Model.  Inherits: `mail.activity.mixin`, `mail.thread`, `balloon.mixin`.  Description: *Module*.
 
 #### Fields
 
@@ -2191,9 +2193,7 @@ Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:99`.  Model.  Inher
 - **`action_set_active(self)`** - decorators: -
 - **`action_set_inactive(self)`** - decorators: -
 - **`action_set_webstack_settings(self)`** - decorators: -
-  - Set webstack settings for the module.
-  - effects: `i18n`, `log_info`, `raise:ValidationError`, `sudo`
-  - touches: `ir.config_parameter`
+  - Set the module up to report here, and say how it went.
 - **`action_check_if_ws_available(self)`** - decorators: -
   - effects: `raise:ValidationError`
 - **`get_controllers(self)`** - decorators: -
@@ -2270,11 +2270,11 @@ Python class `HrRfidWebstackDiscovery` in `models/hr_rfid_webstack_discovery.py:
 - **`setup_modules(self)`** - decorators: -
   - effects: `log_warn`, `sudo`
   - touches: `hr.rfid.webstack`
-- **`_what_to_do_with(self, refusals, alone, without_a_number)`** - decorators: `@api.model`
+- **`_what_to_do_with(self, refusals, alone, without_a_number, port_is_taken, refuse_commands)`** - decorators: `@api.model`
   - What a person does about the modules that are not ready.
 
 ### `hr.rfid.webstack.manual.create` <a id='model-hr-rfid-webstack-manual-create'></a>
-Python class `HrRfidWebstackManualCreate` in `models/hr_rfid_webstack_discovery.py:215`.  TransientModel (wizard).  Description: *Webstack Manual Creation*.
+Python class `HrRfidWebstackManualCreate` in `models/hr_rfid_webstack_discovery.py:240`.  TransientModel (wizard).  Description: *Webstack Manual Creation*.
 
 #### Fields
 
@@ -2288,7 +2288,7 @@ Python class `HrRfidWebstackManualCreate` in `models/hr_rfid_webstack_discovery.
 #### Notable methods
 
 - **`create_webstack(self)`** - decorators: -
-  - effects: `raise:UserError`, `raise:ValidationError`, `sudo`
+  - effects: `raise:UserError`, `raise:ValidationError`, `sudo`, `with_context`
   - touches: `hr.rfid.webstack`
 
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
@@ -2804,11 +2804,15 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 ### `models/hr_rfid_webstack.py`
 
 - **`MAX_DETECTED_CONTROLLERS`** *(scalar)* = `64`  - line 23
-- **`NOT_THE_MODULE`** *(collection)* = `(*polimex.RUN_AGAIN_ERRORS, psycopg2.IntegrityError, exceptions.AccessError)`  - line 28
-- **`NO_CONNECTION`** *(collection)* = `(ConnectionError, requests.exceptions.ConnectionError)`  - line 36
-- **`MODULES_LIKE_100_1`** *(collection)* = `('100.1', '100.2')`  - line 50
-- **`PRESENCE_WINDOW_MINUTES`** *(scalar)* = `10`  - line 55
-- **`PRESENCE_MISSES_BEFORE_DARK`** *(scalar)* = `3`  - line 63
+- **`ANSWER_WITHOUT_A_COMMAND`** *(scalar)* = `'00'`  - line 26
+- **`SERIAL_PORT_OF_THE_CONTROLLERS`** *(scalar)* = `2`  - line 27
+- **`SET_UP_SERIAL_PORTS`** *(collection)* = `({'br': 9600, 'db': 3, 'fc': 0, 'ft': 122, 'port': 0, 'pr': 0, 'rt': False, 'sb': 1, 'usage': 0}, {'br': 9600, 'db': 3, 'fc': 0, 'ft': 122, 'port': SERIAL_PORT_OF_THE_CONTROLLERS, 'pr': 0, 'rt': False, 'sb': 1, 'usage': 1})`  - line 30
+- **`SERIAL_USAGES_OF_THE_SET_UP`** *(collection)* = `(0, 1)`  - line 36
+- **`NOT_THE_MODULE`** *(collection)* = `(*polimex.RUN_AGAIN_ERRORS, psycopg2.IntegrityError, exceptions.AccessError)`  - line 41
+- **`NO_CONNECTION`** *(collection)* = `(ConnectionError, requests.exceptions.ConnectionError)`  - line 49
+- **`MODULES_LIKE_100_1`** *(collection)* = `('100.1', '100.2')`  - line 67
+- **`PRESENCE_WINDOW_MINUTES`** *(scalar)* = `10`  - line 72
+- **`PRESENCE_MISSES_BEFORE_DARK`** *(scalar)* = `3`  - line 80
 
 ### `models/hr_rfid_webstack_barcode.py`
 
@@ -2847,11 +2851,11 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 - **`WebRfidController.post_barcode(self, **post)`** (`@http.route`) - `controllers/main.py:78`
   - The barcode entry of a module with a barcode reader.
-- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:540`
+- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:542`
   - This method handles the POST request to the '/hr/rfid/event' route. It processes the received data from the request and performs necessary actions based on the data.
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
-- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:758`
+- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:760`
 - **`has_no_password_yet(response)`** - `controllers/polimex.py:114`
   - Whether this is the refusal of a new module: 403 with 103 in its body. A module answers 403 for other reasons too.
 - **`users_of_a_page(page, chosen)`** - `controllers/polimex.py:125`
@@ -2909,7 +2913,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - A number of a module's report. Yes, no and a part of a number are refused: Python would read them as 1 and 0, and 0 says that the door was opened.
 - **`is_clock_set(timestamp, received_at)`** - `models/hr_rfid_barcode_scan.py:55`
   - Whether these Unix seconds are of a module whose clock was set when its request reached us (it may be handled again days later).
-- **`get_local_ip()`** - `models/hr_rfid_webstack.py:69`
+- **`get_local_ip()`** - `models/hr_rfid_webstack.py:86`
   - Return the IP address of the machine running the code.
 - **`widened_period(old_start, old_end, start=None, end=None)`** - `models/res_partner.py:10`
   - The period that holds both ``old_start``-``old_end`` and a new one.
@@ -2974,10 +2978,10 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - Find the module by its serial and prove its key.
   - effects: `log_info`, `message_post`, `sudo`, `with_context`
   - touches: `hr.rfid.webstack`, `ir.config_parameter`, `res.company`, `res.users`
-- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:703`
+- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:705`
   - What a module is told when the handling of its report failed here.
   - effects: `log_warn`
-- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:737`
+- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:739`
   - Answer a device that speaks a shape this endpoint does not handle.
   - effects: `log_info`
 - **`_looks_around(parsed)`** - `models/barcode_pattern.py:72`
@@ -3017,7 +3021,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - What the module sent as text the database can hold: no zero bytes and no halves of a character (JSON lets both through).
 - **`_dicts_of(value)`** - `models/hr_rfid_barcode_exchange.py:63`
   - The objects of a list the module sent, and how many things in it cannot be read as one (something that is no list at all is one such thing).
-- **`_tz_get(self)`** - `models/hr_rfid_webstack.py:91`
+- **`_tz_get(self)`** - `models/hr_rfid_webstack.py:108`
 - **`_is_whole(value, lowest, highest=IO_NUMBER_MAX)`** - `models/hr_rfid_webstack_io.py:23`
 
 
@@ -3524,7 +3528,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.report_assets_common`, `web.report_assets_pdf`, `web.assets_unit_tests` (tests only), `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (30): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/cards_are_counted_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/department_default_group_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/every_door_opens_tour.js`, `static/tests/tours/find_card.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/lists_open_from_hardware_tour.js`, `static/tests/tours/lost_card_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/module_inputs_outputs_tour.js`
+**Other static JS/SCSS loaded by these bundles** (32): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/cards_are_counted_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/department_default_group_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/every_door_opens_tour.js`, `static/tests/tours/find_card.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/lists_open_from_hardware_tour.js`, `static/tests/tours/lost_card_tour.js`, `static/tests/tours/module_approval_tour.js`, `static/tests/tours/module_inputs_outputs_tour.js`
 
 
 
@@ -3776,6 +3780,7 @@ controllers - for whoever maintains or supports this module.
 - **The module's own inputs and outputs** (`models/hr_rfid_webstack_io.py`): a 100.1 sends a block for every change (`io_event` by `POST /hr/rfid/event` or as a real-time message) and repeats it until it is told 200. `hr.rfid.ws.dedup` claims serial + kind + `boot` + `n` (`_message_key`), one claim for both ways; the claim is taken back with everything else when the block fails (500, the module sends it again). 400 = it cannot be read and is not wanted again. A change is a system event of its own (context `sys_ev_own_row` skips the counting together of `_check_duplicate_sys_ev`); a block without `kind`, `num`, `on` only updates the state. An older block never replaces a newer state of the same `boot`. Odoo says that it takes the blocks (`"io_event": 1`) only to a module that announces them: in the heartbeat, or in `cap` of the hello (`_ws_hello_ack_from`, polimex_ws 19.0.1.7.0; with an older one the real-time connection stays silent about it). Everybody else gets the reply as it always was.
 - **`no_password`** of a module comes from `health.no_password` of its heartbeat, hello or real-time heartbeat. Silence clears it.
 - **A report with no key** is refused like a wrong key (400, "Webstack key and key in json did not match"); it used to raise.
+- **A refused report** (wrong key, archived module) is written by `webstack._report_a_refusal`: one row per reason, counted in `occurrences`. The payload is not compared (context `rfid_any_payload`), because a module counts its own reports in it; for every other system event it still is.
 - **Events 27/28** (alarm zone delay) are logged and acknowledged; they used to raise.
 - **A late passage** (`hr.rfid.zone._passage_is_overtaken`): a granted passage more than `LATE_PASSAGE_AFTER_MINUTES` (10) old on arrival, with a newer one of the same person through a door of the zone, does not change the zone's people or the anti-passback flags; it is still recorded and still counts for attendance by its own time. A "newer" passage stamped after the server's own time is not counted (a controller with its clock ahead), and a passage that is not late always moves the zone. Each skip is logged at INFO with both passages.
 - **Vending without a server for it** (`_hw_vending_request_for_balance`): logged as "the vending add-on is not installed here" and accepted. Reached only on a site without `hr_rfid_vending`: the add-on overrides `_hw_parse_event` and answers the reports of vending controllers itself, on the classic route and in real time alike.
@@ -4037,6 +4042,12 @@ off every switch that is not named in it. Now Odoo reads the present setting fir
 keeps it. A module set up by an older version may have been left without a password: look at
 "SDK password required" on its own page.
 
+The set up ends with a question to `/sdk/status.json` (`_refuses_the_commands`), before a 10.3
+restarts and only for a module that is not behind NAT. Only a refused login (401) is told to the
+person, as a warning; any other answer, or none, goes to the server log and the set up goes on.
+`_set_it_up_to_report_here` returns the message and what is left for the person to do: `port` -
+the port for controllers was left to another device, `password` - the commands are refused.
+
 A new module with later firmware answers 403 with `status` 103 until it gets an administrator
 password. `Test module connection`, the set up, reading the controllers and the restart say so.
 A command given for the moment (opening a door) is closed with error 401 and a line in the log of
@@ -4060,7 +4071,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:2665`
+**TODO** in `models/hr_rfid_ctrl.py:2701`
 
 > Check if result is usless and delete command as previos function
 
@@ -4072,7 +4083,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Store command in model as in execution
 
-**TODO** in `models/hr_rfid_webstack.py:1179`
+**TODO** in `models/hr_rfid_webstack.py:1278`
 
 > Store command in model as in execution
 
@@ -4236,6 +4247,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:c8fc55fc95ba0e6c727a65235290bf7e011f4355142b211af5551abacdfd6a5d`
-- Generated at: `2026-12-31T15:43:15+00:00`
+- Source digest: `sha256:abc1f6fe4bfe2c26697ae068a8cdfcf9e5540ad09122aac2ee8ae41bafbe9af7`
+- Generated at: `2026-12-31T17:30:31+00:00`
 - Generator: `polimex_module_knowledge`

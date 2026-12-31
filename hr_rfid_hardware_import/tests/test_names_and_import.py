@@ -372,7 +372,7 @@ class TestNamesAndImport(HwImportCase):
 
         def fake_settings(webstack):
             calls.append(webstack.serial)
-            return "its port is used by another device", True
+            return "its port is used by another device", {"port"}
 
         self.patch(type(module.webstack_id), "_set_it_up_to_report_here", fake_settings)
         self.assertFalse(module.pointed_at)
@@ -390,6 +390,28 @@ class TestNamesAndImport(HwImportCase):
         module.action_enable_module()
         self.assertTrue(module.webstack_id.active)
         self.assertFalse(self._write_commands())
+
+    def test_what_is_left_to_do_on_a_pointed_module_is_in_the_notes(self):
+        """The person who points a module here reads that it wants another
+        password for the commands; when all is well, nothing more is said."""
+        run = self._resolved_survey(upload=False)
+        self._import(run)
+        module = run.module_ids.filtered(lambda m: m.serial == MODULE_A_SERIAL)
+        for refused in (True, False):
+            with self.subTest(refused=refused):
+                before = run.message_ids
+                self.patch(
+                    type(module.webstack_id),
+                    "_set_it_up_to_report_here",
+                    lambda webstack, refused=refused: (
+                        "what was said",
+                        {"password"} if refused else set(),
+                    ),
+                )
+                module.action_point_to_server()
+                notes = " ".join((run.message_ids - before).mapped("body"))
+                self.assertIn("was told to report to this server", notes)
+                self.assertEqual("what was said" in notes, refused)
 
     def test_the_report_can_be_downloaded(self):
         run = self._resolved_survey(upload=False)
@@ -820,8 +842,12 @@ class TestNamesAndImport(HwImportCase):
         module.action_point_to_server()
         self.assertEqual(
             asked,
-            ["http://192.0.2.10/config.json"],
-            "its settings are read first, to be kept as they are",
+            [
+                "http://192.0.2.10/config.json",
+                "http://192.0.2.10/sdk/status.json?dev=0",
+            ],
+            "its settings are read first, to be kept as they are; at the end it "
+            "is asked whether it takes the commands",
         )
         self.assertEqual(
             posted,

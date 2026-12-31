@@ -81,6 +81,8 @@ class ConversationCase(HttpCase):
         # is written in Bulgarian. The tests read English, whatever the
         # language of the database they run on.
         cls.env["res.lang"]._activate_lang("en_US")
+        # What is written about a module itself is in that of its company.
+        cls.env.company.partner_id.lang = "en_US"
         # The upkeep the schedule queues by itself is not part of any story
         # here; the tests that are about it queue it themselves.
         for cron in (

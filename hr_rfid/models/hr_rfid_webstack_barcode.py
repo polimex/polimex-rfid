@@ -106,7 +106,7 @@ class HrRfidWebstackBarcode(models.Model):
 
     def _bc_tell(self, description, payload, **vals):
         """A system event about what the module itself sent: its barcode requests,
-        its own inputs and outputs. The same one within a few minutes only counts
+        its own inputs and outputs, a report that was refused. The same one within a few minutes only counts
         up, unless the caller asks for a row for each (``sys_ev_own_row`` in the
         context). The action is named, because the search for the same event
         compares it and without one nothing is ever found to be the same."""

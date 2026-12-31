@@ -127,6 +127,34 @@ class TestAMoneyReportIsBookedOnce(VendingFlowMixin, RFIDController, HttpCase):
 
         self.assertTrue(fc(self._emp().hr_rfid_vending_recharge_balance, 0.05))
 
+    def test_a_payment_with_an_unreadable_time_is_booked_and_told(self):
+        """The clock of the machine is broken: a sale on the card, one for cash and
+        money put on the card, each reported twice, are booked once."""
+        self.test_employee_id.hr_rfid_vending_add_to_balance(0.50)
+        self.c_vending.write({"cash_contained": 0})
+        sale = self._a_sale()
+        in_cash = self._machine_report(
+            47,
+            self._sale_dt(product_slot=0, price_units=1),
+            card_number="0000000000",
+            bos=9,
+            tos=9,
+        )
+        on_card = self._machine_report(50, "000063" + "0000" + "0001", bos=5, tos=5)
+        for report in (sale, in_cash, on_card):
+            broken = dict(report, date="45.13.26")
+            self._over_the_classic_connection(broken)
+            self._over_the_classic_connection(broken)
+
+        self.c_vending.invalidate_recordset()
+        self.assertTrue(fc(self._emp().hr_rfid_vending_balance, 0.40))
+        self.assertTrue(fc(self._emp().hr_rfid_vending_recharge_balance, 0.05))
+        self.assertTrue(fc(self.c_vending.cash_contained, 0.10))
+        self.assertEqual(self._sales_on_record(), 2)
+        told = self._system_events()
+        self.assertTrue(told)
+        self.assertIn("45.13.26", told[0].error_description)
+
     def test_a_sale_repeated_over_the_other_connection_is_one_sale(self):
         """The module lost its real-time connection after the sale went out
         and reports it again the classic way - and the other way round."""

@@ -149,14 +149,18 @@ class HrRfidWebstackDiscovery(models.TransientModel):
         action = self.env.ref('hr_rfid.hr_rfid_webstack_action').sudo().read()[0]
         to_set_up = modules if active else modules.browse()
         refusals = []
-        port_is_taken = modules.browse()
+        port_is_taken = refuse_commands = modules.browse()
         for module in to_set_up:
             try:
                 module.action_check_if_ws_available()
                 # Read first: a 10.3 restarts when it is set up.
                 module.get_controllers()
-                if module._set_it_up_to_report_here()[1]:
+                _message, left_to_do = module._set_it_up_to_report_here()
+                if 'port' in left_to_do:
                     port_is_taken |= module
+                # Without controllers nothing has asked for the password yet.
+                if 'password' in left_to_do:
+                    refuse_commands |= module
             except exceptions.UserError as refused:
                 # The others are set up all the same.
                 _logger.warning('Module %s was found and added, but not set up: %s', module.serial, refused)
@@ -167,7 +171,7 @@ class HrRfidWebstackDiscovery(models.TransientModel):
         # A module that only reads barcodes needs no port for controllers.
         port_is_taken = port_is_taken.filtered(
             lambda module: module.controllers or not module.barcode_reader_ids)
-        others = alone | port_is_taken or without_a_number
+        others = alone | port_is_taken | refuse_commands or without_a_number
         if len(refusals) == 1 and not others:
             module, refused = refusals[0]
             return module._open_to_set_it_up(refused)
@@ -183,12 +187,12 @@ class HrRfidWebstackDiscovery(models.TransientModel):
             title = self.env._('Setup the Module')
         said = modules.balloon_warning_sticky(
             title=title, message=self._what_to_do_with(
-                refusals, alone - port_is_taken, without_a_number, port_is_taken))
+                refusals, alone - port_is_taken, without_a_number, port_is_taken, refuse_commands))
         said['params']['next'] = action
         return said
 
     @api.model
-    def _what_to_do_with(self, refusals, alone, without_a_number, port_is_taken):
+    def _what_to_do_with(self, refusals, alone, without_a_number, port_is_taken, refuse_commands):
         """What a person does about the modules that are not ready.
 
         :param refusals: pairs of a module and what it was refused with
@@ -198,6 +202,8 @@ class HrRfidWebstackDiscovery(models.TransientModel):
         :param port_is_taken: the modules whose serial port for controllers
                               was left to another device, except those that
                               only read barcodes
+        :param refuse_commands: the modules that are set up and want a password
+                                for the commands
         """
         said = []
         password = [module.name for module, refused in refusals if isinstance(refused, LoginRefused)]
@@ -208,6 +214,7 @@ class HrRfidWebstackDiscovery(models.TransientModel):
         said += [
             f'{module.name} ({module.last_ip}): {" ".join(str(refused).split())}'
             for module, refused in refusals if not isinstance(refused, LoginRefused)]
+        said += [f'{module.name} ({module.last_ip}): {module._what_the_commands_want()}' for module in refuse_commands]
         if refusals:
             said.append(self.env._(
                 'Then press "Read controllers" and "Setup module for this odoo" on the form of each.'))
@@ -278,8 +285,8 @@ class HrRfidWebstackManualCreate(models.TransientModel):
                     try:
                         ws_id.action_check_if_ws_available()
                         ws_id.get_controllers()
-                        message, controllers_port_is_taken = ws_id._set_it_up_to_report_here()
-                        if controllers_port_is_taken:
+                        message, left_to_do = ws_id._set_it_up_to_report_here()
+                        if left_to_do:
                             warning = ws_id.balloon_warning_sticky(
                                 title=self.env._('Setup the Module'), message=message)
                     except LoginRefused as refused:

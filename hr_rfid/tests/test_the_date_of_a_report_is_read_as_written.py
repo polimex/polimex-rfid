@@ -175,8 +175,14 @@ class TestTheDateOfAReportIsReadAsWritten(ConversationCase):
             self._recorded(self.new), [self._as_kept(self.new, self.early)]
         )
 
-    def test_a_refused_report_is_logged_at_the_time_it_carries(self):
-        """A report with a wrong key is written down with its own day and month."""
+    def test_a_refused_report_is_logged_when_it_was_refused(self):
+        """A module with a wrong key hands over old passages again and again: the
+        row says when Odoo refused it. Where all reports are kept, the date of
+        the passage is in the report."""
+        self.env["ir.config_parameter"].set_param(
+            "hr_rfid.save_webstack_communications", "True"
+        )
+        before = fields.Datetime.now()
         self._passage_written(
             self.new, 34, self.early, DAY_FIRST, agent=FACTORY_AGENT, key="FFFF"
         )
@@ -185,7 +191,9 @@ class TestTheDateOfAReportIsReadAsWritten(ConversationCase):
             [("webstack_id", "=", self.new.id)], order="id desc", limit=1
         )
         self.assertIn("key", refusal.error_description)
-        self.assertEqual(refusal.timestamp, self._as_kept(self.new, self.early))
+        self.assertGreaterEqual(refusal.timestamp, before)
+        self.assertLessEqual(refusal.timestamp, fields.Datetime.now())
+        self.assertIn(self.early.strftime(DAY_FIRST), refusal.input_js)
         self.assertFalse(self._recorded(self.new))
 
     def test_one_report_does_not_change_how_the_module_is_described(self):

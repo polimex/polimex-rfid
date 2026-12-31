@@ -120,6 +120,9 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
             "в т.ч. целодневен престой",
         ):
             self.assertIn(text, html)
+        # The whole month fits the screen, no column over another.
+        self.assertIn("min-width: 1300px", html)
+        self.assertIn("table-layout: auto", html)
 
     def test_the_printed_sheet_writes_its_headings_letter_by_letter(self):
         """The printed (PDF) sheet stands its column headings upright, one
@@ -141,6 +144,9 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
 
         self.assertIn("Ч<br/>а<br/>с<br/>т<br/>и<br/>ч<br/>н<br/>и", printed)
         self.assertNotIn("&lt;br", printed)
+        # The paper keeps its own size.
+        self.assertNotIn("min-width: 1300px", printed)
+        self.assertNotIn("white-space: normal", printed)
 
     # -- Time off from the Bulgarian catalog ---------------------------------
 

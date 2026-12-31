@@ -6,6 +6,8 @@ controller has: with a cut line it names none. The card in a reader and the two
 buttons beside the door come with the status and with an event each.
 """
 
+from unittest.mock import patch
+
 from odoo.tests.common import HttpCase, tagged
 
 from odoo.addons.hr_rfid.tests.controller import RFIDController
@@ -264,6 +266,25 @@ class TestHotelReaders(RFIDController, HttpCase):
         door._set_hb_clean()
 
         self.assertEqual(self.ctrl.hotel_readers_buttons_pressed, 0)
+
+    def test_a_button_whose_command_waits_or_fails_is_told(self):
+        self.ctrl.hw_version = ICON115_HOTEL_HW
+        door = self.ctrl.door_ids[0]
+        with patch.object(type(self.env.user), "_bus_send") as sent:
+            door.hb_dnd = True
+        self.assertEqual(sent.call_args.args[1]["title"], "The command waits")
+        self.assertTrue(door.hb_dnd)
+
+        with (
+            patch.object(type(self.env.user), "_bus_send") as sent,
+            patch.object(type(door), "_why_it_failed", return_value="refused"),
+        ):
+            door.hb_clean = True
+        self.assertEqual(
+            sent.call_args.args[1]["title"], "The command was not carried out"
+        )
+        self.assertFalse(door.hb_clean)
+        self.assertTrue(door.hb_dnd)
 
     def test_the_hotel_icon180_has_no_buttons_to_switch(self):
         """It refuses their outputs, and the room was shown as not to disturb."""

@@ -44,7 +44,7 @@ def delete_old_events(events, old_events):
              ``@api.autovacuum`` method returns
     """
     return by_company(
-        events.env["res.company"].search([]),
+        events.env["res.company"]._all_that_keep_events(),
         lambda company: _delete_of_company(events, company, old_events),
         f"{events._name} records",
     )

@@ -225,6 +225,9 @@ you empty the machine, compare the amount with the money you count.
 Cash put on a card that belongs to no employee is in the machine and in nobody's
 balance. A system event on the controller names the card and the amount.
 
+A payment the module reports with a time that cannot be read is booked with the time it
+arrived. A system event says so and asks to synchronise the clock of the module.
+
 When a card is refused
 ----------------------
 

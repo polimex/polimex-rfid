@@ -156,9 +156,9 @@
                     <filter name="filter_non_cloud" string="Non Cloud Cards" domain="[('cloud_card', '=', False)]"/>
                     <separator/>
                     <filter name="filter_expired" string="Expired"
-                            domain="[('deactivate_on', '&lt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                            domain="[('deactivate_on', '&lt;=', datetime.datetime.now().to_utc().strftime('%Y-%m-%d %H:%M:%S'))]"/>
                     <filter name="filter_not_activated_yet_by_date" string="Activate in Future"
-                            domain="[('activate_on', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                            domain="[('activate_on', '&gt;', datetime.datetime.now().to_utc().strftime('%Y-%m-%d %H:%M:%S'))]"/>
 
                     <group>
                         <filter string="by Card Type" name="group_by_card_type" context="{'group_by':'card_type'}"/>

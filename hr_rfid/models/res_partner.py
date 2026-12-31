@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 import itertools
-import re
 from datetime import datetime
 
 from odoo import _, api, exceptions, fields, models
@@ -11,17 +10,45 @@ def widened_period(old_start, old_end, start=None, end=None):
     """The period that holds both ``old_start``-``old_end`` and a new one.
 
     The earlier start and the later end; an empty end is no end at all, so
-    it stays empty, and a value not given leaves the old one as it is.
+    it stays empty, and a value not given leaves the old one as it is. One that
+    starts at the old end or later and is given no end has none: it is a new access.
     """
+    # The API gives them as text.
+    start, end = (fields.Datetime.to_datetime(moment) for moment in (start, end))
     starts = [moment for moment in (old_start, start) if moment]
     new_start = min(starts) if starts else False
     if not old_end:
         new_end = False
     elif end:
         new_end = max(old_end, end)
+    elif start and start >= old_end:
+        new_end = False
     else:
         new_end = old_end
     return new_start, new_end
+
+
+def period_to_widen(existing, start=None, end=None):
+    """Which of several periods of one access group a new grant widens.
+
+    The one the grant falls in; else the nearest one before it, or the first
+    after it. With no start: the one that gives access now; else the current one
+    whose visits are used up; else the last one.
+    """
+    if len(existing) < 2:
+        return existing
+    now = fields.Datetime.now()
+    start, end = (fields.Datetime.to_datetime(moment) for moment in (start, end))
+    if start:
+        within = existing.filtered(
+            lambda ag: ag.activate_on <= (end or start) and (not ag.expiration or ag.expiration >= start))
+        if not within:
+            earlier = existing.filtered(lambda ag: ag.activate_on <= start)
+            return earlier.sorted('activate_on')[-1:] or existing.sorted('activate_on')[:1]
+        existing = within
+    return existing._filter_active()[:1] or existing.filtered(
+        lambda ag: ag.activate_on <= now and (not ag.expiration or ag.expiration >= now)
+    )[:1] or existing.sorted('activate_on')[-1:]
 
 
 class ResPartner(models.Model):
@@ -224,15 +251,15 @@ class ResPartner(models.Model):
     def _check_pin_code(self):
         for contact in self:
             pin = contact.hr_rfid_pin_code
-            if len(pin) != 4:
-                raise exceptions.ValidationError('Pin code must have exactly 4 characters')
+            if not pin or len(pin) != 4:
+                raise exceptions.ValidationError(self.env._('Pin code must have exactly 4 characters'))
 
             # If char is not a valid hex number, int(char, 16) will raise an error
             try:
                 for char in str(pin):
                     int(char, 10)
             except ValueError:
-                raise exceptions.ValidationError('Invalid pin code, digits must be from 0 to 9')
+                raise exceptions.ValidationError(self.env._('Invalid pin code, digits must be from 0 to 9')) from None
 
     def write(self, vals):
         # As with the employees: the cards follow whoever saves the contact.
@@ -332,20 +359,27 @@ class ResPartner(models.Model):
         '''
         Adding access group
         '''
+        no_visits = self.env._(
+            'No visits would be left. To stop the access, end the access group of the person.')
         for p in self:
             if access_group_id in p.hr_rfid_access_group_ids.mapped('access_group_id.id'):
                 existing = p.hr_rfid_access_group_ids.filtered(lambda ag: ag.access_group_id.id == access_group_id)
+                existing = period_to_widen(existing, activate_on, expire_on)
                 start, end = widened_period(
                     existing.activate_on, existing.expiration, activate_on, expire_on)
-                existing.write({
-                    'activate_on': start,
-                    'expiration': end,
-                    'visits_counting': visits > 0,
-                    # 0 permits any number of visits.
-                    'permitted_visits': max(existing.permitted_visits + visits, 0),
-                })
+                vals = {'activate_on': start, 'expiration': end}
+                # Who comes and goes with no limit keeps it so.
+                if existing.visits_counting and existing.permitted_visits > 0:
+                    permitted = existing.permitted_visits + visits
+                    # 0 would permit any number of visits.
+                    if permitted <= 0 or (visits < 0 and permitted <= existing.visits_counter):
+                        raise exceptions.ValidationError(no_visits)
+                    vals['permitted_visits'] = permitted
+                existing.write(vals)
 
             else:
+                if visits < 0:
+                    raise exceptions.ValidationError(no_visits)
                 p.write({'hr_rfid_access_group_ids': [(0, 0, {
                     'access_group_id': access_group_id,
                     'activate_on': activate_on or fields.Datetime.now(),
@@ -403,101 +437,61 @@ class ResPartner(models.Model):
 
     @api.model
     def decode_mrz(self, mrz_string):
-        """
-            This function receives a string containing the Machine Readable Zone (MRZ) data of a personal document,
-            decodes the MRZ data and returns it as a dictionary.
-            The function also performs basic validation on the input MRZ string and the extracted data.
-            :param mrz_string: string, the MRZ data of the personal document.
-            :return: dictionary, the decoded MRZ data.
-            :raises ValueError: if the input MRZ string is invalid.
-        """
-        def validate_check_digits(mrz_data):
-            # Code to validate the check digits using the MRZ data goes here
-            # You can use any algorithm or library to perform the validation
-            return True
+        """What the machine readable zone of a personal document says.
 
-        pattern = "^[A-Z<]{2}[A-Z0-9<]{44}[0-9]{2}[A-Z<]{3}[0-9]{6}[0-9]{6}[0-9]{1}[A-Z<]{1}[0-9]{7}[A-Z0-9<]{14}[A-Z0-9< ]{30}$"
-        if not re.match(pattern, mrz_string):
+        :param mrz_string: the lines of the zone, as a reader gives them: two
+            of 44 characters (a passport) or three of 30 (an identity card)
+        :return: dictionary with what is written in it
+        :raises ValueError: when it is neither of the two, or a date is not one
+        """
+        lines = [line.strip() for line in mrz_string.strip().splitlines()]
+        size = [len(line) for line in lines]
+        if size == [44, 44]:
+            names, number = lines[0][5:], lines[1][:10]
+            birth, expiry = lines[1][13:20], lines[1][21:28]
+            nationality, gender = lines[1][10:13], lines[1][20]
+            personal, optional = lines[1][28:42], ''
+        elif size == [30, 30, 30]:
+            names, number = lines[2], lines[0][5:15]
+            birth, expiry = lines[1][:7], lines[1][8:15]
+            nationality, gender = lines[1][15:18], lines[1][7]
+            personal, optional = lines[0][15:], lines[1][18:29]
+        else:
             raise ValueError("Invalid MRZ format string")
-        mrz_lines = mrz_string.strip().split('\n')
-        if len(mrz_lines) < 2:
-            raise ValueError("Invalid MRZ string no 2 lines")
-        if len(mrz_lines) > 3:
-            raise ValueError("Invalid MRZ string more than 3 lines")
-        if len(mrz_lines) == 2:
-            mrz_lines.append(" " * 36)
 
-        # Extract information from MRZ
-        document_type = mrz_lines[0][0]
-        country_code = mrz_lines[0][2:5]
-        last_name = mrz_lines[0][5:44].replace('<', ' ')
-        first_name = mrz_lines[1][0:30].replace('<', ' ')
-        document_number = mrz_lines[1][30:44]
-        dob = mrz_lines[1][44:52]
-        expiry_date = mrz_lines[1][52:60]
-        check_digit1 = mrz_lines[1][60]
-        check_digit2 = mrz_lines[1][61]
-        nationality= mrz_lines[1][62:65]
-        gender = mrz_lines[1][65]
-        personal_id_number = mrz_lines[1][66:73]
-        check_digit3 = mrz_lines[1][73]
-        issuing_authority = mrz_lines[1][74:90]
-        place_of_birth = mrz_lines[2][0:30]
-        optional_data = mrz_lines[2][30:36]
+        def read(text):
+            return text.replace('<', ' ').strip()
 
-        # Create a dictionary with the extracted information
-        # Validate the date format
+        last_name, _separator, first_name = names.partition('<<')
         try:
-            mrz_data = {
-                "document_type": document_type,
-                "country_code": country_code,
-                "last_name": last_name,
-                "first_name": first_name,
-                "document_number": document_number,
-                "dob": datetime.strptime(dob, '%y%m%d'),
-                "expiry_date": datetime.strptime(expiry_date, '%y%m%d'),
-                "check_digit1": check_digit1,
-                "check_digit2": check_digit2,
-                "nationality": nationality,
-                "gender": gender,
-                "personal_id_number": personal_id_number,
-                "check_digit3": check_digit3,
-                "issuing_authority": issuing_authority,
-                "place_of_birth": place_of_birth,
-                "optional_data": optional_data
-            }
+            dob = datetime.strptime(birth[:6], '%y%m%d')
+            expiry_date = datetime.strptime(expiry[:6], '%y%m%d')
         except ValueError:
             raise ValueError("Invalid MRZ date format")
-
-        # Check the date of birth and expiry date are not expired
-        if datetime.now() > mrz_data["expiry_date"]:
+        if expiry_date < datetime.now():
             raise ValueError("Expiry date has passed")
-
-        # Check the date of birth is not in the future
-        if datetime.now() < mrz_data["dob"]:
-            raise ValueError("Date of birth is in the future")
-
-        # Check the country code is valid
-        if not country_code.isalpha() or len(country_code) != 3:
-            raise ValueError("Invalid country code")
-
-        # Check the nationality is valid
-        if not nationality.isalpha() or len(nationality) != 3:
-            raise ValueError("Invalid nationality code")
-
-        # Check the gender is valid
-        if gender not in ["M", "F"]:
+        if gender not in ('M', 'F', '<'):
             raise ValueError("Invalid gender")
-
-        # Check the document number is valid
-        if not document_number.isalnum():
+        if not (read(lines[0][2:5]).isalpha() and read(nationality).isalpha()):
+            raise ValueError("Invalid country code")
+        if not read(number[:9]).isalnum():
             raise ValueError("Invalid document number")
-
-        # Check the check digits
-        if not validate_check_digits(mrz_data):
-            raise ValueError("Invalid check digits")
-
-        return mrz_data
+        return {
+            'document_type': lines[0][0],
+            'country_code': read(lines[0][2:5]),
+            'last_name': read(last_name),
+            'first_name': read(first_name),
+            'document_number': read(number[:9]),
+            'dob': dob if dob <= datetime.now() else dob.replace(year=dob.year - 100),
+            'expiry_date': expiry_date,
+            'check_digit1': number[9],
+            'check_digit2': birth[6],
+            'check_digit3': expiry[6],
+            'nationality': read(nationality),
+            'gender': gender,
+            'personal_id_number': read(personal),
+            'optional_data': read(optional),
+        }
 
 
 class HrPartnerMassAccGrsWiz(models.TransientModel):

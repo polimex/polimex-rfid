@@ -17,6 +17,8 @@ import logging
 from odoo import fields, models
 from odoo.tools import format_amount
 
+from odoo.addons.hr_rfid.models.hr_rfid_webstack import BadTimeException
+
 from .hr_rfid_ctrl import ITEMS_PER_ROW, PRICE_TABLE_ROWS
 
 _logger = logging.getLogger(__name__)
@@ -159,6 +161,12 @@ class HrRfidWebstack(models.Model):
 
         :param book: the method that books this kind of report
         """
+
+        def booked():
+            return book(
+                controller, self._hw_vending_with_a_readable_time(controller, post_data)
+            )
+
         Dedup = self.env["hr.rfid.ws.dedup"]
         # The same key as the real-time channel, so a sale reported once
         # there and again here is still one sale.
@@ -166,7 +174,7 @@ class HrRfidWebstack(models.Model):
         claim_key = Dedup._claim_key(event)
         if not claim_key:
             # Nothing to tell it from its repeat by: booked as it comes.
-            return book(controller, post_data)
+            return booked()
         key = (self.sudo(), controller.ctrl_id, *claim_key)
         if (
             event["event_n"] == SALE
@@ -175,12 +183,12 @@ class HrRfidWebstack(models.Model):
         ):
             # Told to the operator and paid by nobody: booked when the machine
             # reports it again after its card has come to Odoo, whichever way.
-            answer = book(controller, post_data)
+            answer = booked()
             Dedup._release(*key)
             return answer
         if self.env.context.get("ws_no_publish"):
             # Inside the real-time batch, which has claimed the report itself.
-            return book(controller, post_data)
+            return booked()
         if Dedup._is_handled_or_claim(*key):
             _logger.info(
                 "Vending ev%d on %s was reported again; it is recorded already",
@@ -188,7 +196,7 @@ class HrRfidWebstack(models.Model):
                 controller.name,
             )
             return self.check_for_unsent_cmd(200)
-        answer = book(controller, post_data)
+        answer = booked()
         if not (isinstance(answer, dict) and answer.get("status") == 200):
             Dedup._release(*key)
         return answer
@@ -196,6 +204,31 @@ class HrRfidWebstack(models.Model):
     # ------------------------------------------------------------------
     # What the reports have in common
     # ------------------------------------------------------------------
+
+    def _hw_vending_with_a_readable_time(self, controller, post_data):
+        """The report, with the time it arrived when its own cannot be read.
+
+        A machine with a broken clock has taken the money all the same, and
+        its report is not sent again.
+        """
+        event = post_data["event"]
+        try:
+            self.get_ws_time(event)
+        except BadTimeException:
+            self._hw_vending_sys_ev(
+                controller,
+                post_data,
+                self.env._(
+                    "The machine reported a payment with a time that cannot be read "
+                    "(%(date)s %(time)s), so it was written down with the time it "
+                    "arrived. Synchronize the clock of the controller.",
+                    date=event["date"],
+                    time=event["time"],
+                ),
+            )
+            date, time = self._local_now().strftime(self.time_format).split()
+            return {**post_data, "event": {**event, "date": date, "time": time}}
+        return post_data
 
     def _hw_vending_sys_ev(self, controller, post_data, description):
         """A system event that says which machine event, card and time it is

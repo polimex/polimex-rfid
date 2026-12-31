@@ -255,6 +255,7 @@ class HrRfidUserEvent(models.Model):
         return delete_old_events(
             self.env['hr.rfid.event.user'],
             # A barcode reader has no controller: its module is on the reader.
+            # A passage of no module (a camera's) stays: its company is not here.
             lambda company, cutoff: SQL(
                 """
                 SELECT e.id
@@ -263,8 +264,8 @@ class HrRfidUserEvent(models.Model):
              LEFT JOIN hr_rfid_ctrl c ON c.id = r.controller_id
                   JOIN hr_rfid_webstack w ON w.id = COALESCE(c.webstack_id, r.barcode_webstack_id)
                  WHERE e.event_time < %s
-                   AND w.company_id = %s
-                """, cutoff, company.id))
+                   AND w.company_id IS NOT DISTINCT FROM %s
+                """, cutoff, company.id or None))
 
     @api.depends('employee_id.name', 'contact_id.name', 'door_id.name', 'event_action')
     def _compute_user_ev_name(self):

@@ -382,6 +382,24 @@ class TestAModuleSaysItsInputsAndOutputs(InputsAndOutputsCase):
         self.env.invalidate_all()
         self.assertEqual(self.changes(), ["Input 2 closed"])
 
+    def test_a_row_that_still_repeats_stays(self):
+        """One row is all the repeats: it is as old as the last of them."""
+        self.new.company_id.event_lifetime = 30
+        now = fields.Datetime.now()
+        still, over = self.SystemEvent.create(
+            [
+                {"webstack_id": self.new.id, "timestamp": now - timedelta(days=90)}
+                for _n in range(2)
+            ]
+        )
+        still.last_occurrence = now - timedelta(days=1)
+        over.last_occurrence = now - timedelta(days=31)
+        self.env.flush_all()
+        with patch.object(self.env.cr, "commit", self.env.flush_all):
+            self.SystemEvent._gc_events_life()
+        self.env.invalidate_all()
+        self.assertEqual((still | over).exists(), still)
+
     def test_another_company_sees_neither_the_state_nor_the_events(self):
         self.tell(block())
         event = self.SystemEvent.search([("webstack_id", "=", self.new.id)])
