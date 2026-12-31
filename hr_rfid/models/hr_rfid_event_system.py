@@ -6,6 +6,10 @@ from odoo import fields, models, api, exceptions, _
 import logging
 _logger = logging.getLogger(__name__)
 
+# A module refused again within this many seconds of the last time is still the
+# same trouble, on the same row; after a longer quiet time it has a new one.
+SYS_EV_DEDUP_WINDOW_SECONDS = 300
+
 action_selection = [
         ('0', _('Unknown Event?')),
         ('1', _('DuressOK')),
@@ -66,7 +70,9 @@ class HrRfidSystemEvent(models.Model):
     _order = 'timestamp desc'
 
     name = fields.Char(
-        compute='_compute_sys_ev_name'
+        compute='_compute_sys_ev_name',
+        # It says where it happened also to those who may not open the module.
+        compute_sudo=True,
     )
 
     webstack_id = fields.Many2one(
@@ -169,8 +175,8 @@ class HrRfidSystemEvent(models.Model):
     def _compute_sys_ev_name(self):
         for record in self:
             key_val_dict = dict(record._fields['event_action'].selection)
-            record.name = key_val_dict[record.event_action] + ' on ' + str(record.webstack_id.name) + '/' + str(
-                record.controller_id.name)
+            where = '/'.join(filter(None, (record.webstack_id.name, record.controller_id.name)))
+            record.name = ' on '.join(filter(None, (key_val_dict[record.event_action], where)))
             #               ' at ' + str(record.timestamp)
 
     def _check_save_comms(self, vals):
@@ -189,9 +195,35 @@ class HrRfidSystemEvent(models.Model):
             else:
                 vals.pop('input_js')
 
+    def _the_same_refusal(self, vals):
+        """The row of a module that was refused for the same reason a moment ago.
+
+        Its payload is not compared: a module counts its own reports, so no two
+        are the same. Another event may have been written in between.
+        """
+        window_start = fields.Datetime.to_datetime(vals['timestamp']) \
+            - timedelta(seconds=SYS_EV_DEDUP_WINDOW_SECONDS)
+        return self.env['hr.rfid.event.system'].search([
+            ('webstack_id', '=', vals['webstack_id']),
+            ('controller_id', '=', False),
+            ('event_action', '=', vals['event_action']),
+            ('error_description', '=', vals['error_description']),
+            ('last_occurrence', '>=', window_start),
+        ], limit=1, order='last_occurrence desc')
+
     def _check_duplicate_sys_ev(self, vals):
+        """Count an event that repeats on the row it already has.
+
+        A refused module (``rfid_a_refusal`` in the context) is looked for by
+        its reason; any other event is compared with the newest of its module.
+        """
         if not vals['webstack_id']:
             return False
+        if self.env.context.get('rfid_a_refusal'):
+            refused = self._the_same_refusal(vals)
+            if refused:
+                refused._happened_again(vals)
+            return bool(refused)
         dupe = self.env['hr.rfid.event.system'].search([
             ('webstack_id', '=', vals['webstack_id']),
         ], limit=1)
@@ -217,12 +249,15 @@ class HrRfidSystemEvent(models.Model):
         if vals.get('input_js', False) != dupe.input_js:
             return False
 
-        dupe.write({
-            'last_occurrence': vals['timestamp'],
-            'occurrences': dupe.occurrences + 1,
-        })
+        dupe._happened_again(vals)
 
         return True
+
+    def _happened_again(self, vals):
+        self.write({
+            'last_occurrence': vals['timestamp'],
+            'occurrences': self.occurrences + 1,
+        })
 
     @api.model_create_multi
     def create(self, vals_list):

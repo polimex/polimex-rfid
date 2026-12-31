@@ -144,14 +144,21 @@
                     <field name="error_description"/>
                     <filter string="Event time" name="filter_event_time" date="timestamp" default_period="last_month"/>
 
-                    <filter name="filter_this_day" string="Events from today" domain="[
-                            ('timestamp', '&gt;=', (datetime.datetime.combine(context_today(), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S'))]"/>
+                    <filter name="filter_this_day" string="Events from today" domain="['|',
+                            ('timestamp', '&gt;=', (datetime.datetime.combine(context_today(), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S')),
+                            ('last_occurrence', '&gt;=', (datetime.datetime.combine(context_today(), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S'))]"/>
+                    <!-- One row is all the repeats of an event: it is in a period
+                         when it had not ended before it and began before its end. -->
                     <filter name="filter_this_week" string="Events from this week" domain="[
+                        '|', ('last_occurrence', '>=', (datetime.datetime.combine(context_today() + relativedelta(weeks=-1,days=1,weekday=0), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S')),
+                        '&amp;', ('last_occurrence', '=', False),
                         ('timestamp', '>=', (datetime.datetime.combine(context_today() + relativedelta(weeks=-1,days=1,weekday=0), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S')),
                         ('timestamp', '&lt;', (datetime.datetime.combine(context_today() + relativedelta(days=1,weekday=0), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S'))]"/>
                     <filter name="filter_last_week" string="Events from last week" domain="[
+                        '|', ('last_occurrence', '>=', (datetime.datetime.combine(context_today() + relativedelta(weeks=-2,days=1,weekday=0), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S')),
+                        '&amp;', ('last_occurrence', '=', False),
                         ('timestamp', '>=', (datetime.datetime.combine(context_today() + relativedelta(weeks=-2,days=1,weekday=0), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S')),
-                        ('timestamp', '&lt;', (datetime.datetime.combine(context_today() + relativedelta(weeks=-1, days=0,weekday=0), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S'))]"/>
+                        ('timestamp', '&lt;', (datetime.datetime.combine(context_today() + relativedelta(weeks=-1, days=1,weekday=0), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S'))]"/>
                     <separator/>
 
                     <newline/>

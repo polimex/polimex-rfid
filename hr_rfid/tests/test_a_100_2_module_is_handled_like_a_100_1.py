@@ -68,7 +68,9 @@ class TestA100_2ModuleIsHandledLikeA100_1(TransactionCase):
         def answers(how):
             def ask(url=None, **sent):
                 self.asked.append((how, url.removeprefix(f"http://{ADDRESS}"), sent))
-                return SimpleNamespace(status_code=status, reason=reason, text="")
+                return SimpleNamespace(
+                    status_code=status, reason=reason, text="", json=dict
+                )
 
             return ask
 
@@ -91,17 +93,31 @@ class TestA100_2ModuleIsHandledLikeA100_1(TransactionCase):
                 module = self._module(serial, hw_version, "1.99")
                 self._with_the_module(module.action_set_webstack_settings)
                 self.assertEqual(
-                    self._pages(), ["/protect/uart/conf", "/protect/config.htm"]
+                    self._pages(),
+                    [
+                        "/config.json",
+                        "/protect/uart/conf",
+                        "/protect/config.htm",
+                        "/sdk/status.json?dev=0",
+                    ],
                 )
-                self.assertEqual(self.asked[0][2]["json"], PORTS)
-                self.assertEqual(self.asked[1][2]["data"]["odoo"], 1)
+                self.assertEqual(self.asked[1][2]["json"], PORTS)
+                self.assertEqual(self.asked[2][2]["data"]["odoo"], 1)
 
     def test_a_10_3_is_set_up_as_before(self):
         """The old module has no page for its ports and is restarted after it."""
         module = self._module("243001", "10.3", "1.34")
         self._with_the_module(module.action_set_webstack_settings)
-        self.assertEqual(self._pages(), ["/protect/config.htm", "/protect/reboot.cgi"])
-        self.assertNotIn("odoo", self.asked[0][2]["data"])
+        self.assertEqual(
+            self._pages(),
+            [
+                "/config.json",
+                "/protect/config.htm",
+                "/sdk/status.json?dev=0",
+                "/protect/reboot.cgi",
+            ],
+        )
+        self.assertNotIn("odoo", self.asked[1][2]["data"])
 
     def test_the_restart_button_restarts_the_module(self):
         """Each kind at its own page."""

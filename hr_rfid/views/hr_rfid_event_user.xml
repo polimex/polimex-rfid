@@ -150,7 +150,7 @@
                         ('event_time', '&lt;', (datetime.datetime.combine(context_today() + relativedelta(days=1,weekday=0), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S'))]"/>
                     <filter name="filter_last_week" string="Events from last week" domain="[
                         ('event_time', '>=', (datetime.datetime.combine(context_today() + relativedelta(weeks=-2,days=1,weekday=0), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S')),
-                        ('event_time', '&lt;', (datetime.datetime.combine(context_today() + relativedelta(weeks=-1, days=0,weekday=0), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S'))]"/>
+                        ('event_time', '&lt;', (datetime.datetime.combine(context_today() + relativedelta(weeks=-1, days=1,weekday=0), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S'))]"/>
                     <separator/>
                     <filter name="groupby_door" string="by Door" context="{'group_by':'door_id'}"/>
                     <filter name="groupby_reader" string="by Reader" context="{'group_by':'reader_id'}"/>

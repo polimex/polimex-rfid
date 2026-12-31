@@ -8,6 +8,14 @@ TODO Implement this
 
 
 
+# A module that is not accepted, or not ready yet
+
+**A module that Odoo refuses is in the system events.** Its key is another one, or it is switched off (archived). The same refusal stays on one row, and the count says how many times it was repeated.
+
+**After "Setup module for this odoo", and when a module is added, Odoo says what is left to do** in a message that stays until you close it: another device is on the serial port for controllers, or the module wants another password for the commands. Write the same password for users admin and sdk on the page of the module and in "Module Password" on its form in Odoo, then press "Read controllers". A module behind NAT does not need this password.
+
+**A module that refuses the password is added, but not set up.** When you add it by hand, its form opens: write the password set on the page of the module in "Module Password", then press "Read controllers" and "Setup module for this odoo". Of modules found on the network the others are set up all the same, and the message names those that want a password. They are added with "Behind NAT" on: switch it off first, then the field for the password and the two buttons are shown.
+
 # A change waits for its module
 
 A change made while a module is out of touch is not lost: a card taken away or a new schedule waits, however long, and goes to the controller when the module reports again. Until then the controller works with what it had. When the module is replaced with the wizard, the new one gets them. All other commands are removed after 14 days.

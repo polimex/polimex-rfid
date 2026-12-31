@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2024-11-04 13:15+0000\n"
-"PO-Revision-Date: 2026-12-24 18:38\n"
+"PO-Revision-Date: 2026-12-31 19:07\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -16,6 +16,15 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.5\n"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#, python-format
+msgid "%(why)s Then press \"Read controllers\" and \"Setup module for this odoo\"."
+msgstr ""
+"%(why)s След това натиснете „Прочети контролерите“ и „Настрой модула за "
+"работа с този сървър“."
 
 #. module: hr_rfid
 #. odoo-python
@@ -32,6 +41,13 @@ msgstr ""
 #, python-format
 msgid "%s list"
 msgstr "%s списък"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#, python-format
+msgid "%s was added, but it is not set up yet"
+msgstr "Модулът %s е добавен, но все още не е настроен"
 
 #. module: hr_rfid
 #: model:ir.actions.report,print_report_name:hr_rfid.action_report_hr_rfid_card_foldable_badge
@@ -470,6 +486,19 @@ msgstr "Етикет, който да помогне за различаване
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_workcode__name
 msgid "A label to remind what the workcode represents."
 msgstr "Етикет, който да напомня какво представлява работният код."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+#, python-format
+msgid ""
+"A module with this serial number is already registered. Open it from the "
+"list of modules; if it is not there, it belongs to another company - ask "
+"your administrator."
+msgstr ""
+"Вече е регистриран модул с този сериен номер. Отворете го от списъка с "
+"модули; ако не е там, той принадлежи на друга фирма - обърнете се към Вашия "
+"администратор."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__ctrl_id
@@ -4579,6 +4608,17 @@ msgid "Is Follower"
 msgstr "Е последовател"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+#, python-format
+msgid ""
+"Its controllers were not read: once the password is right, press \"Read "
+"controllers\" on its form in Odoo."
+msgstr ""
+"Контролерите му не са прочетени: след като паролата е правилна, натиснете "
+"„Прочети контролерите“ във формата му в Odoo."
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__key
 msgid "Key"
 msgstr "Ключ"
@@ -6990,6 +7030,8 @@ msgstr "Настрой модула за работа с този сървър"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
 #, python-format
 msgid "Setup the Module"
 msgstr "Настрой Модула"
@@ -7085,6 +7127,13 @@ msgstr "Софтуер"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__version
 msgid "Software version of the module"
 msgstr "Софтуерна версия на модула"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+#, python-format
+msgid "Some modules were added, but are not set up yet"
+msgstr "Някои модули са добавени, но все още не са настроени"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack_replace_wiz__source_controller_ids
@@ -7606,6 +7655,47 @@ msgstr "Модулът не трябва да е зад NAT!"
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 #, python-format
 msgid ""
+"The module is set up for this system, but its serial port for controllers is"
+" used by another device, and it was left so. If controllers are connected to"
+" the module, choose them for that port on the page of the module."
+msgstr ""
+"Модулът е настроен за тази система, но серийният му порт за контролери се "
+"използва от друго устройство и е оставен така. Ако към модула са свързани "
+"контролери, изберете ги за този порт на страницата на модула."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#, python-format
+msgid ""
+"The module is set up, but it wants a password for the commands, and the one "
+"in Odoo is not that of user sdk. Write the same password for users admin and"
+" sdk on the page of the module, and in \"Module Password\" on its form in "
+"Odoo."
+msgstr ""
+"Модулът е настроен, но изисква парола за командите, а тази в Odoo не е "
+"паролата на потребител sdk. Задайте една и съща парола за потребителите "
+"admin и sdk на страницата на модула и в „Парола на модула“ във формата му в "
+"Odoo."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#, python-format
+msgid ""
+"The module refused the password: %(reason)s(%(code)s). Write the password "
+"set on its own page at http://%(address)s in \"Module Password\" on its form"
+" in Odoo."
+msgstr ""
+"Модулът отхвърли паролата: %(reason)s(%(code)s). Въведете паролата, зададена"
+" на собствената му страница на http://%(address)s, в полето „Парола на "
+"модула“ във формата му в Odoo."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#, python-format
+msgid ""
 "The module was rebooted. It takes up to 10 sec to restore the work "
 "conditions"
 msgstr ""
@@ -7648,6 +7738,19 @@ msgstr ""
 #, python-format
 msgid "The requested day is not in the range!"
 msgstr "Търсеният ден не е в диапазона!"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+#, python-format
+msgid ""
+"The serial port for controllers of these modules is used by another device, "
+"and it was left so: %(modules)s. If controllers are connected to them, "
+"choose controllers for that port on the page of each module."
+msgstr ""
+"Серийният порт за контролери на следните модули се използва от друго "
+"устройство и е оставен така: %(modules)s. Ако към тях са свързани "
+"контролери, изберете контролери за този порт на страницата на всеки модул."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_view_form
@@ -7746,6 +7849,21 @@ msgid ""
 msgstr "Няма събития от днешния ден. Настроили ли ли сте системата вече?"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
+#, python-format
+msgid ""
+"These modules want a password: %(modules)s. On the form of each in Odoo "
+"switch off \"Behind NAT\", write the password set on its own page in "
+"\"Module Password\", then press \"Read controllers\" and \"Setup module for "
+"this odoo\"."
+msgstr ""
+"Тези модули изискват парола: %(modules)s. Във формуляра на всеки от тях в "
+"Odoo изключете „Зад NAT“, въведете в „Парола на модула“ паролата, зададена "
+"на собствената му страница, след което натиснете „Прочети контролерите“ и "
+"„Настрой модула за работа с този сървър“."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_replace_wiz_view_form
 msgid ""
 "This function will move controllers from one module to another. The source module will be\n"
@@ -7764,13 +7882,6 @@ msgid ""
 msgstr ""
 "Това е автоматична дейност \"Да Направя\" въз основа на статистиката за "
 "комуникацията с модула."
-
-#. module: hr_rfid
-#. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack_discovery.py:0
-#, python-format
-msgid "This serial number already exist in the system!"
-msgstr "Този сериен номер вече съществува в системата!"
 
 #. module: hr_rfid
 #. odoo-python
@@ -8360,14 +8471,17 @@ msgstr "Webstack ни даде лоши данни при заявка на /con
 
 #. module: hr_rfid
 #. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#: code:addons/hr_rfid/controllers/main.py:0
 #, python-format
-msgid ""
-"Webstack sent us error {}({}) \n"
-" while requesting device list"
-msgstr ""
-"Webstack ни изпрати грешка {}({})\n"
-" при заявка на списък с устройства"
+msgid "Webstack is not active"
+msgstr "Модулът не е активен"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/controllers/main.py:0
+#, python-format
+msgid "Webstack key and key in json did not match"
+msgstr "Ключът на модула и ключът в JSON не съвпадат"
 
 #. module: hr_rfid
 #. odoo-python
@@ -8487,6 +8601,7 @@ msgstr "Кои врати използват този времеви графи�
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#, python-format
 msgid ""
 "The module was not restarted: Odoo cannot restart this type of module. "
 "Restart it from the module's own page."
@@ -8497,6 +8612,7 @@ msgstr ""
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
+#, python-format
 msgid ""
 "The module was not restarted: its type is not known yet. If Odoo can reach "
 "the module at its address, switch off \"Behind NAT\", press \"Test module "
@@ -9285,4 +9401,3 @@ msgstr "RFID контрол на достъпа"
 #: model:ir.module.module,summary:base.module_hr_rfid
 msgid "Manage employee access control"
 msgstr "Управление на контрола на достъпа на служителите"
-

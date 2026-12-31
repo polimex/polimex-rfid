@@ -6,7 +6,7 @@ import psycopg2
 
 from odoo.addons.hr_rfid.models.hr_rfid_webstack import BadTimeException
 from odoo.addons.hr_rfid.models.hr_rfid_event_system import HrRfidSystemEvent
-from odoo import http, fields, exceptions, _, SUPERUSER_ID
+from odoo import http, fields, exceptions, _, _lt, SUPERUSER_ID
 from odoo.http import request
 from odoo.tools import consteq
 from odoo.addons.hr_rfid.controllers import polimex
@@ -624,7 +624,7 @@ class WebRfidController(http.Controller):
             )
 
         elif not consteq(webstack_id.key.encode(), str(post_data['key']).encode()):
-            webstack_id.report_sys_ev('Webstack key and key in json did not match', post_data=post_data)
+            webstack_id._report_a_refusal(_lt('Webstack key and key in json did not match'), post_data)
             _logger.info(
                 'Wrong Module key for %s/%s! Received=%s',
                 webstack_id.name, webstack_id.company_id.name, post_data)
@@ -632,7 +632,7 @@ class WebRfidController(http.Controller):
 
         if not webstack_id.active:
             webstack_id.write(_ws_db_update_dict())
-            webstack_id.report_sys_ev('Webstack is not active', post_data=post_data)
+            webstack_id._report_a_refusal(_lt('Webstack is not active'), post_data)
             return webstack_id, self._refuse_the_module()
 
         return webstack_id, None

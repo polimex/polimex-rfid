@@ -69,9 +69,12 @@ class RFIDServices(RFIDController, HttpCase):
         self.assertEqual(sales_ids.state, 'progress')
         self._check_cmd_add_card_and_remove(self.c_110, count=1, rights=3)
 
-        self._make_event(self.c_110, card_number, reader=1, event_code=3)
+        response = self._make_event(self.c_110, card_number, reader=1, event_code=3)
         self.assertEqual(len(self.test_partner.hr_rfid_access_group_ids.filtered(lambda agr: agr.state)), 0,
                          'Only one visit permitted')
+        # The last visit takes the card away from the controller: answer as it does.
+        self.assertEqual(response['cmd']['c'], 'D1')
+        self.assertEqual(self._send_cmd_response(response), {})
 
         service_id.generate_barcode_card = True
         hex_num, num = self.env['hr.rfid.card'].create_bc_card()
@@ -91,9 +94,11 @@ class RFIDServices(RFIDController, HttpCase):
         self.assertEqual(sales_ids[-1].state, 'progress')
         self._check_cmd_add_card_and_remove(self.c_110, count=1, rights=3)
 
-        self._make_event(self.c_110, num, reader=1, event_code=3)
+        response = self._make_event(self.c_110, num, reader=1, event_code=3)
         self.assertEqual(len(sale_wiz_id.partner_id.hr_rfid_access_group_ids.filtered(lambda agr: agr.state)), 0)
-        pass
+        # The last visit takes the card away from the controller: answer as it does.
+        self.assertEqual(response['cmd']['c'], 'D1')
+        self.assertEqual(self._send_cmd_response(response), {})
 
     def _add_service(self):
         pass
