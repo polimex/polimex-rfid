@@ -51,6 +51,11 @@ NO_OUTPUT_SCHEDULES_HW_VERSIONS = ('16', '20', '21', '25')
 # Another transaction took the same records: Odoo runs the request again by
 # itself, so whoever catches errors lets these pass.
 RUN_AGAIN_ERRORS = (errors.LockNotAvailable, errors.SerializationFailure, errors.DeadlockDetected)
+# No good answer came: whether the controller did what it was told is not known.
+ERRORS_OUTCOME_UNKNOWN = ('-1', '20', '22', '30', '31')
+
+# Not of the hardware: Odoo did not send the command.
+ERROR_MODULE_NOT_ACTIVE = '410'
 
 # How many times an old module (10.3) is told "not delivered" for one event
 # whose handling failed here, before the event is accepted and written down as

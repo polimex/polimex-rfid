@@ -47,30 +47,49 @@ class EmergencyGroup(models.Model):
                 g._internal_state_change_call(new_state)
             g.state = new_state
 
+    def _command_the_emergency(self, state):
+        """Start (1) or end (0) the emergency at the controllers that are not
+        in that state yet, or did not confirm that they are.
+
+        :return: pairs of the name of a controller and the command given to it
+        """
+        now = 'off' if state else 'soft'
+        return self.controller_ids.with_user(SUPERUSER_ID).filtered(
+            lambda c: c.emergency_state == now or (c.emergency_state != 'hard' and c._emergency_is_not_confirmed())
+        )._command_the_emergency(state)
+
     def _inverse_state(self):
         for g in self:
-            if g.state == 'normal':
-                ctrl_ids = g.controller_ids.with_user(SUPERUSER_ID).filtered(lambda c: c.emergency_state == 'soft')
-                ctrl_ids.emergency_state = 'off'
-            if g.state == 'emergency':
-                ctrl_ids = g.controller_ids.with_user(SUPERUSER_ID).filtered(lambda c: c.emergency_state == 'off')
-                ctrl_ids.emergency_state = 'soft'
+            g._command_the_emergency(g.state == 'emergency' and 1 or 0)
+
+    def _tell_the_emergency(self, state, title):
+        if not self.controller_ids:
+            return self.balloon_warning(
+                title=self.env._('Nothing was switched'),
+                message=self.env._('No controller is set here.'),
+            )
+        said = self.env['hr.rfid.command']._what_is_not_carried_out(self._command_the_emergency(state))
+        held = not state and self.controller_ids.sudo().filtered(lambda c: c.emergency_state == 'hard')
+        if held:
+            said = ' '.join(filter(None, [said, self.env._(
+                'These controllers have an emergency of their own, from the fire alarm connected to them. '
+                'It ends there: %s.', ', '.join(held.mapped('name')))]))
+        for g in self.with_user(self.env.uid or SUPERUSER_ID).sudo():
+            # Who did it stays written, and what went wrong too: nobody is at
+            # the screen when a controller starts it.
+            g.message_post(body=' '.join(filter(None, [title + '.', said])))
+        if said:
+            return self.balloon_warning_sticky(title=self.env._('Not every controller confirmed'), message=said)
+        return self.balloon_success(
+            title=title,
+            message=self.env._("This will take time. For more information check controller's commands"),
+        )
 
     def emergency_on(self):
-        for g in self:
-            g.state = 'emergency'
-        return self.balloon_success(
-            title=_("The group turn on Emergency Mode Manually"),
-            message=_("This will take time. For more information check controller's commands")
-        )
+        return self._tell_the_emergency(1, self.env._("The group turn on Emergency Mode Manually"))
 
     def emergency_off(self):
-        for g in self:
-            g.state = 'normal'
-        return self.balloon_success(
-            title=_("The group turn off Emergency Mode Manually"),
-            message=_("This will take time. For more information check controller's commands")
-        )
+        return self._tell_the_emergency(0, self.env._("The group turn off Emergency Mode Manually"))
 
     def _internal_state_change_call(self, state):
         pass

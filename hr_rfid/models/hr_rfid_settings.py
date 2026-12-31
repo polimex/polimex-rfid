@@ -5,9 +5,7 @@ class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
     event_lifetime = fields.Integer(string='Event life time', default=365, readonly=False,
-                                    related='company_id.event_lifetime',
-                                    help='Number of days to keep access events in the system. Events older than '
-                                         'this will be automatically deleted to save storage space. Default is 365 days (1 year).')
+                                    related='company_id.event_lifetime')
     save_new_webstacks = fields.Boolean(string="Accept new Modules",
                                         help='Allow the system to automatically register new hardware modules when they connect. '
                                              'Enable this when adding new controllers to your system. Disable for security '

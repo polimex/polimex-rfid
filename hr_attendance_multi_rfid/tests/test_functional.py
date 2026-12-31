@@ -87,13 +87,15 @@ class RFIDAttendanceTests(RFIDTests, HttpCase):
         self.assertTrue(test_att_zone_2.employee_count == '1', 'Check correct employee count of the attendance zone 2')
 
         response = self._make_event(self.c_130, card=self.test_card_employee.number, reader=4, event_code=15)
-        self.assertTrue(self.test_employee_id.hr_presence_state == 'absent',
-                        'Check correct absent for Employee 1 after check out')
+        # Outside the working hours Odoo does not say "absent".
+        self.assertNotEqual(self.test_employee_id.hr_presence_state, 'present',
+                            'Check correct absent for Employee 1 after check out')
         self.assertTrue(test_att_zone_1.employee_count == '0', 'Check correct employee count of the attendance zone 1')
 
         response = self._make_event(self.c_130, card=self.test_card_employee_2.number, reader=4, event_code=15)
-        self.assertTrue(self.test_employee_id.hr_presence_state == 'absent',
-                        'Check correct absent for Employee 2 after check out')
+        # Outside the working hours Odoo does not say "absent".
+        self.assertNotEqual(self.test_employee_id.hr_presence_state, 'present',
+                            'Check correct absent for Employee 2 after check out')
         self.assertTrue(test_att_zone_2.employee_count == '0', 'Check correct employee count of the attendance zone 2')
 
         pass

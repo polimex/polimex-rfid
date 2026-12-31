@@ -42,6 +42,9 @@ class TestTheLastDecisionAboutACardWins(TransactionCase):
                 "serial": "234798",
                 "key": "A1B2",
                 "tz": "Europe/Sofia",
+                # What waits for a module that is not active is given up.
+                "active": True,
+                "behind_nat": True,
             }
         )
         self.ctrl = self._ctrl(33, ICON115_HW)

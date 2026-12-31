@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-06-04 16:42+0000\n"
-"PO-Revision-Date: 2025-06-04 19:42+0300\n"
+"PO-Revision-Date: 2026-12-31 20:33\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -50,14 +50,19 @@ msgstr "Добавяне/изваждане от баланса"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__more_json
 msgid ""
-"Additional technical details about the event in JSON format. Used for debugging and advanced analysis."
+"Additional technical details about the event in JSON format. Used for "
+"debugging and advanced analysis."
 msgstr ""
-"Допълнителни технически подробности за събитието в JSON формат. Използва се за отстраняване на грешки и разширен анализ."
+"Допълнителни технически подробности за събитието в JSON формат. Използва се "
+"за отстраняване на грешки и разширен анализ."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__show_price_timeout
-msgid "After how long the vending machine will stop showing the product price on the screen"
-msgstr "След колко време автоматът ще спре да показва цената на продукта на екрана"
+msgid ""
+"After how long the vending machine will stop showing the product price on "
+"the screen"
+msgstr ""
+"След колко време автоматът ще спре да показва цената на продукта на екрана"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__alarm_line_id
@@ -113,10 +118,11 @@ msgstr "Колко да се добави/премахне от баланса �
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_spent_today
 msgid ""
-"Amount already spent today based on the daily limit type setting. Used to calculate remaining daily "
-"allowance."
+"Amount already spent today based on the daily limit type setting. Used to "
+"calculate remaining daily allowance."
 msgstr ""
-"Сума вече харчена днес според настройката за дневен лимит. Използва се за изчисляване на оставащата дневна надбавка."
+"Сума вече харчена днес според настройката за дневен лимит. Използва се за "
+"изчисляване на оставащата дневна надбавка."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__transaction_price
@@ -202,8 +208,8 @@ msgstr ""
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__workcode_id
 msgid ""
-"Associated workcode defining the type of work activity (e.g., start work, break, stop work). Used for time "
-"tracking and attendance management."
+"Associated workcode defining the type of work activity (e.g., start work, "
+"break, stop work). Used for time tracking and attendance management."
 msgstr "Работен код, пристигнал от събитието"
 
 #. module: hr_rfid_vending
@@ -238,8 +244,11 @@ msgstr "Количество за автоматично зареждане"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__name
-msgid "Auto-generated event description combining person name, action, and location"
-msgstr "Автоматично генерирано описание на събитието, комбиниращо име на лице, действие и местоположение"
+msgid ""
+"Auto-generated event description combining person name, action, and location"
+msgstr ""
+"Автоматично генерирано описание на събитието, комбиниращо име на лице, "
+"действие и местоположение"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_auto_refill
@@ -401,6 +410,10 @@ msgstr "Команди от Днес"
 
 #. module: hr_rfid_vending
 #: model:ir.model,name:hr_rfid_vending.model_res_company
+msgid "Companies"
+msgstr "Фирми"
+
+#. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_auto_refill__company_id
 msgid "Company"
 msgstr "Компании"
@@ -426,11 +439,11 @@ msgstr "Сума пари, които служител може да похар�
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_balance_history
 msgid ""
-"Complete history of all balance changes including purchases, refills, manual adjustments, and auto-refills "
-"for this employee."
+"Complete history of all balance changes including purchases, refills, manual"
+" adjustments, and auto-refills for this employee."
 msgstr ""
-"Пълна история на всички промени в баланса включително покупки, зареждания, ръчни корекции и автоматични зареждания "
-"за този служител."
+"Пълна история на всички промени в баланса включително покупки, зареждания, "
+"ръчни корекции и автоматични зареждания за този служител."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__contact_id
@@ -554,8 +567,18 @@ msgstr "Информация за отстраняване на грешки"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__department_id
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__department_id
 msgid "Department"
 msgstr "Отдел"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__department_id
+msgid ""
+"Department of the employee at the time this event was recorded. Stored copy "
+"lets us filter and group events by department directly."
+msgstr ""
+"Отделът на служителя към момента на регистриране на събитието. Съхраненото "
+"копие позволява директно филтриране и групиране на събитията по отдел."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__name
@@ -565,14 +588,16 @@ msgstr "Отговорно лице/Продукт"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__name
 msgid ""
-"Description of the balance change - either the item purchased or the person responsible for manual changes."
+"Description of the balance change - either the item purchased or the person "
+"responsible for manual changes."
 msgstr ""
-"Описание на промяната в баланса - или закупеният артикул, или лицето, отговорно за ръчните промени."
+"Описание на промяната в баланса - или закупеният артикул, или лицето, "
+"отговорно за ръчните промени."
 
 #. module: hr_rfid_vending
 #: model:ir.model,name:hr_rfid_vending.model_digest_digest
 msgid "Digest"
-msgstr "Обзорен бюлетин"
+msgstr "Публикация"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee_vending_balance_wiz__display_name
@@ -608,7 +633,8 @@ msgid ""
 "• Power saving: Shorter timeouts save screen power and reduce wear\n"
 "        \n"
 "This value is read from the vending machine's hardware settings."
-msgstr "След колко време автоматът ще спре да показва цената на продукта на екрана"
+msgstr ""
+"След колко време автоматът ще спре да показва цената на продукта на екрана"
 
 #. module: hr_rfid_vending
 #: model:ir.model,name:hr_rfid_vending.model_hr_employee
@@ -637,11 +663,11 @@ msgstr "Определяне на баланса на служителите"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__employee_id
 msgid ""
-"Employee whose vending balance was affected by this transaction. History is deleted when employee record "
-"is removed."
+"Employee whose vending balance was affected by this transaction. History is "
+"deleted when employee record is removed."
 msgstr ""
-"Служител, чийто вендинг баланс е засегнат от тази транзакция. Историята се изтрива, когато записът на служителя "
-"бъде премахнат."
+"Служител, чийто вендинг баланс е засегнат от тази транзакция. Историята се "
+"изтрива, когато записът на служителя бъде премахнат."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__balance_result
@@ -710,8 +736,8 @@ msgstr "Събития от днес"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__event_time
 msgid ""
-"Exact date and time when the access event occurred at the reader. Used for attendance tracking and "
-"security logs."
+"Exact date and time when the access event occurred at the reader. Used for "
+"attendance tracking and security logs."
 msgstr "Времето на самото събитие"
 
 #. module: hr_rfid_vending
@@ -775,9 +801,7 @@ msgstr ""
 "• Зареди До: Добавя пари само за да достигне максимума, никога не надвишава максималното зареждане\n"
 "  - Пример: Ако максималното зареждане е 100 и текущият баланс е 30, добавя 50 (не пълната сума за зареждане)\n"
 "        \n"
-"Изберете въз основа на това дали искате фиксирани надбавки или лимити на баланса."
-"Фиксираният тип добавя сумата за зареждане към потребителският баланс всеки месец. Зареди До добавя баланс "
-"до определената максимална сума за месеца."
+"Изберете въз основа на това дали искате фиксирани надбавки или лимити на баланса.Фиксираният тип добавя сумата за зареждане към потребителският баланс всеки месец. Зареди До добавя баланс до определената максимална сума за месеца."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__daily_limit_type
@@ -789,11 +813,19 @@ msgid ""
 "        \n"
 "Choose based on your organization's preferred spending control method."
 msgstr ""
+"Начин на изчисляване на дневния период на харчене.\n"
+"        \n"
+"• Последните 24 часа: плъзгащ се 24-часов прозорец спрямо текущия момент\n"
+"• Текущ календарен ден: от полунощ до полунощ (календарен ден)\n"
+"        \n"
+"Изберете според предпочитания от Вашата организация метод за контрол на разходите."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__action_string
 msgid "Human-readable description of the event action for display purposes."
-msgstr "Четимо от човека описание на действието на събитието за целите на показването."
+msgstr ""
+"Четимо от човека описание на действието на събитието за целите на "
+"показването."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee_vending_balance_wiz__id
@@ -977,7 +1009,9 @@ msgid ""
 "• No limit: Set to 0 to disable daily spending restrictions\n"
 "        \n"
 "Helps manage employee spending habits and company vending costs."
-msgstr "Максимално разрешена сума за харчене на служителя за всеки ден. 0 означава без лимит."
+msgstr ""
+"Максимално разрешена сума за харчене на служителя за всеки ден. 0 означава "
+"без лимит."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_refill_max
@@ -1190,6 +1224,14 @@ msgid ""
 "        \n"
 "Leave empty to use default product prices."
 msgstr ""
+"Ценова листа, по която се определят цените на продуктите за този контролер.\n"
+"        \n"
+"• Предназначение: задаване на различни цени за контролерите на различни локации\n"
+"• Гъвкавост: различните контролери могат да имат различни ценови стратегии\n"
+"• Интеграция: работи със стандартните ценови листи на Odoo\n"
+"• Примери: намалени цени в зоните за персонала, по-високи цени в зоните за посетители\n"
+"        \n"
+"Оставете полето празно, за да се използват продуктовите цени по подразбиране."
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_ctrl_view_form_inherit_hr_rfid_vending
@@ -1220,9 +1262,11 @@ msgstr "Продаден продукт"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__item_id
 msgid ""
-"Product that was purchased in the vending transaction that caused this balance change. Empty for refills "
-"and manual adjustments."
+"Product that was purchased in the vending transaction that caused this "
+"balance change. Empty for refills and manual adjustments."
 msgstr ""
+"Продукт, закупен при вендинг транзакцията, довела до тази промяна на "
+"баланса. Празно при зареждания и ръчни корекции."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__item_sold_id
@@ -1264,6 +1308,14 @@ msgid ""
 "        \n"
 "Useful for multi-machine installations and location-based reporting."
 msgstr ""
+"RFID контролер/контролер, на който е възникнало това събитие.\n"
+"        \n"
+"• Проследяване на локацията: показва кое устройство е използвано\n"
+"• Управление на устройствата: свързва събитията с конкретни хардуерни устройства\n"
+"• Отчетност: позволява анализ на продажбите и използването по устройства\n"
+"• Поддръжка: помага за проследяване на работата и проблемите на устройствата\n"
+"        \n"
+"Полезно при инсталации с много устройства и за отчети по локации."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__input_js
@@ -1273,11 +1325,12 @@ msgstr "Входящ JSON"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__workcode
 msgid ""
-"Raw workcode number received from the RFID reader. This appears when the workcode hasn't been configured "
-"in the system. Configure workcodes in Settings > RFID > Workcodes to see meaningful labels instead."
+"Raw workcode number received from the RFID reader. This appears when the "
+"workcode hasn't been configured in the system. Configure workcodes in "
+"Settings > RFID > Workcodes to see meaningful labels instead."
 msgstr ""
-"Работен код, пристигнал от събитието. Ако виждате тази версия, това означава, че не сте създали етикет на "
-"работния код на страницата с кодове."
+"Работен код, пристигнал от събитието. Ако виждате тази версия, това "
+"означава, че не сте създали етикет на работния код на страницата с кодове."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__reader_id
@@ -1322,16 +1375,20 @@ msgstr "Тип на презареждане"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__auto_refill_id
 msgid ""
-"Related automatic refill event that added money to the employee's balance. Empty for purchases and manual "
-"adjustments."
+"Related automatic refill event that added money to the employee's balance. "
+"Empty for purchases and manual adjustments."
 msgstr ""
+"Свързано събитие за автоматично зареждане, добавило пари към баланса на "
+"служителя. Празно при покупки и ръчни корекции."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__vending_event_id
 msgid ""
-"Related vending machine transaction that caused this balance change. Empty for manual adjustments and auto-"
-"refills."
+"Related vending machine transaction that caused this balance change. Empty "
+"for manual adjustments and auto-refills."
 msgstr ""
+"Свързана транзакция на контролера, довела до тази промяна на баланса. Празно"
+" при ръчни корекции и автоматични зареждания."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_res_company__refill_interval_number
@@ -1408,6 +1465,14 @@ msgid ""
 "        \n"
 "Use for mass balance updates, corrections, or special allowances."
 msgstr ""
+"Изберете служителите, чиито вендинг баланси ще бъдат променени.\n"
+"        \n"
+"• Множествен избор: балансите на няколко служители могат да се коригират едновременно\n"
+"• Масови операции: удобно за корекции на балансите в цялата фирма\n"
+"• Избор по подразбиране: попълва се предварително според текущия контекст\n"
+"• Задължително: трябва да бъде избран поне един служител\n"
+"        \n"
+"Използвайте за масово актуализиране на баланси, корекции или извънредни надбавки."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee__hr_rfid_vending_recharge_balance
@@ -1467,8 +1532,7 @@ msgstr "Обект"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__site_id
 msgid ""
-"Site where this RFID event occurred, computed automatically from the door, controller, or webstack "
-"location.\n"
+"Site where this RFID event occurred, computed automatically from the door, controller, or webstack location.\n"
 "\n"
 "• Source: Determined from door location, controller site, or webstack site\n"
 "• Purpose: Enables site-based filtering and reporting of access events\n"
@@ -1503,52 +1567,63 @@ msgstr "Отговор"
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__command_id
 msgid ""
 "System command sent to the vending machine in response to this event.\n"
-"        \n"
+"\n"
 "• Communication: Links events to system responses and commands\n"
 "• Debugging: Useful for troubleshooting communication issues\n"
 "• Audit trail: Shows system's response to vending events\n"
 "• Technical: Primarily used for system administration and debugging\n"
-"        \n"
+"\n"
 "Mostly relevant for technical users and system troubleshooting."
 msgstr "Команда за отговор"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__reader_id
-msgid "The RFID card reader device that captured this event. Can be an entry or exit reader."
+msgid ""
+"The RFID card reader device that captured this event. Can be an entry or "
+"exit reader."
 msgstr "Четец засегнат от това събитие"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__card_id
-msgid "The RFID card used to trigger this event. Links to the card's configuration and access rights."
+msgid ""
+"The RFID card used to trigger this event. Links to the card's configuration "
+"and access rights."
 msgstr "Карти засегнати от това събитие"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__door_id
-msgid "The access door where this event occurred. Represents the physical entry/exit point."
+msgid ""
+"The access door where this event occurred. Represents the physical "
+"entry/exit point."
 msgstr "Врата засегната от това събитие"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__alarm_line_id
 msgid ""
-"The alarm input/output line involved in this event. Used for security zone arming/disarming operations."
+"The alarm input/output line involved in this event. Used for security zone "
+"arming/disarming operations."
 msgstr "Алармена линия за това събитие"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__employee_id
-msgid "The employee who triggered this access event. Automatically populated from the card assignment."
+msgid ""
+"The employee who triggered this access event. Automatically populated from "
+"the card assignment."
 msgstr "Служител засегнат от това събитие"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__contact_id
 msgid ""
-"The external contact (visitor, contractor) who triggered this access event. Used for non-employee access "
-"tracking."
+"The external contact (visitor, contractor) who triggered this access event. "
+"Used for non-employee access tracking."
 msgstr "Кнтакти засегнати от това събитие"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__card_number
 msgid "The unique identification number of the RFID card used in this event."
-msgstr "Уникалният идентификационен номер на RFID картата, използвана в това събитие."
+msgstr ""
+"Уникалният идентификационен номер на RFID картата, използвана в това "
+"събитие."
 
 #. module: hr_rfid_vending
 #. odoo-python
@@ -1569,6 +1644,15 @@ msgid ""
 "                    <br><br>\n"
 "                    Use the pivot and graph views for detailed sales analysis and reporting."
 msgstr ""
+"Този изглед показва всички взаимодействия с Вашите контролери.\n"
+"                    <br><br>\n"
+"                    Наблюдавайте и анализирайте:\n"
+"                    • <b>Покупки:</b> успешни продажби на продукти и плащания\n"
+"                    • <b>Грешки на контролерите:</b> технически проблеми и състояния на грешка\n"
+"                    • <b>Инкасиране:</b> събития по изваждане и управление на парите\n"
+"                    • <b>Модели на използване:</b> пикови часове, популярни продукти и поведение на потребителите\n"
+"                    <br><br>\n"
+"                    Използвайте обобщената таблица и графиките за подробен анализ на продажбите и отчети."
 
 #. module: hr_rfid_vending
 #: model_terms:ir.actions.act_window,help:hr_rfid_vending.hr_rfid_vending_balance_history_action
@@ -1583,6 +1667,15 @@ msgid ""
 "                    <br><br>\n"
 "                    Use filters to view specific time periods, employees, or transaction types."
 msgstr ""
+"Този изглед проследява всички транзакции по вендинг баланса на служителите.\n"
+"                    <br><br>\n"
+"                    Проследявайте и анализирайте:\n"
+"                    • <b>Покупки на служителите:</b> вижте какво и кога купуват служителите\n"
+"                    • <b>Зареждания на баланса:</b> автоматични и ръчни добавяния към баланса\n"
+"                    • <b>Модели на харчене:</b> анализ на покупателното поведение и тенденциите\n"
+"                    • <b>Контрол на бюджета:</b> проследяване на разходите за вендинг и надбавките\n"
+"                    <br><br>\n"
+"                    Използвайте филтрите, за да преглеждате конкретни периоди, служители или видове транзакции."
 
 #. module: hr_rfid_vending
 #: model_terms:ir.actions.act_window,help:hr_rfid_vending.hr_rfid_vending_auto_refill_action
@@ -1597,6 +1690,15 @@ msgid ""
 "                    <br><br>\n"
 "                    Auto-refills run according to your company's configured schedule and employee settings."
 msgstr ""
+"Този изглед проследява събитията за автоматично зареждане на баланса по вендинг сметките на служителите.\n"
+"                    <br><br>\n"
+"                    Наблюдавайте и управлявайте:\n"
+"                    • <b>График на зарежданията:</b> вижте кога са обработени автоматичните зареждания\n"
+"                    • <b>Проследяване на разходите:</b> следете общите разходи на фирмата за надбавки на служителите\n"
+"                    • <b>Обхват на служителите:</b> вижте кои служители са получили автоматично зареждане\n"
+"                    • <b>Анализ на бюджета:</b> проследявайте разходите за зареждания във времето за целите на финансовото планиране\n"
+"                    <br><br>\n"
+"                    Автоматичните зареждания се изпълняват според графика, конфигуриран за Вашата фирма, и настройките на служителите."
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_event_form
@@ -1616,9 +1718,11 @@ msgstr "Общо презаредена сума"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_current_balance
 msgid ""
-"Total amount currently available for vending purchases. Combines company balance, personal balance, credit "
-"limits, and daily spending restrictions."
+"Total amount currently available for vending purchases. Combines company "
+"balance, personal balance, credit limits, and daily spending restrictions."
 msgstr ""
+"Обща сума, налична в момента за вендинг покупки. Отчита фирмения баланс, "
+"личния баланс, кредитните лимити и дневните ограничения за харчене."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_auto_refill__auto_refill_total
@@ -1632,6 +1736,14 @@ msgid ""
 "        \n"
 "Shows the company's total investment in employee vending benefits for this cycle."
 msgstr ""
+"Обща сума, добавена към балансите на всички служители при това зареждане.\n"
+"        \n"
+"• Изчисляване: сбор от всички индивидуални зареждания на служители в тази партида\n"
+"• Проследяване на разходите: помага за следене на общите разходи на фирмата за вендинг надбавки\n"
+"• Контрол на бюджета: полезно за финансово планиране и наблюдение на бюджета\n"
+"• Отчетност: обобщен изглед на разходите за зареждания по периоди\n"
+"        \n"
+"Показва общата инвестиция на фирмата във вендинг придобивки за служителите за този цикъл."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__transaction_price
@@ -1664,14 +1776,17 @@ msgstr "Какво се случи за получаване на събитие
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__ctrl_addr
 msgid ""
-"Unique identifier for the controller within its webstack network. Used for internal communication and "
-"device identification."
+"Unique identifier for the controller within its webstack network. Used for "
+"internal communication and device identification."
 msgstr "ID на Контролерът в Модула го различава от останалите"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_auto_refill__name
-msgid "Unique identifier for this automatic refill event, generated automatically."
-msgstr "Уникален идентификатор за това събитие за автоматично зареждане, генериран автоматично."
+msgid ""
+"Unique identifier for this automatic refill event, generated automatically."
+msgstr ""
+"Уникален идентификатор за това събитие за автоматично зареждане, генериран "
+"автоматично."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_employee__hr_rfid_vending_refill_type__up_to
@@ -1686,9 +1801,13 @@ msgstr "Потребителски права за вендинг модула"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__person_responsible
 msgid ""
-"User who initiated this balance change. For purchases, this is the purchasing employee. For manual "
-"adjustments, this is the administrator who made the change."
+"User who initiated this balance change. For purchases, this is the "
+"purchasing employee. For manual adjustments, this is the administrator who "
+"made the change."
 msgstr ""
+"Потребител, инициирал тази промяна на баланса. При покупки това е "
+"служителят, който купува. При ръчни корекции това е администраторът, "
+"направил промяната."
 
 #. module: hr_rfid_vending
 #: model:ir.ui.menu,name:hr_rfid_vending.hr_rfid_vending_menu
@@ -1779,8 +1898,12 @@ msgstr "Вендинг Информация"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_cash_log__controller_id
-msgid "Vending machine from which cash was collected. Set automatically based on the collection event."
-msgstr "Вендинг машина, от която е събран кеша. Задава се автоматично въз основа на събитието за събиране."
+msgid ""
+"Vending machine from which cash was collected. Set automatically based on "
+"the collection event."
+msgstr ""
+"Вендинг машина, от която е събран кеша. Задава се автоматично въз основа на "
+"събитието за събиране."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_cash_wiz__controller_ids
@@ -1794,6 +1917,14 @@ msgid ""
 "        \n"
 "Select all machines from which you are physically collecting cash."
 msgstr ""
+"Контролери, от които ще бъдат инкасирани пари в брой.\n"
+"        \n"
+"• Няколко контролера: може да се инкасира от няколко контролера едновременно\n"
+"• Групова операция: удобно при инкасиране по маршрут\n"
+"• Предварително избрани: според текущия контекст или избор\n"
+"• Проверка: системата проверява дали в контролерите има достатъчно пари в брой\n"
+"        \n"
+"Изберете всички контролери, от които физически инкасирате пари."
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_ctrl_vending_prices_wiz
@@ -1886,3 +2017,13 @@ msgstr "по отдел"
 #: code:addons/hr_rfid_vending/models/hr_rfid_ctrl_settings.py:0
 msgid "item %s: %f is not a valid price. Must be between %f and %f"
 msgstr "артикул %s: %f не е валидна цена. Трябва да бъде между %f и %f"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_vending
+msgid "RFID Vending Control"
+msgstr "RFID управление на вендинг"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_vending
+msgid "Manage EXECUTIVE based vending machines"
+msgstr "Управление на контролери, базирани на EXECUTIVE"

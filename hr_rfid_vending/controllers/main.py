@@ -59,9 +59,16 @@ class HrRfidVending(WebRfidController):
 
         def create_ev(controller, event, card, ev_num, item_sold_id=None, transaction_price=None,
                       item_number=None):
+            try:
+                event_time = controller.webstack_id.get_ws_time_str(post_data=event)
+            except BadTimeException:
+                # The money is already in the machine: written down with the time of now.
+                controller.report_sys_ev(
+                    f"Controller sent us an invalid date or time: {event['date']} {event['time']}", event)
+                event_time = fields.Datetime.now()
             ev = {
                 'event_action': ev_num,
-                'event_time': controller.webstack_id.get_ws_time_str(post_data=event),
+                'event_time': event_time,
                 'controller_id': controller.id,
                 'ctrl_addr': controller.ctrl_id,
                 'reader_id': controller.reader_ids.filtered(lambda r: r.number == event['reader']).id,
@@ -92,7 +99,7 @@ class HrRfidVending(WebRfidController):
             if len(item) == 0:
                 controller.report_sys_ev(err_msg, event)
                 return -1
-            return item.list_price
+            return controller._vending_price_of(item)
 
         def calc_balance(controller, event, second=False):
             if not second:
@@ -164,18 +171,16 @@ class HrRfidVending(WebRfidController):
 
                 item_number = int(event['dt'][4:6], 16)  # 00 0019 000c 0000
                 shifted_item_number = int(event['dt'][8:10], 16)  # 000000 0003 000a
-                item_price = (int(event['dt'][6:8], 16) * 16 + int(event['dt'][8:10],
-                                                                   16)) * controller.scale_factor / 100
                 change_price = (int(event['dt'][10:12], 16) * 16 + int(event['dt'][12:14],
                                                                    16)) * controller.scale_factor / 100
+                calced_price = calc_balance(controller, event)
                 # Fix for Leonid shifts!!!
                 # if is_card and item_number == 0 and shifted_item_number != 0:
                 if item_number == 0 and shifted_item_number != 0 and change_price != 0:
                     item_number = shifted_item_number
-                    item_price = change_price
+                    calced_price = change_price
                 # Fix for Leonid shifts!!!
 
-                calced_price = calc_balance(controller, event)
                 item = None
                 purchase_money = calced_price
                 item_sold = None
@@ -214,10 +219,14 @@ class HrRfidVending(WebRfidController):
 
                     item_price = get_item_price(controller, item, event, item_missing_err_str % item_number)
                     if item_price >= 0:
-                        purchase_money = item_price
+                        # In the cash box is what the buyer put in the machine. By a price
+                        # list a card pays what the machine showed: the list may have
+                        # changed after its prices were sent.
+                        if not calced_price or (len(card) > 0 and not controller.pricelist_id):
+                            purchase_money = item_price
                         if item_price != calced_price:
                             controller.report_sys_ev(
-                                item_cost_diff_err_str % (item.name, item.list_price, calced_price), event)
+                                item_cost_diff_err_str % (item.name, item_price, calced_price), event)
 
                     # TODO Reduce item quantity
 
@@ -225,8 +234,8 @@ class HrRfidVending(WebRfidController):
                     ev = create_ev(controller, event, card, '47', item, purchase_money, item_number=item_sold)
                     card.employee_id.hr_rfid_vending_purchase(purchase_money, ev.id)
                 else:
-                    controller.cash_contained += item_price
-                    ev = create_ev(controller, event, card, '47', item, item_price, item_number=item_sold)
+                    controller.cash_contained += purchase_money
+                    ev = create_ev(controller, event, card, '47', item, purchase_money, item_number=item_sold)
 
                 return ret_local_no_command(controller, ev)
             # TODO Move into function "deal_with_err_evs"

@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2024-07-19 11:37+0000\n"
-"PO-Revision-Date: 2026-12-31 19:31\n"
+"PO-Revision-Date: 2026-12-31 21:16\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -19,18 +19,18 @@ msgstr ""
 msgid ""
 "\"After Hours Protection\" - Motion detectors that should be armed at night"
 msgstr ""
-"\"After Hours Protection\" - Детектори за движение, които трябва да бъдат "
-"активирани през нощта"
+"\"Nachtzeitschutz\" - Bewegungsmelder, die nachts scharf geschaltet werden "
+"sollen"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_alarm_group_action
 msgid "\"First Floor Security\" - All sensors on the first floor"
-msgstr "\"First Floor Security\" - Всички сензори на първия етаж"
+msgstr "\"Sicherheit Erste Etage\" - Alle Sensoren im ersten Stockwerk"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_alarm_group_action
 msgid "\"Warehouse Perimeter\" - All door and window sensors around the warehouse"
-msgstr "\"Warehouse Perimeter\" - Всички сензори за врати и прозорци около склада"
+msgstr "\"Lagerperimeter\" - Alle Tür- und Fenstersensoren rund um das Lager"
 
 #. module: hr_rfid
 #. odoo-python
@@ -60,6 +60,15 @@ msgstr "%s-Liste"
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "%s was added, but it is not set up yet"
 msgstr "%s wurde hinzugefügt, ist aber noch nicht eingerichtet"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid ""
+"%s: this door is driven by a camera and cannot be controlled from here."
+msgstr ""
+"%s: Diese Tür wird von einer Kamera gesteuert und kann von hier aus nicht "
+"bedient werden."
 
 #. module: hr_rfid
 #: model:ir.actions.report,print_report_name:hr_rfid.action_report_hr_rfid_card_foldable_badge
@@ -117,10 +126,11 @@ msgid ""
 "for high-security areas. Default \"0000\" means no PIN required - the card "
 "alone grants access. Change this to add an extra security layer."
 msgstr ""
-"4-цифрен ПИН код за сигурен достъп до врати. Използвайте го заедно с RFID "
-"карта за зони с висока сигурност. По подразбиране \"0000\" означава, че не "
-"се изисква ПИН - картата сама по себе си предоставя достъп. Променете го, за"
-" да добавите допълнителен слой сигурност."
+"4-stelliger PIN-Code für den sicheren Türzugang. Verwenden Sie diesen "
+"zusammen mit einer RFID-Karte für Hochsicherheitsbereiche. Standard \"0000\""
+" bedeutet, dass kein PIN erforderlich ist - die Karte allein gewährt "
+"Zutritt. Ändern Sie diesen, um eine zusätzliche Sicherheitsebene "
+"hinzuzufügen."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_employee__hr_rfid_pin_code
@@ -129,10 +139,10 @@ msgid ""
 " for two-factor authentication. Default '0000' means no PIN required. The "
 "PIN must be entered on door readers when accessing restricted areas."
 msgstr ""
-"4-цифрен ПИН код за сигурен достъп до врати. Използва се в комбинация с RFID"
-" карти за двуфакторна автентикация. По подразбиране '0000' означава, че не "
-"се изисква ПИН. ПИН кодът трябва да бъде въведен на четците при вратите при "
-"достъп до ограничени зони."
+"4-stelliger PIN-Code für den sicheren Türzugang. Wird in Kombination mit "
+"RFID-Karten zur Zwei-Faktor-Authentifizierung verwendet. Standard '0000' "
+"bedeutet, dass kein PIN erforderlich ist. Der PIN muss an Türlesern "
+"eingegeben werden, wenn auf gesperrte Bereiche zugegriffen wird."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__key
@@ -141,27 +151,29 @@ msgid ""
 " \"0000\" to secure your module. The module must have the same key "
 "configured."
 msgstr ""
-"4-цифрен ключ за сигурност за автентикация на модула. Променете го от "
-"стойността по подразбиране \"0000\", за да защитите модула. Модулът трябва "
-"да има конфигуриран същия ключ."
+"4-stelliger Sicherheitsschlüssel für die Authentifizierung des Moduls. "
+"Ändern Sie den Standardwert „0000“, um Ihr Modul abzusichern. Im Modul muss "
+"derselbe Schlüssel konfiguriert sein."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_action
 msgid ""
 "<b>Access Controllers</b> - Manage doors, readers, and access permissions"
 msgstr ""
-"<b>Контролери за достъп</b> - Управление на врати, четци и разрешения за "
-"достъп"
+"<b>Zutrittskontroll-Controller</b> - Türen, Leser und Zutrittsrechte "
+"verwalten"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_event_user_action
 msgid "<b>Access Denied</b> - Failed attempts due to invalid permissions"
-msgstr "<b>Отказан достъп</b> - Неуспешни опити поради невалидни разрешения"
+msgstr ""
+"<b>Zugang verweigert</b> - Fehlgeschlagene Versuche aufgrund ungültiger "
+"Berechtigungen"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_event_user_action
 msgid "<b>Access Granted</b> - Successful entry/exit through doors"
-msgstr "<b>Разрешен достъп</b> - Успешно влизане/излизане през врати"
+msgstr "<b>Zugang gewährt</b> - Erfolgreicher Zutritt/Austritt durch Türen"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_zone_action
@@ -169,28 +181,26 @@ msgid ""
 "<b>Access restrictions:</b> Limit zones to specific departments or employee "
 "groups"
 msgstr ""
-"<b>Ограничения за достъп:</b> Ограничете зоните до конкретни отдели или "
-"групи служители"
+"<b>Zutrittsbeschränkungen:</b> Zonen auf bestimmte Abteilungen oder "
+"Mitarbeitergruppen beschränken"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_action
 msgid "<b>Alarm Controllers</b> - Monitor security zones and sensors"
-msgstr ""
-"<b>Контролери за аларми</b> - Наблюдение на зони за сигурност и сензори"
+msgstr "<b>Alarm-Controller</b> - Sicherheitsbereiche und Sensoren überwachen"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_event_user_action
 msgid "<b>Anti-Passback Violations</b> - Improper entry/exit sequences"
 msgstr ""
-"<b>Нарушения на Anti-Passback</b> - Неправилни последователности на "
-"влизане/излизане"
+"<b>Anti-Passback-Verstöße</b> - Unzulässige Zutritts-/Austrittssequenzen"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_zone_action
 msgid "<b>Anti-pass back:</b> Prevent tailgating and ensure accurate tracking"
 msgstr ""
-"<b>Anti-pass back:</b> Предотвратяване на неоторизирано следване и "
-"осигуряване на точно проследяване"
+"<b>Anti-Passback:</b> Tailgating verhindern und eine genaue Nachverfolgung "
+"gewährleisten"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_alarm_group_action
@@ -198,8 +208,8 @@ msgid ""
 "<b>Arm/Disarm Multiple Alarms</b> - Control all sensors in a group with one "
 "click"
 msgstr ""
-"<b>Активиране/Деактивиране на множество аларми</b> - Управлявайте всички "
-"сензори в група с едно кликване"
+"<b>Mehrere Alarme scharf/unscharf schalten</b> - Alle Sensoren einer Gruppe "
+"mit einem Klick steuern"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_zone_action
@@ -207,8 +217,8 @@ msgid ""
 "<b>Attendance tracking:</b> Automatically track work hours based on zone "
 "entry/exit"
 msgstr ""
-"<b>Проследяване на присъствие:</b> Автоматично проследяване на работните "
-"часове въз основа на влизане/излизане в зона"
+"<b>Anwesenheitsverfolgung:</b> Arbeitszeiten automatisch anhand des "
+"Betretens/Verlassens von Zonen erfassen"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_time_schedule_action
@@ -219,11 +229,11 @@ msgid ""
 "                    • Weekend only: Sat-Sun 8:00-20:00<br>\n"
 "                    • Night shift: All days 22:00-6:00"
 msgstr ""
-"<b>Чести примери:</b><br>\n"
-"                    • Редовно работно време: Пон-Пет 8:00-17:00<br>\n"
-"                    • 24/7 достъп: Всички дни 0:00-24:00<br>\n"
-"                    • Само уикенди: Съб-Нед 8:00-20:00<br>\n"
-"                    • Нощна смяна: Всички дни 22:00-6:00"
+"<b>Häufige Beispiele:</b><br>\n"
+"                    • Reguläre Zeiten: Mo-Fr 8:00-17:00<br>\n"
+"                    • 24/7-Zugang: Alle Tage 0:00-24:00<br>\n"
+"                    • Nur Wochenende: Sa-So 8:00-20:00<br>\n"
+"                    • Nachtschicht: Alle Tage 22:00-6:00"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_workcode_action
@@ -234,11 +244,11 @@ msgid ""
 "                    • 0003 - End Break (Return from Break)<br>\n"
 "                    • 0004 - End Work (Clock Out)<br>"
 msgstr ""
-"<b>Честа настройка на работни кодове:</b><br>\n"
-"                    • 0001 - Начало на работа (Регистрация на влизане)<br>\n"
-"                    • 0002 - Начало на почивка (Обяд/Почивка)<br>\n"
-"                    • 0003 - Край на почивка (Връщане от почивка)<br>\n"
-"                    • 0004 - Край на работа (Регистрация на излизане)<br>"
+"<b>Typische Arbeitscode-Einrichtung:</b><br>\n"
+"                    • 0001 - Arbeit beginnen (Einstempeln)<br>\n"
+"                    • 0002 - Pause beginnen (Mittag/Pause)<br>\n"
+"                    • 0003 - Pause beenden (Rückkehr von Pause)<br>\n"
+"                    • 0004 - Arbeit beenden (Ausstempeln)<br>"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_alarm_group_action
@@ -246,30 +256,30 @@ msgid ""
 "<b>Create Hierarchies</b> - Build parent-child relationships (e.g., Campus →"
 " Building → Floor)"
 msgstr ""
-"<b>Създаване на йерархии</b> - Изграждане на връзки родител-дете (напр. "
-"Кампус → Сграда → Етаж)"
+"<b>Hierarchien erstellen</b> - Übergeordnete/untergeordnete Beziehungen "
+"aufbauen (z. B. Campus → Gebäude → Etage)"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_alarm_action
 msgid "<b>Door Contacts</b> - Monitor if doors are opened when armed"
 msgstr ""
-"<b>Контакти за врати</b> - Наблюдение дали вратите са отворени при "
-"активирана аларма"
+"<b>Türkontakte</b> - Überwachen, ob Türen im scharfen Zustand geöffnet "
+"werden"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_event_system_action
 msgid "<b>Emergency Events</b> - Fire alarms, emergency buttons, evacuations"
-msgstr "<b>Аварийни събития</b> - Пожарни аларми, аварийни бутони, евакуации"
+msgstr "<b>Notfallereignisse</b> - Feueralarme, Notfallknöpfe, Evakuierungen"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_event_system_action
 msgid "<b>Environmental</b> - Temperature monitoring and alerts"
-msgstr "<b>Условия на средата</b> - Наблюдение на температурата и известия"
+msgstr "<b>Umgebungsüberwachung</b> - Temperaturüberwachung und Warnmeldungen"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_alarm_group_action
 msgid "<b>Example Groups:</b>"
-msgstr "<b>Примерни групи:</b>"
+msgstr "<b>Beispielgruppen:</b>"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_webstack_action
@@ -279,24 +289,23 @@ msgid ""
 "                    2. Configure the module's network settings to connect to this Odoo instance<br>\n"
 "                    3. Once connected, use \"Read controllers\" to auto-detect connected devices<br>"
 msgstr ""
-"<b>Начало на работа:</b><br>\n"
-"                    1. Използвайте \"Мениджър на хардуер → Добавяне на модул\", за да регистрирате серийния номер на модула<br>\n"
-"                    2. Конфигурирайте мрежовите настройки на модула, за да се свържете с тази инстанция на Odoo<br>\n"
-"                    3. След свързване използвайте \"Четене на контролери\", за да откривате автоматично свързани устройства<br>"
+"<b>Erste Schritte:</b><br>\n"
+"                    1. Verwenden Sie \"Hardware-Manager → Modul hinzufügen\", um die Seriennummer Ihres Moduls zu registrieren<br>\n"
+"                    2. Konfigurieren Sie die Netzwerkeinstellungen des Moduls, um eine Verbindung zu dieser Odoo-Instanz herzustellen<br>\n"
+"                    3. Sobald verbunden, verwenden Sie \"Controller lesen\", um angeschlossene Geräte automatisch zu erkennen<br>"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_alarm_action
 msgid "<b>Glass Break Detectors</b> - Detect breaking glass"
-msgstr ""
-"<b>Детектори за счупване на стъкло</b> - Засичане на счупване на стъкло"
+msgstr "<b>Glasbruchmelder</b> - Glasbruch erkennen"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_event_system_action
 msgid ""
 "<b>Hardware Status</b> - Power cycles, wiring errors, communication issues"
 msgstr ""
-"<b>Статус на хардуера</b> - Прекъсвания на захранването, грешки в "
-"окабеляването, проблеми с комуникацията"
+"<b>Hardwarestatus</b> - Spannungszyklen, Verdrahtungsfehler, "
+"Kommunikationsprobleme"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_time_schedule_action
@@ -307,11 +316,11 @@ msgid ""
 "                    3. Set up to 4 time periods per day (e.g., 8:00-12:00 and 13:00-17:00)<br>\n"
 "                    4. Save your changes - they sync automatically to controllers"
 msgstr ""
-"<b>Как се използва:</b><br>\n"
-"                    1. Кликнете върху времеви график, за да го отворите<br>\n"
-"                    2. Кликнете върху бутона \"Детайли\", за да редактирате часовете на достъп<br>\n"
-"                    3. Задайте до 4 времеви периода на ден (напр. 8:00-12:00 и 13:00-17:00)<br>\n"
-"                    4. Запазете промените - те се синхронизират автоматично с контролерите"
+"<b>So verwenden Sie es:</b><br>\n"
+"                    1. Klicken Sie auf einen Zeitplan, um ihn zu öffnen<br>\n"
+"                    2. Klicken Sie auf die Schaltfläche \"Details\", um die Zutrittszeiten zu bearbeiten<br>\n"
+"                    3. Legen Sie bis zu 4 Zeiträume pro Tag fest (z. B. 8:00-12:00 und 13:00-17:00)<br>\n"
+"                    4. Speichern Sie Ihre Änderungen - sie werden automatisch mit den Controllern synchronisiert"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_card_type_action
@@ -319,8 +328,8 @@ msgid ""
 "<b>Important:</b> Doors must be configured to accept specific card types. \n"
 "                    A card will only open doors that accept its type AND when the card owner has proper access rights."
 msgstr ""
-"<b>Важно:</b> Вратите трябва да бъдат конфигурирани да приемат конкретни типове карти. \n"
-"                    Картата ще отваря само врати, които приемат нейния тип И когато собственикът на картата има съответните права за достъп."
+"<b>Wichtig:</b> Türen müssen so konfiguriert sein, dass sie bestimmte Kartentypen akzeptieren. \n"
+"                    Eine Karte öffnet nur Türen, die ihren Typ akzeptieren UND wenn der Karteninhaber über die entsprechenden Zutrittsrechte verfügt."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_time_schedule_action
@@ -331,11 +340,11 @@ msgid ""
 "                    • <b>Empty schedule</b> = Blocks all access when assigned to a door<br>\n"
 "                    • <b>Holiday settings</b> = Override normal weekday schedules on holidays"
 msgstr ""
-"<b>Ключови понятия:</b><br>\n"
-"                    • <b>TS 0</b> = \"Не се използва TS\" - Винаги разрешава достъп (без времеви ограничения)<br>\n"
-"                    • <b>TS 1-15</b> = Персонализирани графици с конкретни часове за достъп<br>\n"
-"                    • <b>Празен график</b> = Блокира целия достъп при присвояване на врата<br>\n"
-"                    • <b>Настройки за празници</b> = Заменят нормалните седмични графици в почивни дни"
+"<b>Wichtige Konzepte:</b><br>\n"
+"                    • <b>TS 0</b> = „Nicht TS verwenden“ - Erlaubt den Zutritt immer (keine zeitlichen Einschränkungen)<br>\n"
+"                    • <b>TS 1-15</b> = Benutzerdefinierte Zeitpläne mit bestimmten Zutrittszeiten<br>\n"
+"                    • <b>Leerer Zeitplan</b> = Sperrt jeglichen Zutritt, wenn er einer Tür zugewiesen ist<br>\n"
+"                    • <b>Feiertagseinstellungen</b> = Überschreiben an Feiertagen die normalen Wochentagspläne"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_webstack_action
@@ -345,10 +354,10 @@ msgid ""
 "                    🟡 Yellow: Active but not communicating (check network connection)<br>\n"
 "                    🔴 Red: Disabled (enable to allow communication)<br>"
 msgstr ""
-"<b>Индикатори за статус на модула:</b><br>\n"
-"                    🟢 Зелено: Активен и комуникира (контакт в последните 10 минути)<br>\n"
-"                    🟡 Жълто: Активен, но не комуникира (проверете мрежовата връзка)<br>\n"
-"                    🔴 Червено: Деактивиран (активирайте, за да разрешите комуникацията)<br>"
+"<b>Modulstatus-Anzeigen:</b><br>\n"
+"                    🟢 Grün: Aktiv und kommunizierend (zuletzt innerhalb der letzten 10 Minuten kontaktiert)<br>\n"
+"                    🟡 Gelb: Aktiv, aber keine Kommunikation (Netzwerkverbindung prüfen)<br>\n"
+"                    🔴 Rot: Deaktiviert (aktivieren, um Kommunikation zu ermöglichen)<br>"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_alarm_group_action
@@ -356,13 +365,13 @@ msgid ""
 "<b>Monitor Status</b> - See if all alarms in a group are armed, disarmed, or"
 " mixed"
 msgstr ""
-"<b>Наблюдение на статуса</b> - Вижте дали всички аларми в групата са "
-"активирани, деактивирани или в смесен статус"
+"<b>Status überwachen</b> - Anzeigen, ob alle Alarme einer Gruppe scharf, "
+"unscharf oder gemischt sind"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_alarm_action
 msgid "<b>Motion Detectors</b> - Detect movement in protected areas"
-msgstr "<b>Детектори за движение</b> - Засичане на движение в защитени зони"
+msgstr "<b>Bewegungsmelder</b> - Bewegungen in gesicherten Bereichen erkennen"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_webstack_action
@@ -373,18 +382,19 @@ msgid ""
 "                    • Verify the module is not behind a restrictive firewall<br>\n"
 "                    • Contact support if you continue experiencing issues"
 msgstr ""
-"<b>Нужна ви е помощ?</b><br>\n"
-"                    • Проверете IP адреса на модула и мрежовата свързаност<br>\n"
-"                    • Уверете се, че ключовете за сигурност съвпадат между Odoo и модула<br>\n"
-"                    • Проверете дали модулът не е зад ограничителна защитна стена<br>\n"
-"                    • Свържете се с поддръжката, ако продължавате да изпитвате проблеми"
+"<b>Hilfe benötigt?</b><br>\n"
+"                    • IP-Adresse und Netzwerkverbindung des Moduls prüfen<br>\n"
+"                    • Sicherstellen, dass der Sicherheitsschlüssel in Odoo und im Modul übereinstimmt<br>\n"
+"                    • Überprüfen, ob das Modul nicht hinter einer restriktiven Firewall liegt<br>\n"
+"                    • Support kontaktieren, wenn das Problem weiterhin besteht"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_alarm_group_action
 msgid ""
 "<b>Organize by Area</b> - Group sensors by floor, building, or department"
 msgstr ""
-"<b>Организиране по зона</b> - Групирайте сензори по етаж, сграда или отдел"
+"<b>Nach Bereich organisieren</b> - Sensoren nach Etage, Gebäude oder "
+"Abteilung gruppieren"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_card_action
@@ -396,12 +406,12 @@ msgid ""
 "                    • Card types determine which doors can be opened<br>\n"
 "                    • Access rights come from the owner's access groups"
 msgstr ""
-"<b>Бързи съвети:</b><br>\n"
-"                    • Номерата на картите трябва да бъдат точно 10 цифри<br>\n"
-"                    • Присвоявайте карти на служители или контакти, но не на двете<br>\n"
-"                    • Използвайте дати на активиране/деактивиране за временен достъп<br>\n"
-"                    • Типовете карти определят кои врати могат да бъдат отворени<br>\n"
-"                    • Правата за достъп произхождат от групите за достъп на собственика"
+"<b>Schnelltipps:</b><br>\n"
+"                    • Kartennummern müssen genau 10 Stellen haben<br>\n"
+"                    • Karten Mitarbeitern oder Kontakten zuweisen, nicht beiden<br>\n"
+"                    • Aktivierungs-/Deaktivierungsdaten für temporären Zugang verwenden<br>\n"
+"                    • Kartentypen bestimmen, welche Türen geöffnet werden können<br>\n"
+"                    • Zutrittsrechte stammen aus den Zutrittsgruppen des Inhabers"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_reader_action
@@ -412,11 +422,11 @@ msgid ""
 "                    • <b>Card + Workcode</b> - For tracking time on specific projects<br>\n"
 "                    • <b>Card or PIN</b> - Flexible access with either method"
 msgstr ""
-"<b>Режими на четец:</b><br>\n"
-"                    • <b>Само карта</b> - Просто сканиране на карта за достъп<br>\n"
-"                    • <b>Карта + ПИН</b> - Подобрена сигурност с верификация на ПИН<br>\n"
-"                    • <b>Карта + работен код</b> - За проследяване на времето по конкретни проекти<br>\n"
-"                    • <b>Карта или ПИН</b> - Гъвкав достъп с всеки от методите"
+"<b>Lesermodi:</b><br>\n"
+"                    • <b>Nur Karte</b> - Einfaches Kartenlesen für den Zugang<br>\n"
+"                    • <b>Karte + PIN</b> - Erhöhte Sicherheit mit PIN-Überprüfung<br>\n"
+"                    • <b>Karte + Arbeitscode</b> - Zur Zeiterfassung für bestimmte Projekte<br>\n"
+"                    • <b>Karte oder PIN</b> - Flexibler Zugang mit einer der beiden Methoden"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_reader_action
@@ -425,15 +435,16 @@ msgid ""
 "                    • <b>In (Entry)</b> - Records when someone enters an area<br>\n"
 "                    • <b>Out (Exit)</b> - Records when someone leaves an area"
 msgstr ""
-"<b>Типове четци:</b><br>\n"
-"                    • <b>Влизане (Вход)</b> - Записва кога някой влиза в зона<br>\n"
-"                    • <b>Излизане (Изход)</b> - Записва кога някой напуска зона"
+"<b>Lesertypen:</b><br>\n"
+"                    • <b>Ein (Eingang)</b> - Erfasst, wenn jemand einen Bereich betritt<br>\n"
+"                    • <b>Aus (Ausgang)</b> - Erfasst, wenn jemand einen Bereich verlässt"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_zone_action
 msgid "<b>Real-time occupancy:</b> See who is currently in each zone"
 msgstr ""
-"<b>Заетост в реално време:</b> Вижте кой се намира в момента във всяка зона"
+"<b>Echtzeit-Belegung:</b> Anzeigen, wer sich aktuell in welcher Zone "
+"befindet"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_action
@@ -441,23 +452,23 @@ msgid ""
 "<b>Relay Controllers</b> - Control multiple relay outputs for various "
 "equipment"
 msgstr ""
-"<b>Контролери за релета</b> - Управление на множество изходи на релета за "
-"различно оборудване"
+"<b>Relais-Controller</b> - Mehrere Relaisausgänge für verschiedene Geräte "
+"steuern"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_zone_action
 msgid ""
 "<b>Safety compliance:</b> Monitor zone capacity for emergency evacuations"
 msgstr ""
-"<b>Спазване на изискванията за безопасност:</b> Наблюдавайте капацитета на "
-"зоните за аварийни евакуации"
+"<b>Sicherheitskonformität:</b> Zonenkapazität für Notfallevakuierungen "
+"überwachen"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_event_system_action
 msgid "<b>Security Alerts</b> - Forced doors, overtime, tamper attempts"
 msgstr ""
-"<b>Сигнали за сигурност</b> - Принудително отваряне на врати, задържана "
-"врата, опити за манипулация"
+"<b>Sicherheitswarnungen</b> - Aufgebrochene Türen, Zeitüberschreitungen, "
+"Manipulationsversuche"
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_ctrl_action
@@ -3746,11 +3757,13 @@ msgid ""
 "Define how long the Events in the system"
 "                                             will live in DAYS! After this "
 "period of days, the system will delete old"
-"                                             events."
+"                                             events. 0 keeps all events."
 msgstr ""
-"Definieren Sie, wie lange die Ereignisse im System in Tagen gespeichert "
-"werden sollen! Nach diesem Zeitraum werden die alten Ereignisse vom System "
-"gelöscht."
+"Legen Sie fest, wie viele TAGE die Ereignisse im System"
+"                                             gespeichert bleiben! Nach "
+"Ablauf dieser Anzahl von Tagen löscht das System alte"
+"                                             Ereignisse. Bei 0 werden alle "
+"Ereignisse behalten."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_ts_week_wiz__interval_ids
@@ -4904,12 +4917,6 @@ msgstr ""
 "Geben Sie einen beschreibenden Namen zur Identifizierung dieses Moduls ein "
 "(z. B. \"Modul Hauptgebäude\" oder \"Modul Lagertor\"). Dies hilft Ihnen, "
 "mehrere Module in Ihrem System zu verwalten."
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_res_company__event_lifetime
-msgid "Enter event lifetime. Older events will be deleted"
-msgstr ""
-"Geben Sie die Ereignislebensdauer ein. Ältere Ereignisse werden gelöscht."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_form
@@ -7177,6 +7184,13 @@ msgstr "Keine Befehle gefunden"
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+msgid "No controller is set here."
+msgstr "Hier ist kein Controller festgelegt."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "No controllers detected in the Module or the Module is Archived"
 msgstr "Keine Controller im Modul erkannt oder das Modul ist archiviert"
@@ -7191,6 +7205,16 @@ msgstr "Noch keine Türen konfiguriert"
 #: code:addons/hr_rfid/models/hr_rfid_access_group.py:0
 msgid "No found any door duplicates in the access groups."
 msgstr "Keine Türduplikate in den Zugangskontrollgruppen gefunden."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"No good answer came from the controller, so it is not known what it did. "
+"Check on the spot."
+msgstr ""
+"Vom Controller kam keine brauchbare Antwort, daher ist nicht bekannt, was er"
+" getan hat. Prüfen Sie dies vor Ort."
 
 #. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_webstack_action
@@ -7236,6 +7260,16 @@ msgid "No user access events found for today"
 msgstr "Heute keine Benutzerzutrittsereignisse gefunden"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/res_partner.py:0
+msgid ""
+"No visits would be left. To stop the access, end the access group of the "
+"person."
+msgstr ""
+"Es würden keine Besuche übrig bleiben. Um den Zutritt zu beenden, beenden "
+"Sie die Zugangsgruppe der Person."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
 msgid "Non Cloud Cards"
 msgstr "Nicht-Cloud-Karten"
@@ -7248,6 +7282,11 @@ msgid "Normal"
 msgstr "Normal"
 
 #. module: hr_rfid
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__410
+msgid "Not Sent: the Module Is Not Active in Odoo"
+msgstr "Nicht gesendet: Das Modul ist in Odoo nicht aktiv"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__11
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__8
 msgid "Not Use"
@@ -7255,9 +7294,41 @@ msgstr "Nicht verwenden"
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
+msgid "Not every alarm line confirmed"
+msgstr "Nicht jeder Alarmsensor bestätigt"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+msgid "Not every controller confirmed"
+msgstr "Nicht jeder Controller hat bestätigt"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "Not every door confirmed"
+msgstr "Nicht jede Tür bestätigt"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+msgid "Not every siren confirmed"
+msgstr "Nicht jede Sirene hat bestätigt"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 msgid "Not using TS"
 msgstr "Nicht TS verwenden"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+msgid "Nothing was switched"
+msgstr "Es wurde nichts geschaltet"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__notification_type
@@ -7391,15 +7462,14 @@ msgstr ""
 "Controller verwaltet Türen und Leser."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_res_company__event_lifetime
 #: model:ir.model.fields,help:hr_rfid.field_res_config_settings__event_lifetime
 msgid ""
-"Number of days to keep access events in the system. Events older than this "
-"will be automatically deleted to save storage space. Default is 365 days (1 "
-"year)."
+"Number of days events are kept. Older ones are deleted every night. 0 keeps "
+"all events."
 msgstr ""
-"Anzahl der Tage, für die Zutrittsereignisse im System aufbewahrt werden. "
-"Ältere Ereignisse werden automatisch gelöscht, um Speicherplatz zu sparen. "
-"Standard sind 365 Tage (1 Jahr)."
+"Anzahl der Tage, für die Ereignisse aufbewahrt werden. Ältere werden jede "
+"Nacht gelöscht. Bei 0 werden alle Ereignisse aufbewahrt."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__alarm_lines
@@ -9624,8 +9694,7 @@ msgstr "Sirene aktiv"
 
 #. module: hr_rfid
 #. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
-#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "Siren Control"
 msgstr "Sirenensteuerung"
 
@@ -9650,15 +9719,13 @@ msgstr "Sirenenstatus"
 
 #. module: hr_rfid
 #. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
-#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "Siren turned Off successful"
 msgstr "Sirene erfolgreich ausgeschaltet"
 
 #. module: hr_rfid
 #. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
-#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "Siren turned On successful"
 msgstr "Sirene erfolgreich eingeschaltet"
 
@@ -10297,6 +10364,12 @@ msgid "The command is marked for execution again."
 msgstr "Der Befehl ist zur erneuten Ausführung markiert."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "The command waits for the module to get in touch."
+msgstr "Der Befehl wartet darauf, dass sich das Modul meldet."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__webstack_id
 msgid ""
 "The communication module (webstack) that connects to the physical "
@@ -10379,6 +10452,22 @@ msgid "The contacts whose access permissions you want to modify."
 msgstr "Die Kontakte, deren Zutrittsberechtigungen Sie ändern möchten."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid "The controller did not carry out the command."
+msgstr "Der Controller hat den Befehl nicht ausgeführt."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The controller does not answer the module. The command is given to it again "
+"when the module gets in touch. Check on the spot."
+msgstr ""
+"Der Controller antwortet dem Modul nicht. Der Befehl wird ihm erneut "
+"übergeben, sobald sich das Modul meldet. Prüfen Sie vor Ort."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
 "The controller has not said yet how its inputs are set. A change made here is\n"
@@ -10453,6 +10542,18 @@ msgstr ""
 "Datum und Uhrzeit, zu der diese Karte automatisch abläuft und nicht mehr "
 "funktioniert. Nützlich für temporäre Besucher, Auftragnehmer mit Enddatum "
 "oder Testzeiträume. Für Karten, die nicht ablaufen sollen, leer lassen."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "The door did not confirm"
+msgstr "Die Tür hat nicht bestätigt"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+msgid "The door did not move"
+msgstr "Die Tür hat sich nicht bewegt"
 
 #. module: hr_rfid
 #. odoo-python
@@ -10637,9 +10738,29 @@ msgid "The intervals for day %d are overlapping"
 msgstr "Die Intervalle für den Tag %d überschneiden sich"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The module did not confirm the command. The command waits for the module to "
+"get in touch."
+msgstr ""
+"Das Modul hat den Befehl nicht bestätigt. Der Befehl wartet darauf, dass "
+"sich das Modul meldet."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "The module does not be behind NAT!"
 msgstr "Das Modul darf sich nicht hinter einem NAT befinden!"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+msgid ""
+"The module is not active in Odoo, so the command is not sent. Activate the "
+"module."
+msgstr ""
+"Das Modul ist in Odoo nicht aktiv, daher wird der Befehl nicht gesendet. "
+"Aktivieren Sie das Modul."
 
 #. module: hr_rfid
 #. odoo-python
@@ -11097,6 +11218,22 @@ msgid ""
 msgstr ""
 "Die Zone, die Sie ändern. Dieses Feld ist schreibgeschützt, da Sie mit der "
 "aktuell ausgewählten Zone arbeiten."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
+msgid "There are no alarm lines here. Add a line first."
+msgstr "Hier gibt es keine Alarmsensoren. Fügen Sie zuerst eine Zeile hinzu."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+msgid ""
+"These controllers have an emergency of their own, from the fire alarm "
+"connected to them. It ends there: %s."
+msgstr ""
+"Diese Controller haben einen eigenen Notfall, ausgelöst durch die an sie "
+"angeschlossene Brandmeldeanlage. Er wird dort beendet: %s."
 
 #. module: hr_rfid
 #. odoo-python
@@ -11690,7 +11827,7 @@ msgstr "In Betrieb"
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
 msgid "Up to 10 digits card number"
-msgstr "Karten­nummer bis zu 10 Ziffern"
+msgstr "Kartennummer bis zu 10 Ziffern"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__high_temperature

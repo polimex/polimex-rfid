@@ -16,7 +16,7 @@
                             <setting id="s_event_lifetime" string="RFID Events life"
                                      help="Define how long the Events in the system
                                             will live in DAYS! After this period of days, the system will delete old
-                                            events.">
+                                            events. 0 keeps all events.">
                                 <field name="event_lifetime"/>
                             </setting>
                             <setting id="s_save_new_webstacks" string="Save new Webstacks"

@@ -185,7 +185,7 @@ class HrRfidSystemEvent(models.Model):
         batch_size = 1000
         max_batches_per_company = 20
 
-        companies = self.env['res.company'].search([])
+        companies = list(self.env['res.company']._each_with_its_events_cutoff())
         total_deleted = 0
 
         _logger.info(
@@ -193,25 +193,16 @@ class HrRfidSystemEvent(models.Model):
             len(companies)
         )
 
-        for company in companies:
-            if company.event_lifetime is None:
-                _logger.debug(
-                    "[SYSTEM EVENTS] Company %s has no event_lifetime set, skipping",
-                    company.name
-                )
-                continue
-
+        for company, cutoff_date in companies:
             try:
-                cutoff_date = fields.Datetime.now() - timedelta(days=int(company.event_lifetime))
                 company_deleted = 0
                 batch_num = 0
 
                 _logger.info(
-                    "[SYSTEM EVENTS] Company %s (ID: %d) - deleting events older than %s (%d days)",
+                    "[SYSTEM EVENTS] Company %s (ID: %d) - deleting events older than %s",
                     company.name,
                     company.id,
-                    cutoff_date,
-                    company.event_lifetime
+                    cutoff_date
                 )
 
                 while batch_num < max_batches_per_company:
@@ -224,14 +215,14 @@ class HrRfidSystemEvent(models.Model):
                             WHERE id IN (
                                 SELECT e.id
                                 FROM hr_rfid_event_system e
-                                INNER JOIN hr_rfid_webstack w ON e.webstack_id = w.id
-                                WHERE e.timestamp < %s
-                                  AND w.company_id = %s
+                                JOIN hr_rfid_webstack w ON e.webstack_id = w.id
+                                WHERE COALESCE(e.last_occurrence, e.timestamp) < %s
+                                  AND w.company_id IS NOT DISTINCT FROM %s
                                 ORDER BY e.id
                                 LIMIT %s
                             )
                             RETURNING id
-                        """, (cutoff_date, company.id, batch_size))
+                        """, (cutoff_date, company.id or None, batch_size))
 
                         deleted_ids = [row[0] for row in self._cr.fetchall()]
                         deleted_count = len(deleted_ids)
@@ -345,7 +336,8 @@ class HrRfidSystemEvent(models.Model):
         if 'webstack_id' not in vals or not vals.get('timestamp'):
             return False
         window_start = fields.Datetime.to_datetime(vals['timestamp']) \
-            - timedelta(seconds=SYS_EV_DEDUP_WINDOW_SECONDS)
+            - timedelta(
+                seconds=self.env.context.get('rfid_repeats_within', SYS_EV_DEDUP_WINDOW_SECONDS))
         same = [
             ('webstack_id', '=', vals['webstack_id']),
             ('controller_id', '=', vals.get('controller_id', False)),
