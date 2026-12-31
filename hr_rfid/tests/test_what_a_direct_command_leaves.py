@@ -269,6 +269,67 @@ class TestWhatADirectCommandLeaves(TransactionCase):
         self.assertFalse(self.controller.siren_state)
         self.assertEqual(self.controller.output_states, 1)
 
+    def test_the_siren_says_what_was_done_and_what_waits(self):
+        done = {"response": {"id": 1, "c": "DB", "e": 0, "d": "0a0199"}}
+        door = self.door.with_context(lang="en_US")
+        with self._answers(done):
+            self.assertIn("turned On", door.siren_on()["params"]["message"])
+            self.assertIn("turned Off", door.siren_off()["params"]["message"])
+        with self._answers(None):
+            told = door.siren_on()["params"]["message"]
+        self.assertIn("did not confirm the command", told)
+        self.module.behind_nat = True
+        told = door.siren_on()["params"]["message"]
+        self.assertEqual(
+            told, "Gate: The command waits for the module to get in touch."
+        )
+        nothing = self.env["hr.rfid.ctrl"].with_context(lang="en_US")
+        told = nothing._command_the_sirens(1)["params"]
+        self.assertEqual(
+            (told["type"], told["title"]), ("warning", "Nothing was switched")
+        )
+
+    def test_the_siren_of_one_alarm_line_is_on_output_4(self):
+        for lines, output in ((1, "04"), (2, "0A"), (0, "0A")):
+            with self.subTest(lines=lines):
+                self.controller.alarm_lines = lines
+                self._command().unlink()
+                self.module.behind_nat = True
+                self.door.siren_on()
+                self.assertEqual(self._command().cmd_data[:2].upper(), output)
+
+    def test_a_siren_heard_of_is_not_commanded(self):
+        """The controller said it itself: only the picture changes."""
+        self.controller.with_context(no_output=True).siren_state = True
+        self.assertTrue(self.controller.siren_state)
+        self.assertFalse(self._command())
+
+    def test_an_output_that_is_not_kept_changes_no_other(self):
+        self.controller.output_states = 5
+        for output in (0, 32, 99):
+            self.controller._update_output_state(output, 1)
+        self.assertEqual(self.controller.output_states, 5)
+
+    def test_a_door_behind_nat_is_said_to_wait(self):
+        self.module.behind_nat = True
+        told = self.door.with_context(lang="en_US").open_door()["params"]
+        self.assertIn("behind NAT", told["message"])
+        self.assertNotIn("did not confirm", told["title"])
+
+    def test_the_lamps_of_a_room_change_only_when_they_were_told(self):
+        refused = {"response": {"id": 1, "c": "DB", "e": 3, "d": ""}}
+        done = {"response": {"id": 1, "c": "DB", "e": 0, "d": "140199"}}
+        Controller = type(self.controller)
+        for lamp in ("hb_dnd", "hb_clean"):
+            for answer, shown in ((refused, False), (done, True)):
+                with (
+                    self.subTest(lamp=lamp, shown=shown),
+                    patch.object(Controller, "_has_hotel_buttons", return_value=True),
+                    self._answers(answer),
+                ):
+                    self.door[lamp] = True
+                    self.assertEqual(self.door[lamp], shown)
+
     def test_a_group_is_in_emergency_only_when_the_doors_were_told(self):
         group = self.env["hr.rfid.ctrl.emergency.group"].create({"name": "Floor 1"})
         self.assertEqual(group.emergency_on()["params"]["type"], "warning")
@@ -299,6 +360,7 @@ class TestWhatADirectCommandLeaves(TransactionCase):
                 told = group.with_context(lang="en_US").emergency_on()["params"]
                 self.assertEqual(told["type"], "warning")
                 self.assertIn("Gate: ", told["message"])
+                self.assertEqual(group.state, "emergency", "the doors may be open")
         self.assertIn("turn on Emergency Mode", group.message_ids[0].body)
         self.assertIn("Gate: ", group.message_ids[0].body)
 

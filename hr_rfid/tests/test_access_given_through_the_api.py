@@ -14,6 +14,8 @@ from datetime import datetime, timedelta
 from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase, tagged
 
+from ..models.res_partner import widened_period
+
 
 @tagged("post_install", "-at_install", "rfid", "rfid_access_group")
 class TestAccessGivenThroughTheApi(TransactionCase):
@@ -143,6 +145,33 @@ class TestAccessGivenThroughTheApi(TransactionCase):
         self.contact.add_access_group(self.group.id, expire_on=now + 60 * day)
         self.assertEqual(coming.expiration, now + 60 * day)
         self.assertEqual(last.expiration, now - 30 * day)
+
+    def test_the_period_the_grant_falls_in_is_widened(self):
+        """It begins between the two and reaches into the second."""
+        now = datetime.now().replace(microsecond=0)
+        day = timedelta(days=1)
+        running, coming = self.env["hr.rfid.access.group.contact.rel"].create(
+            [
+                {
+                    "contact_id": self.contact.id,
+                    "access_group_id": self.group.id,
+                    "activate_on": now + start * day,
+                    "expiration": now + end * day,
+                }
+                for start, end in ((-1, 1), (30, 40))
+            ]
+        )
+        self.contact.add_access_group(
+            self.group.id, activate_on=now + 20 * day, expire_on=now + 35 * day
+        )
+        self.assertEqual(running.expiration, now + day)
+        self.assertEqual(
+            (coming.activate_on, coming.expiration), (now + 20 * day, now + 40 * day)
+        )
+
+    def test_a_period_without_a_start_stays_without_one(self):
+        end = datetime(2026, 12, 5)
+        self.assertEqual(widened_period(False, end), (False, end))
 
     def test_a_first_grant_with_less_than_no_visits_is_refused(self):
         with self.assertRaises(ValidationError):
@@ -275,6 +304,17 @@ class TestTheZoneOfADocumentIsRead(TransactionCase):
     def test_a_person_born_in_the_last_century_is_not_yet_to_be_born(self):
         lines = (self.PASSPORT[0], self.PASSPORT[1].replace("7408122", "5508121"))
         self.assertEqual(self._read(lines)["dob"], datetime(1955, 8, 12))
+
+    def test_each_part_that_cannot_be_right_is_named(self):
+        first, second = self.PASSPORT
+        for lines, wrong in (
+            ((first, second.replace("F{", "X{")), "gender"),
+            ((first, second.replace("6UTO", "6U1O")), "country"),
+            ((first.replace("P<UTO", "P<U1O"), second), "country"),
+            ((first, second.replace("L898902C3", "L898+02C3")), "document number"),
+        ):
+            with self.subTest(wrong=wrong), self.assertRaisesRegex(ValueError, wrong):
+                self._read(lines)
 
     def test_what_is_not_a_valid_document_is_refused(self):
         for lines, expiry in (
