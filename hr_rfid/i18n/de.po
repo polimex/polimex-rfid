@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2024-07-19 11:37+0000\n"
-"PO-Revision-Date: 2026-12-31 19:31\n"
+"PO-Revision-Date: 2026-12-31 21:08\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -1334,7 +1334,6 @@ msgstr "Barcode Nummer"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_door.py:0
-#: code:addons/hr_rfid/models/hr_rfid_door.py:0
 #, python-format
 msgid ""
 "Because the webstack is behind NAT, we have to wait for the webstack to call"
@@ -2636,11 +2635,11 @@ msgid ""
 "Define how long the Events in the system"
 "                                             will live in DAYS! After this "
 "period of days, the system will delete old"
-"                                             events."
+"                                             events. 0 keeps all events."
 msgstr ""
-"Definieren Sie, wie lange die Ereignisse im System in Tagen gespeichert "
-"werden sollen! Nach diesem Zeitraum werden die alten Ereignisse vom System "
-"gelöscht."
+"Legen Sie fest, wie viele TAGE die Ereignisse im System aufbewahrt werden! "
+"Nach Ablauf dieser Anzahl von Tagen löscht das System alte Ereignisse. Bei 0"
+" werden alle Ereignisse aufbewahrt."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__delay_between_events
@@ -3369,13 +3368,6 @@ msgstr "Ende ist nicht im Bereich"
 msgid "End last action (return from break, leave work, etc)"
 msgstr ""
 "Letzte Aktion beenden (von der Pause zurückkehren, Arbeit verlassen, etc.)"
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_res_company__event_lifetime
-#: model:ir.model.fields,help:hr_rfid.field_res_config_settings__event_lifetime
-msgid "Enter event lifetime. Older events will be deleted"
-msgstr ""
-"Geben Sie die Ereignislebensdauer ein. Ältere Ereignisse werden gelöscht."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_form
@@ -5314,6 +5306,14 @@ msgstr "Keine Antwort vom Controller (WebSDK)"
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+#, python-format
+msgid "No controller is set here."
+msgstr "Hier ist kein Controller festgelegt."
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 #, python-format
 msgid "No controllers detected in the Module or the Module is Archived"
@@ -5325,6 +5325,17 @@ msgstr "Keine Controller im Modul erkannt oder das Modul ist archiviert"
 #, python-format
 msgid "No found any door duplicates in the access groups."
 msgstr "Keine Türduplikate in den Zugangskontrollgruppen gefunden."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#, python-format
+msgid ""
+"No good answer came from the controller, so it is not known what it did. "
+"Check on the spot."
+msgstr ""
+"Vom Controller kam keine gültige Antwort, daher ist nicht bekannt, was er "
+"getan hat. Prüfen Sie dies vor Ort."
 
 #. module: hr_rfid
 #. odoo-python
@@ -5342,6 +5353,17 @@ msgid "No response from the Module"
 msgstr "Keine Antwort vom Modul"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/res_partner.py:0
+#, python-format
+msgid ""
+"No visits would be left. To stop the access, end the access group of the "
+"person."
+msgstr ""
+"Es würden keine Besuche übrig bleiben. Um den Zutritt zu unterbinden, "
+"beenden Sie die Zugangsgruppe der Person."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_search
 msgid "Non Cloud Cards"
 msgstr "Nicht-Cloud-Karten"
@@ -5355,6 +5377,14 @@ msgstr "Normal"
 #. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__410
+#, python-format
+msgid "Not Sent: the Module Is Not Active in Odoo"
+msgstr "Nicht gesendet: Das Modul ist in Odoo nicht aktiv"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
 #: code:addons/hr_rfid/models/hr_rfid_command.py:0
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__11
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__8
@@ -5364,10 +5394,47 @@ msgstr "Nicht verwenden"
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
+#, python-format
+msgid "Not every alarm line confirmed"
+msgstr "Nicht jeder Alarmsensor hat bestätigt"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+#, python-format
+msgid "Not every controller confirmed"
+msgstr "Nicht alle Controller haben bestätigt"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#, python-format
+msgid "Not every door confirmed"
+msgstr "Nicht jede Tür hat bestätigt"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+#, python-format
+msgid "Not every siren confirmed"
+msgstr "Nicht alle Sirenen haben bestätigt"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_time_schedule.py:0
 #, python-format
 msgid "Not using TS"
 msgstr "Nicht TS verwenden"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+#, python-format
+msgid "Nothing was switched"
+msgstr "Es wurde nichts geschaltet"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_notification__notification_type
@@ -5423,6 +5490,16 @@ msgstr "Nummer"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_zone__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Anzahl der Aktionen"
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_res_company__event_lifetime
+#: model:ir.model.fields,help:hr_rfid.field_res_config_settings__event_lifetime
+msgid ""
+"Number of days events are kept. Older ones are deleted every night. 0 keeps "
+"all events."
+msgstr ""
+"Anzahl der Tage, die Ereignisse aufbewahrt werden. Ältere werden jede Nacht "
+"gelöscht. Bei 0 werden alle Ereignisse behalten."
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_access_group__message_has_error_counter
@@ -7105,10 +7182,7 @@ msgstr "Sirene"
 
 #. module: hr_rfid
 #. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
-#: code:addons/hr_rfid/models/hr_rfid_door.py:0
-#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 #, python-format
 msgid "Siren Control"
 msgstr "Sirenensteuerung"
@@ -7143,16 +7217,14 @@ msgstr "Sirenenstatus"
 
 #. module: hr_rfid
 #. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
-#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 #, python-format
 msgid "Siren turned Off successful"
 msgstr "Sirene erfolgreich ausgeschaltet"
 
 #. module: hr_rfid
 #. odoo-python
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
-#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 #, python-format
 msgid "Siren turned On successful"
 msgstr "Sirene erfolgreich eingeschaltet"
@@ -7585,6 +7657,31 @@ msgid "The command is marked for execution again."
 msgstr "Der Befehl ist zur erneuten Ausführung markiert."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#, python-format
+msgid "The command waits for the module to get in touch."
+msgstr "Der Befehl wartet darauf, dass sich das Modul meldet."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#, python-format
+msgid "The controller did not carry out the command."
+msgstr "Der Controller hat den Befehl nicht ausgeführt."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#, python-format
+msgid ""
+"The controller does not answer the module. The command is given to it again "
+"when the module gets in touch. Check on the spot."
+msgstr ""
+"Der Controller antwortet dem Modul nicht. Der Befehl wird ihm erneut "
+"übergeben, sobald sich das Modul meldet. Prüfen Sie vor Ort."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
 "The controller has not said yet how its inputs are set. A change made here is\n"
@@ -7616,6 +7713,20 @@ msgstr "Der Wert des Controller-Modus ist ungültig. Bitte überprüfen Sie ihn!
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_ts_line__day
 msgid "The day for this interval"
 msgstr "Der Tag für dieses Intervall"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#, python-format
+msgid "The door did not confirm"
+msgstr "Die Tür hat nicht bestätigt"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_door.py:0
+#, python-format
+msgid "The door did not move"
+msgstr "Die Tür hat sich nicht bewegt"
 
 #. module: hr_rfid
 #. odoo-python
@@ -7696,9 +7807,31 @@ msgid "The mode of the controller"
 msgstr "Der Modus des Controllers"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#, python-format
+msgid ""
+"The module did not confirm the command. The command waits for the module to "
+"get in touch."
+msgstr ""
+"Das Modul hat den Befehl nicht bestätigt. Der Befehl wartet darauf, dass "
+"sich das Modul meldet."
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "The module does not be behind NAT!"
 msgstr "Das Modul darf sich nicht hinter einem NAT befinden!"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_command.py:0
+#, python-format
+msgid ""
+"The module is not active in Odoo, so the command is not sent. Activate the "
+"module."
+msgstr ""
+"Das Modul ist in Odoo nicht aktiv, daher wird der Befehl nicht gesendet. "
+"Aktivieren Sie das Modul."
 
 #. module: hr_rfid
 #. odoo-python
@@ -7918,6 +8051,14 @@ msgid "The version of the software on the controller"
 msgstr "Die Version der Software auf dem Controller"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_alarm.py:0
+#, python-format
+msgid "There are no alarm lines here. Add a line first."
+msgstr ""
+"Hier gibt es keine Alarmsensoren. Klicken Sie zuerst auf „Zeile hinzufügen“."
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_event_system_action
 msgid "There are no events for today, which is a good sign!"
 msgstr "Für heute gibt es keine Ereignisse, das ist ein gutes Zeichen!"
@@ -7929,6 +8070,17 @@ msgid ""
 msgstr ""
 "Für heute gibt es keine Ereignisse. Haben Sie das System bereits "
 "eingerichtet?"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
+#, python-format
+msgid ""
+"These controllers have an emergency of their own, from the fire alarm "
+"connected to them. It ends there: %s."
+msgstr ""
+"Diese Controller haben einen eigenen Notfall, ausgelöst durch die an sie "
+"angeschlossene Brandmeldeanlage. Er wird dort beendet: %s."
 
 #. module: hr_rfid
 #. odoo-python
@@ -7970,7 +8122,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
-#: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
 #: code:addons/hr_rfid/models/hr_rfid_ctrl_emergency_group.py:0
 #, python-format
 msgid "This will take time. For more information check controller's commands"
@@ -8249,7 +8400,7 @@ msgstr "Tür entriegeln"
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_card_view_form
 msgid "Up to 10 digits card number"
-msgstr "Karten­nummer bis zu 10 Ziffern"
+msgstr "Kartennummer bis zu 10 Ziffern"
 
 #. module: hr_rfid
 #. odoo-python

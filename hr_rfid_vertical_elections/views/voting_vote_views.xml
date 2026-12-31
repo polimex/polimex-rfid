@@ -9,7 +9,7 @@
                 <field name="voter_id"/>
                 <field name="voting_item_id"/>
                 <filter name="votes_today" string="Today Votes"
-                        domain="[('vote_time', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                        domain="[('vote_time', '&gt;=', (datetime.datetime.combine(context_today(), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S'))]"/>
                 <filter name="group_by_voting_item_id" context="{'group_by': 'voting_item_id'}"/>
                 <filter name="group_by_vote" context="{'group_by': 'vote'}"/>
             </search>

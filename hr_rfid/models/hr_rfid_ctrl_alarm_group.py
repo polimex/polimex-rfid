@@ -67,18 +67,11 @@ class HrRfidCtrlAlarmGroup(models.Model):
             else:
                 g.state = 'no_alarm'
 
+    def _lines_of_all_levels(self):
+        return self.search([('id', 'child_of', self.ids)]).alarm_line_ids
+
     def disarm(self):
-        res = None
-        for g in self:
-            res = g.alarm_line_ids.disarm()
-            g.child_ids.alarm_line_ids.disarm()
-        if res:
-            return res
+        return self._lines_of_all_levels().disarm()
 
     def arm(self):
-        res = None
-        for g in self:
-            res = g.alarm_line_ids.arm()
-            g.child_ids.alarm_line_ids.arm()
-        if res:
-            return res
+        return self._lines_of_all_levels().arm()

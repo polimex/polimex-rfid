@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-26 11:30+0000\n"
-"PO-Revision-Date: 2023-08-26 14:35+0300\n"
+"PO-Revision-Date: 2026-12-31 20:31\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -22,6 +22,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_event_search
 msgid "Action"
 msgstr "Действие"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__message_needaction
+msgid "Action Needed"
+msgstr "Необходимо действие"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__action_string
@@ -78,6 +83,11 @@ msgstr "Сума пари, които служител зарежда на ав�
 msgid ""
 "Amount of self charged money the employee can spend on the vending machine"
 msgstr "Сума собствени пари, които служителят може да похарчи на автомата"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__message_attachment_count
+msgid "Attachment Count"
+msgstr "Брой прикачени файлове"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__in_or_out
@@ -194,6 +204,11 @@ msgid "Card"
 msgstr "Карта"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__card_number
+msgid "Card Number"
+msgstr "Номер на Картата"
+
+#. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__card_id
 msgid "Card affected by this event"
 msgstr "Карти засегнати от това събитие"
@@ -272,7 +287,7 @@ msgstr "Команди от Днес"
 #. module: hr_rfid_vending
 #: model:ir.model,name:hr_rfid_vending.model_res_company
 msgid "Companies"
-msgstr "Компании"
+msgstr "Фирми"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_auto_refill__company_id
@@ -378,9 +393,14 @@ msgid "Debug Information"
 msgstr "Информация за отстраняване на грешки"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__department_id
+msgid "Department"
+msgstr "Отдел"
+
+#. module: hr_rfid_vending
 #: model:ir.model,name:hr_rfid_vending.model_digest_digest
 msgid "Digest"
-msgstr "Доклад"
+msgstr "Публикация"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee_vending_balance_wiz__display_name
@@ -395,6 +415,7 @@ msgid "Display Name"
 msgstr "Име за показване"
 
 #. module: hr_rfid_vending
+#. odoo-python
 #: code:addons/hr_rfid_vending/models/digest.py:0
 #, python-format
 msgid "Do not have access, skip this data for user's digest email"
@@ -489,12 +510,22 @@ msgstr "Фиксиран"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_refill_type
 msgid ""
-"Fixed type just adds the refill amount to the user's balance every month. "
-"Up To type adds to the user's balance every month with a maximum the auto "
+"Fixed type just adds the refill amount to the user's balance every month. Up"
+" To type adds to the user's balance every month with a maximum the auto "
 "refill will never go over."
 msgstr ""
 "Фиксираният тип добавя сумата за зареждане към потребителският баланс всеки "
 "месец. Зареди До добавя баланс до определената максимална сума за месеца."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__message_follower_ids
+msgid "Followers"
+msgstr "Последователи"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Последователи (партньори)"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_auto_refill_search
@@ -508,7 +539,12 @@ msgstr "Групирай по"
 #: model:ir.cron,cron_name:hr_rfid_vending.hr_rfid_vending_employees_auto_refill
 #: model:ir.cron,name:hr_rfid_vending.hr_rfid_vending_employees_auto_refill
 msgid "HR RFID Vending: Employees Auto Refill"
-msgstr ""
+msgstr "HR RFID Вендинг: Автоматично зареждане на служители"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__has_message
+msgid "Has Message"
+msgstr "Има съобщение"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields.selection,name:hr_rfid_vending.selection__res_company__refill_interval_type__hours
@@ -550,6 +586,16 @@ msgid ""
 msgstr "ID на Контролерът в Модула го различава от останалите"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Ако е отметнато, има нови съобщения, които изискват Вашето внимание."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__message_has_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Ако е отметнато, някои съобщения имат грешка при доставката."
+
+#. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__input_js
 msgid "Input JSON"
 msgstr "Входящ JSON"
@@ -560,6 +606,12 @@ msgid "Interval Unit"
 msgstr "Единица интервал"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__message_is_follower
+msgid "Is Follower"
+msgstr "Е последовател"
+
+#. module: hr_rfid_vending
+#. odoo-python
 #: code:addons/hr_rfid_vending/controllers/main.py:0
 #, python-format
 msgid "Item %s has the cost of %f but vending reported it costs %f!"
@@ -579,6 +631,7 @@ msgid "Item Sold Number"
 msgstr "Номер на продаден продукт"
 
 #. module: hr_rfid_vending
+#. odoo-python
 #: code:addons/hr_rfid_vending/controllers/main.py:0
 #, python-format
 msgid "Item number %d missing from vending machine configuration"
@@ -612,34 +665,22 @@ msgstr "Продукт/Цена"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_digest_digest__kpi_hr_rfid_vending_refill_value
 msgid "Kpi Hr Rfid Vending Refill Value"
-msgstr ""
+msgstr "KPI стойност на зарежданията от HR RFID вендинг"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_digest_digest__kpi_hr_rfid_vending_sale_count_value
 msgid "Kpi Hr Rfid Vending Sale Count Value"
-msgstr ""
+msgstr "KPI стойност на броя продажби от HR RFID вендинг"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_digest_digest__kpi_hr_rfid_vending_sale_value
 msgid "Kpi Hr Rfid Vending Sale Value"
-msgstr ""
+msgstr "KPI стойност на продажбите от HR RFID вендинг"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_employee__daily_limit_type__last_24
 msgid "Last 24 hours"
 msgstr "Последните 24 часа"
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee_vending_balance_wiz____last_update
-#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_cash_log____last_update
-#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_cash_wiz____last_update
-#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_row____last_update
-#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings____last_update
-#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_auto_refill____last_update
-#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history____last_update
-#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event____last_update
-msgid "Last Modified on"
-msgstr "Последно променено на"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee_vending_balance_wiz__write_uid
@@ -671,12 +712,14 @@ msgid "Limit"
 msgstr "Лимит"
 
 #. module: hr_rfid_vending
+#. odoo-python
 #: code:addons/hr_rfid_vending/models/ctrl_cash_collect_wizard.py:0
 #, python-format
 msgid "Manual cash collect amount: %f %s"
 msgstr "Ръчно събиране на суми в брой: %f %s"
 
 #. module: hr_rfid_vending
+#. odoo-python
 #: code:addons/hr_rfid_vending/models/hr_employee_wizards.py:0
 #, python-format
 msgid "Manual updated employee personal balance from %d to %d"
@@ -685,11 +728,21 @@ msgstr "Ръчно актуализиран личен баланс на слу�
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_daily_limit
 msgid ""
-"Maximum amount of funds allowed for the employee to spend each day. No "
-"limit if set to 0."
+"Maximum amount of funds allowed for the employee to spend each day. No limit"
+" if set to 0."
 msgstr ""
 "Максимално разрешена сума за харчене на служителя за всеки ден. 0 означава "
 "без лимит."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__message_has_error
+msgid "Message Delivery error"
+msgstr "Грешка при доставка на съобщение"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__message_ids
+msgid "Messages"
+msgstr "Съобщения"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_balance_history_search
@@ -734,6 +787,26 @@ msgid "Non-Employee Transaction Events"
 msgstr "Събитие не от служител"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Брой действия"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__message_has_error_counter
+msgid "Number of errors"
+msgstr "Брой грешки"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Брой съобщения, изискващи действие"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Брой съобщения с грешка при доставка"
+
+#. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_in_attendance
 msgid "Only allow the user to perform vending transactions while attending"
 msgstr "Позволи Служителя да ползва Вендинги само ако присъства"
@@ -769,14 +842,14 @@ msgid "Prices"
 msgstr "Цени"
 
 #. module: hr_rfid_vending
+#: model:ir.model,name:hr_rfid_vending.model_product_template
+msgid "Product"
+msgstr "Продукт"
+
+#. module: hr_rfid_vending
 #: model:ir.ui.menu,name:hr_rfid_vending.hr_rfid_vending_products_pricelist_menu
 msgid "Product Price list"
 msgstr "Ценова листа на продукта"
-
-#. module: hr_rfid_vending
-#: model:ir.model,name:hr_rfid_vending.model_product_template
-msgid "Product Template"
-msgstr "Шаблон за продукт"
 
 #. module: hr_rfid_vending
 #: model:ir.ui.menu,name:hr_rfid_vending.hr_rfid_vending_products_menu
@@ -949,6 +1022,7 @@ msgid "The limit of cash the auto refill should never go over"
 msgstr "Лимитът, който автоматичното зареждане не трябва да превишава"
 
 #. module: hr_rfid_vending
+#. odoo-python
 #: code:addons/hr_rfid_vending/models/hr_rfid_ctrl_settings.py:0
 #, python-format
 msgid "The value of %s is invalid. Must be between 0 and 255"
@@ -1109,6 +1183,16 @@ msgid "Vending settings:"
 msgstr "Вендинг Настройки:"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__website_message_ids
+msgid "Website Messages"
+msgstr "Съобщения в уебсайт"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__website_message_ids
+msgid "Website communication history"
+msgstr "История на комуникацията в уебсайта"
+
+#. module: hr_rfid_vending
 #: model:ir.model.fields.selection,name:hr_rfid_vending.selection__res_company__refill_interval_type__weeks
 msgid "Weeks"
 msgstr "Седмици"
@@ -1187,15 +1271,31 @@ msgstr "_Извади"
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.ctrl_cash_collect_log_view_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.ctrl_cash_collect_wizard_view_form
 msgid "_form"
-msgstr ""
+msgstr "_form"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.ctrl_cash_collect_log_view_tree
 msgid "_tree"
-msgstr ""
+msgstr "_tree"
 
 #. module: hr_rfid_vending
+#: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_balance_history_search
+msgid "by Department"
+msgstr "по отдел"
+
+#. module: hr_rfid_vending
+#. odoo-python
 #: code:addons/hr_rfid_vending/models/hr_rfid_ctrl_settings.py:0
 #, python-format
 msgid "item %s: %f is not a valid price. Must be between %f and %f"
 msgstr "продукт %s: %f е с невалидна цена. Трябва да бъде между %f и %f"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_vending
+msgid "RFID Vending Control"
+msgstr "RFID Управление на Вендинг"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_vending
+msgid "Manage EXECUTIVE based vending machines"
+msgstr "Управление на вендинг автомати, работещи с EXECUTIVE"

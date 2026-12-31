@@ -194,7 +194,10 @@ class HrRfidDoor(models.Model):
 
     def _set_hb_dnd(self):
         for d in self.filtered(lambda door: door.controller_id._has_hotel_buttons()):
-            d.controller_id.change_output_state(20, int(d.hb_dnd), 99)
+            command = d.controller_id._switch_for_a_person(20, int(d.hb_dnd), 99)
+            if command._surely_not_carried_out():
+                d.invalidate_recordset(['hb_dnd'])
+                continue
             if d.hb_dnd:
                 d.controller_id.hotel_readers_buttons_pressed = d.controller_id.hotel_readers_buttons_pressed | 1
             else:
@@ -202,7 +205,10 @@ class HrRfidDoor(models.Model):
 
     def _set_hb_clean(self):
         for d in self.filtered(lambda door: door.controller_id._has_hotel_buttons()):
-            d.controller_id.change_output_state(21, int(d.hb_clean), 99)
+            command = d.controller_id._switch_for_a_person(21, int(d.hb_clean), 99)
+            if command._surely_not_carried_out():
+                d.invalidate_recordset(['hb_clean'])
+                continue
             if d.hb_clean:
                 d.controller_id.hotel_readers_buttons_pressed = d.controller_id.hotel_readers_buttons_pressed | 2
             else:
@@ -258,7 +264,7 @@ class HrRfidDoor(models.Model):
 
     def _set_lock_state(self):
         for d in self.filtered('controller_id'):
-            d.controller_id.change_output_state(d.lock_output, int(d.lock_state), 99)
+            d.controller_id._switch_for_a_person(d.lock_output, int(d.lock_state), 99)
 
     def _get_io_line(self, event: int, reader_number: int):
         '''
@@ -315,51 +321,54 @@ class HrRfidDoor(models.Model):
                 ret.append((card, ts_id, alarm_right))
         return ret
 
+    @api.model
+    def _links_to(self, command):
+        """The link to a command, for a person who may open it."""
+        if not command or not self.env['hr.rfid.command'].check_access_rights('read', raise_exception=False):
+            return None
+        return [{
+            'label': command.name,
+            'model': 'hr.rfid.command',
+            'res_id': command.id,
+            'action': 'hr_rfid.hr_rfid_command_action'
+        }]
+
+    def _command_not_carried_out(self, command, waits):
+        """What the operator is told when the door did not do it, or did not
+        say that it did; nothing when it did.
+
+        :param waits: the title when the command waits for a module behind NAT
+        """
+        undone = command and command._why_not_carried_out()
+        if not undone:
+            return None
+        surely, reason = undone
+        title = _('The door did not move') if surely else _('The door did not confirm')
+        if command.webstack_id.behind_nat and command.webstack_id.active and command.status == 'Wait':
+            title = waits
+            reason = _('Because the webstack is behind NAT, we have to wait for the webstack to call us, '
+                       'so we created a command. The door will open/close as soon as possible.')
+        return self.balloon_warning_sticky(title=title, message=reason, links=self._links_to(command))
+
     def open_door(self):
         self.ensure_one()
-        cmd_id = self.controller_id.with_context(rfid_output_once=True).change_output_state(
+        cmd_id = self.controller_id.with_context(rfid_output_once=True)._switch_for_a_person(
             self.lock_output, 1, self.lock_time)
         self.log_door_change(1, self.lock_time, cmd_id)
-        if self.controller_id.webstack_id.behind_nat:
-            return self.balloon_warning_sticky(
-                title=_('Open door command success'),
-                message=_('Because the webstack is behind NAT, we have to wait for the webstack to call us, '
-                          'so we created a command. The door will open/close as soon as possible.'),
-                links=cmd_id and [{
-                    'label': cmd_id.name,
-                    'model': 'hr.rfid.command',
-                    'res_id': cmd_id.id,
-                    'action': 'hr_rfid.hr_rfid_command_action'
-                }] or None
-            )
-        else:
-            return self.balloon_success(
-                title=_('Open door command success'),
-                message=_('Success opening')
-            )
+        return self._command_not_carried_out(cmd_id, _('Open door command success')) or self.balloon_success(
+            title=_('Open door command success'),
+            message=_('Success opening')
+        )
 
     def close_door(self):
         self.ensure_one()
-        cmd_id = self.controller_id.with_context(rfid_output_once=True).change_output_state(
+        cmd_id = self.controller_id.with_context(rfid_output_once=True)._switch_for_a_person(
             self.lock_output, 0, self.lock_time)
         self.log_door_change(0, self.lock_time, cmd_id)
-        if self.controller_id.webstack_id.behind_nat:
-            return self.balloon_warning_sticky(
-                title=_('Close door command success'),
-                message=_('Because the webstack is behind NAT, we have to wait for the webstack to call us, '
-                          'so we created a command. The door will open/close as soon as possible.'),
-                links=[{
-                    'label': cmd_id.name,
-                    'model': 'hr.rfid.command',
-                    'res_id': cmd_id.id,
-                    'action': 'hr_rfid.hr_rfid_command_action'
-                }]
-            )
-        else:
-            return self.balloon_success(
-                title=_('Close door command success'),
-                message=_('Closing success')
-            )
+        return self._command_not_carried_out(cmd_id, _('Close door command success')) or self.balloon_success(
+            title=_('Close door command success'),
+            message=_('Closing success')
+        )
 
     def arm_door(self):
         return self.with_user(SUPERUSER_ID).alarm_line_ids.arm()
@@ -368,20 +377,10 @@ class HrRfidDoor(models.Model):
         return self.with_user(SUPERUSER_ID).alarm_line_ids.disarm()
 
     def siren_off(self):
-        for s in self.with_user(SUPERUSER_ID):
-            s.controller_id.siren_state = False
-        return self.balloon_success(
-            title=_('Siren Control'),
-            message=_('Siren turned Off successful')
-        )
+        return self.controller_id.with_user(SUPERUSER_ID)._command_the_sirens(0)
 
     def siren_on(self):
-        for s in self.with_user(SUPERUSER_ID):
-            s.controller_id.siren_state = True
-        return self.balloon_success(
-            title=_('Siren Control'),
-            message=_('Siren turned On successful')
-        )
+        return self.controller_id.with_user(SUPERUSER_ID)._command_the_sirens(1)
 
     def log_door_change(self, action: int, time: int, cmd: bool = False):
         """
@@ -595,23 +594,31 @@ class HrRfidDoorOpenCloseWiz(models.TransientModel):
         required=True,
     )
 
+    def _command_the_doors(self, state):
+        """Open (1) or close (0) the chosen doors.
+
+        :return: the warning about those that did not do it, or nothing
+        """
+        commands = [
+            (door.name, door.controller_id.with_context(rfid_output_once=True)._switch_for_a_person(
+                door.lock_output, state, time=self.time))
+            for door in self.doors
+        ]
+        said = self.env['hr.rfid.command']._what_is_not_carried_out(commands)
+        return said and self.balloon_warning_sticky(title=_('Not every door confirmed'), message=said)
+
     def open_doors(self):
-        for door in self.doors:
-            door.controller_id.with_context(rfid_output_once=True).change_output_state(
-                door.lock_output, 1, time=self.time)
-        return self.balloon_success(
+        return self._command_the_doors(1) or self.balloon_success(
             title=_('Doors opened'),
             message=_('Doors successfully opened')
         )
 
     def close_doors(self):
-        for door in self.doors:
-            door.controller_id.with_context(rfid_output_once=True).change_output_state(
-                door.lock_output, 0, time=self.time)
-        return self.balloon_success(
+        return self._command_the_doors(0) or self.balloon_success(
             title=_('Doors closed'),
             message=_('Doors successfully closed')
         )
+
 
 class HrRfidCardDoorRel(models.Model):
     _name = 'hr.rfid.card.door.rel'

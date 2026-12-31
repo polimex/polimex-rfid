@@ -1,16 +1,18 @@
-from datetime import datetime, time
+import json
+import logging
+from datetime import datetime, time, timedelta
 from types import SimpleNamespace
 
+import pytz
 from dateutil.relativedelta import relativedelta
 from lxml import etree
 
+from odoo import fields
 from odoo.api import Environment
-from odoo import models, fields
 from odoo.tests import common
 from odoo.tools.safe_eval import safe_eval
-import json
+
 from odoo.addons.hr_rfid.controllers.polimex import get_default_io_table
-import logging
 
 _logger = logging.getLogger(__name__)
 
@@ -18,19 +20,25 @@ _controllers_created = 0
 _TIMEOUT = 500
 
 
-def domain_of_the_filter(view, name, today):
+def domain_of_the_filter(view, name, today, tz="UTC"):
     """What a filter of a search view asks for on that day, for a person whose
-    clock shows UTC."""
+    clock shows the time of ``tz``."""
+    zone = pytz.timezone(tz)
 
     class BrowserTime(datetime):
+        @classmethod
+        def now(cls):
+            moment = datetime.now(zone)
+            return cls.combine(moment.date(), moment.time())
+
         def to_utc(self):
-            return self
+            return zone.localize(self).astimezone(pytz.utc)
 
     chosen = etree.fromstring(view.arch).find(f".//filter[@name='{name}']")
     return safe_eval(
         chosen.get("domain"),
         {
-            "datetime": SimpleNamespace(datetime=BrowserTime, time=time),
+            "datetime": SimpleNamespace(datetime=BrowserTime, time=time, timedelta=timedelta),
             "context_today": lambda: today,
             "relativedelta": relativedelta,
         },

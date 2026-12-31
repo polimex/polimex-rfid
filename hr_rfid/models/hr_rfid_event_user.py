@@ -132,21 +132,8 @@ class HrRfidUserEvent(models.Model):
 
     @api.autovacuum
     def _gc_user_events_life(self):
-        for c in self.env['res.company'].search([]):
-            if c.event_lifetime is None:
-                return False
-            lifetime = timedelta(days=int(c.event_lifetime))
-            today = fields.Date.today()
-            res = self.with_company(c).search([
-                ('event_time', '<', today - lifetime)
-            ], limit=1000)
-            res.unlink()
-            # self._cr.execute("""
-            #             DELETE FROM hr_rfid_event_user
-            #             WHERE event_time < NOW() - INTERVAL '%s days'
-            #         """, [c.event_lifetime])
-            _logger.info("GC'd %d old rfid user event entries", self._cr.rowcount)
-
+        self.env['res.company']._delete_old_events(
+            'hr.rfid.event.user', 'reader_id.controller_id.webstack_id.company_id', 'event_time')
         return True
 
     @api.depends('employee_id.name', 'contact_id.name', 'door_id.name', 'event_action')
