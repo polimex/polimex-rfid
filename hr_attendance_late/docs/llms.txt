@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Enhances employee attendance tracking with additional work time calculations
-last_updated: '2026-12-25'
-source_digest: sha256:a82445195cdb0cc71879340852eefb27dcd87d701d1994561bcd6a380b7af793
+last_updated: '2027-01-01'
+source_digest: sha256:5345a24c29f8535dbcdf81cde9e267bb0b0605bca136a551f35eba800c4a67f3
 companion_doc: llms-full.md
 ---
 

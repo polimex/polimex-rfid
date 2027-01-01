@@ -2,7 +2,7 @@
 id: refresh_mixin
 title: Polimex Refresh Mixin
 module: refresh_mixin
-module_version: 19.0.1.6.5
+module_version: 19.0.1.6.6
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Refresh Mixin for Odoo models
-last_updated: '2026-12-27'
-source_digest: sha256:1650f0e88f2a4112a7f752d749b4c1a089cf440e464bc9182e1013e3dbb36b79
+last_updated: '2027-01-01'
+source_digest: sha256:b09c70ec32793473e60b43f3ea37a66ee616b25491f6945effb4994f9ccb28e1
 depends:
 - web
 - bus
@@ -45,12 +45,12 @@ counts:
   images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:2f52884526d5ae6e18c84c3279292e81be3903d07e6b77c8e985891fb393fcdf
+  sha256: sha256:4dcc16496ece05c0a7f2f369695ec31f32a2073724307f30fb63384a6fe9e0f7
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:7c29af8a374327f49f53996bf2dc321b3bbb34e6cf751fe49db7612bacd53291
+  sha256: sha256:bd62a1047a85e58467a10213c664c54e264fe14754cef8aa33efb9bff610507c
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -62,7 +62,7 @@ chunking:
 ---
 
 
-# Polimex Refresh Mixin - `refresh_mixin` v19.0.1.6.5
+# Polimex Refresh Mixin - `refresh_mixin` v19.0.1.6.6
 
 Refresh Mixin for Odoo models
 
@@ -74,7 +74,7 @@ Refresh Mixin for Odoo models
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `refresh_mixin`
-- **Version**: `19.0.1.6.5`
+- **Version**: `19.0.1.6.6`
 - **Category**: Technical
 - **License**: LGPL-3
 - **Author**: Polimex Team <software@polimex.co>
@@ -350,6 +350,6 @@ Commit `b44350f777` (2025-12-19): [FIX] refresh_mixin: Add missing res_company m
 ## Source provenance <a id='provenance'></a>
 
 - Module: `refresh_mixin`
-- Source digest: `sha256:1650f0e88f2a4112a7f752d749b4c1a089cf440e464bc9182e1013e3dbb36b79`
-- Generated at: `2026-12-27T18:34:10+00:00`
+- Source digest: `sha256:b09c70ec32793473e60b43f3ea37a66ee616b25491f6945effb4994f9ccb28e1`
+- Generated at: `2027-01-01T17:34:26+00:00`
 - Generator: `polimex_module_knowledge`

@@ -2,7 +2,7 @@
 id: hr_attendance_multi_rfid
 title: RFID Attendance
 module: hr_attendance_multi_rfid
-module_version: 19.0.1.6.13
+module_version: 19.0.1.6.16
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,18 +11,19 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee attendance
-last_updated: '2026-12-25'
-source_digest: sha256:ed60a8f82209c2155942fe278791d916eb65c8456cae009894a1788c930a1c72
+last_updated: '2027-01-01'
+source_digest: sha256:6635303019564f71842ab1378167cb5964ccf856cad2aa5a385e849ae60f3e24
 depends:
 - hr_rfid
 - hr_attendance
 entities:
   primary: hr.attendance.recalc.run
   related:
+  - hr.rfid.event.user
+  - hr.rfid.door
   - hr.attendance.recalc.log
   - hr.attendance
   - hr.employee
-  - hr.rfid.event.user
   - hr.rfid.zone
   - res.company
   - res.config.settings
@@ -30,6 +31,7 @@ entities:
   - hr.attendance.recalc.wizard
 keywords:
 - attendance
+- door
 - employee
 - event
 - log
@@ -46,7 +48,7 @@ installable: true
 application: false
 auto_install: false
 counts:
-  models: 10
+  models: 12
   views: 14
   access_rules: 7
   record_rules: 3
@@ -54,12 +56,12 @@ counts:
   images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:d70a216007d467e90f778f75562ea2f2b6d65b2f2ab424c6bff67cf842e31217
+  sha256: sha256:992af6f6d5794c4bdeeb1a955fd47d7c4b9c1793c948aa1e947ea9706b9bcdcd
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:0a47a90dd7a8e09f66ab579ccce74cae6dba5a4749ea1ba18eb2dcbfca369b25
+  sha256: sha256:0e986c413c15db2535195372be2af2aff75d32b85e8cf11ff84a03077b298660
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -71,7 +73,7 @@ chunking:
 ---
 
 
-# RFID Attendance - `hr_attendance_multi_rfid` v19.0.1.6.13
+# RFID Attendance - `hr_attendance_multi_rfid` v19.0.1.6.16
 
 Manage employee attendance
 
@@ -83,7 +85,7 @@ Manage employee attendance
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendance_multi_rfid`
-- **Version**: `19.0.1.6.13`
+- **Version**: `19.0.1.6.16`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -730,6 +732,12 @@ Installation requirements and configuration entry points. Use this section to an
 ## Models <a id='models'></a>
 Each model below is an atomic concept: one H3 per model. Inherited models (extending core) are marked explicitly.
 
+### `hr.rfid.event.user` <a id='model-hr-rfid-event-user'></a>
+Python class `HrRfidUserEvent` in `models/attendance_fact.py:4`.  Model.  Inherits: `hr.rfid.event.user`.
+
+### `hr.rfid.door` <a id='model-hr-rfid-door'></a>
+Python class `HrRfidDoor` in `models/attendance_fact.py:27`.  Model.  Inherits: `hr.rfid.door`.
+
 ### `hr.attendance.recalc.run` <a id='model-hr-attendance-recalc-run'></a>
 Python class `HrAttendanceRecalcRun` in `models/attendance_recalc_run.py:55`.  Model.  Inherits: `mail.thread`.  Description: *Attendance Rebuild*.  Default order: `create_date desc`.
 
@@ -785,7 +793,7 @@ Python class `HrAttendanceRecalcLog` in `models/attendance_recalc_run.py:738`.  
 | `error_message` | Text | Reason |  | ✓ | Why this person's attendance was not rebuilt or which of their days could not be calculated, and what to do about it. |
 
 ### `hr.attendance` <a id='model-hr-attendance'></a>
-Python class `HrAttendance` in `models/hr_attendance.py:121`.  Model.  Inherits: `hr.attendance`.
+Python class `HrAttendance` in `models/hr_attendance.py:122`.  Model.  Inherits: `hr.attendance`.
 
 #### Fields
 
@@ -946,9 +954,9 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_attendance.py`
 
-- **`SETTLING_REFUSED`** *(collection)* = `(UserError, ValueError)`  - line 32
-- **`UNPAID_TIME_A_CREDITED_DAY_MAY_SPAN`** *(expression)* = `timedelta(hours=24)`  - line 37
-- **`A_SCHEDULE_REACHES_MIDNIGHT_WITHIN`** *(expression)* = `timedelta(minutes=1)`  - line 43
+- **`SETTLING_REFUSED`** *(collection)* = `(UserError, ValueError)`  - line 33
+- **`UNPAID_TIME_A_CREDITED_DAY_MAY_SPAN`** *(expression)* = `timedelta(hours=24)`  - line 38
+- **`A_SCHEDULE_REACHES_MIDNIGHT_WITHIN`** *(expression)* = `timedelta(minutes=1)`  - line 44
 
 ### `models/hr_employee.py`
 
@@ -959,8 +967,8 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/limits_of_days.py`
 
-- **`ONE_DAY`** *(expression)* = `timedelta(days=1)`  - line 22
-- **`DAYS_AROUND`** *(expression)* = `2 * ONE_DAY`  - line 26
+- **`ONE_DAY`** *(expression)* = `timedelta(days=1)`  - line 24
+- **`DAYS_AROUND`** *(expression)* = `2 * ONE_DAY`  - line 28
 
 ### `models/resource_calendar.py`
 
@@ -974,36 +982,36 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 ### Public helpers
 
-- **`stay_outlasts(start, end, allowed, earlier=0.0)`** - `models/hr_attendance.py:46`
+- **`stay_outlasts(start, end, allowed, earlier=0.0)`** - `models/hr_attendance.py:47`
   - Whether a stay from start to end ran past what the person's day allows.
-- **`reaches_midnight(moment, midnight)`** - `models/hr_attendance.py:64`
+- **`reaches_midnight(moment, midnight)`** - `models/hr_attendance.py:65`
   - Whether a scheduled end is that midnight, as core writes one.
-- **`last_scheduled_moment(intervals)`** - `models/hr_attendance.py:73`
+- **`last_scheduled_moment(intervals)`** - `models/hr_attendance.py:74`
   - Where the scheduled work in core's intervals of a day ends.
-- **`work_goes_on_until(intervals, moment, breaks=())`** - `models/hr_attendance.py:78`
+- **`work_goes_on_until(intervals, moment, breaks=())`** - `models/hr_attendance.py:79`
   - Where the scheduled work that goes straight on from a moment ends.
-- **`work_goes_on_since(intervals, moment, breaks=())`** - `models/hr_attendance.py:101`
+- **`work_goes_on_since(intervals, moment, breaks=())`** - `models/hr_attendance.py:102`
   - Where the scheduled work that runs straight up to a moment began.
-- **`LimitsOfDays.of(self, stay_id, employee_id, check_in)`** - `models/limits_of_days.py:58`
+- **`LimitsOfDays.of(self, stay_id, employee_id, check_in)`** - `models/limits_of_days.py:61`
   - hr.attendance._max_allowed_stay_hours of this stay.
 
 ### Private helpers
 
-- **`LimitsOfDays.__init__(self, env, first, last)`** - `models/limits_of_days.py:30`
+- **`LimitsOfDays.__init__(self, env, first, last)`** - `models/limits_of_days.py:32`
   - :param first: the earliest check-in that will be asked about :param last: the latest one
   - effects: `sudo`
-- **`LimitsOfDays._ask(self, stay_id)`** - `models/limits_of_days.py:67`
+- **`LimitsOfDays._ask(self, stay_id)`** - `models/limits_of_days.py:70`
   - touches: `hr.attendance`
-- **`LimitsOfDays._name_of_the_day(self, employee_id, check_in)`** - `models/limits_of_days.py:70`
+- **`LimitsOfDays._name_of_the_day(self, employee_id, check_in)`** - `models/limits_of_days.py:73`
   - Everything the limit depends on; None when it has to be asked.
   - touches: `resource.calendar.attendance`
-- **`LimitsOfDays._person(self, employee_id)`** - `models/limits_of_days.py:102`
+- **`LimitsOfDays._person(self, employee_id)`** - `models/limits_of_days.py:115`
   - What is the same on every day of theirs.
   - touches: `hr.employee`
-- **`LimitsOfDays._certain_schedule(self, employee, day)`** - `models/limits_of_days.py:121`
+- **`LimitsOfDays._certain_schedule(self, employee, day)`** - `models/limits_of_days.py:134`
   - The schedule of that day; none when core may count another one.
   - effects: `sudo`
-- **`LimitsOfDays._is_fixed(self, calendar)`** - `models/limits_of_days.py:143`
+- **`LimitsOfDays._is_fixed(self, calendar)`** - `models/limits_of_days.py:156`
   - Hours of the clock, none of them over midnight.
 
 
@@ -1817,6 +1825,6 @@ Commit `805151030b` (2019-03-22): Fix create methods to use the new "model_creat
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendance_multi_rfid`
-- Source digest: `sha256:ed60a8f82209c2155942fe278791d916eb65c8456cae009894a1788c930a1c72`
-- Generated at: `2026-12-25T23:16:17+00:00`
+- Source digest: `sha256:6635303019564f71842ab1378167cb5964ccf856cad2aa5a385e849ae60f3e24`
+- Generated at: `2027-01-01T17:34:14+00:00`
 - Generator: `polimex_module_knowledge`

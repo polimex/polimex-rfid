@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: "\n        RFID attendance hourly cost plugin\n    "
-last_updated: '2026-12-26'
-source_digest: sha256:2ad00937c660799ffb556cf208b4ea6b5b7677e9e8d787f9ac50982f88444d77
+last_updated: '2027-01-01'
+source_digest: sha256:ad7465d062fcead2dd193a5747c262bca9d5be1d39b46112afd04ec79e9aa2aa
 companion_doc: llms-full.md
 ---
 

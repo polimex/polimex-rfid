@@ -2,7 +2,7 @@
 id: hr_attendace_rfid_hr_hourly_cost
 title: RFID Hourly Cost
 module: hr_attendace_rfid_hr_hourly_cost
-module_version: 19.0.1.3.5
+module_version: 19.0.1.3.7
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: "\n        RFID attendance hourly cost plugin\n    "
-last_updated: '2026-12-26'
-source_digest: sha256:2ad00937c660799ffb556cf208b4ea6b5b7677e9e8d787f9ac50982f88444d77
+last_updated: '2027-01-01'
+source_digest: sha256:ad7465d062fcead2dd193a5747c262bca9d5be1d39b46112afd04ec79e9aa2aa
 depends:
 - hr_hourly_cost
 - hr_attendance_late
@@ -46,12 +46,12 @@ counts:
   images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:3ceabf1da5569ca9ab25c75374ff22b04ed98730f14c2d9f2f8b47cfd3ba28ae
+  sha256: sha256:2444cc5df0681536669a69fb47f218a57d2537e5c9db5e08a16d44818ce00b0d
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:6c0661d512013d6b8b9fed5006830954e3668820033f5190482313037bf3dec0
+  sha256: sha256:c0cfcd950de25cb7dc94a82004e536df45c2cd078dcf433116fc6903ae345980
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -63,7 +63,7 @@ chunking:
 ---
 
 
-# RFID Hourly Cost - `hr_attendace_rfid_hr_hourly_cost` v19.0.1.3.5
+# RFID Hourly Cost - `hr_attendace_rfid_hr_hourly_cost` v19.0.1.3.7
 
 
         RFID attendance hourly cost plugin
@@ -77,7 +77,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendace_rfid_hr_hourly_cost`
-- **Version**: `19.0.1.3.5`
+- **Version**: `19.0.1.3.7`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -530,6 +530,6 @@ Commit `6e49a3ef0c` (2024-09-09): fix license
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendace_rfid_hr_hourly_cost`
-- Source digest: `sha256:2ad00937c660799ffb556cf208b4ea6b5b7677e9e8d787f9ac50982f88444d77`
-- Generated at: `2026-12-26T20:08:30+00:00`
+- Source digest: `sha256:ad7465d062fcead2dd193a5747c262bca9d5be1d39b46112afd04ec79e9aa2aa`
+- Generated at: `2027-01-01T17:34:12+00:00`
 - Generator: `polimex_module_knowledge`

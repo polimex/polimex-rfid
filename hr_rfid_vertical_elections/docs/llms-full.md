@@ -2,7 +2,7 @@
 id: hr_rfid_vertical_elections
 title: RFID Elections
 module: hr_rfid_vertical_elections
-module_version: 19.0.1.8.8
+module_version: 19.0.1.8.10
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: HR RFID Vertical Elections
-last_updated: '2026-12-26'
-source_digest: sha256:ca58102e59dcdab39c13ec6c829df7f7999d270f533f7b9b945e6b6c57ccfede
+last_updated: '2027-01-01'
+source_digest: sha256:52779af98439a0f52e25a1c9c26ea760ad866033b47c69fb6873678504b187ae
 depends:
 - hr_rfid
 - bus
@@ -55,12 +55,12 @@ counts:
   images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:6202c26e4d51f1810eea610ce879ad761ff0ed801f39a3d74b446f41f6bc4a1c
+  sha256: sha256:ec28ab51ee368d72e0ac18b8d968e2c29031e7dfc85b2b118d57a98823b87cda
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:5866ebc806dfb47cde3f3712d71ec80b71694a95324560b57096d7f7e1303c10
+  sha256: sha256:720e37391c79499d9aa2a0f9512e9030fc84dae14360cfde868a53ca49afa942
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -72,7 +72,7 @@ chunking:
 ---
 
 
-# RFID Elections - `hr_rfid_vertical_elections` v19.0.1.8.8
+# RFID Elections - `hr_rfid_vertical_elections` v19.0.1.8.10
 
 HR RFID Vertical Elections
 
@@ -84,7 +84,7 @@ HR RFID Vertical Elections
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_vertical_elections`
-- **Version**: `19.0.1.8.8`
+- **Version**: `19.0.1.8.10`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -524,7 +524,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `hr_rfid_vertical_elections.assets_display`, `web.assets_unit_tests` (tests only), `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (6): `static/tests/display_time.test.js`, `static/tests/display_view.test.js`, `static/tests/session_remaining_time.test.js`, `static/tests/session_vote_result.test.js`, `static/tests/tours/create_display_tour.js`, `static/tests/tours/session_lifecycle_tour.js`
+**Other static JS/SCSS loaded by these bundles** (7): `static/tests/display_time.test.js`, `static/tests/display_view.test.js`, `static/tests/session_remaining_time.test.js`, `static/tests/session_vote_result.test.js`, `static/tests/tours/create_display_tour.js`, `static/tests/tours/session_lifecycle_tour.js`, `static/tests/tours/votes_of_today_tour.js`
 
 
 
@@ -624,6 +624,6 @@ Commit `6e49a3ef0c` (2024-09-09): fix license
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_vertical_elections`
-- Source digest: `sha256:ca58102e59dcdab39c13ec6c829df7f7999d270f533f7b9b945e6b6c57ccfede`
-- Generated at: `2026-12-26T00:12:48+00:00`
+- Source digest: `sha256:52779af98439a0f52e25a1c9c26ea760ad866033b47c69fb6873678504b187ae`
+- Generated at: `2027-01-01T17:34:25+00:00`
 - Generator: `polimex_module_knowledge`

@@ -2,7 +2,7 @@
 id: hr_rfid_leave_block
 title: RFID Access Block on Leave
 module: hr_rfid_leave_block
-module_version: 19.0.1.0.7
+module_version: 19.0.1.0.9
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Suspend RFID cards while an employee is on approved leave
-last_updated: '2026-12-25'
-source_digest: sha256:4263cf7c8549dd71624f69b522fc0cd0a904bdcc12dd0964d74260990d55d2c8
+last_updated: '2027-01-01'
+source_digest: sha256:5e6b7fc7ceec976b496895956ea7ea4b7b46a6aeea323c04424e2f6351de9868
 depends:
 - hr_rfid
 - hr_holidays
@@ -43,8 +43,18 @@ counts:
   access_rules: 2
   record_rules: 1
   crons: 1
-  images: 0
-images: []
+  images: 2
+images:
+- path: static/description/icon.png
+  sha256: sha256:61377dbf28b1ffd1f0360b2e89f6240d931ddf710fb825bfe25d77e53d2cd317
+  alt: Icon
+  caption_generated_by: noop
+  caption_prompt_version: v1
+- path: static/description/icon.svg
+  sha256: sha256:2067c15c8b6a4ad6427832478706094ca2be243930736d68c09265e864573fb8
+  alt: Icon
+  caption_generated_by: noop
+  caption_prompt_version: v1
 chunking:
   target_tokens: 500
   overlap_tokens: 75
@@ -53,7 +63,7 @@ chunking:
 ---
 
 
-# RFID Access Block on Leave - `hr_rfid_leave_block` v19.0.1.0.7
+# RFID Access Block on Leave - `hr_rfid_leave_block` v19.0.1.0.9
 
 Suspend RFID cards while an employee is on approved leave
 
@@ -65,7 +75,7 @@ Suspend RFID cards while an employee is on approved leave
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_leave_block`
-- **Version**: `19.0.1.0.7`
+- **Version**: `19.0.1.0.9`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -269,8 +279,25 @@ Frontend files shipped by this module, by kind.
 
 
 ## Diagrams & Screenshots <a id='images'></a>
+Visual assets shipped with the module.
 
-No images, diagrams or screenshots are shipped with this module.
+<figure id='fig-static-description-icon-png'>
+
+![Icon](static/description/icon.png)
+
+<figcaption>Icon</figcaption>
+</figure>
+
+> Tags: `icon`
+
+<figure id='fig-static-description-icon-svg'>
+
+![Icon](static/description/icon.svg)
+
+<figcaption>Icon</figcaption>
+</figure>
+
+> Tags: `icon`
 
 
 ## FAQ & Troubleshooting <a id='faq'></a>
@@ -281,6 +308,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_leave_block`
-- Source digest: `sha256:4263cf7c8549dd71624f69b522fc0cd0a904bdcc12dd0964d74260990d55d2c8`
-- Generated at: `2026-12-25T23:29:28+00:00`
+- Source digest: `sha256:5e6b7fc7ceec976b496895956ea7ea4b7b46a6aeea323c04424e2f6351de9868`
+- Generated at: `2027-01-01T17:34:19+00:00`
 - Generator: `polimex_module_knowledge`

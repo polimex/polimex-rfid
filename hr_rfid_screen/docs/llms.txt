@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Why a card was refused, a note for the person, attendance recorded
-last_updated: '2026-12-31'
-source_digest: sha256:789669e31360c856990e409b6b8ca3d3400acfb58d153d44cc670e8ae9105171
+last_updated: '2027-01-01'
+source_digest: sha256:78b119e8268f2ddca285543087df1d38d04b654eceea730f28c423a298e289bc
 companion_doc: llms-full.md
 ---
 

@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Manage EXECUTIVE based vending machines
-last_updated: '2026-12-26'
-source_digest: sha256:a503a7314773edea0482b88fba2cebc51c6a637ba167d558cb9d3ecc58dfedba
+last_updated: '2027-01-01'
+source_digest: sha256:4f462095b11b0d65dd46c64252feec6b53ee4d8e80df70862f7d9b1615ec2b83
 companion_doc: llms-full.md
 ---
 

@@ -1,7 +1,7 @@
 image: icon.svg
 path: static/description/icon.svg
-sha256: sha256:766956bf01d21ba05a4bcccfde341bb9f2822c2cb8a914099a001b5563c6cbcb
-bytes: 752
+sha256: sha256:8f113168fedf66bcc77bc4b19a00649c15453c2ebdd037d8d8e819c348c39986
+bytes: 670
 width: null
 height: null
 alt: Icon

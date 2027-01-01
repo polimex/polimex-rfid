@@ -2,7 +2,7 @@
 id: hr_rfid_screen
 title: RFID Messages on the Screen Next to a Door
 module: hr_rfid_screen
-module_version: 19.0.1.0.1
+module_version: 19.0.1.0.2
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Why a card was refused, a note for the person, attendance recorded
-last_updated: '2026-12-31'
-source_digest: sha256:789669e31360c856990e409b6b8ca3d3400acfb58d153d44cc670e8ae9105171
+last_updated: '2027-01-01'
+source_digest: sha256:78b119e8268f2ddca285543087df1d38d04b654eceea730f28c423a298e289bc
 depends:
 - hr_rfid
 entities:
@@ -44,10 +44,15 @@ counts:
   access_rules: 1
   record_rules: 2
   crons: 0
-  images: 1
+  images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:8d07250043550a38be851cfb310332825e2735fc99316eb868f829854dff8105
+  sha256: sha256:831f678acf00c6b3d4d77c6fc11eae4df16a13fa0f1917b853b6e45bffd5fbff
+  alt: Icon
+  caption_generated_by: noop
+  caption_prompt_version: v1
+- path: static/description/icon.svg
+  sha256: sha256:24446e87295d4c367731df59669a39628553c8bc5a2a57f92fa79c094faef7a9
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -59,7 +64,7 @@ chunking:
 ---
 
 
-# RFID Messages on the Screen Next to a Door - `hr_rfid_screen` v19.0.1.0.1
+# RFID Messages on the Screen Next to a Door - `hr_rfid_screen` v19.0.1.0.2
 
 Why a card was refused, a note for the person, attendance recorded
 
@@ -71,7 +76,7 @@ Why a card was refused, a note for the person, attendance recorded
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_screen`
-- **Version**: `19.0.1.0.1`
+- **Version**: `19.0.1.0.2`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -326,6 +331,15 @@ Visual assets shipped with the module.
 
 > Tags: `icon`
 
+<figure id='fig-static-description-icon-svg'>
+
+![Icon](static/description/icon.svg)
+
+<figcaption>Icon</figcaption>
+</figure>
+
+> Tags: `icon`
+
 
 ## FAQ & Troubleshooting <a id='faq'></a>
 
@@ -335,6 +349,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_screen`
-- Source digest: `sha256:789669e31360c856990e409b6b8ca3d3400acfb58d153d44cc670e8ae9105171`
-- Generated at: `2026-12-31T20:53:57+00:00`
+- Source digest: `sha256:78b119e8268f2ddca285543087df1d38d04b654eceea730f28c423a298e289bc`
+- Generated at: `2027-01-01T17:34:24+00:00`
 - Generator: `polimex_module_knowledge`

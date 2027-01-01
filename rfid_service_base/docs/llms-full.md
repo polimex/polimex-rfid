@@ -2,7 +2,7 @@
 id: rfid_service_base
 title: RFID Service system Base
 module: rfid_service_base
-module_version: 19.0.0.12.14
+module_version: 19.0.0.12.16
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: "\n        Base module for visitor management and temporary RFID access control\n    "
-last_updated: '2026-12-25'
-source_digest: sha256:1116ef5f2eb33578dd7bb7a3381de8fb730f1d504b692610d1ef4d30a98018cf
+last_updated: '2027-01-01'
+source_digest: sha256:a4202f970fd6755135497165663d43e08c51438804a2f15145c1974727a6cbd9
 depends:
 - hr_rfid
 - onboarding
@@ -61,12 +61,12 @@ counts:
   images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:714df9502f542c9f3355f806c2f51bcb313e53656b044662cecba22ea8026c5d
+  sha256: sha256:11fda468e9bdbdbba062a0e3b09a46e796aff4b2e1b27f99aa212d12a1c79d0c
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:766956bf01d21ba05a4bcccfde341bb9f2822c2cb8a914099a001b5563c6cbcb
+  sha256: sha256:8f113168fedf66bcc77bc4b19a00649c15453c2ebdd037d8d8e819c348c39986
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -78,7 +78,7 @@ chunking:
 ---
 
 
-# RFID Service system Base - `rfid_service_base` v19.0.0.12.14
+# RFID Service system Base - `rfid_service_base` v19.0.0.12.16
 
 
         Base module for visitor management and temporary RFID access control
@@ -92,7 +92,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_service_base`
-- **Version**: `19.0.0.12.14`
+- **Version**: `19.0.0.12.16`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -925,6 +925,6 @@ Commit `9fe5aa23d7` (2023-09-26): fix demo data
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_service_base`
-- Source digest: `sha256:1116ef5f2eb33578dd7bb7a3381de8fb730f1d504b692610d1ef4d30a98018cf`
-- Generated at: `2026-12-25T23:29:28+00:00`
+- Source digest: `sha256:a4202f970fd6755135497165663d43e08c51438804a2f15145c1974727a6cbd9`
+- Generated at: `2027-01-01T17:34:27+00:00`
 - Generator: `polimex_module_knowledge`

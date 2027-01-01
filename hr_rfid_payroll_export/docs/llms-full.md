@@ -2,7 +2,7 @@
 id: hr_rfid_payroll_export
 title: RFID Payroll Export
 module: hr_rfid_payroll_export
-module_version: 19.0.1.0.2
+module_version: 19.0.1.0.4
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,8 +12,8 @@ audience:
 companion_doc: llms.txt
 summary: Hand the passes through the doors or the attendance of each day to a payroll system as a file
   - kept for download, written to a folder or sent over SFTP, by hand or every day at a set hour
-last_updated: '2026-12-25'
-source_digest: sha256:78c5dc63bfdd1c4c95a7f13679af66905f8a4e5bc14f5f7143af1ada55edc4ad
+last_updated: '2027-01-01'
+source_digest: sha256:ae320ddb4ff0d86a2e0dd03d5f54a70adc7d32354e3ecdd7cdb5c13299775731
 depends:
 - hr_rfid
 - hr_attendance_multi_rfid
@@ -54,8 +54,18 @@ counts:
   access_rules: 2
   record_rules: 2
   crons: 1
-  images: 0
-images: []
+  images: 2
+images:
+- path: static/description/icon.png
+  sha256: sha256:b526ed8cd55276672e9139b2bb47240b0085c159ea43a51b59cc4ea4bc1e9c71
+  alt: Icon
+  caption_generated_by: noop
+  caption_prompt_version: v1
+- path: static/description/icon.svg
+  sha256: sha256:2ac35e13c73ef728613fa3f904d08c9502a47168121fd337596c929f83355673
+  alt: Icon
+  caption_generated_by: noop
+  caption_prompt_version: v1
 chunking:
   target_tokens: 500
   overlap_tokens: 75
@@ -64,7 +74,7 @@ chunking:
 ---
 
 
-# RFID Payroll Export - `hr_rfid_payroll_export` v19.0.1.0.2
+# RFID Payroll Export - `hr_rfid_payroll_export` v19.0.1.0.4
 
 Hand the passes through the doors or the attendance of each day to a payroll system as a file - kept for download, written to a folder or sent over SFTP, by hand or every day at a set hour
 
@@ -76,7 +86,7 @@ Hand the passes through the doors or the attendance of each day to a payroll sys
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_payroll_export`
-- **Version**: `19.0.1.0.2`
+- **Version**: `19.0.1.0.4`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -501,8 +511,25 @@ This module ships no frontend assets (no JavaScript, SCSS, OWL components or QWe
 
 
 ## Diagrams & Screenshots <a id='images'></a>
+Visual assets shipped with the module.
 
-No images, diagrams or screenshots are shipped with this module.
+<figure id='fig-static-description-icon-png'>
+
+![Icon](static/description/icon.png)
+
+<figcaption>Icon</figcaption>
+</figure>
+
+> Tags: `icon`
+
+<figure id='fig-static-description-icon-svg'>
+
+![Icon](static/description/icon.svg)
+
+<figcaption>Icon</figcaption>
+</figure>
+
+> Tags: `icon`
 
 
 ## FAQ & Troubleshooting <a id='faq'></a>
@@ -513,6 +540,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_payroll_export`
-- Source digest: `sha256:78c5dc63bfdd1c4c95a7f13679af66905f8a4e5bc14f5f7143af1ada55edc4ad`
-- Generated at: `2026-12-25T18:06:07+00:00`
+- Source digest: `sha256:ae320ddb4ff0d86a2e0dd03d5f54a70adc7d32354e3ecdd7cdb5c13299775731`
+- Generated at: `2027-01-01T17:34:22+00:00`
 - Generator: `polimex_module_knowledge`

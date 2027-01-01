@@ -2,7 +2,7 @@
 id: polimex_ip_cam
 title: IP Camera Management
 module: polimex_ip_cam
-module_version: 19.0.1.21.2
+module_version: 19.0.1.21.5
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Module for managing IP cameras via manufacturers integration integration
-last_updated: '2026-12-31'
-source_digest: sha256:d9620e2ae7d4e10ff36c754d7ff31133f514593a36beef234626589c77d25b2f
+last_updated: '2027-01-01'
+source_digest: sha256:9fe9005a6e166de00e697bbc5fa89bf42e7d0fd15a317e992c6d14dfb6611ab0
 depends:
 - hr_rfid
 entities:
@@ -61,12 +61,12 @@ counts:
   images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:be961e59fbf52a48c69b6f1bd6dd022ea0bb67e556c987a7ce72d990a1befd8e
+  sha256: sha256:b2aa40ec21f6aed24b1f995b90eff4900dfb865c6e729a2535a5639d5478b153
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:5bae196d52f56441943f938c722d80ec2313e2e4bc9794eb9b13658dbe35f763
+  sha256: sha256:226b8e453667a069cfa033859dcc1a27f377be4ba0a2a203af1aeceed439a1a1
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -78,7 +78,7 @@ chunking:
 ---
 
 
-# IP Camera Management - `polimex_ip_cam` v19.0.1.21.2
+# IP Camera Management - `polimex_ip_cam` v19.0.1.21.5
 
 Module for managing IP cameras via manufacturers integration integration
 
@@ -90,7 +90,7 @@ Module for managing IP cameras via manufacturers integration integration
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `polimex_ip_cam`
-- **Version**: `19.0.1.21.2`
+- **Version**: `19.0.1.21.5`
 - **Category**: Hidden/Tools
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -869,12 +869,12 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/event_snapshots.py`
 
-- **`SNAPSHOT_MAX_SIZE`** *(scalar)* = `1280`  - line 22
-- **`SNAPSHOTS_PER_BATCH`** *(scalar)* = `1000`  - line 26
-- **`BATCHES_PER_COMPANY`** *(scalar)* = `20`  - line 27
-- **`LIFETIME_FIELD`** *(scalar)* = `'event_snapshot_lifetime'`  - line 30
-- **`QUALITY_PARAMETER`** *(scalar)* = `'base.image_autoresize_quality'`  - line 34
-- **`QUALITY_DEFAULT`** *(scalar)* = `80`  - line 35
+- **`SNAPSHOT_MAX_SIZE`** *(scalar)* = `1280`  - line 23
+- **`SNAPSHOTS_PER_BATCH`** *(scalar)* = `1000`  - line 27
+- **`BATCHES_PER_COMPANY`** *(scalar)* = `20`  - line 28
+- **`LIFETIME_FIELD`** *(scalar)* = `'event_snapshot_lifetime'`  - line 31
+- **`QUALITY_PARAMETER`** *(scalar)* = `'base.image_autoresize_quality'`  - line 35
+- **`QUALITY_DEFAULT`** *(scalar)* = `80`  - line 36
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -965,12 +965,12 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - Safely parse untrusted XML and return an ``lxml.etree._Element``.
 - **`parse_untrusted_xml_stdlib(data)`** - `helpers/safe_xml.py:52`
   - Safely parse untrusted XML and return a stdlib ``ElementTree.Element``.
-- **`snapshot_to_keep(camera, picture, plate, moment)`** - `models/event_snapshots.py:38`
+- **`snapshot_to_keep(camera, picture, plate, moment)`** - `models/event_snapshots.py:39`
   - The picture a camera sent, as it is to be written on its event.
   - effects: `log_warn`
-- **`delete_old_snapshots(events, time_field)`** - `models/event_snapshots.py:118`
+- **`delete_old_snapshots(events, time_field)`** - `models/event_snapshots.py:121`
   - Delete the pictures older than the company of their camera keeps them.
-  - effects: `log_exception`
+  - touches: `res.company`
 
 ### Private helpers
 
@@ -1045,16 +1045,16 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`_safe_parser()`** - `helpers/safe_xml.py:18`
   - Build a hardened lxml parser.
 - **`_tz_get(self)`** - `models/cctv_camera.py:36`
-- **`_log_without_picture(camera, plate, moment)`** - `models/event_snapshots.py:91`
+- **`_log_without_picture(camera, plate, moment)`** - `models/event_snapshots.py:94`
   - effects: `log_warn`
-- **`_quality(env)`** - `models/event_snapshots.py:102`
+- **`_quality(env)`** - `models/event_snapshots.py:105`
   - effects: `log_warn`, `sudo`
-- **`_cutoff(company)`** - `models/event_snapshots.py:153`
+- **`_cutoff(company)`** - `models/event_snapshots.py:143`
   - The moment before which the pictures of this company go, or False.
   - effects: `with_context`
-- **`_delete_of_company(events, time_field, company)`** - `models/event_snapshots.py:169`
-  - effects: `log_error`, `log_info`, `sudo`
-- **`_old_snapshots(events, time_field, company, cutoff, last_id)`** - `models/event_snapshots.py:211`
+- **`_delete_of_company(events, time_field, company)`** - `models/event_snapshots.py:159`
+  - touches: `ir.attachment`
+- **`_old_snapshots(events, time_field, company, cutoff, last_id)`** - `models/event_snapshots.py:174`
   - The next pictures to go, by the files and not by the events: most events have lost theirs. The company is that of the camera: its events have no module.
   - effects: `sql`
 
@@ -1455,6 +1455,6 @@ Commit `5613cc9c06` (2025-03-28): Fix typo in method name for danger balloon not
 ## Source provenance <a id='provenance'></a>
 
 - Module: `polimex_ip_cam`
-- Source digest: `sha256:d9620e2ae7d4e10ff36c754d7ff31133f514593a36beef234626589c77d25b2f`
-- Generated at: `2026-12-31T15:34:46+00:00`
+- Source digest: `sha256:9fe9005a6e166de00e697bbc5fa89bf42e7d0fd15a317e992c6d14dfb6611ab0`
+- Generated at: `2027-01-01T17:34:26+00:00`
 - Generator: `polimex_module_knowledge`

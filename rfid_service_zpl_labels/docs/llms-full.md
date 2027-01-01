@@ -2,7 +2,7 @@
 id: rfid_service_zpl_labels
 title: Services ZPL Labels
 module: rfid_service_zpl_labels
-module_version: 19.0.1.0.7
+module_version: 19.0.1.0.8
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: "\n        ZPL wristband printing for RFID services with direct network printing\n    "
-last_updated: '2026-12-25'
-source_digest: sha256:758665a5c7fda553c5f649b3cb5347aca19f26aba258db159a88ee42c177b9e8
+last_updated: '2027-01-01'
+source_digest: sha256:806352d5c6c02217edf1446d37f29d7791a82d021c0236a2334671fc62b5ca8a
 depends:
 - rfid_service_base
 - hr_rfid
@@ -55,12 +55,12 @@ counts:
   images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:046c4a532ca85345872eb4dbc6aa05241b2fd80462b8d0e8366f5e0c8f7bee83
+  sha256: sha256:8bff05b053af3d630354e63088e7b3897d08bcf70e7e409685a6621941373a83
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:fa949c5a1583d838d0bea740191ef8f42dd7a41bb669134726b44895edd7465a
+  sha256: sha256:cae37ac6cf6403705e4ff1a1b490a055ad57eb04b1ac09401a2c703bae4a01fc
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -72,7 +72,7 @@ chunking:
 ---
 
 
-# Services ZPL Labels - `rfid_service_zpl_labels` v19.0.1.0.7
+# Services ZPL Labels - `rfid_service_zpl_labels` v19.0.1.0.8
 
 
         ZPL wristband printing for RFID services with direct network printing
@@ -86,7 +86,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_service_zpl_labels`
-- **Version**: `19.0.1.0.7`
+- **Version**: `19.0.1.0.8`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -672,6 +672,6 @@ Commit `74349691f3` (2025-06-13): Fix variable name in ZPL content rendering
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_service_zpl_labels`
-- Source digest: `sha256:758665a5c7fda553c5f649b3cb5347aca19f26aba258db159a88ee42c177b9e8`
-- Generated at: `2026-12-25T18:06:07+00:00`
+- Source digest: `sha256:806352d5c6c02217edf1446d37f29d7791a82d021c0236a2334671fc62b5ca8a`
+- Generated at: `2027-01-01T17:34:28+00:00`
 - Generator: `polimex_module_knowledge`

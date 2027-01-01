@@ -2,7 +2,7 @@
 id: hr_attendance_late
 title: Late Attendance
 module: hr_attendance_late
-module_version: 19.0.2.4.8
+module_version: 19.0.2.4.10
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Enhances employee attendance tracking with additional work time calculations
-last_updated: '2026-12-25'
-source_digest: sha256:a82445195cdb0cc71879340852eefb27dcd87d701d1994561bcd6a380b7af793
+last_updated: '2027-01-01'
+source_digest: sha256:5345a24c29f8535dbcdf81cde9e267bb0b0605bca136a551f35eba800c4a67f3
 depends:
 - hr_attendance
 - digest
@@ -57,12 +57,12 @@ counts:
   images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:d5b0f806715c08281d851abf35a537fcfb264179d413e11b4c71aa79062f6967
+  sha256: sha256:1da3e289b3c9611cb3a184b90e7e1e994c898afd770aa5f940da21bdf49ad453
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:de86e3ce933bfe931bf625dd359d13da5fb09c9e1eca676897ec03acaa2d3a6d
+  sha256: sha256:109f08db9d2e2414c1f67779ec3b313e7f294081c7ce652bb5af453f795fba3b
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -74,7 +74,7 @@ chunking:
 ---
 
 
-# Late Attendance - `hr_attendance_late` v19.0.2.4.8
+# Late Attendance - `hr_attendance_late` v19.0.2.4.10
 
 Enhances employee attendance tracking with additional work time calculations
 
@@ -86,7 +86,7 @@ Enhances employee attendance tracking with additional work time calculations
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendance_late`
-- **Version**: `19.0.2.4.8`
+- **Version**: `19.0.2.4.10`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -554,7 +554,7 @@ Python class `Digest` in `models/digest.py:8`.  Model.  Inherits: `digest.digest
 | `kpi_hr_rfid_att_no_show_value` | Integer | Kpi Hr Rfid Att No Show Value |  | - | Live count of scheduled employees with no attendance (no-show) during the digest window. |
 
 ### `hr.attendance` <a id='model-hr-attendance'></a>
-Python class `HrAttendance` in `models/hr_attendance.py:7`.  Model.  Inherits: `hr.attendance`.
+Python class `HrAttendance` in `models/hr_attendance.py:11`.  Model.  Inherits: `hr.attendance`.
 
 #### Notable methods
 
@@ -564,6 +564,12 @@ Python class `HrAttendance` in `models/hr_attendance.py:7`.  Model.  Inherits: `
   - calls `super() `write``
 - **`unlink(self)`** - decorators: -
   - calls `super() `unlink``
+- **`_days_of_whoever_badged_again(self, attendance)`** - decorators: `@api.model`
+  - The two days a later stay may move between when this one changes.
+- **`stay_is_not_credible(self)`** - decorators: -
+  - The answer of the doors first: what they allow is always allowed.
+  - super-split (super `stay_is_not_credible`): pre=`with_context` · post=-
+  - effects: `with_context`
 
 ### `hr.attendance.extra` <a id='model-hr-attendance-extra'></a>
 Python class `HrAttendanceExtra` in `models/hr_attendance_extra.py:6`.  Model.  Description: *Extra work time calculations*.  Default order: `for_date`.
@@ -610,7 +616,7 @@ Python class `Department` in `models/hr_department.py:5`.  Model.  Inherits: `hr
 | `ignore_extra_time` | Float | Ignore Extra Time |  | ✓ | Times smaller than this will be ignored in the calculations on a daily basis. |
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_employee.py:23`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_employee.py:67`.  Model.  Inherits: `hr.employee`.
 
 #### Fields
 
@@ -630,6 +636,8 @@ Python class `HrEmployee` in `models/hr_employee.py:23`.  Model.  Inherits: `hr.
   - The hours that are "day" (not night) around a date, day by day.
 - **`_late_and_early_leave_ranges(self, work_time_ranges, owed_ranges, attendance_ranges)`** - decorators: `@api.model`
   - The time a person was missing from what they owed that day.
+- **`_was_there_most(self, stays, began, moment)`** - decorators: `@api.model`
+  - Whether these stays fill most of a shift since the person came on it.
 - **`update_extra_attendance_data(self, from_datetime, to_datetime=None, overwrite_existing=False)`** - decorators: -
   - Update attendance extra records for employees in date range.
   - effects: `log_error`, `log_info`, `log_warn`, `sudo`
@@ -713,7 +721,10 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_employee.py`
 
-- **`A_SHIFT_ON_TWO_ROWS_IS_UP_TO`** *(scalar)* = `12`  - line 20
+- **`A_SHIFT_ON_TWO_ROWS_IS_UP_TO`** *(scalar)* = `12`  - line 21
+- **`EARLY_FOR_MIDNIGHT`** *(expression)* = `timedelta(minutes=60)`  - line 26
+- **`JUDGED_BY_THE_CLOCK`** *(scalar)* = `'stay_judged_by_the_clock'`  - line 30
+- **`ANSWERS_SO_FAR`** *(scalar)* = `'answers_about_stays_so_far'`  - line 33
 
 ### `models/resource_calendar_leaves.py`
 
@@ -722,7 +733,14 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ## Module Helpers & Hooks <a id='helpers'></a>
 
-No module-level helper functions or install hooks are declared.
+Top-level functions that sit outside any Odoo model class. Use this section to answer 'how do I call this programmatically' and 'what happens at install/uninstall'.
+
+
+### Public helpers
+
+- **`asked_once(method)`** - `models/hr_employee.py:44`
+  - Answer the same question about a stay once while another is worked out.
+  - effects: `with_context`
 
 
 ## Views & Inheritance <a id='views'></a>
@@ -801,7 +819,6 @@ XML records seeded at install and scheduled actions.
 
 - `ir.actions.act_window`: 7 record(s)
 - `hr.attendance`: 6 record(s)
-- `digest.tip`: 5 record(s)
 - `hr.legal.rate`: 4 record(s)
 - `hr.department`: 1 record(s)
 - `resource.calendar`: 1 record(s)
@@ -981,6 +998,6 @@ Commit `8a074b5388` (2022-05-12): fix from 14.0
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendance_late`
-- Source digest: `sha256:a82445195cdb0cc71879340852eefb27dcd87d701d1994561bcd6a380b7af793`
-- Generated at: `2026-12-25T22:54:07+00:00`
+- Source digest: `sha256:5345a24c29f8535dbcdf81cde9e267bb0b0605bca136a551f35eba800c4a67f3`
+- Generated at: `2027-01-01T17:34:13+00:00`
 - Generator: `polimex_module_knowledge`

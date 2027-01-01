@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.38
+module_version: 19.0.2.38.39
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2027-01-01'
-source_digest: sha256:3bdb166682f7c0696fd62badf9386aad476f6a05cefb3791e579896289494e49
+source_digest: sha256:68a36414c766b55aba3963446ec6e8c1ca27102bf09a1ae640db35195e5146bc
 depends:
 - hr
 - contacts
@@ -65,12 +65,12 @@ counts:
   images: 8
 images:
 - path: static/description/icon.png
-  sha256: sha256:8d07250043550a38be851cfb310332825e2735fc99316eb868f829854dff8105
+  sha256: sha256:0b4f1e53181a676247455c871a512f81227aa149aa1175ab238ac45ac3a006c4
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:9bcb8e4e06bd559dff8e4cecbace6509d9146fcd14b2b30294498fe489fa6daa
+  sha256: sha256:91f6eb8f61d4dc5bf5712a0ebcefcf7c5f8d27550d13ab55b9d7a7059b373a64
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.38
+# RFID Access Control - `hr_rfid` v19.0.2.38.39
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.38`
+- **Version**: `19.0.2.38.39`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -4400,6 +4400,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:3bdb166682f7c0696fd62badf9386aad476f6a05cefb3791e579896289494e49`
-- Generated at: `2027-01-01T16:46:41+00:00`
+- Source digest: `sha256:68a36414c766b55aba3963446ec6e8c1ca27102bf09a1ae640db35195e5146bc`
+- Generated at: `2027-01-01T17:34:17+00:00`
 - Generator: `polimex_module_knowledge`

@@ -2,7 +2,7 @@
 id: hr_rfid_refresh_views
 title: RFID Refresh Views
 module: hr_rfid_refresh_views
-module_version: 19.0.1.3.3
+module_version: 19.0.1.3.6
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: "\n        Refresh RFID views\n    "
-last_updated: '2026-12-25'
-source_digest: sha256:7431f8d2199a7f2d9a7c23bb7aa7261d2ac3808a884db8a7add4c0767185c7a6
+last_updated: '2027-01-01'
+source_digest: sha256:5a626bd74e3815e3c6726145e670e6ad8403402b2dfc53293b6fbc4ca450ed99
 depends:
 - hr_rfid
 - refresh_mixin
@@ -49,12 +49,12 @@ counts:
   images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:efcbd91dbdb69b1409d388069b9959f7cda0ddb456485dcc99c2475020ebad50
+  sha256: sha256:e04185f21a09afca8f70ceb7ffe3c6a5dd9e1d9efe15cdc358caf56e1e43194e
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:bd92825503d9c62f610afac8ae8f3c6458a9f299d6141b88a5a37d6c74537e71
+  sha256: sha256:952491e9ba98df07b3e8859cb61c5dafbe068bf6f4476c70320acaa98e42ca65
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -66,7 +66,7 @@ chunking:
 ---
 
 
-# RFID Refresh Views - `hr_rfid_refresh_views` v19.0.1.3.3
+# RFID Refresh Views - `hr_rfid_refresh_views` v19.0.1.3.6
 
 
         Refresh RFID views
@@ -80,7 +80,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_refresh_views`
-- **Version**: `19.0.1.3.3`
+- **Version**: `19.0.1.3.6`
 - **Category**: Administration
 - **License**: AGPL-3
 - **Author**: Polimex Team <software@polimex.co>
@@ -542,6 +542,6 @@ Commit `d392540045` (2026-06-01): [FIX] drop test-framework import from module _
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_refresh_views`
-- Source digest: `sha256:7431f8d2199a7f2d9a7c23bb7aa7261d2ac3808a884db8a7add4c0767185c7a6`
-- Generated at: `2026-12-25T22:25:52+00:00`
+- Source digest: `sha256:5a626bd74e3815e3c6726145e670e6ad8403402b2dfc53293b6fbc4ca450ed99`
+- Generated at: `2027-01-01T17:34:23+00:00`
 - Generator: `polimex_module_knowledge`

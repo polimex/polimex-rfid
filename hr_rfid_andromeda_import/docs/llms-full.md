@@ -2,7 +2,7 @@
 id: hr_rfid_andromeda_import
 title: RFID Andromeda Data Import
 module: hr_rfid_andromeda_import
-module_version: 19.0.1.4.4
+module_version: 19.0.1.4.5
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Import access control data from Polimex Andromeda Database
-last_updated: '2026-12-25'
-source_digest: sha256:b1b606a176f5e9bd0a4c998a02315d7ea109deed49f5f7fceb43cd45f63aed11
+last_updated: '2027-01-01'
+source_digest: sha256:c34265987385574bf715aaf56d0d4ebae09a30c3844ab00e834e16f09c7921a5
 depends:
 - hr_rfid
 entities:
@@ -48,12 +48,12 @@ counts:
   images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:a56372719a66ebe603a8e4d1a1a9ed222c0402facb3ef699d4e24c1803c75417
+  sha256: sha256:0f9f3d97ecc4416c4cb1db2148900680ec48fbb6abf57e778d6386bcaf970de9
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:1680b394031a0ad50145c508a550033e95a588c01d5422cacaf0484156944d66
+  sha256: sha256:6cbe0b619267877ef792dfb69849390da2fc8193461dd19df349e320a90c9c77
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -65,7 +65,7 @@ chunking:
 ---
 
 
-# RFID Andromeda Data Import - `hr_rfid_andromeda_import` v19.0.1.4.4
+# RFID Andromeda Data Import - `hr_rfid_andromeda_import` v19.0.1.4.5
 
 Import access control data from Polimex Andromeda Database
 
@@ -77,7 +77,7 @@ Import access control data from Polimex Andromeda Database
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_andromeda_import`
-- **Version**: `19.0.1.4.4`
+- **Version**: `19.0.1.4.5`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex
@@ -526,6 +526,6 @@ Commit `8a074b5388` (2022-05-12): fix from 14.0
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_andromeda_import`
-- Source digest: `sha256:b1b606a176f5e9bd0a4c998a02315d7ea109deed49f5f7fceb43cd45f63aed11`
-- Generated at: `2026-12-25T22:44:27+00:00`
+- Source digest: `sha256:c34265987385574bf715aaf56d0d4ebae09a30c3844ab00e834e16f09c7921a5`
+- Generated at: `2027-01-01T17:34:18+00:00`
 - Generator: `polimex_module_knowledge`

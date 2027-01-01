@@ -2,7 +2,7 @@
 id: hr_rfid_vending
 title: RFID Vending Control
 module: hr_rfid_vending
-module_version: 19.0.1.8.10
+module_version: 19.0.1.8.17
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage EXECUTIVE based vending machines
-last_updated: '2026-12-26'
-source_digest: sha256:a503a7314773edea0482b88fba2cebc51c6a637ba167d558cb9d3ecc58dfedba
+last_updated: '2027-01-01'
+source_digest: sha256:4f462095b11b0d65dd46c64252feec6b53ee4d8e80df70862f7d9b1615ec2b83
 depends:
 - hr_rfid
 - product
@@ -65,12 +65,12 @@ counts:
   images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:77987aebeca562b297ef58e931ded619e6a61e24d4646145f68c972498adea75
+  sha256: sha256:c19c1904ae46647282e9a967ba7daa5f85912b9b7315afd990f7f011e19c947e
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:853872438928af50d00d7003bc5075302a6fde2fcf7400c4b9ea1a33e0ec9ef7
+  sha256: sha256:48299da6425c7aa3750b5ffdb94586356f1d759033ceafd895c32e7aabaf23b1
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -82,7 +82,7 @@ chunking:
 ---
 
 
-# RFID Vending Control - `hr_rfid_vending` v19.0.1.8.10
+# RFID Vending Control - `hr_rfid_vending` v19.0.1.8.17
 
 Manage EXECUTIVE based vending machines
 
@@ -94,7 +94,7 @@ Manage EXECUTIVE based vending machines
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_vending`
-- **Version**: `19.0.1.8.10`
+- **Version**: `19.0.1.8.17`
 - **Category**: Vending
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -224,9 +224,6 @@ you empty the machine, compare the amount with the money you count.
 
 Cash put on a card that belongs to no employee is in the machine and in nobody's
 balance. A system event on the controller names the card and the amount.
-
-A payment the module reports with a time that cannot be read is booked with the time it
-arrived. A system event says so and asks to synchronise the clock of the module.
 
 When a card is refused
 ----------------------
@@ -554,7 +551,7 @@ Python class `VendingEvents` in `models/hr_rfid_vending_event.py:7`.  Model.  In
   - calls `super() `_compute_user_ev_name``
 
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
-Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:38`.  Model.  Inherits: `hr.rfid.webstack`.
+Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:40`.  Model.  Inherits: `hr.rfid.webstack`.
 
 ### `product.pricelist` <a id='model-product-pricelist'></a>
 Python class `ProductPricelist` in `models/product_pricelist.py:15`.  Model.  Inherits: `product.pricelist`.
@@ -652,13 +649,12 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_webstack.py`
 
-- **`CREDIT_REQUEST`** *(scalar)* = `64`  - line 25
-- **`SALE`** *(scalar)* = `47`  - line 26
-- **`MACHINE_PROBLEMS`** *(collection)* = `(48, 49)`  - line 27
-- **`CASH_ON_CARD`** *(scalar)* = `50`  - line 28
-- **`CASH_ON_CARD_ITEM`** *(scalar)* = `99`  - line 30
-- **`CREDIT_REQUEST_ANSWERED_WITHIN`** *(expression)* = `datetime.timedelta(minutes=5)`  - line 34
-- **`NO_CARD`** *(scalar)* = `'0000000000'`  - line 35
+- **`CREDIT_REQUEST`** *(scalar)* = `64`  - line 28
+- **`SALE`** *(scalar)* = `47`  - line 29
+- **`MACHINE_PROBLEMS`** *(collection)* = `(48, 49)`  - line 30
+- **`CASH_ON_CARD`** *(scalar)* = `50`  - line 31
+- **`CASH_ON_CARD_ITEM`** *(scalar)* = `99`  - line 33
+- **`CREDIT_REQUEST_ANSWERED_WITHIN`** *(expression)* = `datetime.timedelta(minutes=5)`  - line 37
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -947,13 +943,13 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Replace this search() override with a proper ir.rule for ...
 
-**TODO** in `models/hr_rfid_vending_event.py:176`
+**TODO** in `models/hr_rfid_vending_event.py:177`
 
 > Replace this search() override with a proper ir.rule for group_customer.
 
 #### TODO: Reduce item quantity
 
-**TODO** in `models/hr_rfid_webstack.py:475`
+**TODO** in `models/hr_rfid_webstack.py:493`
 
 > Reduce item quantity
 
@@ -1069,6 +1065,6 @@ Commit `f96d2b4fc1` (2022-11-15): Fixes for Toni
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_vending`
-- Source digest: `sha256:a503a7314773edea0482b88fba2cebc51c6a637ba167d558cb9d3ecc58dfedba`
-- Generated at: `2026-12-26T20:08:30+00:00`
+- Source digest: `sha256:4f462095b11b0d65dd46c64252feec6b53ee4d8e80df70862f7d9b1615ec2b83`
+- Generated at: `2027-01-01T17:34:24+00:00`
 - Generator: `polimex_module_knowledge`

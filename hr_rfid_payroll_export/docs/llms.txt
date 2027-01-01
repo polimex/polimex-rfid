@@ -7,8 +7,8 @@ audience:
 - user
 summary: Hand the passes through the doors or the attendance of each day to a payroll system as a file
   - kept for download, written to a folder or sent over SFTP, by hand or every day at a set hour
-last_updated: '2026-12-25'
-source_digest: sha256:78c5dc63bfdd1c4c95a7f13679af66905f8a4e5bc14f5f7143af1ada55edc4ad
+last_updated: '2027-01-01'
+source_digest: sha256:ae320ddb4ff0d86a2e0dd03d5f54a70adc7d32354e3ecdd7cdb5c13299775731
 companion_doc: llms-full.md
 ---
 

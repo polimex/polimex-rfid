@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: "\n        ZPL wristband printing for RFID services with direct network printing\n    "
-last_updated: '2026-12-25'
-source_digest: sha256:758665a5c7fda553c5f649b3cb5347aca19f26aba258db159a88ee42c177b9e8
+last_updated: '2027-01-01'
+source_digest: sha256:806352d5c6c02217edf1446d37f29d7791a82d021c0236a2334671fc62b5ca8a
 companion_doc: llms-full.md
 ---
 

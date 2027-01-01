@@ -2,7 +2,7 @@
 id: l10n_bg_hr_form_76
 title: Attendance Form 76 Bulgaria
 module: l10n_bg_hr_form_76
-module_version: 19.0.1.0.17
+module_version: 19.0.1.0.19
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Form 76 for Bulgaria
-last_updated: '2026-12-27'
-source_digest: sha256:0faba04ed048e4ad3d3d27b4a928f5d14da3c79025ca06398bc536700ab33e4f
+last_updated: '2027-01-01'
+source_digest: sha256:7be98d7946bcee008be769d274f80513ddbe10a42b77dd9fb21bd274efc0a81f
 depends:
 - hr_attendance_late
 - hr_holidays
@@ -43,10 +43,15 @@ counts:
   access_rules: 1
   record_rules: 0
   crons: 0
-  images: 1
+  images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:8afd0e6e2b069f3ecd707ab21f3dd1e1c5ac6f4b38f02fe6557a634979a1fa42
+  sha256: sha256:dcd9e98a59de584c72bf40bad6a4253f20bb00a4976779a82198abef8ff9ec29
+  alt: Icon
+  caption_generated_by: noop
+  caption_prompt_version: v1
+- path: static/description/icon.svg
+  sha256: sha256:40b8006eeda9896bdde265b789e1ca320c6d854fde4cba8c32709a3ab47ab1f3
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -58,7 +63,7 @@ chunking:
 ---
 
 
-# Attendance Form 76 Bulgaria - `l10n_bg_hr_form_76` v19.0.1.0.17
+# Attendance Form 76 Bulgaria - `l10n_bg_hr_form_76` v19.0.1.0.19
 
 Form 76 for Bulgaria
 
@@ -70,7 +75,7 @@ Form 76 for Bulgaria
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `l10n_bg_hr_form_76`
-- **Version**: `19.0.1.0.17`
+- **Version**: `19.0.1.0.19`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -362,6 +367,15 @@ Visual assets shipped with the module.
 
 > Tags: `icon`
 
+<figure id='fig-static-description-icon-svg'>
+
+![Icon](static/description/icon.svg)
+
+<figcaption>Icon</figcaption>
+</figure>
+
+> Tags: `icon`
+
 
 ## FAQ & Troubleshooting <a id='faq'></a>
 Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
@@ -376,6 +390,6 @@ Commit `9a3d488b20` (2026-04-21): [FIX] manifest validator issues flagged by Odo
 ## Source provenance <a id='provenance'></a>
 
 - Module: `l10n_bg_hr_form_76`
-- Source digest: `sha256:0faba04ed048e4ad3d3d27b4a928f5d14da3c79025ca06398bc536700ab33e4f`
-- Generated at: `2026-12-27T10:28:30+00:00`
+- Source digest: `sha256:7be98d7946bcee008be769d274f80513ddbe10a42b77dd9fb21bd274efc0a81f`
+- Generated at: `2027-01-01T17:34:25+00:00`
 - Generator: `polimex_module_knowledge`

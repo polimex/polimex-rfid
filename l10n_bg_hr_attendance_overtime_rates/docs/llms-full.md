@@ -2,7 +2,7 @@
 id: l10n_bg_hr_attendance_overtime_rates
 title: Bulgaria — Attendance Overtime Rates
 module: l10n_bg_hr_attendance_overtime_rates
-module_version: 19.0.1.0.6
+module_version: 19.0.1.0.7
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Bulgarian statutory overtime/night coefficients and public holidays
-last_updated: '2026-11-19'
-source_digest: sha256:4d972331eba215c904431cab34c20e664f2fe625ad85489d2ff8a82b62a9b884
+last_updated: '2027-01-01'
+source_digest: sha256:82a55a2ee42d5b5e17556c461e711530f8c33c01420127df1de79a01e4019094
 depends:
 - hr_attendance_late
 - hr_holidays
@@ -46,8 +46,18 @@ counts:
   access_rules: 1
   record_rules: 0
   crons: 1
-  images: 0
-images: []
+  images: 2
+images:
+- path: static/description/icon.png
+  sha256: sha256:66b50d4133cbd93e9cf8b404314442dbbb11f24fa921e3fe7c7e887f16bec883
+  alt: Icon
+  caption_generated_by: noop
+  caption_prompt_version: v1
+- path: static/description/icon.svg
+  sha256: sha256:3d467e1ddc3b9afa2b676299a1b7cc7a6a771c56b0caebb339f354e569a633af
+  alt: Icon
+  caption_generated_by: noop
+  caption_prompt_version: v1
 chunking:
   target_tokens: 500
   overlap_tokens: 75
@@ -56,7 +66,7 @@ chunking:
 ---
 
 
-# Bulgaria — Attendance Overtime Rates - `l10n_bg_hr_attendance_overtime_rates` v19.0.1.0.6
+# Bulgaria — Attendance Overtime Rates - `l10n_bg_hr_attendance_overtime_rates` v19.0.1.0.7
 
 Bulgarian statutory overtime/night coefficients and public holidays
 
@@ -68,7 +78,7 @@ Bulgarian statutory overtime/night coefficients and public holidays
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `l10n_bg_hr_attendance_overtime_rates`
-- **Version**: `19.0.1.0.6`
+- **Version**: `19.0.1.0.7`
 - **Category**: Human Resources/Attendances
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -175,8 +185,8 @@ Python class `GenerateBgHolidaysWizard` in `wizards/generate_bg_holidays_wizard.
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `year` | Integer | Year | ✓ | ✓ | Calendar year to generate the official Bulgarian public holidays for. Fixed date |
-| `company_id` | Many2one → \`res.company\` | Company | ✓ | ✓ | Company whose people get the holidays - everybody in it, whatever working schedu |
+| `year` | Integer | Year | ✓ | ✓ | Calendar year to generate the official Bulgarian public holidays for. Fixed dates plus the moving Orthodox-Easter cluster (Good Friday, Holy Saturday, Easter Monday) are added as company-wide Public Holidays. |
+| `company_id` | Many2one → \`res.company\` | Company | ✓ | ✓ | Company whose people get the holidays - everybody in it, whatever working schedule they are on. |
 
 #### Notable methods
 
@@ -254,12 +264,29 @@ This module ships no frontend assets (no JavaScript, SCSS, OWL components or QWe
 
 
 ## Diagrams & Screenshots <a id='images'></a>
+Visual assets shipped with the module.
 
-No images, diagrams or screenshots are shipped with this module.
+<figure id='fig-static-description-icon-png'>
+
+![Icon](static/description/icon.png)
+
+<figcaption>Icon</figcaption>
+</figure>
+
+> Tags: `icon`
+
+<figure id='fig-static-description-icon-svg'>
+
+![Icon](static/description/icon.svg)
+
+<figcaption>Icon</figcaption>
+</figure>
+
+> Tags: `icon`
 
 
 ## FAQ & Troubleshooting <a id='faq'></a>
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `git_log` (1)
 
@@ -271,6 +298,6 @@ Commit `54843cfc81` (2026-07-22): fix(demo): showcase demo files must be noupdat
 ## Source provenance <a id='provenance'></a>
 
 - Module: `l10n_bg_hr_attendance_overtime_rates`
-- Source digest: `sha256:4d972331eba215c904431cab34c20e664f2fe625ad85489d2ff8a82b62a9b884`
-- Generated at: `2026-11-19T16:38:03+00:00`
+- Source digest: `sha256:82a55a2ee42d5b5e17556c461e711530f8c33c01420127df1de79a01e4019094`
+- Generated at: `2027-01-01T17:34:25+00:00`
 - Generator: `polimex_module_knowledge`

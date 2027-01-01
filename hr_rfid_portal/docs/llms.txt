@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: "\n        RFID System Portal plugin\n    "
-last_updated: '2026-12-26'
-source_digest: sha256:de1f5ae8825d71c805d386118983d464c2c4b60a3455f08046cd01605838f58d
+last_updated: '2027-01-01'
+source_digest: sha256:1bee74cfea3c55acfc077b6498f3e4b95ef422f18402a923dcba9f50e82caa2a
 companion_doc: llms-full.md
 ---
 

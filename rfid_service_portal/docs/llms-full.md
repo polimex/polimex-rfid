@@ -2,7 +2,7 @@
 id: rfid_service_portal
 title: RFID Services Portal
 module: rfid_service_portal
-module_version: 19.0.0.2.6
+module_version: 19.0.0.2.7
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: "\n        RFID Service System Portal plugin\n    "
-last_updated: '2026-12-25'
-source_digest: sha256:f1a217498e75e20274bb41a102eec3618cceb098c294f152893d0c547e4997b1
+last_updated: '2027-01-01'
+source_digest: sha256:83b9b57ac19b84b14c668bdaafaed839e90ff6375d42bc049a42f4a41748a4c5
 depends:
 - rfid_service_base
 - hr_rfid_portal
@@ -42,12 +42,12 @@ counts:
   images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:46b13bab71b79fd0e1a751c93a8e73761b41ea986fa356d5c1d393905b7da5f2
+  sha256: sha256:8d0c990347c3533b87b12cf9c8bcf0c898ee61fa0f3fa2bd63238e27dd5e4095
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:8d0bb5cc7f5bd3b0c62cefd86cb83a479525bb0bce4e29dded4baeadfc0a161c
+  sha256: sha256:f613bef67ceb73af26d3dbb25f1ccbd5a91ea2e9e086cdb8818c57084b894cea
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -59,7 +59,7 @@ chunking:
 ---
 
 
-# RFID Services Portal - `rfid_service_portal` v19.0.0.2.6
+# RFID Services Portal - `rfid_service_portal` v19.0.0.2.7
 
 
         RFID Service System Portal plugin
@@ -73,7 +73,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_service_portal`
-- **Version**: `19.0.0.2.6`
+- **Version**: `19.0.0.2.7`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -312,6 +312,6 @@ Commit `0456b88c40` (2024-10-07): fix portal views for 18.0
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_service_portal`
-- Source digest: `sha256:f1a217498e75e20274bb41a102eec3618cceb098c294f152893d0c547e4997b1`
-- Generated at: `2026-12-25T19:26:47+00:00`
+- Source digest: `sha256:83b9b57ac19b84b14c668bdaafaed839e90ff6375d42bc049a42f4a41748a4c5`
+- Generated at: `2027-01-01T17:34:28+00:00`
 - Generator: `polimex_module_knowledge`

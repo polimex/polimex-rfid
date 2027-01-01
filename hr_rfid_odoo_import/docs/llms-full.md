@@ -2,7 +2,7 @@
 id: hr_rfid_odoo_import
 title: RFID Odoo Data Import
 module: hr_rfid_odoo_import
-module_version: 19.0.3.1.24
+module_version: 19.0.3.1.26
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Import RFID access control data from older Odoo instances (v14-v18)
-last_updated: '2026-12-26'
-source_digest: sha256:5502f309b24acfee6ddfb5e3fa7b47cdfdbd1d6306d2c24030fa806cf21f1879
+last_updated: '2027-01-01'
+source_digest: sha256:15b9f796d125cbc10f8d40091e90d0a27a0cd7796ae7a1e9d4bcc64eb4df9c37
 depends:
 - hr_rfid
 entities:
@@ -51,10 +51,15 @@ counts:
   access_rules: 5
   record_rules: 0
   crons: 1
-  images: 1
+  images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:a56372719a66ebe603a8e4d1a1a9ed222c0402facb3ef699d4e24c1803c75417
+  sha256: sha256:59f183ef4222a305536e9807295060ab946eb6997b5b51f230354b94cc0e656b
+  alt: Icon
+  caption_generated_by: noop
+  caption_prompt_version: v1
+- path: static/description/icon.svg
+  sha256: sha256:930d0f997f334d8326e1a954f13302c603e0e56ca15ff2b14031c2d84629156e
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -66,7 +71,7 @@ chunking:
 ---
 
 
-# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.24
+# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.26
 
 Import RFID access control data from older Odoo instances (v14-v18)
 
@@ -78,7 +83,7 @@ Import RFID access control data from older Odoo instances (v14-v18)
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_odoo_import`
-- **Version**: `19.0.3.1.24`
+- **Version**: `19.0.3.1.26`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -980,6 +985,8 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - Step 24: hr.rfid.card - with EXACT active state from source.
 - **`AccessImporter._department_second_pass(self)`** - `models/importers/access_importer.py:734`
   - Step 25: hr.department SECOND PASS - update AG back-references.
+- **`DoorRelFinisher._say_which_schedules_are_misread(self)`** - `models/importers/access_importer.py:848`
+  - The controllers came before their groups, so none had what to say.
 - **`AttendanceImporter._import_attendance(self)`** - `models/importers/attendance_importer.py:157`
   - Step 36: hr.attendance - Direct SQL batch.
   - effects: `log_error`
@@ -1619,6 +1626,15 @@ Visual assets shipped with the module.
 
 > Tags: `icon`
 
+<figure id='fig-static-description-icon-svg'>
+
+![Icon](static/description/icon.svg)
+
+<figcaption>Icon</figcaption>
+</figure>
+
+> Tags: `icon`
+
 
 ## FAQ & Troubleshooting <a id='faq'></a>
 
@@ -2223,6 +2239,6 @@ Commit `b839ce5dc2` (2026-03-19): [FIX] hr_rfid_odoo_import: Improve data comple
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_odoo_import`
-- Source digest: `sha256:5502f309b24acfee6ddfb5e3fa7b47cdfdbd1d6306d2c24030fa806cf21f1879`
-- Generated at: `2026-12-26T01:12:32+00:00`
+- Source digest: `sha256:15b9f796d125cbc10f8d40091e90d0a27a0cd7796ae7a1e9d4bcc64eb4df9c37`
+- Generated at: `2027-01-01T17:34:21+00:00`
 - Generator: `polimex_module_knowledge`

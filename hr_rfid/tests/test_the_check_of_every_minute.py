@@ -60,6 +60,9 @@ class TestTheCheckOfEveryMinute(TransactionCase):
         if holder == "employee_id":
             office = self.env["hr.department"].create({"name": "Every minute"})
             office.hr_rfid_allowed_access_groups = self.group
+            # The group is given below. Given by the department as well, the two
+            # overlap as soon as they fall in different seconds.
+            office.hr_rfid_default_access_group = False
             values["department_id"] = office.id
         people = self.env[holder_model].create(
             [{"name": f"Holder {number}", **values} for number in range(len(kinds))]

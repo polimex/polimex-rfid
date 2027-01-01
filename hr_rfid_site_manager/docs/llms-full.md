@@ -2,7 +2,7 @@
 id: hr_rfid_site_manager
 title: RFID Site Manager
 module: hr_rfid_site_manager
-module_version: 19.0.1.5.14
+module_version: 19.0.1.5.15
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: "\n        Add classification of the access control equipment\n    "
-last_updated: '2026-12-25'
-source_digest: sha256:a6d8611336fbf712de557166124adf8bb55f9773ba8b7cbf1e1346aa82071870
+last_updated: '2027-01-01'
+source_digest: sha256:fbff62967f2e9747b95499762b652f98a8d1e8fca30499b002d25b624008198f
 depends:
 - hr_rfid
 - web_hierarchy
@@ -55,12 +55,12 @@ counts:
   images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:35a97385b8ae01772270abd9102b803ab496cbeb4ac54535d98544fc199a0ac3
+  sha256: sha256:c75437470368339597c035f2e65346baf9fd162ad2db14b2d10f8a7cc7e7dff1
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:ff6647da01f7cbff307edd7410eb67a002a833edf2c032d659a018491cdcb374
+  sha256: sha256:016e221f55c709d5f156401842f0f4ebb8b4f17d6204675fb68f1ce5860c7330
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -72,7 +72,7 @@ chunking:
 ---
 
 
-# RFID Site Manager - `hr_rfid_site_manager` v19.0.1.5.14
+# RFID Site Manager - `hr_rfid_site_manager` v19.0.1.5.15
 
 
         Add classification of the access control equipment
@@ -86,7 +86,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_site_manager`
-- **Version**: `19.0.1.5.14`
+- **Version**: `19.0.1.5.15`
 - **Category**: Administration
 - **License**: AGPL-3
 - **Author**: Polimex Team <software@polimex.co>
@@ -558,6 +558,6 @@ Commit `50d27edfbb` (2025-11-03): [FIX] hr_rfid_site_manager: Fix XPath inherita
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_site_manager`
-- Source digest: `sha256:a6d8611336fbf712de557166124adf8bb55f9773ba8b7cbf1e1346aa82071870`
-- Generated at: `2026-12-25T22:54:07+00:00`
+- Source digest: `sha256:fbff62967f2e9747b95499762b652f98a8d1e8fca30499b002d25b624008198f`
+- Generated at: `2027-01-01T17:34:24+00:00`
 - Generator: `polimex_module_knowledge`

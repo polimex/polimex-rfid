@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Bulgarian statutory overtime/night coefficients and public holidays
-last_updated: '2026-11-19'
-source_digest: sha256:4d972331eba215c904431cab34c20e664f2fe625ad85489d2ff8a82b62a9b884
+last_updated: '2027-01-01'
+source_digest: sha256:82a55a2ee42d5b5e17556c461e711530f8c33c01420127df1de79a01e4019094
 companion_doc: llms-full.md
 ---
 

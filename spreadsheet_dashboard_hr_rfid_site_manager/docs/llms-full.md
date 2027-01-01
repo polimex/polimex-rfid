@@ -2,7 +2,7 @@
 id: spreadsheet_dashboard_hr_rfid_site_manager
 title: Access Control Dashboard - Sites
 module: spreadsheet_dashboard_hr_rfid_site_manager
-module_version: 19.0.1.0.3
+module_version: 19.0.1.0.4
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Adds a Site filter to the access-control dashboards
-last_updated: '2026-12-26'
-source_digest: sha256:3ba31a707f53f21dfb356fe4db535724eac8c42688b8866bea4d6dc6d15ec454
+last_updated: '2027-01-01'
+source_digest: sha256:2a7ac3cfcb47bee711b3e0440b1243db10e18ff3d5b5c686068a703b9e37fe97
 depends:
 - spreadsheet_dashboard_hr_rfid
 - hr_rfid_site_manager
@@ -41,8 +41,18 @@ counts:
   access_rules: 0
   record_rules: 0
   crons: 0
-  images: 0
-images: []
+  images: 2
+images:
+- path: static/description/icon.png
+  sha256: sha256:0807f704ba7a5fc8ef18b173c27173a2faa9c16e8ffb9865e47a9775d01e5eba
+  alt: Icon
+  caption_generated_by: noop
+  caption_prompt_version: v1
+- path: static/description/icon.svg
+  sha256: sha256:783c8dd67fdcf83a9d158e23b4fa3b1aa88e4b98e3d50b60883e4dee16e35cdd
+  alt: Icon
+  caption_generated_by: noop
+  caption_prompt_version: v1
 chunking:
   target_tokens: 500
   overlap_tokens: 75
@@ -51,7 +61,7 @@ chunking:
 ---
 
 
-# Access Control Dashboard - Sites - `spreadsheet_dashboard_hr_rfid_site_manager` v19.0.1.0.3
+# Access Control Dashboard - Sites - `spreadsheet_dashboard_hr_rfid_site_manager` v19.0.1.0.4
 
 Adds a Site filter to the access-control dashboards
 
@@ -63,7 +73,7 @@ Adds a Site filter to the access-control dashboards
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `spreadsheet_dashboard_hr_rfid_site_manager`
-- **Version**: `19.0.1.0.3`
+- **Version**: `19.0.1.0.4`
 - **Category**: Human Resources/Dashboard
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -166,8 +176,25 @@ This module ships no frontend assets (no JavaScript, SCSS, OWL components or QWe
 
 
 ## Diagrams & Screenshots <a id='images'></a>
+Visual assets shipped with the module.
 
-No images, diagrams or screenshots are shipped with this module.
+<figure id='fig-static-description-icon-png'>
+
+![Icon](static/description/icon.png)
+
+<figcaption>Icon</figcaption>
+</figure>
+
+> Tags: `icon`
+
+<figure id='fig-static-description-icon-svg'>
+
+![Icon](static/description/icon.svg)
+
+<figcaption>Icon</figcaption>
+</figure>
+
+> Tags: `icon`
 
 
 ## FAQ & Troubleshooting <a id='faq'></a>
@@ -178,6 +205,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `spreadsheet_dashboard_hr_rfid_site_manager`
-- Source digest: `sha256:3ba31a707f53f21dfb356fe4db535724eac8c42688b8866bea4d6dc6d15ec454`
-- Generated at: `2026-12-26T00:40:00+00:00`
+- Source digest: `sha256:2a7ac3cfcb47bee711b3e0440b1243db10e18ff3d5b5c686068a703b9e37fe97`
+- Generated at: `2027-01-01T17:34:30+00:00`
 - Generator: `polimex_module_knowledge`

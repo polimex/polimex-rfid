@@ -2,7 +2,7 @@
 id: hr_rfid_old_cloud_import
 title: RFID Polimex Old Cloud Import
 module: hr_rfid_old_cloud_import
-module_version: 19.0.1.3.2
+module_version: 19.0.1.3.3
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Import access control data from my.polimex.online and schoolsafety.online
-last_updated: '2026-12-25'
-source_digest: sha256:2886ff8545422de4a64643b83bd27ff4548f72af2226acb94bb9eeed40822e94
+last_updated: '2027-01-01'
+source_digest: sha256:daa970323d45fd3fc76359ebc9eb16a84305236e4e2523c74691429ab12663fa
 depends:
 - hr_rfid
 entities:
@@ -47,12 +47,12 @@ counts:
   images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:af1063114ca00caeeb3c4d493fdc857f1bebf4372820ea6f85e40cd38d3f0906
+  sha256: sha256:7d6fb2756374f9beeeb3f775d2725d1c821b218c50aebc72fa4c7451a5919d93
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:17acc060e223dfc0753b4bd6d4fedf1e7871b7a63fda9ee5a7223768fcc4eb84
+  sha256: sha256:f5fccc63d9a8613e11bb4324167184a02fb6f0aaf3f35b41fb09ed7d72b32540
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -64,7 +64,7 @@ chunking:
 ---
 
 
-# RFID Polimex Old Cloud Import - `hr_rfid_old_cloud_import` v19.0.1.3.2
+# RFID Polimex Old Cloud Import - `hr_rfid_old_cloud_import` v19.0.1.3.3
 
 Import access control data from my.polimex.online and schoolsafety.online
 
@@ -76,7 +76,7 @@ Import access control data from my.polimex.online and schoolsafety.online
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_old_cloud_import`
-- **Version**: `19.0.1.3.2`
+- **Version**: `19.0.1.3.3`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex
@@ -503,6 +503,6 @@ Commit `f2078ff86c` (2026-05-14): [FIX] hr_rfid_old_cloud_import: smoke test mus
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_old_cloud_import`
-- Source digest: `sha256:2886ff8545422de4a64643b83bd27ff4548f72af2226acb94bb9eeed40822e94`
-- Generated at: `2026-12-25T22:44:27+00:00`
+- Source digest: `sha256:daa970323d45fd3fc76359ebc9eb16a84305236e4e2523c74691429ab12663fa`
+- Generated at: `2027-01-01T17:34:22+00:00`
 - Generator: `polimex_module_knowledge`

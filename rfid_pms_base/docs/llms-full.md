@@ -2,7 +2,7 @@
 id: rfid_pms_base
 title: RFID PMS Base
 module: rfid_pms_base
-module_version: 19.0.0.12.9
+module_version: 19.0.0.12.10
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: RFID PMS system Base structures
-last_updated: '2026-12-25'
-source_digest: sha256:2967e227c57cd18fecfc273a47437f616a48db99cb4571a34206bd40973a3e7d
+last_updated: '2027-01-01'
+source_digest: sha256:7e49ca17edf4dcdfd4ffd62ade1374efe8a2cb5098aa78c4cc955d916347f457
 depends:
 - hr_rfid
 - onboarding
@@ -50,12 +50,12 @@ counts:
   images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:1657dd036d568e1434c3be8bd88f7fe07e79ff131efed976f6afae8f5c917e6c
+  sha256: sha256:864eec372ae750cfa76c82f802bd53a2066289a076713c72bbc5b534533b0ee5
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:4200a80d6063bad6648320dd581c1d1df22599b974979103631568ee49900157
+  sha256: sha256:84c0d3c97f8d64ee019ad86bc71a6ef4c002586d3cdbbbe27a966bcec8f6fe7c
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -67,7 +67,7 @@ chunking:
 ---
 
 
-# RFID PMS Base - `rfid_pms_base` v19.0.0.12.9
+# RFID PMS Base - `rfid_pms_base` v19.0.0.12.10
 
 RFID PMS system Base structures
 
@@ -79,7 +79,7 @@ RFID PMS system Base structures
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_pms_base`
-- **Version**: `19.0.0.12.9`
+- **Version**: `19.0.0.12.10`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -765,6 +765,6 @@ Commit `f387026209` (2021-09-03): [FIX] Reservation Time, User rights, User even
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_pms_base`
-- Source digest: `sha256:2967e227c57cd18fecfc273a47437f616a48db99cb4571a34206bd40973a3e7d`
-- Generated at: `2026-12-25T23:29:29+00:00`
+- Source digest: `sha256:7e49ca17edf4dcdfd4ffd62ade1374efe8a2cb5098aa78c4cc955d916347f457`
+- Generated at: `2027-01-01T17:34:27+00:00`
 - Generator: `polimex_module_knowledge`

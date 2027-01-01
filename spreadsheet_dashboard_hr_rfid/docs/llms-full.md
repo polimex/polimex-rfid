@@ -2,7 +2,7 @@
 id: spreadsheet_dashboard_hr_rfid
 title: Access Control Dashboard
 module: spreadsheet_dashboard_hr_rfid
-module_version: 19.0.1.0.5
+module_version: 19.0.1.0.6
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Ready-made Dashboards KPI board for RFID access control
-last_updated: '2026-12-26'
-source_digest: sha256:3928024a64bbb7603273d62e6b4097938774a3b7277a8791b85710a8d9fcc40e
+last_updated: '2027-01-01'
+source_digest: sha256:3983c499d1457b7a9bf26ab002dda0946c0696c6891c08d01a011ac9788f3f32
 depends:
 - spreadsheet_dashboard
 - hr_rfid
@@ -40,8 +40,18 @@ counts:
   access_rules: 0
   record_rules: 0
   crons: 0
-  images: 0
-images: []
+  images: 2
+images:
+- path: static/description/icon.png
+  sha256: sha256:77e834960bee45604b6933bd43e0f0e97263ab890dd14d7485b29be112484b78
+  alt: Icon
+  caption_generated_by: noop
+  caption_prompt_version: v1
+- path: static/description/icon.svg
+  sha256: sha256:89945a1382d78c3f67a309eb5ab9fa91984c00f9b7a157d3aebc0292b448ae85
+  alt: Icon
+  caption_generated_by: noop
+  caption_prompt_version: v1
 chunking:
   target_tokens: 500
   overlap_tokens: 75
@@ -50,7 +60,7 @@ chunking:
 ---
 
 
-# Access Control Dashboard - `spreadsheet_dashboard_hr_rfid` v19.0.1.0.5
+# Access Control Dashboard - `spreadsheet_dashboard_hr_rfid` v19.0.1.0.6
 
 Ready-made Dashboards KPI board for RFID access control
 
@@ -62,7 +72,7 @@ Ready-made Dashboards KPI board for RFID access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `spreadsheet_dashboard_hr_rfid`
-- **Version**: `19.0.1.0.5`
+- **Version**: `19.0.1.0.6`
 - **Category**: Human Resources/Dashboard
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -176,8 +186,25 @@ Frontend files shipped by this module, by kind.
 
 
 ## Diagrams & Screenshots <a id='images'></a>
+Visual assets shipped with the module.
 
-No images, diagrams or screenshots are shipped with this module.
+<figure id='fig-static-description-icon-png'>
+
+![Icon](static/description/icon.png)
+
+<figcaption>Icon</figcaption>
+</figure>
+
+> Tags: `icon`
+
+<figure id='fig-static-description-icon-svg'>
+
+![Icon](static/description/icon.svg)
+
+<figcaption>Icon</figcaption>
+</figure>
+
+> Tags: `icon`
 
 
 ## FAQ & Troubleshooting <a id='faq'></a>
@@ -188,6 +215,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `spreadsheet_dashboard_hr_rfid`
-- Source digest: `sha256:3928024a64bbb7603273d62e6b4097938774a3b7277a8791b85710a8d9fcc40e`
-- Generated at: `2026-12-26T00:40:00+00:00`
+- Source digest: `sha256:3983c499d1457b7a9bf26ab002dda0946c0696c6891c08d01a011ac9788f3f32`
+- Generated at: `2027-01-01T17:34:30+00:00`
 - Generator: `polimex_module_knowledge`
