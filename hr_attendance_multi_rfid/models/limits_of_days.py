@@ -19,6 +19,8 @@ from bisect import bisect_right
 from collections import defaultdict
 from datetime import timedelta
 
+from pytz import timezone, utc
+
 ONE_DAY = timedelta(days=1)
 
 # How far around a day its answer may look: the shift running when it begins
@@ -34,6 +36,7 @@ class LimitsOfDays:
         """
         self.env = env
         self.known = {}
+        self.days_after = {}
         self.people = {}
         self.fixed = {}
         self.leave_days = defaultdict(set)
@@ -72,7 +75,8 @@ class LimitsOfDays:
         if employee_id not in self.people:
             self.people[employee_id] = self._person(employee_id)
         employee, resource_id, changes, schedules = self.people[employee_id]
-        day = employee._local_day(check_in)
+        came = utc.localize(check_in).astimezone(timezone(employee._local_tz()))
+        day = came.date()
         if day in self.leave_days[resource_id]:
             return None
         spell = bisect_right(changes, day - DAYS_AROUND)
@@ -85,7 +89,14 @@ class LimitsOfDays:
         present = employee.resource_calendar_id
         if not self._is_fixed(calendar) or not self._is_fixed(present):
             return None
-        begins, ends = employee._local_days_bounds(day, day)
+        # Which day the stay is of (hr.employee._day_of_a_stay): on such a
+        # schedule the weekday and the clock say it, for everybody alike.
+        week_type = self.env["resource.calendar.attendance"].get_week_type
+        entry = calendar.id, day.weekday(), week_type(day), came.hour, came.minute
+        if entry not in self.days_after:
+            self.days_after[entry] = employee._day_of_a_stay(check_in) - day
+        day += self.days_after[entry]
+        begins, ends = employee._local_days_bounds(came.date(), day)
         if begins.utcoffset() != ends.utcoffset():
             return None
         return (
@@ -94,7 +105,9 @@ class LimitsOfDays:
             calendar.id,
             present.id,
             day.weekday(),
-            self.env["resource.calendar.attendance"].get_week_type(day),
+            week_type(day),
+            # Of the day before it by the clock: that one may allow more.
+            self.days_after[entry],
             # A holiday is one date of its own.
             day if day in self.leave_days[False] else None,
         )

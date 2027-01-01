@@ -1391,12 +1391,24 @@ re-credits them.
 
 - **`forgotten_badge`** (Boolean, indexed) - the system judged this stay a
   forgotten badge. Set under every policy, so they can all be found.
-- **`_night_shift(self)`** - `(shift, opens)`: the shift over midnight the
+- **`hr.employee._day_of_a_stay(self, check_in)`** - the day whose schedule a
+  stay is judged by, and the day of its row in the payroll export: the local day
+  of the check-in. `hr_attendance_late` answers with the day of the daily
+  figures: in at 23:50 for a shift from midnight is of the next day.
+- **`_night_shift(self)`** - `(shift, opens, day)`: the shift over midnight the
   stay belongs to, `None` when it belongs to none and is judged by its
-  calendar day. A check-in after midnight, before last night's shift is
+  day (`_day_of_a_stay`). A check-in after midnight, before last night's shift is
   over, is on that shift; one after the day's other work is over is on
   tonight's. `opens` is the moment from which earlier stays count for the same
-  shift or day (`_hours_earlier_that_day`).
+  shift or day (`_hours_earlier_that_day`, `_earlier_stays_of_the_day`).
+- **Hooks of the same verdict**, each answered by `hr_attendance_late` where the
+  rows of the schedule are shifts:
+  `hr.employee._shift_running_at_the_start_of(day, calendar=None)` - the shift
+  over the midnight a day begins with, here `_night_shift_through`;
+  `_is_on_last_night(shift)` - is the stay of that shift, here a check-in before
+  its end; `_allowed_and_earlier_hours()` - the limit of an open stay and the
+  hours of the earlier ones; `_is_left_behind_by(moment)` - does an entry end
+  this open stay inside its limit, here never.
 - **`hr.employee._night_shift_through(self, day, calendar=None)`** - the one
   test for a shift that runs through the midnight a day begins with:
   `NightShift(begins, ends, work)` or `None`. Read from the schedule as it
@@ -1461,8 +1473,8 @@ re-credits them.
   only gets the mark. Writes with `no_validity_check`: the credited end stops at
   the next stay.
 - **`_settle_before_new_entry(self, moment)`** - the door's wrapper, called by
-  `hr.rfid.zone.person_entered`. Past the limit it settles the stay and returns
-  True, and the entry begins a new one. Runs with `from_event` (no zone list or
+  `hr.rfid.zone.person_entered`. Past the limit, or left behind by this entry
+  (`_is_left_behind_by`), it settles the stay and returns True, and the entry begins a new one. Runs with `from_event` (no zone list or
   anti-passback change), in a savepoint. `SETTLING_REFUSED` (data failures only)
   returns False and the passage stays "Already inside"; concurrency errors reach
   Odoo's retry, for which `hr_rfid/controllers/main.py` passes them on. The

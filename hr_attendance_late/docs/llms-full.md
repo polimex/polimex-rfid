@@ -289,8 +289,37 @@ also when nobody came for it. Two ranges that meet at midnight are one shift up
 to 12 hours together; longer, they are two shifts that follow one another
 (16:00-24:00 and 00:00-08:00). Whoever comes in during the night is counted on
 the shift whose beginning is nearer: at 05:50 on the morning one, at 01:00 on
-the night one. Whoever has been there for most of the night stays on it, also
+the night one. Where no other shift begins that day, they are on the night one at
+any hour of it. Whoever has been there for most of the night stays on it, also
 when they go out and come back.
+
+Whoever comes up to an hour before a shift that begins at midnight is early for
+it: in at 23:50 on Monday for 00:00-08:00 on Tuesday, the whole stay is
+Tuesday's - eight hours of ordinary work, ten minutes of early arrival. Whoever
+is still on the shift that ends at that midnight (16:00-24:00) and only badges
+again stays on it: when they were there for most of the time since they came.
+A forgotten badge is judged by the same day: who worked 00:00-08:00 on Monday and
+comes back at 23:50 has the whole of Tuesday's shift ahead, and Automatic
+Check-Out takes nothing off it for the hours of Monday. When that badge-out is
+forgotten, they are credited a working day from the entry and no more than the
+end of the shift they came for.
+
+Where the rows of the schedule are shifts, whoever works two of them in a row and
+badges out is paid for both. With Automatic Check-Out on, an entry for another
+day of work ends a stay nobody badged out of, once the shift the person came for
+and the one right after it are over by more than the tolerance: in at 23:50 on
+Monday, no badge-out, in again at 23:50 on Tuesday are two stays, and the first
+ends at 08:00 on Tuesday as a **Forgotten Badge**. Whoever stays for three shifts
+in a row and badges in again during the third gets a new stay from that badge.
+
+Whoever comes early for a shift is on it from that minute, also while the shift
+before it is still on: in at 21:50 for 22:00-06:00 after a morning shift, with
+no badge-out, they are credited until 06:00 and the morning takes nothing from
+it. Somebody in at 05:50 for 06:00-14:00, out at 10:00 and back at 10:30 has
+worked four hours and ten minutes of that shift already, and **Hours for a
+Forgotten Badge** counts them. Whoever comes so early that Automatic Check-Out
+closes the stay before the shift is over is credited a working day from the
+entry.
 
 Night work (22:00-06:00) is counted
 by the clock of the day worked, also when a winter day is recomputed in

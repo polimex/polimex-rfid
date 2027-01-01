@@ -2,7 +2,8 @@
 from odoo import api, fields, models
 from odoo.tools.intervals import Intervals
 from datetime import datetime, timedelta, time
-from itertools import pairwise
+from functools import wraps
+from itertools import pairwise, zip_longest
 from pytz import timezone, UTC
 import logging
 
@@ -18,6 +19,49 @@ _logger = logging.getLogger(__name__)
 # shift up to this many hours (22-24 and 0-6, 18-24 and 0-6); longer, they are
 # two shifts that follow one another (16-24 and 0-8).
 A_SHIFT_ON_TWO_ROWS_IS_UP_TO = 12
+
+# Whoever comes for a shift that begins at midnight badges the evening before.
+# Up to this long before midnight they are early for it; earlier, it is a stay
+# of the evening. An hour is what other systems give an early arrival.
+EARLY_FOR_MIDNIGHT = timedelta(minutes=60)
+
+# In the context: a stay is judged as the attendance of the doors judges it by
+# itself, by the day the clock showed when the person came in.
+JUDGED_BY_THE_CLOCK = "stay_judged_by_the_clock"
+
+# In the context: the answers already given while one question is worked out.
+ANSWERS_SO_FAR = "answers_about_stays_so_far"
+
+
+class Answers(dict):
+    """Told apart by identity: Odoo hashes and compares what a context holds."""
+
+    __hash__ = object.__hash__
+    __eq__ = object.__eq__
+    __ne__ = object.__ne__
+
+
+def asked_once(method):
+    """Answer the same question about a stay once while another is worked out.
+
+    Whose a stay is depends on the stays before it, and each of them is asked
+    about more than once: with every forgotten one that runs into the next
+    shift the questions would multiply. The answers live as long as the
+    outermost question and nothing is written meanwhile.
+    """
+    @wraps(method)
+    def answer(self, *args, **kwargs):
+        context = self.env.context
+        if ANSWERS_SO_FAR not in context:
+            self = self.with_context(**{ANSWERS_SO_FAR: Answers()})
+        answers = self.env.context[ANSWERS_SO_FAR]
+        question = (
+            method, self._ids, args, tuple(sorted(kwargs.items())), context.get(JUDGED_BY_THE_CLOCK))
+        if question not in answers:
+            answers[question] = method(self, *args, **kwargs)
+        return answers[question]
+
+    return answer
 
 
 class HrEmployee(models.Model):
@@ -132,6 +176,9 @@ class HrEmployee(models.Model):
         A floating calendar has no hours a night could be read from: there
         every day begins at midnight.
 
+        The schedule of the day lies between them. A stay may begin before it:
+        early for a shift from midnight (_is_early_for_midnight).
+
         :param for_date: date - a day of the person's own calendar
         :param calendar: the working calendar; the one in force for the person
                          that day when not given
@@ -160,15 +207,15 @@ class HrEmployee(models.Model):
         :return: NightShift, as hr.employee._night_shift_through, or None
         """
         self.ensure_one()
+        if self.env.context.get(JUDGED_BY_THE_CLOCK):
+            return super()._shift_running_at_the_start_of(day, calendar)
         evening = day - timedelta(days=1)
         calendar = calendar or self._calendar_in_force(evening)
         if not calendar.daily_ranges_are_shifts or calendar.flexible_hours:
             return self._night_shift_through(day, calendar)
         evening_begins, next_midnight = self._local_days_bounds(evening, day)
         midnight = self._local_days_bounds(day, day)[0]
-        rows = list(calendar._attendance_intervals_batch(
-            evening_begins, next_midnight, resources=self.resource_id,
-            tz=timezone(self._local_tz()))[self.resource_id.id])
+        rows = self._schedule_rows(calendar, evening_begins, next_midnight)
         before = [row for row in rows if row[0] < midnight and reaches_midnight(row[1], midnight)]
         after = [row for row in rows if row[0] == midnight and not reaches_midnight(row[1], next_midnight)]
         if not before or not after:
@@ -178,8 +225,238 @@ class HrEmployee(models.Model):
             return None
         return NightShift(night[0][0], night[1][1], night)
 
-    def _working_day_of(self, moment):
+    def _shifts_of_the_day(self, day):
+        """The rows of the schedule in force on a day, with no day off taken out.
+
+        :return: list of core's intervals in the person's own zone, in order;
+                 empty where the hours are flexible
+        """
+        self.ensure_one()
+        calendar = self._calendar_in_force(day)
+        if not calendar or calendar.flexible_hours:
+            return []
+        return self._schedule_rows(calendar, *self._local_days_bounds(day, day))
+
+    def _shifts_of_the_working_day(self, day):
+        """The rows of a day of the daily figures as shifts, a night one whole.
+
+        :return: [(begins, ends)] - naive UTC, in order
+        """
+        self.ensure_one()
+        last_night = self._shift_running_at_the_start_of(day)
+        tonight = self._shift_running_at_the_start_of(day + timedelta(days=1))
+        midnight = self._local_days_bounds(day, day)[1]
+        shifts = [
+            (row[0], midnight if reaches_midnight(row[1], midnight) else row[1])
+            for row in self._shifts_of_the_day(day)
+            if (not last_night or row[0] >= last_night.ends)
+            and (not tonight or row[0] < tonight.begins)
+        ]
+        if tonight:
+            # Also where the schedule changed that day, and the shift before
+            # it runs past the beginning of this one.
+            shifts.append((tonight.begins, tonight.ends))
+        return [tuple(edge.astimezone(UTC).replace(tzinfo=None) for edge in shift) for shift in shifts]
+
+    @asked_once
+    def _shift_come_for(self, check_in):
+        """The shift a stay that began at a moment is for.
+
+        As the day of it is chosen (_working_day_of): the one that was on,
+        unless the next begins nearer and they were not there for most of it.
+
+        :param check_in: naive UTC datetime
+        :return: (begins, ends) - naive UTC; None when no shift of the day lay
+                 ahead, or the rows of the schedule are not shifts
+        """
+        self.ensure_one()
+        day = self._working_day_of(check_in)
+        if not self._calendar_in_force(day).daily_ranges_are_shifts:
+            return None
+        shifts = self._shifts_of_the_working_day(day)
+        for (begins, ends), following in zip_longest(shifts, shifts[1:]):
+            if check_in >= ends:
+                continue
+            if following and following[0] - check_in < check_in - begins:
+                stays = self._stays_since(begins, check_in)
+                if not self._was_there_most(stays, begins, check_in):
+                    continue
+                if self._shift_come_for(stays[-1].check_in) == following:
+                    # Already here for the next one, only badging again.
+                    continue
+            return begins, ends
+        return None
+
+    def _is_the_shift_come_for(self, check_in, shift):
+        """Whether that is the shift a stay that began at a moment is for.
+
+        :param shift: NightShift
+        """
+        come_for = self._shift_come_for(check_in)
+        return bool(come_for) and come_for[0] == shift.begins.astimezone(UTC).replace(tzinfo=None)
+
+    def _there_at_the_latest(self, check_in):
+        """Until when whoever came at a moment may still be at work.
+
+        People work two shifts in a row and badge out after the second, so the
+        shift they came for and, where it goes on, the one after it. A pause
+        within the company's tolerance is no pause. The next day's schedule may
+        be another one, and its first row is what they stay on for all the same.
+
+        :return: naive UTC datetime; None when they came for no shift
+        """
+        self.ensure_one()
+        shift = self._shift_come_for(check_in)
+        if not shift:
+            return None
+        day = self._working_day_of(check_in)
+        ahead = self._shifts_of_the_working_day(day) + self._shifts_of_the_working_day(day + timedelta(days=1))
+        pause = timedelta(hours=self.company_id.auto_check_out_tolerance)
+        return next((ends for begins, ends in ahead if shift[1] <= begins <= shift[1] + pause), shift[1])
+
+    def _shift_before_the_one_from_midnight(self, day):
+        """Where one shift ends and another begins at the midnight after a day.
+
+        Not where a night shift runs through that midnight, nor where the work
+        never stops: there no shift begins at it. Read from the schedule as it
+        stands, each side from the one in force on its own day; a holiday
+        takes no shift out of it.
+
+        :param day: date - the day that ends with the midnight
+        :return: (began, midnight) - naive UTC datetimes: the beginning of the
+                 shift that ends at that midnight, the midnight itself when
+                 none does. None when no shift begins at it.
+        """
+        self.ensure_one()
+        tomorrow = day + timedelta(days=1)
+        calendar = self._calendar_in_force(tomorrow)
+        # Most schedules have no such row: the answer without a query.
+        if not any(
+                not row.hour_from and row.dayofweek == str(tomorrow.weekday())
+                for row in calendar.attendance_ids):
+            return None
+        if self._shift_running_at_the_start_of(tomorrow):
+            return None
+        day_begins, midnight = self._local_days_bounds(day, day)
+        if not any(row[0] == midnight for row in self._shifts_of_the_day(tomorrow)):
+            return None
+        began = midnight
+        evening = [row for row in self._shifts_of_the_day(day) if reaches_midnight(row[1], midnight)]
+        if evening:
+            began = evening[-1][0]
+            # The same schedule with work on both sides and no night: it goes on
+            # since the midnight before or until the next one.
+            never_stops = not calendar.daily_ranges_are_shifts and calendar == self._calendar_in_force(day)
+            if began == day_begins or never_stops:
+                return None
+        return tuple(edge.astimezone(UTC).replace(tzinfo=None) for edge in (began, midnight))
+
+    def _is_early_for_midnight(self, moment, day):
+        """Whether a stay that began late on a day is for the shift from midnight.
+
+        Not for whoever is still on the shift that ends at that midnight
+        (_was_there_most) and only badges again.
+
+        :param moment: naive UTC datetime
+        :param day: the person's own day of that moment
+        """
+        self.ensure_one()
+        if self._local_days_window(day, day)[1] - moment > EARLY_FOR_MIDNIGHT:
+            return False
+        shifts = self._shift_before_the_one_from_midnight(day)
+        if not shifts:
+            return False
+        began, midnight = shifts
+        if began == midnight:
+            return True
+        stays = self._stays_since(began, moment, still_here=True)
+        if stays and self._working_day_of(stays[-1].check_in) > day:
+            # Already here for the shift from midnight, only badging again.
+            return True
+        return not self._was_there_most(stays, began, moment)
+
+    def _stays_since(self, began, moment, still_here=False):
+        """The person's stays that reach into the time from `began` to `moment`.
+
+        :param began: naive UTC datetime
+        :param moment: naive UTC datetime; a stay begun at it or later is none
+        :param still_here: also those with no exit yet
+        :return: hr.attendance in the order they began
+        """
+        self.ensure_one()
+        left = [("check_out", ">", began)]
+        if still_here:
+            left = ["|", ("check_out", "=", False), *left]
+        return self.env["hr.attendance"].search(
+            [
+                ("employee_id", "=", self.id),
+                *self.env["hr.attendance"]._of_a_person_domain(),
+                ("check_in", "<", moment),
+                *left,
+            ],
+            order="check_in",
+        )
+
+    @api.model
+    def _was_there_most(self, stays, began, moment):
+        """Whether these stays fill most of a shift since the person came on it.
+
+        A badge-out that never happened is no time at work: such a stay lasts
+        as long as the daily figures count it, or not at all
+        (hr.attendance._measured_until).
+
+        :param stays: _stays_since, of the same two moments
+        :param began: naive UTC datetime, the beginning of the shift
+        :param moment: naive UTC datetime until which it is asked; a stay with
+                       no exit yet lasts until it, or until nobody would still
+                       be at work (_there_at_the_latest)
+        """
+        there = []
+        for stay in stays:
+            until = min(stay.check_out or moment, moment)
+            # A stay begun and over within the shift cannot have outlasted a
+            # day. Asking about such a one would ask about each before it
+            # again: twice the questions with every stay of a night.
+            if stay.forgotten_badge or stay.check_in < began:
+                until = stay._measured_until(until)[0]
+            if until and not stay.check_out:
+                until = min(until, self._there_at_the_latest(stay.check_in) or until)
+            if until and until > began:
+                there.append((max(stay.check_in, began), until))
+        if not there:
+            return False
+        was_there = sum((until - since for since, until in there), timedelta())
+        return was_there * 2 > moment - there[0][0]
+
+    def _day_of_a_stay(self, check_in):
+        """The day of the daily figures, for whoever judges or exports a stay."""
+        if self.env.context.get(JUDGED_BY_THE_CLOCK):
+            return super()._day_of_a_stay(check_in)
+        return self._working_day_of(check_in)
+
+    def _only_of_the_working_day(self, stays, day, surely=lambda stay: False):
+        """Those of these stays that are of one day of the daily figures.
+
+        Whose a stay in a night is depends on the one before it, so each
+        answer is kept for the next: all of a night cost as many questions as
+        there are stays in it.
+
+        :param stays: hr.attendance of this person
+        :param surely: a stay that is of the day without asking
+        """
+        self.ensure_one()
+        if ANSWERS_SO_FAR not in self.env.context:
+            self = self.with_context(**{ANSWERS_SO_FAR: Answers()})
+        return stays.sorted("check_in").filtered(
+            lambda stay: surely(stay) or self._working_day_of(stay.check_in) == day)
+
+    @asked_once
+    def _working_day_of(self, moment, leaving=False):
         """The day of the daily figures a stay that began at a moment belongs to.
+
+        The person's own day - except inside last evening's night shift, which
+        is of the evening it began, and shortly before a shift that begins at
+        midnight, which is of the next day (_is_early_for_midnight).
 
         Where every row of the schedule is a shift, the next one may begin as
         the night one ends. Whoever has been there for most of the night since
@@ -187,32 +464,33 @@ class HrEmployee(models.Model):
         is nearer - ten minutes before the morning one is early for it.
 
         :param moment: naive UTC datetime
+        :param leaving: the moment is the end of a stay, and nobody leaves
+                        early for the next shift
         :return: date
         """
         self.ensure_one()
         day = self._local_day(moment)
         night = self._shift_running_at_the_start_of(day)
         if not night or moment >= night.ends.astimezone(UTC).replace(tzinfo=None):
+            if not leaving and self._is_early_for_midnight(moment, day):
+                return day + timedelta(days=1)
             return day
         evening = day - timedelta(days=1)
         if not self._calendar_in_force(evening).daily_ranges_are_shifts:
             return evening
-        begins, ends = (edge.astimezone(UTC).replace(tzinfo=None) for edge in night[:2])
-        stays = self.env['hr.attendance'].search([
-            ('employee_id', '=', self.id), *self.env['hr.attendance']._of_a_person_domain(),
-            ('check_in', '<', moment), ('check_out', '>', begins),
-        ], order='check_in')
+        begins = night.begins.astimezone(UTC).replace(tzinfo=None)
+        stays = self._stays_since(begins, moment)
         if stays:
             last = stays[-1].check_in
             if self._local_day(last) == day and self._working_day_of(last) == day:
                 # Already here for the morning, only badging again.
                 return day
-            came = max(begins, stays[0].check_in)
-            there = sum(
-                (min(stay.check_out, moment) - max(stay.check_in, begins) for stay in stays), timedelta())
-            if there * 2 > moment - came:
+            if self._was_there_most(stays, begins, moment):
                 return evening
-        return day if ends - moment < moment - begins else evening
+        # Nearer than the beginning of the night is the next shift of the day,
+        # where there is one.
+        later = [row[0] for row in self._shifts_of_the_day(day) if row[0] >= night.ends]
+        return day if later and later[0] - UTC.localize(moment) < moment - begins else evening
 
     def _stays_of_working_day(self, for_date, working_day=None):
         """The attendances a row of the daily figures is made of, in order.
@@ -222,14 +500,18 @@ class HrEmployee(models.Model):
         self.ensure_one()
         opens, closes, _night = working_day or self._working_day(for_date)
         midnight, next_midnight = self._local_days_window(for_date, for_date)
-        return self.env['hr.attendance'].search([
-            ('employee_id', '=', self.id),
-            *self.env['hr.attendance']._of_a_person_domain(),
-            ('check_in', '>=', midnight),
-            ('check_in', '<', closes),
-        ], order='check_in').filtered(
-            lambda stay: opens <= stay.check_in < next_midnight
-            or self._working_day_of(stay.check_in) == for_date)
+        # Shortly before either midnight a stay may be of the shift from it.
+        stays = self.env["hr.attendance"].search(
+            [
+                ("employee_id", "=", self.id),
+                *self.env["hr.attendance"]._of_a_person_domain(),
+                ("check_in", ">=", midnight - EARLY_FOR_MIDNIGHT),
+                ("check_in", "<", closes),
+            ],
+            order="check_in",
+        )
+        return self._only_of_the_working_day(
+            stays, for_date, lambda stay: opens <= stay.check_in < next_midnight - EARLY_FOR_MIDNIGHT)
 
     def _get_scheduled_work_ranges(self, calendar, for_date, tz, owed=False, working_day=None):
         """Scheduled work ranges of one working day, as sorted naive-UTC
@@ -461,12 +743,9 @@ class HrEmployee(models.Model):
                     # hand this day the hours such a record carries - and where
                     # the company counts nothing for a forgotten badge, the day
                     # gets nothing, which is the point of that setting.
-                    never_badged_out = att.forgotten_badge or att.stay_is_not_credible()
-                    if never_badged_out:
-                        settled = att._settled_check_out()
-                        if not settled:
-                            continue
-                        check_out = min(check_out, settled)
+                    check_out, never_badged_out = att._measured_until(check_out)
+                    if not check_out:
+                        continue
                     attendance_ranges.append((check_in, check_out))
                     # Nor overtime for what the system estimated: such a stay
                     # earns nothing past the end of the schedule the person

@@ -197,6 +197,46 @@ class HrEmployee(models.Model):
         return (tz.localize(datetime.combine(from_date, time.min)),
                 tz.localize(datetime.combine(to_date + timedelta(days=1), time.min)))
 
+    def _day_of_a_stay(self, check_in):
+        """The day whose schedule a stay is judged by, and whose work it is.
+
+        The day the clock showed when the person came in. A module that files
+        some stays under another day answers here (hr_attendance_late: in at
+        23:50 for a shift from midnight is of the next one), so that the
+        verdict on a stay, its credit and the export to payroll follow it.
+        A stay begun after midnight on last evening's shift is recognized
+        whichever of the two days is answered (hr.attendance._night_shift).
+
+        On a schedule with no work up to midnight the answer has to depend on
+        the schedule, the weekday and the clock alone: the check of a whole
+        history asks once for all such entries (limits_of_days).
+
+        :param check_in: naive UTC datetime
+        :return: date - a day of the person's own calendar
+        """
+        self.ensure_one()
+        return self._local_day(check_in)
+
+    def _schedule_rows(self, calendar, begins, ends, lunch=False):
+        """The rows of a schedule in a stretch of this person's time.
+
+        As the schedule stands: no holiday and no leave taken out.
+
+        :param begins: zone-aware, as _local_days_bounds gives it; `ends` too
+        :param lunch: the breaks the schedule declares instead of the work
+        :return: [(start, stop, records)] - core's intervals, in order
+        """
+        self.ensure_one()
+        return list(
+            calendar._attendance_intervals_batch(
+                begins,
+                ends,
+                resources=self.resource_id,
+                tz=timezone(self._local_tz()),
+                lunch=lunch,
+            )[self.resource_id.id]
+        )
+
     def _calendar_in_force(self, day):
         """The working schedule this person is on that day, as core chooses it.
 
@@ -235,10 +275,9 @@ class HrEmployee(models.Model):
         evening_begins, next_midnight = self._local_days_bounds(evening, day)
         midnight = self._local_days_bounds(day, day)[0]
         work, breaks = (
-            list(calendar._attendance_intervals_batch(
-                evening_begins, next_midnight, resources=self.resource_id,
-                tz=timezone(self._local_tz()), lunch=lunch)[self.resource_id.id])
-            for lunch in (False, True))
+            self._schedule_rows(calendar, evening_begins, next_midnight, lunch=lunch)
+            for lunch in (False, True)
+        )
         begins = work_goes_on_since(
             [row for row in work if row[0] < midnight], midnight,
             [row for row in breaks if row[0] < midnight])
@@ -249,6 +288,17 @@ class HrEmployee(models.Model):
                 or reaches_midnight(ends, next_midnight)):
             return None
         return NightShift(begins, ends, [row for row in work if begins <= row[0] and row[1] <= ends])
+
+    def _shift_running_at_the_start_of(self, day, calendar=None):
+        """The shift over the midnight a day begins with, as stays are judged by it.
+
+        A module that knows more nights than the clock shows answers here,
+        and answers _day_of_a_stay by the same ones (hr_attendance_late).
+
+        :return: NightShift or None - _night_shift_through
+        """
+        self.ensure_one()
+        return self._night_shift_through(day, calendar)
 
     def _ordinary_shift_hours(self, calendar):
         """How long an ordinary day of work is on this calendar, in hours.
@@ -261,7 +311,7 @@ class HrEmployee(models.Model):
         """
         self.ensure_one()
         average = calendar.hours_per_day or 0.0
-        if calendar.flexible_hours or not calendar._works_until_midnight():
+        if not calendar or calendar.flexible_hours or not calendar._works_until_midnight():
             return average
         monday = self._local_day(fields.Datetime.now())
         monday -= timedelta(days=monday.weekday())
@@ -270,9 +320,7 @@ class HrEmployee(models.Model):
         # Two weeks, for the calendars that alternate them.
         for day in (monday + timedelta(days=n) for n in range(14)):
             day_begins, day_ends = self._local_days_bounds(day, day)
-            rows = calendar._attendance_intervals_batch(
-                day_begins, day_ends, resources=self.resource_id,
-                tz=timezone(self._local_tz()))[self.resource_id.id]
+            rows = self._schedule_rows(calendar, day_begins, day_ends)
             last_night = self._night_shift_through(day, calendar)
             over_midnight |= bool(last_night)
             # By the clock of the schedule: the night the clocks change in is no shorter.
@@ -457,17 +505,19 @@ class HrEmployee(models.Model):
             read += len(passages)
 
     def _outlived_its_day(self, check_in, moment, limits):
-        """hr.attendance.stay_is_not_credible, for an open stay with no record yet.
+        """hr.attendance._settle_before_new_entry's question, for an open stay
+        with no record yet.
 
-        :param limits: {check_in: (allowed hours, earlier hours)}, kept by the
-                       caller for the length of the replay
+        :param limits: {check_in: (the stay, allowed hours, earlier hours)},
+                       kept by the caller for the length of the replay
         """
         self.ensure_one()
         if check_in not in limits:
             stay = self.env['hr.attendance'].new({'employee_id': self.id, 'check_in': check_in})
-            limits[check_in] = (stay._max_allowed_stay_hours(), stay._hours_earlier_that_day())
-        allowed, earlier = limits[check_in]
-        return stay_outlasts(check_in, moment, allowed, earlier)
+            limits[check_in] = (stay, *stay._allowed_and_earlier_hours())
+        stay, allowed, earlier = limits[check_in]
+        return (stay_outlasts(check_in, moment, allowed, earlier)
+                or stay._at_new_entry(moment)._is_left_behind_by(moment))
 
     def _who_follows_the_passages(self, event_ids, ctx, period_end):
         """Which of the doors of a rebuild actually follow THIS person.

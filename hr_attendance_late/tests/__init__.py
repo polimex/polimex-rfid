@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from . import common
 from . import test_attendance_calculation
 from . import test_attendance_auto_close
@@ -16,5 +15,9 @@ from . import test_who_sees_the_daily_figures
 from . import test_extra_is_deleted_by_its_company
 from . import test_night_overtime
 from . import test_a_night_shift_is_one_day
+from . import test_early_for_a_shift_from_midnight
+from . import test_a_forgotten_badge_before_midnight
+from . import test_a_badged_exit_is_paid_whole
+from . import test_a_shift_begins_before_its_hour
 from . import test_a_part_of_the_day_off_is_not_lateness
 from . import test_time_off_decided_afterwards_measures_the_day_again

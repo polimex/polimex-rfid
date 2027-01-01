@@ -150,8 +150,11 @@ overrides:
   this number (call ``super()``).
 
 The rows come from ``_rows_passes`` and ``_rows_attendance`` (one row per
-person and local day, of the people of the export's company, including those
-who left; a day nobody came has no row). A pass belongs to the company of its
+person and day of work, of the people of the export's company, including those
+who left; a day nobody came has no row). The day is the local day of the
+arrival; with ``hr_attendance_late`` installed it is the day of the daily
+figures, so an arrival at 23:50 for a shift from midnight is in the row of the
+next day. A pass belongs to the company of its
 door (the company of the reader's controller, or of the module a barcode reader
 is on, as the RFID set scopes its events), whichever company employs the
 person; its way, in or out, is ``_direction()`` of the event - the reader's

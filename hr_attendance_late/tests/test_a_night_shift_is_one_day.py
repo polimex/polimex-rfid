@@ -379,6 +379,48 @@ class TestANightShiftIsOneDay(TransactionCase):
         self.assertEqual(week[1].actual_work_time, 0)
         self.assertAlmostEqual(week[2].actual_work_time, 8.0, 2)
 
+    def test_very_late_where_nothing_but_the_night_is_planned(self):
+        """In at ten past two: late for last evening, also before a free day."""
+        self.calendar.daily_ranges_are_shifts = True
+        for day in (1, 5):
+            self._stay(self._at(day, 2, 10), self._at(day, 6))
+
+        week = self._week()
+
+        self.assertEqual(sorted(week), [0, 1, 2, 3, 4])
+        for day in (0, 4):
+            self.assertAlmostEqual(week[day].late_time, 4 + 10 / 60, 2)
+            self.assertAlmostEqual(week[day].actual_work_time, 3 + 50 / 60, 2)
+            self.assertEqual(week[day].extra_time, 0)
+
+    def test_a_row_an_earlier_version_left_goes_with_the_correction(self):
+        """Saturday held the end of Friday's night as extra work."""
+        self.calendar.daily_ranges_are_shifts = True
+        stay = self._stay(self._at(5, 2, 10), self._at(5, 6))
+        self.env["hr.attendance.extra"].create(
+            {
+                "employee_id": self.guard.id,
+                "for_date": MONDAY + timedelta(days=5),
+                "extra_time": 3.83,
+            }
+        )
+
+        stay.check_out = self._at(5, 5, 50)
+
+        rows = self.env["hr.attendance.extra"].search(
+            [("employee_id", "=", self.guard.id)]
+        )
+        self.assertEqual(rows.mapped("for_date"), [MONDAY + timedelta(days=4)])
+
+    def test_between_the_night_and_a_later_shift_the_nearer_one_counts(self):
+        """The night until six, the day from eight: at 02:30 the night, at 03:30 the day."""
+        self._three_shifts((0, 6), (8, 16), (22, 24))
+        for minute, day in (((2, 30), 0), ((3, 30), 1)):
+            self.assertEqual(
+                self.guard._working_day_of(self._at(1, *minute)),
+                MONDAY + timedelta(days=day),
+            )
+
     def test_called_in_on_the_day_the_last_night_ends(self):
         self.calendar.daily_ranges_are_shifts = True
         self._stay(self._at(4, 22), self._at(5, 6))

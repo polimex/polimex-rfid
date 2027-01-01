@@ -763,7 +763,13 @@ class HrRfidPayrollExport(models.Model):
         return rows
 
     def _rows_attendance(self, date_from, date_to):
-        """One row per person and local day: first arrival, last departure, hours."""
+        """One row per person and day of work: first arrival, last departure, hours.
+
+        The day is the one the attendance of the set gives the stay
+        (hr.employee._day_of_a_stay): the local day of the check-in, or the day
+        of the daily figures where they are installed. The arrival may then
+        carry the date before it - in at 23:50 for a shift from midnight.
+        """
         self.ensure_one()
         start, end = self._query_window(date_from, date_to)
         attendances = (
@@ -785,17 +791,22 @@ class HrRfidPayrollExport(models.Model):
             employee = attendance.employee_id
             tz = self._employee_tz(employee)
             check_in = self._to_local(attendance.check_in, tz)
-            if not date_from <= check_in.date() <= date_to:
+            # As everybody else asks it: an archived version of the contract is
+            # no schedule of theirs.
+            day = employee.with_context(active_test=True)._day_of_a_stay(
+                attendance.check_in
+            )
+            if not date_from <= day <= date_to:
                 continue
             check_out = attendance.check_out and self._to_local(
                 attendance.check_out, tz
             )
-            row = days.get((employee.id, check_in.date()))
+            row = days.get((employee.id, day))
             if row is None:
-                days[(employee.id, check_in.date())] = {
+                days[(employee.id, day)] = {
                     "employee": employee,
                     "card": None,
-                    "day": check_in.date(),
+                    "day": day,
                     "check_in": check_in,
                     "check_out": check_out,
                     "worked_hours": attendance.worked_hours,

@@ -22,3 +22,5 @@ from . import test_a_missed_day_is_no_stay
 from . import test_the_check_asks_each_kind_of_day_once
 from . import test_a_passage_does_not_repeat_a_refusal
 from . import test_what_a_passage_did_to_the_attendance
+from . import test_the_filter_of_today
+from . import test_a_person_without_a_schedule
