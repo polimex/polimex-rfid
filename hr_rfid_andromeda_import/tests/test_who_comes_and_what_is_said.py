@@ -15,6 +15,8 @@ from odoo.exceptions import AccessError
 from odoo.tests import Form, HttpCase, TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
+from odoo.addons.hr_rfid.tests.common import read_english
+
 START, END = datetime(2027, 3, 1, 8, 0), datetime(2027, 9, 1, 18, 0)
 GATE = 7
 
@@ -563,6 +565,11 @@ class TestWhoComesAndWhatIsSaid(OldAndromedaCase, TransactionCase):
 
 @tagged("post_install", "-at_install", "andromeda_import")
 class TestTheOperatorReadsWhatWasDone(OldAndromedaCase, HttpCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        read_english(cls.env)
+
     def _bring_them(self):
         self.env["hr.department"].create({"name": "Office"})
         self._the_old_system(ANNA)

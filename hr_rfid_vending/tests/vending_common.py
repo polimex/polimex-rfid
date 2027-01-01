@@ -13,7 +13,7 @@ from odoo.sql_db import db_connect
 from odoo.tests.common import TransactionCase, new_test_user
 from odoo.tools import float_compare
 
-from odoo.addons.hr_rfid.tests.common import create_controller
+from odoo.addons.hr_rfid.tests.common import create_controller, read_english
 
 
 def fc(a, b):
@@ -308,7 +308,7 @@ class TwoTransactions:
     def _a_transaction(self):
         cursor = db_connect(self.env.cr.dbname).cursor()
         self.addCleanup(cursor.close)
-        return self.env(cr=cursor)
+        return self.env(cr=cursor, context=dict(self.env.context, lang="en_US"))
 
     def _forget_the_person(self, buyer):
         # Core makes a contact for every employee and leaves it behind.
@@ -329,12 +329,14 @@ class VendingMoneyCase(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        read_english(cls.env)
         take_everyone_off_auto_refill(cls.env)
         cls.euro = cls.env.ref("base.EUR")
         cls.euro.active = True
         cls.company = cls.env["res.company"].create(
             {"name": "Vending Money", "currency_id": cls.euro.id}
         )
+        cls.company.partner_id.lang = "en_US"
         cls.env.user.company_ids += cls.company
         cls.env = cls.env(
             context=dict(
@@ -348,6 +350,7 @@ class VendingMoneyCase(TransactionCase):
         cls.operator = new_test_user(
             cls.env,
             login="vending_money_operator",
+            lang="en_US",
             groups="base.group_user,hr.group_hr_user,"
             "hr_rfid.hr_rfid_group_officer,hr_rfid_vending.group_operator",
             company_id=cls.company.id,

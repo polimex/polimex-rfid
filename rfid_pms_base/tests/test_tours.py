@@ -5,6 +5,8 @@ from datetime import timedelta
 from odoo import fields
 from odoo.tests import HttpCase, tagged
 
+from odoo.addons.hr_rfid.tests.common import read_english
+
 
 @tagged("post_install", "-at_install", "rfid_pms", "rfid_pms_tour")
 class TestRfidPmsRoomTours(HttpCase):
@@ -15,6 +17,7 @@ class TestRfidPmsRoomTours(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        read_english(cls.env)
         cls.company = cls.env.company
         cls.access_group_src = cls.env["hr.rfid.access.group"].create({
             "name": "TourAG-Src",

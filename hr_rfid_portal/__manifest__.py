@@ -10,7 +10,7 @@
     'license': 'AGPL-3',
 
     'category': "Generic Modules/Property Management System",
-    'version': '19.0.0.1.7',
+    'version': '19.0.0.1.8',
 
     'depends': ['hr_rfid', 'portal'],
 

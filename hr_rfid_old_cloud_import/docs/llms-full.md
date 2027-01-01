@@ -2,7 +2,7 @@
 id: hr_rfid_old_cloud_import
 title: RFID Polimex Old Cloud Import
 module: hr_rfid_old_cloud_import
-module_version: 19.0.1.3.3
+module_version: 19.0.1.3.4
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Import access control data from my.polimex.online and schoolsafety.online
 last_updated: '2027-01-01'
-source_digest: sha256:daa970323d45fd3fc76359ebc9eb16a84305236e4e2523c74691429ab12663fa
+source_digest: sha256:e5c4e4c9838b2df963b2fb01fb9ec54981e952d4879b15b82000b56fcc758335
 depends:
 - hr_rfid
 entities:
@@ -64,7 +64,7 @@ chunking:
 ---
 
 
-# RFID Polimex Old Cloud Import - `hr_rfid_old_cloud_import` v19.0.1.3.3
+# RFID Polimex Old Cloud Import - `hr_rfid_old_cloud_import` v19.0.1.3.4
 
 Import access control data from my.polimex.online and schoolsafety.online
 
@@ -76,7 +76,7 @@ Import access control data from my.polimex.online and schoolsafety.online
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_old_cloud_import`
-- **Version**: `19.0.1.3.3`
+- **Version**: `19.0.1.3.4`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex
@@ -105,6 +105,16 @@ People of a customer who are in no department there get a department with the na
 of the customer. An employee with no department at all comes with the cards but
 without access. After every import a message says how many people were imported
 and how many came without access.
+
+#### Configuration
+
+Nothing has to be set up after the module is installed: everything the import
+asks for is chosen in its own windows, each time it is run.
+
+- In the first window: the cloud, the access token, and whether people come as
+  employees or as contacts.
+- In the second window: the department for employees who have none in the old
+  cloud, and the company for contacts.
 
 #### Usage
 
@@ -503,6 +513,6 @@ Commit `f2078ff86c` (2026-05-14): [FIX] hr_rfid_old_cloud_import: smoke test mus
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_old_cloud_import`
-- Source digest: `sha256:daa970323d45fd3fc76359ebc9eb16a84305236e4e2523c74691429ab12663fa`
-- Generated at: `2027-01-01T17:34:22+00:00`
+- Source digest: `sha256:e5c4e4c9838b2df963b2fb01fb9ec54981e952d4879b15b82000b56fcc758335`
+- Generated at: `2027-01-01T18:50:52+00:00`
 - Generator: `polimex_module_knowledge`

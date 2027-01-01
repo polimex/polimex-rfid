@@ -30,10 +30,7 @@ class BarcodeCase(RFIDHttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        # The tests read English, whatever the language of the database.
-        cls.env["res.lang"]._activate_lang("en_US")
         cls.company = cls.env.company
-        cls.company.partner_id.lang = "en_US"
         cls.module = cls._a_module(str(SERIAL), KEY)
         cls.Scan = cls.env["hr.rfid.barcode.scan"]
         cls.Exchange = cls.env["hr.rfid.barcode.exchange"]

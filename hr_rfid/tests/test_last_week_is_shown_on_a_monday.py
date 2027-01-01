@@ -10,6 +10,7 @@ from datetime import timedelta
 from odoo import fields
 from odoo.tests.common import HttpCase, TransactionCase, new_test_user, tagged
 
+from odoo.addons.hr_rfid.tests.common import read_english
 from odoo.addons.hr_rfid.tests.weeks import (
     LAST_WEEK,
     THIS_WEEK,
@@ -108,6 +109,7 @@ class TestAnEventIsInEveryPeriodItWentOnIn(TransactionCase):
 class TestACardIsLookedForByTheHour(HttpCase):
     def test_a_guard_looks_for_the_cards_that_are_over(self):
         """The hour is the one of the guard: far from UTC, where the day differs."""
+        read_english(self.env)
         new_test_user(
             self.env,
             "card_guard",

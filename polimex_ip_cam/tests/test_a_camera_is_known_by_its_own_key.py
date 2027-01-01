@@ -22,6 +22,7 @@ from odoo import fields
 from odoo.exceptions import AccessError
 from odoo.tests.common import HttpCase, TransactionCase, new_test_user, tagged
 
+from odoo.addons.hr_rfid.tests.common import read_english
 from odoo.addons.polimex_ip_cam.helpers.camera_api import HikvisionCamera
 
 SERIAL = "KEYSUB0001"
@@ -301,6 +302,7 @@ class TestWhatACameraSendsIsAccepted(HttpCase):
 
     def setUp(self):
         super().setUp()
+        read_english(self.env)
         self.camera = new_camera(self.env)
 
     def _plate(self, plate, key=None, serial=SERIAL):

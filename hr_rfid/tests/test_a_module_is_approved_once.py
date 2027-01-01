@@ -20,6 +20,7 @@ from odoo.tools import mute_logger
 from odoo.tools.safe_eval import safe_eval
 
 from odoo.addons.hr_rfid.models import hr_rfid_webstack_ws
+from odoo.addons.hr_rfid.tests.common import read_english
 from odoo.addons.hr_rfid.tests.ws_common import RealTimeModule
 from odoo.addons.polimex_ws.lib import signing
 from odoo.addons.polimex_ws.models.ws_mixin import BYE, SYNC
@@ -31,6 +32,7 @@ SERIAL = "470010"
 class TestAModuleIsApprovedOnce(TransactionCase):
     def setUp(self):
         super().setUp()
+        read_english(self.env)
         self.module = self.env["hr.rfid.webstack"].create(
             {
                 "name": "Approval WS",

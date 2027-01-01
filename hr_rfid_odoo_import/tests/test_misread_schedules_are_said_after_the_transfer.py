@@ -6,12 +6,19 @@ controller described itself before it had any groups here.
 
 from odoo.tests.common import TransactionCase, tagged
 
+from odoo.addons.hr_rfid.tests.common import read_english
+
 from ..models.importers.access_importer import DoorRelFinisher
 from .test_company_scope import _FakeSource
 
 
 @tagged("post_install", "-at_install", "rfid_odoo_import", "rfid_card_schedule")
 class TestMisreadSchedulesAreSaidAfterTheTransfer(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        read_english(cls.env)
+
     def _said_after_the_transfer(self, number, sw_version, schedule_number):
         module = self.env["hr.rfid.webstack"].create(
             {

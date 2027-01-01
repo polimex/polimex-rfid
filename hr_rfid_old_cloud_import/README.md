@@ -17,6 +17,16 @@ of the customer. An employee with no department at all comes with the cards but
 without access. After every import a message says how many people were imported
 and how many came without access.
 
+# Configuration
+
+Nothing has to be set up after the module is installed: everything the import
+asks for is chosen in its own windows, each time it is run.
+
+- In the first window: the cloud, the access token, and whether people come as
+  employees or as contacts.
+- In the second window: the department for employees who have none in the old
+  cloud, and the company for contacts.
+
 # Usage
 
 1. Switch on the developer mode (the menu is shown only there).

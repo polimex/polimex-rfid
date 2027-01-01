@@ -27,7 +27,7 @@ class TestSomebodyIsToldOfWaitingPlates(WaitingCase):
             self.env,
             login=login,
             groups=group,
-            **{"company_id": self.env.company.id, **vals},
+            **{"company_id": self.env.company.id, "lang": "en_US", **vals},
         )
 
     def _stop_a_plate(self, **device):

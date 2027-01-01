@@ -13,6 +13,8 @@ import json
 
 from odoo.tests.common import HttpCase, tagged
 
+from .common import read_english
+
 NO_CARD = "0000000000"
 ALL_DOORS = 15
 SWITCHED_ON = 64
@@ -22,6 +24,10 @@ SWITCHED_ON = 64
 class TestDoorsOpenedWithoutACard(HttpCase):
     # The endpoint writes records; HttpCase is read-only by default from 18.
     _registry_readonly_enabled = False
+
+    def setUp(self):
+        super().setUp()
+        read_english(self.env)
 
     def _controller(self, hw_version, sw_version):
         module = self.env["hr.rfid.webstack"].create(

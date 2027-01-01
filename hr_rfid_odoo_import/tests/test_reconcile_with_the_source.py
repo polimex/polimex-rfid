@@ -37,6 +37,8 @@ from datetime import datetime
 
 from odoo.tests.common import TransactionCase, tagged
 
+from odoo.addons.hr_rfid.tests.common import read_english
+
 from ..models.importers.consistency_importer import ConsistencyImporter
 from ..models.importers.phase import registry
 from ..models.importers.reconcile_importer import (
@@ -235,6 +237,7 @@ class TestReconcileWithTheSource(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        read_english(cls.env)
         cls.tenant = cls.env['res.company'].create({'name': 'Наемател А (пренос)'})
         cls.other = cls.env['res.company'].create({'name': 'Наемател Б (пренос)'})
         #: 101 и 202 са двата наемателя на другата система.

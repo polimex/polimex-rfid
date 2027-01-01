@@ -2,6 +2,8 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 from odoo.tests import HttpCase, tagged
 
+from odoo.addons.hr_rfid.tests.common import read_english
+
 
 @tagged("post_install", "-at_install", "rfid_service", "rfid_service_tour")
 class TestRfidServiceTours(HttpCase):
@@ -15,13 +17,11 @@ class TestRfidServiceTours(HttpCase):
         # Force English UI so the tour's text-based selectors (e.g. the
         # "Sale RFID Service" action menu entry) match irrespective of the
         # DB's default language (workflow rule 8 - language-agnostic).
-        en = cls.env.ref("base.lang_en")
-        if not en.active:
-            en.active = True
-        # start_tour() logs in as login="admin" - switch THAT user's lang
-        # and timezone (the wizard's onchange does pytz.timezone(user.tz)).
+        read_english(cls.env)
+        # start_tour() logs in as login="admin" - set THAT user's timezone
+        # (the wizard's onchange does pytz.timezone(user.tz)).
         admin = cls.env["res.users"].search([("login", "=", "admin")], limit=1)
-        admin.write({"lang": "en_US", "tz": "Europe/Sofia"})
+        admin.tz = "Europe/Sofia"
         cls.partner_parent = cls.env["res.partner"].create({
             "name": "Tour Visitors Parent",
             "is_company": True,

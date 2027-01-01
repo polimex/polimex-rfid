@@ -34,12 +34,6 @@ NO_TURN_TEXT = "does not report whether its arms turned"
 class TestATurnstileCountsOnlyRealPassages(RFIDController, HttpCase):
     _registry_readonly_enabled = False
 
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        # The tests read the texts in English, also on a database without it.
-        cls.env["res.lang"]._activate_lang("en_US")
-
     def setUp(self):
         super().setUp()
         self.seconds_ago = 600
