@@ -129,10 +129,10 @@ class HrRfidWebstackWs(models.Model):
 
         Only reads: the answer goes out before the hello is handled.
         """
-        answer = dict(super()._ws_hello_ack_from(data))
-        if self._io_is_announced(data.get('cap')):
-            answer[IO_EVENT] = 1
-        return answer
+        return {
+            **super()._ws_hello_ack_from(data),
+            **self._io_welcome(data.get('cap')),
+        }
 
     def _ws_on_hb_extra(self, data):
         """Mirror the HTTP heartbeat's controller pre-provisioning (commands do

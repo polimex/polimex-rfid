@@ -258,6 +258,9 @@ class TestAModuleSaysItsInputsAndOutputs(InputsAndOutputsCase):
             "no inputs": block(**{"in": None}),
             "outputs that are a number": block(out=1),
             "an input that is neither": block(**{"in": [0, 1, 2, 0]}),
+            "an input below no answer": block(**{"in": [0, 1, -2, 0]}),
+            "an input that is true": block(**{"in": [0, 1, True, 0]}),
+            "a change to no answer": block(on=-1),
             "lost below zero": block(lost=-1),
             "a time that is none": block(ts="yesterday"),
             "a time that is a number": block(ts=5),
@@ -435,6 +438,199 @@ class TestAModuleSaysItsInputsAndOutputs(InputsAndOutputsCase):
 
 
 @tagged("post_install", "-at_install", "rfid", "rfid_conversation", "rfid_io")
+class TestTheConnectedDevicesAreSeenToo(InputsAndOutputsCase):
+    """A device with more inputs and outputs is connected to the module.
+
+    The module has 4 inputs and 2 outputs of its own; the device brings inputs 5
+    and 6 and output 4, and there is no output 3.
+    """
+
+    ANSWERS = {"in": [0, 1, 0, 0, 1, 0], "out": [0, 0, None, 1]}
+    SILENT = {"in": [0, 1, 0, 0, -1, -1], "out": [0, 0, None, -1]}
+
+    def test_a_change_on_the_device_is_an_event_and_its_state_is_shown(self):
+        said = block(1, num=5, **self.ANSWERS)
+        self.assertEqual(self.tell(said).told, {"status": 200})
+        self.tell(block(2, kind="out", num=4, **self.ANSWERS))
+        self.assertEqual(self.changes(), ["Input 5 closed", "Output 4 on"])
+        self.assertEqual(
+            self.shown(),
+            (
+                "1 open, 2 closed, 3 open, 4 open, 5 closed, 6 open",
+                "1 off, 2 off, 4 on",
+            ),
+            "what does not exist is not shown, and the numbers stay",
+        )
+
+    def test_a_device_that_stops_and_comes_back_is_one_event_each_time(self):
+        self.tell(state(1, **self.ANSWERS))
+        for _again in range(2):
+            self.tell(state(2, **self.SILENT))
+        stopped = "No answer from: input 5, input 6, output 4"
+        self.assertEqual(self.changes(), [stopped])
+        self.assertEqual(
+            self.shown(),
+            (
+                "1 open, 2 closed, 3 open, 4 open; no answer: 5, 6",
+                "1 off, 2 off; no answer: 4",
+            ),
+        )
+        for _again in range(2):
+            self.tell(state(3, **self.ANSWERS))
+        back = "Answering again: input 5, input 6, output 4"
+        self.assertEqual(self.changes(), [stopped, back])
+
+    def test_a_device_that_stopped_while_the_module_restarted_is_told(self):
+        self.tell(state(9, **self.ANSWERS))
+        self.tell(state(0, boot=5, **self.SILENT))
+        self.tell(state(0, boot=6, **self.SILENT))
+        self.assertEqual(self.changes(), ["No answer from: input 5, input 6, output 4"])
+        self.tell(state(0, boot=7, **self.ANSWERS))
+        self.assertEqual(len(self.changes()), 2)
+
+    def test_a_device_that_was_taken_away_did_not_come_back(self):
+        self.tell(state(1, **self.SILENT))
+        self.tell(state(1, **{"in": [0, 1, 0, 0], "out": [0, 0, None, None]}))
+        self.assertEqual(len(self.changes()), 1)
+        self.assertEqual(
+            self.shown(), ("1 open, 2 closed, 3 open, 4 open", "1 off, 2 off")
+        )
+
+    def test_a_late_change_does_not_say_that_the_device_is_back(self):
+        self.tell(state(18, **self.SILENT))
+        self.tell(block(17, num=5, **self.ANSWERS))
+        self.assertEqual(self.changes()[1:], ["Input 5 closed"])
+        self.assertIn("no answer: 5, 6", self.shown()[0])
+
+    def test_a_device_stops_at_the_time_of_its_own_block(self):
+        """A change may come with the device already silent; the time of the
+        change is not the time it stopped."""
+        self.tell(state(1, **self.ANSWERS))
+        self.tell(block(2, num=5, on=0, **self.SILENT))
+        self.assertEqual(self.changes(), ["Input 5 open"])
+        self.assertIn("no answer: 5, 6", self.shown()[0])
+        later = "2026-12-30 19:45:00"
+        self.tell(state(3, ts=later, **self.SILENT))
+        self.tell(block(4, num=5, **self.ANSWERS))
+        self.tell(state(5, ts="2026-12-30 19:50:00", **self.ANSWERS))
+        self.assertEqual(
+            self.changes()[1:],
+            [
+                "No answer from: input 5, input 6, output 4",
+                "Input 5 closed",
+                "Answering again: input 5, input 6, output 4",
+            ],
+        )
+        events = self.SystemEvent.search(
+            [("webstack_id", "=", self.new.id)], order="id"
+        )
+        self.assertEqual(
+            [fields.Datetime.to_string(at) for at in events.mapped("timestamp")],
+            [MOMENT, later, MOMENT, "2026-12-30 19:50:00"],
+        )
+
+    def test_without_a_time_the_event_says_that_it_is_when_it_came(self):
+        self.tell(state(1, **self.ANSWERS))
+        for n, states, words in (
+            (2, self.SILENT, "No answer from: "),
+            (3, self.ANSWERS, "Answering again: "),
+        ):
+            self.tell(state(n, ts=None, **states))
+            self.assertEqual(
+                self.changes()[-1],
+                words + "input 5, input 6, output 4. The module did not say when it "
+                "happened, so the time is when Odoo received it",
+            )
+
+    def test_two_devices_stop_and_come_back_each_by_itself(self):
+        for n, (five, six) in enumerate(
+            ((1, 0), (-1, 0), (-1, -1), (0, -1), (-1, 1)), start=1
+        ):
+            self.tell(state(n, **{"in": [0, 1, 0, 0, five, six]}))
+        self.assertEqual(
+            self.changes(),
+            [
+                "No answer from: input 5",
+                "No answer from: input 6",
+                "Answering again: input 5",
+                "No answer from: input 5",
+                "Answering again: input 6",
+            ],
+        )
+
+    def test_when_nothing_answers_only_that_is_shown(self):
+        self.tell(state(1, **{"in": [-1, None, -1], "out": [None]}))
+        self.assertEqual(self.shown(), ("no answer: 1, 3", ""))
+
+    def test_a_late_block_of_the_device_says_nothing_any_more(self):
+        self.tell(state(1, **self.ANSWERS))
+        self.tell(state(3, **self.SILENT))
+        self.tell(state(2, **self.ANSWERS))
+        self.assertEqual(len(self.changes()), 1)
+        self.tell(state(4, **self.ANSWERS))
+        self.tell(state(3, **self.SILENT))
+        self.assertEqual(len(self.changes()), 2)
+        self.assertNotIn("no answer", self.shown()[0])
+
+    def test_after_a_loss_the_state_alone_settles_what_was_not_told(self):
+        """The module dropped the block that the device is back, and sends the
+        state alone after what waited."""
+        self.tell(state(1, **self.SILENT))
+        self.tell(block(9, num=5, lost=3, **self.ANSWERS))
+        later = "2026-12-30 19:45:00"
+        self.tell(state(10, ts=later, lost=3, **self.ANSWERS))
+        self.tell(state(11, lost=3, **self.SILENT))
+        self.assertEqual(
+            self.changes()[1:],
+            [
+                "Input 5 closed. Changes before it that did not reach Odoo: 3",
+                "Answering again: input 5, input 6, output 4",
+                "No answer from: input 5, input 6, output 4",
+            ],
+        )
+        events = self.SystemEvent.search(
+            [("webstack_id", "=", self.new.id)], order="id"
+        )
+        self.assertEqual(fields.Datetime.to_string(events[2].timestamp), later)
+
+    def test_the_block_of_the_contract_is_read_as_it_is_written_there(self):
+        """The example of the protocol, with a place for everything a module can
+        have connected."""
+        said = json.loads(
+            """{"boot": 3141592653, "n": 18, "kind": "out", "num": 3, "on": 1,
+            "ts": "2027-01-01 16:40:05",
+            "in": [0, 1, 0, 0, 1, -1, null, null, null, null, null, null],
+            "out": [0, 0, 1, -1, null, null, null, null, null, null], "lost": 0}"""
+        )
+        self.assertEqual(self.tell(said).told, {"status": 200})
+        self.assertEqual(self.changes(), ["Output 3 on"])
+        self.assertEqual(
+            self.shown(),
+            (
+                "1 open, 2 closed, 3 open, 4 open, 5 closed; no answer: 6",
+                "1 off, 2 off, 3 on; no answer: 4",
+            ),
+        )
+
+    def test_only_a_module_that_announces_them_is_told_they_are_welcome(self):
+        for json_rpc in (False, True):
+            for said, welcome in (
+                ({"io_event": 1}, {"io_event": 1}),
+                ({"io_event": 1, "io_points": 0}, {"io_event": 1}),
+                ({"io_event": 1, "io_points": 1}, {"io_event": 1, "io_points": 1}),
+                ({"io_points": 1}, {}),
+            ):
+                with self.subTest(json_rpc=json_rpc, said=said):
+                    silent = self.beat(json_rpc=json_rpc).told
+                    self.assertEqual(
+                        self.beat(json_rpc=json_rpc, **said).told, {**silent, **welcome}
+                    )
+                    self.assertEqual(
+                        self.new._ws_hello_ack_from({"cap": said}), welcome
+                    )
+
+
+@tagged("post_install", "-at_install", "rfid", "rfid_conversation", "rfid_io")
 class TestOldModulesAreAnsweredAsBefore(InputsAndOutputsCase):
     def test_only_a_module_that_announces_it_is_asked_for_its_changes(self):
         for json_rpc in (False, True):
@@ -511,6 +707,12 @@ class TestTheSameOverTheRealTimeConnection(InputsAndOutputsCase):
         self.assertIn("2 closed", self.shown()[0])
         event = self.SystemEvent.search([("webstack_id", "=", self.new.id)])
         self.assertEqual(fields.Datetime.to_string(event.timestamp), MOMENT)
+
+    def test_a_connected_device_that_stops_is_told_this_way_too(self):
+        said = state(18, **{"in": [0, 1, 0, 0, -1, None], "out": [0, 0, -1]})
+        for _again in range(2):
+            self.assertEqual(self.acks(said), [{"boot": BOOT, "n": 18, "status": 200}])
+        self.assertEqual(self.changes(), ["No answer from: input 5, output 3"])
 
     def test_the_same_change_by_both_ways_is_one_event(self):
         self.acks(block())
@@ -589,13 +791,15 @@ class TestTheSameOverTheRealTimeConnection(InputsAndOutputsCase):
 
     def test_a_hello_that_announces_it_is_told_that_it_is_welcome(self):
         """From the hello as it comes to the answer as it leaves."""
-        for cap, sign in (
-            ({"io_event": 1}, 1),
-            ({"io_event": 0}, None),
-            ({}, None),
-            (["io_event"], None),
-            ("io_event", None),
-            (None, None),
+        for cap, sign, points in (
+            ({"io_event": 1}, 1, None),
+            ({"io_event": 1, "io_points": 1}, 1, 1),
+            ({"io_points": 1}, None, None),
+            ({"io_event": 0}, None, None),
+            ({}, None, None),
+            (["io_event"], None, None),
+            ("io_event", None, None),
+            (None, None, None),
         ):
             with self.subTest(cap=cap):
                 self.device.say("hello", fw="2.01", cap=cap)
@@ -603,6 +807,7 @@ class TestTheSameOverTheRealTimeConnection(InputsAndOutputsCase):
                 self.assertTrue(answer["ok"])
                 self.assertEqual(answer["ev_batch"], 20)
                 self.assertEqual(answer.get("io_event"), sign)
+                self.assertEqual(answer.get("io_points"), points)
 
     def test_a_hello_that_says_nothing_of_it_is_answered_without_it(self):
         self.device.say("hello", fw="2.01")
@@ -697,6 +902,19 @@ class TestThePersonSeesInputsAndOutputs(TourOfAModule):
         self._walk(
             Module(),
             "hr_rfid_the_inputs_of_a_module_are_seen_tour",
+            "/odoo/action-hr_rfid.hr_rfid_webstack_action",
+        )
+
+    def test_the_devices_connected_to_the_module(self):
+        """As many as a module can have: 8 inputs and 8 outputs after its own."""
+        front, _back = self._gates()
+        now = fields.Datetime.to_string(fields.Datetime.now())
+        for n, on in enumerate((0, -1, 0, -1), start=19):
+            states = {"in": [0, 1, 0, 0] + [0] * 6 + [on] * 2, "out": [1, 0] + [on] * 8}
+            front._io_take_block(state(n, ts=now, lost=2, **states))
+        self._walk(
+            Module(),
+            "hr_rfid_the_devices_of_a_module_are_seen_tour",
             "/odoo/action-hr_rfid.hr_rfid_webstack_action",
         )
 

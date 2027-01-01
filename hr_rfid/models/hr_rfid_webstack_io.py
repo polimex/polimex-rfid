@@ -1,10 +1,12 @@
 """What a module (``hr.rfid.webstack``) tells about itself: its own inputs and
 outputs, and whether it has a password.
 
-These are the contacts on the module, not the ones of its controllers. The module
+These are the contacts on the module, and the ones of the devices connected to it,
+not the ones of its controllers. The module
 sends a block for every change, by a report or over the real-time connection, and
 sends it again until it is told "accepted". A block without a change carries only
-the state of everything.
+the state of everything; it is also how the module says that a device connected to
+it stopped answering or answers again.
 """
 
 import logging
@@ -16,6 +18,11 @@ _logger = logging.getLogger(__name__)
 # The kind of message the block comes in, and the sign that a module can send it
 # and that Odoo takes it.
 IO_EVENT = "io_event"
+# The same for the inputs and outputs of the devices connected to the module. They
+# are numbered after its own, and two more states come with them: None is a number
+# nothing stands behind, IO_SILENT is one whose device does not answer.
+IO_POINTS = "io_points"
+IO_SILENT = -1
 # The start number of the module and the number of the block are 32 bits.
 IO_NUMBER_MAX = 2**32 - 1
 
@@ -25,6 +32,16 @@ def _is_whole(value, lowest, highest=IO_NUMBER_MAX):
     return type(value) is int and lowest <= value <= highest
 
 
+def _silent_points(report):
+    """The inputs and outputs whose device does not answer, by kind and number."""
+    return [
+        [kind, number]
+        for kind in ("in", "out")
+        for number, on in enumerate(report.get(kind, ()), start=1)
+        if on == IO_SILENT
+    ]
+
+
 class HrRfidWebstackIo(models.Model):
     _inherit = "hr.rfid.webstack"
 
@@ -32,27 +49,29 @@ class HrRfidWebstackIo(models.Model):
         string="Inputs and Outputs as Reported",
         readonly=True,
         copy=False,
-        help="The newest state of the module's own inputs and outputs, as the module sent it. "
-        "Inputs and Outputs show it in words.",
+        help="The newest state of the inputs and outputs of the module and of the devices "
+        "connected to it, as the module sent it. Inputs and Outputs show it in words.",
     )
     io_reported_at = fields.Datetime(
         string="Reported At",
         readonly=True,
         copy=False,
-        help="When the module last told the state of its own inputs and outputs. Empty for a "
+        help="When the module last told the state of its inputs and outputs. Empty for a "
         "module that never did.",
     )
     io_inputs = fields.Char(
         string="Inputs",
         compute="_compute_io_texts",
-        help="The module's own inputs as it last reported them: closed means that the contact "
-        "is closed. Computed from the last report of the module, not stored.",
+        help="The inputs of the module and of the devices connected to it, as it last reported "
+        "them: closed means that the contact is closed, no answer that the device of this input "
+        "does not answer the module. Computed from the last report of the module, not stored.",
     )
     io_outputs = fields.Char(
         string="Outputs",
         compute="_compute_io_texts",
-        help="The module's own outputs as it last reported them: on means that the relay is "
-        "switched on. Computed from the last report of the module, not stored.",
+        help="The outputs of the module and of the devices connected to it, as it last reported "
+        "them: on means that the relay is switched on, no answer that the device of this output "
+        "does not answer the module. Computed from the last report of the module, not stored.",
     )
     io_lost = fields.Integer(
         string="Changes Not Received",
@@ -79,19 +98,31 @@ class HrRfidWebstackIo(models.Model):
     def _compute_io_texts(self):
         for module in self:
             report = module.io_report or {}
-            module.io_inputs = ", ".join(
-                self.env._("%(number)s closed", number=number)
-                if on
-                else self.env._("%(number)s open", number=number)
-                for number, on in enumerate(report.get("in", ()), start=1)
-            )
-            module.io_outputs = ", ".join(
-                self.env._("%(number)s on", number=number)
-                if on
-                else self.env._("%(number)s off", number=number)
-                for number, on in enumerate(report.get("out", ()), start=1)
-            )
+            module.io_inputs = self._io_states_text("in", report.get("in", ()))
+            module.io_outputs = self._io_states_text("out", report.get("out", ()))
             module.io_lost = report.get("lost", 0)
+
+    def _io_states_text(self, kind, states):
+        """The states in words; the ones without an answer come last, together."""
+        words = {
+            ("in", 1): lambda number: self.env._("%(number)s closed", number=number),
+            ("in", 0): lambda number: self.env._("%(number)s open", number=number),
+            ("out", 1): lambda number: self.env._("%(number)s on", number=number),
+            ("out", 0): lambda number: self.env._("%(number)s off", number=number),
+        }
+        parts = [
+            ", ".join(
+                words[kind, on](number)
+                for number, on in enumerate(states, start=1)
+                if on in (0, 1)
+            )
+        ]
+        silent = [str(n) for n, on in enumerate(states, start=1) if on == IO_SILENT]
+        if silent:
+            parts.append(
+                self.env._("no answer: %(numbers)s", numbers=", ".join(silent))
+            )
+        return "; ".join(filter(None, parts))
 
     # ------------------------------------------------------------------
     # Inputs and outputs
@@ -102,6 +133,18 @@ class HrRfidWebstackIo(models.Model):
         module is told that they are welcome; every other one gets the answer it
         always got."""
         return isinstance(said, dict) and said.get(IO_EVENT) == 1
+
+    @api.model
+    def _io_welcome(self, said):
+        """What the answer to the module says of its inputs and outputs: that the
+        changes are welcome, and those of the connected devices too, each only
+        when the module says that it can send them."""
+        if not self._io_is_announced(said):
+            return {}
+        welcome = {IO_EVENT: 1}
+        if said.get(IO_POINTS) == 1:
+            welcome[IO_POINTS] = 1
+        return welcome
 
     @api.model
     def _io_read_block(self, block):
@@ -120,7 +163,8 @@ class HrRfidWebstackIo(models.Model):
             and _is_whole(said["n"], 0)
             and _is_whole(said["lost"], 0)
             and all(
-                isinstance(states, list) and all(_is_whole(on, 0, 1) for on in states)
+                isinstance(states, list)
+                and all(on is None or _is_whole(on, IO_SILENT, 1) for on in states)
                 for states in (said["in"], said["out"])
             )
         ):
@@ -194,6 +238,7 @@ class HrRfidWebstackIo(models.Model):
             module._io_record_change(said, block)
         else:
             module._io_record_loss(said, block)
+            module._io_record_silence(said, block)
         self._io_keep_state(said)
         return 200
 
@@ -201,6 +246,10 @@ class HrRfidWebstackIo(models.Model):
         """The state kept from the same start of the module, if there is one."""
         known = self.io_report or {}
         return known if known.get("boot") == said["boot"] else {}
+
+    def _io_is_late(self, said):
+        """Whether a newer block of the same start was here before this one."""
+        return said["n"] < self._io_known(said).get("n", 0)
 
     def _io_newly_lost(self, said):
         """How many changes the module had to drop since it was last heard."""
@@ -216,6 +265,73 @@ class HrRfidWebstackIo(models.Model):
                 self.env._("Changes that did not reach Odoo: %(count)s", count=lost),
                 {IO_EVENT: block},
             )
+
+    def _io_record_silence(self, said, block):
+        """Write in the system events which inputs and outputs stopped answering
+        and which answer again, one event for all that stopped and one for all
+        that are back: a device has many.
+
+        Only a block without a change says it. One with a change may already show
+        it, but its time is that of the change. After a loss the module sends the
+        state alone, so what the lost blocks would have said is settled by it.
+        Compared with what was told last whatever start it is from: a device that
+        stopped while the module restarted has stopped all the same.
+        """
+        if self._io_is_late(said):
+            return
+        before = self._io_told_silent()
+        now = _silent_points(said)
+        stopped = [point for point in now if point not in before]
+        # One that is no longer connected did not come back.
+        back = [
+            [kind, number]
+            for kind, number in before
+            if said[kind][number - 1 : number] in ([0], [1])
+        ]
+        texts = []
+        if stopped:
+            texts.append(
+                self.env._("No answer from: %(points)s", points=self._io_names(stopped))
+            )
+        if back:
+            texts.append(
+                self.env._("Answering again: %(points)s", points=self._io_names(back))
+            )
+        for text in texts:
+            self._io_tell(self._io_with_its_time(text, said), said, block)
+
+    def _io_told_silent(self):
+        """The inputs and outputs of which the system events say that they do not
+        answer."""
+        return (self.io_report or {}).get("silent", [])
+
+    def _io_tell(self, text, said, block):
+        """Write an event with the time the module gave. Every change is a row: a
+        contact that closed twice in five minutes did it at two moments, and both
+        are asked about."""
+        self.with_context(sys_ev_own_row=True)._bc_tell(
+            text,
+            {IO_EVENT: block},
+            timestamp=said["at"] or fields.Datetime.now(),
+        )
+
+    def _io_with_its_time(self, text, said):
+        """The text, which says so when the module gave no time."""
+        if said["at"]:
+            return text
+        return self.env._(
+            "%(change)s. The module did not say when it happened, so the time is when Odoo received it",
+            change=text,
+        )
+
+    def _io_names(self, points):
+        """These inputs and outputs in words."""
+        return ", ".join(
+            self.env._("input %(number)s", number=number)
+            if kind == "in"
+            else self.env._("output %(number)s", number=number)
+            for kind, number in points
+        )
 
     def _io_record_change(self, said, block):
         """Write the change in the system events, with the changes before it that
@@ -233,11 +349,7 @@ class HrRfidWebstackIo(models.Model):
                 if on
                 else self.env._("Output %(number)s off", number=number)
             )
-        if not said["at"]:
-            text = self.env._(
-                "%(change)s. The module did not say when it happened, so the time is when Odoo received it",
-                change=text,
-            )
+        text = self._io_with_its_time(text, said)
         lost = self._io_newly_lost(said)
         if lost > 0:
             text = self.env._(
@@ -245,20 +357,14 @@ class HrRfidWebstackIo(models.Model):
                 change=text,
                 count=lost,
             )
-        # Every change is a row: a contact that closed twice in five minutes did
-        # it at two moments, and both are asked about.
-        self.with_context(sys_ev_own_row=True)._bc_tell(
-            text,
-            {IO_EVENT: block},
-            timestamp=said["at"] or fields.Datetime.now(),
-        )
+        self._io_tell(text, said, block)
 
     def _io_keep_state(self, said):
         """Keep the state unless a newer one is here: a block may come late. The
         number starts again with every start of the module; the state alone may
         carry the number of the last change."""
         known = self._io_known(said)
-        if said["n"] < known.get("n", 0):
+        if self._io_is_late(said):
             if said["lost"] > known["lost"]:
                 # Written with this one; the next late one must not say it again.
                 self.io_report = {**known, "lost": said["lost"]}
@@ -266,7 +372,10 @@ class HrRfidWebstackIo(models.Model):
         self.write(
             {
                 "io_report": {
-                    name: said[name] for name in ("boot", "n", "in", "out", "lost")
+                    **{name: said[name] for name in ("boot", "n", "in", "out", "lost")},
+                    "silent": self._io_told_silent()
+                    if "change" in said
+                    else _silent_points(said),
                 },
                 "io_reported_at": fields.Datetime.now(),
             }

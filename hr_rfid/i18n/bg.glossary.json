@@ -13,5 +13,6 @@
   "Sent Once": "Изпраща се веднъж",
   "The number \"%(entered)s\" is longer than the %(limit)d characters a card number holds. Nothing was saved.": "Номерът „%(entered)s“ е по-дълъг от %(limit)d знака, колкото побира номер на карта. Нищо не е записано.",
   "The module restarted by itself: it had not asked its controllers for %(seconds)s seconds": "Модулът се рестартира сам: не беше отправял запитвания към контролерите си от %(seconds)s секунди",
-  "The module restarted by itself: it had stopped asking its controllers": "Модулът се рестартира сам: беше спрял да отправя запитвания към контролерите си"
+  "The module restarted by itself: it had stopped asking its controllers": "Модулът се рестартира сам: беше спрял да отправя запитвания към контролерите си",
+  "no answer: %(numbers)s": "няма отговор: %(numbers)s"
 }

@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2027-01-01 13:27\n"
+"PO-Revision-Date: 2027-01-01 18:35\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -1880,6 +1880,12 @@ msgstr "Η απάντηση ήρθε χωρίς τα δεδομένα της"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__answer
 msgid "Answered"
 msgstr "Απαντήθηκε"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "Answering again: %(points)s"
+msgstr "Απαντούν ξανά: %(points)s"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_exchange__kind__results
@@ -7794,6 +7800,12 @@ msgid "No answer came to \"%(command)s\". Check that the module is in touch and 
 msgstr "Δεν ελήφθη απάντηση στην εντολή «%(command)s». Ελέγξτε ότι η μονάδα επικοινωνεί και ότι ο ελεγκτής την απαντά."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "No answer from: %(points)s"
+msgstr "Καμία απάντηση από: %(points)s"
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_barcode_exchange_action
 msgid "No barcode request failed"
 msgstr "Κανένα αίτημα barcode δεν απέτυχε"
@@ -11873,6 +11885,11 @@ msgid "The humidity reading at this point in time (as a percentage). Track chang
 msgstr "Η μέτρηση υγρασίας σε αυτή τη χρονική στιγμή (ως ποσοστό). Παρακολουθήστε τις αλλαγές με την πάροδο του χρόνου για τη διατήρηση βέλτιστων περιβαλλοντικών συνθηκών."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_inputs
+msgid "The inputs of the module and of the devices connected to it, as it last reported them: closed means that the contact is closed, no answer that the device of this input does not answer the module. Computed from the last report of the module, not stored."
+msgstr "Οι είσοδοι της μονάδας και των συσκευών που είναι συνδεδεμένες σε αυτήν, όπως ήταν στην τελευταία αναφορά της: «κλειστή» σημαίνει ότι η επαφή είναι κλειστή, «καμία απάντηση» ότι η συσκευή αυτής της εισόδου δεν απαντά στη μονάδα. Υπολογίζονται από την τελευταία αναφορά της μονάδας και δεν αποθηκεύονται."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__internal_number
 msgid "The internal identification number assigned by the controller. This is used for communication between the sensor and controller."
 msgstr "Ο εσωτερικός αριθμός αναγνώρισης που εκχωρείται από τον ελεγκτή. Χρησιμοποιείται για επικοινωνία μεταξύ αισθητήρα και ελεγκτή."
@@ -12196,16 +12213,6 @@ msgid "The module whose barcode reader this is. Such a reader is not wired to a 
 msgstr "Η μονάδα στην οποία ανήκει αυτός ο αναγνώστης barcode. Ένας τέτοιος αναγνώστης δεν είναι καλωδιωμένος σε ελεγκτή: είναι η θύρα αναγνώστη της ίδιας της μονάδας και δημιουργείται όταν η μονάδα ενημερώσει για πρώτη φορά για αυτόν: με μια σάρωση, όταν συνδεθεί ή όταν διαβαστούν οι ρυθμίσεις της. Ο αριθμός 1 είναι ο αναγνώστης εισόδου και ο αριθμός 2 ο αναγνώστης εξόδου. Ορίζεται μόνο από το σύστημα: καθορίζει ποιας μονάδας τις σαρώσεις φέρνει ο αναγνώστης."
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_inputs
-msgid "The module's own inputs as it last reported them: closed means that the contact is closed. Computed from the last report of the module, not stored."
-msgstr "Οι είσοδοι της ίδιας της μονάδας, όπως τις ανέφερε την τελευταία φορά: «κλειστή» σημαίνει ότι η επαφή είναι κλειστή. Υπολογίζεται από την τελευταία αναφορά της μονάδας και δεν αποθηκεύεται."
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_outputs
-msgid "The module's own outputs as it last reported them: on means that the relay is switched on. Computed from the last report of the module, not stored."
-msgstr "Οι έξοδοι της ίδιας της μονάδας, όπως τις ανέφερε την τελευταία φορά: «ενεργή» σημαίνει ότι το ρελέ είναι ενεργοποιημένο. Υπολογίζεται από την τελευταία αναφορά της μονάδας και δεν αποθηκεύεται."
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__humidity
 msgid "The most recent humidity reading from this sensor (as a percentage). This value updates automatically when the sensor sends new data."
 msgstr "Η πιο πρόσφατη μέτρηση υγρασίας από αυτόν τον αισθητήρα (ως ποσοστό). Αυτή η τιμή ενημερώνεται αυτόματα όταν ο αισθητήρας στέλνει νέα δεδομένα."
@@ -12238,8 +12245,8 @@ msgstr "Η νέα μονάδα έχει ήδη μια πόρτα barcode με ο
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_report
-msgid "The newest state of the module's own inputs and outputs, as the module sent it. Inputs and Outputs show it in words."
-msgstr "Η νεότερη κατάσταση των εισόδων και εξόδων της ίδιας της μονάδας, όπως την έστειλε η μονάδα. Το πεδίο «Είσοδοι και έξοδοι» την εμφανίζει με λέξεις."
+msgid "The newest state of the inputs and outputs of the module and of the devices connected to it, as the module sent it. Inputs and Outputs show it in words."
+msgstr "Η νεότερη κατάσταση των εισόδων και εξόδων της μονάδας και των συσκευών που είναι συνδεδεμένες σε αυτήν, όπως την έστειλε η μονάδα. Τα πεδία «Είσοδοι» και «Έξοδοι» την εμφανίζουν με λέξεις."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12272,6 +12279,11 @@ msgstr "Ο αριθμός που δίνει η συσκευή για την τε
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__number
 msgid "The number the module gives to the screen."
 msgstr "Ο αριθμός που δίνει η μονάδα στην οθόνη."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_outputs
+msgid "The outputs of the module and of the devices connected to it, as it last reported them: on means that the relay is switched on, no answer that the device of this output does not answer the module. Computed from the last report of the module, not stored."
+msgstr "Οι έξοδοι της μονάδας και των συσκευών που είναι συνδεδεμένες σε αυτήν, όπως ήταν στην τελευταία αναφορά της: «ενεργή» σημαίνει ότι το ρελέ είναι ενεργοποιημένο, «καμία απάντηση» ότι η συσκευή αυτής της εξόδου δεν απαντά στη μονάδα. Υπολογίζονται από την τελευταία αναφορά της μονάδας και δεν αποθηκεύονται."
 
 #. module: hr_rfid
 #. odoo-python
@@ -13916,8 +13928,8 @@ msgstr "Πότε δήλωσε η μονάδα τελευταία φορά ότι
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_reported_at
-msgid "When the module last told the state of its own inputs and outputs. Empty for a module that never did."
-msgstr "Πότε η μονάδα ανέφερε τελευταία φορά την κατάσταση των δικών της εισόδων και εξόδων. Κενό για μονάδα που δεν το έκανε ποτέ."
+msgid "When the module last told the state of its inputs and outputs. Empty for a module that never did."
+msgstr "Πότε η μονάδα ανέφερε τελευταία φορά την κατάσταση στην οποία βρίσκονται οι είσοδοι και έξοδοι της. Κενό για μονάδα που δεν το έχει κάνει ποτέ."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__received_at
@@ -14512,6 +14524,12 @@ msgid "in Zones"
 msgstr "σε Ζώνες"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "input %(number)s"
+msgstr "είσοδος %(number)s"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
 "is the emergency input, and\n"
@@ -14526,6 +14544,12 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "no answer: %(numbers)s"
+msgstr "καμία απάντηση: %(numbers)s"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "normal"
 msgstr "κανονική"
@@ -14534,6 +14558,12 @@ msgstr "κανονική"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "or"
 msgstr "ή"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "output %(number)s"
+msgstr "έξοδος %(number)s"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_hierarchy

@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2027-01-01 13:26\n"
+"PO-Revision-Date: 2027-01-01 18:37\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -1880,6 +1880,12 @@ msgstr "Antwort kam ohne Daten"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_screen_message__state__answer
 msgid "Answered"
 msgstr "Beantwortet"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "Answering again: %(points)s"
+msgstr "Antwortet wieder: %(points)s"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_barcode_exchange__kind__results
@@ -7790,6 +7796,12 @@ msgid "No answer came to \"%(command)s\". Check that the module is in touch and 
 msgstr "Auf „%(command)s“ ist keine Antwort eingegangen. Prüfen Sie, ob das Modul erreichbar ist und ob das Steuergerät darauf antwortet."
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "No answer from: %(points)s"
+msgstr "Keine Antwort von: %(points)s"
+
+#. module: hr_rfid
 #: model_terms:ir.actions.act_window,help:hr_rfid.hr_rfid_barcode_exchange_action
 msgid "No barcode request failed"
 msgstr "Keine Barcode-Anfrage ist fehlgeschlagen"
@@ -11873,6 +11885,11 @@ msgid "The humidity reading at this point in time (as a percentage). Track chang
 msgstr "Der Feuchtigkeitswert zu diesem Zeitpunkt (in Prozent). Verfolgen Sie Veränderungen über die Zeit, um optimale Umgebungsbedingungen sicherzustellen."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_inputs
+msgid "The inputs of the module and of the devices connected to it, as it last reported them: closed means that the contact is closed, no answer that the device of this input does not answer the module. Computed from the last report of the module, not stored."
+msgstr "Die Eingänge des Moduls und der daran angeschlossenen Geräte, wie es sie zuletzt gemeldet hat: „geschlossen“ bedeutet, dass der Kontakt geschlossen ist, „keine Antwort“, dass das Gerät dieses Eingangs dem Modul nicht antwortet. Wird aus der letzten Meldung des Moduls berechnet und nicht gespeichert."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__internal_number
 msgid "The internal identification number assigned by the controller. This is used for communication between the sensor and controller."
 msgstr "Die interne Identifikationsnummer, die vom Controller vergeben wird. Sie wird für die Kommunikation zwischen Sensor und Controller verwendet."
@@ -12198,16 +12215,6 @@ msgid "The module whose barcode reader this is. Such a reader is not wired to a 
 msgstr "Das Modul, zu dem dieser Barcodeleser gehört. Ein solcher Leser ist nicht mit einem Controller verkabelt: Er ist der Leseranschluss des Moduls selbst und wird angelegt, sobald das Modul erstmals Daten zu ihm meldet: mit einem Scan, beim Verbinden oder beim Auslesen seiner Einstellungen. Nummer 1 ist der Eingangsleser, Nummer 2 der Ausgangsleser. Wird nur vom System gesetzt: Es legt fest, wessen Scans der Leser liefert."
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_inputs
-msgid "The module's own inputs as it last reported them: closed means that the contact is closed. Computed from the last report of the module, not stored."
-msgstr "Die eigenen Eingänge des Moduls, wie es sie zuletzt gemeldet hat: „geschlossen“ bedeutet, dass der Kontakt geschlossen ist. Wird aus der letzten Meldung des Moduls berechnet und nicht gespeichert."
-
-#. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_outputs
-msgid "The module's own outputs as it last reported them: on means that the relay is switched on. Computed from the last report of the module, not stored."
-msgstr "Die eigenen Ausgänge des Moduls, wie es sie zuletzt gemeldet hat: „ein“ bedeutet, dass das Relais eingeschaltet ist. Wird aus der letzten Meldung des Moduls berechnet und nicht gespeichert."
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_th__humidity
 msgid "The most recent humidity reading from this sensor (as a percentage). This value updates automatically when the sensor sends new data."
 msgstr "Der aktuellste Feuchtigkeitswert dieses Sensors (in Prozent). Dieser Wert wird automatisch aktualisiert, wenn der Sensor neue Daten sendet."
@@ -12240,8 +12247,8 @@ msgstr "Das neue Modul hat bereits eine Barcode-Tür mit Zugangsgruppen: %s. Akt
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_report
-msgid "The newest state of the module's own inputs and outputs, as the module sent it. Inputs and Outputs show it in words."
-msgstr "Der neueste Zustand der eigenen Eingänge und Ausgänge des Moduls, wie das Modul ihn gesendet hat. „Eingänge und Ausgänge“ zeigt ihn in Worten an."
+msgid "The newest state of the inputs and outputs of the module and of the devices connected to it, as the module sent it. Inputs and Outputs show it in words."
+msgstr "Der neueste Zustand der Eingänge und Ausgänge des Moduls und der daran angeschlossenen Geräte, wie ihn das Modul gesendet hat. „Eingänge“ und „Ausgänge“ zeigen ihn in Worten an."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12274,6 +12281,11 @@ msgstr "Die Nummer, die das Gerät für seinen letzten Neustart angibt (der Rese
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__number
 msgid "The number the module gives to the screen."
 msgstr "Die Nummer, die das Modul dem Bildschirm zuweist."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_outputs
+msgid "The outputs of the module and of the devices connected to it, as it last reported them: on means that the relay is switched on, no answer that the device of this output does not answer the module. Computed from the last report of the module, not stored."
+msgstr "Die Ausgänge des Moduls und der daran angeschlossenen Geräte, wie es sie zuletzt gemeldet hat: „ein“ bedeutet, dass das Relais eingeschaltet ist, „keine Antwort“, dass das Gerät dieses Ausgangs dem Modul nicht antwortet. Wird aus der letzten Meldung des Moduls berechnet und nicht gespeichert."
 
 #. module: hr_rfid
 #. odoo-python
@@ -13913,8 +13925,8 @@ msgstr "Wann das Modul zuletzt gemeldet hat, dass es diesen Bildschirm hat. Ein 
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_reported_at
-msgid "When the module last told the state of its own inputs and outputs. Empty for a module that never did."
-msgstr "Wann das Modul zuletzt den Zustand seiner eigenen Eingänge und Ausgänge mitgeteilt hat. Leer bei einem Modul, das dies noch nie getan hat."
+msgid "When the module last told the state of its inputs and outputs. Empty for a module that never did."
+msgstr "Zeitpunkt, zu dem das Modul zuletzt den Zustand seiner Eingänge und Ausgänge mitgeteilt hat. Leer bei einem Modul, das dies noch nie getan hat."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_exchange__received_at
@@ -14509,6 +14521,12 @@ msgid "in Zones"
 msgstr "in Zonen"
 
 #. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "input %(number)s"
+msgstr "Eingang %(number)s"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
 msgid ""
 "is the emergency input, and\n"
@@ -14523,6 +14541,12 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "no answer: %(numbers)s"
+msgstr "keine Antwort: %(numbers)s"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "normal"
 msgstr "normal"
@@ -14531,6 +14555,12 @@ msgstr "normal"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
 msgid "or"
 msgstr "oder"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
+msgid "output %(number)s"
+msgstr "Ausgang %(number)s"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_access_group_tree_view_hierarchy

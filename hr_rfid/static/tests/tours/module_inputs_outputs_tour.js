@@ -9,7 +9,8 @@ import { fitsTheScreen } from "@hr_rfid/../tests/tours/tour_steps";
  * and its output 1 went on; for its condition it says since when it runs, that its
  * supply voltage was too low, that it restarted by itself and that it went back to
  * its previous firmware. BACK GATE has older firmware and never said anything of the
- * kind.
+ * kind. In the tour of the devices FRONT GATE has devices connected to it, of which one
+ * stopped, came back and stopped again.
  */
 const form = ".o_form_view";
 const warning = `${form} div[name='no_password']`;
@@ -80,6 +81,31 @@ registry.category("web_tour.tours").add("hr_rfid_the_inputs_of_a_module_are_seen
         {
             content: "And the other one says what was lost before it",
             trigger: ".o_data_row:contains(Output 1 on. Changes before it that did not reach Odoo: 2)",
+        },
+    ],
+});
+
+registry.category("web_tour.tours").add("hr_rfid_the_devices_of_a_module_are_seen_tour", {
+    steps: () => [
+        openFromCards("FRONT GATE"),
+        {
+            content: "The inputs of the devices come after those of the module",
+            trigger: `${form} div[name='io_inputs']:contains(4 open, 5 open, 6 open, 7 open, 8 open, 9 open, 10 open; no answer: 11, 12)`,
+        },
+        {
+            content: "And so do the outputs",
+            trigger: `${form} div[name='io_outputs']:contains(1 on, 2 off; no answer: 3, 4, 5, 6, 7, 8, 9, 10)`,
+        },
+        fitsTheScreen("The inputs are not wider than the screen", `${form} div[name='io_inputs']`),
+        fitsTheScreen("The outputs are not wider than the screen", `${form} div[name='io_outputs']`),
+        ...openWhatHappened,
+        {
+            content: "When a device stopped answering is a line of its own",
+            trigger: ".o_data_row:contains(No answer from: input 11, input 12, output 3)",
+        },
+        {
+            content: "And when it came back is another",
+            trigger: ".o_data_row:contains(Answering again: input 11, input 12, output 3)",
         },
     ],
 });

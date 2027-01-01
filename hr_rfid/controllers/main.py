@@ -339,8 +339,8 @@ class WebRfidController(http.Controller):
         if plain and 'cmd' in result:
             result = {'cmd': result['cmd']}
         result = webstack._ws_provision_payload(result)
-        if 'heartbeat' in post_data and webstack._io_is_announced(post_data):
-            result = dict(result, **{IO_EVENT: 1})
+        if 'heartbeat' in post_data:
+            result = {**result, **webstack._io_welcome(post_data)}
         return webstack._screen_add_to_reply(post_data, result)
 
     def _take_a_block(self, webstack, post_data):

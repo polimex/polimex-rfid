@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.37
+module_version: 19.0.2.38.38
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2027-01-01'
-source_digest: sha256:73fb7ca073d882e7a37450aa1924b1d8ec049957ee39e9bff27099503ea5fd58
+source_digest: sha256:3bdb166682f7c0696fd62badf9386aad476f6a05cefb3791e579896289494e49
 depends:
 - hr
 - contacts
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.37
+# RFID Access Control - `hr_rfid` v19.0.2.38.38
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.37`
+- **Version**: `19.0.2.38.38`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -153,7 +153,7 @@ HR RFID is the core module of the Polimex RFID Suite, offering enterprise-grade 
 - **Webstack Communication**: HTTP-based controller management
 - **Real-time Events**: Live event processing and monitoring
 - **Hardware Discovery**: Automatic detection of controllers on network
-- **Inputs and Outputs of the Module**: A 100.1 module with firmware that supports it tells Odoo the state of its own inputs and outputs - the ones on the module, not on its controllers. The form of the module shows them with the time they were reported, and every change is a line of its own in the system events of the module, with the moment it happened. A module that does not report them works as before and shows nothing
+- **Inputs and Outputs of the Module**: A 100.1 module with firmware that supports it tells Odoo the state of its own inputs and outputs - the ones on the module, not on its controllers. The form of the module shows them with the time they were reported, and every change is a line of its own in the system events of the module, with the moment it happened. Inputs and outputs of devices connected to a module that supports it are shown after its own, under the numbers they have on the page of the module; when such a device stops answering, they say "no answer", and the system events say when it stopped and when it is back. A module that does not report them works as before and shows nothing
 - **Condition of the Module**: A 100.1 module with firmware that supports it says since when it runs, why it last started (power switched on, a fault in the program, supply voltage too low), how many times it has started since its power was switched on and which exact firmware it has. The form of the module shows it under **Module Condition**, whether the module reports in real time or the classic way. When the module restarted by itself because it had stopped asking its controllers, or went back to its previous firmware by itself, this is a line in its system events with the moment it happened. A module that does not say it works as before and shows nothing
 
 ###### Access Control
@@ -2374,16 +2374,16 @@ Python class `HrRfidWebstackHealth` in `models/hr_rfid_webstack_health.py:12`.  
 Python class `HrRfidWebstackHwEvents` in `models/hr_rfid_webstack_hw_events.py:26`.  Model.  Inherits: `hr.rfid.webstack`.
 
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
-Python class `HrRfidWebstackIo` in `models/hr_rfid_webstack_io.py:28`.  Model.  Inherits: `hr.rfid.webstack`.
+Python class `HrRfidWebstackIo` in `models/hr_rfid_webstack_io.py:45`.  Model.  Inherits: `hr.rfid.webstack`.
 
 #### Fields
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `io_report` | Json | Inputs and Outputs as Reported |  | ✓ | The newest state of the module's own inputs and outputs, as the module sent it. Inputs and Outputs show it in words. |
-| `io_reported_at` | Datetime | Reported At |  | ✓ | When the module last told the state of its own inputs and outputs. Empty for a module that never did. |
-| `io_inputs` | Char | Inputs |  | - | The module's own inputs as it last reported them: closed means that the contact is closed. Computed from the last report of the module, not stored. |
-| `io_outputs` | Char | Outputs |  | - | The module's own outputs as it last reported them: on means that the relay is switched on. Computed from the last report of the module, not stored. |
+| `io_report` | Json | Inputs and Outputs as Reported |  | ✓ | The newest state of the inputs and outputs of the module and of the devices connected to it, as the module sent it. Inputs and Outputs show it in words. |
+| `io_reported_at` | Datetime | Reported At |  | ✓ | When the module last told the state of its inputs and outputs. Empty for a module that never did. |
+| `io_inputs` | Char | Inputs |  | - | The inputs of the module and of the devices connected to it, as it last reported them: closed means that the contact is closed, no answer that the device of this input does not answer the module. Computed from the last report of the module, not stored. |
+| `io_outputs` | Char | Outputs |  | - | The outputs of the module and of the devices connected to it, as it last reported them: on means that the relay is switched on, no answer that the device of this output does not answer the module. Computed from the last report of the module, not stored. |
 | `io_lost` | Integer | Changes Not Received |  | - | How many changes of its inputs and outputs the module had to drop since it was last started, because it could not send them in time. They are not in the system events. Computed from the last report of the module, not stored. |
 | `no_password` | Selection | Without a Password |  | ✓ | Which password is not set on the module, as the module itself says. Empty when it has them, and for a module with older firmware, which does not say it. |
 
@@ -2392,6 +2392,8 @@ Python class `HrRfidWebstackIo` in `models/hr_rfid_webstack_io.py:28`.  Model.  
 - **`_compute_io_texts(self)`** - decorators: `@api.depends`, `@api.depends_context`
 - **`_io_is_announced(self, said)`** - decorators: `@api.model`
   - Whether the module says that it can send its changes. Only such a module is told that they are welcome; every other one gets the answer it always got.
+- **`_io_welcome(self, said)`** - decorators: `@api.model`
+  - What the answer to the module says of its inputs and outputs: that the changes are welcome, and those of the connected devices too, each only when the module says that it can send them.
 - **`_io_read_block(self, block)`** - decorators: `@api.model`
   - The block of the module, or None when it cannot be read.
 - **`_io_block_name(self, block)`** - decorators: `@api.model`
@@ -2937,8 +2939,10 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_webstack_io.py`
 
-- **`IO_EVENT`** *(scalar)* = `'io_event'`  - line 18
-- **`IO_NUMBER_MAX`** *(expression)* = `2 ** 32 - 1`  - line 20
+- **`IO_EVENT`** *(scalar)* = `'io_event'`  - line 20
+- **`IO_POINTS`** *(scalar)* = `'io_points'`  - line 24
+- **`IO_SILENT`** *(expression)* = `-1`  - line 25
+- **`IO_NUMBER_MAX`** *(expression)* = `2 ** 32 - 1`  - line 27
 
 ### `models/hr_rfid_webstack_screen.py`
 
@@ -3158,7 +3162,9 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`_dicts_of(value)`** - `models/hr_rfid_barcode_exchange.py:63`
   - The objects of a list the module sent, and how many things in it cannot be read as one (something that is no list at all is one such thing).
 - **`_tz_get(self)`** - `models/hr_rfid_webstack.py:108`
-- **`_is_whole(value, lowest, highest=IO_NUMBER_MAX)`** - `models/hr_rfid_webstack_io.py:23`
+- **`_is_whole(value, lowest, highest=IO_NUMBER_MAX)`** - `models/hr_rfid_webstack_io.py:30`
+- **`_silent_points(report)`** - `models/hr_rfid_webstack_io.py:35`
+  - The inputs and outputs whose device does not answer, by kind and number.
 - **`WrittenEvents.__init__(self)`** - `models/hr_rfid_webstack_screen.py:50`
 
 
@@ -3923,7 +3929,7 @@ controllers - for whoever maintains or supports this module.
 - **Visits through an inherited door** count on the membership that gave the door (`filter_by_door` reads `all_door_ids`): a day pass whose group includes the gym is used up at the gym door.
 - **The working time editor** numbers a day's periods 1-4 and keeps every minute on save (whole minutes, rounded; the 4th period's end is read in full).
 - **A report that fails here** is recorded as a system event with the traceback AND the raw report (`with_context(keep_report=True)` bypasses the "save communications" setting, up to `KEPT_REPORT_MAX_CHARS` = 20000): a 10.3 reads an empty reply as "accepted" and forgets the event, so this record is its only copy. The kept copy leaves out the module's key (`_report_without_key`). Only for a module that has proved its key; before that the report is kept only if the site keeps its communication. The work on the report runs inside a savepoint (`post_event`, and the vending override): a failure undoes what was half done, and the record can still be written after a database error. The real-time channel does the same per event (`_ws_on_event_batch`).
-- **The module's own inputs and outputs** (`models/hr_rfid_webstack_io.py`): a 100.1 sends a block for every change (`io_event` by `POST /hr/rfid/event` or as a real-time message) and repeats it until it is told 200. `hr.rfid.ws.dedup` claims serial + kind + `boot` + `n` (`_message_key`), one claim for both ways; the claim is taken back with everything else when the block fails (500, the module sends it again). 400 = it cannot be read and is not wanted again. A change is a system event of its own (context `sys_ev_own_row` skips the counting together of `_check_duplicate_sys_ev`); a block without `kind`, `num`, `on` only updates the state. An older block never replaces a newer state of the same `boot`. Odoo says that it takes the blocks (`"io_event": 1`) only to a module that announces them: in the heartbeat, or in `cap` of the hello (`_ws_hello_ack_from`, polimex_ws 19.0.1.7.0; with an older one the real-time connection stays silent about it). Everybody else gets the reply as it always was.
+- **The module's own inputs and outputs** (`models/hr_rfid_webstack_io.py`): a 100.1 sends a block for every change (`io_event` by `POST /hr/rfid/event` or as a real-time message) and repeats it until it is told 200. `hr.rfid.ws.dedup` claims serial + kind + `boot` + `n` (`_message_key`), one claim for both ways; the claim is taken back with everything else when the block fails (500, the module sends it again). 400 = it cannot be read and is not wanted again. A change is a system event of its own (context `sys_ev_own_row` skips the counting together of `_check_duplicate_sys_ev`); a block without `kind`, `num`, `on` updates the state, and is how a module says that a connected device stopped or is back. With `"io_points": 1` beside `io_event` (announced by the module and answered by Odoo, `_io_welcome`) the lists go on with the inputs and outputs of the connected devices: `null` is a number nothing stands behind, -1 one whose device does not answer; `_io_record_silence` writes one event for all that stopped and one for all that are back, and `silent` in `io_report` is what was told. A block with a change does not tell it (its time is that of the change); after a loss the module sends the state alone, which settles it. An older block never replaces a newer state of the same `boot`. Odoo says that it takes the blocks (`"io_event": 1`) only to a module that announces them: in the heartbeat, or in `cap` of the hello (`_ws_hello_ack_from`, polimex_ws 19.0.1.7.0; with an older one the real-time connection stays silent about it). Everybody else gets the reply as it always was.
 - **`no_password`** of a module comes from `health.no_password` of its heartbeat, hello or real-time heartbeat. Silence clears it.
 - **The condition of a module** (`models/hr_rfid_webstack_health.py`): the same `health` object carries `rst`, `cnt`, `img`, `elf`, `up`, `mem`, `blk` and, after something the module did by itself, `evt`. `polimex_ws` (19.0.1.8.0 or newer) reads it and keeps it on `polimex.ws.endpoint` (`_ws_take_health`), once for the device; the module has the `ws_*` fields through `_inherits`. Real-time messages are read by `polimex_ws` itself; the heartbeat over HTTP by `_take_health_from_heartbeat`, in a savepoint: a failure is a system event, and the heartbeat is answered. `_ws_on_health_event` writes a restart (`evt.c` 1) or a return to the previous firmware (2) in the system events, once for an event, however many times and over whichever connection the module repeats it. No `health` in a heartbeat keeps what is known.
 - **A report with no key** is refused like a wrong key (400, "Webstack key and key in json did not match"); it used to raise.
@@ -4394,6 +4400,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:73fb7ca073d882e7a37450aa1924b1d8ec049957ee39e9bff27099503ea5fd58`
-- Generated at: `2027-01-01T11:31:00+00:00`
+- Source digest: `sha256:3bdb166682f7c0696fd62badf9386aad476f6a05cefb3791e579896289494e49`
+- Generated at: `2027-01-01T16:46:41+00:00`
 - Generator: `polimex_module_knowledge`
