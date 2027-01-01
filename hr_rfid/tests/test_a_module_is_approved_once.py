@@ -1,5 +1,5 @@
 # Part of Polimex Modules. See LICENSE file for full copyright and licensing details.
-"""A module with the newer firmware has a key of its own. It sends the key once
+"""A module has a key of its own for the real-time connection. It sends the key once
 and works only after a person compares its code with the one on the module's own
 page and approves it. Until then nothing goes to it."""
 
@@ -20,65 +20,11 @@ from odoo.tools import mute_logger
 from odoo.tools.safe_eval import safe_eval
 
 from odoo.addons.hr_rfid.models import hr_rfid_webstack_ws
-from odoo.addons.polimex_ws.lib import proto4
-from odoo.addons.polimex_ws.models.ws_mixin import BYE, HELLO_ACK, SYNC
+from odoo.addons.hr_rfid.tests.ws_common import RealTimeModule
+from odoo.addons.polimex_ws.lib import signing
+from odoo.addons.polimex_ws.models.ws_mixin import BYE, SYNC
 
 SERIAL = "470010"
-LABEL = "9F3A"
-WSREQUEST = "odoo.addons.polimex_ws.models.ws_proto4.wsrequest"
-
-
-class Firmware:
-    """The module's side of the real-time connection."""
-
-    def __init__(self, env, serial=SERIAL):
-        self.env = env
-        self.serial = serial
-        self.secret = secrets.token_hex(32)
-        self.session = None
-        self.counter = 0
-
-    def _serve(self, frame):
-        request = SimpleNamespace(
-            httprequest=SimpleNamespace(scheme="https", remote_addr="192.0.2.10")
-        )
-        bus = type(self.env["bus.bus"])
-        with patch.object(bus, "_sendone") as sendone, patch(WSREQUEST, request):
-            self.env["ir.websocket"]._serve_ir_websocket("hr_rfid", frame)
-        self.env.invalidate_all()
-        return [call.args[-2:] for call in sendone.call_args_list]
-
-    def send(self, kind, **said):
-        """A signed message after the hello."""
-        self.counter += 1
-        frame = {"v": 4, "t": kind, "s": self.serial, "k": LABEL, **said}
-        return self._serve(proto4.sign_frame(self.session, frame, self.counter))
-
-    def hello(self, enroll=False, **said):
-        nonce = secrets.token_hex(16)
-        frame = {
-            "v": 4,
-            "t": "hello",
-            "s": self.serial,
-            "k": LABEL,
-            "nonce": nonce,
-            "auth": proto4.hello_auth(self.secret, self.serial, nonce),
-            "fw": "2.1",
-            "hw": "100.1",
-            "ctrl": [],
-            "ch": ["hr_rfid"],
-            **said,
-        }
-        if enroll:
-            frame["enroll"] = {"secret": self.secret}
-        published = self._serve(frame)
-        answer = next(payload for kind, payload in published if kind == HELLO_ACK)
-        if answer.get("ok"):
-            self.counter = 0
-            self.session = proto4.session_key(
-                self.secret, self.serial, nonce, answer["snonce"]
-            )
-        return answer, [payload for kind, payload in published if kind == "hr_rfid.cmd"]
 
 
 @tagged("post_install", "-at_install", "rfid", "rfid_ws", "rfid_approval")
@@ -103,7 +49,7 @@ class TestAModuleIsApprovedOnce(TransactionCase):
                 "mode": 1,
             }
         )
-        self.firmware = Firmware(self.env)
+        self.firmware = RealTimeModule(self.env, SERIAL)
         self.officer = new_test_user(
             self.env, "approval_officer", "hr_rfid.hr_rfid_group_officer"
         )
@@ -127,7 +73,7 @@ class TestAModuleIsApprovedOnce(TransactionCase):
     def test_a_module_waits_until_an_officer_approves_it(self):
         self.assertEqual(self.module.ws_key_state, "none")
         command = self._command()
-        answer, commands = self.firmware.hello(enroll=True)
+        answer, commands = self.firmware.arrive(enroll=True)
         self.assertFalse(answer["ok"])
         self.assertFalse(commands)
         self.assertEqual(command.status, "Wait")
@@ -138,14 +84,14 @@ class TestAModuleIsApprovedOnce(TransactionCase):
         )
         self.assertEqual(
             self.module.with_user(self.officer).ws_check_code,
-            proto4.check_code(self.firmware.secret, SERIAL),
+            signing.check_code(self.firmware.secret, SERIAL),
         )
 
         self._approve()
 
         self.assertEqual(self.module.ws_key_state, "allowed")
         self.assertTrue(self.module.ws_enabled)
-        answer, _commands = self.firmware.hello()
+        answer, _commands = self.firmware.arrive()
         self.assertTrue(answer["ok"])
 
     def test_a_user_who_only_looks_cannot_approve(self):
@@ -154,7 +100,7 @@ class TestAModuleIsApprovedOnce(TransactionCase):
             self.env, "approval_viewer", "hr_rfid.hr_rfid_group_viewer"
         )
         with self.assertRaises(AccessError):
-            self._approve(viewer, proto4.check_code(self.firmware.secret, SERIAL))
+            self._approve(viewer, signing.check_code(self.firmware.secret, SERIAL))
         self.assertEqual(self.module.ws_key_state, "waiting")
 
     def test_the_code_of_another_key_approves_nothing(self):
@@ -186,7 +132,7 @@ class TestAModuleIsApprovedOnce(TransactionCase):
 
         self.assertEqual(command.status, "Wait")
         self.assertFalse(command.sent_at)
-        answer, commands = self.firmware.hello()
+        answer, commands = self.firmware.arrive()
         self.assertTrue(answer["ok"])
         self.assertEqual([sent["cid"] for sent in commands], [command.id])
         self.assertEqual(command.status, "Process")
@@ -242,10 +188,21 @@ class TestAModuleIsApprovedOnce(TransactionCase):
         self.assertNotIn(BYE, sent)
         self.assertFalse(closed)
 
-    def test_a_deleted_module_of_older_firmware_gets_its_goodbye(self):
-        self.module.sudo().write({"key": "A1B2", "ws_enabled": True})
+    def test_a_deleted_module_that_is_silent_gets_its_goodbye(self):
+        """Approved, but not heard for long: what it hears last is a goodbye."""
+        self.firmware.hello(enroll=True)
+        self._approve()
+        self.firmware.hello()
+        self.module.sudo().ws_last_seen = fields.Datetime.now() - timedelta(hours=1)
         sent, closed = self._deleted()
         self.assertIn(BYE, sent)
+        self.assertTrue(closed)
+
+    def test_a_deleted_module_without_an_approved_key_is_let_go(self):
+        """There is nothing to sign a goodbye with, so none goes out."""
+        self.module.sudo().write({"key": "A1B2", "ws_enabled": True})
+        sent, closed = self._deleted()
+        self.assertFalse(sent)
         self.assertTrue(closed)
 
     def test_a_deleted_module_that_cannot_be_asked_is_let_go(self):
@@ -265,6 +222,10 @@ class TestAModuleIsApprovedOnce(TransactionCase):
             "ws_enabled": False,
             "key": False,
             "hw_version": "100.1",
+            "ws_online": False,
+            "ws_wrong_key": False,
+            "ws_open_connection": False,
+            "ws_other_version": False,
             **state,
         }
         arch = etree.fromstring(
@@ -274,7 +235,10 @@ class TestAModuleIsApprovedOnce(TransactionCase):
                 "arch"
             ]
         )
-        notices = arch.xpath("//div[@role='alert'][contains(@invisible, 'ws_key')]")
+        notices = arch.xpath(
+            "//div[@role='alert'][contains(@invisible, 'ws_key')"
+            " or contains(@invisible, 'ws_enabled')]"
+        )
         buttons = arch.xpath("//button[starts-with(@name, 'action_ws_')]")
         return [
             node.get("string") or node.text.split(".")[0].strip()
@@ -284,13 +248,12 @@ class TestAModuleIsApprovedOnce(TransactionCase):
 
     def test_the_form_says_what_waits_and_offers_what_can_be_done(self):
         waits = "This module is waiting for approval"
-        older = "This module works with older firmware, but a key came for its serial number"
         several = "Different keys came for this serial number"
         for state, shown in (
             ({}, ["Enable real-time"]),
             ({"ws_key_state": "waiting"}, [waits, "Approve", "New Key"]),
             (
-                {"ws_key_state": "waiting", "ws_proto": 4},
+                {"ws_key_state": "waiting", "ws_proto": 1},
                 [waits, "Approve", "New Key"],
             ),
             # It works the classic way and may still be turned to real time.
@@ -301,31 +264,71 @@ class TestAModuleIsApprovedOnce(TransactionCase):
             (
                 {
                     "ws_key_state": "waiting",
-                    "ws_proto": 3,
                     "ws_enabled": True,
                     "key": "A1B2",
                 },
-                [older, "Approve", "Disable real-time", "Accept new key"],
+                [waits, "Approve", "Disable real-time", "New Key"],
             ),
             (
                 {"ws_key_state": "waiting", "ws_key_conflict": True},
                 [several, "Approve", "New Key"],
             ),
             (
-                {"ws_key_state": "waiting", "ws_key_conflict": True, "ws_proto": 3},
+                {"ws_key_state": "waiting", "ws_key_conflict": True, "key": "A1B2"},
                 [several, "Approve", "Enable real-time", "New Key"],
             ),
             (
-                {"ws_key_state": "allowed", "ws_proto": 4, "ws_enabled": True},
+                {"ws_key_state": "allowed", "ws_proto": 1, "ws_enabled": True},
                 ["Disable real-time", "New Key"],
             ),
             (
-                {"ws_proto": 3, "ws_enabled": True, "key": "A1B2"},
+                {"ws_enabled": True, "key": "A1B2"},
                 ["Disable real-time", "Accept new key"],
             ),
         ):
             with self.subTest(state=state):
                 self.assertEqual(self._shown(**state), shown)
+
+    def test_the_form_says_why_the_module_is_not_let_in(self):
+        """Each of them as the module itself brings it about. It goes away when the
+        module works, and a module that is to report the classic way has none."""
+        reasons = ("ws_wrong_key", "ws_open_connection", "ws_other_version")
+
+        def notices():
+            self.env.invalidate_all()
+            state = {name: self.module[name] for name in (*reasons, "ws_online")}
+            shown = self._shown(
+                **state,
+                ws_key_state=self.module.ws_key_state,
+                ws_enabled=self.module.ws_enabled,
+            )
+            return [text for text in shown if len(text) > 30]
+
+        def not_heard():
+            self.module.sudo().ws_last_seen = fields.Datetime.now() - timedelta(hours=1)
+
+        self.module.action_ws_enable()
+        self.firmware.scheme = "http"
+        self.firmware.hello(enroll=True)
+        (said,) = notices()
+        self.assertIn("unprotected connection", said)
+        self.firmware.scheme = "https"
+        self.firmware.hello(enroll=True)
+        self._approve()
+        self.firmware.hello()
+        self.assertEqual(notices(), [])
+        not_heard()
+        self.firmware.hello(v=99)
+        (said,) = notices()
+        self.assertIn("firmware of this module does not match", said)
+        RealTimeModule(self.env, SERIAL).hello()
+        (said,) = notices()
+        self.assertIn("without the approved key", said)
+        self.module.ws_enabled = False
+        self.assertEqual(notices(), [])
+        self.module.ws_enabled = True
+        self.firmware.hello()
+        self.assertEqual(notices(), [], "it works now")
 
     def test_a_module_that_is_already_here_is_not_added_in_silence(self):
         wizard = self.env["hr.rfid.webstack.manual.create"].create(

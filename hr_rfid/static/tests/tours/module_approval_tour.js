@@ -1,7 +1,7 @@
 import { registry } from "@web/core/registry";
 
 /**
- * E2E tour - an officer approves a module with newer firmware.
+ * E2E tour - an officer approves the key of a module.
  *
  * Pre-conditions (HttpCase fixture): one module that has sent its key, opened
  * from the list by its serial number, 470020.

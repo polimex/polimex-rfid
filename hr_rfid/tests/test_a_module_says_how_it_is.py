@@ -19,7 +19,8 @@ from odoo import fields
 from odoo.tests.common import tagged
 from odoo.tools import mute_logger
 
-from .test_a_module_is_approved_once import Firmware
+from odoo.addons.hr_rfid.tests.ws_common import RealTimeModule, approve
+
 from .test_a_module_says_its_inputs_and_outputs import (
     ROLLBACK,
     SAID,
@@ -197,10 +198,9 @@ class TestAModuleSaysHowItIs(ConditionCase):
 class TestItIsSaidOverBothConnections(ConditionCase):
     def setUp(self):
         super().setUp()
-        self.firmware = Firmware(self.env, self.new.serial)
+        self.firmware = RealTimeModule(self.env, self.new.serial)
         self.firmware.hello(enroll=True)
-        self.new.with_context(ws_check_code=self.new.ws_check_code).action_ws_allow()
-        self.env.invalidate_all()
+        approve(self.new)
 
     def test_one_event_over_both_is_one_line(self):
         self.firmware.hello(health={**SAID, "evt": STALL})

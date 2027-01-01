@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2027-01-01 12:28\n"
+"PO-Revision-Date: 2027-01-01 13:27\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -63,6 +63,12 @@ msgstr "%(change)s. Αλλαγές πριν από αυτήν που δεν έφ
 #: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
 msgid "%(change)s. The module did not say when it happened, so the time is when Odoo received it"
 msgstr "%(change)s. Η μονάδα δεν ανέφερε πότε συνέβη, επομένως η ώρα είναι αυτή κατά την οποία το έλαβε το Odoo"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_ws.py:0
+msgid "%(count)s real-time messages with the serial number of this module were refused in one minute: they could not be proved to come from it. If the module was reset or replaced, press New Key on its form and approve the key it sends. Otherwise another device may be using its number."
+msgstr "%(count)s μηνύματα πραγματικού χρόνου με τον σειριακό αριθμό αυτής της μονάδας απορρίφθηκαν μέσα σε ένα λεπτό: δεν ήταν δυνατό να αποδειχθεί ότι προέρχονται από αυτήν. Εάν η μονάδα έχει επαναφερθεί ή αντικατασταθεί, πατήστε «Νέο κλειδί» στη φόρμα της και εγκρίνετε το κλειδί που στέλνει. Διαφορετικά, ενδέχεται κάποια άλλη συσκευή να χρησιμοποιεί τον αριθμό της."
 
 #. module: hr_rfid
 #. odoo-python
@@ -1006,6 +1012,11 @@ msgstr "Ένα περιγραφικό όνομα για αυτόν τον κωδ
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__name
 msgid "A descriptive name for this zone (e.g., 'Main Building', 'Production Area', 'Warehouse'). This helps organize your facility into logical areas for access control and tracking."
 msgstr "Ένα περιγραφικό όνομα για αυτήν τη ζώνη (π.χ., «Κύριο Κτίριο», «Περιοχή Παραγωγής», «Αποθήκη»). Βοηθά στην οργάνωση των εγκαταστάσεών σας σε λογικές περιοχές για έλεγχο πρόσβασης και παρακολούθηση."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "A device with this serial number calls in real time without the approved key and is not let in. If the module was reset or replaced, press \"New Key\"; otherwise something else is using its number."
+msgstr "Μια συσκευή με αυτόν τον σειριακό αριθμό καλεί σε πραγματικό χρόνο χωρίς το εγκεκριμένο κλειδί και δεν γίνεται δεκτή. Αν η μονάδα επαναφέρθηκε ή αντικαταστάθηκε, πατήστε «Νέο κλειδί»· διαφορετικά, κάτι άλλο χρησιμοποιεί τον αριθμό της."
 
 #. module: hr_rfid
 #. odoo-python
@@ -5467,6 +5478,11 @@ msgid "Firmware Build"
 msgstr "Build υλικολογισμικού"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_other_version
+msgid "Firmware Does Not Match"
+msgstr "Το υλικολογισμικό δεν αντιστοιχεί"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__15
 msgid "Firmware Is Being Written to a Controller (WebSDK)"
 msgstr "Γίνεται εγγραφή υλικολογισμικού σε ελεγκτή (WebSDK)"
@@ -6853,11 +6869,6 @@ msgid "Last Ip"
 msgstr "Τελευταία IP"
 
 #. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_n
-msgid "Last Proven Connection Number"
-msgstr "Αριθμός τελευταίας επαληθευμένης σύνδεσης"
-
-#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_seen
 msgid "Last Real-time Activity"
 msgstr "Τελευταία δραστηριότητα πραγματικού χρόνου"
@@ -8228,11 +8239,6 @@ msgid "Number of the controller in the module (1 - 255) whose event this is; 0 f
 msgstr "Αριθμός του ελεγκτή στη μονάδα (1 - 255) στον οποίο ανήκει το συμβάν· 0 για όσα αναφέρει η μονάδα για τον εαυτό της."
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_last_n
-msgid "Number of the last connection the device proved with its firmware. A connection with this number or a lower one is a replay and is refused."
-msgstr "Αριθμός της τελευταίας σύνδεσης που η συσκευή επαλήθευσε με το υλικολογισμικό της. Μια σύνδεση με αυτόν ή με μικρότερο αριθμό αποτελεί επανάληψη (replay) και απορρίπτεται."
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__retries
 msgid "Number of times the system has attempted to resend this command after failures. Commands are automatically retried when communication issues occur."
 msgstr "Αριθμός φορών που το σύστημα επιχείρησε να επαναστείλει αυτήν την εντολή μετά από αποτυχίες. Οι εντολές επαναποστέλλονται αυτόματα όταν προκύπτουν προβλήματα επικοινωνίας."
@@ -9493,11 +9499,6 @@ msgid "Real-time list of external contacts (visitors, contractors, vendors) curr
 msgstr "Λίστα εξωτερικών επαφών (επισκέπτες, εργολάβοι, προμηθευτές) που βρίσκονται αυτήν τη στιγμή σε αυτήν τη ζώνη σε πραγματικό χρόνο. Ενημερώνεται αυτόματα καθώς οι επαφές εισέρχονται/εξέρχονται. Χρήσιμο για παρακολούθηση επισκεπτών και λίστες εκκένωσης έκτακτης ανάγκης."
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_proto
-msgid "Real-time protocol version negotiated on the last connection."
-msgstr "Έκδοση του πρωτοκόλλου πραγματικού χρόνου που συμφωνήθηκε στην τελευταία σύνδεση."
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__alarm_line_states
 msgid "Real-time status of each alarm zone as hexadecimal values. Shows if zones are armed/disarmed, triggered, normal, or in fault condition."
 msgstr "Κατάσταση κάθε ζώνης συναγερμού σε πραγματικό χρόνο ως δεκαεξαδικές τιμές. Δείχνει εάν οι ζώνες είναι ενεργοποιημένες/απενεργοποιημένες, ενεργοποιήθηκαν, κανονικές ή σε κατάσταση βλάβης."
@@ -10068,11 +10069,6 @@ msgstr ""
 "• Χρονισμένο APB: Το APB επαναφέρεται αυτόματα μετά από ορισμένο χρόνο"
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__key
-msgid "Security key for device authentication - the channel credential the device presents on the real-time connection. Blank or 0000 = not securely provisioned."
-msgstr "Κλειδί ασφαλείας για τον έλεγχο ταυτότητας της συσκευής - το διαπιστευτήριο του καναλιού που παρουσιάζει η συσκευή στη σύνδεση Πραγματικού Χρόνου. Κενό ή 0000 = δεν έχει γίνει ασφαλής παροχή ρυθμίσεων."
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_alarm__armed
 msgid ""
 "Security status of this alarm line:\n"
@@ -10497,6 +10493,11 @@ msgstr "Σύντομος κωδικός του υλικολογισμικού π
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_check_code
 msgid "Short code of the key that waits for approval. A device that shows a check code on its own page must show this one. Computed from the waiting key, not stored."
 msgstr "Σύντομος κωδικός του κλειδιού που αναμένει έγκριση. Μια συσκευή που εμφανίζει κωδικό ελέγχου στη δική της σελίδα πρέπει να εμφανίζει αυτόν. Υπολογίζεται από το κλειδί σε αναμονή και δεν αποθηκεύεται."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__key
+msgid "Short key the device gives when it reports without a real-time connection. Blank or 0000 = the device is not protected yet. The real-time connection has a key of its own, which a person approves."
+msgstr "Σύντομο κλειδί που δίνει η συσκευή όταν αναφέρει δεδομένα χωρίς σύνδεση πραγματικού χρόνου. Κενό ή 0000 = η συσκευή δεν προστατεύεται ακόμη. Η σύνδεση πραγματικού χρόνου έχει δικό της κλειδί, το οποίο εγκρίνεται από άνθρωπο."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
@@ -11654,14 +11655,19 @@ msgid "The delays to leave and to enter the alarm lines were not saved: the cont
 msgstr "Οι καθυστερήσεις εξόδου και εισόδου για τις γραμμές συναγερμού δεν αποθηκεύτηκαν: ο ελεγκτής δεν ανέφερε ποιες γραμμές συναγερμού είναι ενεργοποιημένες. Ελέγξτε τη σύνδεση και αποθηκεύστε ξανά τον Πίνακα I/O."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_other_version
+msgid "The device calls with a firmware that does not match this Odoo and is not let in: update its firmware, or Odoo when the firmware is already the newest one. Computed from the key record of the device, not stored."
+msgstr "Η συσκευή καλεί με υλικολογισμικό που δεν αντιστοιχεί σε αυτό το Odoo και δεν γίνεται δεκτή: ενημερώστε το υλικολογισμικό της ή το Odoo, όταν το υλικολογισμικό είναι ήδη το νεότερο. Υπολογίζεται από την εγγραφή κλειδιού της συσκευής, δεν αποθηκεύεται."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_open_connection
 msgid "The device calls without https, so its secure key cannot be taken. Computed from the key record of the device, not stored."
 msgstr "Η συσκευή καλεί χωρίς https, επομένως δεν είναι δυνατή η λήψη του ασφαλούς κλειδιού της. Υπολογίζεται από την εγγραφή κλειδιού της συσκευής, δεν αποθηκεύεται."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_needs_provisioning
-msgid "The device has no secure key yet (blank or the insecure 0000 placeholder). Re-key it so it presents a real generated credential. Computed from the key of the connection, not stored."
-msgstr "Η συσκευή δεν έχει ακόμη ασφαλές κλειδί (κενό ή το μη ασφαλές προσωρινό 0000). Εκδώστε νέο κλειδί, ώστε να παρουσιάζει πραγματικά παραγόμενο διαπιστευτήριο. Υπολογίζεται από το κλειδί της σύνδεσης, δεν αποθηκεύεται."
+msgid "The device has no short key yet (blank or 0000), so what it reports without a real-time connection is not protected. Computed from the short key, not stored."
+msgstr "Η συσκευή δεν έχει ακόμη σύντομο κλειδί (κενό ή 0000), επομένως όσα αναφέρει χωρίς σύνδεση πραγματικού χρόνου δεν προστατεύονται. Υπολογίζεται από το σύντομο κλειδί, δεν αποθηκεύεται."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_online
@@ -11830,6 +11836,11 @@ msgid "The external contact (visitor, contractor, supplier) who owns this card. 
 msgstr "Η εξωτερική επαφή (επισκέπτης, εργολάβος, προμηθευτής) που είναι κάτοχος αυτής της κάρτας. Κάθε κάρτα πρέπει να έχει είτε υπάλληλο είτε επαφή ως κάτοχο, αλλά όχι και τους δύο. Η κάρτα θα κληρονομεί τα δικαιώματα πρόσβασης από τις ομάδες πρόσβασης της επαφής."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "The firmware of this module does not match this Odoo, so the module is not let in to work in real time. Update its firmware. If it is already the newest one, the administrator of the server has to update Odoo."
+msgstr "Το υλικολογισμικό αυτής της μονάδας δεν αντιστοιχεί σε αυτό το Odoo, γι' αυτό η μονάδα δεν γίνεται δεκτή να λειτουργήσει σε πραγματικό χρόνο. Ενημερώστε το υλικολογισμικό της. Αν είναι ήδη το νεότερο, ο διαχειριστής του διακομιστή πρέπει να ενημερώσει το Odoo."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__parent_id
 msgid "The group above this one: this group opens all of its doors and adds its own. Empty for a group that inherits nothing."
 msgstr "Η ομάδα πάνω από αυτή: αυτή η ομάδα ανοίγει όλες τις πόρτες της και προσθέτει τις δικές της. Κενό για ομάδα που δεν κληρονομεί καμία."
@@ -11975,6 +11986,11 @@ msgstr "Η μονάδα απάντησε με σφάλμα: %(reason)s(%(code)s)
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_cloud_use
 msgid "The module asks Odoo about the codes it does not know itself, as the module reports it."
 msgstr "Η μονάδα ρωτά το Odoo για τους κωδικούς που δεν γνωρίζει η ίδια, όπως το αναφέρει η μονάδα."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "The module calls in real time over an unprotected connection, so its key was not taken. Set in it an address of Odoo that starts with https. If it already does, the administrator of the server has to turn on the proxy mode of Odoo."
+msgstr "Η μονάδα καλεί σε πραγματικό χρόνο μέσω μη προστατευμένης σύνδεσης, γι' αυτό το κλειδί της δεν έγινε δεκτό. Ορίστε σε αυτήν μια διεύθυνση του Odoo που ξεκινά με https. Αν ήδη ξεκινά έτσι, ο διαχειριστής του διακομιστή πρέπει να ενεργοποιήσει τη λειτουργία proxy του Odoo."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_local_fiscal
@@ -12801,11 +12817,6 @@ msgid "This module is waiting for approval. Approve it only if its own page show
 msgstr "Αυτή η μονάδα βρίσκεται σε αναμονή έγκρισης. Εγκρίνετέ την μόνο αν η δική της σελίδα εμφανίζει τον ίδιο σειριακό αριθμό και τον ίδιο κωδικό ελέγχου."
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
-msgid "This module works with older firmware, but a key came for its serial number. Approve only if you have just updated the module; otherwise something else is using its number."
-msgstr "Αυτή η μονάδα λειτουργεί με παλαιότερο υλικολογισμικό, αλλά παραλήφθηκε κλειδί για τον σειριακό αριθμό της. Εγκρίνετε μόνο αν μόλις ενημερώσατε τη μονάδα· διαφορετικά, κάτι άλλο χρησιμοποιεί τον αριθμό της."
-
-#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "This turnstile does not report whether its arms turned, so every accepted card is counted as a passage. Check the wiring of the limit switch of the arms."
@@ -13477,6 +13488,11 @@ msgid "Version"
 msgstr "Έκδοση"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_proto
+msgid "Version of the real-time protocol the device last connected with."
+msgstr "Έκδοση του πρωτοκόλλου πραγματικού χρόνου με την οποία συνδέθηκε τελευταία φορά η συσκευή."
+
+#. module: hr_rfid
 #: model:res.groups,name:hr_rfid.hr_rfid_view_module_discovery
 msgid "View Module Discovery"
 msgstr "Προβολή Ανακάλυψης Μονάδας"
@@ -13949,8 +13965,8 @@ msgstr "Πού: %s"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_key_state
-msgid "Whether a person approved the device's own key. A device with newer firmware works only after that; one with older firmware has no key of its own. Computed from the key record of the device, not stored."
-msgstr "Αν κάποιο άτομο έχει εγκρίνει το κλειδί της ίδιας της συσκευής. Μια συσκευή με νεότερο υλικολογισμικό λειτουργεί μόνο μετά από αυτό. Μια συσκευή με παλαιότερο υλικολογισμικό δεν έχει δικό της κλειδί. Υπολογίζεται από την εγγραφή κλειδιού της συσκευής και δεν αποθηκεύεται."
+msgid "Whether a person approved the device's own key. The device works in real time only after that. Computed from the key record of the device, not stored."
+msgstr "Αν κάποιο άτομο έχει εγκρίνει το δικό της κλειδί της συσκευής. Η συσκευή λειτουργεί σε πραγματικό χρόνο μόνο μετά από αυτό. Υπολογίζεται από την εγγραφή κλειδιού της συσκευής, δεν αποθηκεύεται."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__last_update

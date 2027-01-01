@@ -248,15 +248,15 @@ Network modules that connect controllers to Odoo.
 
 If the module is set up but something is left to do on it, Odoo says so in a message that stays until you close it: another device is on the serial port for controllers, or the module wants another password for the commands. Write the same password for users admin and sdk on the page of the module and in "Module Password" on its form in Odoo, then press "Read controllers". A module behind NAT does not need this password.
 
-**Approving a module with newer firmware:**
+**Approving a module for real time:**
 
-Such a module has a secure key of its own and works in real time after a person approves it once.
+A module has a secure key of its own for the real-time connection and works in real time after a person approves it once.
 1. Add the module with its serial number
 2. In the list of modules choose the filter "Waiting for Approval" and open the module
 3. Open the page of the module itself and compare the serial number and the check code
 4. If they match, press "Approve"
 
-If the screen warns that a key or different keys came for this serial number and the module was not updated, reset or replaced, do not approve it: another device is using its number.
+If the screen warns that different keys came for this serial number and the module was not reset or replaced, do not approve it: another device is using its number.
 
 ### Module Discovery
 

@@ -10,12 +10,10 @@ of a module is read, so that they hold whichever way the report came - and
 the demo, which walks the same path, can show a machine at work.
 """
 
-from unittest.mock import patch
-
 from odoo.tests.common import HttpCase, tagged
 
-from odoo.addons.hr_rfid.models.hr_rfid_webstack_ws import WS_PROTO_VERSION
 from odoo.addons.hr_rfid.tests.controller import RFIDController
+from odoo.addons.hr_rfid.tests.ws_common import RealTimeModule
 
 from .vending_common import VendingFlowMixin, fc, take_everyone_off_auto_refill
 
@@ -32,32 +30,16 @@ class TestAVendingMachineOverRealTime(VendingFlowMixin, RFIDController, HttpCase
         self._add_Vending()
         self._setup_products()
         self._reset_employee()
-        # The tests are about what the machine is told, not about how the
-        # channel proves itself: without the secret a keyed module is let in.
-        self.env["ir.config_parameter"].sudo().set_param("hr_rfid.ws_fw_secret", "")
         self.module = self.c_vending.webstack_id
-        self.module.action_ws_enable()
+        self.device = RealTimeModule.live(self.module)
 
     def _over_real_time(self, *reports, batch=1):
         """Hand a batch of the machine's reports to the real-time entry point.
 
         :return: the acknowledgement the module is sent for the batch
         """
-        message = {
-            "v": WS_PROTO_VERSION,
-            "s": self.module.serial,
-            "k": self.module.sudo().key,
-            "t": "ev",
-            "bid": batch,
-            "ev": list(reports),
-        }
-        with patch.object(type(self.env["bus.bus"]), "_sendone") as sendone:
-            self.env["ir.websocket"]._serve_ir_websocket("hr_rfid", message)
-        acknowledged = [
-            call.args[2]
-            for call in sendone.call_args_list
-            if call.args[1] == "hr_rfid.ev_ack"
-        ]
+        self.device.say("ev", bid=batch, ev=list(reports))
+        acknowledged = self.device.told("hr_rfid.ev_ack")
         self.assertEqual(len(acknowledged), 1, "one batch, one acknowledgement")
         return acknowledged[0]
 

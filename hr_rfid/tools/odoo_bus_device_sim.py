@@ -4,17 +4,23 @@
 """iCON1XX device simulator for the Odoo Bus real-time channel.
 
 Implements the DEVICE side of docs/odoo-bus/ODOO_BUS_PROTOCOL_SPEC.md (esp32
-repo) with the Python standard library only - no websocket dependency - so it
-runs anywhere and doubles as executable documentation of the wire contract:
+repo) with the Python standard library and the signing of polimex_ws
+(``lib/signing.py``, which needs no Odoo), and doubles as executable
+documentation of the wire contract:
 
     session cookie -> RFC6455 upgrade (Origin + non-browser UA + Cookie)
-    -> subscribe(channel, last) -> hello -> ... scenario asserts ...
+    -> subscribe(public + own channel, last) -> hello with the key
+    -> a person approves it -> hello -> signed messages, scenario asserts ...
 
 Usage (against a locally running Odoo WITH a gevent port):
 
     odoo_bus_device_sim.py --http http://localhost:8071 \
         --ws ws://localhost:8072 --db DBNAME --serial 234567 --key 0000 \
         --scenario single
+
+The first time it shows a check code and waits: compare it with the one on the
+module's form and press "Approve". Give the secret it prints with ``--secret``
+the next time, and it is let in at once.
 
 The simulator provisions itself exactly like the firmware: it POSTs a classic
 heartbeat on /hr/rfid/event and reads the ``result.ws`` block (the operator
@@ -24,9 +30,11 @@ auto-registration must be on). Exit code 0 = every assert passed.
 import argparse
 import base64
 import hashlib
+import importlib.util
 import json
 import os
 import random
+import secrets
 import socket
 import struct
 import sys
@@ -35,6 +43,17 @@ import urllib.parse
 import urllib.request
 
 PROTO = 1
+# What a refused hello says while a person has not approved the key yet.
+NOT_APPROVED_YET = ('enroll', 'pending_enable')
+
+
+def load_signing(polimex_ws):
+    """The functions that sign, from the module that holds them."""
+    path = os.path.join(polimex_ws, 'lib', 'signing.py')
+    spec = importlib.util.spec_from_file_location('polimex_ws_signing', path)
+    signing = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(signing)
+    return signing
 
 
 def log(msg):
@@ -138,6 +157,11 @@ class Device:
         self.db = args.db
         self.serial = args.serial
         self.key = args.key
+        self.approve_wait = args.approve_wait
+        self.signing = load_signing(args.polimex_ws)
+        self.secret = args.secret or secrets.token_hex(32)
+        self.nonce = self.session = None
+        self.counter = 0
         self.ws_conf = None      # the result.ws provisioning block
         self.last = 0            # bus replay cursor
         self.ws = None
@@ -182,16 +206,61 @@ class Device:
                     cookie = value.split('session_id=')[1].split(';')[0]
         assert cookie, 'no anonymous session cookie'
         self.ws = WsClient(self.ws_url, origin=self.http, cookie=cookie)
-        channel = 'hr_rfid#%s#%s' % (self.serial, conf['tok'])
-        self.ws.send_text(json.dumps({
-            'event_name': 'subscribe',
-            'data': {'channels': [channel], 'last': self.last}}))
-        log('subscribed to %s… (last=%d)' % (channel[:24], self.last))
+
+    def _emit(self, event_name, data):
+        self.ws.send_text(json.dumps({'event_name': event_name, 'data': data}))
+
+    def hello(self, enroll=False, **payload):
+        """Introduce itself and return the answer. Every hello has a new number,
+        and with it the module listens on a new channel of its own."""
+        self.nonce = secrets.token_hex(16)
+        self.session, self.counter = None, 0
+        own = self.signing.channel_key(self.secret, self.serial, self.nonce)
+        self._emit('subscribe', {
+            'channels': ['hr_rfid#%s#%s' % (self.serial, last)
+                         for last in (self.key, own)],
+            'last': self.last})
+        data = {'v': PROTO, 't': 'hello', 's': self.serial, 'k': self.key,
+                'nonce': self.nonce,
+                'auth': self.signing.hello_auth(
+                    self.secret, self.serial, self.nonce),
+                **payload}
+        if enroll:
+            data['enroll'] = {'secret': self.secret}
+        self._emit('hr_rfid', data)
+        return self.expect('hr_rfid.hello_ack')
+
+    def arrive(self, **payload):
+        """Introduce itself until a person has approved the key."""
+        deadline = time.monotonic() + self.approve_wait
+        ack = self.hello(**payload)
+        while not ack.get('ok') and ack.get('state') in NOT_APPROVED_YET:
+            if ack['state'] == 'pending_enable':
+                log('waiting for "Approve" on the form of module %s, check code %s'
+                    % (self.serial,
+                       self.signing.check_code(self.secret, self.serial)))
+                if time.monotonic() > deadline:
+                    break
+                time.sleep(5)
+            ack = self.hello(enroll=ack['state'] == 'enroll', **payload)
+        return ack
 
     def send(self, mtype, **payload):
-        data = dict({'v': PROTO, 's': self.serial,
-                     'k': self.ws_conf['tok'], 't': mtype}, **payload)
-        self.ws.send_text(json.dumps({'event_name': 'hr_rfid', 'data': data}))
+        data = {'v': PROTO, 't': mtype, 's': self.serial, 'k': self.key, **payload}
+        self._emit('hr_rfid',
+                   self.signing.sign_frame(self.session, data, self.counter))
+        self.counter += 1
+
+    def _is_believed(self, mtype, payload):
+        """A refusal comes in public and says which hello it answers; everything
+        else is signed with the key of this connection."""
+        if mtype == 'hr_rfid.hello_ack':
+            if not payload.get('ok'):
+                return payload.get('nonce') in (None, self.nonce)
+            self.session = self.signing.session_key(
+                self.secret, self.serial, self.nonce, payload['snonce'])
+        return bool(self.session) and self.signing.check_frame(
+            self.session, payload)
 
     def expect(self, mtype, timeout=15.0):
         """Wait for one bus notification of the given type; track last id."""
@@ -202,7 +271,8 @@ class Device:
             for notification in notifications:
                 self.last = max(self.last, notification['id'])
                 message = notification['message']
-                if message['type'] == mtype:
+                if message['type'] == mtype and self._is_believed(
+                        mtype, message['payload']):
                     return message['payload']
                 log('  (skipping %s)' % message['type'])
         raise TimeoutError('no %s within %.0fs' % (mtype, timeout))
@@ -243,10 +313,12 @@ def scenario_single(dev):
 
     # 2. bootstrap + hello/hello_ack
     dev.connect_ws()
-    dev.send('hello', fw='9.99', ctrl=[])
-    ack = dev.expect('hr_rfid.hello_ack')
+    ack = dev.arrive(fw='9.99', ctrl=[])
     check('hello.ack_ok', ack.get('ok') is True, json.dumps(ack))
     check('hello.proto', ack.get('proto') == PROTO)
+    if not ack.get('ok'):
+        return failures
+    log('let in; for the next time: --secret %s' % dev.secret)
 
     # 3. event from an UNKNOWN controller: not consumed + F0 setup flows
     dev.bid += 1
@@ -295,6 +367,12 @@ def main():
     parser.add_argument('--db', required=True)
     parser.add_argument('--serial', default='234567')
     parser.add_argument('--key', default='0000')
+    parser.add_argument('--secret', help='64 hex characters; a new one without it')
+    parser.add_argument('--approve-wait', type=int, default=300,
+                        help='seconds to wait for a person to approve the key')
+    parser.add_argument('--polimex-ws', default=os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), '..', '..', 'polimex_ws'),
+        help='folder of the module polimex_ws, for its lib/signing.py')
     parser.add_argument('--scenario', default='single', choices=['single'])
     args = parser.parse_args()
 

@@ -26,6 +26,7 @@ from odoo.addons.hr_rfid.controllers.polimex import (
     CMD_MAX_RETRIES,
     LINE_TAKEN_PAUSE_S,
 )
+from odoo.addons.hr_rfid.tests.ws_common import RealTimeModule
 
 from .common import RFIDAppCase
 from .test_a_module_reports_and_is_answered import ConversationCase
@@ -378,10 +379,9 @@ class TestAModuleOdooCallsItself(LostCommandCase):
 class TestOverTheRealTimeChannel(RFIDAppCase):
     def setUp(self):
         super().setUp()
-        self.env["ir.config_parameter"].sudo().set_param("hr_rfid.ws_fw_secret", "")
         self.module = self.test_webstack_10_3_id
-        self.module.action_ws_enable()
-        self._from_the_module({"t": "hello", "ctrl": [5]})
+        self.device = RealTimeModule.live(self.module)
+        self._from_the_module("hello", ctrl=[5])
         self.controller = self.module.controllers.filtered(lambda c: c.ctrl_id == 5)
         self.Command = self.env["hr.rfid.command"].sudo()
         self.Command.search([("webstack_id", "=", self.module.id)]).write(
@@ -398,16 +398,10 @@ class TestOverTheRealTimeChannel(RFIDAppCase):
             if call.args[1] == "hr_rfid.cmd"
         ]
 
-    def _from_the_module(self, message):
-        frame = {
-            "v": 3,
-            "s": self.module.serial,
-            "k": self.module.sudo().key,
-            **message,
-        }
-        return self._published(
-            lambda: self.env["ir.websocket"]._serve_ir_websocket("hr_rfid", frame)
-        )
+    def _from_the_module(self, kind, **said):
+        """What the module says; the numbers of the commands it is handed."""
+        self.device.say(kind, **said)
+        return self.device.commands()
 
     def _change(self):
         with patch.object(type(self.env["bus.bus"]), "_sendone"):
@@ -424,21 +418,17 @@ class TestOverTheRealTimeChannel(RFIDAppCase):
 
     def _answer(self, command, error, data=""):
         return self._from_the_module(
-            {
-                "t": "rsp",
-                "cid": command.id,
-                "r": {"id": 5, "c": command.cmd, "e": error, "d": data},
-            }
+            "rsp",
+            cid=command.id,
+            r={"id": 5, "c": command.cmd, "e": error, "d": data},
         )
 
     def _refused(self, command, error):
         """The module's own answer: no controller and no command in it."""
         return self._from_the_module(
-            {
-                "t": "rsp",
-                "cid": command.id,
-                "r": {"id": 255, "c": "FF", "e": error, "d": ""},
-            }
+            "rsp",
+            cid=command.id,
+            r={"id": 255, "c": "FF", "e": error, "d": ""},
         )
 
     def _open_the_door(self):

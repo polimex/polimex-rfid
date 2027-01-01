@@ -4,7 +4,7 @@ from odoo import fields
 from odoo.fields import Command
 from odoo.tests import HttpCase, new_test_user, tagged
 
-from .test_a_module_is_approved_once import Firmware
+from .ws_common import RealTimeModule
 
 
 @tagged("post_install", "-at_install", "rfid_tour")
@@ -125,9 +125,9 @@ class TestHrRfidTours(HttpCase):
             self.webstack.ws_enabled,
             "The real-time tour should enable the channel on the module",
         )
-        # proto 3 has no server-issued token: the channel credential is the
-        # device key (TOFU). Enabling only queues provisioning so the next
-        # heartbeat tells the device to open its socket.
+        # The module makes its key itself and a person approves it. Enabling only
+        # queues the settings, so that the answer to the next heartbeat tells the
+        # module to open its connection.
         self.assertTrue(
             self.webstack.ws_provision_pending,
             "Enabling the channel queues device provisioning",
@@ -144,7 +144,7 @@ class TestHrRfidTours(HttpCase):
             "active": True,
         })
         module.copy({"name": "Tour module without a key", "serial": "470021"})
-        Firmware(self.env, "470020").hello(enroll=True)
+        RealTimeModule(self.env, "470020").hello(enroll=True)
         identity = self.env["polimex.ws.identity"].search([
             ("endpoint_id", "=", module.endpoint_id.id),
         ])

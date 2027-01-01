@@ -25,10 +25,9 @@ from odoo.tools import mute_logger
 
 from odoo.addons.hr_rfid.controllers.main import WebRfidController
 from odoo.addons.hr_rfid.models import hr_rfid_webstack_screen
-from odoo.addons.polimex_ws.models.ws_mixin import WS_PROTO_VERSION
+from odoo.addons.hr_rfid.tests.ws_common import RealTimeModule, approve
 
 from .hardware import one_door
-from .test_a_module_is_approved_once import Firmware
 from .test_a_module_says_its_inputs_and_outputs import InputsAndOutputsCase
 
 BOOT = 3141592653
@@ -66,7 +65,6 @@ class ScreenCase(InputsAndOutputsCase):
         cls.Webstack = cls.env["hr.rfid.webstack"]
         cls.Screen = cls.env["hr.rfid.screen"]
         cls.Message = cls.env["hr.rfid.screen.message"]
-        cls.env["ir.config_parameter"].set_param("hr_rfid.ws_fw_secret", "")
         cls.place = 0
 
     def setUp(self):
@@ -124,21 +122,11 @@ class ScreenCase(InputsAndOutputsCase):
         return told
 
     def go_live(self):
-        self.new.action_ws_enable()
+        self.device = RealTimeModule.live(self.new)
 
     def send(self, kind, **more):
         """One message through the entry of the real-time connection."""
-        frame = {
-            "v": WS_PROTO_VERSION,
-            "t": kind,
-            "s": self.new.serial,
-            "k": self.new.key,
-            **more,
-        }
-        with patch.object(type(self.env["bus.bus"]), "_sendone") as sendone:
-            self.env["ir.websocket"]._serve_ir_websocket("hr_rfid", frame)
-        self.env.invalidate_all()
-        return [call.args[-2:] for call in sendone.call_args_list]
+        return self.device.say(kind, **more)
 
     def batch(self, *events):
         """The events in one message; what goes to the screens."""
@@ -788,14 +776,7 @@ class TestThePassageDoesNotWaitForTheScreen(ScreenCase):
         self.broken(RuntimeError("no words"))
         Bus = self.env["bus.bus"]
         before = Bus.search([], order="id desc", limit=1).id
-        frame = {
-            "v": WS_PROTO_VERSION,
-            "t": "ev",
-            "s": self.new.serial,
-            "k": self.new.key,
-            "bid": 7,
-            "ev": [self.raw()],
-        }
+        frame = self.device.frame("ev", bid=7, ev=[self.raw()])
         with mute_logger(self.LOGGER):
             self.env["ir.websocket"]._serve_ir_websocket("hr_rfid", frame)
         self.env.cr.flush()
@@ -1265,24 +1246,23 @@ class TestAScreenOfAModuleWithItsOwnKey(ScreenCase):
 
     def setUp(self):
         super().setUp()
-        self.firmware = Firmware(self.env, self.new.serial)
+        self.firmware = RealTimeModule(self.env, self.new.serial)
         self.firmware.hello(enroll=True)
-        self.new.with_context(ws_check_code=self.new.ws_check_code).action_ws_allow()
-        self.env.invalidate_all()
+        approve(self.new)
 
     def test_from_the_hello_to_shown(self):
         self.patch(type(self.Webstack), "_screens_are_welcome", lambda _module: True)
-        answer, _commands = self.firmware.hello(cap={"screens": [SCREEN]})
+        answer, _commands = self.firmware.arrive(cap={"screens": [SCREEN]})
         self.assertEqual(answer["screens"], 1)
-        answer, _commands = self.firmware.hello()
+        answer, _commands = self.firmware.arrive()
         self.assertNotIn("screens", answer)
         self.firmware.hello(cap={"screens": [SCREEN]})
         screen = self.Screen.search([("webstack_id", "=", self.new.id)])
         self.assertTrue(screen.announced)
         screen.reader_ids = self.new_in
-        answers = dict(self.firmware.send("ev", bid=1, ev=[self.raw()]))
+        answers = dict(self.firmware.say("ev", bid=1, ev=[self.raw()]))
         say = answers["hr_rfid.say"]
         self.assertEqual(say["text"], "Entry 08:02")
-        ack = dict(self.firmware.send("said", said=said(say["mid"])))
+        ack = dict(self.firmware.say("said", said=said(say["mid"])))
         self.assertEqual(ack["hr_rfid.said_ack"]["status"], 200)
         self.assertEqual(self.messages().state, "shown")

@@ -2,9 +2,9 @@
 """WebSocket (Odoo bus) transport layer of ``hr.rfid.webstack`` - the Access
 Control host for the shared secure-WS transport base.
 
-The transport-generic half (the anonymous ``/websocket`` dispatch, the secure
-hello with firmware HMAC + anti-replay + TOFU key adoption, per-frame key auth,
-presence, the channel lifecycle and the single bus-publish helper) lives ONCE in
+The transport-generic half (the anonymous ``/websocket`` dispatch, the hello of a
+module whose key a person has approved, the signature of every message, presence,
+the channel lifecycle and the single bus-publish helper) lives ONCE in
 ``polimex.ws.mixin`` (module ``polimex_ws`` - a neutral shared base, NOT the IoT
 app). This file keeps the Access-Control domain layer:
 
@@ -19,10 +19,10 @@ plus the small branch hooks the base calls (channel prefix, handler map, hello
 capture + command sync, hello_ack ev_batch, system-event sink = the AC
 ``event.system``, disable = bye + kick).
 
-Wire contract (SSOT): ``docs/odoo-bus/ODOO_BUS_PROTOCOL_SPEC.md`` (proto 3). The
-device subscribes to ``hr_rfid#<serial>#<key>``; the credential is the module
-``key`` (``server_push_key``). Key rotation is TOFU (SPEC §6.6). hr_rfid and
-polimex_iot both depend on ``polimex_ws`` but never on each other.
+Wire contract (SSOT): ``docs/odoo-bus/ODOO_BUS_PROTOCOL_SPEC.md``. The short
+``key`` of the module is for its reports over HTTP; here it only names the channel
+for a refusal. hr_rfid and polimex_iot both depend on ``polimex_ws`` but never on
+each other.
 """
 import logging
 
@@ -63,7 +63,7 @@ class HrRfidWebstackWs(models.Model):
     _name = 'hr.rfid.webstack'
     _inherit = ['hr.rfid.webstack', 'polimex.ws.mixin']
     # key + ws_enabled/ws_proto/ws_last_seen/ws_online/ws_provision_pending/
-    # ws_auth_fail_*/ws_last_n now live ONCE on polimex.ws.endpoint (per serial);
+    # ws_auth_fail_* live ONCE on polimex.ws.endpoint (per serial);
     # the module reads/writes them transparently (webstack.key, .ws_online, ...)
     # but a device that is both a module and an IoT gateway shares ONE row - the
     # double-key fix. The get-or-create-by-serial wiring is in polimex.ws.mixin's
@@ -127,12 +127,9 @@ class HrRfidWebstackWs(models.Model):
         """What the answer to THIS hello says besides: a module that announces the
         changes of its inputs and outputs is told that they are welcome.
 
-        Only reads: with protocol 4 the answer goes out before the hello is
-        handled. A polimex_ws older than 19.0.1.7.0 neither has nor calls it, and
-        then no module is told.
+        Only reads: the answer goes out before the hello is handled.
         """
-        shared = getattr(super(), '_ws_hello_ack_from', None)
-        answer = dict(shared(data) or {}) if shared else {}
+        answer = dict(super()._ws_hello_ack_from(data))
         if self._io_is_announced(data.get('cap')):
             answer[IO_EVENT] = 1
         return answer
@@ -150,11 +147,19 @@ class HrRfidWebstackWs(models.Model):
         self._bc_tell(description, post_data)
 
     def _ws_auth_fail_notify(self, count, mtype):
-        """Raise ONE system event when the auth-fail threshold is hit."""
-        self.report_sys_ev(
-            'Real-time messages with an invalid channel key '
-            '(%d in the last minute)' % count,
-            post_data={'t': mtype})
+        """Raise ONE system event when too many messages were refused."""
+        module = self._bc_in_company_lang()
+        module._bc_tell(
+            module.env._(
+                "%(count)s real-time messages with the serial number of this module "
+                "were refused in one minute: they could not be proved to come from "
+                "it. If the module was reset or replaced, press New Key on its form "
+                "and approve the key it sends. Otherwise another device may be using "
+                "its number.",
+                count=count,
+            ),
+            {"t": mtype},
+        )
 
     def _ws_before_disable(self):
         """The bye must go out while the channel is still enabled (_ws_send
@@ -173,15 +178,15 @@ class HrRfidWebstackWs(models.Model):
         """Actively close this module's open websocket(s) server-side.
 
         Without the kick a connected device stays DEAF-MUTE after a disable
-        or an unlink: its per-message auth fails silently (SPEC §9.2
-        anti-flood - no nack), the transport PING/PONG keeps the socket
+        or an unlink: most of its messages are refused without an answer
+        (SPEC §9.2, against floods), the transport PING/PONG keeps the socket
         alive, so it never falls back to HTTP and never re-provisions
         (live bench finding, INTEROP 2026-07-13). Closing the socket makes
         the device fall back to Mode::HTTP within its hello/ack timeout,
         where the classic flow (auto-register / ``result.ws``) takes over.
 
-        Matches connections by the channel prefix ``hr_rfid#<serial>#`` so
-        it works with any token generation (incl. the rotation grace pair).
+        Matches connections by the channel prefix ``hr_rfid#<serial>#``: both
+        the public channel of the module and its own one begin with it.
         NOTE: reaches only sockets of THIS process - correct for the
         threaded server (workers=0); on a prefork/gevent deploy the kick
         must additionally travel via the bus (SPEC follow-up, OD-Q3).
@@ -210,7 +215,7 @@ class HrRfidWebstackWs(models.Model):
         # once. After a bye it would not call for minutes.
         # Every other one must not keep a live real-time socket. Send the
         # bye (device closes + parks on HTTP, contract v1.1 OD-Q4-c), then
-        # kick - both BEFORE the record (and its serial/token) disappears.
+        # kick - both BEFORE the record (and its key) disappears.
         # The kick covers devices that predate the bye handler.
         to_close = self.filtered(lambda rec: rec.ws_key_state != 'allowed' or not rec.ws_online)
         for rec in to_close:
@@ -235,10 +240,9 @@ class HrRfidWebstackWs(models.Model):
         (10.3) reply encoder strips unknown keys, so only JSON-RPC (ESP32)
         modules ever see the block.
 
-        proto 3: the block carries NO secret. The channel credential is the
-        module ``key`` the device already owns (and presents as ``k``), so
-        Odoo never sends a token down - it only tells the device where to
-        connect (``url``/``db``) and whether the channel is on (``en``).
+        The block carries NO secret: the module makes its key itself. Odoo only
+        tells it where to connect (``url``/``db``) and whether the channel is
+        on (``en``).
         """
         self.ensure_one()
         rec = self.sudo()

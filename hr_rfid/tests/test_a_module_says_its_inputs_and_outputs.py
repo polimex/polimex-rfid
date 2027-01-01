@@ -24,9 +24,8 @@ from odoo.tools import mute_logger
 
 from odoo.addons.hr_rfid.controllers.main import WebRfidController
 from odoo.addons.hr_rfid.models import hr_rfid_webstack_ws
-from odoo.addons.polimex_ws.models.ws_mixin import WS_PROTO_VERSION
+from odoo.addons.hr_rfid.tests.ws_common import RealTimeModule
 
-from .test_a_module_is_approved_once import Firmware
 from .test_a_module_is_asked_with_its_password import Module, TourOfAModule
 from .test_a_module_reports_and_is_answered import ConversationCase
 
@@ -498,29 +497,11 @@ class TestOldModulesAreAnsweredAsBefore(InputsAndOutputsCase):
 class TestTheSameOverTheRealTimeConnection(InputsAndOutputsCase):
     def setUp(self):
         super().setUp()
-        self.env["ir.config_parameter"].set_param("hr_rfid.ws_fw_secret", "")
-        self.new.action_ws_enable()
-
-    def send(self, kind, **more):
-        """One message through the entry of the real-time connection."""
-        frame = {
-            "v": WS_PROTO_VERSION,
-            "t": kind,
-            "s": self.new.serial,
-            "k": self.new.key,
-            **more,
-        }
-        with patch.object(type(self.env["bus.bus"]), "_sendone") as sendone:
-            self.env["ir.websocket"]._serve_ir_websocket("hr_rfid", frame)
-        self.env.invalidate_all()
-        return [call.args[-2:] for call in sendone.call_args_list]
+        self.device = RealTimeModule.live(self.new)
 
     def acks(self, said):
-        return [
-            payload
-            for kind, payload in self.send("io_event", io_event=said)
-            if kind == "hr_rfid.io_ack"
-        ]
+        self.device.say("io_event", io_event=said)
+        return self.device.told("hr_rfid.io_ack")
 
     def test_a_change_is_one_event_and_is_acknowledged_each_time(self):
         taken = [{"boot": BOOT, "n": 17, "status": 200}]
@@ -528,6 +509,8 @@ class TestTheSameOverTheRealTimeConnection(InputsAndOutputsCase):
         self.assertEqual(self.acks(block()), taken)
         self.assertEqual(self.changes(), ["Input 2 closed"])
         self.assertIn("2 closed", self.shown()[0])
+        event = self.SystemEvent.search([("webstack_id", "=", self.new.id)])
+        self.assertEqual(fields.Datetime.to_string(event.timestamp), MOMENT)
 
     def test_the_same_change_by_both_ways_is_one_event(self):
         self.acks(block())
@@ -574,7 +557,7 @@ class TestTheSameOverTheRealTimeConnection(InputsAndOutputsCase):
             side_effect=pg_errors.SerializationFailure("clash"),
         )
         with clash, self.assertRaises(pg_errors.SerializationFailure):
-            self.send("io_event", io_event=block())
+            self.device.say("io_event", io_event=block())
 
     def test_the_answer_to_a_hello_has_the_sign_only_for_a_module_that_says_it(self):
         """What is given to the shared layer for the answer."""
@@ -604,24 +587,6 @@ class TestTheSameOverTheRealTimeConnection(InputsAndOutputsCase):
                 {"more": 1, "io_event": 1},
             )
 
-    def test_a_shared_layer_from_before_the_question_is_no_obstacle(self):
-        layer = next(
-            cls
-            for cls in type(self.new).__mro__
-            if cls.__module__.startswith("odoo.addons.polimex_ws")
-            and "_ws_hello_ack_from" in vars(cls)
-        )
-        with patch.object(layer, "_ws_hello_ack_from"):
-            del layer._ws_hello_ack_from
-            self.assertEqual(
-                self.new._ws_hello_ack_from({"cap": {"io_event": 1}}), {"io_event": 1}
-            )
-
-    def test_the_shared_layer_may_have_nothing_to_say(self):
-        mixin = type(self.env["polimex.ws.mixin"])
-        with patch.object(mixin, "_ws_hello_ack_from", lambda _self, _data: None):
-            self.assertEqual(self.new._ws_hello_ack_from({}), {})
-
     def test_a_hello_that_announces_it_is_told_that_it_is_welcome(self):
         """From the hello as it comes to the answer as it leaves."""
         for cap, sign in (
@@ -633,17 +598,16 @@ class TestTheSameOverTheRealTimeConnection(InputsAndOutputsCase):
             (None, None),
         ):
             with self.subTest(cap=cap):
-                answer = dict(self.send("hello", fw="2.01", cap=cap))[
-                    "hr_rfid.hello_ack"
-                ]
+                self.device.say("hello", fw="2.01", cap=cap)
+                answer = self.device.answer_to_hello()
                 self.assertTrue(answer["ok"])
                 self.assertEqual(answer["ev_batch"], 20)
                 self.assertEqual(answer.get("io_event"), sign)
 
     def test_a_hello_that_says_nothing_of_it_is_answered_without_it(self):
-        answer = dict(self.send("hello", fw="2.01"))["hr_rfid.hello_ack"]
+        self.device.say("hello", fw="2.01")
         self.assertEqual(
-            sorted(answer),
+            sorted(self.device.answer_to_hello()),
             [
                 "ack_timeout",
                 "err",
@@ -651,7 +615,7 @@ class TestTheSameOverTheRealTimeConnection(InputsAndOutputsCase):
                 "hb_interval",
                 "ok",
                 "proto",
-                "rl",
+                "snonce",
                 "srv_ts",
             ],
         )
@@ -659,69 +623,10 @@ class TestTheSameOverTheRealTimeConnection(InputsAndOutputsCase):
     def test_the_missing_password_is_heard_in_a_hello_and_in_a_heartbeat(self):
         for kind in ("hello", "hb"):
             with self.subTest(kind=kind):
-                self.send(kind, health={"no_password": ["admin"]})
+                self.device.say(kind, health={"no_password": ["admin"]})
                 self.assertEqual(self.new.no_password, "admin")
-                self.send(kind)
+                self.device.say(kind)
                 self.assertFalse(self.new.no_password)
-
-
-@tagged("post_install", "-at_install", "rfid", "rfid_ws", "rfid_io")
-class TestTheSameFromAModuleWithItsOwnKey(InputsAndOutputsCase):
-    """The newer real-time connection: every message is signed and the hello is
-    answered before it is handled."""
-
-    def setUp(self):
-        super().setUp()
-        self.firmware = Firmware(self.env, self.new.serial)
-        self.firmware.hello(enroll=True)
-        self.new.with_context(ws_check_code=self.new.ws_check_code).action_ws_allow()
-        self.env.invalidate_all()
-
-    def test_only_a_hello_that_announces_it_is_told_that_it_is_welcome(self):
-        silent, _commands = self.firmware.hello()
-        self.assertTrue(silent["ok"])
-        self.assertEqual(silent["ev_batch"], 20)
-        self.assertNotIn("io_event", silent)
-        for cap, sign in (
-            ({"io_event": 1}, ["io_event"]),
-            ({"io_event": 0}, []),
-            ({}, []),
-            (["io_event"], []),
-        ):
-            with self.subTest(cap=cap):
-                answer, _commands = self.firmware.hello(cap=cap)
-                self.assertTrue(answer["ok"])
-                self.assertEqual(sorted(set(answer) - set(silent)), sign)
-                self.assertEqual(answer.get("io_event"), 1 if sign else None)
-
-    def test_a_change_is_one_event_and_is_acknowledged_each_time(self):
-        self.firmware.hello(cap={"io_event": 1})
-        for _again in range(2):
-            acks = [
-                payload
-                for kind, payload in self.firmware.send("io_event", io_event=block())
-                if kind == "hr_rfid.io_ack"
-            ]
-            self.assertEqual(len(acks), 1)
-            self.assertEqual(
-                {name: acks[0].get(name) for name in ("boot", "n", "status")},
-                {"boot": BOOT, "n": 17, "status": 200},
-            )
-        event = self.SystemEvent.search(
-            [
-                ("webstack_id", "=", self.new.id),
-                ("error_description", "=", "Input 2 closed"),
-            ]
-        )
-        self.assertEqual(len(event), 1)
-        self.assertEqual(fields.Datetime.to_string(event.timestamp), MOMENT)
-        self.assertIn("2 closed", self.shown()[0])
-
-    def test_the_missing_password_is_heard_in_the_hello(self):
-        self.firmware.hello(health={"no_password": ["admin"]})
-        self.assertEqual(self.new.no_password, "admin")
-        self.firmware.hello()
-        self.assertFalse(self.new.no_password)
 
 
 @tagged("post_install", "-at_install", "rfid", "rfid_conversation", "rfid_io")

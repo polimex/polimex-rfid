@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2027-01-01 12:31\n"
+"PO-Revision-Date: 2027-01-01 13:29\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -63,6 +63,12 @@ msgstr "%(change)s. Modifiche precedenti non arrivate a Odoo: %(count)s"
 #: code:addons/hr_rfid/models/hr_rfid_webstack_io.py:0
 msgid "%(change)s. The module did not say when it happened, so the time is when Odoo received it"
 msgstr "%(change)s. Il modulo non ha indicato quando è avvenuto, quindi l'orario è quello in cui Odoo lo ha ricevuto"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_ws.py:0
+msgid "%(count)s real-time messages with the serial number of this module were refused in one minute: they could not be proved to come from it. If the module was reset or replaced, press New Key on its form and approve the key it sends. Otherwise another device may be using its number."
+msgstr "%(count)s messaggi in tempo reale con il numero di serie di questo modulo sono stati rifiutati in un minuto: non è stato possibile dimostrare che provengano da esso. Se il modulo è stato ripristinato o sostituito, premere Nuova chiave nel suo modulo e approvare la chiave che invia. In caso contrario, un altro dispositivo potrebbe utilizzare il suo numero."
 
 #. module: hr_rfid
 #. odoo-python
@@ -1006,6 +1012,11 @@ msgstr "Un nome descrittivo per questo codice di lavoro che aiuta i dipendenti a
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_zone__name
 msgid "A descriptive name for this zone (e.g., 'Main Building', 'Production Area', 'Warehouse'). This helps organize your facility into logical areas for access control and tracking."
 msgstr "Un nome descrittivo per questa zona (es. 'Edificio Principale', 'Area Produzione', 'Magazzino'). Aiuta a organizzare la struttura in aree logiche per il controllo accessi e il monitoraggio."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "A device with this serial number calls in real time without the approved key and is not let in. If the module was reset or replaced, press \"New Key\"; otherwise something else is using its number."
+msgstr "Un dispositivo con questo numero di serie si connette in tempo reale senza la chiave approvata e non viene ammesso. Se il modulo è stato ripristinato o sostituito, premere \"Nuova chiave\"; in caso contrario, qualcos'altro sta usando il suo numero."
 
 #. module: hr_rfid
 #. odoo-python
@@ -5472,6 +5483,11 @@ msgid "Firmware Build"
 msgstr "Build del firmware"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_other_version
+msgid "Firmware Does Not Match"
+msgstr "Firmware non corrispondente"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__15
 msgid "Firmware Is Being Written to a Controller (WebSDK)"
 msgstr "Scrittura del firmware su un controller in corso (WebSDK)"
@@ -6858,11 +6874,6 @@ msgid "Last Ip"
 msgstr "Ultimo IP"
 
 #. module: hr_rfid
-#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_n
-msgid "Last Proven Connection Number"
-msgstr "Numero dell'ultima connessione verificata"
-
-#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_last_seen
 msgid "Last Real-time Activity"
 msgstr "Ultima attività in tempo reale"
@@ -8233,11 +8244,6 @@ msgid "Number of the controller in the module (1 - 255) whose event this is; 0 f
 msgstr "Numero del controller nel modulo (1 - 255) a cui appartiene l'evento; 0 per ciò che il modulo comunica su se stesso."
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_last_n
-msgid "Number of the last connection the device proved with its firmware. A connection with this number or a lower one is a replay and is refused."
-msgstr "Numero dell'ultima connessione che il dispositivo ha verificato con il proprio firmware. Una connessione con questo numero o con un numero inferiore è un replay e viene rifiutata."
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__retries
 msgid "Number of times the system has attempted to resend this command after failures. Commands are automatically retried when communication issues occur."
 msgstr "Numero di volte in cui il sistema ha tentato di reinviare questo comando dopo i fallimenti. I comandi vengono ritentati automaticamente quando si verificano problemi di comunicazione."
@@ -9503,11 +9509,6 @@ msgid "Real-time list of external contacts (visitors, contractors, vendors) curr
 msgstr "Elenco in tempo reale dei contatti esterni (visitatori, appaltatori, fornitori) attualmente in questa zona. Aggiornato automaticamente all'ingresso/uscita dei contatti. Utile per il monitoraggio dei visitatori e le liste di evacuazione d'emergenza."
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_proto
-msgid "Real-time protocol version negotiated on the last connection."
-msgstr "Versione del protocollo in tempo reale negoziata nell'ultima connessione."
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__alarm_line_states
 msgid "Real-time status of each alarm zone as hexadecimal values. Shows if zones are armed/disarmed, triggered, normal, or in fault condition."
 msgstr "Stato in tempo reale di ogni zona d'allarme come valori esadecimali. Indica se le zone sono attivate/disattivate, in allarme, normali o in condizione di guasto."
@@ -10083,11 +10084,6 @@ msgstr ""
 "Contribuisce a mantenere conteggi di presenze accurati e prevenire accessi non autorizzati."
 
 #. module: hr_rfid
-#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__key
-msgid "Security key for device authentication - the channel credential the device presents on the real-time connection. Blank or 0000 = not securely provisioned."
-msgstr "Chiave di sicurezza per l'autenticazione del dispositivo - la credenziale di canale che il dispositivo presenta sulla connessione in tempo reale. Vuoto o 0000 = non configurato in modo sicuro."
-
-#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl_alarm__armed
 msgid ""
 "Security status of this alarm line:\n"
@@ -10511,6 +10507,11 @@ msgstr "Codice breve del firmware che il dispositivo ha abbandonato quando è to
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_check_code
 msgid "Short code of the key that waits for approval. A device that shows a check code on its own page must show this one. Computed from the waiting key, not stored."
 msgstr "Codice breve della chiave in attesa di approvazione. Un dispositivo che mostra un codice di controllo sulla propria pagina deve mostrare questo. Calcolato dalla chiave in attesa, non memorizzato."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__key
+msgid "Short key the device gives when it reports without a real-time connection. Blank or 0000 = the device is not protected yet. The real-time connection has a key of its own, which a person approves."
+msgstr "Chiave breve che il dispositivo fornisce quando comunica senza una connessione in tempo reale. Vuota o 0000 = il dispositivo non è ancora protetto. La connessione in tempo reale dispone di una propria chiave, approvata da una persona."
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_manual_create_wiz
@@ -11693,14 +11694,19 @@ msgid "The department the access groups of this employee were last matched to. W
 msgstr "Il dipartimento a cui sono stati allineati l'ultima volta i gruppi di accesso di questo dipendente. Quando ha effetto un cambio di dipartimento pianificato in anticipo, questo campo riporta ancora il vecchio dipartimento finché i gruppi di accesso non vengono modificati, normalmente entro un minuto."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_other_version
+msgid "The device calls with a firmware that does not match this Odoo and is not let in: update its firmware, or Odoo when the firmware is already the newest one. Computed from the key record of the device, not stored."
+msgstr "Il dispositivo si collega con un firmware non corrispondente a questo Odoo e non viene ammesso: aggiornare il suo firmware oppure Odoo, se il firmware è già il più recente. Calcolato dal record della chiave del dispositivo, non memorizzato."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_open_connection
 msgid "The device calls without https, so its secure key cannot be taken. Computed from the key record of the device, not stored."
 msgstr "Il dispositivo effettua chiamate senza https, quindi la sua chiave di sicurezza non può essere acquisita. Calcolato dal record della chiave del dispositivo, non memorizzato."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_needs_provisioning
-msgid "The device has no secure key yet (blank or the insecure 0000 placeholder). Re-key it so it presents a real generated credential. Computed from the key of the connection, not stored."
-msgstr "Il dispositivo non ha ancora una chiave di sicurezza (vuota o con il segnaposto non sicuro 0000). Assegnare una nuova chiave affinché presenti una vera credenziale generata. Calcolato dalla chiave della connessione, non memorizzato."
+msgid "The device has no short key yet (blank or 0000), so what it reports without a real-time connection is not protected. Computed from the short key, not stored."
+msgstr "Il dispositivo non ha ancora una chiave breve (vuota o 0000), quindi ciò che comunica senza una connessione in tempo reale non è protetto. Calcolato dalla chiave breve, non memorizzato."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_online
@@ -11869,6 +11875,11 @@ msgid "The external contact (visitor, contractor, supplier) who owns this card. 
 msgstr "Il contatto esterno (visitatore, appaltatore, fornitore) titolare di questa tessera. Ogni tessera deve avere come titolare un dipendente o un contatto, ma non entrambi. La tessera erediterà i diritti di accesso dai gruppi di accesso del contatto."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "The firmware of this module does not match this Odoo, so the module is not let in to work in real time. Update its firmware. If it is already the newest one, the administrator of the server has to update Odoo."
+msgstr "Il firmware di questo modulo non corrisponde a questo Odoo, quindi il modulo non viene ammesso a lavorare in tempo reale. Aggiornare il firmware del modulo. Se è già il più recente, l'amministratore del server deve aggiornare Odoo."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_access_group_tree__parent_id
 msgid "The group above this one: this group opens all of its doors and adds its own. Empty for a group that inherits nothing."
 msgstr "Il gruppo superiore a questo: questo gruppo apre tutte le sue porte e aggiunge le proprie. Vuoto per un gruppo che non eredita nulla."
@@ -12016,6 +12027,11 @@ msgstr "Il modulo ha risposto con un errore: %(reason)s(%(code)s)"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_cloud_use
 msgid "The module asks Odoo about the codes it does not know itself, as the module reports it."
 msgstr "Il modulo interroga Odoo sui codici che non conosce autonomamente, secondo quanto comunicato dal modulo."
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "The module calls in real time over an unprotected connection, so its key was not taken. Set in it an address of Odoo that starts with https. If it already does, the administrator of the server has to turn on the proxy mode of Odoo."
+msgstr "Il modulo si connette in tempo reale tramite una connessione non protetta, quindi la sua chiave non è stata accettata. Impostare nel modulo un indirizzo di Odoo che inizi con https. Se lo è già, l'amministratore del server deve attivare la modalità proxy di Odoo."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__barcode_local_fiscal
@@ -12842,11 +12858,6 @@ msgid "This module is waiting for approval. Approve it only if its own page show
 msgstr "Questo modulo è in attesa di approvazione. Approvarlo solo se la sua pagina mostra lo stesso numero di serie e lo stesso codice di controllo."
 
 #. module: hr_rfid
-#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
-msgid "This module works with older firmware, but a key came for its serial number. Approve only if you have just updated the module; otherwise something else is using its number."
-msgstr "Questo modulo funziona con un firmware meno recente, ma è arrivata una chiave per il suo numero di serie. Approvare solo se il modulo è stato appena aggiornato; in caso contrario, qualcos'altro sta usando il suo numero."
-
-#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_ctrl.py:0
 msgid "This turnstile does not report whether its arms turned, so every accepted card is counted as a passage. Check the wiring of the limit switch of the arms."
@@ -13518,6 +13529,11 @@ msgid "Version"
 msgstr "Versione"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_proto
+msgid "Version of the real-time protocol the device last connected with."
+msgstr "Versione del protocollo in tempo reale con cui il dispositivo si è connesso l'ultima volta."
+
+#. module: hr_rfid
 #: model:res.groups,name:hr_rfid.hr_rfid_view_module_discovery
 msgid "View Module Discovery"
 msgstr "Visualizza Rilevamento Moduli"
@@ -13990,8 +14006,8 @@ msgstr "Dove: %s"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_key_state
-msgid "Whether a person approved the device's own key. A device with newer firmware works only after that; one with older firmware has no key of its own. Computed from the key record of the device, not stored."
-msgstr "Indica se una persona ha approvato la chiave propria del dispositivo. Un dispositivo con firmware più recente funziona solo dopo tale approvazione; uno con firmware meno recente non ha una chiave propria. Calcolato dal record della chiave del dispositivo, non memorizzato."
+msgid "Whether a person approved the device's own key. The device works in real time only after that. Computed from the key record of the device, not stored."
+msgstr "Indica se una persona ha approvato la chiave propria del dispositivo. Il dispositivo funziona in tempo reale solo dopo l'approvazione. Calcolato dal record della chiave del dispositivo, non memorizzato."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__last_update

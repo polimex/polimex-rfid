@@ -177,10 +177,9 @@ class HrRfidWebstack(models.Model):
     # polimex.ws.endpoint (module polimex_ws) so a device that is both an AC
     # module and an IoT gateway shares ONE credential (the double-key fix). It
     # is read/written transparently as `webstack.key`; the storage is the
-    # endpoint. See hr_rfid_webstack_ws.py for the _inherits delegation. proto 3
-    # is trust-on-first-use (default False): a keyless module adopts the device's
-    # key on the first authenticated check-in (_authenticate_webstack /
-    # _ws_check_hello) rather than defaulting to "0000".
+    # endpoint. See hr_rfid_webstack_ws.py for the _inherits delegation. It is
+    # for the reports over HTTP: a module without one takes the key it shows on
+    # its first report (_authenticate_webstack) rather than defaulting to "0000".
 
     active = fields.Boolean(
         string='Active',

@@ -15,6 +15,7 @@ from odoo.addons.hr_rfid.models.hr_rfid_command_ws import (
     WS_CMD_REPUBLISH_TIMEOUT_S,
 )
 from odoo.addons.hr_rfid.tests.common import RFIDAppCase
+from odoo.addons.hr_rfid.tests.ws_common import RealTimeModule
 
 import logging
 
@@ -23,25 +24,12 @@ _logger = logging.getLogger(__name__)
 
 @tagged('standard', 'at_install', 'rfid', 'rfid_ws')
 class TestWsCommands(RFIDAppCase):
-    def setUp(self):
-        super().setUp()
-        # Unit tests exercise the parse / provision / auth-gating flow, not the
-        # HMAC crypto itself (that is bench-verified, INTEROP 2026-07-14).
-        # Clearing FW_SECRET takes the skip-HMAC path so a hello without a
-        # signature is accepted for an already-keyed module.
-        self.env['ir.config_parameter'].sudo().set_param(
-            'hr_rfid.ws_fw_secret', '')
-
-
     def _ws(self):
         return self.test_webstack_10_3_id
 
     def _go_online(self, ws):
-        ws.action_ws_enable()
-        with patch.object(type(self.env['bus.bus']), '_sendone'):
-            self.env['ir.websocket']._serve_ir_websocket('hr_rfid', {
-                'v': 3, 's': ws.serial, 'k': ws.sudo().key, 't': 'hello',
-                'ctrl': [5]})
+        self.module = RealTimeModule.live(ws)
+        self._hello(ws, ctrl=[5])
         ctrl = ws.controllers.filtered(lambda c: c.ctrl_id == 5)
         # drain the F0 setup command the hello provisioning queued+published,
         # so each test asserts only its own traffic
@@ -64,10 +52,7 @@ class TestWsCommands(RFIDAppCase):
                 'day': self.test_dow_10_3}
 
     def _dispatch_ev(self, ws, bid, events):
-        with patch.object(type(self.env['bus.bus']), '_sendone'):
-            self.env['ir.websocket']._serve_ir_websocket('hr_rfid', {
-                'v': 3, 's': ws.serial, 'k': ws.sudo().key, 't': 'ev',
-                'bid': bid, 'ev': events})
+        self.module.say('ev', bid=bid, ev=events)
 
     def test_event_batch_does_not_burn_command_retries(self):
         """F1: a multi-event batch must run the queued-command piggyback for
@@ -80,10 +65,7 @@ class TestWsCommands(RFIDAppCase):
         cmd.write({'status': 'Wait', 'retries': 0})  # ... reset to a clean Wait
         # a batch of 6 distinct card events (> the 5-retry give-up limit)
         events = [self._event(ctrl, bos=b) for b in range(1, 7)]
-        with patch.object(type(self.env['bus.bus']), '_sendone'):
-            self.env['ir.websocket']._serve_ir_websocket('hr_rfid', {
-                'v': 3, 's': ws.serial, 'k': ws.sudo().key, 't': 'ev',
-                'bid': 500, 'ev': events})
+        self._dispatch_ev(ws, 500, events)
         self.assertNotEqual(cmd.status, 'Failure',
                             'the command must not be burned to Failure by a batch')
         self.assertLessEqual(cmd.retries, 1,
@@ -103,11 +85,8 @@ class TestWsCommands(RFIDAppCase):
         (db_cmd | d7_cmd).write({'status': 'Process'})
         self.assertEqual((db_cmd.status, d7_cmd.status), ('Process', 'Process'))
         # device answers a D7 result but (wrongly) tags it with the DB cid
-        with patch.object(type(self.env['bus.bus']), '_sendone'):
-            self.env['ir.websocket']._serve_ir_websocket('hr_rfid', {
-                'v': 3, 's': ws.serial, 'k': ws.sudo().key, 't': 'rsp',
-                'cid': db_cmd.id,
-                'r': {'id': ctrl.ctrl_id, 'c': 'D7', 'e': 0, 'd': ''}})
+        self.module.say('rsp', cid=db_cmd.id,
+                        r={'id': ctrl.ctrl_id, 'c': 'D7', 'e': 0, 'd': ''})
         self.assertEqual(d7_cmd.status, 'Success',
                          'the D7 answer resolves to the D7 command by code')
         self.assertEqual(db_cmd.status, 'Process',
@@ -130,11 +109,8 @@ class TestWsCommands(RFIDAppCase):
                 first.write({'status': closed})
                 waiting.write({'status': 'Process'})
                 before = SysEv.search_count([])
-                with patch.object(type(self.env['bus.bus']), '_sendone'):
-                    self.env['ir.websocket']._serve_ir_websocket('hr_rfid', {
-                        'v': 3, 's': ws.serial, 'k': ws.sudo().key, 't': 'rsp',
-                        'cid': first.id,
-                        'r': {'id': ctrl.ctrl_id, 'c': 'D7', 'e': 0, 'd': ''}})
+                self.module.say('rsp', cid=first.id,
+                                r={'id': ctrl.ctrl_id, 'c': 'D7', 'e': 0, 'd': ''})
                 self.assertEqual(
                     waiting.status, 'Process',
                     'the other clock command still waits for its own answer')
@@ -160,14 +136,9 @@ class TestWsCommands(RFIDAppCase):
         poison.write({'status': 'Wait'})
         healthy = self._mk_cmd(ctrl, cmd='DB', cmd_data='400300')
         healthy.write({'status': 'Wait'})
-        sent = []
-        with patch.object(type(self.env['bus.bus']), '_sendone',
-                          side_effect=lambda ch, t, p: sent.append((t, p))):
-            self.env['ir.websocket']._serve_ir_websocket('hr_rfid', {
-                'v': 3, 's': ws.serial, 'k': ws.sudo().key, 't': 'hello'})
-        types = [t for t, _ in sent]
-        self.assertIn('hr_rfid.hello_ack', types,
-                      'hello_ack must still be sent despite the poison command')
+        self._hello(ws)
+        self.assertTrue(self.module.answer_to_hello()['ok'],
+                        'hello_ack must still be sent despite the poison command')
         self.assertNotEqual(poison.status, 'Failure',
                             'the poison command is left queued, not burned')
         self.assertEqual(healthy.status, 'Wait',
@@ -253,13 +224,7 @@ class TestWsCommands(RFIDAppCase):
         ws.invalidate_recordset(['ws_online'])
         cmd = self._mk_cmd(ctrl)               # offline -> Wait, no publish
         self.assertEqual(cmd.status, 'Wait')
-        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
-            self.env['ir.websocket']._serve_ir_websocket('hr_rfid', {
-                'v': 3, 's': ws.serial, 'k': ws.sudo().key, 't': 'hello'})
-        publishes = [c for c in sendone.call_args_list
-                     if c.args[1] == 'hr_rfid.cmd']
-        self.assertEqual(len(publishes), 1, 'sync-on-connect delivers it')
-        self.assertEqual(publishes[0].args[2]['cid'], cmd.id)
+        self.assertEqual(self._hello(ws), [cmd.id], 'sync-on-connect delivers it')
         self.assertEqual(cmd.status, 'Process')
 
     def test_republish_cron_retries_then_fails(self):
@@ -369,11 +334,8 @@ class TestWsCommands(RFIDAppCase):
         # Process to exercise the rsp cid-correlation logic in isolation.
         (first | second).write({'status': 'Process'})
         self.assertEqual((first.status, second.status), ('Process', 'Process'))
-        with patch.object(type(self.env['bus.bus']), '_sendone'):
-            self.env['ir.websocket']._serve_ir_websocket('hr_rfid', {
-                'v': 3, 's': ws.serial, 'k': ws.sudo().key, 't': 'rsp',
-                'cid': second.id,
-                'r': {'id': 5, 'c': 'D7', 'e': 0, 'd': ''}})
+        self.module.say('rsp', cid=second.id,
+                        r={'id': 5, 'c': 'D7', 'e': 0, 'd': ''})
         self.assertEqual(second.status, 'Success',
                          'cid correlation targets the exact command')
         self.assertEqual(first.status, 'Process',
@@ -381,13 +343,10 @@ class TestWsCommands(RFIDAppCase):
 
     # -- answers of the moment, and a silent controller, over real time ----
 
-    def _hello(self, ws):
+    def _hello(self, ws, **said):
         """The module (re)connects. Returns the ids of the commands it is handed."""
-        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
-            self.env['ir.websocket']._serve_ir_websocket('hr_rfid', {
-                'v': 3, 's': ws.serial, 'k': ws.sudo().key, 't': 'hello'})
-        return [c.args[2]['cid'] for c in sendone.call_args_list
-                if c.args[1] == 'hr_rfid.cmd']
+        self.module.say('hello', **said)
+        return self.module.commands()
 
     def _door_answer(self, ctrl):
         """The answer to a card shown at a door, out to the module."""
@@ -455,13 +414,9 @@ class TestWsCommands(RFIDAppCase):
         self.assertEqual((answer.status, waiting.status), ('Process', 'Wait'))
 
     def _answers(self, ws, command, error):
-        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
-            self.env['ir.websocket']._serve_ir_websocket('hr_rfid', {
-                'v': 3, 's': ws.serial, 'k': ws.sudo().key, 't': 'rsp',
-                'cid': command.id,
-                'r': {'id': 5, 'c': command.cmd[:2], 'e': error, 'd': ''}})
-        return [c.args[2]['cid'] for c in sendone.call_args_list
-                if c.args[1] == 'hr_rfid.cmd']
+        self.module.say('rsp', cid=command.id,
+                        r={'id': 5, 'c': command.cmd[:2], 'e': error, 'd': ''})
+        return self.module.commands()
 
     def test_a_silent_controller_over_real_time_is_tried_again_and_then_given_up(self):
         """ "The controller is silent" puts the command back in the queue; after its attempts it is closed as that.

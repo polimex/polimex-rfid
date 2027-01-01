@@ -24,7 +24,7 @@ class HrRfidWebstackHealth(models.Model):
         self._ws_shielded(
             lambda said: self._ws_take_health(said["health"]),
             {"t": "heartbeat", "health": post_data["health"]},
-            self._bc_in_company_lang().env._(
+            lambda env: env._(
                 "What the module says about its condition could not be processed"
             ),
         )
