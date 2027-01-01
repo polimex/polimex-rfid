@@ -37,7 +37,8 @@ class RfidServiceBaseSaleWiz(models.TransientModel):
             raise UserError(_('The partner must have an email address to share the card.'))
         
         act = card_id.action_share()
-        act['name'] = _('Share web card %s to %s' % (sale_id.name, partner_id.name))
+        act['name'] = self.env._(
+            'Share web card %(sale)s to %(customer)s', sale=sale_id.name, customer=partner_id.name)
         act['company_dependent'] = True
         act['context'] = {
             'active_id': card_id.id,

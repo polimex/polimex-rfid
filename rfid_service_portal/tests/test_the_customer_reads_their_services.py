@@ -16,7 +16,7 @@ import pytz
 from odoo import fields
 from odoo.tests import HttpCase, new_test_user, tagged
 
-from odoo.addons.hr_rfid.tests.common import read_english
+from odoo.addons.hr_rfid.tests.common import create_door, read_english
 
 CUSTOMERS_TIMEZONE = "Europe/Sofia"
 
@@ -106,6 +106,34 @@ class TestTheCustomerReadsTheirServices(HttpCase):
         page = self.url_open("/my/rfid_services")
         self.assertEqual(page.status_code, 200)
         return page.text
+
+    def test_the_card_is_shared_under_a_title_in_the_cashiers_language(self):
+        self.env["res.lang"]._activate_lang("bg_BG")
+        self.env["hr.rfid.access.group.door.rel"].create(
+            {
+                "access_group_id": self.service.access_group_id.id,
+                "door_id": create_door(self.env, "Pool", "POOL00001", 97, 9701).id,
+            }
+        )
+        wizard = self.env["rfid.service.sale.wiz"].create(
+            {
+                "service_id": self.service.id,
+                "card_number": "5544332211",
+                "partner_id": self.customer.partner_id.id,
+                "email": "pool_customer@example.com",
+            }
+        )
+
+        # The sale opens from the service, and the browser says so.
+        from_the_service = {
+            "active_id": self.service.id,
+            "active_model": "rfid.service",
+            "lang": "bg_BG",
+        }
+        title = wizard.with_context(**from_the_service).share_card()["name"]
+
+        self.assertIn(self.customer.name, title)
+        self.assertNotIn("Share", title)
 
     def test_the_hours_are_the_customers_own(self):
         """The service starts and ends at the hours the customer's clock shows, not the server's.

@@ -142,7 +142,9 @@ class TestTheDemoKeepsWorking(TransactionCase):
         since = now - timedelta(days=6)
         self.env["hr.attendance"].search([("check_in", ">", since)]).unlink()
         day, _people, present = max(
-            self.Demo._demo_days(since, now), key=lambda found: len(found[2])
+            self.Demo._demo_days(since, now),
+            # Present on a day off is present at no door.
+            key=lambda found: sum(bool(doors) for _employee, _card, doors in found[2]),
         )
         came = [employee for employee, _card, doors in present if doors]
         missed, typed = came[:2]

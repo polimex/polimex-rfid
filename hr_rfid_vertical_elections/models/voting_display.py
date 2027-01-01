@@ -129,7 +129,7 @@ class VotingDisplay(models.Model):
         return {
             "type": "ir.actions.act_window",
             "res_model": "voting.session",
-            "name": _("Sessions for %s" % self.name),
+            "name": self.env._("Sessions for %s", self.name),
             "domain": [("display_id", "in", self.ids)],
             "context": {"default_display_id": self.id if len(self) == 1 else False},
             "view_mode": "kanban,list,form",

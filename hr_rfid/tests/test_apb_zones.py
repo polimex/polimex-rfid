@@ -376,6 +376,45 @@ class TestTheDoorsFollowTheirZone(TransactionCase):
 
         self.assertTrue(self.gym.apb_mode)
 
+    def test_who_is_inside_stays_inside_also_when_the_user_does_not_see_them(self):
+        """Somebody of another company badged in: the list for an evacuation."""
+        neighbours = self.env['res.company'].create({'name': 'Neighbours'})
+        stranger = self.env['hr.employee'].create({
+            'name': 'Neighbour',
+            'company_id': neighbours.id,
+            'department_id': self.env['hr.department'].create({
+                'name': 'Neighbours',
+                'company_id': neighbours.id,
+                'hr_rfid_allowed_access_groups': [Command.set(self.group.ids)],
+            }).id,
+        })
+        self.env['hr.rfid.access.group.employee.rel'].create({
+            'access_group_id': self.group.id,
+            'employee_id': stranger.id,
+        })
+        card = self.env['hr.rfid.card'].create({
+            'number': '0719100002',
+            'employee_id': stranger.id,
+        })
+        self.env['hr.rfid.event.user'].create({
+            'employee_id': stranger.id,
+            'card_id': card.id,
+            'door_id': self.gym.id,
+            'reader_id': self.gym_in.id,
+            'event_action': '1',
+            'event_time': fields.Datetime.now(),
+        })
+        self.assertEqual(self.zone.employee_ids, stranger, 'The starting point')
+        manager = new_test_user(
+            self.env, login='zones_manager',
+            groups='base.group_user,hr.group_hr_user,hr_rfid.hr_rfid_group_manager')
+        self.assertFalse(self.zone.with_user(manager).employee_ids, 'The manager does not see them')
+
+        self.zone.with_user(manager).door_ids = self.hall | self.gym | self.yard
+
+        self.zone.invalidate_recordset()
+        self.assertEqual(self.zone.employee_ids, stranger)
+
     def test_a_manager_changes_the_doors_and_deletes_the_zone(self):
         manager = new_test_user(
             self.env, login='zones_manager',

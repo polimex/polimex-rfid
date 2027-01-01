@@ -38,3 +38,11 @@ class TestTheAssistantFindsVotingByName(TransactionCase):
             }
         )
         assert_found_by_name(self, [session, item, participants, display])
+
+    def test_the_sessions_of_a_display_open_under_a_translated_title(self):
+        self.env["res.lang"]._activate_lang("bg_BG")
+        display = self.env["voting.display"].create({"name": "Main Hall Kiosk"})
+
+        opened = display.with_context(lang="bg_BG").action_view_sessions()
+
+        self.assertEqual(opened["name"], "Сесии за Main Hall Kiosk")

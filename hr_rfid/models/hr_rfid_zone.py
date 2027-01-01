@@ -340,6 +340,9 @@ class HrRfidZone(models.Model):
         }
 
     def _add_and_fix(self, z):
+        # Whoever is inside is inside, also when the person at the screen does
+        # not see them: a module may be shared with another company.
+        self, z = self.sudo(), z.sudo()
         employees_in_zone = self.env['hr.employee']
         for e in self.env['hr.employee'].search([('hr_rfid_card_ids', '!=', False)]):
             # _logger.info('Processing employee %s' % e.name)
