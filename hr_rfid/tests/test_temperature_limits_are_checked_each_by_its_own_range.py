@@ -57,13 +57,16 @@ class TestTemperatureLimits(TransactionCase):
         )
 
     def _answer_b1(self, data):
-        """The controller answers a B1 command, through the module's own door."""
+        return self._answer("B1", data, "01")
+
+    def _answer(self, cmd, data, cmd_data=""):
+        """The controller answers a command, through the module's own door."""
         command = self.env["hr.rfid.command"].create(
             {
                 "webstack_id": self.webstack.id,
                 "controller_id": self.freezer.id,
-                "cmd": "B1",
-                "cmd_data": "01",
+                "cmd": cmd,
+                "cmd_data": cmd_data,
                 "status": "Process",
             }
         )
@@ -73,7 +76,7 @@ class TestTemperatureLimits(TransactionCase):
                 "key": "A1B2",
                 "response": {
                     "id": self.freezer.ctrl_id,
-                    "c": "B1",
+                    "c": cmd,
                     "d": data,
                     "e": 0,
                 },
@@ -156,6 +159,48 @@ class TestTemperatureLimits(TransactionCase):
                     ),
                     limits,
                 )
+
+    def test_a_newer_controller_is_read_and_set_in_its_own_way(self):
+        """From 7.45 its answer is longer: the limits of the humidity stand
+        where the hysteresis was, so 1.5 degrees was shown as none and a new
+        one never reached it."""
+        for answer, sent in (
+            ("01005081800000000015", "00006081800000000020"),
+            ("0100508180000000001500", "0000608180000000002000"),
+            ("010050818000000000150000", "000060818000000000200000"),
+            # the older one, in which each takes two bytes
+            ("01005081800015", "00006081800020"),
+        ):
+            with self.subTest(answer=answer):
+                self._answer_b1(answer)
+                limits = self.freezer
+                self.assertEqual(limits.high_temperature, 5)
+                self.assertEqual(limits.low_temperature, -18)
+                self.assertEqual(limits.hysteresis, 1.5)
+                limits.write({"high_temperature": 6, "hysteresis": 2})
+                self.assertEqual(self._limits_sent(), sent)
+
+    def test_after_an_update_of_its_firmware_it_is_not_set_the_old_way(self):
+        """7.44 became 7.47: until it gives its limits again the new way is
+        known by the firmware it has just named."""
+        self._answer_b1("01005081800015")
+        self.freezer.sw_version = "744"
+        self._answer(
+            "F0",
+            "0202000207080704070000050000040001050208000200000102070004000604",
+        )
+        self.assertEqual(self.freezer.sw_version, "747")
+        self.freezer.write({"high_temperature": 4, "hysteresis": 2})
+        self.assertEqual(len(self._limits_sent()), 12 * 2)
+
+    def test_one_not_asked_yet_is_set_by_its_firmware(self):
+        for firmware, length in (("744", 7), ("745", 11), ("746", 11), ("747", 12)):
+            with self.subTest(firmware=firmware):
+                self.freezer.write(
+                    {"sw_version": firmware, "temperature_limits_size": 0}
+                )
+                self.freezer.write({"high_temperature": 4, "hysteresis": 2})
+                self.assertEqual(len(self._limits_sent()), length * 2)
 
     def test_a_limit_is_set_on_a_controller_that_had_none(self):
         """The dead band it reported (0) does not stand in the way, and is sent

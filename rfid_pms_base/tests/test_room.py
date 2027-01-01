@@ -1,6 +1,7 @@
 # Copyright 2026 Polimex Holding Ltd.
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from odoo.tests.common import TransactionCase, tagged
+from odoo.exceptions import AccessError
+from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 
 @tagged("post_install", "-at_install", "rfid_pms")
@@ -190,6 +191,52 @@ class TestRfidPmsRoom(TransactionCase):
         self.assertTrue(room.hb_clean)
         room.with_context(btn="clean").toggle_hotel()
         self.assertFalse(room.hb_clean)
+
+    def _desk(self, login, *groups):
+        return new_test_user(
+            self.env, login, ",".join(["rfid_pms_base.group_card_user", *groups])
+        )
+
+    def test_the_reception_switches_the_hotel_buttons(self):
+        """The buttons on the room are the work of the reception: no right to
+        open the doors is asked for them there, and none is given with them."""
+        room = self._make_room("Reception", 960)
+        desk = self._desk("pms_desk", "hr_rfid.hr_rfid_group_officer")
+        self.assertFalse(desk.has_group("hr_rfid.hr_rfid_view_door_open_close"))
+        for button, field in (("dnd", "hb_dnd"), ("clean", "hb_clean")):
+            with self.subTest(button=button):
+                as_desk = room.with_user(desk).with_context(btn=button)
+                as_desk.toggle_hotel()
+                self.assertTrue(room[field])
+                as_desk.toggle_hotel()
+                self.assertFalse(room[field])
+
+    def test_who_may_not_change_the_controller_switches_no_button(self):
+        room = self._make_room("Watched", 963)
+        for label, role in (("none", ()), ("view", ("hr_rfid.hr_rfid_group_viewer",))):
+            desk = self._desk(f"pms_desk_{label}", *role)
+            with self.subTest(role=label), self.assertRaises(AccessError):
+                room.with_user(desk).with_context(btn="dnd").toggle_hotel()
+
+    def test_who_does_not_see_the_room_switches_nothing_in_it(self):
+        room = self._make_room("Closed", 961)
+        guard = new_test_user(
+            self.env, "pms_guard", "base.group_user,hr_rfid.hr_rfid_group_officer"
+        )
+        with self.assertRaises(AccessError):
+            room.with_user(guard).with_context(btn="dnd").toggle_hotel()
+
+    def test_the_door_itself_asks_the_right_to_open(self):
+        """Writing the button on the door is a command to its controller."""
+        room = self._make_room("Direct", 962)
+        officer = self._desk("pms_officer", "hr_rfid.hr_rfid_group_officer")
+        for field in ("hb_dnd", "hb_clean"):
+            with self.subTest(field=field), self.assertRaises(AccessError) as caught:
+                room.door_id.with_user(officer).write({field: True})
+            self.assertIn("may not send this command", str(caught.exception))
+        officer.group_ids += self.env.ref("hr_rfid.hr_rfid_view_door_open_close")
+        room.door_id.with_user(officer).write({"hb_dnd": True})
+        self.assertTrue(room.hb_dnd)
 
     def test_toggle_hotel_unknown_btn_is_noop(self):
         # Defensive: an unrecognised btn must not raise.

@@ -16,12 +16,81 @@ from datetime import datetime, timedelta
 
 from odoo import fields
 from odoo.tests import tagged
-from odoo.tests.common import TransactionCase
+from odoo.tests.common import TransactionCase, new_test_user
+
+from odoo.addons.hr_rfid.models.hr_rfid_event_user import DENIED_EVENT_ACTIONS
 
 DASHBOARDS = (
     "spreadsheet_dashboard_hr_rfid.spreadsheet_dashboard_access_control",
     "spreadsheet_dashboard_hr_rfid.spreadsheet_dashboard_security_devices",
 )
+
+
+GRANTED = {"1", "6", "7"}
+# Denied now and in the period before, and the whole of the share of the granted.
+PLACES = 3
+
+
+def check_denied_actions(test, doc, places):
+    """Every number of refusals in the document counts the actions that the list
+    of events calls denied; the share of the granted ones divides by both.
+
+    :param places: how many such numbers the document has
+    """
+    counted = []
+
+    def collect(part):
+        if isinstance(part, dict):
+            part = list(part.values())
+        if not isinstance(part, list):
+            return
+        if part[:2] == ["event_action", "in"] and not GRANTED.issuperset(part[2]):
+            counted.append(set(part[2]))
+        for item in part:
+            collect(item)
+
+    collect(doc)
+    test.assertEqual(len(counted), places)
+    for actions in counted:
+        test.assertEqual(actions - GRANTED, set(DENIED_EVENT_ACTIONS))
+
+
+def check_filters_can_be_used(test, doc, user):
+    """A filter that asks for a field the model does not have empties the
+    number with an error as soon as somebody chooses a value. Of the filters the
+    user can choose a value in."""
+    env = test.env(user=user)
+    offered = {
+        wanted["id"]
+        for wanted in doc["globalFilters"]
+        if "modelName" not in wanted or env[wanted["modelName"]].has_access("read")
+    }
+    parts = [(pivot["model"], pivot) for pivot in doc["pivots"].values()]
+    parts += [
+        (figure["data"]["metaData"]["resModel"], figure["data"])
+        for sheet in doc["sheets"]
+        for figure in sheet["figures"]
+        if figure["data"].get("fieldMatching")
+    ]
+    asked = {
+        (model, wanted["chain"], wanted["type"])
+        for model, part in parts
+        for name, wanted in part["fieldMatching"].items()
+        if name in offered
+    }
+    test.assertTrue(asked)
+    for model, chain, kind in asked:
+        value = fields.Datetime.now() if kind != "many2one" else 1
+        operators = ["in"]
+        if kind == "many2one":
+            comodel = env[model]
+            for name in chain.split("."):
+                comodel = env[comodel._fields[name].comodel_name]
+            # Offered beside "is in" for whatever has parents.
+            operators += ["child_of"] if comodel._parent_store else []
+        for operator in operators:
+            with test.subTest(model=model, chain=chain, operator=operator):
+                env[model].search_count([(chain, operator, [value])])
 
 
 @tagged("post_install", "-at_install", "spreadsheet_dashboard_hr_rfid")
@@ -40,6 +109,17 @@ class TestRfidDashboards(TransactionCase):
                 self.env.ref("spreadsheet_dashboard.spreadsheet_dashboard_group_hr"),
             )
             self.assertIn(self.env.ref("hr_rfid.hr_rfid_group_officer"), dash.group_ids)
+
+    def test_denied_means_the_same_as_in_the_list_of_events(self):
+        """The number on the dashboard is the one the filter "Denied" finds."""
+        check_denied_actions(self, next(self._docs())[1], PLACES)
+
+    def test_every_filter_asks_for_a_field_that_is_there(self):
+        officer = new_test_user(
+            self.env, "dashboard_officer", "hr_rfid.hr_rfid_group_officer"
+        )
+        for _dashboard, doc in self._docs():
+            check_filters_can_be_used(self, doc, officer)
 
     def test_documents_wellformed(self):
         """Filters wired, pivots sliceable, figures inside the grid."""

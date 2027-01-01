@@ -1,10 +1,12 @@
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from odoo import _, api, fields, models
 from odoo.fields import Domain
+from odoo.tools import SQL
 
-from .event_attachments import unlink_attachments_of, unlink_orphan_attachments
+from .event_attachments import unlink_orphan_attachments
+from .event_cleanup import delete_old_events, unlink_orphan_correspondence
 
 _logger = logging.getLogger(__name__)
 
@@ -15,6 +17,8 @@ _logger = logging.getLogger(__name__)
 # cash, and card data it could not read. Both are ordinary operation, so an
 # event of these kinds is not missing a person - it never had one.
 ANONYMOUS_EVENT_ACTIONS = ('47', '-1')
+# The controller let nobody through, or did not arm or disarm for the person.
+DENIED_EVENT_ACTIONS = ('2', '3', '4', '5', '8', '15', '16')
 # How far back an "End last action" work code looks for what it ends.
 WORKCODE_MEMORY_HOURS = 12
 
@@ -33,6 +37,7 @@ action_selection = [
         ('11', 'Zone Disarm'),
         ('12', 'Hotel Button Pressed'),
         ('15', 'Zone Disarm Denied'),
+        ('16', 'Card Denied Interlock'),
         ('64', 'Request Instructions'),
     ]
 
@@ -87,10 +92,10 @@ class HrRfidUserEvent(models.Model):
     department_id = fields.Many2one(
         'hr.department',
         string='Department',
-        related='employee_id.department_id',
+        compute='_compute_department_id',
         store=True,
         index=True,
-        help="Department of the employee at the time this event was recorded. Stored copy lets us filter and group events by department directly.",
+        help="Department of the employee at the time of this event. It stays the same when the employee moves to another department later.",
     )
 
     door_id = fields.Many2one(
@@ -98,6 +103,7 @@ class HrRfidUserEvent(models.Model):
         string='Door',
         help="The access door where this event occurred. Represents the physical entry/exit point.",
         ondelete='cascade',
+        index='btree_not_null',
     )
 
     reader_id = fields.Many2one(
@@ -106,6 +112,7 @@ class HrRfidUserEvent(models.Model):
         help="The RFID card reader device that captured this event. Can be an entry or exit reader.",
         required=True,
         ondelete='cascade',
+        index=True,
     )
 
     alarm_line_id = fields.Many2one(
@@ -120,6 +127,7 @@ class HrRfidUserEvent(models.Model):
         string='Card',
         help="The RFID card used to trigger this event. Links to the card's configuration and access rights.",
         ondelete='set null',
+        index='btree_not_null',
     )
 
     card_number = fields.Char(
@@ -147,8 +155,25 @@ class HrRfidUserEvent(models.Model):
     event_action = fields.Selection(
         selection=action_selection,
         string='Action',
-        help="The type of access event:\n• Card Granted: Access allowed\n• Card Denied: Access blocked (invalid rights)\n• Card Denied T/S: Access blocked (outside time schedule)\n• Card Denied APB: Anti-passback violation\n• Zone Arm/Disarm: Security zone control\n• Card Insert/Eject: Card reader operations\n• Request Instructions: Cloud card verification",
+        help="The type of access event:\n• Card Granted: Access allowed\n• Card Denied: Access blocked (invalid rights)\n• Card Denied T/S: Access blocked (outside time schedule)\n• Card Denied APB: Anti-passback violation\n• Card Denied Interlock: Another door of the controller was open\n• Zone Arm/Disarm: Security zone control\n• Card Insert/Eject: Card reader operations\n• Request Instructions: Cloud card verification",
         required=True,
+    )
+
+    company_id = fields.Many2one(
+        comodel_name='res.company',
+        compute='_compute_company_id',
+        # Who may read the event may not read the person or the door.
+        compute_sudo=True,
+        search='_search_company_id',
+        help='The company of the person. For a card nobody has, and for a contact of no company, '
+             'the one that owns the door.',
+    )
+
+    is_denied = fields.Boolean(
+        string='Denied',
+        compute='_compute_is_denied',
+        search='_search_is_denied',
+        help='The person was refused: the door did not open, or the zone was not armed or disarmed.',
     )
 
     action_string = fields.Char(
@@ -166,13 +191,32 @@ class HrRfidUserEvent(models.Model):
         """Remove the files left behind by events that are no longer here."""
         return unlink_orphan_attachments(self)
 
+    @api.autovacuum
+    def _gc_mail_of_deleted_events(self):
+        """Remove the messages left behind by events that are no longer here."""
+        return unlink_orphan_correspondence(self)
+
+    @api.depends('employee_id')
+    def _compute_department_id(self):
+        """The department the person was in on the day of the event.
+
+        Not by the department itself: a person who moves takes along what
+        comes from then on, and the past stays as it was.
+        """
+        for event in self:
+            event.department_id = event.employee_id._department_at(event.event_time)
+
     def _count_the_visit(self, reader):
-        """Count one visit of a granted pass on the holder's access groups.
+        """Count one visit of a granted pass on ONE of the holder's access groups.
 
         Shared by every path that records a granted pass (the controllers'
         reports and the barcode scans), so that all of them count visits the
         same way. Only an entry (an "In" reader) counts, and only for a
         holder whose membership of an access group for this door is active.
+
+        When several of them open the door, one entry is still one visit: a
+        membership with no limit of visits is used before any that has one,
+        and of the limited ones the one that ends first.
 
         A pass repeated within seconds is not recorded a second time
         (``create`` returns no event for it): there is no visit to count.
@@ -182,160 +226,46 @@ class HrRfidUserEvent(models.Model):
         self.ensure_one()
         if self.event_action != '1' or not self.contact_id:
             return
-        ag_rel = self.contact_id.hr_rfid_access_group_ids.filter_by_door(self.door_id, True)
-        if ag_rel and reader and reader.reader_type == '0':
-            # Handle multiple access group relations for the same door
-            if len(ag_rel) > 1:
-                _logger.warning('Multiple active access group relations (%s) found for contact %s and door %s. Incrementing visits for all relations.',
-                                ag_rel.ids, self.contact_id.name, self.door_id.name)
-            ag_rel.inc_visits()
+        if not reader or reader.reader_type != '0':
+            return
+        # At the moment of the pass: a module that was cut off reports it later,
+        # and the stored state is of now, up to a minute old.
+        to_the_door = self.contact_id.hr_rfid_access_group_ids.filter_by_door(self.door_id, False)
+        # With nothing open then, what is open now: the clock of the module may
+        # be behind, and the access may have begun a moment ago.
+        ag_rel = to_the_door._filter_active(self.event_time) or to_the_door._filter_active()
+        if not ag_rel:
+            # Let in although their time or visits are over: the module does
+            # not know it yet.
+            _logger.log(
+                logging.WARNING if to_the_door else logging.INFO,
+                'No visit counted for event %s: contact %s had no access to door "%s" at %s',
+                self.id, self.contact_id.id, self.door_id.name, self.event_time)
+        ag_rel.sorted(lambda rel: (
+            rel._has_a_visit_limit(),
+            rel.expiration or datetime.max,
+            rel.id,
+        ))[:1].inc_visits()
 
     @api.autovacuum
     def _gc_user_events_life(self):
-        """
-        Clean up old user event records per company based on event_lifetime setting.
-
-        Follows Odoo 19 core patterns:
-        - Direct SQL for performance (similar to res.users._gc_user_logs)
-        - Batching with commits (similar to ir.autovacuum pattern)
-        - Per-company processing with error isolation
-        - Returns (done, remaining) tuple for re-queue support
-
-        Returns:
-            tuple: (total_deleted, has_more) - if has_more is True, method will be re-queued
-        """
-        batch_size = 1000
-        max_batches_per_company = 20
-
-        companies = self.env['res.company'].search([])
-        total_deleted = 0
-        has_more = False  # Track if any company hit max batch limit
-
-        _logger.info(
-            "[USER EVENTS] Starting GC across %d companies",
-            len(companies)
-        )
-
-        for company in companies:
-            if company.event_lifetime is None:
-                _logger.debug(
-                    "[USER EVENTS] Company %s has no event_lifetime set, skipping",
-                    company.name
-                )
-                continue
-
-            try:
-                cutoff_date = fields.Datetime.now() - timedelta(days=int(company.event_lifetime))
-                company_deleted = 0
-                batch_num = 0
-
-                _logger.info(
-                    "[USER EVENTS] Company %s (ID: %d) - deleting events older than %s (%d days)",
-                    company.name,
-                    company.id,
-                    cutoff_date,
-                    company.event_lifetime
-                )
-
-                while batch_num < max_batches_per_company:
-                    batch_num += 1
-
-                    try:
-                        # Company comes from: event.reader_id -> reader.controller_id -> controller.webstack_id -> webstack.company_id
-                        # (a barcode reader has no controller: its module is on the reader itself)
-                        self.env.cr.execute("""
-                            DELETE FROM hr_rfid_event_user
-                            WHERE id IN (
-                                SELECT e.id
-                                FROM hr_rfid_event_user e
-                                INNER JOIN hr_rfid_reader r ON e.reader_id = r.id
-                                LEFT JOIN hr_rfid_ctrl c ON r.controller_id = c.id
-                                INNER JOIN hr_rfid_webstack w ON w.id = COALESCE(c.webstack_id, r.barcode_webstack_id)
-                                WHERE e.event_time < %s
-                                  AND w.company_id = %s
-                                ORDER BY e.id
-                                LIMIT %s
-                            )
-                            RETURNING id
-                        """, (cutoff_date, company.id, batch_size))
-
-                        deleted_ids = [row[0] for row in self.env.cr.fetchall()]
-                        deleted_count = len(deleted_ids)
-                        # Their files go with them (a camera's snapshot of
-                        # the passage): a deletion in the database does not
-                        # take them along by itself.
-                        # The model is named as the table above is: the vending
-                        # events inherit this method, and their ids are others.
-                        unlink_attachments_of(
-                            self.env, 'hr.rfid.event.user', deleted_ids)
-
-                        if deleted_count == 0:
-                            break
-
-                        # Commit after each batch (ir.autovacuum pattern)
-                        self.env.cr.commit()
-
-                        company_deleted += deleted_count
-                        total_deleted += deleted_count
-
-                        _logger.info(
-                            "[USER EVENTS] Company %s batch %d: Deleted %d events (company total: %d)",
-                            company.name,
-                            batch_num,
-                            deleted_count,
-                            company_deleted
-                        )
-
-                        if deleted_count < batch_size:
-                            break
-
-                    except Exception as batch_error:
-                        _logger.error(
-                            "[USER EVENTS] Company %s batch %d error: %s",
-                            company.name,
-                            batch_num,
-                            str(batch_error),
-                            exc_info=True
-                        )
-                        self.env.cr.rollback()
-                        break
-
-                # Check if we hit max batches (may have more records to delete)
-                if batch_num >= max_batches_per_company:
-                    has_more = True
-                    _logger.info(
-                        "[USER EVENTS] Company %s hit max batch limit (%d), may have more events",
-                        company.name,
-                        max_batches_per_company
-                    )
-
-                if company_deleted > 0:
-                    _logger.info(
-                        "[USER EVENTS] Company %s completed: %d events deleted in %d batches",
-                        company.name,
-                        company_deleted,
-                        batch_num
-                    )
-
-            except Exception as company_error:
-                _logger.error(
-                    "[USER EVENTS] Company %s fatal error: %s",
-                    company.name,
-                    str(company_error),
-                    exc_info=True
-                )
-                self.env.cr.rollback()
-
-        _logger.info(
-            "[USER EVENTS] GC completed: %d total events deleted across %d companies (has_more=%s)",
-            total_deleted,
-            len(companies),
-            has_more
-        )
-
-        # Return tuple for Odoo 19 autovacuum re-queue support
-        # If has_more is True, this method will be re-queued for another run
-        return total_deleted, has_more
+        """Delete the passages older than their company keeps its events."""
+        # The model is named: the vending events inherit this method, and
+        # their table is another.
+        return delete_old_events(
+            self.env['hr.rfid.event.user'],
+            # A barcode reader has no controller: its module is on the reader.
+            # A passage of no module (a camera's) stays: its company is not here.
+            lambda company, cutoff: SQL(
+                """
+                SELECT e.id
+                  FROM hr_rfid_event_user e
+                  JOIN hr_rfid_reader r ON r.id = e.reader_id
+             LEFT JOIN hr_rfid_ctrl c ON c.id = r.controller_id
+                  JOIN hr_rfid_webstack w ON w.id = COALESCE(c.webstack_id, r.barcode_webstack_id)
+                 WHERE e.event_time < %s
+                   AND w.company_id IS NOT DISTINCT FROM %s
+                """, cutoff, company.id or None))
 
     @api.depends('employee_id.name', 'contact_id.name', 'door_id.name', 'event_action')
     def _compute_user_ev_name(self):
@@ -431,10 +361,42 @@ class HrRfidUserEvent(models.Model):
             if text in (label if operator == 'like' else label.lower())
         ]
 
+    @api.depends('employee_id.company_id', 'contact_id.company_id', 'door_id.company_id')
+    def _compute_company_id(self):
+        for event in self:
+            event.company_id = (
+                event.employee_id.company_id or event.contact_id.company_id or event.door_id.company_id)
+
+    @api.model
+    def _search_company_id(self, operator, value):
+        if operator in Domain.NEGATIVE_OPERATORS:
+            return NotImplemented
+        without = operator == 'in' and False in value
+        if operator == 'in':
+            value = [company for company in value if company]
+        found = Domain.FALSE
+        no_company_yet = Domain.TRUE
+        for source in ('employee_id', 'contact_id', 'door_id'):
+            found |= no_company_yet & Domain(source, 'any!', Domain('company_id', operator, value))
+            no_company_yet &= Domain(source, '=', False) | Domain(source, 'any!', Domain('company_id', '=', False))
+        return found | no_company_yet if without else found
+
+    @api.depends('event_action')
+    def _compute_is_denied(self):
+        for record in self:
+            record.is_denied = record.event_action in DENIED_EVENT_ACTIONS
+
+    @api.model
+    def _search_is_denied(self, operator, value):
+        if operator != 'in':
+            return NotImplemented
+        return [('event_action', 'in', DENIED_EVENT_ACTIONS)]
+
     @api.depends('event_action')
     def _compute_user_ev_action_str(self):
+        labels = dict(self._fields['event_action']._description_selection(self.env))
         for record in self:
-            record.action_string = _('Access {}').format(self.action_selection[int(record.event_action) - 1][1])
+            record.action_string = labels.get(record.event_action, False)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -505,7 +467,10 @@ class HrRfidUserEvent(models.Model):
             _logger.info('Filtered %d duplicate events out of %d total events.',
                         len(vals_list) - len(cleaned_vals_list), len(vals_list))
             
-        records = super(HrRfidUserEvent, self).create(cleaned_vals_list)
+        # The event says itself when it came: core's note "created" for each of
+        # them only filled the table of messages.
+        records = super(HrRfidUserEvent, self.with_context(mail_create_nolog=True)) \
+            .create(cleaned_vals_list).with_env(self.env)
 
         # Post-processing for created events
         for rec in records:

@@ -1,17 +1,21 @@
-from odoo import api, models, _
+import calendar
+from collections import defaultdict
+from datetime import date, datetime, time, timedelta
+
+import pytz
+from markupsafe import Markup
+
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_compare, float_round
-from datetime import date, datetime, time, timedelta
-import calendar
-import pytz
-from collections import defaultdict
-from markupsafe import Markup
 
 from ..models.hr_employee import PUBLIC_HOLIDAYS
 
 # A day outside the person's contract: before they were hired or after they
 # left. The NSI sheet leaves it blank - it is neither attendance nor absence.
 OUT_OF_CONTRACT = ''
+# Nor is a day nobody can have missed (_could_be_missed).
+NOT_MISSED = ''
 
 
 def _month_days(first, last):
@@ -179,8 +183,10 @@ class ReportForm76(models.AbstractModel):
                 # company stays out (PUBLIC_HOLIDAYS).
                 schedule_resources = self.env['hr.employee'].concat(
                     *(emp for emp, _periods in emp_periods)).resource_id
-                attendance_intervals = schedule._attendance_intervals_batch(
-                    start_dt, end_dt, schedule_resources)
+                # The hours are the schedule's own: asked for a person without
+                # one, core answers with a single stretch over the whole month
+                # and every day but the first would read as a day off.
+                attendance_intervals = schedule._attendance_intervals_batch(start_dt, end_dt, tz=tz)[False]
                 public_holidays = schedule._leave_intervals_batch(
                     start_dt, end_dt, resources=schedule_resources, domain=PUBLIC_HOLIDAYS)
                 for emp, periods in emp_periods:
@@ -199,10 +205,23 @@ class ReportForm76(models.AbstractModel):
                             work_from = last_night.ends if last_night else day_start
                             has_attendance = any(
                                 s <= day_end and e >= day_start and s >= work_from
-                                for s, e, _meta in attendance_intervals[emp.resource_id.id])
+                                for s, e, _meta in attendance_intervals)
                             day_map[current] = 'Н' if has_global_leave or not has_attendance else False
 
         return result
+
+    @api.model
+    def _could_be_missed(self, employee, day):
+        """Whether a working day with neither hours nor time off is an absence.
+
+        Only a day that is over for the person, at their own midnight: the
+        daily figures say "absent" from the same moment
+        (hr.employee.update_extra_attendance_data), and core looks for the
+        absent a day later too (hr_attendance.py:642, _cron_absence_detection).
+        And never on a flexible schedule or with none, where no day has hours
+        of its own to miss: core leaves those people out (hr_attendance.py:675).
+        """
+        return day < employee._local_day(fields.Datetime.now()) and not employee._get_version(day).is_flexible
 
     def _get_part_day_leave_hours(self, employee_ids, date_from, date_to):
         """{(employee id, day): hours} of approved time off that covers only
@@ -278,11 +297,11 @@ class ReportForm76(models.AbstractModel):
         # (theoretical_work_time: the schedule without their own time off)
         # minus those worked inside the schedule (actual_work_time) - not
         # the late arrival and early leave, which are measured from the
-        # schedule's first start and last end and so count a lunch break
-        # and a morning off as lateness. Approved time off for part of the
-        # day is unworked time too - NSI does not count as worked
-        # "неотработените часове поради ползването на платен или неплатен
-        # отпуск" (НСИ, Labour_Method_1.1) - and is added from the time off.
+        # schedule's first start and last end and so count a lunch break as
+        # lateness. Approved time off for part of the day is unworked time
+        # too - NSI does not count as worked "неотработените часове поради
+        # ползването на платен или неплатен отпуск" (НСИ, Labour_Method_1.1) -
+        # and is added from the time off.
         day_figures = {}
         part_day_leave_hours = {}
         if data['set_hours_to'] <= 0 and employee_ids:
@@ -315,6 +334,7 @@ class ReportForm76(models.AbstractModel):
             corporate_id = row[4]
             sql_days = list(row[5:])
             emp_holidays = holiday_map[emp_id]
+            employee = self.env['hr.employee'].sudo().browse(emp_id)
 
             # Merge SQL data with holiday calendar
             new_days = []
@@ -326,6 +346,8 @@ class ReportForm76(models.AbstractModel):
                 if d == 'С' and a == OUT_OF_CONTRACT:
                     # Not employed that day: blank, not an absence.
                     new_days.append(OUT_OF_CONTRACT)
+                elif d == 'С' and not a and not self._could_be_missed(employee, dt):
+                    new_days.append(NOT_MISSED)
                 elif d != 'С' and a == 'Н':
                     # Working day hours on a holiday — count as extra
                     try:
@@ -368,8 +390,12 @@ class ReportForm76(models.AbstractModel):
                 except (ValueError, TypeError):
                     pass
 
-            # The norm counts only the working days of the person's contract.
-            work_days_count = len(new_days) - new_days.count('Н') - new_days.count(OUT_OF_CONTRACT)
+            # The norm counts only the working days of the person's contract -
+            # all of them, also those left blank because nobody missed them -
+            # and any other day the person has hours or a letter on.
+            work_days_count = sum(
+                a != 'Н' and (a != OUT_OF_CONTRACT or d != 'С')
+                for d, a in zip(sql_days, emp_holidays.values(), strict=True))
             line = {
                 'employee_id': emp_id,
                 'department_name': dept_name,

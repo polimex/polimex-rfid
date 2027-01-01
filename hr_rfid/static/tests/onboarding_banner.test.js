@@ -1,7 +1,8 @@
 /** @odoo-module **/
 
-import {expect, test, beforeEach} from "@odoo/hoot";
+import {expect, test} from "@odoo/hoot";
 import {animationFrame} from "@odoo/hoot-mock";
+import {defineMailModels} from "@mail/../tests/mail_test_helpers";
 import {
     defineModels,
     models,
@@ -14,9 +15,8 @@ class OnboardingOnboarding extends models.Model {
     _name = "onboarding.onboarding";
 }
 
-beforeEach(() => {
-    defineModels([OnboardingOnboarding]);
-});
+defineMailModels();
+defineModels([OnboardingOnboarding]);
 
 test("banner stays empty when the server returns nothing", async () => {
     onRpc("onboarding.onboarding", "get_onboarding_panel_html", () => false);

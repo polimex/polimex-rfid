@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <record id="hr_rfid_door_open_close_wiz_form" model="ir.ui.view">
             <field name="name">hr.rfid.door.open.close.wiz.form</field>
             <field name="model">hr.rfid.door.open.close.wiz</field>
@@ -32,6 +31,7 @@
             <field name="view_mode">form</field>
             <field name="view_id" ref="hr_rfid_door_open_close_wiz_form"/>
             <field name="target">new</field>
+            <field name="group_ids" eval="[Command.set([ref('hr_rfid.hr_rfid_view_door_open_close')])]"/>
             <field name="help" type="html">
                 <p>
                     Remotely control door locks. You can temporarily unlock doors for a specified
@@ -68,7 +68,7 @@
                     <field name="card_rel_ids" invisible="1"/>
                     <field name="access_group_ids" invisible="1"/>
                     <field name="reader_ids" invisible="1"/>
-                    <field name="zone_ids" invisible="1"/>
+                    <field name="zone_ids" invisible="1" groups="hr_rfid.hr_rfid_group_officer"/>
                     <field name="alarm_line_ids" invisible="1"/>
                     <field name="th_id" invisible="1"/>
                     <sheet>
@@ -83,14 +83,14 @@
                             <button name="button_act_window"
                                     context="{'res_model':'hr.rfid.event.user'}"
                                     type="object"
-                                    invisible="user_event_count &gt; 0"
+                                    invisible="user_event_count == 0"
                                     class="oe_stat_button" icon="fa-list-alt">
                                 <field name="user_event_count" widget="statinfo" string="User Events"/>
                             </button>
                             <button name="button_act_window"
                                     context="{'res_model':'hr.rfid.event.system'}"
                                     type="object"
-                                    invisible="system_event_count &gt; 0"
+                                    invisible="system_event_count == 0"
                                     class="oe_stat_button" icon="fa-list-alt">
                                 <field name="system_event_count" widget="statinfo" string="System Events"/>
                             </button>
@@ -126,6 +126,7 @@
                                     context="{'res_model':'hr.rfid.zone'}"
                                     type="object"
                                     invisible="not zone_ids"
+                                    groups="hr_rfid.hr_rfid_group_officer"
                                     class="oe_stat_button" icon="fa-list-alt">
                                 <field name="zone_count" widget="statinfo" string="in Zones"/>
                             </button>
@@ -143,7 +144,9 @@
                         <group>
                             <group name="setup">
                                 <field name="card_type"/>
-                                <field name="apb_mode"/>
+                                <field name="anti_passback_offered" invisible="1"/>
+                                <!-- One that is on there can still be switched off. -->
+                                <field name="apb_mode" invisible="not anti_passback_offered and not apb_mode"/>
                                 <field name="lock_time" min="0" max="99"/>
                             </group>
                             <group name="location">
@@ -304,31 +307,31 @@
                                                     class="btn btn-link btn-sm ps-0 pe-1">
                                                 <i class="fa fa-lock text-danger"/>
                                             </button>
-                                            <span t-if="record.user_event_count.value > 0" class="badge rounded-pill me-1">
+                                            <span t-if="record.user_event_count.raw_value > 0" class="badge rounded-pill me-1">
                                                 <a name="button_act_window" type="object"
                                                    context="{'res_model':'hr.rfid.event.user'}" class="text-reset text-decoration-none">
                                                     <i class="fa fa-list" title="User Events"/> <t t-esc="record.user_event_count.value"/>
                                                 </a>
                                             </span>
-                                            <span t-if="record.system_event_count.value > 0" class="badge rounded-pill me-1">
+                                            <span t-if="record.system_event_count.raw_value > 0" class="badge rounded-pill me-1">
                                                 <a name="button_act_window" type="object"
                                                    context="{'res_model':'hr.rfid.event.system'}" class="text-reset text-decoration-none">
                                                     <i class="fa fa-list" title="System Events"/> <t t-esc="record.system_event_count.value"/>
                                                 </a>
                                             </span>
-                                            <span t-if="record.access_group_count.value > 0" class="badge rounded-pill me-1">
+                                            <span t-if="record.access_group_count.raw_value > 0" class="badge rounded-pill me-1">
                                                 <a name="button_act_window" type="object"
                                                    context="{'res_model':'hr.rfid.access.group'}" class="text-reset text-decoration-none">
                                                     <i class="fa fa-users" title="Access Groups"/> <t t-esc="record.access_group_count.value"/>
                                                 </a>
                                             </span>
-                                            <span t-if="record.card_count.value > 0" class="badge rounded-pill me-1">
+                                            <span t-if="record.card_count.raw_value > 0" class="badge rounded-pill me-1">
                                                 <a name="button_act_window" type="object"
                                                    context="{'res_model':'hr.rfid.card'}" class="text-reset text-decoration-none">
                                                     <i class="fa fa-id-card" title="Cards"/> <t t-esc="record.card_count.value"/>
                                                 </a>
                                             </span>
-                                            <span t-if="record.zone_count.value > 0" class="badge rounded-pill me-1">
+                                            <span t-if="record.zone_count.raw_value > 0" class="badge rounded-pill me-1">
                                                 <a name="button_act_window" type="object"
                                                    context="{'res_model':'hr.rfid.zone'}" class="text-reset text-decoration-none">
                                                     <i class="fa fa-map-marker" title="Zones"/> <t t-esc="record.zone_count.value"/>
@@ -343,6 +346,7 @@
                         <!-- Menu template (optional) -->
                         <t t-name="menu" t-if="!selection_mode" groups="base.group_user">
                             <a role="menuitem" class="dropdown-item" name="hr_rfid.hr_rfid_door_open_close_wiz_action"
+                               groups="hr_rfid.hr_rfid_view_door_open_close"
                                type="action">Open/close door
                             </a>
                             <div role="separator" class="dropdown-divider"/>
@@ -372,7 +376,7 @@
             <field name="model_id" ref="hr_rfid.model_hr_rfid_door"/>
             <field name="type">ir.actions.server</field>
             <field name="state">code</field>
-            <field name="code">record.open_door()</field>
+            <field name="code">action = record.open_door()</field>
             <field name="binding_model_id" ref="hr_rfid.model_hr_rfid_door"/>
             <field name="binding_view_types">form</field>
             <field name="group_ids" eval="[(4,ref('hr_rfid.hr_rfid_view_door_open_close'))]"/>
@@ -383,7 +387,7 @@
             <field name="model_id" ref="hr_rfid.model_hr_rfid_door"/>
             <field name="type">ir.actions.server</field>
             <field name="state">code</field>
-            <field name="code">record.close_door()</field>
+            <field name="code">action = record.close_door()</field>
             <field name="binding_model_id" ref="hr_rfid.model_hr_rfid_door"/>
             <field name="binding_view_types">form</field>
             <field name="group_ids" eval="[(4,ref('hr_rfid.hr_rfid_view_door_open_close'))]"/>
@@ -414,6 +418,7 @@
             <field name="res_model">hr.rfid.door.open.close.wiz</field>
             <field name="view_mode">form</field>
             <field name="target">new</field>
+            <field name="group_ids" eval="[Command.set([ref('hr_rfid.hr_rfid_view_door_open_close')])]"/>
             <field name="help" type="html">
                 <p>
                     Remotely control door locks. You can temporarily unlock doors for a specified
@@ -421,5 +426,4 @@
                 </p>
             </field>
         </record>
-    </data>
 </odoo>

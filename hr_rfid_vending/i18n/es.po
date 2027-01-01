@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-06 13:24+0000\n"
-"PO-Revision-Date: 2026-11-16 15:14\n"
+"PO-Revision-Date: 2026-12-31 20:30\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -25,13 +25,15 @@ msgstr ""
 
 #. module: hr_rfid_vending
 #. odoo-python
-#: code:addons/hr_rfid_vending/models/hr_rfid_webstack.py:0
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl_settings.py:0
 msgid ""
-"%(item)s costs %(price).2f in Odoo, but the machine reported a sale at "
-"%(reported).2f. The price in Odoo was charged."
+"%(problem)s\n"
+"\n"
+"Until then no new price is sent for these items."
 msgstr ""
-"%(item)s cuesta %(price).2f en Odoo, pero la máquina informó de una venta de"
-" %(reported).2f. Se cobró el precio de Odoo."
+"%(problem)s\n"
+"\n"
+"Hasta entonces no se envía ningún precio nuevo para estos artículos."
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
@@ -70,7 +72,7 @@ msgstr "Añadir o eliminar saldo de la cuenta de una persona"
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
 msgid "Add/Subtract"
-msgstr "Добавяне/Изваждане"
+msgstr "Sumar/Restar"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__more_json
@@ -135,15 +137,6 @@ msgid "Amount Collected"
 msgstr "Importe recaudado"
 
 #. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_spent_today
-msgid ""
-"Amount already spent today based on the daily limit type setting. Used to "
-"calculate remaining daily allowance."
-msgstr ""
-"Importe ya gastado hoy según la configuración del tipo de límite diario. Se "
-"utiliza para calcular la asignación diaria restante."
-
-#. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__transaction_price
 msgid ""
 "Amount charged for this vending transaction.\n"
@@ -184,48 +177,6 @@ msgstr ""
 "• Seguimiento: Crea entradas de registro de recaudación para fines de auditoría\n"
 "        \n"
 "Introduzca el importe que está retirando físicamente de las máquinas."
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_cash_log__value
-msgid ""
-"Amount of physical cash collected from the vending machine.\n"
-"        \n"
-"• Physical cash: Real money removed from machine's cash storage\n"
-"• Tracking: Logged for audit trail and cash management\n"
-"• Machine update: Reduces the machine's cash_contained amount\n"
-"• Currency: Uses company's default currency\n"
-"        \n"
-"Record the actual amount of cash physically removed from the machine."
-msgstr ""
-"Importe en efectivo físico recaudado de la máquina expendedora.\n"
-"        \n"
-"• Efectivo físico: Dinero real retirado del almacenamiento de efectivo de la máquina\n"
-"• Seguimiento: Registrado para auditoría y gestión de efectivo\n"
-"• Actualización de la máquina: Reduce el importe cash_contained de la máquina\n"
-"• Divisa: Utiliza la divisa predeterminada de la empresa\n"
-"        \n"
-"Registre el importe real en efectivo retirado físicamente de la máquina."
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_refill_amount
-msgid ""
-"Amount to add during each auto-refill cycle.\n"
-"        \n"
-"• Fixed type: Exact amount added each month regardless of current balance\n"
-"• Up To type: Amount added to reach the maximum, never exceeding refill max\n"
-"• Currency: Uses company's default currency\n"
-"• Frequency: Applied according to company auto-refill schedule\n"
-"        \n"
-"Set the monthly allowance amount for this employee."
-msgstr ""
-"Importe a añadir durante cada ciclo de recarga automática.\n"
-"        \n"
-"• Tipo fijo: Importe exacto añadido cada mes independientemente del saldo actual\n"
-"• Tipo 'Hasta': Importe añadido para alcanzar el máximo, sin superar nunca el máximo de recarga\n"
-"• Divisa: Utiliza la divisa predeterminada de la empresa\n"
-"• Frecuencia: Aplicado según el calendario de recarga automática de la empresa\n"
-"        \n"
-"Establezca el importe de la asignación mensual para este empleado."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee_vending_balance_wiz__value
@@ -297,7 +248,7 @@ msgstr "Eventos de recarga automática"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_auto_refill__create_date
 msgid "Auto Refill Time"
-msgstr "Час за автоматично презареждане"
+msgstr "Hora de recarga automática"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_balance_history_search
@@ -397,7 +348,7 @@ msgstr "Historial de saldo"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_auto_refill__balance_history_ids
 msgid "Balance History Changes"
-msgstr "История на промените в баланса"
+msgstr "Cambios del historial de saldo"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_balance_history_search
@@ -412,7 +363,7 @@ msgstr "Límites de saldo"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__balance_change
 msgid "Balance change"
-msgstr "Промяна на баланса"
+msgstr "Cambio de saldo"
 
 #. module: hr_rfid_vending
 #: model:ir.model,name:hr_rfid_vending.model_hr_rfid_vending_balance_history
@@ -422,7 +373,7 @@ msgstr "Historial de saldo de empleados"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__balance_result
 msgid "Balance result"
-msgstr "Резултатен баланс"
+msgstr "Saldo resultante"
 
 #. module: hr_rfid_vending
 #: model:product.template,name:hr_rfid_vending.product_vending_water
@@ -441,7 +392,7 @@ msgstr "Cancelar"
 #. odoo-python
 #: code:addons/hr_rfid_vending/wizards/vending_event_reverse.py:0
 msgid "Cannot reverse a cash purchase (no employee)."
-msgstr "Не може да се върне покупка в брой (няма служител)."
+msgstr "No se puede anular una compra en efectivo (sin empleado)."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__card_id
@@ -457,6 +408,11 @@ msgstr "Número de tarjeta"
 #: model:ir.model,name:hr_rfid_vending.model_hr_rfid_ctrl_cash_log
 msgid "Cash Collect log from Vending Machines"
 msgstr "Registro de recaudación de efectivo de máquinas expendedoras"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_rfid_vending_event__event_action__50
+msgid "Cash Put on a Card"
+msgstr "Efectivo ingresado en una tarjeta"
 
 #. module: hr_rfid_vending
 #: model:ir.actions.act_window,name:hr_rfid_vending.ctrl_cash_collect_log_action
@@ -504,7 +460,6 @@ msgid "Close"
 msgstr "Cerrar"
 
 #. module: hr_rfid_vending
-#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_rfid_vending_event__event_action__50
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_ctrl_view_form_inherit_hr_rfid_vending
 msgid "Collect cash"
 msgstr "Recaudar efectivo"
@@ -540,7 +495,9 @@ msgid "Companies"
 msgstr "Compañías"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__company_id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_auto_refill__company_id
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__company_id
 msgid "Company"
 msgstr "Empresa"
 
@@ -648,50 +605,9 @@ msgid "Currency"
 msgstr "Divisa"
 
 #. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_cash_log__currency_id
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_cash_wiz__currency_id
-msgid ""
-"Currency used to record the collected amount — taken from the company "
-"default and shown for context only."
-msgstr ""
-"Moneda utilizada para registrar el importe recaudado; se toma de la compañía"
-" por defecto y se muestra solo como referencia."
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_employee__daily_limit_type__day
-msgid "Current Calendar day"
-msgstr "Día natural actual"
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl__cash_contained
-msgid ""
-"Current amount of physical cash stored in the vending machine.\n"
-"        \n"
-"• Purpose: Track cash accumulation from sales for collection purposes\n"
-"• Updates: Automatically increased with each cash purchase\n"
-"• Collection: Reduced when cash is physically collected from machine\n"
-"• Management: Use cash collection wizard to record cash removal\n"
-"        \n"
-"Helps manage cash flow and collection schedules for vending operations."
-msgstr ""
-"Importe actual de efectivo físico almacenado en la máquina expendedora.\n"
-"        \n"
-"• Finalidad: Seguimiento de la acumulación de efectivo de las ventas para su recaudación\n"
-"• Actualizaciones: Aumenta automáticamente con cada compra en efectivo\n"
-"• Recaudación: Se reduce cuando se recauda el efectivo físicamente de la máquina\n"
-"• Gestión: Utilice el asistente de recaudación de efectivo para registrar la retirada de efectivo\n"
-"        \n"
-"Ayuda a gestionar el flujo de efectivo y los calendarios de recaudación de las operaciones de vending."
-
-#. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
 msgid "Current state"
 msgstr "Estado actual"
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee__daily_limit_type
-msgid "Daily Limit Type"
-msgstr "Tipo de límite diario"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee__hr_rfid_vending_daily_limit
@@ -714,6 +630,11 @@ msgid "Debug Information"
 msgstr "Información de debug"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__is_denied
+msgid "Denied"
+msgstr "Denegado"
+
+#. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__department_id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__department_id
 msgid "Department"
@@ -732,17 +653,16 @@ msgstr ""
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__department_id
 msgid ""
-"Department of the employee at the time this event was recorded. Stored copy "
-"lets us filter and group events by department directly."
+"Department of the employee at the time of this event. It stays the same when"
+" the employee moves to another department later."
 msgstr ""
-"Departamento del empleado en el momento en que se registró este evento. La "
-"copia almacenada permite filtrar y agrupar los eventos directamente por "
-"departamento."
+"Departamento del empleado en el momento de este evento. No cambia cuando el "
+"empleado pasa posteriormente a otro departamento."
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_balance_history_form
 msgid "Details"
-msgstr "Детайли"
+msgstr "Detalles"
 
 #. module: hr_rfid_vending
 #: model:ir.model,name:hr_rfid_vending.model_digest_digest
@@ -753,6 +673,7 @@ msgstr "Resumen"
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_digest_digest__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee_vending_balance_wiz__display_name
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_command__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_cash_log__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_cash_wiz__display_name
@@ -763,22 +684,12 @@ msgstr "Resumen"
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event_reverse__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_webstack__display_name
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_product_pricelist__display_name
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_product_pricelist_item__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_product_template__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_res_company__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__scale_factor
-msgid ""
-"Divisor used to encode product prices in the controller (price in stotinki ÷"
-" scale_factor must fit a single byte 0-255). Increase it if any item exceeds"
-" 2.55 currency units at the default factor."
-msgstr ""
-"Divisor utilizado para codificar los precios de los productos en el "
-"controlador (precio en céntimos ÷ scale_factor debe caber en un solo byte de"
-" 0 a 255). Auméntelo si algún artículo supera 2,55 unidades monetarias con "
-"el factor por defecto."
 
 #. module: hr_rfid_vending
 #. odoo-python
@@ -930,7 +841,12 @@ msgstr "Seguidores (contactos)"
 #. module: hr_rfid_vending
 #: model:ir.actions.server,name:hr_rfid_vending.hr_rfid_vending_employees_auto_refill_ir_actions_server
 msgid "HR RFID Vending: Employees Auto Refill"
-msgstr "HR RFID Вендинг: Автоматично презареждане на служители"
+msgstr "Venta automática RFID de RR. HH.: Recarga automática de empleados"
+
+#. module: hr_rfid_vending
+#: model:ir.actions.server,name:hr_rfid_vending.hr_rfid_vending_send_due_prices_ir_actions_server
+msgid "HR RFID Vending: Send New Prices to the Machines"
+msgstr "Venta automática HR RFID: Enviar los nuevos precios a las máquinas"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__has_message
@@ -945,50 +861,12 @@ msgstr "Horas"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__balance_result
 msgid "How much the balance was after the change"
-msgstr "Какъв е бил балансът след промяната"
+msgstr "Cuál era el saldo después del cambio"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__balance_change
 msgid "How much was deposited/withdrawn from the employee's balance"
-msgstr "Колко е било внесено/изтеглено от баланса на служителя"
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_refill_type
-msgid ""
-"How the auto-refill amount is applied to the employee's balance.\n"
-"        \n"
-"• Fixed: Always adds the refill amount, regardless of current balance\n"
-"  - Example: If refill amount is 50, always adds 50 each month\n"
-"• Up To: Adds money only to reach the maximum, never exceeding refill max\n"
-"  - Example: If refill max is 100 and current balance is 30, adds 50 (not full refill amount)\n"
-"        \n"
-"Choose based on whether you want fixed allowances or balance limits."
-msgstr ""
-"Modo en que el importe de recarga automática se aplica al saldo del empleado.\n"
-"        \n"
-"• Fijo: Siempre añade el importe de recarga, independientemente del saldo actual\n"
-"  - Ejemplo: Si el importe de recarga es 50, siempre añade 50 cada mes\n"
-"• Hasta: Añade dinero solo para alcanzar el máximo, sin superar nunca el máximo de recarga\n"
-"  - Ejemplo: Si el máximo de recarga es 100 y el saldo actual es 30, añade 50 (no el importe total de recarga)\n"
-"        \n"
-"Elija según si prefiere asignaciones fijas o límites de saldo."
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__daily_limit_type
-msgid ""
-"How to calculate the daily spending period.\n"
-"        \n"
-"• Last 24 hours: Rolling 24-hour window from current time\n"
-"• Current Calendar day: From midnight to midnight (calendar day)\n"
-"        \n"
-"Choose based on your organization's preferred spending control method."
-msgstr ""
-"Cómo calcular el período de gasto diario.\n"
-"        \n"
-"• Últimas 24 horas: Ventana móvil de 24 horas desde el momento actual\n"
-"• Día natural actual: Desde medianoche hasta medianoche (día natural)\n"
-"        \n"
-"Elija según el método de control de gasto preferido por su organización."
+msgstr "Cuánto se ingresó en el saldo del empleado o se retiró de él"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__action_string
@@ -1010,6 +888,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_digest_digest__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee_vending_balance_wiz__id
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_command__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_cash_log__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_cash_wiz__id
@@ -1020,6 +899,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event_reverse__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_webstack__id
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_product_pricelist__id
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_product_pricelist_item__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_product_template__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_res_company__id
 msgid "ID"
@@ -1186,6 +1067,11 @@ msgid "Last Updated on"
 msgstr "Última actualización el"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee__daily_limit_type
+msgid "Limit Counts Purchases"
+msgstr "El límite cuenta las compras"
+
+#. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_digest_digest__kpi_hr_rfid_vending_sale_count_value
 msgid "Live count of individual vending purchases during the digest window."
 msgstr ""
@@ -1211,18 +1097,6 @@ msgstr ""
 "venta automática durante el período del resumen."
 
 #. module: hr_rfid_vending
-#. odoo-python
-#: code:addons/hr_rfid_vending/models/ctrl_cash_collect_wizard.py:0
-msgid "Manual cash collect amount: %f %s"
-msgstr "Importe de recaudación de efectivo manual: %f %s"
-
-#. module: hr_rfid_vending
-#. odoo-python
-#: code:addons/hr_rfid_vending/models/hr_employee_wizards.py:0
-msgid "Manual updated employee personal balance from %d to %d"
-msgstr "Saldo personal del empleado actualizado manualmente de %d a %d"
-
-#. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_ctrl_vending_prices_wiz
 msgid ""
 "Map products to the controller's 4-per-row slot grid and tune two firmware "
@@ -1241,22 +1115,22 @@ msgid ""
 "Maximum amount employee can spend per day on vending purchases.\n"
 "        \n"
 "• Purpose: Control daily expenditure and prevent excessive spending\n"
-"• Calculation: Based on 'Daily Limit Type' setting (24h or calendar day)\n"
+"• Calculation: 'Limit Counts Purchases' says which purchases count: since midnight, or in the last 24 hours\n"
 "• Enforcement: Purchases blocked when daily limit is reached\n"
 "• Reset: Automatically resets according to the selected time period\n"
 "• No limit: Set to 0 to disable daily spending restrictions\n"
 "        \n"
 "Helps manage employee spending habits and company vending costs."
 msgstr ""
-"Importe máximo que el empleado puede gastar por día en compras de vending.\n"
+"Importe máximo que el empleado puede gastar al día en compras en las máquinas expendedoras.\n"
 "        \n"
-"• Finalidad: Controlar el gasto diario y evitar gastos excesivos\n"
-"• Cálculo: Basado en la configuración de 'Tipo de límite diario' (24 h o día natural)\n"
-"• Aplicación: Las compras se bloquean al alcanzar el límite diario\n"
-"• Restablecimiento: Se restablece automáticamente según el período de tiempo seleccionado\n"
+"• Finalidad: Controlar el gasto diario y evitar un gasto excesivo\n"
+"• Cálculo: 'El límite cuenta las compras' indica qué compras se cuentan: desde medianoche o en las últimas 24 horas\n"
+"• Aplicación: Las compras se bloquean cuando se alcanza el límite diario\n"
+"• Restablecimiento: Se restablece automáticamente según el periodo de tiempo seleccionado\n"
 "• Sin límite: Establezca 0 para desactivar las restricciones de gasto diario\n"
 "        \n"
-"Ayuda a gestionar los hábitos de gasto de los empleados y los costes de vending de la empresa."
+"Ayuda a gestionar los hábitos de gasto de los empleados y los costes de venta automática de la compañía."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_refill_max
@@ -1278,27 +1152,6 @@ msgstr ""
 "• Solo se utiliza: Cuando el tipo de recarga está configurado como 'Hasta'\n"
 "        \n"
 "Evita la sobrefinanciación de las cuentas de vending de los empleados."
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_limit
-msgid ""
-"Maximum debt amount when negative balance is allowed.\n"
-"        \n"
-"• Purpose: Set maximum amount employee can owe when using credit system\n"
-"• Example: If set to 50, employee can spend up to 50 units below zero balance\n"
-"• Control: Prevents unlimited debt accumulation\n"
-"• Only active: When 'Allow Negative Balance' is enabled above\n"
-"        \n"
-"Set to 0 for unlimited credit (not recommended)."
-msgstr ""
-"Importe máximo de deuda cuando se permite el saldo negativo.\n"
-"        \n"
-"• Finalidad: Establecer el importe máximo que el empleado puede deber al utilizar el sistema de crédito\n"
-"• Ejemplo: Si se establece en 50, el empleado puede gastar hasta 50 unidades por debajo de saldo cero\n"
-"• Control: Evita la acumulación de deuda ilimitada\n"
-"• Solo activo: Cuando 'Permitir saldo negativo' está activado anteriormente\n"
-"        \n"
-"Establezca 0 para crédito ilimitado (no recomendado)."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__message_has_error
@@ -1330,27 +1183,6 @@ msgstr "Meses"
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__more_json
 msgid "More info about event in JSON"
 msgstr "Más información sobre el evento en JSON"
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl__scale_factor
-msgid ""
-"Multiplier used to convert currency amounts to vending machine units.\n"
-"        \n"
-"• Purpose: Convert monetary values to hardware-compatible format\n"
-"• Hardware: Automatically computed from controller's IO table configuration\n"
-"• Calculation: Used internally for balance and price conversions\n"
-"• Example: Scale factor of 100 means 1.50 currency = 150 machine units\n"
-"        \n"
-"This value is read from the vending machine's hardware settings."
-msgstr ""
-"Multiplicador utilizado para convertir importes de divisa a unidades de la máquina expendedora.\n"
-"        \n"
-"• Finalidad: Convertir valores monetarios a un formato compatible con el hardware\n"
-"• Hardware: Calculado automáticamente a partir de la configuración de la tabla IO del controlador\n"
-"• Cálculo: Se utiliza internamente para las conversiones de saldo y precio\n"
-"• Ejemplo: Un factor de escala de 100 significa que 1,50 unidades de divisa equivalen a 150 unidades de máquina\n"
-"        \n"
-"Este valor se obtiene de la configuración de hardware de la máquina expendedora."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_auto_refill__name
@@ -1452,9 +1284,21 @@ msgstr ""
 
 #. module: hr_rfid_vending
 #. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_employee.py:0
+msgid ""
+"Only an operator of the vending machines changes the balance, the limits and"
+" the refill of an employee. Ask an operator to change \"%(field)s\" of "
+"%(employee)s."
+msgstr ""
+"Solo un operador de las máquinas expendedoras puede cambiar el saldo, los "
+"límites y la reposición de un empleado. Pida a un operador que cambie "
+"\"%(field)s\" de %(employee)s."
+
+#. module: hr_rfid_vending
+#. odoo-python
 #: code:addons/hr_rfid_vending/wizards/vending_event_reverse.py:0
 msgid "Only purchase events can be reversed."
-msgstr "Могат да се връщат само събития от тип покупка."
+msgstr "Solo se pueden anular los eventos de compra."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__input_js
@@ -1496,12 +1340,12 @@ msgstr "Persona responsable"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__name
 msgid "Person Responsible/Item"
-msgstr "Отговорно лице/Артикул"
+msgstr "Persona responsable/Artículo"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__person_responsible
 msgid "Person responsible for the change"
-msgstr "Лице, отговорно за промяната"
+msgstr "Persona responsable del cambio"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_recharge_balance
@@ -1571,6 +1415,11 @@ msgstr "Tiempo de espera de visualización de precios"
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl__scale_factor
 msgid "Price Scale Factor"
 msgstr "Factor de escala de precios"
+
+#. module: hr_rfid_vending
+#: model:ir.model,name:hr_rfid_vending.model_product_pricelist_item
+msgid "Pricelist Rule"
+msgstr "Regla de la lista de precios"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl__pricelist_id
@@ -1677,16 +1526,16 @@ msgid ""
 "• Reporting: Enables product-specific sales analysis\n"
 "• Pricing: Connected to product price and pricelist settings\n"
 "        \n"
-"Empty for non-purchase events (errors, cash collection, etc.)."
+"Empty for non-purchase events (errors, cash put on a card, etc.)."
 msgstr ""
-"Producto adquirido en esta transacción de vending.\n"
+"Producto comprado en esta transacción de venta automática.\n"
 "        \n"
-"• Seguimiento de producto: Vincula los eventos de venta con productos específicos\n"
-"• Inventario: Ayuda a realizar el seguimiento de qué productos se venden mejor\n"
-"• Informes: Permite el análisis de ventas por producto\n"
-"• Precios: Vinculado a los ajustes de precio del producto y tarifa\n"
+"• Seguimiento de productos: vincula los eventos de venta con productos específicos\n"
+"• Inventario: ayuda a saber qué productos se venden bien\n"
+"• Informes: permite analizar las ventas por producto\n"
+"• Precios: relacionado con el precio del producto y la configuración de la lista de precios\n"
 "        \n"
-"Vacío para eventos que no son compras (errores, recaudación de efectivo, etc.)."
+"Vacío en los eventos que no son de compra (errores, efectivo ingresado en una tarjeta, etc.)."
 
 #. module: hr_rfid_vending
 #: model:ir.ui.menu,name:hr_rfid_vending.hr_rfid_vending_products_menu
@@ -1761,12 +1610,12 @@ msgstr "Lector"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event_reverse__reason
 msgid "Reason"
-msgstr "Причина"
+msgstr "Motivo"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.vending_event_reverse_form
 msgid "Reason for reversal..."
-msgstr "Причина за връщане..."
+msgstr "Motivo de la anulación..."
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_event_form
@@ -1840,37 +1689,38 @@ msgstr ""
 #. module: hr_rfid_vending
 #. odoo-python
 #: code:addons/hr_rfid_vending/models/balance_history.py:0
+#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_rfid_vending_balance_history__kind__reversal
 msgid "Reversal"
-msgstr "Сторниране"
+msgstr "Anulación"
 
 #. module: hr_rfid_vending
 #. odoo-python
 #: code:addons/hr_rfid_vending/models/balance_history.py:0
 #: code:addons/hr_rfid_vending/wizards/vending_event_reverse.py:0
 msgid "Reversal: %s"
-msgstr "Сторниране: %s"
+msgstr "Anulación: %s"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_event_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.vending_event_reverse_form
 msgid "Reverse"
-msgstr "Връщане"
+msgstr "Anular"
 
 #. module: hr_rfid_vending
 #: model:ir.actions.act_window,name:hr_rfid_vending.action_vending_event_reverse
 msgid "Reverse Purchase"
-msgstr "Връщане на покупка"
+msgstr "Anular compra"
 
 #. module: hr_rfid_vending
 #: model:ir.model,name:hr_rfid_vending.model_hr_rfid_vending_event_reverse
 msgid "Reverse Vending Purchase"
-msgstr "Връщане на вендинг покупка"
+msgstr "Anular compra de venta automática"
 
 #. module: hr_rfid_vending
 #. odoo-python
 #: code:addons/hr_rfid_vending/wizards/vending_event_reverse.py:0
 msgid "Reversed by %s. Reason: %s"
-msgstr "Върнато от %s. Причина: %s"
+msgstr "Anulado por %s. Motivo: %s"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_row__row_num
@@ -1968,7 +1818,7 @@ msgstr "Establecer saldo de vending"
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
 msgid "Set balance"
-msgstr "Задаване на баланс"
+msgstr "Establecer saldo"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
@@ -1978,12 +1828,12 @@ msgstr "Establecer saldo de la persona"
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
 msgid "Set person's private balance"
-msgstr "Задаване на личен баланс на лицето"
+msgstr "Establecer el saldo privado de la persona"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
 msgid "Set private"
-msgstr "Задаване на личен"
+msgstr "Establecer privado"
 
 #. module: hr_rfid_vending
 #: model:ir.actions.act_window,name:hr_rfid_vending.hr_employee_vending_recharge_balance_set_action
@@ -2029,6 +1879,11 @@ msgstr "Tiempo de espera para mostrar precio"
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
 msgid "Show employee history balance"
 msgstr "Mostrar historial de saldo del empleado"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_employee__daily_limit_type__day
+msgid "Since midnight"
+msgstr "Desde medianoche"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_row__item_number1
@@ -2165,6 +2020,15 @@ msgstr ""
 "recibe crédito de venta automática."
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__company_id
+msgid ""
+"The company of the person. For a card nobody has, and for a contact of no "
+"company, the one that owns the door."
+msgstr ""
+"La compañía de la persona. Para una tarjeta que no tiene nadie, y para un "
+"contacto sin compañía, la propietaria de la puerta."
+
+#. module: hr_rfid_vending
 #. odoo-python
 #: code:addons/hr_rfid_vending/models/hr_rfid_ctrl.py:0
 msgid "The connection to the vending machine is back."
@@ -2196,17 +2060,43 @@ msgstr ""
 "empresa."
 
 #. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_webstack.py:0
+msgid ""
+"The machine reported a payment with a time that cannot be read (%(date)s "
+"%(time)s), so it was written down with the time it arrived. Synchronize the "
+"clock of the controller."
+msgstr ""
+"La máquina informó un pago con una hora que no se puede leer (%(date)s "
+"%(time)s), por lo que se registró con la hora de llegada. Sincronice el "
+"reloj del controlador."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl.py:0
+msgid ""
+"The new prices could not be sent to %(machine)s, and it sells at the old "
+"ones. Open its Prices and press Save: the message says what to correct."
+msgstr ""
+"No se han podido enviar los nuevos precios a %(machine)s, que sigue "
+"vendiendo con los antiguos. Abra sus Precios y haga clic en Guardar: el "
+"mensaje indica qué hay que corregir."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__is_denied
+msgid ""
+"The person was refused: the door did not open, or the zone was not armed or "
+"disarmed."
+msgstr ""
+"Se ha rechazado a la persona: la puerta no se abrió, o la zona no se armó ni"
+" se desarmó."
+
+#. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__card_number
 msgid "The unique identification number of the RFID card used in this event."
 msgstr ""
 "El número de identificación único de la tarjeta RFID utilizada en este "
 "evento."
-
-#. module: hr_rfid_vending
-#. odoo-python
-#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl_settings.py:0
-msgid "The value of %s is invalid. Must be between 0 and 255"
-msgstr "El valor de %s no es válido. Debe estar entre 0 y 255"
 
 #. module: hr_rfid_vending
 #. odoo-python
@@ -2288,7 +2178,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid_vending/wizards/vending_event_reverse.py:0
 msgid "This event has already been reversed."
-msgstr "Това събитие вече е върнато."
+msgstr "Este evento ya ha sido anulado."
 
 #. module: hr_rfid_vending
 #. odoo-python
@@ -2320,7 +2210,7 @@ msgid ""
 "                    Monitor and analyze:\n"
 "                    • <b>Purchase transactions:</b> Successful product sales and payments\n"
 "                    • <b>Machine errors:</b> Technical issues and error conditions\n"
-"                    • <b>Cash collections:</b> Money removal and management events\n"
+"                    • <b>Cash put on a card:</b> Money people put in the machine to load their cards\n"
 "                    • <b>Usage patterns:</b> Peak times, popular products, and user behavior\n"
 "                    <br><br>\n"
 "                    Use the pivot and graph views for detailed sales analysis and reporting."
@@ -2328,12 +2218,12 @@ msgstr ""
 "Esta vista muestra todas las interacciones con sus máquinas expendedoras.\n"
 "                    <br><br>\n"
 "                    Supervise y analice:\n"
-"                    • <b>Transacciones de compra:</b> Ventas de productos y pagos completados con éxito\n"
-"                    • <b>Errores de la máquina:</b> Problemas técnicos y condiciones de error\n"
-"                    • <b>Recaudaciones de efectivo:</b> Eventos de retirada y gestión de efectivo\n"
+"                    • <b>Transacciones de compra:</b> Ventas de productos y pagos realizados con éxito\n"
+"                    • <b>Errores de máquina:</b> Problemas técnicos y condiciones de error\n"
+"                    • <b>Efectivo ingresado en una tarjeta:</b> Dinero que las personas introducen en la máquina para cargar sus tarjetas\n"
 "                    • <b>Patrones de uso:</b> Horas punta, productos populares y comportamiento de los usuarios\n"
 "                    <br><br>\n"
-"                    Utilice las vistas de tabla dinámica y gráfico para un análisis detallado de ventas e informes."
+"                    Utilice las vistas de tabla dinámica y de gráfico para realizar análisis e informes detallados de ventas."
 
 #. module: hr_rfid_vending
 #: model_terms:ir.actions.act_window,help:hr_rfid_vending.hr_rfid_vending_balance_history_action
@@ -2414,7 +2304,7 @@ msgstr ""
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_auto_refill__auto_refill_total
 msgid "Total Cash Refilled"
-msgstr "Общо презаредена каса"
+msgstr "Total de efectivo recargado"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_current_balance
@@ -2429,7 +2319,7 @@ msgstr ""
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_balance_history_form
 msgid "Transaction"
-msgstr "Транзакция"
+msgstr "Transacción"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__transaction_price
@@ -2452,7 +2342,7 @@ msgid ""
 "Type of vending machine event that occurred.\n"
 "        \n"
 "• Purchase Complete (47): Successful product purchase transaction\n"
-"• Collect cash (50): Cash collection or management event\n"
+"• Cash Put on a Card (50): Money a person put in the machine to load their card\n"
 "• Error (48/49): Various machine error conditions\n"
 "• Bad Data Error (-1): Communication or data parsing error\n"
 "        \n"
@@ -2460,12 +2350,12 @@ msgid ""
 msgstr ""
 "Tipo de evento de la máquina expendedora que se ha producido.\n"
 "        \n"
-"• Compra completada (47): Transacción de compra de producto completada con éxito\n"
-"• Recaudar efectivo (50): Evento de recaudación o gestión de efectivo\n"
+"• Compra completada (47): Transacción de compra de producto realizada con éxito\n"
+"• Efectivo ingresado en una tarjeta (50): Dinero que una persona ha introducido en la máquina para cargar su tarjeta\n"
 "• Error (48/49): Diversas condiciones de error de la máquina\n"
-"• Error de datos incorrectos (-1): Error de comunicación o análisis de datos\n"
+"• Error de datos incorrectos (-1): Error de comunicación o de análisis de datos\n"
 "        \n"
-"Los eventos más comunes son las compras completadas con éxito (47)."
+"Los eventos más habituales son las compras realizadas con éxito (47)."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__ctrl_addr
@@ -2697,6 +2587,17 @@ msgid "Where"
 msgstr "Dónde"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__daily_limit_type
+msgid ""
+"Which purchases count towards the Daily Spending Limit.\n"
+"• Since midnight: today's purchases, in the employee's time zone. The whole limit is back at midnight\n"
+"• Last 24 hours: every purchase counts for 24 hours after it is made"
+msgstr ""
+"Qué compras cuentan para el Límite de gasto diario.\n"
+"• Desde medianoche: las compras de hoy, en la zona horaria del empleado. El límite completo vuelve a estar disponible a medianoche\n"
+"• Últimas 24 horas: cada compra cuenta por 24 horas después de realizarse"
+
+#. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_event_form
 msgid "Who"
 msgstr "Quién"
@@ -2736,8 +2637,535 @@ msgstr "_tree"
 msgid "by Department"
 msgstr "por departamento"
 
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_vending
+msgid "RFID Vending Control"
+msgstr "Control de vending RFID"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_vending
+msgid "Manage EXECUTIVE based vending machines"
+msgstr "Gestionar máquinas expendedoras basadas en EXECUTIVE"
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_webstack.py:0
+msgid ""
+"%(amount)s in cash was put at %(time)s on card %(card)s, which belongs to no"
+" employee. The cash is in the machine and in nobody's balance, so give it "
+"back to the person."
+msgstr ""
+"Se introdujeron %(amount)s en efectivo el %(time)s con la tarjeta %(card)s, "
+"que no pertenece a ningún empleado. El efectivo está en la máquina y no "
+"figura en el saldo de nadie, así que devuélvalo a la persona."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_webstack.py:0
+msgid ""
+"%(amount)s in cash was put at %(time)s on card %(card)s, which is not among "
+"the cards of %(company)s. The cash is in the machine and in nobody's "
+"balance, so give it back to the person."
+msgstr ""
+"Se introdujeron %(amount)s en efectivo el %(time)s con la tarjeta %(card)s, "
+"que no está entre las tarjetas de %(company)s. El efectivo está en la "
+"máquina y no figura en el saldo de nadie, así que devuélvalo a la persona."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_webstack.py:0
+msgid ""
+"%(item)s for %(amount)s was sold at %(time)s on card %(card)s, which belongs"
+" to no employee. No balance was charged for it."
+msgstr ""
+"Se vendió %(item)s por %(amount)s el %(time)s con la tarjeta %(card)s, que "
+"no pertenece a ningún empleado. No se descontó de ningún saldo."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_webstack.py:0
+msgid ""
+"%(item)s for %(amount)s was sold at %(time)s on card %(card)s, which is not "
+"among the cards of %(company)s. No balance was charged for it."
+msgstr ""
+"Se vendió %(item)s por %(amount)s el %(time)s con la tarjeta %(card)s, que "
+"no está entre las tarjetas de %(company)s. No se descontó de ningún saldo."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl.py:0
+msgid ""
+"%(item)s was charged at %(price).2f, its price when it was sold. The machine"
+" reported %(reported).2f, because its prices were changed after the sale."
+msgstr ""
+"Se cobró %(item)s a %(price).2f, su precio en el momento de la venta. La "
+"máquina informó %(reported).2f porque sus precios se cambiaron después de la"
+" venta."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl.py:0
+msgid ""
+"%(item)s was charged at %(price).2f, the price kept in Odoo for this "
+"machine, but the machine reported a sale at %(reported).2f."
+msgstr ""
+"Se cobró %(item)s a %(price).2f, el precio guardado en Odoo para esta "
+"máquina, pero la máquina informó una venta a %(reported).2f."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl.py:0
+msgid ""
+"%(item)s was charged at %(price).2f, the price the machine reported: the "
+"%(sent).2f sent from Odoo has not reached it yet. If the command with the "
+"new prices failed, press Resend on it."
+msgstr ""
+"Se cobró %(item)s a %(price).2f, el precio informado por la máquina: el "
+"precio %(sent).2f enviado desde Odoo aún no le ha llegado. Si el comando con"
+" los nuevos precios ha fallado, pulse Reenviar en él."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl.py:0
+msgid ""
+"%(item)s was sold for cash at %(price).2f, the price the machine reported, "
+"but the price kept in Odoo for this machine is %(kept).2f."
+msgstr ""
+"Se vendió %(item)s en efectivo a %(price).2f, el precio informado por la "
+"máquina, pero el precio guardado en Odoo para esta máquina es %(kept).2f."
+
 #. module: hr_rfid_vending
 #. odoo-python
 #: code:addons/hr_rfid_vending/models/hr_rfid_ctrl_settings.py:0
-msgid "item %s: %f is not a valid price. Must be between %f and %f"
-msgstr "el artículo %s: %f no es un precio válido. Debe estar entre %f y %f"
+msgid ""
+"%(machine)s cannot show these prices:\n"
+"%(prices)s\n"
+"\n"
+"With Scale Factor %(scale)s it shows prices in steps of %(step)s, up to %(highest)s. Change the price of the item, or the Scale Factor."
+msgstr ""
+"%(machine)s no puede mostrar estos precios:\n"
+"%(prices)s\n"
+"\n"
+"Con el Factor de escala %(scale)s muestra los precios en incrementos de %(step)s, hasta %(highest)s. Cambie el precio del artículo o el Factor de escala."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_webstack.py:0
+msgid ""
+"%(units)s units of cash were put on card %(card)s, but the Scale Factor of "
+"the machine is not known, so nothing was added to a balance or to the cash "
+"in the machine. Set the Scale Factor and add the amount to the balance by "
+"hand."
+msgstr ""
+"Se introdujeron %(units)s unidades de efectivo con la tarjeta %(card)s, pero"
+" no se conoce el Factor de escala de la máquina, así que no se ha sumado "
+"nada a ningún saldo ni al efectivo de la máquina. Establezca el Factor de "
+"escala y sume el importe al saldo a mano."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_cash_log__value
+msgid ""
+"Amount of physical cash collected from the vending machine.\n"
+"        \n"
+"• Physical cash: Real money removed from machine's cash storage\n"
+"• Tracking: Logged for audit trail and cash management\n"
+"• Machine update: Reduces the machine's cash_contained amount\n"
+"• Currency: Uses the currency of the machine's company\n"
+"        \n"
+"Record the actual amount of cash physically removed from the machine."
+msgstr ""
+"Importe de efectivo físico recaudado de la máquina expendedora.\n"
+"        \n"
+"• Efectivo físico: Dinero real retirado del depósito de efectivo de la máquina\n"
+"• Seguimiento: Se registra para la auditoría y la gestión del efectivo\n"
+"• Actualización de la máquina: Reduce el importe cash_contained de la máquina\n"
+"• Moneda: Utiliza la moneda de la compañía de la máquina\n"
+"        \n"
+"Registre el importe real de efectivo retirado físicamente de la máquina."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_refill_amount
+msgid ""
+"Amount used during each auto-refill cycle.\n"
+"\n"
+"• Fixed type: The balance becomes exactly this amount, whatever was left from before\n"
+"• Up To type: This amount is added, but the balance never exceeds refill max\n"
+"• Personal debt: When the Self Recharge Balance is below zero, the refill covers that debt first and less is left on the balance\n"
+"• Currency: Uses company's default currency\n"
+"• Frequency: Applied according to company auto-refill schedule\n"
+"        \n"
+"Set the monthly allowance amount for this employee."
+msgstr ""
+"Importe utilizado en cada ciclo de recarga automática.\n"
+"\n"
+"• Tipo Fijo: El saldo pasa a ser exactamente este importe, sea cual sea el que quedaba antes\n"
+"• Tipo Hasta: Se suma este importe, pero el saldo nunca supera el máximo de recarga\n"
+"• Deuda personal: Cuando el Saldo de recarga personal está por debajo de cero, la recarga cubre primero esa deuda y queda menos en el saldo\n"
+"• Moneda: Utiliza la moneda predeterminada de la compañía\n"
+"• Frecuencia: Se aplica según la programación de recarga automática de la compañía\n"
+"        \n"
+"Establezca el importe de la asignación mensual para este empleado."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_rfid_vending_balance_history__kind__refill
+msgid "Auto Refill"
+msgstr "Recarga automática"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_rfid_vending_balance_history__kind__manual
+msgid "By Hand"
+msgstr "A mano"
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/ctrl_cash_collect_wizard.py:0
+msgid "Cash collected by hand: %(amount)s"
+msgstr "Efectivo recaudado a mano: %(amount)s"
+
+#. module: hr_rfid_vending
+#: model:ir.model,name:hr_rfid_vending.model_hr_rfid_command
+msgid "Command to controller"
+msgstr "Comando al controlador"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_cash_log__currency_id
+msgid ""
+"Currency of the company the machine belonged to when the cash was collected."
+msgstr ""
+"Moneda de la compañía a la que pertenecía la máquina cuando se recaudó el "
+"efectivo."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_cash_wiz__currency_id
+msgid "Currency of the company the machine belongs to."
+msgstr "Moneda de la compañía a la que pertenece la máquina."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl__cash_contained
+msgid ""
+"Current amount of physical cash stored in the vending machine.\n"
+"        \n"
+"• Purpose: Track cash accumulation from sales for collection purposes\n"
+"• Updates: Automatically increased with each cash purchase and with cash loaded on a card at the machine\n"
+"• Collection: Reduced when cash is physically collected from machine\n"
+"• Management: Use cash collection wizard to record cash removal\n"
+"        \n"
+"Helps manage cash flow and collection schedules for vending operations."
+msgstr ""
+"Importe actual de efectivo físico almacenado en la máquina expendedora.\n"
+"        \n"
+"• Propósito: Seguir la acumulación de efectivo de las ventas para su recaudación\n"
+"• Actualizaciones: Aumenta automáticamente con cada compra en efectivo y con el efectivo cargado en una tarjeta en la máquina\n"
+"• Recaudación: Disminuye cuando se retira físicamente el efectivo de la máquina\n"
+"• Gestión: Utilice el asistente de recaudación de efectivo para registrar la retirada de efectivo\n"
+"        \n"
+"Ayuda a gestionar el flujo de caja y el calendario de recaudación de la venta automática."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__recharge_balance_change
+msgid ""
+"How much of the change was taken from, or returned to, the employee's "
+"personal balance. The rest was company money. Empty for changes made before "
+"this was recorded."
+msgstr ""
+"Qué parte del cambio se tomó del saldo personal del empleado o se devolvió a"
+" él. El resto era dinero de la compañía. Vacío para los cambios realizados "
+"antes de que se registrara este dato."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__recharge_balance_result
+msgid ""
+"How much the employee's personal balance was after the change. Empty for "
+"changes made before this was recorded."
+msgstr ""
+"Cuál era el saldo personal del empleado después del cambio. Vacío para los "
+"cambios realizados antes de que se registrara este dato."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_refill_type
+msgid ""
+"How the auto-refill amount is applied to the employee's balance.\n"
+"        \n"
+"• Fixed: Sets the balance to the refill amount, up or down\n"
+"  - Example: If refill amount is 50, the balance is 50 after each refill, whether 10 or 70 were left\n"
+"• Up To: Adds the refill amount, never exceeding refill max\n"
+"  - Example: If refill amount is 50 and refill max is 100, a balance of 30 becomes 80 and a balance of 70 becomes 100\n"
+"• Both: A personal debt is covered first. If refill amount is 10 and the employee owes 25 of their own money, the balance stays 0 and 15 are still owed\n"
+"        \n"
+"Choose based on whether you want fixed allowances or balance limits."
+msgstr ""
+"Cómo se aplica el importe de recarga automática al saldo del empleado.\n"
+"        \n"
+"• Fijo: Establece el saldo en el importe de recarga, hacia arriba o hacia abajo\n"
+"  - Ejemplo: Si el importe de recarga es 50, el saldo es 50 después de cada recarga, tanto si quedaban 10 como 70\n"
+"• Hasta: Suma el importe de recarga sin superar nunca el máximo de recarga\n"
+"  - Ejemplo: Si el importe de recarga es 50 y el máximo de recarga es 100, un saldo de 30 pasa a ser 80 y un saldo de 70 pasa a ser 100\n"
+"• Ambos: Primero se cubre la deuda personal. Si el importe de recarga es 10 y el empleado debe 25 de su propio dinero, el saldo se queda en 0 y aún se deben 15\n"
+"        \n"
+"Elija según si desea asignaciones fijas o límites de saldo."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_webstack.py:0
+msgid "Item %s"
+msgstr "Artículo %s"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__kind
+msgid "Kind"
+msgstr "Tipo"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_limit
+msgid ""
+"Maximum debt amount when negative balance is allowed.\n"
+"        \n"
+"• Purpose: Set maximum amount employee can owe when using credit system\n"
+"• Example: If set to 50, employee can spend up to 50 units below zero balance\n"
+"• Control: Prevents unlimited debt accumulation\n"
+"• Only active: When 'Allow Negative Balance' is enabled above\n"
+"        \n"
+"0 means no credit: the company balance does not go below zero."
+msgstr ""
+"Importe máximo de deuda cuando se permite el saldo negativo.\n"
+"        \n"
+"• Propósito: Establecer el importe máximo que el empleado puede deber al usar el sistema de crédito\n"
+"• Ejemplo: Si se establece en 50, el empleado puede gastar hasta 50 unidades por debajo del saldo cero\n"
+"• Control: Impide la acumulación ilimitada de deuda\n"
+"• Solo activo: Cuando 'Permitir saldo negativo' está activado arriba\n"
+"        \n"
+"0 significa sin crédito: el saldo de la compañía no baja de cero."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl__scale_factor
+msgid ""
+"Multiplier used to convert currency amounts to vending machine units.\n"
+"        \n"
+"• Purpose: Convert monetary values to hardware-compatible format\n"
+"• Hardware: Automatically computed from controller's IO table configuration\n"
+"• Calculation: Used internally for balance and price conversions\n"
+"• Example: Scale factor of 5 means 1.50 currency = 30 machine units of 0.05\n"
+"        \n"
+"This value is read from the vending machine's hardware settings."
+msgstr ""
+"Multiplicador utilizado para convertir importes en moneda a unidades de la máquina expendedora.\n"
+"        \n"
+"• Propósito: Convertir valores monetarios a un formato compatible con el hardware\n"
+"• Hardware: Se calcula automáticamente a partir de la configuración de la Tabla IO del controlador\n"
+"• Cálculo: Se utiliza internamente para las conversiones de saldos y precios\n"
+"• Ejemplo: Un Factor de escala de 5 significa que 1.50 en moneda = 30 unidades de máquina de 0.05\n"
+"        \n"
+"Este valor se lee de los ajustes de hardware de la máquina expendedora."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__recharge_balance_change
+msgid "Personal Balance Change"
+msgstr "Cambio de saldo personal"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__recharge_balance_result
+msgid "Personal Balance Result"
+msgstr "Saldo personal resultante"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__balance_parts_known
+msgid "Personal Part Recorded"
+msgstr "Parte personal registrada"
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_employee_wizards.py:0
+msgid "Personal balance changed by hand from %(old)s to %(new)s"
+msgstr "Saldo personal cambiado a mano de %(old)s a %(new)s"
+
+#. module: hr_rfid_vending
+#: model:ir.model,name:hr_rfid_vending.model_product_pricelist
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__pricelist_id
+#: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_ctrl_view_form_inherit_hr_rfid_vending
+msgid "Pricelist"
+msgstr "Lista de precios"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl__vending_rows_held
+msgid "Prices in the Machine"
+msgstr "Precios en la máquina"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_rfid_vending_balance_history__kind__purchase
+msgid "Purchase"
+msgstr "Compra"
+
+#. module: hr_rfid_vending
+#: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_balance_history_search
+msgid "Purchases"
+msgstr "Compras"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_spent_today
+msgid ""
+"Purchases since midnight in the employee's time zone, or in the last 24 "
+"hours, as the daily limit is set. A reversed purchase and a balance changed "
+"by hand do not count."
+msgstr ""
+"Compras desde la medianoche en la zona horaria del empleado, o en las "
+"últimas 24 horas, según esté configurado el límite diario. No cuentan las "
+"compras anuladas ni los saldos cambiados a mano."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_res_company__refill_failure_told
+msgid "Refill Failure Reported For"
+msgstr "Fallo de recarga notificado para"
+
+#. module: hr_rfid_vending
+#: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_balance_history_search
+msgid "Reversals"
+msgstr "Anulaciones"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__reversed_line_id
+msgid "Reversed Purchase"
+msgstr "Compra anulada"
+
+#. module: hr_rfid_vending
+#: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_ctrl_vending_prices_wiz
+msgid "Sales Price of the items"
+msgstr "Precio de venta de los artículos"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__company_id
+msgid ""
+"Select which company this module belongs to. Controllers and access rights "
+"will be managed within this company context."
+msgstr ""
+"Seleccione a qué empresa pertenece este módulo. Los controladores y los "
+"derechos de acceso se gestionarán dentro del contexto de esta empresa."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__balance_parts_known
+msgid ""
+"Set when the entry records how much of the change was the employee's own "
+"money. Without it a reversal returns the whole amount to the company "
+"balance."
+msgstr ""
+"Se marca cuando el registro indica qué parte del cambio era dinero propio "
+"del empleado. Sin ello, una anulación devuelve el importe completo al saldo "
+"de la compañía."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/res_company.py:0
+msgid ""
+"The automatic refill needs an interval. In Execute Every enter 1 or more and"
+" choose the unit."
+msgstr ""
+"La recarga automática necesita un intervalo. En Ejecutar cada, introduzca 1 "
+"o más y elija la unidad."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/ctrl_cash_collect_wizard.py:0
+msgid ""
+"The collected cash is more than the amount in the machine, %(amount)s. Enter"
+" that amount or less."
+msgstr ""
+"El efectivo recaudado es mayor que el importe que hay en la máquina, "
+"%(amount)s. Introduzca ese importe o uno menor."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_res_company__refill_failure_told
+msgid ""
+"The execution date whose failed refill the administrators were told about. "
+"They are told once for each date."
+msgstr ""
+"La fecha de ejecución sobre cuya recarga fallida se avisó a los "
+"administradores. Se les avisa una vez por cada fecha."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__pricelist_id
+msgid ""
+"The prices of this machine. Without a pricelist the items are sold at their "
+"Sales Price."
+msgstr ""
+"Los precios de esta máquina. Sin una lista de precios, los artículos se "
+"venden a su Precio de venta."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__reversed_line_id
+msgid "The purchase this change gave back."
+msgstr "La compra que este cambio devolvió."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl__vending_rows_held
+msgid ""
+"The rows of the price table the machine has confirmed, and since when. A "
+"sale costs the price the machine had at that time, so prices that are still "
+"on their way to it are not charged."
+msgstr ""
+"Las filas de la tabla de precios que la máquina ha confirmado, y desde "
+"cuándo. Una venta cuesta el precio que la máquina tenía en ese momento, por "
+"lo que no se cobran los precios que aún están de camino a ella."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__scale_factor
+msgid ""
+"The step of the prices on the machine, in cents, from 1 to 255. Every price "
+"must be a whole number of steps and at most 255 of them: with 5 the prices "
+"go in steps of 0.05, up to 12.75."
+msgstr ""
+"El incremento de los precios en la máquina, en céntimos, de 1 a 255. Cada "
+"precio debe ser un número entero de incrementos y como máximo 255 de ellos: "
+"con 5 los precios van en incrementos de 0.05, hasta 12.75."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl_settings.py:0
+msgid "The value of %(field)s is invalid. Must be between %(lowest)s and 255"
+msgstr "El valor de %(field)s no es válido. Debe estar entre %(lowest)s y 255"
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/auto_refill.py:0
+msgid ""
+"The vending balances of %(company)s were not refilled on %(date)s. Odoo will"
+" keep trying. The error is: %(error)s"
+msgstr ""
+"Los saldos de vending de %(company)s no se recargaron el %(date)s. Odoo "
+"seguirá intentándolo. El error es: %(error)s"
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl_settings.py:0
+msgid "The window has no items to save. Close it and open it again."
+msgstr ""
+"La ventana no tiene artículos que guardar. Ciérrela y ábrala de nuevo."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/wizards/vending_event_reverse.py:0
+msgid ""
+"This sale was on card %(card)s and no employee is recorded for it. No "
+"balance was charged, so there is nothing to give back."
+msgstr ""
+"Esta venta se hizo con la tarjeta %(card)s y no tiene registrado ningún "
+"empleado. No se descontó de ningún saldo, así que no hay nada que devolver."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__kind
+msgid ""
+"What changed the balance: an item bought, a purchase given back, the "
+"automatic refill, or a person. Empty for changes made before this was "
+"recorded that can no longer be told apart."
+msgstr ""
+"Qué cambió el saldo: un artículo comprado, una compra devuelta, la recarga "
+"automática o una persona. Vacío para los cambios realizados antes de que se "
+"registrara este dato y que ya no pueden distinguirse."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/auto_refill.py:0
+msgid ""
+"the interval is not set. Open the company, page Vending, and in Execute "
+"Every enter 1 or more and choose the unit"
+msgstr ""
+"el intervalo no está establecido. Abra la compañía, pestaña Vending, y en "
+"Ejecutar cada introduzca 1 o más y elija la unidad"

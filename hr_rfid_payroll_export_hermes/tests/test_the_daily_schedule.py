@@ -20,7 +20,7 @@ What is promised (the owner's answers of 07.12.2026):
 
 import os
 import shutil
-from datetime import timedelta
+from datetime import date, timedelta
 from unittest.mock import patch
 
 import psycopg2.errors
@@ -143,6 +143,160 @@ class TestTheDailySchedule(PayrollExportCase):
         with freeze_time("2026-11-12 04:30:00"):
             self.run_schedule()
         self.assertEqual(len(self.daily.run_ids), 3)
+
+    # The days since the last file that reached payroll
+
+    def scheduled_period(self, moment="2026-11-11 04:30:00"):
+        """The days the schedule puts in the file it makes at that moment."""
+        before = self.daily.run_ids
+        with freeze_time(moment):
+            self.run_schedule()
+        run = self.daily.run_ids - before
+        self.assertEqual(len(run), 1)
+        self.assertTrue(run.scheduled)
+        return run.period_from, run.period_to
+
+    def test_days_a_stopped_server_missed_are_in_the_next_file(self):
+        """Two days back, and nothing for six: the file begins with the last
+        day that was handed over, which was not over then."""
+        self.made_at(self.daily, "2026-11-05 04:30:00")
+        self.pass_door(self.maria, self.reader_in, at(date(2026, 11, 6), 8, 0))
+
+        self.assertEqual(
+            self.scheduled_period(), (date(2026, 11, 5), date(2026, 11, 11))
+        )
+        lines = self.lines_of(self.daily.run_ids.sorted("id")[-1])
+        self.assertTrue([line for line in lines if "1002" in line], lines)
+
+    def test_a_file_of_yesterday_leaves_the_usual_days(self):
+        """NEGATIVE: with no gap the days are the ones the export says."""
+        self.made_at(self.daily, "2026-11-10 04:30:00")
+        self.assertEqual(
+            self.scheduled_period(), (date(2026, 11, 9), date(2026, 11, 11))
+        )
+
+    def test_the_first_file_holds_the_usual_days(self):
+        self.assertEqual(
+            self.scheduled_period(), (date(2026, 11, 9), date(2026, 11, 11))
+        )
+
+    def test_a_file_that_did_not_reach_payroll_does_not_move_the_days(self):
+        """Neither the one not delivered nor the one not made."""
+        self.made_at(self.daily, "2026-11-04 04:30:00")
+        not_delivered = self.made_at(self.daily, "2026-11-05 04:30:00")
+        not_delivered.state = "delivery_failed"
+        not_made = self.made_at(self.daily, "2026-11-06 04:30:00")
+        not_made.state = "failed"
+
+        self.assertEqual(self.scheduled_period()[0], date(2026, 11, 4))
+
+    def test_a_file_made_by_hand_keeps_its_days_and_does_not_hide_the_missed(self):
+        """Made by hand after the gap, it holds the usual days only: the days
+        before them are still to be handed over."""
+        self.made_at(self.daily, "2026-11-04 04:30:00")
+        with freeze_time("2026-11-10 10:00:00"):
+            by_hand = self.daily._make_run()
+        self.assertEqual(by_hand.period_from, date(2026, 11, 8))
+
+        self.assertEqual(self.scheduled_period()[0], date(2026, 11, 4))
+
+    def test_the_files_of_another_export_say_nothing_about_this_one(self):
+        self.made_at(self.make_profile(name="Another"), "2026-11-04 04:30:00")
+        self.assertEqual(self.scheduled_period()[0], date(2026, 11, 9))
+
+    def test_the_day_is_remembered_after_its_file_is_deleted(self):
+        """The server stood for four months: the file is gone, the run is not."""
+        self.pass_door(self.ivan, self.reader_in, at(date(2026, 7, 9), 8, 0))
+        old = self.made_at(self.daily, "2026-07-10 04:30:00")
+        self.env["hr.rfid.payroll.export.run"]._gc_expired_files()
+        self.assertTrue(old.file_removed)
+
+        self.assertEqual(self.scheduled_period()[0], date(2026, 7, 10))
+
+    def failed_at(self, moment, state="delivery_failed"):
+        """A file of the schedule that never reached payroll."""
+        run = self.made_at(self.daily, moment)
+        run.state = state
+        return run
+
+    def test_a_new_export_that_never_delivered_owes_the_days_of_its_failures(self):
+        """A wrong password from the first day on: nothing handed over yet."""
+        self.failed_at("2026-11-04 04:30:00", "failed")
+        self.failed_at("2026-11-05 04:30:00")
+        # Not even its days could be counted.
+        self.daily._record_failed_run(
+            fields.Datetime.to_datetime("2026-11-03 04:30:00"), None, "Broken"
+        )
+
+        self.assertEqual(
+            self.scheduled_period(), (date(2026, 11, 2), date(2026, 11, 11))
+        )
+
+    def test_a_folder_broken_for_days_loses_none_of_them(self):
+        """Broken from the first file on, mended after nine days: the passes of
+        the day before the first failure are in the file that gets there."""
+        missing = self.break_the_folder()
+        self.pass_door(self.maria, self.reader_in, at(date(2026, 11, 1), 8, 0))
+        for day in range(2, 11):
+            with (
+                freeze_time(f"2026-11-{day:02} 04:30:00"),
+                mute_logger(RUN_LOGGER),
+            ):
+                self.run_schedule()
+        self.assertEqual(
+            self.runs_of(self.daily).mapped("state"), ["delivery_failed"] * 9
+        )
+
+        os.mkdir(missing)
+        self.assertEqual(
+            self.scheduled_period(), (date(2026, 10, 31), date(2026, 11, 11))
+        )
+
+        self.assertEqual(self.runs_of(self.daily)[-1].state, "done")
+        (name,) = os.listdir(missing)
+        with open(
+            os.path.join(missing, name), encoding="ascii", newline=""
+        ) as delivered:
+            lines = delivered.read().split("\r\n")
+        self.assertIn("ORG01;2026-11-01 08:00:00;1002;IN;AUTO", lines)
+        self.assertIn("ORG01;2026-11-10 08:00:00;1001;IN;AUTO", lines)
+
+    def test_a_failure_by_hand_owes_nothing(self):
+        """NEGATIVE: whoever pressed the button saw it."""
+        self.failed_at("2026-11-04 04:30:00").scheduled = False
+        self.assertEqual(self.scheduled_period()[0], date(2026, 11, 9))
+
+    def run_every_day(self, switched_on, moment):
+        with freeze_time(moment):
+            self.daily.auto_run = switched_on
+            self.env.flush_all()
+            self.env.cr.flush()  # the change is written in the chatter
+
+    def test_the_months_it_was_switched_off_are_not_owed(self):
+        """On again since yesterday: the usual days before that, not July's."""
+        self.made_at(self.daily, "2026-07-10 04:30:00")
+        self.run_every_day(False, "2026-07-10 10:00:00")
+        self.run_every_day(True, "2026-11-10 10:00:00")
+
+        self.assertEqual(self.scheduled_period()[0], date(2026, 11, 8))
+
+    def test_the_days_missed_since_it_was_switched_on_are_owed(self):
+        """NEGATIVE: on since the first, and nothing handed over since the
+        fourth: from the fourth, whenever it was switched on."""
+        self.run_every_day(False, "2026-10-01 10:00:00")
+        self.run_every_day(True, "2026-11-01 10:00:00")
+        self.made_at(self.daily, "2026-11-04 04:30:00")
+
+        self.assertEqual(self.scheduled_period()[0], date(2026, 11, 4))
+
+    def test_another_export_switched_on_says_nothing_about_this_one(self):
+        self.made_at(self.daily, "2026-11-04 04:30:00")
+        this, self.daily = self.daily, self.make_profile(name="Another", run_hour=6.0)
+        self.run_every_day(True, "2026-11-10 10:00:00")
+        self.run_every_day(False, "2026-11-10 11:00:00")
+        self.daily = this
+
+        self.assertEqual(self.scheduled_period()[0], date(2026, 11, 4))
 
     def test_a_new_export_gets_its_first_file_at_the_first_check(self):
         """Set up before its hour: the hour of the day before has passed and no
@@ -359,6 +513,27 @@ class TestTheDailySchedule(PayrollExportCase):
         ):
             self.run_schedule()
         self.assertEqual(self.daily.run_ids.mapped("state"), ["failed"])
+        self.assertEqual(second.run_ids.mapped("state"), ["done"])
+
+    def test_a_database_error_in_counting_the_days_does_not_stop_the_others(self):
+        second = self.make_second()
+        Export = type(self.env["hr.rfid.payroll.export"])
+        scheduled_period = Export._scheduled_period
+        broken_id = self.daily.id
+
+        def count_or_crash(profile):
+            if profile.id == broken_id:
+                profile.env.cr.execute("SELECT 1 / 0")
+            return scheduled_period(profile)
+
+        with (
+            patch.object(Export, "_scheduled_period", count_or_crash),
+            freeze_time("2026-11-11 04:30:00"),
+            mute_logger(EXPORT_LOGGER, "odoo.sql_db"),
+        ):
+            self.run_schedule()
+        self.assertEqual(self.daily.run_ids.mapped("state"), ["failed"])
+        self.assertFalse(self.daily.run_ids.period_from)
         self.assertEqual(second.run_ids.mapped("state"), ["done"])
 
     def test_the_exports_of_every_company_run_as_the_schedule_runs(self):

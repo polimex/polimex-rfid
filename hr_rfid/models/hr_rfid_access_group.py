@@ -4,11 +4,15 @@ from collections import Counter
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models, exceptions, _
+from odoo.fields import Domain
+from odoo.tools import SQL
 from ..controllers import polimex
 import logging
 import queue
 
 from odoo.exceptions import ValidationError
+
+from .each_by_itself import each_by_itself
 
 _logger = logging.getLogger(__name__)
 
@@ -32,7 +36,6 @@ class HrRfidAccessGroup(models.Model):
         string='Name',
         help='A descriptive name for this access group. This helps you identify and organize different access permissions across your organization. For example: "Office Hours Access", "24/7 Security Access", or "Warehouse Weekend Access".',
         default=access_group_generate_name,
-        size=32,
         tracking=True,
     )
     company_id = fields.Many2one('res.company',
@@ -572,7 +575,12 @@ class HrRfidAccessGroupDoorRel(models.Model):
             controller = rel.door_id.controller_id
             if not controller:
                 continue
-            holds = controller._card_schedule_max()
+            # What a transfer brings is what the site already has: it is held
+            # to what the controller can hold at all. A new choice is held to
+            # what works there; a firmware with a lower limit says its own below.
+            holds = (controller._card_schedule_max()
+                     if self._brought_across() or controller._misreads_card_schedule()
+                     else controller._working_card_schedule_max())
             number = rel.time_schedule_id.number
             if holds is not None and number > holds:
                 raise exceptions.ValidationError(self.env._(
@@ -586,9 +594,7 @@ class HrRfidAccessGroupDoorRel(models.Model):
                     schedule=rel.time_schedule_id.name,
                     number=number))
             if self._brought_across():
-                # What a transfer brings is what the site already has. It is
-                # held to what the controller can hold at all (above); the
-                # rules about a firmware build are for a new choice.
+                # The rules about a firmware build are for a new choice too.
                 continue
             if (controller._misreads_card_schedule()
                     and number > polimex.CARD_SCHEDULE_MISREAD_MAX):
@@ -760,8 +766,8 @@ class HrRfidAccessGroupRelations(models.AbstractModel):
         help='The access group that provides door permissions to the employee or contact. Multiple groups can be assigned with different time periods.',
         ondelete='cascade',
         required=True,
+        index=True,
     )
-    # TODO New field. Need to implemented in cron job tasks!!!
     activate_on = fields.Datetime(
         string='Activation Date',
         help='The date and time when this access group becomes active for the user. Access will not be granted before this date. Useful for scheduling future access or managing new employee start dates.',
@@ -791,23 +797,32 @@ class HrRfidAccessGroupRelations(models.AbstractModel):
         default=0
     )
 
+    def _has_a_visit_limit(self):
+        """Whether the visits of this relation can run out: they are counted,
+        and the number permitted is not 0 (unlimited)."""
+        self.ensure_one()
+        return self.visits_counting and self.permitted_visits > 0
+
     def active_for_visits(self):
         """Whether every relation in ``self`` still grants access from the
-        visits standpoint: counting disabled, unlimited (``permitted_visits``
-        <= 0) or visits remaining (``visits_counter < permitted_visits``).
+        visits standpoint: no limit of visits, or visits remaining
+        (``visits_counter < permitted_visits``).
 
-        Mirrors the visit clause of :meth:`_compute_state`. An empty
-        recordset reports False - a sale without an access relation grants
-        no access.
+        The visit clause of :meth:`_compute_state`. An empty recordset
+        reports False - a sale without an access relation grants no access.
         """
         if not self:
             return False
         return all(
-            not agr.visits_counting
-            or agr.permitted_visits <= 0
-            or agr.visits_counter < agr.permitted_visits
+            not agr._has_a_visit_limit() or agr.visits_counter < agr.permitted_visits
             for agr in self
         )
+
+    def _goes_on(self):
+        """Those the person can still use: now, or from a later start."""
+        now = fields.Datetime.now()
+        return self.filtered(
+            lambda agr: (not agr.expiration or agr.expiration > now) and agr.active_for_visits())
 
     def _deactivate(self):
         raise exceptions.ValidationError('Not implemented yet!')
@@ -833,47 +848,60 @@ class HrRfidAccessGroupRelations(models.AbstractModel):
             res = [agr.activate_on <= fields.Datetime.now()]
             if agr.expiration:
                 res.append(agr.expiration >= fields.Datetime.now())
-            if agr.visits_counting and agr.permitted_visits > 0:
-                res.append(agr.visits_counter < agr.permitted_visits)
+            res.append(agr.active_for_visits())
             if agr.internal_state != all(res):
                 agr._active_state_change(all(res))
             agr.state = all(res)
 
+    def _holder(self):
+        """The person this access is given to."""
+        raise NotImplementedError()
+
+    @api.model
+    def _gives_access(self, vals):
+        """Whether these values may let the person in, so that all their groups
+        are checked. The end of an access and a counted visit let nobody in:
+        refused, they would keep the doors open."""
+        return bool(vals.get('internal_state')
+                    or vals.keys() - {'internal_state', 'state', 'visits_counter'})
+
     @api.model
     def _check_expirations(self):
-        # _logger.info('Checking access group expirations...')
-
-        expired_records = self.search_read([('state', '=', False), ('expiration', '<', fields.Datetime.now())], ['id'])
-        # _logger.info('Expired records: %d', len(expired_records))
-
-        future_records = self.search_read([('state', '=', False), ('activate_on', '>', fields.Datetime.now())], ['id'])
-        # _logger.info('Future records: %d', len(future_records))
-
-        active_records = self.search_read([
-            ('state', '=', True),
-            '|',
-            ('expiration', '=', False),
-            ('expiration', '>', fields.Datetime.now())],
-            ['id'])
-        # _logger.info('Active records: %d', len(active_records))
-
-        finished_count_records = self.search_read([
+        """Every minute: the accesses that end, then those that begin."""
+        now = fields.Datetime.now()
+        ends = Domain([('state', '=', True), ('expiration', '<', now)])
+        begins = Domain([
             ('state', '=', False),
-            ('visits_counting', '=', True)],
-            fields=['id', 'permitted_visits', 'visits_counter']
-        )
-        finished_count_records = [{'id': r['id']} for r in finished_count_records if
-                                  r['permitted_visits'] == r['visits_counter']]
-        # _logger.info('Active records: %d', len(active_records))
+            ('activate_on', '<=', now),
+            '|', ('expiration', '=', False), ('expiration', '>=', now),
+        ]) & self._visits_left_domain()
 
-        records_for_check = self.search([
-            ('id',
-             'not in',
-             [r['id'] for r in expired_records + future_records + active_records + finished_count_records])
-        ])
-        # _logger.info('Records for check: %d', len(records_for_check))
+        def told_on(rel):
+            return rel._holder(), rel.access_group_id.name
 
-        records_for_check._compute_state()
+        each_by_itself(
+            self.search(ends), lambda rels: rels.filtered_domain(ends),
+            lambda rel: rel._compute_state(), told_on)
+        each_by_itself(
+            self.search(begins), lambda rels: rels.filtered_domain(begins),
+            lambda rel: rel._compute_state(), told_on)
+
+    @api.model
+    def _visits_left_domain(self):
+        """Those whose visits are not used up (active_for_visits), asked of the
+        database: a gym keeps years of used passes with no end date, and all of
+        them were read every minute only to be left as they are."""
+        def to_sql(model, alias, query):
+            def value(field_name, default):
+                return SQL('COALESCE(%s, %s)', model._field_to_sql(alias, field_name, query), default)
+
+            permitted = value('permitted_visits', 0)
+            return SQL(
+                '(NOT %s OR %s <= 0 OR %s < %s)',
+                value('visits_counting', False), permitted, value('visits_counter', 0), permitted)
+
+        # A module may have one more reason to refuse (rfid_service_base).
+        return Domain.custom(to_sql=to_sql, predicate=lambda rel: rel.active_for_visits())
 
     def filter_by_door(self, door_id, active_only=True):
         """The memberships that give ``door_id``, inherited doors included:
@@ -917,6 +945,7 @@ class HrRfidAccessGroupEmployeeRel(models.Model):
         string='Employee',
         help='The employee who is assigned to this access group. Access rights are synchronized with all active RFID cards belonging to this employee.',
         required=True,
+        index=True,
     )
 
     @api.constrains('access_group_id', 'employee_id', 'activate_on', 'expiration')
@@ -930,6 +959,9 @@ class HrRfidAccessGroupEmployeeRel(models.Model):
                 if _check_overlap(rel_ranges):
                     raise ValidationError(
                         _('Overlap found between access group(%s) active period ranges for (%s)', ag_id.name, p.name))
+
+    def _holder(self):
+        return self.employee_id
 
     def _deactivate(self):
         for rel in self:
@@ -970,7 +1002,8 @@ class HrRfidAccessGroupEmployeeRel(models.Model):
             super(HrRfidAccessGroupEmployeeRel, rel).write(vals)
             new_acc_gr = rel.access_group_id
 
-            rel.employee_id.check_access_group()
+            if rel._gives_access(vals):
+                rel.employee_id.check_access_group()
 
             if new_acc_gr != old_acc_gr:
                 # Potentially remove old rels
@@ -1000,6 +1033,7 @@ class HrRfidAccessGroupContactRel(models.Model):
         string='Contact',
         help='The external contact (visitor, contractor, service provider) who is assigned to this access group. Access rights are synchronized with all active RFID cards belonging to this contact.',
         required=True,
+        index=True,
     )
 
     @api.constrains('access_group_id', 'contact_id', 'activate_on', 'expiration')
@@ -1013,6 +1047,9 @@ class HrRfidAccessGroupContactRel(models.Model):
                 if _check_overlap(rel_ranges):
                     raise ValidationError(
                         _('Overlap found between access group(%s) active period ranges for (%s)', ag_id.name, p.name))
+
+    def _holder(self):
+        return self.contact_id
 
     def _deactivate(self):
         for rel in self:
@@ -1055,7 +1092,8 @@ class HrRfidAccessGroupContactRel(models.Model):
             super(HrRfidAccessGroupContactRel, rel).write(vals)
             new_acc_gr = rel.access_group_id
 
-            rel.contact_id.check_access_group()
+            if rel._gives_access(vals):
+                rel.contact_id.check_access_group()
 
             if (new_acc_gr != old_acc_gr):
                 # Potentially remove old rels

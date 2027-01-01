@@ -1,4 +1,5 @@
-from odoo import fields, models, api
+from odoo import api, fields, models
+
 
 class HrRFIDDoor(models.Model):
     _inherit = 'hr.rfid.door'
@@ -21,20 +22,22 @@ class HrRFIDDoor(models.Model):
         return doors
 
     def write(self, vals):
-        # Remember original sites before changes
-        old_sites = self.mapped('site_id')
+        if 'site_id' not in vals:
+            return super().write(vals)
+        old_sites = self.site_id
         res = super().write(vals)
-        # Gather sites after changes (including moved doors)
-        new_sites = self.mapped('site_id')
-        # Update access groups for all affected sites
-        (old_sites | new_sites)._update_access_groups()
+        (old_sites | self.site_id)._update_access_groups()
         return res
 
+    def _follow_the_companies_of_the_module(self):
+        """Which companies may open these doors has changed: the groups the
+        sites made take them in or let them go."""
+        # sudo: who sets up the module need not manage the groups of the other
+        # company.
+        self.sudo().site_id._update_access_groups(refuse_duplicates=False)
+
     def unlink(self):
-        # Remember sites before deletion
-        sites = self.mapped('site_id')
-        res = super().unlink()
-        # Update access groups for those sites
-        if sites:
-            sites._update_access_groups()
-        return res
+        # Taken off the site first: the groups let the door go while there is
+        # still a door, and its controller is told which cards to forget.
+        self.filtered('site_id').site_id = False
+        return super().unlink()

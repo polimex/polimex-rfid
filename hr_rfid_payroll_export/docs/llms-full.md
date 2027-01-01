@@ -2,7 +2,7 @@
 id: hr_rfid_payroll_export
 title: RFID Payroll Export
 module: hr_rfid_payroll_export
-module_version: 19.0.1.0.1
+module_version: 19.0.1.0.4
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,8 +12,8 @@ audience:
 companion_doc: llms.txt
 summary: Hand the passes through the doors or the attendance of each day to a payroll system as a file
   - kept for download, written to a folder or sent over SFTP, by hand or every day at a set hour
-last_updated: '2026-12-22'
-source_digest: sha256:20bbed6be706ed11ea956f96c8aee691371708ded927918b61ab10dff16d9a10
+last_updated: '2027-01-01'
+source_digest: sha256:ae320ddb4ff0d86a2e0dd03d5f54a70adc7d32354e3ecdd7cdb5c13299775731
 depends:
 - hr_rfid
 - hr_attendance_multi_rfid
@@ -54,8 +54,18 @@ counts:
   access_rules: 2
   record_rules: 2
   crons: 1
-  images: 0
-images: []
+  images: 2
+images:
+- path: static/description/icon.png
+  sha256: sha256:b526ed8cd55276672e9139b2bb47240b0085c159ea43a51b59cc4ea4bc1e9c71
+  alt: Icon
+  caption_generated_by: noop
+  caption_prompt_version: v1
+- path: static/description/icon.svg
+  sha256: sha256:2ac35e13c73ef728613fa3f904d08c9502a47168121fd337596c929f83355673
+  alt: Icon
+  caption_generated_by: noop
+  caption_prompt_version: v1
 chunking:
   target_tokens: 500
   overlap_tokens: 75
@@ -64,7 +74,7 @@ chunking:
 ---
 
 
-# RFID Payroll Export - `hr_rfid_payroll_export` v19.0.1.0.1
+# RFID Payroll Export - `hr_rfid_payroll_export` v19.0.1.0.4
 
 Hand the passes through the doors or the attendance of each day to a payroll system as a file - kept for download, written to a folder or sent over SFTP, by hand or every day at a set hour
 
@@ -76,7 +86,7 @@ Hand the passes through the doors or the attendance of each day to a payroll sys
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_payroll_export`
-- **Version**: `19.0.1.0.1`
+- **Version**: `19.0.1.0.4`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -155,7 +165,13 @@ Every day, the schedule checks each hour which exports are due: an export that
 runs every day gets its file at the first check after its hour, on the
 company's wall clock. For a late hour such as 23:30 that check is after
 midnight; it serves the hour of the day before, and its file, like every file,
-holds the days counted back from the moment it is made. Once a
+holds the days counted back from the moment it is made. When the last file the
+schedule handed over is older than that, the next one starts from the last day
+in it, so a server or a folder that was down for a week loses no days. While
+the schedule has handed over no file yet, the next one starts from the first
+day of the files that failed. An export switched off and on again starts no
+earlier than *Days back* before the day it was switched on: the days before
+that are made by hand, with a larger *Days back* and *Generate now*. Once a
 file was handed over (made by hand or by the schedule) after the hour last
 passed, there is no second one until the hour passes again; a file made by
 hand before the hour does not count for it. A new export set to run every day
@@ -233,12 +249,16 @@ overrides:
   this number (call ``super()``).
 
 The rows come from ``_rows_passes`` and ``_rows_attendance`` (one row per
-person and local day, of the people of the export's company, including those
-who left). A pass belongs to the company of its door (the company of the
-reader's controller, or of the module a barcode reader is on, as the RFID set
-scopes its events), whichever company employs the person; its way, in or out, is ``_direction()`` of the event - the
-reader's direction, or the work code of a reader that takes work codes. A pass
-without a way is left out. Times are in each person's local time - the time
+person and day of work, of the people of the export's company, including those
+who left; a day nobody came has no row). The day is the local day of the
+arrival; with ``hr_attendance_late`` installed it is the day of the daily
+figures, so an arrival at 23:50 for a shift from midnight is in the row of the
+next day. A pass belongs to the company of its
+door (the company of the reader's controller, or of the module a barcode reader
+is on, as the RFID set scopes its events), whichever company employs the
+person; its way, in or out, is ``_direction()`` of the event - the reader's
+direction, or the work code of a reader that takes work codes. A pass without a
+way is left out. Times are in each person's local time - the time
 zone of the employee, as the attendance of the RFID set reads it. A person
 whose number cannot go into the file is left out whole, not pass by pass.
 
@@ -293,7 +313,7 @@ Python class `HrRfidPayrollExport` in `models/hr_rfid_payroll_export.py:133`.  M
 | `company_id` | Many2one → \`res.company\` | Company | ✓ | ✓ | The file holds the passes through the doors of this company - the doors of its access control modules - or the attendance of its employees. It cannot be changed once the export has made a file. |
 | `target` | Selection | Payroll system | ✓ | ✓ | The payroll system that reads the file. It decides the file's name, its layout and what it takes - passes or attendance. Each system comes with its own module. |
 | `source` | Selection | What is exported | ✓ | ✓ | Passes: every entry and exit through a reader with a direction, only when the door let the person through. Attendance: one line per person and day with the first arrival and the last departure. Some payroll systems take only one of the two. |
-| `days_back` | Integer | Days back | ✓ | ✓ | How many whole days before today go into the file, together with today so far. With 3, a file made on the 7th holds the 4th, 5th and 6th and the 7th until the moment it is made. From 1 to 366. Each person's day is counted in their own time zone. |
+| `days_back` | Integer | Days back | ✓ | ✓ | How many whole days before today go into the file, together with today so far. With 3, a file made on the 7th holds the 4th, 5th and 6th and the 7th until the moment it is made. From 1 to 366. Each person's day is counted in their own time zone. When the daily file was not handed over for longer, the next one starts from the last day handed over, but not from before the export was switched on. |
 | `employee_identifier` | Selection | Person is known by | ✓ | ✓ | Which number of the person the payroll system knows them by. A person who has no such number is left out of the file and named in the run, so it can be filled in. |
 | `delivery` | Selection | Delivery | ✓ | ✓ | Where the file goes after it is made. Keep for download: it stays only on the run. Folder: written into a folder on the server Odoo runs on, e.g. a folder the payroll server shares. SFTP: sent to the payroll system's SFTP server. Every run keeps its file either way. |
 | `folder_path` | Char | Folder |  | ✓ | Full path of the folder on the Odoo server the file is written into. The folder must exist and Odoo must be allowed to write there; the file in it is replaced on every run. Only an administrator of the system can set it, because it is a place on the server itself. |
@@ -353,7 +373,7 @@ Python class `HrRfidPayrollExport` in `models/hr_rfid_payroll_export.py:133`.  M
   - touches: `ir.cron`
 
 ### `hr.rfid.payroll.export.run` <a id='model-hr-rfid-payroll-export-run'></a>
-Python class `HrRfidPayrollExportRun` in `models/hr_rfid_payroll_export_run.py:17`.  Model.  Description: *Payroll export run*.  Default order: `started desc, id desc`.
+Python class `HrRfidPayrollExportRun` in `models/hr_rfid_payroll_export_run.py:18`.  Model.  Description: *Payroll export run*.  Default order: `started desc, id desc`.
 
 #### Fields
 
@@ -402,7 +422,7 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_payroll_export_run.py`
 
-- **`FILE_RETENTION_DAYS`** *(scalar)* = `90`  - line 14
+- **`FILE_RETENTION_DAYS`** *(scalar)* = `90`  - line 15
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -491,8 +511,25 @@ This module ships no frontend assets (no JavaScript, SCSS, OWL components or QWe
 
 
 ## Diagrams & Screenshots <a id='images'></a>
+Visual assets shipped with the module.
 
-No images, diagrams or screenshots are shipped with this module.
+<figure id='fig-static-description-icon-png'>
+
+![Icon](static/description/icon.png)
+
+<figcaption>Icon</figcaption>
+</figure>
+
+> Tags: `icon`
+
+<figure id='fig-static-description-icon-svg'>
+
+![Icon](static/description/icon.svg)
+
+<figcaption>Icon</figcaption>
+</figure>
+
+> Tags: `icon`
 
 
 ## FAQ & Troubleshooting <a id='faq'></a>
@@ -503,6 +540,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_payroll_export`
-- Source digest: `sha256:20bbed6be706ed11ea956f96c8aee691371708ded927918b61ab10dff16d9a10`
-- Generated at: `2026-12-22T20:09:52+00:00`
+- Source digest: `sha256:ae320ddb4ff0d86a2e0dd03d5f54a70adc7d32354e3ecdd7cdb5c13299775731`
+- Generated at: `2027-01-01T17:34:22+00:00`
 - Generator: `polimex_module_knowledge`

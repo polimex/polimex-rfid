@@ -1,9 +1,10 @@
 # Copyright 2026 Polimex Holding Ltd.
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 from odoo import fields
+from odoo.fields import Command
 from odoo.tests import HttpCase, new_test_user, tagged
 
-from .test_a_module_is_approved_once import Firmware
+from .ws_common import RealTimeModule
 
 
 @tagged("post_install", "-at_install", "rfid_tour")
@@ -124,9 +125,9 @@ class TestHrRfidTours(HttpCase):
             self.webstack.ws_enabled,
             "The real-time tour should enable the channel on the module",
         )
-        # proto 3 has no server-issued token: the channel credential is the
-        # device key (TOFU). Enabling only queues provisioning so the next
-        # heartbeat tells the device to open its socket.
+        # The module makes its key itself and a person approves it. Enabling only
+        # queues the settings, so that the answer to the next heartbeat tells the
+        # module to open its connection.
         self.assertTrue(
             self.webstack.ws_provision_pending,
             "Enabling the channel queues device provisioning",
@@ -143,7 +144,7 @@ class TestHrRfidTours(HttpCase):
             "active": True,
         })
         module.copy({"name": "Tour module without a key", "serial": "470021"})
-        Firmware(self.env, "470020").hello(enroll=True)
+        RealTimeModule(self.env, "470020").hello(enroll=True)
         identity = self.env["polimex.ws.identity"].search([
             ("endpoint_id", "=", module.endpoint_id.id),
         ])
@@ -156,6 +157,24 @@ class TestHrRfidTours(HttpCase):
         self.assertEqual(module.ws_key_state, "allowed")
         self.assertTrue(module.ws_enabled)
         self.assertEqual(identity.allowed_by_id.login, "approval_tour_officer")
+
+    def test_a_schedule_that_does_not_work_is_refused_on_the_screen(self):
+        """An administrator gives a door of an iCON115 schedule 9: refused with
+        the numbers that work, and with schedule 8 the door is added."""
+        self.controller.hw_version = "11"
+        for number in (8, 9):
+            schedule = self.env["hr.rfid.time.schedule"].search([("number", "=", number)], limit=1)
+            schedule.name = "NineTour %d" % number
+        group = self.env["hr.rfid.access.group"].create({
+            "name": "NineTour Group", "company_id": self.company.id,
+        })
+        self.start_tour(
+            f"/odoo/action-hr_rfid.hr_rfid_access_group_action/{group.id}",
+            "hr_rfid_schedule_that_does_not_work_tour",
+            login="admin",
+        )
+        self.assertEqual(group.door_ids.door_id, self.door)
+        self.assertEqual(group.door_ids.time_schedule_id.number, 8)
 
     def test_access_group_add_door_tour(self):
         """Process 2: admin creates an Access Group and attaches a door."""
@@ -217,6 +236,94 @@ class TestHrRfidTours(HttpCase):
             "hr_rfid_onboarding_panel_tour",
             login="admin",
         )
+
+    def _opened_hardware(self):
+        controller = self.env["hr.rfid.ctrl"].create({
+            "name": "OpenTour Controller", "ctrl_id": 83, "hw_version": "6", "outputs": 4,
+            "time_schedules": 15, "webstack_id": self.webstack.id,
+        })
+        door = self.env["hr.rfid.door"].create({
+            "name": "OpenTour Door", "number": 1, "controller_id": controller.id, "company_id": self.company.id,
+        })
+        self.env["hr.rfid.zone"].create({
+            "name": "OpenTour Zone", "company_id": self.company.id, "door_ids": [Command.set(door.ids)],
+        })
+        schedule = self.env["hr.rfid.time.schedule"].search(
+            [("company_id", "=", self.company.id), ("number", ">", 0)], limit=1)
+        schedule.name = "OpenTour Schedule"
+        self.env["hr.rfid.ctrl.output.ts"].create({
+            "controller_id": controller.id, "output_number": 1, "time_schedule_id": schedule.id,
+        })
+
+    def _role(self, role, *rights):
+        login = f"opentour_{role}"
+        new_test_user(
+            self.env, login=login, groups=",".join(["base.group_user", f"hr_rfid.hr_rfid_group_{role}", *rights]),
+            company_id=self.company.id, lang="en_US", tz="Europe/Sofia")
+        return login
+
+    def test_an_officer_opens_a_controller_tour(self):
+        self._opened_hardware()
+        self.start_tour(
+            "/odoo/action-hr_rfid.hr_rfid_ctrl_action", "hr_rfid_officer_opens_a_controller_tour",
+            login=self._role("officer"))
+
+    def _commanded_hardware(self):
+        """The door of the other tours, its alarm line and an emergency group."""
+        self._opened_hardware()
+        controller = self.env["hr.rfid.ctrl"].search([("name", "=", "OpenTour Controller")])
+        controller.write({"inputs": 14, "outputs": 12, "alarm_lines": 4, "alarm_line_states": "02" * 4})
+        self.env["hr.rfid.ctrl.alarm.group"].create({
+            "name": "OpenTour Alarm", "company_id": self.company.id,
+            "alarm_line_ids": [Command.create({
+                "name": "OpenTour Motion", "line_number": 1, "control_output": 11,
+                "controller_id": controller.id,
+            })],
+        })
+        self.env["hr.rfid.ctrl.emergency.group"].create({
+            "name": "OpenTour Fire", "company_id": self.company.id,
+            "controller_ids": [Command.set(controller.ids)],
+        })
+        return controller
+
+    def _outputs_asked(self, controller):
+        return self.env["hr.rfid.command"].search([
+            ("controller_id", "=", controller.id), ("cmd", "=", "DB"),
+        ], order="id").mapped("cmd_data")
+
+    def _command_tours(self, suffix, login):
+        for action, tour in (
+            ("hr_rfid_door_action", "doors"),
+            ("hr_rfid_ctrl_alarm_group_action", "alarm"),
+            ("emergency_group_act", "emergency"),
+            # The siren of a controller is on its page for the developer mode.
+            ("hr_rfid_ctrl_action?debug=1", "siren"),
+        ):
+            self.start_tour("/odoo/action-hr_rfid." + action, f"hr_rfid_{suffix}_{tour}_tour", login=login)
+
+    def test_a_doorman_commands_the_hardware_tour(self):
+        """Process: who has the rights opens a door from its card and from the
+        window, arms the alarm, switches the emergency and sounds the siren."""
+        controller = self._commanded_hardware()
+        login = self._role(
+            "officer", "hr_rfid.hr_rfid_view_door_open_close",
+            "hr_rfid.hr_rfid_view_door_arm_disarm", "hr_rfid.hr_rfid_view_emergency_on_off")
+        self._command_tours("commands", login)
+        self.assertEqual(self._outputs_asked(controller), [
+            "000163", "000107", "0b0163", "630163", "0a0163"])
+        self.assertTrue(controller.siren_state)
+
+    def test_an_officer_is_offered_no_command_tour(self):
+        """Process: without the rights the same screens offer none of it."""
+        controller = self._commanded_hardware()
+        self._command_tours("no_command", self._role("officer"))
+        self.assertFalse(self._outputs_asked(controller))
+
+    def test_a_viewer_opens_a_door_tour(self):
+        self._opened_hardware()
+        self.start_tour(
+            "/odoo/action-hr_rfid.hr_rfid_door_action", "hr_rfid_viewer_opens_a_door_tour",
+            login=self._role("viewer"))
 
     def test_card_assign_tour(self):
         """Process 3: admin issues a card to a contact."""

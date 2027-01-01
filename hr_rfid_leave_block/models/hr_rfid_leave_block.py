@@ -22,6 +22,7 @@ class HrRfidLeaveBlock(models.Model):
     """
     _name = 'hr.rfid.leave.block'
     _description = 'RFID Access Block for Leave'
+    _rec_name = 'employee_id'
     _order = 'blocked_at desc'
 
     leave_id = fields.Many2one(

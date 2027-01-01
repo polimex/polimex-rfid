@@ -147,8 +147,8 @@ class VendingController(VendingFlowMixin, RFIDController, HttpCase):
         self._check_balance(current_balance-1)
         current_balance = current_balance-1
 
-        # sale with card and product with wrong shifted data
-        self._sale_event(product=0, price_in_units=1, change_in_units=1, card_number=self.test_card_employee.number)
+        # sale with card without product, change given back
+        self._sale_event(product=0, price_in_units=1, change_in_units=3, card_number=self.test_card_employee.number)
         self._check_balance(current_balance-1)
         current_balance = current_balance-1
         self.test_employee_id.hr_rfid_vending_add_to_balance(0.05)
@@ -186,15 +186,8 @@ class VendingController(VendingFlowMixin, RFIDController, HttpCase):
 
         # sale without card and without product
         self._sale_event(product=0, price_in_units=1, change_in_units=0, card_number='0000000000')
-        self.assertEqual(ctrl_id.cash_contained, 0.05)
+        # 0.05 of the sale and 0.05 loaded on the card at the beginning
+        self.assertEqual(ctrl_id.cash_contained, 0.10)
 
         self._check_no_commands()
-
-        # # sale without card and without product with shifted data
-        # self._sale_event(product=0, price_in_units=1, change_in_units=0, card_number='0000000000')
-        # self.assertEqual(ctrl_id.cash_contained, 0.1)
-        #
-        # self._check_no_commands()
-
-
 

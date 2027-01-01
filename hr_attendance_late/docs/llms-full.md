@@ -2,7 +2,7 @@
 id: hr_attendance_late
 title: Late Attendance
 module: hr_attendance_late
-module_version: 19.0.2.4.6
+module_version: 19.0.2.4.10
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Enhances employee attendance tracking with additional work time calculations
-last_updated: '2026-12-24'
-source_digest: sha256:7dbc7727fc374f5c8d6a65a959e54a4616a8662fc1977c8a4d2e077663d51121
+last_updated: '2027-01-01'
+source_digest: sha256:5345a24c29f8535dbcdf81cde9e267bb0b0605bca136a551f35eba800c4a67f3
 depends:
 - hr_attendance
 - digest
@@ -26,6 +26,7 @@ entities:
   - hr.employee
   - hr.legal.rate
   - resource.calendar
+  - resource.calendar.leaves
   - hr.attendance.extra.wizard
 keywords:
 - additional
@@ -48,7 +49,7 @@ installable: true
 application: false
 auto_install: false
 counts:
-  models: 8
+  models: 9
   views: 10
   access_rules: 5
   record_rules: 4
@@ -56,12 +57,12 @@ counts:
   images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:d5b0f806715c08281d851abf35a537fcfb264179d413e11b4c71aa79062f6967
+  sha256: sha256:1da3e289b3c9611cb3a184b90e7e1e994c898afd770aa5f940da21bdf49ad453
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:de86e3ce933bfe931bf625dd359d13da5fb09c9e1eca676897ec03acaa2d3a6d
+  sha256: sha256:109f08db9d2e2414c1f67779ec3b313e7f294081c7ce652bb5af453f795fba3b
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -73,7 +74,7 @@ chunking:
 ---
 
 
-# Late Attendance - `hr_attendance_late` v19.0.2.4.6
+# Late Attendance - `hr_attendance_late` v19.0.2.4.10
 
 Enhances employee attendance tracking with additional work time calculations
 
@@ -85,7 +86,7 @@ Enhances employee attendance tracking with additional work time calculations
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendance_late`
-- **Version**: `19.0.2.4.6`
+- **Version**: `19.0.2.4.10`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -288,8 +289,37 @@ also when nobody came for it. Two ranges that meet at midnight are one shift up
 to 12 hours together; longer, they are two shifts that follow one another
 (16:00-24:00 and 00:00-08:00). Whoever comes in during the night is counted on
 the shift whose beginning is nearer: at 05:50 on the morning one, at 01:00 on
-the night one. Whoever has been there for most of the night stays on it, also
+the night one. Where no other shift begins that day, they are on the night one at
+any hour of it. Whoever has been there for most of the night stays on it, also
 when they go out and come back.
+
+Whoever comes up to an hour before a shift that begins at midnight is early for
+it: in at 23:50 on Monday for 00:00-08:00 on Tuesday, the whole stay is
+Tuesday's - eight hours of ordinary work, ten minutes of early arrival. Whoever
+is still on the shift that ends at that midnight (16:00-24:00) and only badges
+again stays on it: when they were there for most of the time since they came.
+A forgotten badge is judged by the same day: who worked 00:00-08:00 on Monday and
+comes back at 23:50 has the whole of Tuesday's shift ahead, and Automatic
+Check-Out takes nothing off it for the hours of Monday. When that badge-out is
+forgotten, they are credited a working day from the entry and no more than the
+end of the shift they came for.
+
+Where the rows of the schedule are shifts, whoever works two of them in a row and
+badges out is paid for both. With Automatic Check-Out on, an entry for another
+day of work ends a stay nobody badged out of, once the shift the person came for
+and the one right after it are over by more than the tolerance: in at 23:50 on
+Monday, no badge-out, in again at 23:50 on Tuesday are two stays, and the first
+ends at 08:00 on Tuesday as a **Forgotten Badge**. Whoever stays for three shifts
+in a row and badges in again during the third gets a new stay from that badge.
+
+Whoever comes early for a shift is on it from that minute, also while the shift
+before it is still on: in at 21:50 for 22:00-06:00 after a morning shift, with
+no badge-out, they are credited until 06:00 and the morning takes nothing from
+it. Somebody in at 05:50 for 06:00-14:00, out at 10:00 and back at 10:30 has
+worked four hours and ten minutes of that shift already, and **Hours for a
+Forgotten Badge** counts them. Whoever comes so early that Automatic Check-Out
+closes the stay before the shift is over is credited a working day from the
+entry.
 
 Night work (22:00-06:00) is counted
 by the clock of the day worked, also when a winter day is recomputed in
@@ -299,6 +329,25 @@ night after all has the day counted again.
 
 Every day is measured against the schedule the person was on that day, also
 when they have moved to another one since.
+
+###### Time off for a part of the day
+
+Late arrival and early departure do not count approved time off. With the
+morning off until eleven, whoever comes at eleven is on time and whoever comes
+at noon is an hour late. A lunch break inside the time off is off as well: with
+eleven to two off, somebody who comes at two missed the morning until eleven.
+Overtime still begins where the schedule ends, and
+work during one's own time off is ordinary work.
+
+Time off approved, moved or refused after the day has passed changes the
+figures of that day at once, and so does a public holiday entered or removed
+later. This covers the days from the person's first calculated day until today
+(until their last calculated day, for an archived employee). Absences that the
+time off took away come back when it is refused, also when they were the first
+ones the person had.
+
+When a day could not be calculated, the time off is still approved. Whoever
+approved it sees a message with the employees and the days to recompute.
 
 Rows computed before this rule keep their figures until their day is
 computed again (**Recompute Extra Attendance** for those days).
@@ -505,7 +554,7 @@ Python class `Digest` in `models/digest.py:8`.  Model.  Inherits: `digest.digest
 | `kpi_hr_rfid_att_no_show_value` | Integer | Kpi Hr Rfid Att No Show Value |  | - | Live count of scheduled employees with no attendance (no-show) during the digest window. |
 
 ### `hr.attendance` <a id='model-hr-attendance'></a>
-Python class `HrAttendance` in `models/hr_attendance.py:7`.  Model.  Inherits: `hr.attendance`.
+Python class `HrAttendance` in `models/hr_attendance.py:11`.  Model.  Inherits: `hr.attendance`.
 
 #### Notable methods
 
@@ -515,6 +564,12 @@ Python class `HrAttendance` in `models/hr_attendance.py:7`.  Model.  Inherits: `
   - calls `super() `write``
 - **`unlink(self)`** - decorators: -
   - calls `super() `unlink``
+- **`_days_of_whoever_badged_again(self, attendance)`** - decorators: `@api.model`
+  - The two days a later stay may move between when this one changes.
+- **`stay_is_not_credible(self)`** - decorators: -
+  - The answer of the doors first: what they allow is always allowed.
+  - super-split (super `stay_is_not_credible`): pre=`with_context` · post=-
+  - effects: `with_context`
 
 ### `hr.attendance.extra` <a id='model-hr-attendance-extra'></a>
 Python class `HrAttendanceExtra` in `models/hr_attendance_extra.py:6`.  Model.  Description: *Extra work time calculations*.  Default order: `for_date`.
@@ -530,8 +585,8 @@ Python class `HrAttendanceExtra` in `models/hr_attendance_extra.py:6`.  Model.  
 | `actual_work_time_day` | Float | Actual Day Time |  | ✓ | Hours worked during standard daytime period. • Format: Hours in decimal format (e.g., 7.5 = 7 hours 30 minutes) • Period: 06:00-22:00 local time • Purpose: Separate day hours from night hours for different pay rates Note: Used for calculating regular pay rates vs. night shift premiums. |
 | `actual_work_time_night` | Float | Actual Night Time |  | ✓ | Hours worked during night shift period - the night part of Actual Work Time, not added to it. • Format: Hours in decimal format (e.g., 1.0 = 1 hour) • Period: 22:00-06:00 local time • Premium: Usually paid at higher rate than day hours Note: Night hours often qualify for additional compensation per labor agreements. |
 | `theoretical_work_time` | Float | Theoretical Work Time |  | ✓ | Expected work hours according to employee's work schedule. • Source: Based on employee's resource calendar for this date • Format: Hours in decimal format (e.g., 8.0 = 8 hours) • Purpose: Baseline for calculating overtime, late arrivals, and early departures Note: This is the scheduled work time, not necessarily what was actually worked. |
-| `late_time` | Float | Late Arrival Time |  | ✓ | Hours the employee arrived late to work. • Calculation: Time between scheduled start and actual first check-in • Format: Hours in decimal format (e.g., 0.25 = 15 minutes late) • Threshold: Based on department's late arrival tolerance settings Note: May affect attendance bonuses or result in deductions depending on company policy. |
-| `early_leave_time` | Float | Early Departure Time |  | ✓ | Hours the employee left work early. • Calculation: Time between actual last check-out and scheduled end time • Format: Hours in decimal format (e.g., 0.5 = 30 minutes early) • Impact: May result in reduced pay or attendance penalties Note: Early departures without approval may affect performance evaluations. |
+| `late_time` | Float | Late Arrival Time |  | ✓ | Hours the employee arrived late to work. • Calculation: Time between scheduled start and actual first check-in, without approved time off • Format: Hours in decimal format (e.g., 0.25 = 15 minutes late) • Threshold: Based on department's late arrival tolerance settings Note: May affect attendance bonuses or result in deductions depending on company policy. |
+| `early_leave_time` | Float | Early Departure Time |  | ✓ | Hours the employee left work early. • Calculation: Time between actual last check-out and scheduled end time, without approved time off • Format: Hours in decimal format (e.g., 0.5 = 30 minutes early) • Impact: May result in reduced pay or attendance penalties Note: Early departures without approval may affect performance evaluations. |
 | `early_come_time` | Float | Early Arrival Time |  | ✓ | Hours the employee arrived before scheduled start time. • Calculation: Time between actual first check-in and scheduled start • Format: Hours in decimal format (e.g., 0.25 = 15 minutes early) • Recognition: Shows employee punctuality and dedication Note: Early arrivals may qualify for recognition but typically don't count as overtime. |
 | `first_in` | Float | First In |  | ✓ | Time of the first badge-in for the day, in the employee's local time. • Format: Hour as a decimal (e.g., 8.25 = 08:15) • Source: The earliest check-in of the day's attendance records • Usage: The classic "came at / left at" column on daily and monthly working-time reports, and averages on the Working Time dashboard. |
 | `last_out` | Float | Last Out |  | ✓ | Time of the last badge-out for the day, in the employee's local time. • Format: Hour as a decimal (e.g., 17.5 = 17:30) • Source: The latest check-out of the day's attendance records • Usage: The classic "came at / left at" column on daily and monthly working-time reports, and averages on the Working Time dashboard. |
@@ -540,7 +595,7 @@ Python class `HrAttendanceExtra` in `models/hr_attendance_extra.py:6`.  Model.  
 | `extra_time` | Float | Extra Time |  | ✓ | All hours worked on a day the work schedule has no working time (for example a weekend or a holiday). • On such a day: Actual Work Time, Early Arrival Time and Overtime Hours stay 0 - the whole presence is here • Night part: Extra Night Time is included in this value • Compensation: May have different pay rate than regular overtime Note: Classification depends on labor agreements and local regulations. |
 | `extra_night` | Float | Extra Night Time |  | ✓ | Extra work time performed during night shift hours - the night part of Extra Time, not added to it. • Period: Night hours (typically 22:00-06:00) on a non-working day • Premium: May include both extra time and night shift bonuses • Format: Hours in decimal format Note: Used for weekend night work, holiday night shifts, or emergency calls. |
 | `shift_number` | Integer | Shift Number |  | ✓ | Identifier for the work shift on this date. • Purpose: Distinguishes between multiple shifts in a day • Aggregation: Counts distinct shifts for reporting • Usage: Useful for companies with multiple daily shifts Note: Helps track shift patterns and identify shift-specific attendance issues. |
-| `attendance_count` | Char | Attendance Records |  | - | Number of check-in/check-out records for this date. • Computation: Automatically calculated from hr.attendance records • Format: Text showing count (e.g., "4 records") • Purpose: Quick overview of attendance activity Note: Multiple records indicate breaks, lunch periods, or multiple shifts. |
+| `attendance_count` | Integer | Attendance Records |  | - | Number of check-in/check-out records for this date. • Computation: Automatically calculated from hr.attendance records • Purpose: Quick overview of attendance activity Note: Multiple records indicate breaks, lunch periods, or multiple shifts. |
 
 #### Notable methods
 
@@ -561,13 +616,15 @@ Python class `Department` in `models/hr_department.py:5`.  Model.  Inherits: `hr
 | `ignore_extra_time` | Float | Ignore Extra Time |  | ✓ | Times smaller than this will be ignored in the calculations on a daily basis. |
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_employee.py:21`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_employee.py:67`.  Model.  Inherits: `hr.employee`.
 
 #### Fields
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `attendance_extra_ids` | One2many → \`hr.attendance.extra\` | Attendance Extra |  | ✓ | Daily roll-up records computed for this employee by the Recompute Extra Attendance wizard or the nightly cron — late minutes, overtime, extra time per working day. |
+| `day_off_measured_from` | Date | First Calculated Day Off |  | ✓ | The first scheduled day calculated with no daily figures because of time off or a public holiday. When the time off is refused, the figures come back from this day on. |
+| `day_off_measured_to` | Date | Last Calculated Day Off |  | ✓ | The last scheduled day calculated with no daily figures because of time off or a public holiday. For an archived employee, no figures come back after it. |
 
 #### Notable methods
 
@@ -575,6 +632,12 @@ Python class `HrEmployee` in `models/hr_employee.py:21`.  Model.  Inherits: `hr.
   - Calculate total time from a list of time ranges.
 - **`_intersection_time(self, time_ranges1, time_ranges2)`** - decorators: `@api.model`
   - Find intersections between two lists of time ranges.
+- **`_day_period_ranges(self, for_date, day_period)`** - decorators: `@api.model`
+  - The hours that are "day" (not night) around a date, day by day.
+- **`_late_and_early_leave_ranges(self, work_time_ranges, owed_ranges, attendance_ranges)`** - decorators: `@api.model`
+  - The time a person was missing from what they owed that day.
+- **`_was_there_most(self, stays, began, moment)`** - decorators: `@api.model`
+  - Whether these stays fill most of a shift since the person came on it.
 - **`update_extra_attendance_data(self, from_datetime, to_datetime=None, overwrite_existing=False)`** - decorators: -
   - Update attendance extra records for employees in date range.
   - effects: `log_error`, `log_info`, `log_warn`, `sudo`
@@ -619,6 +682,20 @@ Python class `ResourceCalendar` in `models/resource_calendar.py:3`.  Model.  Inh
 |---|---|---|---|---|---|
 | `daily_ranges_are_shifts` | Boolean | Daily Ranges Are Shifts |  | ✓ | Treat each daily time range as a separate shift for attendance calculations. • When enabled: Each time range (e.g., 9-12, 13-17) is considered a separate shift • When disabled: All time ranges for a day are treated as one continuous work period • Effect: Affects overtime and break calculations Note: Enable this for companies with formal shift systems or split work schedules. |
 
+### `resource.calendar.leaves` <a id='model-resource-calendar-leaves'></a>
+Python class `ResourceCalendarLeaves` in `models/resource_calendar_leaves.py:19`.  Model.  Inherits: `resource.calendar.leaves`.
+
+> Time off decided after the day has passed changes the figures of that day.
+
+#### Notable methods
+
+- **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
+  - calls `super() `create``
+- **`write(self, vals)`** - decorators: -
+  - calls `super() `write``
+- **`unlink(self)`** - decorators: -
+  - calls `super() `unlink``
+
 ### `hr.attendance.extra.wizard` <a id='model-hr-attendance-extra-wizard'></a>
 Python class `WizardHrEmployee` in `wizards/hr_attendance_extra_wizard.py:5`.  TransientModel (wizard).  Description: *Wizard for attendance extra calculations*.
 
@@ -634,7 +711,7 @@ Python class `WizardHrEmployee` in `wizards/hr_attendance_extra_wizard.py:5`.  T
 #### Notable methods
 
 - **`execute(self)`** - decorators: -
-  - touches: `ir.actions.act_window`
+  - touches: `hr.employee`, `ir.actions.act_window`
 
 
 ## Module Constants <a id='constants'></a>
@@ -644,12 +721,26 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_employee.py`
 
-- **`A_SHIFT_ON_TWO_ROWS_IS_UP_TO`** *(scalar)* = `12`  - line 18
+- **`A_SHIFT_ON_TWO_ROWS_IS_UP_TO`** *(scalar)* = `12`  - line 21
+- **`EARLY_FOR_MIDNIGHT`** *(expression)* = `timedelta(minutes=60)`  - line 26
+- **`JUDGED_BY_THE_CLOCK`** *(scalar)* = `'stay_judged_by_the_clock'`  - line 30
+- **`ANSWERS_SO_FAR`** *(scalar)* = `'answers_about_stays_so_far'`  - line 33
+
+### `models/resource_calendar_leaves.py`
+
+- **`FIELDS_THAT_CHANGE_A_DAY`** *(collection)* = `('date_from', 'date_to', 'resource_id', 'calendar_id', 'company_id', 'time_type')`  - line 9
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
 
-No module-level helper functions or install hooks are declared.
+Top-level functions that sit outside any Odoo model class. Use this section to answer 'how do I call this programmatically' and 'what happens at install/uninstall'.
+
+
+### Public helpers
+
+- **`asked_once(method)`** - `models/hr_employee.py:44`
+  - Answer the same question about a stay once while another is worked out.
+  - effects: `with_context`
 
 
 ## Views & Inheritance <a id='views'></a>
@@ -728,7 +819,6 @@ XML records seeded at install and scheduled actions.
 
 - `ir.actions.act_window`: 7 record(s)
 - `hr.attendance`: 6 record(s)
-- `digest.tip`: 5 record(s)
 - `hr.legal.rate`: 4 record(s)
 - `hr.department`: 1 record(s)
 - `resource.calendar`: 1 record(s)
@@ -908,6 +998,6 @@ Commit `8a074b5388` (2022-05-12): fix from 14.0
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendance_late`
-- Source digest: `sha256:7dbc7727fc374f5c8d6a65a959e54a4616a8662fc1977c8a4d2e077663d51121`
-- Generated at: `2026-12-24T14:00:39+00:00`
+- Source digest: `sha256:5345a24c29f8535dbcdf81cde9e267bb0b0605bca136a551f35eba800c4a67f3`
+- Generated at: `2027-01-01T17:34:13+00:00`
 - Generator: `polimex_module_knowledge`

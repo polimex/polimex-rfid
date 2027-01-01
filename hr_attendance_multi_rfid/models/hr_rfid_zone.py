@@ -73,8 +73,7 @@ class HrRfidZone(models.Model):
         """
         if not event or not event.event_time:
             return False
-        zones = self.filtered(lambda z: z.attendance)
-        if not any(zone._check_employee_permit(person) for zone in zones):
+        if not self.filtered('attendance')._that_follow(person, event.department_id):
             return False
         now = fields.Datetime.now()
         moment = event.event_time
@@ -114,9 +113,14 @@ class HrRfidZone(models.Model):
             ('employee_id', '=', person.id),
             ('event_time', '>=', person._local_days_window(from_date, today)[0]),
             ('event_action', '=', '1'),
-            ('door_id.zone_ids.attendance', '=', True),
-        ]).door_id.zone_ids
-        if passed.filtered(lambda z: z.attendance and z.overwrite_check_in):
+        ])
+        if passed.door_id.zone_ids.filtered(lambda z: z.attendance and z.overwrite_check_in):
+            return False
+        # Nor days with a stay made at a door that counts no more: the replay
+        # takes the stay away and does not read that door.
+        if passed.filtered(
+            lambda e: e.in_or_out in ('in', 'out') and not e.door_id.zone_ids.filtered('attendance')
+        ):
             return False
         try:
             person._check_recalc_allowed(from_date, today)
@@ -137,7 +141,7 @@ class HrRfidZone(models.Model):
         try:
             with self.env.cr.savepoint():
                 replayed._recalc_attendance_one(
-                    from_date, today, replayed._recalc_attendance_context())
+                    from_date, today, replayed._recalc_attendance_context(judged_stands=True))
         except SETTLING_REFUSED:
             # A door passage is never refused because of old data
             # (hr.attendance._settle_before_new_entry): the days stay as they
@@ -164,7 +168,7 @@ class HrRfidZone(models.Model):
             return super().person_entered(person, event)
 
         for zone in self.filtered(lambda z: z.attendance):
-            if not zone._check_employee_permit(person):
+            if not zone._that_follow(person, event.department_id):
                 event._mark_no_attendance('not_tracked_here')
                 continue
             before_dt = event.event_time or None
@@ -190,7 +194,7 @@ class HrRfidZone(models.Model):
                 # inside already and nothing changes - and the passage says
                 # that instead of claiming a check-in nobody made.
                 if event:
-                    moved_by = person.last_attendance_id
+                    moved_by = person._last_stay()
                     if moved_by.check_out and moved_by.check_out < event.event_time:
                         check.with_context(no_validity_check=True, rfid_machinery_write=True).write({
                             'check_in': event.event_time
@@ -211,6 +215,17 @@ class HrRfidZone(models.Model):
                     person.with_context(no_validity_check=True).attendance_action_change_with_date(fields.Datetime.now(),
                                                                                                    zone.id)
         return super(HrRfidZone, self).person_entered(person, event)
+
+    def _open_stay_of(self, employee, moment):
+        """The attendance of the employee begun in this zone by `moment` and
+        not ended yet."""
+        self.ensure_one()
+        return self.env['hr.attendance'].search([
+            ('employee_id', '=', employee.id),
+            ('in_zone_id', '=', self.id),
+            ('check_in', '<=', moment),
+            ('check_out', '=', False),
+        ], order='check_in desc', limit=1)
 
     def person_left(self, person, event=None):
         """Handle person leaving a zone with improved out-of-order event support.
@@ -235,7 +250,10 @@ class HrRfidZone(models.Model):
             return super().person_left(person, event)
 
         for zone in self.filtered(lambda z: z.attendance):
-            if not zone._check_employee_permit(person):
+            # A stay begun here ends here, also when the person changed their
+            # department or tag while inside.
+            open_stay = zone._open_stay_of(person, event.event_time or fields.Datetime.now())
+            if not open_stay and not zone._that_follow(person, event.department_id):
                 event._mark_no_attendance('not_tracked_here')
                 continue
             
@@ -249,13 +267,8 @@ class HrRfidZone(models.Model):
                 # leaving the attendance open forever (core allows
                 # check_out == check_in, see hr_attendance
                 # _check_validity_check_in_check_out).
-                attendance_to_close = self.env['hr.attendance'].search([
-                    ('employee_id', '=', person.id),
-                    ('check_in', '<=', event.event_time),
-                    ('check_out', '=', False),
-                    ('in_zone_id', '=', zone.id),
-                ], order='check_in desc', limit=1)
-                
+                attendance_to_close = open_stay
+
                 if attendance_to_close:
                     # Found an open attendance to close
                     event._mark_attendance('out')
@@ -283,11 +296,7 @@ class HrRfidZone(models.Model):
                     # person typed is theirs and is not moved, and neither is
                     # an older stay behind it: that would run over the typed
                     # one, also while it is open or ends after this exit.
-                    last_att_id = self.env['hr.attendance'].search([
-                        ('check_in', '<=', event.event_time),
-                        ('in_mode', '!=', 'technical'),
-                        ('employee_id', '=', person.id),
-                    ], order='check_in desc', limit=1).filtered(
+                    last_att_id = person._last_stay(event.event_time).filtered(
                         lambda a: a.in_mode == 'rfid' and a.check_out and a.check_out < event.event_time)
                     
                     # Only update if the event is within 8 hours of the last check-out
@@ -322,8 +331,10 @@ class HrRfidZone(models.Model):
                     checkin.with_context(from_event=True, no_validity_check=True).write({
                         'check_out': fields.Datetime.now()
                     })
-                elif zone.overwrite_check_out and person.last_attendance_id:
-                    # Update the last attendance if zone allows it
+                elif zone.overwrite_check_out and person.last_attendance_id._of_a_person():
+                    # Update the last attendance if zone allows it. When a day
+                    # was missed since, core's mark of it is the last one, and
+                    # the stay before that day did not last until now.
                     person.last_attendance_id.with_context(from_event=True, no_validity_check=True).write({
                         'check_out': fields.Datetime.now()
                     })

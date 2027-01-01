@@ -166,6 +166,9 @@ closed with a message that names *Reopen the survey*.
   means "leave out". A module registered by another company of the same
   database is reported as taken, without naming that record; it can only be
   left out.
+* A 100.2 module whose serial number is not issued yet (`serial_issued` 0 in
+  its `/config.json`) is left out of the import with a finding that says so;
+  a number its row had before is cleared.
 * Two controllers of one type may carry the same serial number on two
   modules: `hr_rfid` holds a serial number unique within a module only. Such
   a controller is not taken for its twin, raises no finding and is imported
@@ -276,9 +279,11 @@ schedule is overwritten by the controllers' one, the company's other
 controllers that held the previous version are unlinked from it and listed
 in the report (`hr_rfid` rewrites them when the schedule is next needed
 there). The only device write the module knows is `action_point_to_server`
-on a module row, which reuses `hr.rfid.webstack.action_set_webstack_settings`
+on a module row, which reuses `hr.rfid.webstack._set_it_up_to_report_here`
 and refuses, on the server, a module that was registered here before the
-survey;
+survey. When the serial port for controllers was left to another device, or
+the module wants another password for the commands, what to do is posted on
+the survey;
 pointing every module of a survey handles each one in its own savepoint, so
 a module that refuses does not undo the ones already reconfigured.
 

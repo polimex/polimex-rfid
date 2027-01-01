@@ -10,16 +10,16 @@ from odoo.tests.common import tagged
 
 from odoo.addons.hr_rfid.controllers import polimex
 from odoo.addons.hr_rfid.tests.common import RFIDAppCase
+from odoo.addons.hr_rfid.tests.ws_common import RealTimeModule
 
 
 @tagged("standard", "at_install", "rfid", "rfid_ws")
 class TestAnAnswerWithoutItsData(RFIDAppCase):
     def setUp(self):
         super().setUp()
-        self.env["ir.config_parameter"].sudo().set_param("hr_rfid.ws_fw_secret", "")
         self.module = self.test_webstack_10_3_id
-        self.module.action_ws_enable()
-        self._from_the_module({"t": "hello", "ctrl": [5]})
+        self.device = RealTimeModule.live(self.module)
+        self._from_the_module("hello", ctrl=[5])
         self.controller = self.module.controllers.filtered(lambda c: c.ctrl_id == 5)
         self.Command = self.env["hr.rfid.command"].sudo()
         self.Command.search([("webstack_id", "=", self.module.id)]).write(
@@ -28,23 +28,10 @@ class TestAnAnswerWithoutItsData(RFIDAppCase):
         self.table = "0102030405060708" * 18
         self.controller.write({"io_table_lines": 18, "io_table": self.table})
 
-    def _from_the_module(self, message):
+    def _from_the_module(self, kind, **said):
         """What the module says over the channel; returns the numbers of the commands it is handed."""
-        with patch.object(type(self.env["bus.bus"]), "_sendone") as sendone:
-            self.env["ir.websocket"]._serve_ir_websocket(
-                "hr_rfid",
-                {
-                    "v": 3,
-                    "s": self.module.serial,
-                    "k": self.module.sudo().key,
-                    **message,
-                },
-            )
-        return [
-            c.args[2]["cid"]
-            for c in sendone.call_args_list
-            if c.args[1] == "hr_rfid.cmd"
-        ]
+        self.device.say(kind, **said)
+        return self.device.commands()
 
     def _ask(self, cmd, cmd_data="", **vals):
         with patch.object(type(self.env["bus.bus"]), "_sendone"):
@@ -62,11 +49,9 @@ class TestAnAnswerWithoutItsData(RFIDAppCase):
 
     def _answer(self, command, data, error=0):
         return self._from_the_module(
-            {
-                "t": "rsp",
-                "cid": command.id,
-                "r": {"id": 5, "c": command.cmd[:2], "e": error, "d": data},
-            }
+            "rsp",
+            cid=command.id,
+            r={"id": 5, "c": command.cmd[:2], "e": error, "d": data},
         )
 
     def _last_line_in_the_log(self):

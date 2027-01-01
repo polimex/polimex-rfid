@@ -5,7 +5,7 @@
 The first option of the vending events' search box is the event's name, and
 a sale is shown as "product - buyer". An operator who types a product's name
 expects that product's sales; one who types a person's name, that person's
-purchases. Every other vending event (an error, a cash collection) reads as
+purchases. Every other vending event (an error, cash put on a card) reads as
 an access event does: "person - action @ door".
 
 The name is also what the list shows for each event, so it must not depend

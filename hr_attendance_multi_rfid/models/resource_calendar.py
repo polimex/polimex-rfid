@@ -1,5 +1,9 @@
 from odoo import fields, models
 
+# A schedule row that ends at this hour or later runs to midnight: 24:00, or
+# 23:59 as some people type it.
+A_ROW_REACHES_MIDNIGHT_FROM = 23.98
+
 
 class ResourceCalendar(models.Model):
     _inherit = "resource.calendar"
@@ -27,3 +31,10 @@ class ResourceCalendar(models.Model):
         "The hours for a forgotten badge cannot be negative. Enter 0 to credit "
         "the working day of the schedule.",
     )
+
+    def _works_until_midnight(self):
+        """Whether some work of this schedule may go on into the next day."""
+        self.ensure_one()
+        return any(
+            row.hour_to >= A_ROW_REACHES_MIDNIGHT_FROM for row in self.attendance_ids
+        )

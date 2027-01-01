@@ -2,9 +2,9 @@
 """WebSocket (Odoo bus) transport layer of ``hr.rfid.webstack`` - the Access
 Control host for the shared secure-WS transport base.
 
-The transport-generic half (the anonymous ``/websocket`` dispatch, the secure
-hello with firmware HMAC + anti-replay + TOFU key adoption, per-frame key auth,
-presence, the channel lifecycle and the single bus-publish helper) lives ONCE in
+The transport-generic half (the anonymous ``/websocket`` dispatch, the hello of a
+module whose key a person has approved, the signature of every message, presence,
+the channel lifecycle and the single bus-publish helper) lives ONCE in
 ``polimex.ws.mixin`` (module ``polimex_ws`` - a neutral shared base, NOT the IoT
 app). This file keeps the Access-Control domain layer:
 
@@ -19,10 +19,10 @@ plus the small branch hooks the base calls (channel prefix, handler map, hello
 capture + command sync, hello_ack ev_batch, system-event sink = the AC
 ``event.system``, disable = bye + kick).
 
-Wire contract (SSOT): ``docs/odoo-bus/ODOO_BUS_PROTOCOL_SPEC.md`` (proto 3). The
-device subscribes to ``hr_rfid#<serial>#<key>``; the credential is the module
-``key`` (``server_push_key``). Key rotation is TOFU (SPEC §6.6). hr_rfid and
-polimex_iot both depend on ``polimex_ws`` but never on each other.
+Wire contract (SSOT): ``docs/odoo-bus/ODOO_BUS_PROTOCOL_SPEC.md``. The short
+``key`` of the module is for its reports over HTTP; here it only names the channel
+for a refusal. hr_rfid and polimex_iot both depend on ``polimex_ws`` but never on
+each other.
 """
 import logging
 
@@ -40,6 +40,7 @@ from odoo.addons.polimex_ws.models.ws_mixin import (  # noqa: F401  (re-export)
 )
 
 from ..controllers import polimex
+from .hr_rfid_webstack_io import IO_EVENT
 
 _logger = logging.getLogger(__name__)
 
@@ -62,7 +63,7 @@ class HrRfidWebstackWs(models.Model):
     _name = 'hr.rfid.webstack'
     _inherit = ['hr.rfid.webstack', 'polimex.ws.mixin']
     # key + ws_enabled/ws_proto/ws_last_seen/ws_online/ws_provision_pending/
-    # ws_auth_fail_*/ws_last_n now live ONCE on polimex.ws.endpoint (per serial);
+    # ws_auth_fail_* live ONCE on polimex.ws.endpoint (per serial);
     # the module reads/writes them transparently (webstack.key, .ws_online, ...)
     # but a device that is both a module and an IoT gateway shares ONE row - the
     # double-key fix. The get-or-create-by-serial wiring is in polimex.ws.mixin's
@@ -73,6 +74,20 @@ class HrRfidWebstackWs(models.Model):
         required=True, ondelete='restrict', index=True, copy=False,
         help='The real-time connection of the module, found by its serial number. '
              'A device that is also an IoT gateway shares this one connection.')
+    ws_refused = fields.Selection(
+        [('host', 'Another server'), ('tls', 'Without encryption'), ('other', 'Another reason')],
+        string='Refused Real-time Address', readonly=True, copy=False,
+        help='Why the module did not take the address of the real-time connection it was told last. '
+             'Until that is settled it keeps the address it had. '
+             'Reported by the module itself; empty when it refuses nothing.')
+    ws_address = fields.Char(
+        string='New Address', compute='_compute_ws_address', compute_sudo=True,
+        help='The address of the real-time connection Odoo gives to its modules. Computed from the system '
+             'parameters, not stored: hr_rfid.ws_base_url if it is set, otherwise web.base.url.')
+
+    def _compute_ws_address(self):
+        params = self.env['ir.config_parameter']
+        self.ws_address = params.get_param('hr_rfid.ws_base_url') or params.get_param('web.base.url')
 
     # ------------------------------------------------------------------
     # polimex.ws.mixin hooks - the Access-Control branch specifics.
@@ -87,13 +102,17 @@ class HrRfidWebstackWs(models.Model):
         handlers.update({
             'ev': self._ws_on_event_batch,
             'rsp': self._ws_on_cmd_response,
+            IO_EVENT: self._ws_on_io_event,
         })
         return handlers
 
     def _ws_on_hello_extra(self, data):
         """AC captures the controllers the device pre-provisions on hello."""
+        # It is here in real time, so the address it has is a good one.
+        self._ws_note_refused_address(False)
         self._provision_detected_controllers(data.get('ctrl'))
         self._bc_on_capabilities(data.get('cap'), hello=True)
+        self._note_no_password(data.get('health'))
 
     def _ws_after_hello(self):
         """(Re)start command delivery on (re)connect - ONE command in flight
@@ -104,22 +123,43 @@ class HrRfidWebstackWs(models.Model):
         """The device may pack up to WS_EV_BATCH_MAX events per ev frame."""
         return {'ev_batch': WS_EV_BATCH_MAX}
 
+    def _ws_hello_ack_from(self, data):
+        """What the answer to THIS hello says besides: a module that announces the
+        changes of its inputs and outputs is told that they are welcome.
+
+        Only reads: the answer goes out before the hello is handled.
+        """
+        return {
+            **super()._ws_hello_ack_from(data),
+            **self._io_welcome(data.get('cap')),
+        }
+
     def _ws_on_hb_extra(self, data):
         """Mirror the HTTP heartbeat's controller pre-provisioning (commands do
         NOT piggyback here - over WS they travel as their own publishes)."""
         self._provision_detected_controllers(data.get('ctrl'))
         self._bc_on_capabilities(data.get('cap'))
+        self._note_no_password(data.get('health'))
 
     def _ws_sys_ev_record(self, description, post_data):
-        """AC's diagnostic sink is its ``event.system`` log (not the chatter)."""
-        self.report_sys_ev(description, post_data=post_data)
+        """AC's diagnostic sink is its ``event.system`` log (not the chatter).
+        A fault that repeats with every message counts up one row."""
+        self._bc_tell(description, post_data)
 
     def _ws_auth_fail_notify(self, count, mtype):
-        """Raise ONE system event when the auth-fail threshold is hit."""
-        self.report_sys_ev(
-            'Real-time messages with an invalid channel key '
-            '(%d in the last minute)' % count,
-            post_data={'t': mtype})
+        """Raise ONE system event when too many messages were refused."""
+        module = self._bc_in_company_lang()
+        module._bc_tell(
+            module.env._(
+                "%(count)s real-time messages with the serial number of this module "
+                "were refused in one minute: they could not be proved to come from "
+                "it. If the module was reset or replaced, press New Key on its form "
+                "and approve the key it sends. Otherwise another device may be using "
+                "its number.",
+                count=count,
+            ),
+            {"t": mtype},
+        )
 
     def _ws_before_disable(self):
         """The bye must go out while the channel is still enabled (_ws_send
@@ -138,15 +178,15 @@ class HrRfidWebstackWs(models.Model):
         """Actively close this module's open websocket(s) server-side.
 
         Without the kick a connected device stays DEAF-MUTE after a disable
-        or an unlink: its per-message auth fails silently (SPEC §9.2
-        anti-flood - no nack), the transport PING/PONG keeps the socket
+        or an unlink: most of its messages are refused without an answer
+        (SPEC §9.2, against floods), the transport PING/PONG keeps the socket
         alive, so it never falls back to HTTP and never re-provisions
         (live bench finding, INTEROP 2026-07-13). Closing the socket makes
         the device fall back to Mode::HTTP within its hello/ack timeout,
         where the classic flow (auto-register / ``result.ws``) takes over.
 
-        Matches connections by the channel prefix ``hr_rfid#<serial>#`` so
-        it works with any token generation (incl. the rotation grace pair).
+        Matches connections by the channel prefix ``hr_rfid#<serial>#``: both
+        the public channel of the module and its own one begin with it.
         NOTE: reaches only sockets of THIS process - correct for the
         threaded server (workers=0); on a prefork/gevent deploy the kick
         must additionally travel via the bus (SPEC follow-up, OD-Q3).
@@ -175,7 +215,7 @@ class HrRfidWebstackWs(models.Model):
         # once. After a bye it would not call for minutes.
         # Every other one must not keep a live real-time socket. Send the
         # bye (device closes + parks on HTTP, contract v1.1 OD-Q4-c), then
-        # kick - both BEFORE the record (and its serial/token) disappears.
+        # kick - both BEFORE the record (and its key) disappears.
         # The kick covers devices that predate the bye handler.
         to_close = self.filtered(lambda rec: rec.ws_key_state != 'allowed' or not rec.ws_online)
         for rec in to_close:
@@ -194,30 +234,45 @@ class HrRfidWebstackWs(models.Model):
 
         Delivered piggyback on the existing device check-in (heartbeat /
         event / response reply) whenever the settings changed - the device
-        stores them and (re)starts its websocket state machine. The legacy
+        stores them and (re)starts its websocket state machine - and for as
+        long as the device refuses the address: a block it refuses again
+        changes nothing in it. The legacy
         (10.3) reply encoder strips unknown keys, so only JSON-RPC (ESP32)
         modules ever see the block.
 
-        proto 3: the block carries NO secret. The channel credential is the
-        module ``key`` the device already owns (and presents as ``k``), so
-        Odoo never sends a token down - it only tells the device where to
-        connect (``url``/``db``) and whether the channel is on (``en``).
+        The block carries NO secret: the module makes its key itself. Odoo only
+        tells it where to connect (``url``/``db``) and whether the channel is
+        on (``en``).
         """
         self.ensure_one()
         rec = self.sudo()
         if not isinstance(result, dict) or not rec.ws_provision_pending:
             return result
-        icp = self.env['ir.config_parameter'].sudo()
-        base_url = icp.get_param('hr_rfid.ws_base_url') or icp.get_param(
-            'web.base.url')
         result = dict(result)
         result['ws'] = {
             'en': 1 if rec.ws_enabled else 0,
-            'url': base_url,
+            'url': rec.ws_address,
             'db': self.env.cr.dbname,
             'proto': WS_PROTO_VERSION,
         }
         return result
+
+    def _ws_note_refused_address(self, refused):
+        """Keep why the module did not take the address it was told, and keep
+        that address waiting for it; no reason clears it.
+
+        Every heartbeat says it while it holds, so silence means it is settled,
+        and a module that came in real time refuses nothing.
+        """
+        self.ensure_one()
+        # Newer firmware may have more reasons than these two.
+        refused = bool(refused) and (refused if refused in ('host', 'tls') else 'other')
+        if self.ws_refused != refused:
+            self.ws_refused = refused
+        if refused and self.ws_enabled and not self.ws_provision_pending:
+            # The address it kept may have answered since, and that settled the
+            # delivery. Once a person allows the new one, it has to be told.
+            self.sudo().ws_provision_pending = True
 
     # -- commands ------------------------------------------------------
 
@@ -315,8 +370,12 @@ class HrRfidWebstackWs(models.Model):
             return
         # The command that was out when the connection dropped goes first (the
         # device recognises it by its id); otherwise the next one in the queue,
-        # in the order the classic delivery uses.
-        commands = resumable[:1] or Command._next_waiting(self)
+        # in the order the classic delivery uses. An emergency goes before one
+        # whose answer is not awaited any more.
+        first = resumable[:1]
+        if first and not first._is_still_awaited() and first._gives_way_to_an_emergency():
+            first = Command
+        commands = first or Command._next_waiting(self)
         for command in commands:
             # Per-command savepoint: one command with corrupt data (send_command
             # can raise on e.g. an empty pin/rights field) must not abort the
@@ -397,8 +456,7 @@ class HrRfidWebstackWs(models.Model):
             try:
                 with self.env.cr.savepoint():
                     key = Dedup._claim_key(event)
-                    if key and (Dedup._seen(rec, ctrl_num, *key)
-                                or not Dedup._claim(rec, ctrl_num, *key)):
+                    if key and Dedup._is_handled_or_claim(rec, ctrl_num, *key):
                         entry.update(ok=True, dup=True)
                         results.append(entry)
                         continue
@@ -468,6 +526,39 @@ class HrRfidWebstackWs(models.Model):
         if inline_cmd:
             ack['cmd'] = inline_cmd
         self._ws_send('hr_rfid.ev_ack', ack)
+
+    def _ws_on_io_event(self, data):
+        """A change of the module's own inputs or outputs."""
+        self._ws_answer_a_block(data, IO_EVENT, 'hr_rfid.io_ack', '_io_take_block')
+
+    def _ws_answer_a_block(self, data, kind, answer, method):
+        """A block the module keeps until it is answered - the same core as over
+        HTTP. The answer is what lets the module drop the block, so it always
+        goes out: 500 makes it send the block again later.
+
+        :param kind: the name of the block in the message
+        :param answer: the name of the message that answers it
+        :param method: takes the block and returns the status of the answer
+        """
+        self.ensure_one()
+        rec = self.sudo()
+        block = data.get(kind)
+        try:
+            with self.env.cr.savepoint():
+                status = getattr(rec, method)(block)
+        except polimex.RUN_AGAIN_ERRORS:
+            # Another transaction wrote the same row; Odoo replays the whole
+            # message when this reaches it (polimex.ws.mixin._ws_dispatch).
+            raise
+        except Exception as error:
+            _logger.warning(
+                'WS: %s of %s failed to be recorded', kind, rec.serial, exc_info=True)
+            self._ws_report_sys_ev(
+                rec.with_context(keep_report=True),
+                'Real-time event could not be processed',
+                {kind: block, 'error': tools.exception_to_unicode(error)})
+            status = 500
+        self._ws_send(answer, {**rec._io_block_name(block), 'status': status})
 
     def _ws_on_cmd_response(self, data):
         """A command response over WS (SPEC §5.4) - same core as HTTP;

@@ -50,7 +50,9 @@ class HrRfidCardDoorRel(models.Model):
             # record silently dropped from the result - whenever vals had no
             # door_id, breaking callers that set the door link separately.
             if mirror and vals.get('door_id') and vals.get('card_id'):
-                door = self.env['hr.rfid.door'].browse(vals['door_id'])
+                # sudo: the camera follows the access; who may give access need
+                # not see the cameras. The same below.
+                door = self.env['hr.rfid.door'].sudo().browse(vals['door_id'])
                 if door.camera_id:
                     door.camera_id.add_card_id_to_list(vals['card_id'])
             records += super().create([vals])
@@ -73,15 +75,14 @@ class HrRfidCardDoorRel(models.Model):
             new_door = rel.door_id
             new_card = rel.card_id
 
-            if mirror and old_door.camera_id and (
-                    old_door != new_door or old_card != new_card):
+            if mirror and (old_door != new_door or old_card != new_card):
                 old_door.camera_id.remove_card_id_from_list(old_card.id)
                 new_door.camera_id.add_card_id_to_list(new_card)
         return res
 
     def unlink(self, create_cmd=True):
         if create_cmd and self._mirrors_to_camera():
-            for rel in self:
+            for rel in self.sudo():
                 if rel.door_id.camera_id:
                     rel.door_id.camera_id.remove_card_id_from_list(rel.card_id.id)
         return super().unlink(create_cmd=create_cmd)

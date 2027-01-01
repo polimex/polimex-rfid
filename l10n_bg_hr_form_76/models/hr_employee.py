@@ -13,7 +13,11 @@ class HrEmployee(models.Model):
     _inherit = 'hr.employee'
 
     corporate_internal_number = fields.Char(
-        help="Вътрешен корпоративен номер на служителя в дружеството (например табелен/служебен №). Излиза в съответната колона на Форма 76, ако е попълнен.",
+        # Not on the public profile: without a group core refuses the whole
+        # employee to whoever is not from HR (hr.employee._check_private_fields).
+        groups="hr.group_hr_user",
+        help="The employee's own number in the company, for example the payroll number. "
+        "Printed in its column of Form 76 when it is filled in.",
     )
 
     def f76_intervals(self, specific_date):

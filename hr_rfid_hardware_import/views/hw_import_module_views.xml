@@ -6,7 +6,8 @@
             <field name="arch" type="xml">
                 <list string="Modules" editable="bottom" create="0"
                       decoration-muted="not include" decoration-danger="status == 'unreachable'">
-                    <field name="include" width="40px"/>
+                    <field name="waits_for_number" column_invisible="1"/>
+                    <field name="include" width="40px" readonly="waits_for_number"/>
                     <field name="ip" readonly="1"/>
                     <field name="port" readonly="1" optional="hide"/>
                     <field name="hostname" readonly="1"/>
@@ -61,7 +62,8 @@
                                 <field name="source" readonly="1"/>
                                 <field name="port" readonly="1"/>
                                 <field name="status" readonly="1"/>
-                                <field name="include"/>
+                                <field name="waits_for_number" invisible="1"/>
+                                <field name="include" readonly="waits_for_number"/>
                                 <field name="dev_found" readonly="1"/>
                                 <field name="server_url" readonly="1"/>
                                 <field name="read_state" readonly="1"/>

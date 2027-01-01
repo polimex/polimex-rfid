@@ -1,5 +1,6 @@
 /** @odoo-module **/
 
+import {finalVoteLabel} from "@hr_rfid_vertical_elections/display/final_vote";
 import {useInterval} from "@hr_rfid_vertical_elections/display/useInterval";
 
 import {Component, useState, xml} from "@odoo/owl";
@@ -7,12 +8,7 @@ import {Component, useState, xml} from "@odoo/owl";
 export class SessionVoteResult extends Component {
     static template = xml`
         <div class="o_display_remaining_time mt-5 w-100 rounded py-3 bg-black-25 display-4 text-center text-white">
-            <t t-if="props.currentSession.final_vote === 'no_vote'">
-                <span class="text-uppercase">No votes</span>
-            </t>
-            <t t-else="">
-                <span t-out="props.currentSession.final_vote" class="text-uppercase"/>
-            </t>
+            <span t-out="finalVoteLabel(props.currentSession.final_vote)" class="text-uppercase"/>
             <div class="progress w-100 mt-2" style="height: 1px;">
                 <div class="progress-bar" role="progressbar" 
                      t-att-style="'width: ' + (state.currentTime / vote_results_time * 100) + '%;'" 
@@ -29,14 +25,14 @@ export class SessionVoteResult extends Component {
     };
 
     setup() {
+        this.finalVoteLabel = finalVoteLabel;
+        // The template always reads both, also before the voting has a start.
+        this.state = useState({currentTime: 0});
+        this.vote_results_time =
+            this.props.currentSession.final_vote === "no_vote"
+                ? 10
+                : this.props.currentSession.vote_results_time;
         if (this.props.currentSession.start_datetime) {
-            if (this.props.currentSession.final_vote === 'no_vote') {
-                this.vote_results_time = 10;
-            } else {
-                this.vote_results_time = this.props.currentSession.vote_results_time;
-            }
-            this.state = useState({currentTime: 0});
-
             useInterval(() => {
                 this.state.currentTime += 1;
                 if (this.state.currentTime > this.vote_results_time) {

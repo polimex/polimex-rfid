@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-06 16:55+0000\n"
-"PO-Revision-Date: 2026-12-22 20:34\n"
+"PO-Revision-Date: 2026-12-25 20:49\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -144,12 +144,6 @@ msgid "Card Management / User"
 msgstr "Διαχείριση Καρτών / Χρήστης"
 
 #. module: rfid_pms_base
-#. odoo-python
-#: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
-msgid "Card already in use for {}"
-msgstr "Η κάρτα χρησιμοποιείται ήδη για {}"
-
-#. module: rfid_pms_base
 #: model:ir.actions.act_window,name:rfid_pms_base.pms_base_card_action
 #: model:ir.ui.menu,name:rfid_pms_base.menu_cards
 msgid "Cards"
@@ -176,6 +170,12 @@ msgstr "Άφιξη"
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__checkout_date
 msgid "Check Out"
 msgstr "Αναχώρηση"
+
+#. module: rfid_pms_base
+#. odoo-python
+#: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
+msgid "Choose the reservation this card is for."
+msgstr "Επιλέξτε την κράτηση για την οποία προορίζεται αυτή η κάρτα."
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
@@ -530,6 +530,11 @@ msgid "New Reservation"
 msgstr "Νέα Κράτηση"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__reservation
+msgid "New Reservation Number"
+msgstr "Αριθμός νέας κράτησης"
+
+#. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
 msgid "No Guests present"
 msgstr "Δεν υπάρχουν παρόντες επισκέπτες"
@@ -558,13 +563,15 @@ msgstr "Δεν υπάρχουν ακόμη εργαζόμενοι ξενοδοχ
 #: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__card_number
 msgid ""
 "Number printed on the RFID card or barcode. The wizard zero-pads to 10 "
-"digits before checking the card pool. If the number is in use and the "
-"existing card is inactive or already linked to a contact, it gets recycled."
+"digits before checking the card pool. The card of a guest who has left goes "
+"to the new guest and keeps its history; a card somebody still uses is "
+"refused with their name."
 msgstr ""
-"Αριθμός τυπωμένος στην κάρτα RFID ή στον γραμμωτό κώδικα. Ο οδηγός τον "
-"συμπληρώνει με μηδενικά στα 10 ψηφία πριν ελέγξει το απόθεμα καρτών. Αν ο "
-"αριθμός χρησιμοποιείται και η υπάρχουσα κάρτα είναι ανενεργή ή ήδη "
-"συνδεδεμένη με επαφή, ανακυκλώνεται."
+"Ο αριθμός που είναι τυπωμένος στην κάρτα RFID ή στον γραμμωτό κώδικα. Ο "
+"οδηγός τον συμπληρώνει με μηδενικά στην αρχή έως τα 10 ψηφία πριν ελέγξει το"
+" απόθεμα καρτών. Η κάρτα ενός επισκέπτη που έχει αναχωρήσει περνά στον νέο "
+"επισκέπτη και διατηρεί το ιστορικό της· μια κάρτα που χρησιμοποιείται ακόμη "
+"από κάποιον απορρίπτεται, με αναφορά του ονόματός του."
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__number
@@ -589,6 +596,11 @@ msgid ""
 msgstr ""
 "Κατάσταση πληρότητας που αναφέρει ο αισθητήρας BMS. Προς το παρόν είναι "
 "τιμή-υποκατάστατο, μέχρι να συνδεθεί μονάδα αισθητήρα BMS."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__offered_reservation_ids
+msgid "Offered Reservation"
+msgstr "Προτεινόμενη κράτηση"
 
 #. module: rfid_pms_base
 #: model:ir.model,name:rfid_pms_base.model_onboarding_onboarding_step
@@ -694,7 +706,7 @@ msgid "Register your first hotel room"
 msgstr "Καταχωρίστε το πρώτο σας δωμάτιο ξενοδοχείου"
 
 #. module: rfid_pms_base
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__reservation
+#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__booked_reservation_id
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__reservation
 msgid "Reservation"
 msgstr "Κράτηση"
@@ -822,9 +834,38 @@ msgid "Temperature"
 msgstr "Θερμοκρασία"
 
 #. module: rfid_pms_base
+#. odoo-python
+#: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
+msgid ""
+"The card %(number)s belongs to the employee %(holder)s. Scan another card."
+msgstr ""
+"Η κάρτα %(number)s ανήκει στον υπάλληλο %(holder)s. Σαρώστε άλλη κάρτα."
+
+#. module: rfid_pms_base
+#. odoo-python
+#: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
+msgid ""
+"The card %(number)s is in use by %(holder)s. Scan another card, or, if they "
+"no longer need this one, turn off \"Active\" on it and encode it again."
+msgstr ""
+"Η κάρτα %(number)s χρησιμοποιείται από: %(holder)s. Σαρώστε άλλη κάρτα ή, αν"
+" αυτή δεν χρειάζεται πλέον στον κάτοχό της, απενεργοποιήστε την επιλογή "
+"«Ενεργό» στην κάρτα και κωδικοποιήστε την ξανά."
+
+#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__card_number
 msgid "The card number"
 msgstr "Ο αριθμός κάρτας"
+
+#. module: rfid_pms_base
+#. odoo-python
+#: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
+msgid ""
+"The check-out has already passed, so the card would not open the door. "
+"Choose a later check-out."
+msgstr ""
+"Η αναχώρηση έχει ήδη παρέλθει, οπότε η κάρτα δεν θα ανοίγει την πόρτα. "
+"Επιλέξτε μεταγενέστερη αναχώρηση."
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__door_id
@@ -849,8 +890,32 @@ msgstr ""
 #. module: rfid_pms_base
 #. odoo-python
 #: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
+msgid "The later stay of %(guests)s in %(room)s is cancelled."
+msgstr "Η μεταγενέστερη διαμονή των %(guests)s στο %(room)s ακυρώνεται."
+
+#. module: rfid_pms_base
+#. odoo-python
+#: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
 msgid "The period for this card is more than 30 days"
 msgstr "Η περίοδος ισχύος αυτής της κάρτας υπερβαίνει τις 30 ημέρες"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__offered_reservation_ids
+msgid ""
+"The reservations of this room that are not over. Worked out for the choice "
+"of a reservation, not stored."
+msgstr ""
+"Οι κρατήσεις αυτού του δωματίου που δεν έχουν λήξει. Υπολογίζονται για την "
+"επιλογή κράτησης και δεν αποθηκεύονται."
+
+#. module: rfid_pms_base
+#. odoo-python
+#: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
+msgid ""
+"The stay of %(guests)s in %(room)s now ends on %(end)s, earlier than agreed."
+msgstr ""
+"Η διαμονή των %(guests)s στο %(room)s λήγει πλέον στις %(end)s, νωρίτερα από"
+" το συμφωνημένο."
 
 #. module: rfid_pms_base
 #. odoo-python
@@ -916,6 +981,16 @@ msgstr ""
 "Αν ο ελεγκτής του δωματίου διαθέτει κουμπιά «Μην ενοχλείτε» και "
 "«Καθαρισμός». Ορισμένοι ξενοδοχειακοί ελεγκτές έχουν μόνο αναγνώστες καρτών·"
 " τότε τα δύο κουμπιά δεν εμφανίζονται στην κάρτα του δωματίου."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__booked_reservation_id
+msgid ""
+"Whose card this is: of the guests in the room now, or of a reservation for "
+"later days. The check-in and the check-out follow it."
+msgstr ""
+"Σε ποιον ανήκει αυτή η κάρτα: στους επισκέπτες που βρίσκονται τώρα στο "
+"δωμάτιο ή σε κράτηση για επόμενες ημέρες. Η άφιξη (check-in) και η αναχώρηση"
+" (check-out) προσαρμόζονται ανάλογα."
 
 #. module: rfid_pms_base
 #. odoo-python

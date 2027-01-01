@@ -2,10 +2,18 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 """What a vending machine sends and how a test reads the answer.
 
-Mixed into an `RFIDController` + `HttpCase` test with `self.c_vending` set.
+`VendingFlowMixin` is mixed into an `RFIDController` + `HttpCase` test with
+`self.c_vending` set. `VendingMoneyCase` is a machine, a buyer and an operator
+of a company of their own, for the tests that count money.
 """
 
+from datetime import timedelta
+
+from odoo.sql_db import db_connect
+from odoo.tests.common import TransactionCase, new_test_user
 from odoo.tools import float_compare
+
+from odoo.addons.hr_rfid.tests.common import create_controller
 
 
 def fc(a, b):
@@ -18,6 +26,32 @@ def units_hex(units):
     digits, one per byte ('0A' -> '000A')."""
     digits = f"{units:02x}"
     return "0%s0%s" % (digits[0], digits[1])
+
+
+def a_report(machine, event_n, data, card, place):
+    """One report of the machine from this place in its memory, ten seconds after
+    the one before: the core takes two of one card within five for one."""
+    module = machine.webstack_id
+    # The clock of the module, not of the user who runs the test.
+    now = module._local_now() + timedelta(seconds=10 * place)
+    return {
+        "convertor": module.serial,
+        "key": module.key,
+        "event": {
+            "bos": place,
+            "tos": place,
+            "card": card,
+            "cmd": "FA",
+            "date": now.strftime(module.time_format.split()[0]),
+            "time": now.strftime("%H:%M:%S"),
+            "day": now.weekday(),
+            "dt": data,
+            "err": 0,
+            "event_n": event_n,
+            "id": machine.ctrl_id,
+            "reader": 1,
+        },
+    }
 
 
 def take_everyone_off_auto_refill(env):
@@ -87,6 +121,11 @@ class VendingFlowMixin:
         while "cmd" in response and response["cmd"]["c"] == "D9":
             response = self._send_cmd_response(response)
         self._check_no_commands()
+        # The clock of the test stood still meanwhile: a sale at its time would
+        # be one from before the machine had these prices.
+        now = self.c_vending.webstack_id._local_now()
+        self.test_date_10_3 = now.strftime("%d.%m.%y")
+        self.test_time_10_3 = now.strftime("%H:%M:%S")
 
     # ------------------------------------------------------------------
     # What the machine sends
@@ -260,3 +299,232 @@ class VendingFlowMixin:
                 "hr_rfid_vending_refill_max": 0,
             }
         )
+
+
+class TwoTransactions:
+    """Two real transactions, as two workers have them: what one has not seen of
+    the other cannot be tested inside one transaction."""
+
+    def _a_transaction(self):
+        cursor = db_connect(self.env.cr.dbname).cursor()
+        self.addCleanup(cursor.close)
+        return self.env(cr=cursor)
+
+    def _forget_the_person(self, buyer):
+        # Core makes a contact for every employee and leaves it behind.
+        contact = buyer.work_contact_id
+        self.assertTrue(contact)
+        buyer.unlink()
+        contact.unlink()
+        self.assertFalse(contact.exists())
+
+
+class VendingMoneyCase(TransactionCase):
+    """A machine that counts in 0.05, a buyer with a card and an operator.
+
+    All of a company of their own that keeps its money in euro, so a count of
+    lines or an amount in a message never depends on the database.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        take_everyone_off_auto_refill(cls.env)
+        cls.euro = cls.env.ref("base.EUR")
+        cls.euro.active = True
+        cls.company = cls.env["res.company"].create(
+            {"name": "Vending Money", "currency_id": cls.euro.id}
+        )
+        cls.env.user.company_ids += cls.company
+        cls.env = cls.env(
+            context=dict(
+                cls.env.context, allowed_company_ids=cls.company.ids, lang="en_US"
+            )
+        )
+        cls.machine = cls._a_machine("558801")
+        cls.module = cls.machine.webstack_id
+        cls.buyer = cls._a_buyer("Money Buyer", "5588000001")
+        # The person who works with the money has no more rights than that.
+        cls.operator = new_test_user(
+            cls.env,
+            login="vending_money_operator",
+            groups="base.group_user,hr.group_hr_user,"
+            "hr_rfid.hr_rfid_group_officer,hr_rfid_vending.group_operator",
+            company_id=cls.company.id,
+            company_ids=[(6, 0, cls.company.ids)],
+        )
+
+    @classmethod
+    def _a_machine(cls, serial):
+        machine = create_controller(cls.env, serial, 1, name="Machine %s" % serial)
+        machine.hw_version = "16"
+        machine.io_table_lines = 20
+        machine.with_context(from_controller=True).io_table = IO_TABLE_SCALE_FACTOR_5
+        cls.env["hr.rfid.reader"].create(
+            {
+                "name": serial,
+                "number": 1,
+                "reader_type": "0",
+                "controller_id": machine.id,
+            }
+        )
+        return machine
+
+    @classmethod
+    def _a_buyer(cls, name, card_number, **values):
+        buyer = cls.env["hr.employee"].create(
+            {"name": name, "company_id": cls.company.id, "tz": "Europe/Sofia", **values}
+        )
+        cls.env["hr.rfid.card"].create(
+            {
+                "number": card_number,
+                "card_input_type": "w34",
+                "employee_id": buyer.id,
+                "company_id": cls.company.id,
+            }
+        )
+        return buyer
+
+    @classmethod
+    def _a_product(cls, name, price):
+        return cls.env["product.template"].create(
+            {"name": name, "list_price": price, "company_id": cls.company.id}
+        )
+
+    def _slots(self, *products, machine=None):
+        """Put these products in the first slots of the machine."""
+        rows = (
+            self.env["hr.rfid.ctrl.vending.row"]
+            .search([("controller_id", "=", (machine or self.machine).id)])
+            .sorted("row_num")
+        )
+        for number, product in enumerate(products):
+            rows[number // 4]["item%d" % (number % 4 + 1)] = product
+        return rows
+
+    def _on_sale(self, *products, machine=None):
+        """The products are in the slots and their prices are in the machine."""
+        self._slots(*products, machine=machine)
+        self._settings(machine=machine).save_settings()
+        self._machine_answers(machine=machine)
+
+    def _machine_answers(self, machine=None, error=0, table=None, only=None):
+        """The machine answers what waits for it about its price table.
+
+        :param error: it refuses with this code
+        :param table: what it says when its table is read
+        :param only: answer about this row alone and leave the others waiting
+        """
+        machine = machine or self.machine
+        waiting = (
+            self.env["hr.rfid.command"]
+            .sudo()
+            .search(
+                [
+                    ("controller_id", "=", machine.id),
+                    ("cmd", "in", ("D9", "F9")),
+                    # A report of the machine is answered with the next command.
+                    ("status", "in", ("Wait", "Process")),
+                ],
+                order="id",
+            )
+        )
+        if only:
+            waiting = waiting.filtered(lambda c: int(c.cmd_data[:2], 16) == only)
+        self.assertTrue(waiting, "nothing was sent to the machine")
+        for command in waiting:
+            command.send_command(200)
+            data = ""
+            if command.cmd == "F9":
+                row = int(command.cmd_data[:2], 16)
+                data = table[(row - 1) * 16 : row * 16] if row else table
+            machine.webstack_id.sudo().parse_response(
+                {
+                    "response": {
+                        "id": machine.ctrl_id,
+                        "c": command.cmd,
+                        "e": error,
+                        "d": data,
+                    }
+                },
+                direct_cmd=True,
+                command=command,
+            )
+
+    def _settings(self, machine=None, user=None, **values):
+        """The Prices window of the machine, opened by this person."""
+        return (
+            self.env["hr.rfid.ctrl.vending.settings"]
+            .with_user(user or self.operator)
+            .with_context(active_ids=(machine or self.machine).ids)
+            .create(values)
+        )
+
+    def _report(self, event_n, data, card=None, machine=None):
+        """What the machine reports, each time from the next place in its memory."""
+        machine = machine or self.machine
+        self._place = getattr(self, "_place", 0) + 1
+        return machine.webstack_id.sudo()._hw_parse_event(
+            a_report(
+                machine,
+                event_n,
+                data,
+                card or self.buyer.hr_rfid_card_ids.number,
+                self._place,
+            )
+        )
+
+    def _buy(self, slot, units, **report):
+        """A finished sale, and its event."""
+        self._report(47, VendingFlowMixin._sale_dt(slot, units), **report)
+        return self.env["hr.rfid.vending.event"].search(
+            [
+                ("controller_id", "=", (report.get("machine") or self.machine).id),
+                ("event_action", "=", "47"),
+            ],
+            order="id desc",
+            limit=1,
+        )
+
+    def _give_back(self, sale, user=None):
+        """Reverse on the sale's form, pressed by the operator."""
+        return (
+            self.env["hr.rfid.vending.event.reverse"]
+            .with_user(user or self.operator)
+            .with_context(active_id=sale.id)
+            .create({"reason": "The item stayed in the machine"})
+            .action_reverse()
+        )
+
+    def _balances(self, company, personal, buyer=None, **settings):
+        """What the buyer starts with."""
+        (buyer or self.buyer).write(
+            {
+                "hr_rfid_vending_balance": company,
+                "hr_rfid_vending_recharge_balance": personal,
+                **settings,
+            }
+        )
+
+    def _assert_balances(self, company, personal, buyer=None):
+        buyer = buyer or self.buyer
+        buyer.invalidate_recordset()
+        self.assertAlmostEqual(
+            buyer.hr_rfid_vending_balance, company, 2, "company balance"
+        )
+        self.assertAlmostEqual(
+            buyer.hr_rfid_vending_recharge_balance, personal, 2, "personal balance"
+        )
+
+    def _lines(self, buyer=None):
+        """The history of the buyer, the oldest first."""
+        return self.env["hr.rfid.vending.balance.history"].search(
+            [("employee_id", "=", (buyer or self.buyer).id)], order="id"
+        )
+
+    def _assert_line(self, line, change, personal, result):
+        """One line: the whole change, its personal part, the company balance after it."""
+        self.assertAlmostEqual(line.balance_change, change, 2, "change")
+        self.assertAlmostEqual(line.recharge_balance_change, personal, 2, "personal")
+        self.assertAlmostEqual(line.balance_result, result, 2, "company balance after")
+        self.assertTrue(line.balance_parts_known)

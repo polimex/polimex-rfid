@@ -2,7 +2,10 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 """Websocket ingress tests: ir.websocket hook -> _ws_dispatch -> the SAME
 hardware parse core as the HTTP route (package A stage 3 of
-docs/odoo-bus/ODOO_BUS_ODOO_PLAN.md; wire contract ODOO_BUS_PROTOCOL_SPEC.md)."""
+docs/odoo-bus/ODOO_BUS_ODOO_PLAN.md; wire contract ODOO_BUS_PROTOCOL_SPEC.md).
+
+How a module proves who it is belongs to polimex_ws; here is what access control
+does with it."""
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -17,6 +20,11 @@ from odoo.addons.hr_rfid.models.hr_rfid_webstack_ws import (
 )
 from odoo.addons.hr_rfid.models.hr_rfid_ws_dedup import WS_DEDUP_RETENTION_DAYS
 from odoo.addons.hr_rfid.tests.common import RFIDAppCase
+from odoo.addons.hr_rfid.tests.ws_common import RealTimeModule
+from odoo.addons.hr_rfid.tests.test_the_date_of_a_report_is_read_as_written import (
+    MONTH_FIRST,
+    _a_recent_day,
+)
 
 import logging
 
@@ -33,32 +41,30 @@ class TestWsDispatch(RFIDAppCase):
     def _ws(self):
         return self.test_webstack_10_3_id
 
-    def setUp(self):
-        super().setUp()
-        # Unit tests exercise the parse / provision / auth-gating flow, not the
-        # HMAC crypto itself (that is bench-verified, INTEROP 2026-07-14).
-        # Clearing FW_SECRET takes the skip-HMAC path so a hello without a
-        # signature is accepted for an already-keyed module.
-        self.env['ir.config_parameter'].sudo().set_param(
-            'hr_rfid.ws_fw_secret', '')
-
     def _enable(self):
+        """Real time is on, the key of the module is approved and it is connected.
+        When it was heard last is forgotten, so that a test sees what its own
+        message does."""
         ws = self._ws()
-        ws.action_ws_enable()
+        self.module = RealTimeModule.live(ws)
+        ws.sudo().ws_last_seen = False
         return ws
 
-    def _msg(self, mtype, ws=None, k=None, v=WS_PROTO_VERSION, **payload):
-        ws = ws or self._ws()
-        # proto 3: `k` is the module key (server_push_key), the channel
-        # credential; defaults to the record's key when the test does not
-        # override it with a bad value.
-        data = {'v': v, 's': ws.serial, 'k': k or ws.sudo().key, 't': mtype}
-        data.update(payload)
-        return data
+    def _say(self, mtype, **payload):
+        """A message of the module; its answers are in ``self.module.heard``."""
+        self.module.say(mtype, **payload)
+
+    def _ack(self):
+        """What the last batch of events was answered."""
+        (payload,) = self.module.told('hr_rfid.ev_ack')
+        return payload
 
     def _dispatch(self, data):
-        # through the real entry point (the ir.websocket extension)
+        """Past the module's own ears, where a test listens by itself."""
         self.env['ir.websocket']._serve_ir_websocket('hr_rfid', data)
+
+    def _wrong_heartbeat(self):
+        self._dispatch({**self.module.frame('hb'), 'sig': '0' * 16})
 
     def _known_controller(self, ws, **hello):
         """Controller 5 on the module's line, already described.
@@ -68,10 +74,27 @@ class TestWsDispatch(RFIDAppCase):
         (test_ev_from_a_controller_not_yet_described_is_kept) - the tests
         that are about processing an event need one that has.
         """
-        with patch.object(type(self.env['bus.bus']), '_sendone'):
-            self._dispatch(self._msg('hello', ctrl=[5], **hello))
+        self._say('hello', ctrl=[5], **hello)
         ctrl = ws.controllers.filtered(lambda c: c.ctrl_id == 5)
         ctrl.hw_version = '11'
+        return ctrl
+
+    def _controller_with_two_readers(self, ws):
+        """Controller 5 of the module, described by its own answer to F0."""
+        self._say('hello', fw='2.01', ctrl=[5])
+        ctrl = ws.controllers.filtered(lambda c: c.ctrl_id == 5)
+        self.assertTrue(ctrl)
+        # the hello provisioning queued an F0 (read info) command; deliver
+        # its response over the WS rsp path (same parse_response core)
+        cmd = self.env['hr.rfid.command'].sudo().search(
+            [('webstack_id', '=', ws.id), ('controller_id', '=', ctrl.id),
+             ('cmd', '=', 'F0')], limit=1)
+        self.assertTrue(cmd, 'hello provisioning queues the F0 read')
+        cmd.status = 'Process'
+        self._say('rsp', cid=cmd.id,
+                  r={'id': 5, 'c': 'F0', 'e': 0, 'd': F0_ICON110})
+        self.assertEqual(cmd.status, 'Success', 'rsp closes the command')
+        self.assertEqual(ctrl.readers, 2, 'F0 parsed: iCON110 has 2 readers')
         return ctrl
 
     def _event_dict(self, ctrl_id=5, bos=1, card=None, event_n=4, reader=1):
@@ -90,103 +113,81 @@ class TestWsDispatch(RFIDAppCase):
 
     def test_bad_key_is_refused_with_nack(self):
         ws = self._enable()
-        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
-            self._dispatch(self._msg('hello', k='f' * 32))
-        # A wrong key never touches presence or processing...
-        self.assertFalse(ws.ws_last_seen, 'auth failure must not touch presence')
-        # ...but a hello gets an explicit auth nack (ok:false) so the device
-        # falls back to HTTP instead of sitting deaf-mute (SPEC §9.2, v1.1).
-        acks = [c for c in sendone.call_args_list
-                if c.args[1] == 'hr_rfid.hello_ack']
-        self.assertEqual(len(acks), 1, 'a refused hello is nacked')
-        self.assertFalse(acks[0].args[2]['ok'])
-        self.assertEqual(acks[0].args[2]['err'], 'auth')
+        stranger = RealTimeModule(self.env, ws.serial)
+        answer, commands = stranger.arrive()
+        # It never touches presence or processing...
+        self.assertFalse(ws.ws_last_seen, 'a stranger must not touch presence')
+        self.assertFalse(commands)
+        # ...but a hello gets an explicit refusal so the device falls back to
+        # HTTP instead of sitting deaf-mute (SPEC §9.2).
+        self.assertFalse(answer['ok'])
+        self.assertEqual(answer['err'], 'auth')
 
-    def test_keyless_device_presenting_0000_is_refused(self):
-        """A keyless (never-provisioned / re-keyed) module presenting the insecure
-        '0000' is NOT adopted and is refused - it needs a real generated key."""
+    def test_the_short_key_of_a_hello_changes_nothing(self):
+        """It only names the channel for a refusal. The one the module shows over
+        HTTP is not replaced from here, whatever it is."""
+        for short in ('REAL', '0000', False):
+            with self.subTest(short=short):
+                ws = self._enable()
+                ws.sudo().key = short
+                self.module.label = 'BEEF'
+                answer, _commands = self.module.arrive()
+                self.assertTrue(answer['ok'])
+                self.assertEqual(ws.sudo().key, short)
+
+    def test_a_message_heard_twice_is_handled_once(self):
+        """Who listens on the line can repeat what the module said, signature and
+        all. It changes nothing the second time."""
         ws = self._enable()
-        ws.action_ws_rekey()   # clear the key -> keyless
-        with patch.object(type(self.env['bus.bus']), '_sendone'):
-            self._dispatch(self._msg('hello', k='0000'))
-        self.assertFalse(ws.sudo().key, 'keyless + 0000 -> not adopted, stays keyless')
-        self.assertFalse(ws.sudo().ws_last_seen,
-                         'a refused unprovisioned hello does not touch presence')
+        heartbeat = self.module.frame('hb', ctrl=[9])
+        self._dispatch(dict(heartbeat))
+        self.assertEqual(ws.controllers.mapped('ctrl_id'), [9])
+        ws.controllers.unlink()
+        ws.sudo().ws_last_seen = False
+        self._dispatch(dict(heartbeat))
+        self.assertFalse(ws.controllers)
+        self.assertFalse(ws.ws_last_seen)
 
-    def test_heal_0000_to_real_key_adopts_onto_same_endpoint(self):
-        """G1 heal: a module stored with the insecure '0000' presents a new
-        NON-zero key with a VALID HMAC -> the key is adopted (healed) onto the
-        SAME endpoint, the serial mapping + advancing watermark are preserved, and
-        needs-provisioning clears. Enables the firmware auto-heal with no per-device
-        cloud step."""
-        import hashlib
-        import hmac as _hmac
-        ws = self._enable()                      # key='0000' (fixture)
-        ws.sudo().ws_last_n = 100
-        endpoint_before = ws.sudo().endpoint_id
-        secret = 'unit-fw-secret'
-        self.env['ir.config_parameter'].sudo().set_param(
-            'hr_rfid.ws_fw_secret', secret)
-        new_key, n = 'A85F', 200
-        auth = _hmac.new(
-            secret.encode(),
-            ('%s|%s|%s' % (ws.serial, new_key, n)).encode(),
-            hashlib.sha256).hexdigest()
-        with patch.object(type(self.env['bus.bus']), '_sendone'):
-            self._dispatch(self._msg('hello', k=new_key, n=n, auth=auth))
-        ws.invalidate_recordset()
-        self.assertEqual(ws.sudo().key, new_key,
-                         'the insecure 0000 was healed to the new real key')
-        self.assertEqual(ws.sudo().endpoint_id, endpoint_before,
-                         'healed onto the SAME endpoint (mapping preserved)')
-        self.assertEqual(ws.sudo().ws_last_n, n, 'anti-replay watermark advanced')
-        self.assertFalse(ws.sudo().ws_needs_provisioning,
-                         'a real key clears needs-provisioning')
+    def test_a_hello_heard_twice_opens_no_second_connection(self):
+        self._enable()
+        hello = self.module.hello_frame()
+        self.module.serve(dict(hello))
+        self.assertTrue(self.module.answer_to_hello()['ok'])
+        session = self.module.session
+        self.module.serve(dict(hello))
+        self.assertFalse(self.module.answer_to_hello()['ok'])
+        self.assertEqual(self.module.session, session)
 
-    def test_real_key_is_never_overridden_by_a_different_key(self):
-        """A device with a REAL (non-0000) key is NOT healable: a different key,
-        even HMAC-valid, is refused (only the insecure 0000 placeholder is soft)."""
-        import hashlib
-        import hmac as _hmac
+    def test_a_message_without_a_signature_is_not_handled(self):
+        """With the right serial number and the right short key, as a module of
+        before the signatures sent it."""
         ws = self._enable()
-        ws.sudo().key = 'REAL'
-        ws.sudo().ws_last_n = 100
-        secret = 'unit-fw-secret'
-        self.env['ir.config_parameter'].sudo().set_param(
-            'hr_rfid.ws_fw_secret', secret)
-        other, n = 'BEEF', 200
-        auth = _hmac.new(
-            secret.encode(), ('%s|%s|%s' % (ws.serial, other, n)).encode(),
-            hashlib.sha256).hexdigest()
-        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
-            self._dispatch(self._msg('hello', k=other, n=n, auth=auth))
-        self.assertEqual(ws.sudo().key, 'REAL', 'a real key is never overridden')
-        acks = [c for c in sendone.call_args_list
-                if c.args[1] == 'hr_rfid.hello_ack']
-        self.assertTrue(acks and not acks[0].args[2]['ok'],
-                        'the mismatched hello on a real key is refused')
+        for said in ({'t': 'hello', 'ctrl': [7]}, {'t': 'hb', 'ctrl': [7]},
+                     {'t': 'ev', 'bid': 1, 'ev': [self._event_dict()]}):
+            with self.subTest(said=said['t']):
+                self._dispatch({'v': WS_PROTO_VERSION, 's': ws.serial,
+                                'k': ws.sudo().key, **said})
+                self.assertFalse(ws.controllers)
+                self.assertFalse(ws.ws_last_seen)
 
     def test_auth_flood_raises_one_system_event(self):
         ws = self._enable()
         Sys = self.env['hr.rfid.event.system']
         before = Sys.search_count([('webstack_id', '=', ws.id)])
         for _i in range(WS_AUTH_FAIL_THRESHOLD + 3):
-            self._dispatch(self._msg('hb', k='f' * 32))
+            self._wrong_heartbeat()
         after = Sys.search_count([('webstack_id', '=', ws.id)])
         self.assertEqual(after - before, 1,
                          'exactly ONE system event at the flood threshold')
 
     def test_disabled_module_is_refused_with_nack(self):
-        ws = self._ws()  # never enabled -> ws_enabled is False
-        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
-            self._dispatch(self._msg('hello'))
+        ws = self._enable()
+        ws.sudo().ws_enabled = False
+        answer, _commands = self.module.arrive()
         self.assertFalse(ws.ws_last_seen, 'a disabled module is not processed')
         # A disabled module refuses the hello (ok:false) so the device parks
         # on HTTP rather than staying on a dead real-time socket.
-        acks = [c for c in sendone.call_args_list
-                if c.args[1] == 'hr_rfid.hello_ack']
-        self.assertEqual(len(acks), 1)
-        self.assertFalse(acks[0].args[2]['ok'])
+        self.assertFalse(answer['ok'])
 
     def test_a_switched_off_module_with_its_own_key_is_not_a_wrong_key(self):
         """An archived module, or one whose channel is off, keeps sending with
@@ -198,7 +199,7 @@ class TestWsDispatch(RFIDAppCase):
         for switch_off in ({'active': False}, {'ws_enabled': False}):
             ws.sudo().write(dict(switch_off))
             for _i in range(WS_AUTH_FAIL_THRESHOLD + 3):
-                self._dispatch(self._msg('hb'))
+                self._say('hb')
             self.assertFalse(ws.ws_last_seen, 'a switched-off module is not processed')
             self.assertFalse(ws.sudo().ws_auth_fail_count, 'nothing counted as a wrong key')
             ws.sudo().write({'active': True, 'ws_enabled': True})
@@ -206,8 +207,8 @@ class TestWsDispatch(RFIDAppCase):
                          'no "wrong key" warning for a right key')
 
     def test_unknown_serial_is_safe(self):
-        self._dispatch({'v': 3, 's': '999999', 'k': 'a' * 32, 't': 'hello'})
-        # nothing to assert beyond "no exception, no records"
+        answer, _commands = RealTimeModule(self.env, '999999').arrive()
+        self.assertFalse(answer['ok'])
         self.assertFalse(self.env['hr.rfid.webstack'].search(
             [('serial', '=', '999999')]))
 
@@ -215,38 +216,38 @@ class TestWsDispatch(RFIDAppCase):
     # hello / hb
     # ------------------------------------------------------------------
 
+    def test_a_module_that_came_in_real_time_refuses_nothing(self):
+        ws = self._enable()
+        ws.ws_refused = 'host'
+        self._say('hello', fw='2.01')
+        self.assertFalse(ws.ws_refused)
+
     def test_hello_acks_and_updates(self):
         ws = self._enable()
-        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
-            self._dispatch(self._msg('hello', fw='2.01', ctrl=[7]))
+        self._say('hello', fw='2.01', ctrl=[7])
         self.assertTrue(ws.ws_last_seen)
         self.assertEqual(ws.sudo().version, '2.01')
         self.assertEqual(ws.ws_proto, WS_PROTO_VERSION)
         self.assertFalse(ws.ws_provision_pending)
         self.assertTrue(ws.controllers.filtered(lambda c: c.ctrl_id == 7),
                         'hello ctrl list pre-provisions controllers')
-        acks = [c for c in sendone.call_args_list
-                if c.args[1] == 'hr_rfid.hello_ack']
-        self.assertEqual(len(acks), 1)
-        payload = acks[0].args[2]
+        payload = self.module.answer_to_hello()
         self.assertTrue(payload['ok'])
         self.assertEqual(payload['proto'], WS_PROTO_VERSION)
         self.assertGreater(payload['hb_interval'], 0)
-        self.assertIn('rl', payload)
 
     def test_hello_proto_mismatch(self):
         ws = self._enable()
-        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
-            self._dispatch(self._msg('hello', v=99))
-        channel, mtype, payload = sendone.call_args.args
+        ((_channel, mtype, payload),) = self.module.serve_raw(
+            self.module.hello_frame(v=99))
         self.assertEqual(mtype, 'hr_rfid.hello_ack')
         self.assertFalse(payload['ok'])
-        self.assertEqual(payload['err'], 'proto')
-        self.assertTrue(ws.ws_last_seen, 'valid token still updates presence')
+        self.assertEqual((payload['err'], payload['proto']), ('proto', WS_PROTO_VERSION))
+        self.assertFalse(ws.ws_last_seen, 'nobody has proved to be the module')
 
     def test_hb_provisions_controllers(self):
         ws = self._enable()
-        self._dispatch(self._msg('hb', n=5, ctrl=[9]))
+        self._say('hb', ctrl=[9])
         self.assertTrue(ws.controllers.filtered(lambda c: c.ctrl_id == 9))
         self.assertTrue(ws.ws_online)
 
@@ -262,15 +263,11 @@ class TestWsDispatch(RFIDAppCase):
         ws = self._enable()
         Sys = self.env['hr.rfid.event.system']
         before = Sys.search_count([('webstack_id', '=', ws.id)])
-        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
-            self._dispatch(self._msg('ev', bid=101, ev=[self._event_dict()]))
+        self._say('ev', bid=101, ev=[self._event_dict()])
         self.assertTrue(ws.controllers.filtered(lambda c: c.ctrl_id == 5),
                         'the unknown controller is auto-provisioned')
         self.assertEqual(Sys.search_count([('webstack_id', '=', ws.id)]), before)
-        acks = [c for c in sendone.call_args_list
-                if c.args[1] == 'hr_rfid.ev_ack']
-        self.assertEqual(len(acks), 1)
-        payload = acks[0].args[2]
+        payload = self._ack()
         self.assertEqual(payload['bid'], 101)
         self.assertEqual(payload['res'], [{'i': 0, 'ok': False, 'dup': False}],
                          'not consumed - the device must re-send it')
@@ -284,12 +281,10 @@ class TestWsDispatch(RFIDAppCase):
         self._known_controller(ws)
         Sys = self.env['hr.rfid.event.system']
         before = Sys.search_count([('webstack_id', '=', ws.id)])
-        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
-            self._dispatch(self._msg('ev', bid=102, ev=[self._event_dict()]))
+        self._say('ev', bid=102, ev=[self._event_dict()])
         self.assertGreater(Sys.search_count([('webstack_id', '=', ws.id)]),
                            before, 'processed by the same core as HTTP')
-        payload = [c for c in sendone.call_args_list
-                   if c.args[1] == 'hr_rfid.ev_ack'][-1].args[2]
+        payload = self._ack()
         self.assertEqual(payload['bid'], 102)
         self.assertEqual(payload['res'], [{'i': 0, 'ok': True, 'dup': False}])
 
@@ -299,22 +294,17 @@ class TestWsDispatch(RFIDAppCase):
         Once that question went unanswered, the events are consumed again,
         so one silent controller does not hold the device's queue."""
         ws = self._enable()
-        with patch.object(type(self.env['bus.bus']), '_sendone'):
-            self._dispatch(self._msg('hello', ctrl=[5]))
-        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
-            self._dispatch(self._msg('ev', bid=103, ev=[self._event_dict()]))
-        payload = [c for c in sendone.call_args_list
-                   if c.args[1] == 'hr_rfid.ev_ack'][-1].args[2]
+        self._say('hello', ctrl=[5])
+        self._say('ev', bid=103, ev=[self._event_dict()])
+        payload = self._ack()
         self.assertEqual(payload['res'], [{'i': 0, 'ok': False, 'dup': False}],
                          'kept by the device')
 
         self.env['hr.rfid.command'].sudo().search([
             ('webstack_id', '=', ws.id), ('cmd', '=', 'F0'),
             ('status', 'in', ('Wait', 'Process'))])._close_unanswered()
-        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
-            self._dispatch(self._msg('ev', bid=104, ev=[self._event_dict()]))
-        payload = [c for c in sendone.call_args_list
-                   if c.args[1] == 'hr_rfid.ev_ack'][-1].args[2]
+        self._say('ev', bid=104, ev=[self._event_dict()])
+        payload = self._ack()
         self.assertEqual(payload['res'], [{'i': 0, 'ok': True, 'dup': False}],
                          'not held back for ever')
 
@@ -322,16 +312,14 @@ class TestWsDispatch(RFIDAppCase):
         ws = self._enable()
         self._known_controller(ws)
         event = self._event_dict(bos=2)
-        with patch.object(type(self.env['bus.bus']), '_sendone'):
-            self._dispatch(self._msg('ev', bid=201, ev=[event]))
+        self._say('ev', bid=201, ev=[event])
         Sys = self.env['hr.rfid.event.system']
         count_after_first = Sys.search_count([('webstack_id', '=', ws.id)])
-        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
-            self._dispatch(self._msg('ev', bid=201, ev=[event]))
+        self._say('ev', bid=201, ev=[event])
         self.assertEqual(
             Sys.search_count([('webstack_id', '=', ws.id)]), count_after_first,
             'a re-sent batch must not create duplicate records')
-        payload = sendone.call_args_list[-1].args[2]
+        payload = self._ack()
         self.assertEqual(payload['res'], [{'i': 0, 'ok': True, 'dup': True}])
 
     def test_two_events_in_one_second_at_one_place_are_both_kept(self):
@@ -341,11 +329,9 @@ class TestWsDispatch(RFIDAppCase):
         them apart - only a true repeat is left out."""
         ws = self._enable()
         self._known_controller(ws)
-        with patch.object(type(self.env['bus.bus']), '_sendone'):
-            self._dispatch(self._msg('ev', bid=211, ev=[self._event_dict(bos=1, reader=1)]))
-        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
-            self._dispatch(self._msg('ev', bid=212, ev=[self._event_dict(bos=1, reader=2)]))
-        payload = sendone.call_args_list[-1].args[2]
+        self._say('ev', bid=211, ev=[self._event_dict(bos=1, reader=1)])
+        self._say('ev', bid=212, ev=[self._event_dict(bos=1, reader=2)])
+        payload = self._ack()
         self.assertEqual(payload['res'], [{'i': 0, 'ok': True, 'dup': False}],
                          'the second passage is handled, not taken for a repeat')
 
@@ -356,12 +342,11 @@ class TestWsDispatch(RFIDAppCase):
         ws = self._enable()
         Sys = self.env['hr.rfid.event.system']
         before = Sys.search_count([('webstack_id', '=', ws.id)])
-        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
-            with self.assertLogs(
-                    'odoo.addons.hr_rfid.models.hr_rfid_webstack_ws',
-                    level='WARNING'):
-                self._dispatch(self._msg('ev', bid=301, ev=['garbage']))
-        payload = sendone.call_args_list[-1].args[2]
+        with self.assertLogs(
+                'odoo.addons.hr_rfid.models.hr_rfid_webstack_ws',
+                level='WARNING'):
+            self._say('ev', bid=301, ev=['garbage'])
+        payload = self._ack()
         self.assertEqual(payload['res'][0], {'i': 0, 'ok': True, 'dup': False},
                          'malformed is final -> consumed, not re-sent forever')
         self.assertEqual(Sys.search_count([('webstack_id', '=', ws.id)]),
@@ -375,10 +360,8 @@ class TestWsDispatch(RFIDAppCase):
         for bad_id in (0, 255, 999, 'x'):
             ev = self._event_dict(bos=1)
             ev['id'] = bad_id
-            with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
-                self._dispatch(self._msg('ev', bid=310, ev=[ev]))
-            payload = [c for c in sendone.call_args_list
-                       if c.args[1] == 'hr_rfid.ev_ack'][-1].args[2]
+            self._say('ev', bid=310, ev=[ev])
+            payload = self._ack()
             self.assertEqual(payload['res'][0], {'i': 0, 'ok': True, 'dup': False},
                              'bad id %r -> consumed' % bad_id)
         self.assertFalse(
@@ -394,10 +377,8 @@ class TestWsDispatch(RFIDAppCase):
         ev['time'] = '99:99:99'   # unparseable -> BadTimeException in the core
         Sys = self.env['hr.rfid.event.system']
         before = Sys.search_count([('webstack_id', '=', ws.id)])
-        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
-            self._dispatch(self._msg('ev', bid=320, ev=[ev]))
-        payload = [c for c in sendone.call_args_list
-                   if c.args[1] == 'hr_rfid.ev_ack'][-1].args[2]
+        self._say('ev', bid=320, ev=[ev])
+        payload = self._ack()
         self.assertTrue(payload['res'][0]['ok'], 'bad time -> consume like HTTP 200')
         self.assertEqual(Sys.search_count([('webstack_id', '=', ws.id)]),
                          before + 1)
@@ -408,8 +389,7 @@ class TestWsDispatch(RFIDAppCase):
         the bus frame loop (1011 close + ERROR log). It is logged as a
         warning + system event, and _ws_dispatch returns normally (F2)."""
         ws = self._enable()
-        with patch.object(type(self.env['bus.bus']), '_sendone'):
-            self._dispatch(self._msg('hello', ctrl=[5]))
+        self._say('hello', ctrl=[5])
         Sys = self.env['hr.rfid.event.system']
         before = Sys.search_count([('webstack_id', '=', ws.id)])
         with self.assertLogs(
@@ -419,7 +399,7 @@ class TestWsDispatch(RFIDAppCase):
                 'odoo.addons.polimex_ws.models.ws_mixin',
                 level='WARNING'):
             # missing 'c' -> KeyError inside parse_response; must NOT raise out
-            self._dispatch(self._msg('rsp', cid=0, r={'id': 5, 'e': 0}))
+            self._say('rsp', cid=0, r={'id': 5, 'e': 0})
         self.assertEqual(Sys.search_count([('webstack_id', '=', ws.id)]),
                          before + 1, 'malformed message -> one system event')
 
@@ -435,8 +415,7 @@ class TestWsDispatch(RFIDAppCase):
         (odoo/service/model.py, retrying), so the clash has to come out of the
         dispatch: it is not a message the device got wrong."""
         ws = self._enable()
-        with patch.object(type(self.env['bus.bus']), '_sendone'):
-            self._dispatch(self._msg('hello', ctrl=[5]))
+        self._say('hello', ctrl=[5])
         Sys = self.env['hr.rfid.event.system']
         before = Sys.search_count([('webstack_id', '=', ws.id)])
         # Not assertRaises: Odoo's opens a savepoint of its own, which would
@@ -445,7 +424,7 @@ class TestWsDispatch(RFIDAppCase):
         came_out = False
         with patch.object(type(self.env.cr), 'flush', side_effect=self._clash()):
             try:
-                self._dispatch(self._msg('hb'))
+                self._say('hb')
             except pg_errors.SerializationFailure:
                 came_out = True
         self.assertTrue(came_out, 'the clash stayed inside the dispatch')
@@ -456,8 +435,7 @@ class TestWsDispatch(RFIDAppCase):
     def test_a_clash_inside_a_handler_is_left_to_odoo_to_replay(self):
         """The same clash met later, while the handler itself writes."""
         ws = self._enable()
-        with patch.object(type(self.env['bus.bus']), '_sendone'):
-            self._dispatch(self._msg('hello', ctrl=[5]))
+        self._say('hello', ctrl=[5])
 
         def clashing(_self, _data):
             raise self._clash()
@@ -466,7 +444,7 @@ class TestWsDispatch(RFIDAppCase):
             patch.object(type(ws), '_ws_on_hb', clashing, create=False),
             self.assertRaises(pg_errors.SerializationFailure),
         ):
-            self._dispatch(self._msg('hb'))
+            self._say('hb')
 
     def test_a_clash_while_an_event_is_read_is_left_to_odoo_to_replay(self):
         """NEGATIVE: a clash is not "an event that could not be read". The
@@ -483,7 +461,7 @@ class TestWsDispatch(RFIDAppCase):
             patch.object(type(self.env['bus.bus']), '_sendone') as sendone,
         ):
             try:
-                self._dispatch(self._msg('ev', bid=1, ev=[self._event_dict()]))
+                self._dispatch(self.module.frame('ev', bid=1, ev=[self._event_dict()]))
             except pg_errors.SerializationFailure:
                 came_out = True
         self.assertTrue(came_out, 'the clash stayed inside the batch')
@@ -507,7 +485,7 @@ class TestWsDispatch(RFIDAppCase):
             patch.object(type(self.env['bus.bus']), '_sendone') as sendone,
             self.assertRaises(pg_errors.SerializationFailure),
         ):
-            self._dispatch(self._msg('ev', bid=1, ev=[self._event_dict()]))
+            self._dispatch(self.module.frame('ev', bid=1, ev=[self._event_dict()]))
         self.assertFalse(
             [call for call in sendone.call_args_list
              if call.args[1] == 'hr_rfid.ev_ack'])
@@ -526,13 +504,9 @@ class TestWsDispatch(RFIDAppCase):
             return handle(webstack, post_data)
 
         event = self._event_dict()
-        with (
-            patch.object(webstack_class, '_hw_parse_event', refuse_the_first),
-            patch.object(type(self.env['bus.bus']), '_sendone') as sendone,
-        ):
-            self._dispatch(self._msg('ev', bid=1, ev=[event, dict(event)]))
-        payload = [c for c in sendone.call_args_list
-                   if c.args[1] == 'hr_rfid.ev_ack'][-1].args[2]
+        with patch.object(webstack_class, '_hw_parse_event', refuse_the_first):
+            self._say('ev', bid=1, ev=[event, dict(event)])
+        payload = self._ack()
         self.assertEqual(len(calls), 2)
         self.assertEqual(payload['res'], [
             {'i': 0, 'ok': False, 'dup': False},
@@ -547,17 +521,16 @@ class TestWsDispatch(RFIDAppCase):
         def clashing(_self):
             raise self._clash()
 
-        for message in (
-            self._msg('ev', bid=1, ev=[self._event_dict(ctrl_id=9)]),
-            self._msg('hello', ctrl=[9]),
+        for kind, said in (
+            ('ev', {'bid': 1, 'ev': [self._event_dict(ctrl_id=9)]}),
+            ('hello', {'ctrl': [9]}),
         ):
             with (
-                self.subTest(message=message['t']),
+                self.subTest(message=kind),
                 patch.object(type(ws), '_hold_while_a_controller_is_added', clashing),
-                patch.object(type(self.env['bus.bus']), '_sendone'),
                 self.assertRaises(pg_errors.SerializationFailure),
             ):
-                self._dispatch(message)
+                self._say(kind, **said)
 
     def test_auth_fail_writes_are_bounded(self):
         """Bad-token frames increment the counter only up to the threshold
@@ -565,7 +538,7 @@ class TestWsDispatch(RFIDAppCase):
         window do NOT keep writing the row."""
         ws = self._enable()
         for _i in range(WS_AUTH_FAIL_THRESHOLD + 5):
-            self._dispatch(self._msg('hb', k='f' * 32))
+            self._wrong_heartbeat()
         self.assertEqual(ws.ws_auth_fail_count, WS_AUTH_FAIL_THRESHOLD,
                          'counter is capped at the threshold, not unbounded')
 
@@ -581,12 +554,24 @@ class TestWsDispatch(RFIDAppCase):
         self.assertIn(ws.is_100_1(), (True, False))
         self.assertTrue(ws.time_format, 'time_format compute survived')
         # ... and a real event on that module still processes
-        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
-            self._dispatch(self._msg('ev', bid=330,
-                                     ev=[self._event_dict(ctrl_id=5, bos=1)]))
-        payload = [c for c in sendone.call_args_list
-                   if c.args[1] == 'hr_rfid.ev_ack'][-1].args[2]
+        self._say('ev', bid=330, ev=[self._event_dict(ctrl_id=5, bos=1)])
+        payload = self._ack()
         self.assertEqual(payload['res'][0]['ok'], True)
+
+    def test_the_passages_of_a_100_2_keep_their_day_and_month(self):
+        """A 100.2 writes the month first, as a 100.1 does. Its passage is kept
+        on the day it happened, also before its version is known: read the
+        other way, 3 April became 4 March."""
+        ws = self._enable()
+        self._controller_with_two_readers(ws)
+        ws.sudo().write({'hw_version': '100.2', 'version': False})
+        day = _a_recent_day(lambda d: d.day <= 12 and d.day != d.month)
+        event = self._event_dict(ctrl_id=5, bos=1, event_n=3)
+        event.update(date=day.strftime(MONTH_FIRST), time=day.strftime('%H:%M:%S'))
+        self._say('ev', bid=331, ev=[event])
+        kept = self.env['hr.rfid.event.user'].search(
+            [('door_id.controller_id.webstack_id', '=', ws.id)])
+        self.assertEqual(kept.mapped('event_time'), [ws._utc_of_the_clock(day)])
 
     # ------------------------------------------------------------------
     # Full round-trip: hello -> F0 response over WS -> ev64 inline command
@@ -600,23 +585,7 @@ class TestWsDispatch(RFIDAppCase):
         honoured (SPEC §6.3) - the same controller-timeout delivery the HTTP
         reply uses."""
         ws = self._enable()
-        with patch.object(type(self.env['bus.bus']), '_sendone'):
-            self._dispatch(self._msg('hello', fw='2.01', ctrl=[5]))
-        ctrl = ws.controllers.filtered(lambda c: c.ctrl_id == 5)
-        self.assertTrue(ctrl)
-        # the hello provisioning queued an F0 (read info) command; deliver
-        # its response over the WS rsp path (same parse_response core)
-        cmd = self.env['hr.rfid.command'].sudo().search(
-            [('webstack_id', '=', ws.id), ('controller_id', '=', ctrl.id),
-             ('cmd', '=', 'F0')], limit=1)
-        self.assertTrue(cmd, 'hello provisioning queues the F0 read')
-        cmd.status = 'Process'
-        with patch.object(type(self.env['bus.bus']), '_sendone'):
-            self._dispatch(self._msg('rsp', cid=cmd.id,
-                                     r={'id': 5, 'c': 'F0', 'e': 0,
-                                        'd': F0_ICON110}))
-        self.assertEqual(cmd.status, 'Success', 'rsp closes the command')
-        self.assertEqual(ctrl.readers, 2, 'F0 parsed: iCON110 has 2 readers')
+        ctrl = self._controller_with_two_readers(ws)
         # Drain F0's controller-setup batch and queue ONE known command; a card
         # event must then piggyback it INLINE in the ev_ack (SPEC §6.3).
         self.env['hr.rfid.command'].sudo().search([
@@ -634,10 +603,8 @@ class TestWsDispatch(RFIDAppCase):
         ev = self._event_dict(ctrl_id=5, bos=3, event_n=3)
         ev['date'] = '%02d.%02d.%02d' % (
             self.test_now.month, self.test_now.day, self.test_now.year - 2000)
-        with patch.object(type(self.env['bus.bus']), '_sendone') as sendone:
-            self._dispatch(self._msg('ev', bid=401, ev=[ev]))
-        payload = [c for c in sendone.call_args_list
-                   if c.args[1] == 'hr_rfid.ev_ack'][-1].args[2]
+        self._say('ev', bid=401, ev=[ev])
+        payload = self._ack()
         self.assertIn('cmd', payload,
                       'the queued command rides inline in the ev_ack (SPEC §6.3)')
         self.assertEqual(payload['cmd']['cmd']['id'], 5,

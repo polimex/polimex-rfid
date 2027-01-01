@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <record id="action_clear_contacts" model="ir.actions.server">
             <field name="name">Clear Contacts</field>
             <field name="model_id" ref="hr_rfid.model_hr_rfid_zone"/>
@@ -112,6 +111,11 @@
                                 <field name="name"/>
                             </h1>
                         </div>
+                        <div class="alert alert-warning" role="alert"
+                             invisible="not anti_pass_back or not doors_without_anti_passback">
+                            A hotel controller cannot refuse a second entry. Anti-passback does not work on:
+                            <field name="doors_without_anti_passback" class="oe_inline"/>
+                        </div>
                         <group>
                             <group string="Zone type">
                                 <field name="anti_pass_back"/>
@@ -132,7 +136,7 @@
                             </page>
                             <page string="Permitted employees" name="permitted_employees">
                                 <p class="text-muted">
-                                    Departments and employee tags that are allowed inside this zone. The anti-passback engine rejects card swipes from anyone outside these lists.
+                                    The zone follows only employees of these departments who have one of these tags. An empty list sets no limit. Doors still open for everyone whose access groups allow it.
                                 </p>
                                 <group>
                                     <field name="permitted_department_ids" widget="many2many_tags"/>
@@ -194,5 +198,4 @@
         </record>
 
 
-    </data>
 </odoo>

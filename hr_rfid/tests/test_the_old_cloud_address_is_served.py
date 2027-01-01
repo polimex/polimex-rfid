@@ -38,7 +38,7 @@ class TestTheOldCloudAddressIsServed(ConversationCase):
         return response
 
     def _passage(self, when):
-        local = when + self.old._get_tz_offset()
+        local = self.old._clock_at(when)
         return {
             "event": {
                 "id": 33,

@@ -2,7 +2,7 @@
 id: hr_rfid_leave_block
 title: RFID Access Block on Leave
 module: hr_rfid_leave_block
-module_version: 19.0.1.0.4
+module_version: 19.0.1.0.9
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Suspend RFID cards while an employee is on approved leave
-last_updated: '2026-12-22'
-source_digest: sha256:6a37336ba002206527893280d71386da19e0258857154728c767ed42c9202746
+last_updated: '2027-01-01'
+source_digest: sha256:5e6b7fc7ceec976b496895956ea7ea4b7b46a6aeea323c04424e2f6351de9868
 depends:
 - hr_rfid
 - hr_holidays
@@ -20,9 +20,11 @@ entities:
   primary: hr.rfid.leave.block
   related:
   - hr.leave
+  - hr.rfid.card
 keywords:
 - approved
 - block
+- card
 - cards
 - employee
 - leave
@@ -36,13 +38,23 @@ installable: true
 application: false
 auto_install: false
 counts:
-  models: 2
+  models: 3
   views: 3
   access_rules: 2
   record_rules: 1
   crons: 1
-  images: 0
-images: []
+  images: 2
+images:
+- path: static/description/icon.png
+  sha256: sha256:61377dbf28b1ffd1f0360b2e89f6240d931ddf710fb825bfe25d77e53d2cd317
+  alt: Icon
+  caption_generated_by: noop
+  caption_prompt_version: v1
+- path: static/description/icon.svg
+  sha256: sha256:2067c15c8b6a4ad6427832478706094ca2be243930736d68c09265e864573fb8
+  alt: Icon
+  caption_generated_by: noop
+  caption_prompt_version: v1
 chunking:
   target_tokens: 500
   overlap_tokens: 75
@@ -51,7 +63,7 @@ chunking:
 ---
 
 
-# RFID Access Block on Leave - `hr_rfid_leave_block` v19.0.1.0.4
+# RFID Access Block on Leave - `hr_rfid_leave_block` v19.0.1.0.9
 
 Suspend RFID cards while an employee is on approved leave
 
@@ -63,7 +75,7 @@ Suspend RFID cards while an employee is on approved leave
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_leave_block`
-- **Version**: `19.0.1.0.4`
+- **Version**: `19.0.1.0.9`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -83,7 +95,7 @@ Suspend an employee's RFID cards automatically while their approved time off goe
 
 ##### 🎯 Overview
 
-When an approved time off begins, this module deactivates the employee's currently-active RFID cards so they cannot enter while away; a leave approved ahead of time leaves the person working until it begins. It remembers the exact set of cards it suspended and re-activates only those when access is restored - when the leave ends, or immediately if the leave is refused or cancelled. A card the employee had already disabled before the leave, or added during it, is intentionally left untouched.
+When an approved time off begins, this module deactivates the employee's currently-active RFID cards so they cannot enter while away; a leave approved ahead of time leaves the person working until it begins. It remembers the exact set of cards it suspended and re-activates only those when access is restored - when the leave ends, or immediately if the leave is refused or cancelled. A card reported lost during the leave (**Report Lost** on the card) stays off when the leave ends. A card the employee had already disabled before the leave, or one added during it that works at once, is intentionally left untouched. A card whose *Activate on* comes while the employee is away begins to work when the leave is over.
 
 ##### ✨ Key Features
 
@@ -150,6 +162,9 @@ Python class `HrLeave` in `models/hr_leave.py:10`.  Model.  Inherits: `hr.leave`
 
 - **`write(self, vals)`** - decorators: -
   - calls `super() `write``
+
+### `hr.rfid.card` <a id='model-hr-rfid-card'></a>
+Python class `HrRfidCard` in `models/hr_rfid_card.py:5`.  Model.  Inherits: `hr.rfid.card`.
 
 ### `hr.rfid.leave.block` <a id='model-hr-rfid-leave-block'></a>
 Python class `HrRfidLeaveBlock` in `models/hr_rfid_leave_block.py:14`.  Model.  Description: *RFID Access Block for Leave*.  Default order: `blocked_at desc`.
@@ -264,8 +279,25 @@ Frontend files shipped by this module, by kind.
 
 
 ## Diagrams & Screenshots <a id='images'></a>
+Visual assets shipped with the module.
 
-No images, diagrams or screenshots are shipped with this module.
+<figure id='fig-static-description-icon-png'>
+
+![Icon](static/description/icon.png)
+
+<figcaption>Icon</figcaption>
+</figure>
+
+> Tags: `icon`
+
+<figure id='fig-static-description-icon-svg'>
+
+![Icon](static/description/icon.svg)
+
+<figcaption>Icon</figcaption>
+</figure>
+
+> Tags: `icon`
 
 
 ## FAQ & Troubleshooting <a id='faq'></a>
@@ -276,6 +308,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_leave_block`
-- Source digest: `sha256:6a37336ba002206527893280d71386da19e0258857154728c767ed42c9202746`
-- Generated at: `2026-12-22T17:43:16+00:00`
+- Source digest: `sha256:5e6b7fc7ceec976b496895956ea7ea4b7b46a6aeea323c04424e2f6351de9868`
+- Generated at: `2027-01-01T17:34:19+00:00`
 - Generator: `polimex_module_knowledge`

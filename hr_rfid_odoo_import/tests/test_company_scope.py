@@ -55,6 +55,8 @@ class _FakeSource(BaseImporter):
         self.step_totals = {}
         # The run reports the fields the source refused after every step.
         self.refused_fields = {}
+        self.refused_models = set()
+        self.asked_fields = {}
         self.stopped_early = False
         self.time_is_up = None
         self._data = data
@@ -148,6 +150,7 @@ class TestCompanyScope(TransactionCase):
             'name': 'Alerts Recipient', 'email': 'alerts@example.com',
             'company_id': cls.mine.id,
         })
+        cls.colleague = cls.recipient.copy()
 
     def _importer(self, data, **options):
         opts = {'import_hardware': True}
@@ -231,6 +234,190 @@ class TestCompanyScope(TransactionCase):
             created.zone_id.company_id, self.mine,
             "a notification follows the company of the zone it belongs to",
         )
+
+    def test_a_notification_for_a_card_that_asks_hears_every_card(self):
+        """In the older versions the request of a known card and the one of an
+        unknown card are the same notification, whichever side names it."""
+        notifications = [
+            {'id': source_id, 'zone_id': [1, 'Zone with alerts'],
+             'notification_type': 'email', 'user_event': user_event,
+             'system_event': system_event, 'notify_partner_ids': [55]}
+            for source_id, user_event, system_event in (
+                (7, False, '64'), (8, '64', False), (9, '1', '64'), (10, '1', False))
+        ]
+        base = self._importer({
+            'hr.rfid.zone': [
+                {'id': 1, 'name': 'Zone with alerts', 'company_id': [101, 'A']},
+            ],
+            'hr.rfid.notification': notifications,
+        })
+        base._set_target_id('res.partner', 55, self.recipient.id)
+        ZoneImporter(base).run(None)
+        # Brought a second time, nothing is doubled.
+        ZoneImporter(base).run(None)
+
+        self.assertEqual(
+            [(brought.user_event, brought.system_event) for brought in (
+                self.env['hr.rfid.notification'].browse(
+                    base._get_target_id('hr.rfid.notification', source['id']))
+                for source in notifications)],
+            [('64', '64'), ('64', '64'), ('1', '64'), ('1', False)],
+        )
+        zone = self.env['hr.rfid.zone'].browse(base._get_target_id('hr.rfid.zone', 1))
+        beside = zone.notification_ids.filtered(
+            lambda told: told.user_event == '64' and not told.system_event)
+        self.assertEqual(len(zone.notification_ids), 5)
+        self.assertEqual(len(beside), 1, "the known cards of the third one")
+        self.assertEqual(beside.notify_partner_ids, self.recipient)
+        self.assertEqual(beside.notification_type, 'email')
+
+        # Made by the update of hr_rfid, it bears no mark of the import.
+        self.env['ir.model.data'].search([
+            ('model', '=', beside._name), ('res_id', '=', beside.id)]).unlink()
+        ZoneImporter(base).run(None)
+        self.assertEqual(len(zone.notification_ids), 5)
+
+    def _bring_notifications(self, *told, updated_there=False):
+        """The zone here after a transfer of (id, user, system, partner)."""
+        base = self._importer({
+            'hr.rfid.ctrl': [{'id': 1, 'not_managed': False} if updated_there else {'id': 1}],
+            'hr.rfid.zone': [
+                {'id': 1, 'name': 'Zone with alerts', 'company_id': [101, 'A']},
+            ],
+            'hr.rfid.notification': [
+                {'id': source_id, 'zone_id': [1, 'Zone with alerts'],
+                 'notification_type': 'email', 'user_event': user_event,
+                 'system_event': system_event, 'notify_followers': not partner,
+                 'notify_partner_ids': [partner] if partner else []}
+                for source_id, user_event, system_event, partner in told],
+        })
+        base._set_target_id('res.partner', 55, self.recipient.id)
+        base._set_target_id('res.partner', 56, self.colleague.id)
+        results = ZoneImporter(base).run(None)
+        self.told = next(r for r in results if r['model'] == 'hr.rfid.notification')
+        return self.env['hr.rfid.zone'].browse(base._get_target_id('hr.rfid.zone', 1))
+
+    def _told_of_an_open_door(self, zone):
+        return zone.notification_ids.filtered(lambda told: told.user_event == '16')
+
+    def test_a_refusal_for_anti_passback_was_also_one_for_an_open_door(self):
+        there = ((7, '4', False, 55), (8, '1', False, 55), (9, '4', '30', 56))
+        zone = self._bring_notifications(*there)
+        beside = self._told_of_an_open_door(zone)
+        self.assertEqual(len(beside), 2)
+        self.assertEqual(beside.notify_partner_ids, self.recipient | self.colleague)
+        self.assertFalse(any(beside.mapped('system_event')))
+        self.assertEqual(len(zone.notification_ids), 5)
+        # Brought a second time, nothing is doubled.
+        self._bring_notifications(*there)
+        self.assertEqual(len(zone.notification_ids), 5)
+
+    def test_whoever_is_told_there_now_is_told_of_both(self):
+        zone = self._bring_notifications((7, '4', False, 55))
+        beside = self._told_of_an_open_door(zone)
+        self._bring_notifications((7, '4', False, 56))
+        self.assertEqual(self._told_of_an_open_door(zone), beside)
+        self.assertEqual(beside.notify_partner_ids, self.colleague)
+
+        # Made by the update of hr_rfid, it bears no mark of the transfer.
+        self.env['ir.model.data'].search([
+            ('model', '=', beside._name), ('res_id', '=', beside.id)]).unlink()
+        self._bring_notifications((7, '4', False, 55))
+        self.assertEqual(self._told_of_an_open_door(zone), beside)
+        self.assertEqual(beside.notify_partner_ids, self.recipient)
+
+    def test_what_the_other_system_tells_apart_is_brought_as_it_is(self):
+        zone = self._bring_notifications((7, '4', False, 55), updated_there=True)
+        self.assertFalse(self._told_of_an_open_door(zone))
+
+    def test_the_other_system_was_updated_between_two_transfers(self):
+        """Its update has made the second ones there too, and somebody may have
+        changed whom they tell: what is there is what is here."""
+        first = ((7, '4', False, 55), (9, '1', '64', 55))
+        for people in (55, 56):
+            for marked in (True, False):
+                with self.subTest(people=people, marked=marked):
+                    zone = self._bring_notifications(*first)
+                    zone.notification_ids.filtered(
+                        lambda told: told.user_event == '4').notify_partner_ids = self.recipient
+                    self.assertEqual(len(zone.notification_ids), 4)
+                    if not marked:
+                        self.env['ir.model.data'].search([
+                            ('model', '=', 'hr.rfid.notification'), ('name', 'like', '_beside'),
+                            ('res_id', 'in', zone.notification_ids.ids)]).unlink()
+                    if people == 56 and not marked:
+                        # Nothing tells whose these were: they are left alone.
+                        continue
+                    there = (
+                        (7, '4', False, people), (9, '1', '64', people),
+                        (12, '16', False, people), (13, '64', False, people))
+                    for _again in range(2):
+                        self._bring_notifications(*there, updated_there=True)
+                        told = zone.notification_ids
+                        self.assertEqual(
+                            sorted((one.user_event, one.system_event or '') for one in told),
+                            [('1', '64'), ('16', ''), ('4', ''), ('64', '')])
+                        self.assertEqual(
+                            told.notify_partner_ids,
+                            self.recipient if people == 55 else self.colleague)
+                    zone.notification_ids.unlink()
+
+    def test_what_was_taken_away_there_is_taken_away_here(self):
+        zone = self._bring_notifications((7, False, '64', 55), (8, '4', False, 55))
+        self.assertEqual(len(zone.notification_ids), 3)
+        # The first one tells of something else now.
+        self._bring_notifications((7, False, '64', 55), (8, '1', False, 55))
+        self.assertFalse(self._told_of_an_open_door(zone))
+        self.assertEqual(len(zone.notification_ids), 2)
+        # Told apart there since, and only of the unknown cards.
+        self._bring_notifications((7, False, '64', 55), (8, '1', False, 55), updated_there=True)
+        self.assertEqual(
+            sorted((one.user_event or '', one.system_event or '') for one in zone.notification_ids),
+            [('', '64'), ('1', '')])
+
+    def test_two_notifications_change_places_there(self):
+        self._bring_notifications((7, '1', False, 55), (8, '4', False, 55))
+        zone = self._bring_notifications((7, '4', False, 55), (8, '1', False, 55))
+        self.assertEqual(len(self._told_of_an_open_door(zone)), 1)
+
+    def test_who_is_told_no_more_there_is_told_no_more_here(self):
+        zone = self._bring_notifications((7, '4', False, 55))
+        zone.message_subscribe(partner_ids=self.colleague.ids)
+        self._bring_notifications((7, '4', False, False))
+        self.assertEqual(zone.notification_ids.mapped('notify_followers'), [True, True])
+        self.assertFalse(zone.notification_ids.notify_partner_ids)
+
+    def test_the_first_one_was_deleted_there_after_the_update(self):
+        zone = self._bring_notifications((7, '4', False, 55))
+        self._bring_notifications((12, '16', False, 55), updated_there=True)
+        self.assertEqual(len(self._told_of_an_open_door(zone)), 1)
+
+    def test_a_later_transfer_counts_what_is_new(self):
+        self._bring_notifications((7, '4', False, 55))
+        self._bring_notifications((7, '4', False, 55), (8, '1', False, 55))
+        self.assertEqual(
+            (self.told['imported_count'], self.told['linked_count']), (1, 1))
+
+    def test_a_controller_named_here_keeps_its_name(self):
+        """It said it has no doors; there it is still one without a name."""
+        module = self.env['hr.rfid.webstack'].create({
+            'name': 'Line', 'serial': '777003', 'key': '9999', 'hw_version': '100.1',
+            'version': '1.44', 'active': True, 'company_id': self.mine.id,
+        })
+
+        def bring(name):
+            base = self._importer({'hr.rfid.ctrl': [
+                {'id': 21, 'name': name, 'ctrl_id': 5, 'webstack_id': [5, 'Line'],
+                 'not_managed': True}]})
+            base._set_target_id('hr.rfid.webstack', 5, module.id)
+            CoreImporter(base)._import_controllers()
+            return self.env['hr.rfid.ctrl'].browse(base._get_target_id('hr.rfid.ctrl', 21))
+
+        ctrl = bring('Controller')
+        self.assertFalse(ctrl.not_managed, "it is asked here")
+        ctrl.write({'not_managed': True, 'name': 'Fire SN:1'})
+        self.assertEqual(bring('Controller').name, 'Fire SN:1')
+        self.assertEqual(bring('Boiler room').name, 'Boiler room')
 
     # -------------------------------------------------------- system events
     def test_system_events_carry_the_webstack_and_skip_unowned_rows(self):
@@ -397,10 +584,15 @@ class TestCompanyScope(TransactionCase):
         self.assertIn(mine.login, line['error'])
 
     def test_users_that_all_came_are_a_finished_line(self):
-        """NEGATIVE: with no login taken, nothing is said and nothing is partial."""
+        """NEGATIVE: with no login taken, no login is named and nothing is partial.
+
+        What is said is what the new user still needs here: a password.
+        """
         _base, line = self._users_step(['scope.third.user@example.com'])
 
-        self.assertEqual((line['status'], line['error']), ('done', ''))
+        self.assertEqual(line['status'], 'done')
+        self.assertIn('1 user(s) have no password', line['error'])
+        self.assertNotIn('scope.third.user@example.com', line['error'])
 
     # ----------------------------------------------------------- attendance
     def test_attendance_counts_what_it_drops(self):

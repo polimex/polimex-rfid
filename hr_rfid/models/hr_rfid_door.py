@@ -7,6 +7,7 @@ from odoo import fields, models, api, _, exceptions, SUPERUSER_ID
 import http.client
 
 from ..controllers import polimex
+from .command_right_mixin import RIGHT_ARM_DISARM, RIGHT_OPEN_CLOSE
 from odoo.addons.hr_rfid.models.hr_rfid_card import HrRfidCard
 
 
@@ -15,7 +16,7 @@ class HrRfidDoor(models.Model):
     _description = 'Door'
     # The AI connector may find doors by their name.
     _mcp_search_by_name = True
-    _inherit = ['mail.thread', 'balloon.mixin']
+    _inherit = ['mail.thread', 'balloon.mixin', 'hr.rfid.command.right.mixin']
     _order = "controller_id,number"
 
     name = fields.Char(
@@ -54,6 +55,12 @@ class HrRfidDoor(models.Model):
         help='Enable Anti-Passback (APB) mode to prevent card sharing. When active, a person must exit through the same door before they can enter again. This helps prevent unauthorized access by sharing cards.',
         default=False,
         tracking=True,
+    )
+
+    anti_passback_offered = fields.Boolean(
+        compute='_compute_anti_passback_offered',
+        help='The controller of the door can refuse a second entry without an exit. Computed '
+             'from the type of the controller, not stored. A hotel controller cannot.',
     )
 
     controller_id = fields.Many2one(
@@ -190,39 +197,32 @@ class HrRfidDoor(models.Model):
         help='Hotel mode indicator showing if a card is currently inserted in the room\'s energy-saving card reader. Often used to control room electricity.'
     )
 
-    access_group_count = fields.Char(
+    access_group_count = fields.Integer(
         compute='_compute_counts',
-        string='Access Group Count',
         help='Number of access groups that include this door. Click to see all access groups.'
     )
-    reader_count = fields.Char(
+    reader_count = fields.Integer(
         compute='_compute_counts',
-        string='Reader Count', 
         help='Number of card readers connected to this door. Typically 2 (one for entry, one for exit).'
     )
-    card_count = fields.Char(
+    card_count = fields.Integer(
         compute='_compute_counts',
-        string='Card Count',
         help='Total number of RFID cards that have access to this door. Click to see all authorized cards.'
     )
-    zone_count = fields.Char(
+    zone_count = fields.Integer(
         compute='_compute_counts',
-        string='Zone Count',
         help='Number of security zones this door belongs to. Click to see all zones.'
     )
-    alarm_lines_count = fields.Char(
+    alarm_lines_count = fields.Integer(
         compute='_compute_counts',
-        string='Alarm Lines Count',
         help='Number of alarm sensors connected to this door. Click to view alarm configuration.'
     )
-    user_event_count = fields.Char(
+    user_event_count = fields.Integer(
         compute='_compute_counts',
-        string='User Event Count',
         help='Total number of user access events (card swipes, entries, exits) for this door. Click to view event history.'
     )
-    system_event_count = fields.Char(
+    system_event_count = fields.Integer(
         compute='_compute_counts',
-        string='System Event Count',
         help='Total number of system events (alarms, errors, configuration changes) for this door. Click to view system logs.'
     )
 
@@ -244,11 +244,12 @@ class HrRfidDoor(models.Model):
 
     @api.depends('access_group_ids', 'reader_ids', 'card_rel_ids', 'zone_ids', 'alarm_line_ids')
     def _compute_counts(self):
+        sees_zones = self.env['hr.rfid.zone'].has_access('read')
         for r in self:
             r.access_group_count = len(r.access_group_ids)
             r.reader_count = len(r.reader_ids)
             r.card_count = len(r.card_rel_ids)
-            r.zone_count = len(r.zone_ids)
+            r.zone_count = len(r.zone_ids) if sees_zones else 0
             r.alarm_lines_count = len(r.alarm_line_ids)
             r.user_event_count = self.env['hr.rfid.event.user'].search_count([('door_id', '=', r.id)])
             r.system_event_count = self.env['hr.rfid.event.system'].search_count([('door_id', '=', r.id)])
@@ -263,20 +264,23 @@ class HrRfidDoor(models.Model):
                 [(d.controller_id.hotel_readers_card_presence & bits) == bits for bits in readers_bits])
 
     def _set_hb_dnd(self):
-        for d in self.filtered(lambda door: door.controller_id._has_hotel_buttons()):
-            d.controller_id.change_output_state(20, int(d.hb_dnd), 99)
-            if d.hb_dnd:
-                d.controller_id.hotel_readers_buttons_pressed = d.controller_id.hotel_readers_buttons_pressed | 1
-            else:
-                d.controller_id.hotel_readers_buttons_pressed = d.controller_id.hotel_readers_buttons_pressed & ~1
+        self._switch_the_room_button(20, 1, 'hb_dnd')
 
     def _set_hb_clean(self):
+        self._switch_the_room_button(21, 2, 'hb_clean')
+
+    def _switch_the_room_button(self, output, pressed, name):
+        """Switch the light of a room button. It is shown so, unless the
+        controller surely did not do it; then the person reads why."""
+        self._check_command_right(RIGHT_OPEN_CLOSE)
         for d in self.filtered(lambda door: door.controller_id._has_hotel_buttons()):
-            d.controller_id.change_output_state(21, int(d.hb_clean), 99)
-            if d.hb_clean:
-                d.controller_id.hotel_readers_buttons_pressed = d.controller_id.hotel_readers_buttons_pressed | 2
-            else:
-                d.controller_id.hotel_readers_buttons_pressed = d.controller_id.hotel_readers_buttons_pressed & ~2
+            ctrl = d.controller_id
+            command = d._command_of(ctrl.change_output_state(output, int(d[name]), 99))
+            d._tell_what_is_not_done([(d.name, command)])
+            if not d._surely_not_done(command):
+                others = ctrl.hotel_readers_buttons_pressed & ~pressed
+                ctrl.hotel_readers_buttons_pressed = others | (pressed if d[name] else 0)
+            d.invalidate_recordset([name])
 
     @api.depends('alarm_line_ids.armed', 'alarm_line_ids.enableAC', 'alarm_line_ids.enabled')
     def _compute_alarm_state(self):
@@ -330,6 +334,7 @@ class HrRfidDoor(models.Model):
                 d.lock_state = False
 
     def _set_lock_state(self):
+        self._check_command_right(RIGHT_OPEN_CLOSE)
         for d in self.filtered('controller_id'):
             d.controller_id.change_output_state(d.lock_output, int(d.lock_state), 99)
 
@@ -403,6 +408,119 @@ class HrRfidDoor(models.Model):
             return result
         return None
 
+    @api.model
+    def _why_it_failed(self, command):
+        """The reason a command Odoo handed over itself is already closed as
+        failed, or nothing: a module Odoo reaches answers before the button is done."""
+        command = command and command.sudo()
+        if not command or command.status != 'Failure':
+            return None
+        errors = dict(command._fields['error']._description_selection(self.env))
+        return errors.get(command.error) or errors['-1']
+
+    def _failed_at_once(self, command, not_done, not_known):
+        """The warning about a command that failed, or nothing.
+
+        :param not_done: the title when the door surely stayed as it was
+        :param not_known: the title when no good answer came: it may have moved
+        """
+        reason = self._why_it_failed(command)
+        if not reason:
+            return None
+        return self.balloon_warning_sticky(
+            title=not_known if self._may_have_moved(command) else not_done,
+            message=f'{reason}. {self._who_can_put_it_right()}'.strip(),
+            links=self._links_to(command)
+        )
+
+    @api.model
+    def _may_have_moved(self, command):
+        """Whether it is not known if the controller did what it was told."""
+        return command.sudo().error in polimex.ERRORS_OUTCOME_UNKNOWN
+
+    @api.model
+    def _surely_not_done(self, command):
+        """Whether the command has failed and changed nothing."""
+        return bool(self._why_it_failed(command)) and not self._may_have_moved(command)
+
+    @api.model
+    def _who_can_put_it_right(self):
+        """A guard opens doors but sees neither the commands nor the modules."""
+        if self._may_read_the_commands():
+            return ''
+        return self.env._('Tell the administrator of the access control system.')
+
+    @api.model
+    def _may_read_the_commands(self):
+        # Of the person: a button goes on with all rights.
+        return self.env['hr.rfid.command'].sudo(False).has_access('read')
+
+    @api.model
+    def _what_failed(self, named_commands):
+        """What the person is told about the commands that have already failed.
+
+        :param named_commands: pairs of a name and the command given to it
+        :return: a list of sentences, empty when none has failed
+        """
+        failed = []
+        for name, command in named_commands:
+            reason = self._why_it_failed(command)
+            if reason:
+                failed.append(f'{name} ({reason})')
+        if not failed:
+            return []
+        return [
+            self.env._('The command failed for: %(names)s.', names=', '.join(failed)),
+            self._who_can_put_it_right(),
+        ]
+
+    @api.model
+    def _tell_what_is_not_done(self, named_commands):
+        """What has failed and what still waits, as a message on the screen of
+        the person: saving the switch of a form has no answer of its own."""
+        failed = self._what_failed(named_commands)
+        said = failed + self._what_waits(named_commands)
+        if not said:
+            return
+        if not failed:
+            title = self.env._('The command waits')
+        elif any(self._may_have_moved(command) for _name, command in named_commands if command):
+            title = self.env._('Check on the spot: the command may not have been carried out')
+        else:
+            title = self.env._('The command was not carried out')
+        self.env.user._bus_send('simple_notification', {
+            'type': 'warning',
+            'title': title,
+            'message': ' '.join(filter(None, said)),
+            'sticky': True,
+        })
+
+    @api.model
+    def _what_waits(self, named_commands):
+        """The same about the commands that wait for the module to get in touch."""
+        waiting = [
+            name for name, command in named_commands
+            # Over the real-time channel it is there within a second.
+            if command and command.sudo().status not in ('Success', 'Failure')
+            and not command.sudo().webstack_id.ws_online
+        ]
+        if not waiting:
+            return []
+        return [self.env._(
+            'The command waits for the module to get in touch: %(names)s.', names=', '.join(waiting))]
+
+    @api.model
+    def _links_to(self, command):
+        """The link to a command, for a person who may open it."""
+        if not command or not self._may_read_the_commands():
+            return None
+        return [{
+            'label': command.name,
+            'model': 'hr.rfid.command',
+            'res_id': command.id,
+            'action': 'hr_rfid.hr_rfid_command_action'
+        }]
+
     def _waits_for_the_module_message(self):
         """What the operator is told when the command waits for the module."""
         return self.env._(
@@ -440,11 +558,16 @@ class HrRfidDoor(models.Model):
 
     def open_door(self):
         self.ensure_one()
+        self._check_command_right(RIGHT_OPEN_CLOSE)
         if not self.controller_id:
             return self._no_controller_to_command(self.env._('Door open'))
         cmd_id = self._command_of(self.controller_id.with_context(rfid_output_once=True).change_output_state(
             self.lock_output, 1, self.lock_time))
         self.log_door_change(1, self.lock_time, cmd_id)
+        failed = self._failed_at_once(
+            cmd_id, self.env._('The door was not opened'), self.env._('Check the door: it may not be opened'))
+        if failed:
+            return failed
         webstack = self.controller_id.webstack_id
         if webstack.ws_online:
             # Real-time channel up: the command rides the socket and runs
@@ -459,12 +582,7 @@ class HrRfidDoor(models.Model):
             return self.balloon_warning_sticky(
                 title=_('Open door command success'),
                 message=self._waits_for_the_module_message(),
-                links=cmd_id and [{
-                    'label': cmd_id.name,
-                    'model': 'hr.rfid.command',
-                    'res_id': cmd_id.id,
-                    'action': 'hr_rfid.hr_rfid_command_action'
-                }] or None
+                links=self._links_to(cmd_id)
             )
         return self.balloon_success(
             title=_('Open door command success'),
@@ -473,11 +591,16 @@ class HrRfidDoor(models.Model):
 
     def close_door(self):
         self.ensure_one()
+        self._check_command_right(RIGHT_OPEN_CLOSE)
         if not self.controller_id:
             return self._no_controller_to_command(self.env._('Door close'))
         cmd_id = self._command_of(self.controller_id.with_context(rfid_output_once=True).change_output_state(
             self.lock_output, 0, self.lock_time))
         self.log_door_change(0, self.lock_time, cmd_id)
+        failed = self._failed_at_once(
+            cmd_id, self.env._('The door was not closed'), self.env._('Check the door: it may not be closed'))
+        if failed:
+            return failed
         webstack = self.controller_id.webstack_id
         if webstack.ws_online:
             # Real-time channel up: delivered over the socket within ~1 s;
@@ -490,12 +613,7 @@ class HrRfidDoor(models.Model):
             return self.balloon_warning_sticky(
                 title=_('Close door command success'),
                 message=self._waits_for_the_module_message(),
-                links=cmd_id and [{
-                    'label': cmd_id.name,
-                    'model': 'hr.rfid.command',
-                    'res_id': cmd_id.id,
-                    'action': 'hr_rfid.hr_rfid_command_action'
-                }] or None
+                links=self._links_to(cmd_id)
             )
         return self.balloon_success(
             title=_('Close door command success'),
@@ -503,34 +621,29 @@ class HrRfidDoor(models.Model):
         )
 
     def arm_door(self):
+        self._check_command_right(RIGHT_ARM_DISARM)
         if not self.controller_id:
             return self._no_controller_to_command(self.env._('Door Arm'))
-        return self.with_user(SUPERUSER_ID).alarm_line_ids.arm()
+        return self.sudo().alarm_line_ids.arm()
 
     def disarm_door(self):
+        self._check_command_right(RIGHT_ARM_DISARM)
         if not self.controller_id:
             return self._no_controller_to_command(self.env._('Door Disarm'))
-        return self.with_user(SUPERUSER_ID).alarm_line_ids.disarm()
+        return self.sudo().alarm_line_ids.disarm()
 
     def siren_off(self):
-        for s in self.with_user(SUPERUSER_ID):
-            if not s.controller_id:
-                continue
-            s.controller_id.siren_state = False
-        return self.balloon_success(
-            title=_('Siren Control'),
-            message=_('Siren turned Off successful')
-        )
+        return self._switch_the_sirens(0)
 
     def siren_on(self):
-        for s in self.with_user(SUPERUSER_ID):
-            if not s.controller_id:
-                continue
-            s.controller_id.siren_state = True
-        return self.balloon_success(
-            title=_('Siren Control'),
-            message=_('Siren turned On successful')
-        )
+        return self._switch_the_sirens(1)
+
+    def _switch_the_sirens(self, state):
+        self._check_command_right(RIGHT_ARM_DISARM)
+        controllers = self.sudo().controller_id
+        if not controllers:
+            return self._no_controller_to_command(self.env._('Siren Control'))
+        return controllers._switch_the_sirens(state)
 
     def log_door_change(self, action: int, time: int, cmd: bool = False):
         """
@@ -647,12 +760,31 @@ class HrRfidDoor(models.Model):
             'type': 'ir.actions.act_window',
         }
 
+    @api.depends('controller_id.hw_version', 'controller_id.hotel_readers')
+    def _compute_anti_passback_offered(self):
+        for door in self:
+            # sudo: a guard sees the door and may not read its controller.
+            controller = door.sudo().controller_id
+            door.anti_passback_offered = not (controller and controller._is_hotel_ctrl())
+
+    def _leave_anti_passback(self):
+        """A zone lets go of these doors: they stop refusing a second entry,
+        except where another zone with anti-passback still holds the door."""
+        # sudo: a zone the user does not see holds its doors all the same.
+        held = self.env['hr.rfid.zone'].sudo().search([
+            ('anti_pass_back', '=', True), ('door_ids', 'in', self.ids),
+        ]).door_ids
+        self.filtered(lambda door: door.id not in held.ids).apb_mode = False
+
+    @api.private
     def change_apb_flag(self, card, can_exit=True):
         for door in self:
             if not door.controller_id:
                 continue
             if door.controller_id.is_relay_ctrl():
                 # There these bits are relays: the flag would open other doors.
+                continue
+            if not door.anti_passback_offered and not door.apb_mode:
                 continue
             if door.number == 1:
                 rights = 0x40  # Bit 7
@@ -699,34 +831,66 @@ class HrRfidDoorOpenCloseWiz(models.TransientModel):
         required=True,
     )
 
-    def _left_as_they_are(self, title):
-        """The warning about the chosen doors no controller drives; nothing when
-        there are none."""
+    def _doors_to_command(self):
+        """The chosen doors, for a person who may command every one of them."""
+        # Read as the person, a door of another company would only be missing
+        # and the answer would say that the doors were opened.
+        doors = self.sudo().doors.with_env(self.env)
+        doors._check_command_right(RIGHT_OPEN_CLOSE)
+        return doors
+
+    def _command_the_doors(self, state):
+        """Open (1) or close (0) the chosen doors.
+
+        :return: what is said about the doors whose command has already failed,
+            and whether some of these doors may have moved all the same
+        """
+        given = []
+        unsure = False
+        for door in self._doors_to_command().filtered('controller_id'):
+            command = door._command_of(door.controller_id.with_context(rfid_output_once=True).change_output_state(
+                door.lock_output, state, time=self.time))
+            given.append((door.name, command))
+            if door._why_it_failed(command) and door._may_have_moved(command):
+                unsure = True
+        return self.env['hr.rfid.door']._what_failed(given), unsure
+
+    def _not_all_of_them(self, state, not_done, not_known):
+        """Command the chosen doors. The warning about those that were not
+        commanded or whose command failed; nothing when there are none.
+
+        :param not_done: the title when they surely stayed as they were
+        :param not_known: the title when some of them may have moved
+        """
+        failed, unsure = self._command_the_doors(state)
+        said = list(failed)
         others = self.doors.filtered(lambda door: not door.controller_id)
-        if not others:
-            return None
-        return self.balloon_warning(
-            title=title,
-            message=self.env._(
+        if others:
+            said.append(self.env._(
                 'These doors cannot be controlled from here and are left as they are: '
                 '%s. A door with a barcode reader opens only when a code is shown at it.',
-                ', '.join(others.mapped('name')))
-        )
+                ', '.join(others.mapped('name'))))
+        if not said:
+            return None
+        return self.balloon_warning(
+            title=not_known if unsure else not_done, message=' '.join(filter(None, said)), sticky=bool(failed))
 
     def open_doors(self):
-        for door in self.doors.filtered('controller_id'):
-            door.controller_id.with_context(rfid_output_once=True).change_output_state(
-                door.lock_output, 1, time=self.time)
-        return self._left_as_they_are(self.env._('Some doors are not opened')) or self.balloon_success(
+        return self._not_all_of_them(
+            1,
+            self.env._('Some doors are not opened'),
+            self.env._('Check the doors: some may not be opened'),
+        ) or self.balloon_success(
             title=_('Doors opened'),
             message=_('Doors successfully opened')
         )
 
     def close_doors(self):
-        for door in self.doors.filtered('controller_id'):
-            door.controller_id.with_context(rfid_output_once=True).change_output_state(
-                door.lock_output, 0, time=self.time)
-        return self._left_as_they_are(self.env._('Some doors are not closed')) or self.balloon_success(
+        return self._not_all_of_them(
+            0,
+            self.env._('Some doors are not closed'),
+            self.env._('Check the doors: some may not be closed'),
+        ) or self.balloon_success(
             title=_('Doors closed'),
             message=_('Doors successfully closed')
         )
@@ -734,6 +898,9 @@ class HrRfidDoorOpenCloseWiz(models.TransientModel):
 class HrRfidCardDoorRel(models.Model):
     _name = 'hr.rfid.card.door.rel'
     _description = 'Card and door relation model'
+
+    # Looked up for every pair of a card and a door, and by the card alone.
+    _card_door_idx = models.Index('(card_id, door_id)')
 
     card_id = fields.Many2one(
         'hr.rfid.card',
@@ -748,6 +915,7 @@ class HrRfidCardDoorRel(models.Model):
         help='The door that this card can access. When the card is presented to this door\'s readers, access will be granted according to the time schedule.',
         required=True,
         ondelete='cascade',
+        index=True,
     )
 
     time_schedule_id = fields.Many2one(
@@ -894,16 +1062,19 @@ class HrRfidCardDoorRel(models.Model):
     def time_schedule_changed(self, new_ts):
         self.time_schedule_id = new_ts
 
+    @api.private
     def pin_code_changed(self):
         # Who may change cards need not write commands: queued as in create().
         self.with_user(SUPERUSER_ID)._create_add_card_command()
 
+    @api.private
     def card_number_changed(self, old_number):
         for rel in self.with_user(SUPERUSER_ID):
             if old_number != rel.card_id.internal_number:
                 rel._create_remove_card_command(old_number)
                 rel._create_add_card_command()
 
+    @api.private
     def reload_add_card_command(self):
         self._create_add_card_command()
 

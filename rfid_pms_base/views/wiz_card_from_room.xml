@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
 
         <record id="cards_program_wiz_action" model="ir.actions.act_window">
             <field name="name">Hotel card encoder</field>
@@ -25,6 +24,11 @@
                                    options="{'no_create_edit': True}"
                                    invisible="not room_id"
                                    required="True"/>
+                            <field name="offered_reservation_ids" invisible="1"/>
+                            <field name="booked_reservation_id"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   invisible="mode != 'current'"
+                                   required="mode == 'current'"/>
                             <field name="checkin_date"/>
                             <field name="checkout_date"/>
                         </group>
@@ -41,5 +45,4 @@
         </record>
 
 
-    </data>
 </odoo>

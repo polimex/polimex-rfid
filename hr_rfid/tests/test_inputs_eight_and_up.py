@@ -7,13 +7,10 @@ wrote the emergency input of an iCON180 (number 10) turned over - and with
 nothing connected to it the doors open and stay open.
 """
 
-from importlib.util import module_from_spec, spec_from_file_location
-
 from odoo.tests.common import HttpCase, TransactionCase, tagged
-from odoo.tools.misc import file_path
 
 from odoo.addons.hr_rfid.tests.controller import RFIDController
-from odoo.addons.hr_rfid.tests.hardware import one_door
+from odoo.addons.hr_rfid.tests.hardware import one_door, run_post_migration
 
 ALL_ON = 0x3FFF
 
@@ -244,15 +241,7 @@ class TestInputsEightAndUp(TransactionCase):
 
     def _update_from_the_old_reading(self):
         self.ctrl.with_context(from_controller=True).inputs_known = False
-        self.env.flush_all()
-        spec = spec_from_file_location(
-            "inputs_migration",
-            file_path("hr_rfid/migrations/19.0.2.37.8/post-migrate.py"),
-        )
-        migration = module_from_spec(spec)
-        spec.loader.exec_module(migration)
-        migration.migrate(self.env.cr, "19.0.2.37.7")
-        self.env.invalidate_all()
+        run_post_migration(self.env, "19.0.2.37.8", "19.0.2.37.7")
 
     def test_the_update_holds_back_a_change_not_delivered_yet(self):
         self._controller_says("7f7f0000")

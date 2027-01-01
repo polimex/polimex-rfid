@@ -1,10 +1,7 @@
 from odoo import fields, models, api
 from odoo.fields import Domain
-from odoo.addons.hr_rfid.models.event_attachments import unlink_attachments_of
-from datetime import timedelta, datetime
-
-import logging
-_logger = logging.getLogger(__name__)
+from odoo.tools import SQL
+from odoo.addons.hr_rfid.models.event_cleanup import delete_old_events
 
 
 class VendingEvents(models.Model):
@@ -18,7 +15,7 @@ class VendingEvents(models.Model):
         ('47', 'Purchase Complete'),
         ('48', 'Error'),  # TODO What type of error?
         ('49', 'Error'),  # TODO What type of error?
-        ('50', 'Collect cash'),  # TODO What type of error?
+        ('50', 'Cash Put on a Card'),
         # ('64', 'Requesting User Balance'),
     ]
 
@@ -39,7 +36,7 @@ class VendingEvents(models.Model):
         help="""Type of vending machine event that occurred.
         
 • Purchase Complete (47): Successful product purchase transaction
-• Collect cash (50): Cash collection or management event
+• Cash Put on a Card (50): Money a person put in the machine to load their card
 • Error (48/49): Various machine error conditions
 • Bad Data Error (-1): Communication or data parsing error
         
@@ -129,7 +126,7 @@ Mostly relevant for technical users and system troubleshooting."""
 • Reporting: Enables product-specific sales analysis
 • Pricing: Connected to product price and pricelist settings
         
-Empty for non-purchase events (errors, cash collection, etc.).""",
+Empty for non-purchase events (errors, cash put on a card, etc.).""",
         ondelete='set null',
     )
 
@@ -147,146 +144,19 @@ Contains technical details about the hardware communication."""
 
     @api.autovacuum
     def _gc_delete_old_vending_events(self):
-        """
-        Clean up old vending event records per company based on event_lifetime setting.
-
-        Follows Odoo 19 core patterns:
-        - Direct SQL for performance (similar to res.users._gc_user_logs)
-        - Batching with commits (similar to ir.autovacuum pattern)
-        - Per-company processing with error isolation
-        - Returns (done, remaining) tuple for re-queue support
-
-        Returns:
-            tuple: (total_deleted, has_more) - if has_more is True, method will be re-queued
-        """
-        batch_size = 1000
-        max_batches_per_company = 20
-
-        companies = self.env['res.company'].search([])
-        total_deleted = 0
-        has_more = False  # Track if any company hit max batch limit (for re-queue)
-
-        _logger.info(
-            "[VENDING EVENTS] Starting GC across %d companies",
-            len(companies)
-        )
-
-        for company in companies:
-            if company.event_lifetime is None:
-                _logger.debug(
-                    "[VENDING EVENTS] Company %s has no event_lifetime set, skipping",
-                    company.name
-                )
-                continue
-
-            try:
-                cutoff_date = fields.Datetime.now() - timedelta(days=int(company.event_lifetime))
-                company_deleted = 0
-                batch_num = 0
-
-                _logger.info(
-                    "[VENDING EVENTS] Company %s (ID: %d) - deleting events older than %s (%d days)",
-                    company.name,
-                    company.id,
-                    cutoff_date,
-                    company.event_lifetime
-                )
-
-                while batch_num < max_batches_per_company:
-                    batch_num += 1
-
-                    try:
-                        # Company comes from: event.controller_id -> controller.webstack_id -> webstack.company_id
-                        self.env.cr.execute("""
-                            DELETE FROM hr_rfid_vending_event
-                            WHERE id IN (
-                                SELECT e.id
-                                FROM hr_rfid_vending_event e
-                                INNER JOIN hr_rfid_ctrl c ON e.controller_id = c.id
-                                INNER JOIN hr_rfid_webstack w ON c.webstack_id = w.id
-                                WHERE e.event_time < %s
-                                  AND w.company_id = %s
-                                ORDER BY e.id
-                                LIMIT %s
-                            )
-                            RETURNING id
-                        """, (cutoff_date, company.id, batch_size))
-
-                        deleted_ids = [row[0] for row in self.env.cr.fetchall()]
-                        deleted_count = len(deleted_ids)
-                        # Their files go with them (a camera's snapshot of
-                        # the passage): a deletion in the database does not
-                        # take them along by itself.
-                        unlink_attachments_of(
-                            self.env, 'hr.rfid.vending.event', deleted_ids)
-
-                        if deleted_count == 0:
-                            break
-
-                        # Commit after each batch (ir.autovacuum pattern)
-                        self.env.cr.commit()
-
-                        company_deleted += deleted_count
-                        total_deleted += deleted_count
-
-                        _logger.info(
-                            "[VENDING EVENTS] Company %s batch %d: Deleted %d events (company total: %d)",
-                            company.name,
-                            batch_num,
-                            deleted_count,
-                            company_deleted
-                        )
-
-                        if deleted_count < batch_size:
-                            break
-
-                    except Exception as batch_error:
-                        _logger.error(
-                            "[VENDING EVENTS] Company %s batch %d error: %s",
-                            company.name,
-                            batch_num,
-                            str(batch_error),
-                            exc_info=True
-                        )
-                        self.env.cr.rollback()
-                        break
-
-                # Check if we hit max batches (may have more records to delete)
-                if batch_num >= max_batches_per_company:
-                    has_more = True
-                    _logger.info(
-                        "[VENDING EVENTS] Company %s hit max batch limit (%d), may have more events",
-                        company.name,
-                        max_batches_per_company
-                    )
-
-                if company_deleted > 0:
-                    _logger.info(
-                        "[VENDING EVENTS] Company %s completed: %d events deleted in %d batches",
-                        company.name,
-                        company_deleted,
-                        batch_num
-                    )
-
-            except Exception as company_error:
-                _logger.error(
-                    "[VENDING EVENTS] Company %s fatal error: %s",
-                    company.name,
-                    str(company_error),
-                    exc_info=True
-                )
-                self.env.cr.rollback()
-
-        _logger.info(
-            "[VENDING EVENTS] GC completed: %d total events deleted across %d companies (has_more=%s)",
-            total_deleted,
-            len(companies),
-            has_more
-        )
-
-        # Return tuple for Odoo 19 autovacuum re-queue support
-        # If has_more is True, this method will be re-queued for another run
-        return total_deleted, has_more
+        """Delete the vending events older than their company keeps its events."""
+        return delete_old_events(
+            self,
+            lambda company, cutoff: SQL(
+                """
+                SELECT e.id
+                  FROM hr_rfid_vending_event e
+             LEFT JOIN hr_rfid_reader r ON r.id = e.reader_id
+                  JOIN hr_rfid_ctrl c ON c.id = COALESCE(e.controller_id, r.controller_id)
+                  JOIN hr_rfid_webstack w ON w.id = c.webstack_id
+                 WHERE e.event_time < %s
+                   AND w.company_id IS NOT DISTINCT FROM %s
+                """, cutoff, company.id or None))
 
     def _check_save_comms(self, vals):
         save_comms = self.env['ir.config_parameter'].sudo().get_param('hr_rfid.save_webstack_communications') in ['true', 'True']

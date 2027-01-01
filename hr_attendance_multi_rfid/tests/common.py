@@ -6,11 +6,17 @@ test of "the person's own day" has to build. Shared by the attendance tests of
 this module and of the modules built on it.
 """
 
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
+from types import SimpleNamespace
 
+from lxml import etree
 from pytz import timezone, utc
 
-from odoo.addons.hr_rfid.tests.hardware import one_door  # noqa: F401  (the tests of this module take it from here)
+from odoo.tools.safe_eval import safe_eval
+
+from odoo.addons.hr_rfid.tests.hardware import (
+    one_door,  # noqa: F401  (the tests of this module take it from here)
+)
 
 SOFIA = timezone("Europe/Sofia")
 
@@ -55,3 +61,25 @@ def set_public_holidays_aside(env):
     )
     env.invalidate_all()
     return aside
+
+
+def domain_of_the_filter(view, name, today, tz="UTC"):
+    """What a filter of a search view asks for on that day, for a person whose
+    clock shows the time of ``tz``. The browser reads the domain; its ``to_utc``
+    is not one of Python's."""
+    zone = timezone(tz)
+
+    class BrowserTime(datetime):
+        def to_utc(self):
+            return zone.localize(self).astimezone(utc)
+
+    chosen = etree.fromstring(view.arch).find(f".//filter[@name='{name}']")
+    return safe_eval(
+        chosen.get("domain"),
+        {
+            "datetime": SimpleNamespace(
+                datetime=BrowserTime, time=time, timedelta=timedelta
+            ),
+            "context_today": lambda: today,
+        },
+    )

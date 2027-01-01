@@ -26,6 +26,7 @@ from odoo.addons.hr_rfid.controllers.polimex import (
     CMD_MAX_RETRIES,
     LINE_TAKEN_PAUSE_S,
 )
+from odoo.addons.hr_rfid.tests.ws_common import RealTimeModule
 
 from .common import RFIDAppCase
 from .test_a_module_reports_and_is_answered import ConversationCase
@@ -103,6 +104,106 @@ class TestADamagedAnswer(LostCommandCase):
         door = self.the_door_command()
         self.assertEqual((door.status, door.error), ("Failure", str(DAMAGED)))
         self.assertEqual(len(self.lines_with("came damaged")), 1)
+
+
+@tagged("post_install", "-at_install", "rfid", "rfid_conversation", "rfid_lost")
+class TestASilentControllerIsNotNamed(LostCommandCase):
+    """The module says who stayed silent (e=20), but "00" for the command."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.other_ctrl = cls.new_ctrl.copy(
+            {"name": "Next to it", "ctrl_id": 35, "serial_number": "7713"}
+        )
+
+    def silence(self, controller, error=SILENT):
+        return self.say(
+            controller.webstack_id,
+            {"response": {"id": controller.ctrl_id, "c": "00", "e": error, "d": ""}},
+        )
+
+    def test_the_command_is_handed_over_again_at_once(self):
+        for error in (SILENT, DAMAGED):
+            with self.subTest(error=error):
+                change = self.a_change_of_access(self.new_ctrl)
+                self.heartbeat(self.new)
+
+                reply = self.silence(self.new_ctrl, error)
+
+                self.assertEqual(reply.command["c"], "D1")
+                self.assertEqual((change.status, change.retries), ("Process", 1))
+                self.assertFalse(self.lines_with("never sent"))
+                self.answer(self.new_ctrl, reply.command)
+                self.assertEqual(change.status, "Success")
+
+    def test_the_controllers_next_to_it_do_not_wait(self):
+        lost = self.a_change_of_access(self.new_ctrl)
+        waiting = self.a_change_of_access(self.other_ctrl)
+        self.heartbeat(self.new)
+        for _attempt in range(CMD_MAX_RETRIES):
+            self.silence(self.new_ctrl)
+
+        reply = self.silence(self.new_ctrl)
+
+        self.assertEqual((lost.status, waiting.status), ("Failure", "Process"))
+        self.assertEqual(reply.command["id"], self.other_ctrl.ctrl_id)
+
+    def test_the_command_of_another_controller_is_not_touched(self):
+        """NEGATIVE: the module says who stayed silent."""
+        change = self.a_change_of_access(self.other_ctrl)
+        self.heartbeat(self.new)
+
+        self.silence(self.new_ctrl)
+
+        self.assertEqual((change.status, change.retries), ("Process", 0))
+
+    def test_of_two_commands_out_it_is_about_the_first_sent(self):
+        """A door opened from the screen went out, and a command of the queue
+        after it although it was written down earlier. The door is not opened
+        a second time, and the change is still waited for."""
+        change = self.a_change_of_access(self.new_ctrl)
+        self.new_door.open_door()
+        door = self.the_door_command()
+        self.assertTrue(door.single_attempt)
+        now = fields.Datetime.now()
+        door.write({"status": "Process", "sent_at": now - timedelta(seconds=2)})
+        change.write({"status": "Process", "sent_at": now})
+
+        reply = self.silence(self.new_ctrl)
+
+        self.assertEqual(reply.told, {"status": 200})
+        self.assertEqual((door.status, door.error), ("Failure", str(SILENT)))
+        self.assertEqual((change.status, change.retries), ("Process", 0))
+
+    def test_after_the_last_attempt_the_queue_moves_on(self):
+        change = self.a_change_of_access(self.new_ctrl)
+        after = self.a_change_of_access(self.new_ctrl, card_number="0012340002")
+        self.heartbeat(self.new)
+        for _attempt in range(CMD_MAX_RETRIES):
+            self.silence(self.new_ctrl)
+        self.assertEqual((change.status, after.status), ("Process", "Wait"))
+
+        self.silence(self.new_ctrl)
+
+        self.assertEqual((change.status, change.error), ("Failure", str(SILENT)))
+        self.assertEqual(after.status, "Process")
+
+    def test_an_answer_to_nothing_is_still_said(self):
+        """NEGATIVE: nothing was sent to that controller."""
+        reply = self.silence(self.new_ctrl)
+        self.assertEqual(reply.told, {"status": 200})
+        self.assertEqual(len(self.lines_with("never sent")), 1)
+
+    def test_a_good_answer_without_a_command_closes_nothing(self):
+        """NEGATIVE: only a refusal may come without saying to what."""
+        change = self.a_change_of_access(self.new_ctrl)
+        self.heartbeat(self.new)
+        self.say(
+            self.new,
+            {"response": {"id": self.new_ctrl.ctrl_id, "c": "00", "e": 0, "d": ""}},
+        )
+        self.assertEqual(change.status, "Process")
 
 
 @tagged("post_install", "-at_install", "rfid", "rfid_conversation", "rfid_lost")
@@ -278,10 +379,9 @@ class TestAModuleOdooCallsItself(LostCommandCase):
 class TestOverTheRealTimeChannel(RFIDAppCase):
     def setUp(self):
         super().setUp()
-        self.env["ir.config_parameter"].sudo().set_param("hr_rfid.ws_fw_secret", "")
         self.module = self.test_webstack_10_3_id
-        self.module.action_ws_enable()
-        self._from_the_module({"t": "hello", "ctrl": [5]})
+        self.device = RealTimeModule.live(self.module)
+        self._from_the_module("hello", ctrl=[5])
         self.controller = self.module.controllers.filtered(lambda c: c.ctrl_id == 5)
         self.Command = self.env["hr.rfid.command"].sudo()
         self.Command.search([("webstack_id", "=", self.module.id)]).write(
@@ -298,16 +398,10 @@ class TestOverTheRealTimeChannel(RFIDAppCase):
             if call.args[1] == "hr_rfid.cmd"
         ]
 
-    def _from_the_module(self, message):
-        frame = {
-            "v": 3,
-            "s": self.module.serial,
-            "k": self.module.sudo().key,
-            **message,
-        }
-        return self._published(
-            lambda: self.env["ir.websocket"]._serve_ir_websocket("hr_rfid", frame)
-        )
+    def _from_the_module(self, kind, **said):
+        """What the module says; the numbers of the commands it is handed."""
+        self.device.say(kind, **said)
+        return self.device.commands()
 
     def _change(self):
         with patch.object(type(self.env["bus.bus"]), "_sendone"):
@@ -324,21 +418,17 @@ class TestOverTheRealTimeChannel(RFIDAppCase):
 
     def _answer(self, command, error, data=""):
         return self._from_the_module(
-            {
-                "t": "rsp",
-                "cid": command.id,
-                "r": {"id": 5, "c": command.cmd, "e": error, "d": data},
-            }
+            "rsp",
+            cid=command.id,
+            r={"id": 5, "c": command.cmd, "e": error, "d": data},
         )
 
     def _refused(self, command, error):
         """The module's own answer: no controller and no command in it."""
         return self._from_the_module(
-            {
-                "t": "rsp",
-                "cid": command.id,
-                "r": {"id": 255, "c": "FF", "e": error, "d": ""},
-            }
+            "rsp",
+            cid=command.id,
+            r={"id": 255, "c": "FF", "e": error, "d": ""},
         )
 
     def _open_the_door(self):

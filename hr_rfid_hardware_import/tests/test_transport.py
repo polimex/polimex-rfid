@@ -4,6 +4,7 @@ from odoo.tests import TransactionCase, tagged
 
 from ..helpers import transport
 from ..helpers.fake_transport import FakeBackend
+from ..models.reader import unreachable_label
 
 
 class _Response:
@@ -24,6 +25,7 @@ class _Session:
     def __init__(self, answers, get_answer=None):
         self.answers = list(answers)
         self.posted = []
+        self.logins = []
         self.get_answer = get_answer if get_answer is not None else {"convertor": "X"}
 
     @staticmethod
@@ -34,6 +36,7 @@ class _Session:
 
     def post(self, url, json=None, auth=None, timeout=None, **kwargs):
         self.posted.append(json)
+        self.logins.append(auth)
         return self._response(self.answers.pop(0))
 
     def get(self, url, params=None, auth=None, timeout=None, **kwargs):
@@ -129,6 +132,42 @@ class TestTransport(TransactionCase):
         with self.assertRaises(transport.Unreachable) as caught:
             client.cmd(15, "F0")
         self.assertEqual(caught.exception.status, 404)
+
+    def test_the_right_password_is_enough_whichever_user_is_chosen(self):
+        """A module knows only `sdk` on these pages; a later one takes `admin`
+        too. Without a password no login is sent, as before."""
+        for auth, answers, logins in (
+            (
+                ("admin", "pw"),
+                [{"id": 15, "c": "F0", "e": 0, "d": "BB"}],
+                [("sdk", "pw")],
+            ),
+            (
+                ("admin", "pw"),
+                [(401, {}), {"id": 15, "c": "F0", "e": 0, "d": "BB"}],
+                [("sdk", "pw"), ("admin", "pw")],
+            ),
+            (None, [{"id": 15, "c": "F0", "e": 0, "d": "BB"}], [None]),
+        ):
+            with self.subTest(auth=auth, asked=len(logins)):
+                client, session = self._client(answers)
+                client.auth = auth
+                self.assertEqual(client.cmd(15, "F0").data, "BB")
+                self.assertEqual(session.logins, logins)
+
+    def test_a_new_module_without_a_password_is_named_as_such(self):
+        """A new module refuses everything until it gets a password: asking the
+        person for a password it does not have would send them in a circle."""
+        client, _ = self._client([(403, {"status": 103, "additional_info": 0})])
+        with self.assertRaises(transport.Unreachable) as caught:
+            client.cmd(15, "F0")
+        self.assertEqual(caught.exception.kind, "new")
+        self.assertIn("is new", unreachable_label(self.env, caught.exception))
+        for other in ({"status": 96}, [103], {}):
+            client, _ = self._client([(403, other)])
+            with self.assertRaises(transport.Unreachable) as caught:
+                client.cmd(15, "F0")
+            self.assertEqual(caught.exception.kind, "password", other)
 
     def test_a_command_log_that_cannot_be_written_stops_the_read(self):
         """The log is the survey's proof; a read without its proof is not kept."""

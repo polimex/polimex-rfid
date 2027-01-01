@@ -120,6 +120,26 @@ class TestConsistencyPhase(TransactionCase):
                       'списъкът на камерата остана празен - събитията ѝ ще '
                       'се губят точно както на живия обект')
 
+    def test_a_camera_of_an_earlier_pass_gets_its_reader_list_and_is_named(self):
+        camera = self._camera('ИЗХОД')
+        readers = self.env['hr.rfid.reader'].search([('camera_id', '=', camera.id)])
+        camera.reader_ids = [(5, 0, 0)]
+        base = _FakeSource(self.env, dict(self.company_map), {},
+                           {'cctv.camera': [{'id': 902}]})
+        base.link_existing('cctv.camera', 902, camera.id)
+        base.id_map.clear()
+        importer = CameraImporter(base)
+        importer._cameras_without_password = 0
+
+        importer._link_camera_readers()
+        said_before = len(importer.results)
+        importer._say_what_is_left_to_do()
+
+        self.assertTrue(readers)
+        self.assertEqual(camera.reader_ids, readers)
+        self.assertEqual(len(importer.results), said_before + 1,
+                         'операторът не разбира, че камерите чакат списъка си')
+
     def test_every_violation_report_names_and_counts_agree(self):
         """Редът казва и броя, и имената - никога само едното."""
         self._camera('Безчетцова').reader_ids = [(5, 0, 0)]

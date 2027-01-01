@@ -134,6 +134,27 @@ class TestTheCustomerReadsTheirServices(HttpCase):
         self.assertTrue(re.search(r">\s*Active\s*<", page), "the name of the state")
         self.assertFalse(re.search(r">\s*progress\s*<", page), "the code is shown")
 
+    def test_a_service_cancelled_before_it_began_reads_canceled(self):
+        """The customer does not wait for a service that will not come."""
+        waiting = self._sell(
+            self.customer.partner_id, "GYM-0002", service=self.visit_card
+        )
+        later = {
+            "start": self.started + timedelta(days=40),
+            "end": self.started + timedelta(days=70),
+        }
+        waiting.access_group_contact_rel.write(
+            {"activate_on": later["start"], "expiration": later["end"]}
+        )
+        waiting.write({"start_date": later["start"], "end_date": later["end"]})
+        self.assertEqual(waiting.state, "registered", "the starting point")
+
+        waiting.cancel_sale()
+
+        row = re.search(r"GYM-0002.*?</tr>", self._the_page(), re.DOTALL)
+        self.assertTrue(row, "the customer's service is not listed")
+        self.assertRegex(row.group(0), r">\s*Canceled\s*<")
+
     def _visits_cell(self, page, reference):
         """The cell before the state, in the row of that service."""
         rows = re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.DOTALL)

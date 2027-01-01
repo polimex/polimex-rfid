@@ -17,14 +17,14 @@ class HrRfidWebstack(models.Model):
     # the "last seen" column read it), only the broadcast is dropped.
     #  - updated_at / last_ip: stamped on EVERY HTTP device request
     #    (hr_rfid/controllers/main.py, _ws_db_update_dict)
-    #  - ws_last_seen / ws_last_n / ws_auth_fail_*: the same on the real-time
+    #  - ws_last_seen / ws_auth_fail_*: the same on the real-time
     #    channel; they live on polimex.ws.endpoint but reach this model through
     #    the _inherits delegation, so they hit this write() too
     #  - presence_misses: the presence scan's own tolerance counter; only the
     #    verdict it eventually produces (last_update) is news
     _refresh_ignore_fields = frozenset({
         'updated_at', 'last_ip', 'presence_misses',
-        'ws_last_seen', 'ws_last_n', 'ws_auth_fail_count', 'ws_auth_fail_since',
+        'ws_last_seen', 'ws_auth_fail_count', 'ws_auth_fail_since',
     })
 
     def get_company_ids(self):

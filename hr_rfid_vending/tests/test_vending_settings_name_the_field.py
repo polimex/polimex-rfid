@@ -40,9 +40,10 @@ class TestVendingSettingsNameTheField(RFIDController, HttpCase):
         message = self._refusal(self._settings(scale_factor=300))
 
         self.assertIn("Scale Factor", message)
-        self.assertIn("between 0 and 255", message)
+        self.assertIn("between 1 and 255", message)
 
     def test_a_price_timeout_out_of_range_is_named_as_on_the_form(self):
         message = self._refusal(self._settings(show_price_timeout=300))
 
         self.assertIn("Show Price Timeout", message)
+        self.assertIn("between 0 and 255", message)

@@ -23,6 +23,8 @@ class _AtTheTill(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # The messages are read in English, whatever the database speaks.
+        cls.env = cls.env(context=dict(cls.env.context, lang="en_US"))
         company = cls.env.company
         door, _reader_in, _reader_out = one_door(cls.env, "Pool", 8861, 21)
         access_group = cls.env["hr.rfid.access.group"].create(
@@ -55,17 +57,45 @@ class _AtTheTill(TransactionCase):
             }
         )
 
-    def _sold_at_the_till(self):
+        cls.now = fields.Datetime.now()
+        # The card the cashier scans, unless a test sells another one.
+        cls.scanned = cls.card.number
+
+    def _sell(self, customer=None, number=None, **values):
         """The sale as the cashier makes it: the form's values, then the button."""
+        customer = customer or self.customer
         self.env["rfid.service.sale.wiz"].create(
             {
                 "service_id": self.service.id,
-                "partner_id": self.customer.id,
-                "mobile": self.customer.phone,
-                "email": self.customer.email,
-                "card_number": self.card.number,
+                "partner_id": customer.id,
+                "mobile": customer.phone,
+                "email": customer.email,
+                "card_number": number or self.scanned,
+                **values,
             }
         ).write_card()
+        return self._last_sale(customer)
+
+    def _sell_days(self, start, end, **sale):
+        """A sale for these days, counted from today."""
+        return self._sell(
+            start_date=self.now + timedelta(days=start),
+            end_date=self.now + timedelta(days=end),
+            **sale,
+        )
+
+    def _last_sale(self, customer=None):
+        return self.env["rfid.service.sale"].search(
+            [("partner_id", "=", (customer or self.customer).id)],
+            order="id desc",
+            limit=1,
+        )
+
+    def _now(self, **shift):
+        return fields.Datetime.now() + timedelta(**shift)
+
+    def _sold_at_the_till(self):
+        self._sell()
         return self.env["rfid.service.sale"].search(
             [("partner_id", "=", self.customer.id)]
         )

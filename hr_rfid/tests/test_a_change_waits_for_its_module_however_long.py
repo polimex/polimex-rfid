@@ -107,6 +107,21 @@ class TestAChangeWaitsForItsModuleHoweverLong(ConversationCase):
         self.assertFalse((old_done | old_failed).exists())
         self.assertTrue(recent.exists())
 
+    def test_an_emergency_that_waits_is_not_cleaned(self):
+        """Deleted, the doors would stay as they are and nobody would know."""
+        # Opened for a moment, a door left open, an emergency that is over.
+        gone = self.a_command("DB", cmd_data="630105", single_attempt=True)
+        gone |= self.a_command("DB", cmd_data="010100")
+        gone |= self.a_command("DB", cmd_data="630100", status="Failure")
+        kept = self.a_command("DB", cmd_data="630000", status="Process")
+        kept |= self.a_command("DB", cmd_data="630100")
+        self.assertEqual(len((kept | gone).exists()), 5)
+        self.days_ago(kept | gone, 15)
+
+        self.the_nightly_clean_up()
+
+        self.assertEqual((kept | gone).exists(), kept)
+
     def test_the_moment_long_gone_is_cleaned(self):
         """NEGATIVE: the clock, a status reading and a door opened from the screen."""
         gone = self.a_command("D7") | self.a_command("B3")

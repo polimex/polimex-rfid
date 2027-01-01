@@ -4,6 +4,8 @@
 from odoo import fields, models, _
 from odoo.exceptions import AccessError
 
+from .hr_rfid_event_user import DENIED_EVENT_ACTIONS
+
 
 class Digest(models.Model):
     _inherit = 'digest.digest'
@@ -55,25 +57,19 @@ class Digest(models.Model):
         for record in self:
             start, end, company = record._get_kpi_compute_parameters()
             denied_events = self.env['hr.rfid.event.user'].search_count([
-                ('event_action', 'in', ['2', '3', '4', '5', '8', '15']),
+                ('event_action', 'in', DENIED_EVENT_ACTIONS),
                 ('create_date', '>=', start),
                 ('create_date', '<', end),
-                '|',
-                '|', ('employee_id.company_id', 'in', [company.id]),
-                ('employee_id.company_id', '=', False),
-                '|', ('contact_id.company_id', 'in', [company.id]),
-                ('contact_id.company_id', '=', False)
+                # Those of no company at all are counted everywhere.
+                ('company_id', 'in', [company.id, False]),
             ])
             record.kpi_hr_rfid_denied_value = denied_events
             granted_events = self.env['hr.rfid.event.user'].search_count([
                 ('event_action', 'in', ['1', '6', '7', '9', '10', '11', '12']),
                 ('create_date', '>=', start),
                 ('create_date', '<', end),
-                '|',
-                '|', ('employee_id.company_id', 'in', [company.id]),
-                ('employee_id.company_id', '=', False),
-                '|', ('contact_id.company_id', 'in', [company.id]),
-                ('contact_id.company_id', '=', False)
+                # Those of no company at all are counted everywhere.
+                ('company_id', 'in', [company.id, False]),
             ])
             record.kpi_hr_rfid_granted_value = granted_events
             system_events = self.env['hr.rfid.event.system'].search_count([

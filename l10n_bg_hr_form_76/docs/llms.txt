@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Form 76 for Bulgaria
-last_updated: '2026-12-24'
-source_digest: sha256:9bdc52e08fda8f29701b04dd62f5b80c971e0b5d04992d02ffa8ac1eaf0d7e81
+last_updated: '2027-01-01'
+source_digest: sha256:7be98d7946bcee008be769d274f80513ddbe10a42b77dd9fb21bd274efc0a81f
 companion_doc: llms-full.md
 ---
 
@@ -37,12 +37,13 @@ absence, and the totals the NSI template asks for.
 
 1. Give every time-off type its Form 76 letter: **Time Off ->
    Configuration -> Time Off Types**, open the type, group *Form 76
-   Description*.
+   Description*. *Legal Grounds* in the same group is the article printed on
+   the time-off request.
 2. Fill in the contract dates, the working schedule and the **Timezone** of
    every employee: they decide who is on the sheet and which days are days
    off.
 3. Fill in the internal number of the employee, if the company uses one: it
-   is printed beside the name.
+   is printed beside the name. Only the people of HR see it and fill it in.
 
 #### Usage
 
@@ -74,6 +75,10 @@ The columns follow the NSI template of the attendance sheet
   **Contract Start Date** (and the end date for a person who left) on the
   employee; an employee without contract dates is on every month's sheet
   while active.
+- **Absence ("С")** is a working day that is over, with no hours and no leave.
+  Today and the days to come stay blank until then. A person on a flexible
+  schedule, or with none, has no hours to miss on any one day: a day without
+  presence is blank.
 - **Days off ("Н")** are those of the working schedule the person had in that
   month, so a schedule changed later does not change the sheet of a past
   month.

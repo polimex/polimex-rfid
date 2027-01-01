@@ -73,8 +73,8 @@ class TestAnprDirection(TransactionCase):
 
 @tagged("post_install", "-at_install", "polimex_ip_cam", "ipcam_direction")
 class TestHttpHostUrlToken(TransactionCase):
-    """action_set_http_host embeds the camera sub-serial (deviceUUID) in the
-    callback URL so every notification carries the camera identity (NAT-proof)."""
+    """action_set_http_host ends the callback URL with the key of the camera, so
+    every notification says which camera sends it (NAT-proof)."""
 
     def setUp(self):
         super().setUp()
@@ -84,7 +84,7 @@ class TestHttpHostUrlToken(TransactionCase):
             "password": "x", "sub_serial_number": "TESTSUB0003",
         })
 
-    def test_url_embeds_sub_serial(self):
+    def test_url_embeds_the_key(self):
         captured = {}
 
         def _set(self_api, config):
@@ -94,4 +94,4 @@ class TestHttpHostUrlToken(TransactionCase):
         with patch("odoo.addons.polimex_ip_cam.helpers.camera_api.HikvisionCamera.set_http_host",
                    _set):
             self.cam.action_set_http_host()
-        self.assertEqual(captured.get("url"), "/ipcam/anpr/event/TESTSUB0003")
+        self.assertEqual(captured.get("url"), f"/ipcam/anpr/event/{self.cam.event_secret}")

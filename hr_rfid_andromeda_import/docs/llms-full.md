@@ -2,7 +2,7 @@
 id: hr_rfid_andromeda_import
 title: RFID Andromeda Data Import
 module: hr_rfid_andromeda_import
-module_version: 19.0.1.4.1
+module_version: 19.0.1.4.5
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Import access control data from Polimex Andromeda Database
-last_updated: '2026-12-14'
-source_digest: sha256:dbae4c89d5c0ea8f18746a62f23e74d6fecf97bd84640c2ad8a3476d962fa606
+last_updated: '2027-01-01'
+source_digest: sha256:c34265987385574bf715aaf56d0d4ebae09a30c3844ab00e834e16f09c7921a5
 depends:
 - hr_rfid
 entities:
@@ -43,17 +43,17 @@ counts:
   models: 3
   views: 2
   access_rules: 3
-  record_rules: 0
+  record_rules: 3
   crons: 0
   images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:a56372719a66ebe603a8e4d1a1a9ed222c0402facb3ef699d4e24c1803c75417
+  sha256: sha256:0f9f3d97ecc4416c4cb1db2148900680ec48fbb6abf57e778d6386bcaf970de9
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:1680b394031a0ad50145c508a550033e95a588c01d5422cacaf0484156944d66
+  sha256: sha256:6cbe0b619267877ef792dfb69849390da2fc8193461dd19df349e320a90c9c77
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -65,7 +65,7 @@ chunking:
 ---
 
 
-# RFID Andromeda Data Import - `hr_rfid_andromeda_import` v19.0.1.4.1
+# RFID Andromeda Data Import - `hr_rfid_andromeda_import` v19.0.1.4.5
 
 Import access control data from Polimex Andromeda Database
 
@@ -77,7 +77,7 @@ Import access control data from Polimex Andromeda Database
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_andromeda_import`
-- **Version**: `19.0.1.4.1`
+- **Version**: `19.0.1.4.5`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex
@@ -110,13 +110,21 @@ Odoo, on the server that runs it:
 #### Usage
 
 1. Switch on the developer mode (the menu is shown only there).
-2. Open RFID System > Hardware Manager > Andromeda Import.
-3. Type the IP address of the Andromeda computer and the path of its database
-   file, choose what to import (people, access groups) and whether people come in
+2. As an administrator of the access control, open RFID System > Hardware Manager > Andromeda Import.
+3. Type the IP address of the Andromeda computer, the path of its database
+   file and the user name and password of that database, choose what to import (people, access groups) and whether people come in
    as employees or as contacts, then press "Check Connection & continue".
 4. In the next window choose the department or company for people that have none
    in Andromeda, tick the people to import (or "Select all") and press
-   "Start Full Import".
+   "Start Full Import". A message says how many were imported.
+
+People of a company who are in no department there get a department with the name
+of the company. An employee with no department at all comes with the cards but
+without access, and the message says how many there are.
+
+The password is used for this import only. It is cleaned from Odoo together with
+the window, about an hour after it was typed; after that the import asks for it
+again.
 
 #### Running the import again
 
@@ -124,12 +132,23 @@ The import can be run as often as you like. Everything it creates is marked
 with the Andromeda record it came from, so a later run finds that work instead
 of doing it a second time:
 
-- Somebody already imported is not offered in the list again.
+- Somebody already imported is not offered in the list again; the window says how
+  many there are. With "List people already imported" ticked in the first window
+  they are listed too, and importing them gives them the cards and access groups
+  they have in Andromeda and not in Odoo. That includes a card deleted or access
+  taken away in Odoo while Andromeda still has it, so take it away there as well.
+  Somebody archived in Odoo is not offered.
 - A company, a department, a person or a card that is already here is used as
   it is - no second copy is made.
 - An access group somebody already has is not given to them again.
 - A card that was switched off in Andromeda is not handed out again as a
-  working one.
+  working one. When its number works for another person there, only the working
+  card comes, and the message does not mention the other.
+- A card entered in Odoo by hand is recognised by its number when the same person
+  has it. When somebody else has the number, or the card is archived, it is left
+  out and the message names it. The other cards still come.
+- Access through a group that is not in Odoo yet is left out, and the message says
+  for how many people. Import the access groups and then these people again.
 
 Nothing is deleted and nothing already corrected here is overwritten: a name
 you have put right in Odoo stays as you left it.
@@ -170,7 +189,7 @@ Installation requirements and configuration entry points. Use this section to an
 Each model below is an atomic concept: one H3 per model. Inherited models (extending core) are marked explicitly.
 
 ### `hr.rfid.andromeda.import.users` <a id='model-hr-rfid-andromeda-import-users'></a>
-Python class `AndromedaImportusers` in `models/import_wizard.py:45`.  TransientModel (wizard).  Description: *Andromeda Import Users*.
+Python class `AndromedaImportusers` in `models/import_wizard.py:62`.  TransientModel (wizard).  Description: *Andromeda Import Users*.
 
 #### Fields
 
@@ -188,6 +207,9 @@ Python class `AndromedaImportusers` in `models/import_wizard.py:45`.  TransientM
 | `d_name` | Char | Department Name |  | ✓ | Department display name from Andromeda - shown for human cross-check. |
 | `c_id` | Integer | Company ID |  | ✓ | Numeric company ID from Andromeda. Translated to a local res.company via company_dict. |
 | `c_name` | Char | Company Name |  | ✓ | Company display name from Andromeda - shown for human cross-check. |
+| `already_here` | Boolean | Already Here |  | ✓ | Imported before. Importing the person again adds only the cards and access groups they have in the old system and not in Odoo. |
+| `cards_left_out` | Text | Cards Left Out |  | ✓ | Cards of the person that did not come, and why. |
+| `access_left_out` | Boolean | Access Left Out |  | ✓ | The person has access in the old system through a group that is not in Odoo. |
 | `import_id` | Many2one → \`hr.rfid.andromeda.import.wiz\` | Import |  | ✓ | Parent import-run wizard this user row belongs to. Set automatically when the wizard fetches the user list. |
 
 #### Notable methods
@@ -198,17 +220,20 @@ Python class `AndromedaImportusers` in `models/import_wizard.py:45`.  TransientM
   - effects: `log_debug`
 
 ### `hr.rfid.andromeda.import.wiz` <a id='model-hr-rfid-andromeda-import-wiz'></a>
-Python class `AndromedaImportWiz` in `models/import_wizard.py:149`.  TransientModel (wizard).  Inherits: `hr.rfid.andromeda.welcome.wiz`.  Description: *Import*.
+Python class `AndromedaImportWiz` in `models/import_wizard.py:183`.  TransientModel (wizard).  Inherits: `hr.rfid.andromeda.welcome.wiz`, `balloon.mixin`.  Description: *Import*.
 
 #### Fields
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
+| `db_user` | Char | Db User |  | ✓ |  |
 | `company_list` | Selection | Company List |  | ✓ | The companies found in the Andromeda database being imported. |
 | `default_department` | Many2one → \`hr.department\` | Default Department |  | ✓ | Use this department if Employee have no Company and Department |
 | `force_default_department` | Boolean | Force Default Department |  | ✓ | Force use only this department for selected import |
 | `default_company` | Many2one → \`res.partner\` | Default Company |  | ✓ | Use this company if Contact have no Company and Department |
 | `force_default_company` | Boolean | Force Default Company |  | ✓ | Force use only this company for selected import |
+| `already_here_count` | Integer | Already Here Count |  | ✓ | People of the other system who were imported before and are not in the list. |
+| `not_offered_count` | Integer | Not Offered Count |  | ✓ | People of the other system who were imported before and are not in the list, because they are archived in Odoo or in a company that is not selected. |
 | `users_ids` | One2many → \`hr.rfid.andromeda.import.users\` | Users |  | ✓ | Users discovered in the Andromeda DB. Operator picks per-row which ones to import and as what (contact vs employee). |
 | `import_as` | Selection | Import As |  | ✓ | Bulk-applied default for the per-row Import As column. Changing this rewrites every users_ids row. |
 | `select_all` | Boolean | Select All |  | ✓ | Master toggle that ticks/un-ticks the do_import flag on every users_ids row. |
@@ -216,6 +241,7 @@ Python class `AndromedaImportWiz` in `models/import_wizard.py:149`.  TransientMo
 #### Notable methods
 
 - **`go_back(self)`** - decorators: -
+  - touches: `ir.actions.act_window`
 - **`default_get(self, fields_list)`** - decorators: `@api.model`
   - calls `super() `default_get``
   - touches: `hr.rfid.andromeda.import.users`
@@ -227,14 +253,14 @@ Python class `AndromedaImportWiz` in `models/import_wizard.py:149`.  TransientMo
 - **`create_res_partner(self, user_id)`** - decorators: -
   - effects: `create`, `message_post`, `with_context`
   - touches: `res.partner`
-- **`create_department(self, d_id, d_name)`** - decorators: -
+- **`create_department(self, d_id, d_name, c_id=0)`** - decorators: -
   - effects: `message_post`, `with_context`
   - touches: `hr.department`
 - **`create_employee(self, user_id, department_id)`** - decorators: -
   - effects: `message_post`, `with_context`
   - touches: `hr.employee`
 - **`create_tags(self, user_id, employee_id=None, partner_id=None)`** - decorators: -
-  - effects: `message_post`, `raise:ValidationError`, `with_context`
+  - effects: `log_warn`, `message_post`, `raise:ValidationError`, `with_context`
   - touches: `hr.rfid.card`
 - **`create_user_ag_relation(self, user_id, employee_id=None, partner_id=None)`** - decorators: -
   - effects: `log_info`, `raise:ValidationError`
@@ -248,11 +274,16 @@ Python class `AndromedaImportWiz` in `models/import_wizard.py:149`.  TransientMo
 - **`import_u(self, selected=False)`** - decorators: -
   - effects: `log_info`
 - **`do_import(self)`** - decorators: -
-- **`do_fb_sql_context(self, sql)`** - decorators: `@api.model`
-  - effects: `log_warn`, `raise:ValidationError`
+  - touches: `ir.actions.act_window`
+- **`_database_window(self)`** - decorators: `@api.model`
+  - The first window, where the login of the Andromeda database was typed.
+  - effects: `raise:UserError`
+  - touches: `hr.rfid.andromeda.welcome.wiz`
+- **`_do_fb_sql_context(self, sql, params=())`** - decorators: `@api.model`
+  - The rows of one of the queries above.
 
 ### `hr.rfid.andromeda.welcome.wiz` <a id='model-hr-rfid-andromeda-welcome-wiz'></a>
-Python class `AndromedaWelcomeWiz` in `models/welcome_wizard.py:11`.  TransientModel (wizard).  Description: *Andromeda Import Welcome*.
+Python class `AndromedaWelcomeWiz` in `models/welcome_wizard.py:13`.  TransientModel (wizard).  Description: *Andromeda Import Welcome*.
 
 #### Fields
 
@@ -260,6 +291,8 @@ Python class `AndromedaWelcomeWiz` in `models/welcome_wizard.py:11`.  TransientM
 |---|---|---|---|---|---|
 | `ip_address` | Char | IP address | ✓ | ✓ | IP address of the Windows host running the Andromeda Firebird DB engine. Reachable from this Odoo box on the Firebird port (3050). |
 | `database_path` | Char | Database Path | ✓ | ✓ | Absolute path to the Andromeda.fdb file as seen by the Firebird server (Windows path on a Windows host). Default points to a typical install. |
+| `db_user` | Char | User Name | ✓ | ✓ | The user name of the Andromeda database. On most installations it is the one proposed here. |
+| `db_password` | Char | Password |  | ✓ | The password of this user of the Andromeda database. Whoever installed or supports Andromeda knows it; it is kept only for this import. |
 | `users_count` | Integer | Users Count |  | ✓ | Number of users discovered in the Andromeda DB after Test Connection - informational, used to size the import. |
 | `company_dict` | Char | Company Dict |  | ✓ | Internal JSON mapping (Andromeda company ID → Odoo res.company ID) populated after Test Connection. Not user-editable. |
 | `ag_dict` | Char | Ag Dict |  | ✓ | Internal JSON mapping (Andromeda access group → Odoo hr.rfid.access.group) populated after Test Connection. Not user-editable. |
@@ -267,11 +300,12 @@ Python class `AndromedaWelcomeWiz` in `models/welcome_wizard.py:11`.  TransientM
 | `default_import_as` | Selection | Default Import As |  | ✓ | Where Andromeda users land in Odoo by default - hr.employee for staff, res.partner for external contacts. |
 | `import_access_groups` | Boolean | Import Access Groups |  | ✓ | Include Andromeda access groups and their door bindings in the import. |
 | `import_users` | Boolean | Import Users |  | ✓ | Include Andromeda users (with cards) in the import. Disable to import only structure first. |
+| `offer_imported` | Boolean | List people already imported |  | ✓ | People imported before are listed too. Importing them again gives them every card and access group the old system still has for them, also those taken away in Odoo. Nothing else about them is changed. |
 
 #### Notable methods
 
 - **`do_check_connection(self)`** - decorators: -
-  - effects: `log_warn`, `raise:ValidationError`
+  - touches: `ir.actions.act_window`
 
 
 ## Module Constants <a id='constants'></a>
@@ -281,17 +315,20 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/import_wizard.py`
 
-- **`USERS_SQL`** *(scalar)* = `'select\n            u_id, U_CODE, u_name, u_fname, u_sname, u_lname,D_id, D_NAME, c_id, C_NAME\n            from USERS\n            left join USER_JOB UJ on USERS.U_ID = UJ.USERS_U_ID\n            left join COMPANY C on UJ.COMPANY_C_ID = C`  - line 11
-- **`AG_USER_SQL`** *(scalar)* = `'select users_u_id, access_groups_ag_id, agu_start_timestamp,\n            agu_expire_timestamp, agu_active from AG_USERS\n            where agu_active=1 and USERS_U_ID=%d'`  - line 18
-- **`LEDGER_MODULE`** *(scalar)* = `'__import__'`  - line 26
-- **`SOURCE_SLUG`** *(scalar)* = `'andromeda'`  - line 32
-- **`SRC_USER`** *(scalar)* = `'u'`  - line 36
-- **`SRC_COMPANY`** *(scalar)* = `'c'`  - line 37
-- **`SRC_DEPARTMENT`** *(scalar)* = `'d'`  - line 38
-- **`SRC_ACCESS_GROUP`** *(scalar)* = `'ag'`  - line 39
-- **`SRC_TAG`** *(scalar)* = `'tag'`  - line 40
-- **`SRC_AG_USER`** *(scalar)* = `'agu'`  - line 41
-- **`SRC_PLACEHOLDER_AG`** *(scalar)* = `'placeholder'`  - line 42
+- **`USERS_SQL`** *(scalar)* = `'select\n            u_id, U_CODE, u_name, u_fname, u_sname, u_lname,D_id, D_NAME, c_id, C_NAME\n            from USERS\n            left join USER_JOB UJ on USERS.U_ID = UJ.USERS_U_ID\n            left join COMPANY C on UJ.COMPANY_C_ID = C`  - line 13
+- **`AG_USER_SQL`** *(scalar)* = `'select users_u_id, access_groups_ag_id, agu_start_timestamp,\n            agu_expire_timestamp, agu_active from AG_USERS\n            where agu_active=1 and USERS_U_ID=?'`  - line 20
+- **`TAGS_SQL`** *(scalar)* = `'select tag_id, tag_active, tag_number\n            from USERS_TAGDATA t\n            where (tag_active = 1 or not exists (\n                select 1 from USERS_TAGDATA w\n                where w.tag_number = t.tag_number and w.tag_active =`  - line 25
+- **`AG_DOORS_SQL`** *(scalar)* = `'select CD_NAME\n            from CTRLS_DOORS\n            right join AG_DOORS AD on CTRLS_DOORS.CD_ID = AD.CTRLS_DOORS_CD_ID\n            where AD.ACCESS_GROUPS_AG_ID = ?'`  - line 31
+- **`LEDGER_MODULE`** *(scalar)* = `'__import__'`  - line 40
+- **`SOURCE_SLUG`** *(scalar)* = `'andromeda'`  - line 46
+- **`SRC_USER`** *(scalar)* = `'u'`  - line 50
+- **`SRC_COMPANY`** *(scalar)* = `'c'`  - line 51
+- **`SRC_DEPARTMENT`** *(scalar)* = `'d'`  - line 52
+- **`SRC_ACCESS_GROUP`** *(scalar)* = `'ag'`  - line 53
+- **`SRC_TAG`** *(scalar)* = `'tag'`  - line 54
+- **`SRC_AG_USER`** *(scalar)* = `'agu'`  - line 55
+- **`SRC_PLACEHOLDER_AG`** *(scalar)* = `'placeholder'`  - line 56
+- **`NAMED_CARDS`** *(scalar)* = `10`  - line 59
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -319,11 +356,18 @@ Who can do what. Answer access-related questions from this section.
 | CSV id | Model | Group | R | W | C | D |
 |---|---|---|---|---|---|---|
 
-| `access_hr_rfid_andromeda_welcome_wiz` | `model_hr_rfid_andromeda_welcome_wiz` | `base.group_user` | ✓ | ✓ | ✓ | ✓ |
+| `access_hr_rfid_andromeda_welcome_wiz` | `model_hr_rfid_andromeda_welcome_wiz` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
 
-| `access_hr_rfid_andromeda_import_wiz` | `model_hr_rfid_andromeda_import_wiz` | `base.group_user` | ✓ | ✓ | ✓ | ✓ |
+| `access_hr_rfid_andromeda_import_wiz` | `model_hr_rfid_andromeda_import_wiz` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
 
-| `access_hr_rfid_andromeda_import_users` | `model_hr_rfid_andromeda_import_users` | `base.group_user` | ✓ | ✓ | ✓ | ✓ |
+| `access_hr_rfid_andromeda_import_users` | `model_hr_rfid_andromeda_import_users` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+
+
+### Record rules (ir.rule)
+
+- **`andromeda_welcome_wiz_own_rule`** on `model_hr_rfid_andromeda_welcome_wiz` - perms=`RWCD`, groups=`global`, domain=`[('create_uid', '=', user.id)]`
+- **`andromeda_import_wiz_own_rule`** on `model_hr_rfid_andromeda_import_wiz` - perms=`RWCD`, groups=`global`, domain=`[('create_uid', '=', user.id)]`
+- **`andromeda_import_users_own_rule`** on `model_hr_rfid_andromeda_import_users` - perms=`RWCD`, groups=`global`, domain=`[('create_uid', '=', user.id)]`
 
 
 ## Data & Automation <a id='data'></a>
@@ -338,7 +382,14 @@ XML records seeded at install and scheduled actions.
 
 ## UI & Frontend <a id='assets'></a>
 
-This module ships no frontend assets (no JavaScript, SCSS, OWL components or QWeb templates).
+Frontend files shipped by this module, by kind.
+
+
+**Asset bundles extended in the manifest**: `web.assets_tests` (tests only)
+
+
+**Other static JS/SCSS loaded by these bundles** (2): `static/tests/tours/andromeda_import_result_tour.js`, `static/tests/tours/andromeda_import_tour.js`
+
 
 
 ## Diagrams & Screenshots <a id='images'></a>
@@ -393,8 +444,14 @@ have to be recognised separately.
 | `_source_slug()` | The source identity (`SOURCE_SLUG`). Override it if an installation ever needs to keep two Andromeda sources apart. |
 | `_xml_id_name(model, source_ref)` / `_xml_id(model, source_ref)` | The name, and the full external ID. |
 | `_find_imported(model, source_ref)` | The record an earlier run created for this source record, or an empty recordset. `env.ref(..., raise_if_not_found=False)`. |
-| `_mark_imported(record, source_ref)` | Registers a freshly created record. Called on EVERY create path: company, contact, department, employee, card, placeholder access group, access-group membership. |
-| `_already_imported_user_ids()` | The Andromeda user ids an earlier run brought in, so they are not offered for import again. Looks under both `hr.employee` and `res.partner` prefixes; the `SRC_USER` token keeps companies (also `res.partner`) out. |
+| `_mark_imported(record, source_ref)` | Registers a record. Called on EVERY create path: company, contact, department, employee, card, placeholder access group, access-group membership; and for a card the same person already has here under that number. |
+| `_imported_people(model)` | `{Andromeda user id: id here}` of the people earlier runs brought into `hr.employee` or `res.partner`; the `SRC_USER` token keeps companies (also `res.partner`) out. |
+| `_already_imported_user_ids()` | The user ids of both, so they are not offered for import again. |
+| `_cards_here(numbers)` | `{number there: card here}`, archived cards too, in one query. A card of somebody else or an archived one is not taken: `cards_left_out` of the row says so, and the result of the run names it. |
+| `_imported_kinds()` | Which of those people are here now, and as what (`employee` or `contact`). With "List people already imported" ticked (`offer_imported`) they are offered again, as what they already are; somebody archived here is not. |
+
+The people of a company who have no department there (number 0) get one
+department per company, under the reference `d_0_c_<company number>`.
 
 ###### Memberships have TWO guards
 
@@ -427,7 +484,7 @@ ID, and by the pair guard for memberships that predate it), the placeholder is
 reused, one badge stays one card, a door keeps exactly one way in, a visitor's
 badge is not handed out twice, and a card switched off in Andromeda is not
 reissued as a second working copy. The Firebird calls are patched out
-(`do_fb_sql_context`), so no server is needed - and none is needed for any of
+(`_do_fb_sql_context`), so no server is needed - and none is needed for any of
 this logic.
 
 ##### What the constants of the import mean
@@ -469,6 +526,6 @@ Commit `8a074b5388` (2022-05-12): fix from 14.0
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_andromeda_import`
-- Source digest: `sha256:dbae4c89d5c0ea8f18746a62f23e74d6fecf97bd84640c2ad8a3476d962fa606`
-- Generated at: `2026-12-14T13:11:21+00:00`
+- Source digest: `sha256:c34265987385574bf715aaf56d0d4ebae09a30c3844ab00e834e16f09c7921a5`
+- Generated at: `2027-01-01T17:34:18+00:00`
 - Generator: `polimex_module_knowledge`

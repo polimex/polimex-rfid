@@ -457,14 +457,16 @@ class TestADayNobodyWasScheduledFor(TransactionCase):
                 'check_out': datetime.combine(self.sunday, time(23, 0))})
 
         self.env['hr.attendance'].check_for_incomplete_attendances()
-        self.employee.update_extra_attendance_data(
-            self.sunday, self.sunday, overwrite_existing=True)
 
         self.assertFalse(performance.forgotten_badge,
                          "a badged Sunday shift is not a forgotten badge")
         self.assertEqual(performance.check_out,
                          datetime.combine(self.sunday, time(23, 0)),
                          "and nobody moved its end")
+        if not hasattr(self.employee, 'update_extra_attendance_data'):
+            self.skipTest("The premium time is measured by hr_attendance_late")
+        self.employee.update_extra_attendance_data(
+            self.sunday, self.sunday, overwrite_existing=True)
         extra = self._extra_for(self.sunday)
         self.assertAlmostEqual(extra.extra_time, 5.0, places=2,
                                msg="the whole Sunday is premium time")

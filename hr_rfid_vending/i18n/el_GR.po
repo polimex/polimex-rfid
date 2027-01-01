@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-05 16:53+0000\n"
-"PO-Revision-Date: 2026-11-16 15:13\n"
+"PO-Revision-Date: 2026-12-31 20:29\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -25,13 +25,15 @@ msgstr ""
 
 #. module: hr_rfid_vending
 #. odoo-python
-#: code:addons/hr_rfid_vending/models/hr_rfid_webstack.py:0
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl_settings.py:0
 msgid ""
-"%(item)s costs %(price).2f in Odoo, but the machine reported a sale at "
-"%(reported).2f. The price in Odoo was charged."
+"%(problem)s\n"
+"\n"
+"Until then no new price is sent for these items."
 msgstr ""
-"Το προϊόν %(item)s κοστίζει %(price).2f στο Odoo, αλλά ο αυτόματος πωλητής "
-"ανέφερε πώληση με %(reported).2f. Χρεώθηκε η τιμή του Odoo."
+"%(problem)s\n"
+"\n"
+"Μέχρι τότε δεν αποστέλλεται νέα τιμή για αυτά τα είδη."
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
@@ -70,7 +72,7 @@ msgstr "Προσθήκη ή αφαίρεση υπολοίπου από τον λ
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
 msgid "Add/Subtract"
-msgstr "Добавяне/Изваждане"
+msgstr "Προσθήκη/Αφαίρεση"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__more_json
@@ -135,15 +137,6 @@ msgid "Amount Collected"
 msgstr "Εισπραχθέν Ποσό"
 
 #. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_spent_today
-msgid ""
-"Amount already spent today based on the daily limit type setting. Used to "
-"calculate remaining daily allowance."
-msgstr ""
-"Ποσό που έχει ήδη δαπανηθεί σήμερα βάσει της ρύθμισης τύπου ημερήσιου ορίου."
-" Χρησιμοποιείται για τον υπολογισμό του εναπομένοντος ημερήσιου επιδόματος."
-
-#. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__transaction_price
 msgid ""
 "Amount charged for this vending transaction.\n"
@@ -184,48 +177,6 @@ msgstr ""
 "• Παρακολούθηση: Δημιουργεί καταχωρήσεις αρχείου είσπραξης για σκοπούς ελέγχου\n"
 "        \n"
 "Εισαγάγετε το ποσό που αφαιρείτε φυσικά από τα μηχανήματα."
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_cash_log__value
-msgid ""
-"Amount of physical cash collected from the vending machine.\n"
-"        \n"
-"• Physical cash: Real money removed from machine's cash storage\n"
-"• Tracking: Logged for audit trail and cash management\n"
-"• Machine update: Reduces the machine's cash_contained amount\n"
-"• Currency: Uses company's default currency\n"
-"        \n"
-"Record the actual amount of cash physically removed from the machine."
-msgstr ""
-"Ποσό φυσικών μετρητών που εισπράχθηκαν από το μηχάνημα αυτόματης πώλησης.\n"
-"        \n"
-"• Φυσικά μετρητά: Πραγματικά χρήματα που αφαιρέθηκαν από την ταμειακή αποθήκη του μηχανήματος\n"
-"• Παρακολούθηση: Καταγράφεται για ιστορικό ελέγχου και διαχείριση μετρητών\n"
-"• Ενημέρωση μηχανήματος: Μειώνει το ποσό cash_contained του μηχανήματος\n"
-"• Νόμισμα: Χρησιμοποιεί το προεπιλεγμένο νόμισμα της εταιρείας\n"
-"        \n"
-"Καταγράψτε το πραγματικό ποσό μετρητών που αφαιρέθηκαν φυσικά από το μηχάνημα."
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_refill_amount
-msgid ""
-"Amount to add during each auto-refill cycle.\n"
-"        \n"
-"• Fixed type: Exact amount added each month regardless of current balance\n"
-"• Up To type: Amount added to reach the maximum, never exceeding refill max\n"
-"• Currency: Uses company's default currency\n"
-"• Frequency: Applied according to company auto-refill schedule\n"
-"        \n"
-"Set the monthly allowance amount for this employee."
-msgstr ""
-"Ποσό που θα προστίθεται κατά κάθε κύκλο αυτόματης επαναφόρτωσης.\n"
-"        \n"
-"• Τύπος σταθερού ποσού: Ακριβές ποσό που προστίθεται κάθε μήνα ανεξάρτητα από το τρέχον υπόλοιπο\n"
-"• Τύπος «Έως»: Ποσό που προστίθεται για να επιτευχθεί το μέγιστο, χωρίς να υπερβαίνει το μέγιστο επαναφόρτωσης\n"
-"• Νόμισμα: Χρησιμοποιεί το προεπιλεγμένο νόμισμα της εταιρείας\n"
-"• Συχνότητα: Εφαρμόζεται σύμφωνα με το πρόγραμμα αυτόματης επαναφόρτωσης της εταιρείας\n"
-"        \n"
-"Ορίστε το ποσό μηνιαίου επιδόματος για αυτόν τον υπάλληλο."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee_vending_balance_wiz__value
@@ -297,7 +248,7 @@ msgstr "Συμβάντα Αυτόματης Επαναφόρτωσης"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_auto_refill__create_date
 msgid "Auto Refill Time"
-msgstr "Време за автоматично попълване"
+msgstr "Ώρα αυτόματου ανεφοδιασμού"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_balance_history_search
@@ -397,7 +348,7 @@ msgstr "Ιστορικό Υπολοίπου"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_auto_refill__balance_history_ids
 msgid "Balance History Changes"
-msgstr "История на промените на баланса"
+msgstr "Αλλαγές ιστορικού υπολοίπου"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_balance_history_search
@@ -412,7 +363,7 @@ msgstr "Όρια Υπολοίπου"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__balance_change
 msgid "Balance change"
-msgstr "Промяна на баланса"
+msgstr "Μεταβολή υπολοίπου"
 
 #. module: hr_rfid_vending
 #: model:ir.model,name:hr_rfid_vending.model_hr_rfid_vending_balance_history
@@ -422,7 +373,7 @@ msgstr "Ιστορικό υπολοίπου υπαλλήλων"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__balance_result
 msgid "Balance result"
-msgstr "Резултат на баланса"
+msgstr "Προκύπτον υπόλοιπο"
 
 #. module: hr_rfid_vending
 #: model:product.template,name:hr_rfid_vending.product_vending_water
@@ -441,7 +392,8 @@ msgstr "Ακύρωση"
 #. odoo-python
 #: code:addons/hr_rfid_vending/wizards/vending_event_reverse.py:0
 msgid "Cannot reverse a cash purchase (no employee)."
-msgstr "Не може да се анулира покупка в брой (няма служител)."
+msgstr ""
+"Δεν είναι δυνατός ο αντιλογισμός αγοράς με μετρητά (χωρίς εργαζόμενο)."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__card_id
@@ -457,6 +409,11 @@ msgstr "Αριθμός Κάρτας"
 #: model:ir.model,name:hr_rfid_vending.model_hr_rfid_ctrl_cash_log
 msgid "Cash Collect log from Vending Machines"
 msgstr "Αρχείο Είσπραξης Μετρητών από Μηχανήματα Αυτόματης Πώλησης"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_rfid_vending_event__event_action__50
+msgid "Cash Put on a Card"
+msgstr "Μετρητά που φορτώθηκαν σε κάρτα"
 
 #. module: hr_rfid_vending
 #: model:ir.actions.act_window,name:hr_rfid_vending.ctrl_cash_collect_log_action
@@ -504,7 +461,6 @@ msgid "Close"
 msgstr "Κλείσιμο"
 
 #. module: hr_rfid_vending
-#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_rfid_vending_event__event_action__50
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_ctrl_view_form_inherit_hr_rfid_vending
 msgid "Collect cash"
 msgstr "Είσπραξη μετρητών"
@@ -540,7 +496,9 @@ msgid "Companies"
 msgstr "Εταιρίες"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__company_id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_auto_refill__company_id
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__company_id
 msgid "Company"
 msgstr "Εταιρεία"
 
@@ -649,51 +607,9 @@ msgid "Currency"
 msgstr "Νόμισμα"
 
 #. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_cash_log__currency_id
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_cash_wiz__currency_id
-msgid ""
-"Currency used to record the collected amount — taken from the company "
-"default and shown for context only."
-msgstr ""
-"Νόμισμα που χρησιμοποιείται για την καταγραφή του ποσού που εισπράχθηκε — "
-"λαμβάνεται από την προεπιλογή της εταιρείας και εμφανίζεται μόνο για λόγους "
-"πληροφόρησης."
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_employee__daily_limit_type__day
-msgid "Current Calendar day"
-msgstr "Τρέχουσα Ημερολογιακή Ημέρα"
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl__cash_contained
-msgid ""
-"Current amount of physical cash stored in the vending machine.\n"
-"        \n"
-"• Purpose: Track cash accumulation from sales for collection purposes\n"
-"• Updates: Automatically increased with each cash purchase\n"
-"• Collection: Reduced when cash is physically collected from machine\n"
-"• Management: Use cash collection wizard to record cash removal\n"
-"        \n"
-"Helps manage cash flow and collection schedules for vending operations."
-msgstr ""
-"Τρέχον ποσό φυσικών μετρητών αποθηκευμένων στο μηχάνημα αυτόματης πώλησης.\n"
-"        \n"
-"• Σκοπός: Παρακολούθηση συσσώρευσης μετρητών από πωλήσεις για σκοπούς είσπραξης\n"
-"• Ενημερώσεις: Αυξάνεται αυτόματα με κάθε αγορά μετρητοίς\n"
-"• Είσπραξη: Μειώνεται όταν τα μετρητά αφαιρούνται φυσικά από το μηχάνημα\n"
-"• Διαχείριση: Χρησιμοποιήστε τον οδηγό είσπραξης μετρητών για την καταγραφή αφαίρεσης μετρητών\n"
-"        \n"
-"Βοηθά στη διαχείριση ταμειακών ροών και προγραμμάτων είσπραξης για λειτουργίες μηχανημάτων αυτόματης πώλησης."
-
-#. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
 msgid "Current state"
 msgstr "Τρέχουσα κατάσταση"
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee__daily_limit_type
-msgid "Daily Limit Type"
-msgstr "Τύπος Ημερήσιου Ορίου"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee__hr_rfid_vending_daily_limit
@@ -716,6 +632,11 @@ msgid "Debug Information"
 msgstr "Πληροφορίες Αποσφαλμάτωσης"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__is_denied
+msgid "Denied"
+msgstr "Απορρίφθηκε"
+
+#. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__department_id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__department_id
 msgid "Department"
@@ -733,17 +654,16 @@ msgstr ""
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__department_id
 msgid ""
-"Department of the employee at the time this event was recorded. Stored copy "
-"lets us filter and group events by department directly."
+"Department of the employee at the time of this event. It stays the same when"
+" the employee moves to another department later."
 msgstr ""
-"Τμήμα του εργαζομένου κατά τη στιγμή καταγραφής αυτού του συμβάντος. Το "
-"αποθηκευμένο αντίγραφο επιτρέπει το φιλτράρισμα και την ομαδοποίηση των "
-"συμβάντων απευθείας ανά τμήμα."
+"Το τμήμα του εργαζομένου κατά τον χρόνο αυτού του συμβάντος. Παραμένει το "
+"ίδιο όταν ο εργαζόμενος μετακινηθεί αργότερα σε άλλο τμήμα."
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_balance_history_form
 msgid "Details"
-msgstr "Подробности"
+msgstr "Λεπτομέρειες"
 
 #. module: hr_rfid_vending
 #: model:ir.model,name:hr_rfid_vending.model_digest_digest
@@ -754,6 +674,7 @@ msgstr "Περίληψη"
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_digest_digest__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee_vending_balance_wiz__display_name
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_command__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_cash_log__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_cash_wiz__display_name
@@ -764,22 +685,12 @@ msgstr "Περίληψη"
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event_reverse__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_webstack__display_name
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_product_pricelist__display_name
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_product_pricelist_item__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_product_template__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_res_company__display_name
 msgid "Display Name"
 msgstr "Εμφάνιση Ονόματος"
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__scale_factor
-msgid ""
-"Divisor used to encode product prices in the controller (price in stotinki ÷"
-" scale_factor must fit a single byte 0-255). Increase it if any item exceeds"
-" 2.55 currency units at the default factor."
-msgstr ""
-"Διαιρέτης που χρησιμοποιείται για την κωδικοποίηση των τιμών των προϊόντων "
-"στον ελεγκτή (η τιμή σε stotinki ÷ scale_factor πρέπει να χωράει σε ένα byte"
-" 0-255). Αυξήστε τον εάν κάποιο είδος υπερβαίνει τις 2,55 νομισματικές "
-"μονάδες με τον προεπιλεγμένο συντελεστή."
 
 #. module: hr_rfid_vending
 #. odoo-python
@@ -934,7 +845,12 @@ msgstr "Ακόλουθοι (Συνεργάτες)"
 #. module: hr_rfid_vending
 #: model:ir.actions.server,name:hr_rfid_vending.hr_rfid_vending_employees_auto_refill_ir_actions_server
 msgid "HR RFID Vending: Employees Auto Refill"
-msgstr "HR RFID Вендинг: Автоматично попълване на служители"
+msgstr "HR RFID Vending: Αυτόματος ανεφοδιασμός εργαζομένων"
+
+#. module: hr_rfid_vending
+#: model:ir.actions.server,name:hr_rfid_vending.hr_rfid_vending_send_due_prices_ir_actions_server
+msgid "HR RFID Vending: Send New Prices to the Machines"
+msgstr "HR RFID Vending: Αποστολή νέων τιμών στους αυτόματους πωλητές"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__has_message
@@ -949,50 +865,12 @@ msgstr "Ώρες"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__balance_result
 msgid "How much the balance was after the change"
-msgstr "Какъв е бил балансът след промяната"
+msgstr "Πόσο ήταν το υπόλοιπο μετά τη μεταβολή"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__balance_change
 msgid "How much was deposited/withdrawn from the employee's balance"
-msgstr "Колко е внесено/изтеглено от баланса на служителя"
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_refill_type
-msgid ""
-"How the auto-refill amount is applied to the employee's balance.\n"
-"        \n"
-"• Fixed: Always adds the refill amount, regardless of current balance\n"
-"  - Example: If refill amount is 50, always adds 50 each month\n"
-"• Up To: Adds money only to reach the maximum, never exceeding refill max\n"
-"  - Example: If refill max is 100 and current balance is 30, adds 50 (not full refill amount)\n"
-"        \n"
-"Choose based on whether you want fixed allowances or balance limits."
-msgstr ""
-"Τρόπος εφαρμογής του ποσού αυτόματης επαναφόρτωσης στο υπόλοιπο του υπαλλήλου.\n"
-"        \n"
-"• Σταθερό: Προσθέτει πάντα το ποσό επαναφόρτωσης, ανεξάρτητα από το τρέχον υπόλοιπο\n"
-"  - Παράδειγμα: Εάν το ποσό επαναφόρτωσης είναι 50, προστίθενται πάντα 50 κάθε μήνα\n"
-"• Έως: Προσθέτει χρήματα μόνο για να επιτευχθεί το μέγιστο, χωρίς να το υπερβαίνει\n"
-"  - Παράδειγμα: Εάν το μέγιστο επαναφόρτωσης είναι 100 και το τρέχον υπόλοιπο είναι 30, προστίθενται 50 (όχι το πλήρες ποσό επαναφόρτωσης)\n"
-"        \n"
-"Επιλέξτε βάσει του αν θέλετε σταθερά επιδόματα ή όρια υπολοίπου."
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__daily_limit_type
-msgid ""
-"How to calculate the daily spending period.\n"
-"        \n"
-"• Last 24 hours: Rolling 24-hour window from current time\n"
-"• Current Calendar day: From midnight to midnight (calendar day)\n"
-"        \n"
-"Choose based on your organization's preferred spending control method."
-msgstr ""
-"Τρόπος υπολογισμού της ημερήσιας περιόδου δαπανών.\n"
-"        \n"
-"• Τελευταίες 24 ώρες: Κυλιόμενο παράθυρο 24 ωρών από την τρέχουσα ώρα\n"
-"• Τρέχουσα Ημερολογιακή Ημέρα: Από τα μεσάνυχτα έως τα μεσάνυχτα (ημερολογιακή ημέρα)\n"
-"        \n"
-"Επιλέξτε βάσει της προτιμώμενης μεθόδου ελέγχου δαπανών της οργάνωσής σας."
+msgstr "Πόσο ποσό κατατέθηκε/αναλήφθηκε από το υπόλοιπο του εργαζομένου"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__action_string
@@ -1014,6 +892,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_digest_digest__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee_vending_balance_wiz__id
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_command__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_cash_log__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_cash_wiz__id
@@ -1024,6 +903,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event_reverse__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_webstack__id
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_product_pricelist__id
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_product_pricelist_item__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_product_template__id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_res_company__id
 msgid "ID"
@@ -1190,6 +1071,11 @@ msgid "Last Updated on"
 msgstr "Τελευταία ενημέρωση στις"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee__daily_limit_type
+msgid "Limit Counts Purchases"
+msgstr "Το όριο μετρά τις αγορές"
+
+#. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_digest_digest__kpi_hr_rfid_vending_sale_count_value
 msgid "Live count of individual vending purchases during the digest window."
 msgstr ""
@@ -1215,18 +1101,6 @@ msgstr ""
 "ελεγκτών αυτόματης πώλησης κατά το χρονικό παράθυρο της σύνοψης."
 
 #. module: hr_rfid_vending
-#. odoo-python
-#: code:addons/hr_rfid_vending/models/ctrl_cash_collect_wizard.py:0
-msgid "Manual cash collect amount: %f %s"
-msgstr "Χειροκίνητο ποσό είσπραξης μετρητών: %f %s"
-
-#. module: hr_rfid_vending
-#. odoo-python
-#: code:addons/hr_rfid_vending/models/hr_employee_wizards.py:0
-msgid "Manual updated employee personal balance from %d to %d"
-msgstr "Χειροκίνητη ενημέρωση προσωπικού υπολοίπου υπαλλήλου από %d σε %d"
-
-#. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_ctrl_vending_prices_wiz
 msgid ""
 "Map products to the controller's 4-per-row slot grid and tune two firmware "
@@ -1246,22 +1120,22 @@ msgid ""
 "Maximum amount employee can spend per day on vending purchases.\n"
 "        \n"
 "• Purpose: Control daily expenditure and prevent excessive spending\n"
-"• Calculation: Based on 'Daily Limit Type' setting (24h or calendar day)\n"
+"• Calculation: 'Limit Counts Purchases' says which purchases count: since midnight, or in the last 24 hours\n"
 "• Enforcement: Purchases blocked when daily limit is reached\n"
 "• Reset: Automatically resets according to the selected time period\n"
 "• No limit: Set to 0 to disable daily spending restrictions\n"
 "        \n"
 "Helps manage employee spending habits and company vending costs."
 msgstr ""
-"Μέγιστο ποσό που μπορεί να δαπανήσει ο υπάλληλος ημερησίως για αγορές από μηχάνημα αυτόματης πώλησης.\n"
+"Μέγιστο ποσό που μπορεί να ξοδέψει ο εργαζόμενος ανά ημέρα σε αγορές από αυτόματους πωλητές.\n"
 "        \n"
-"• Σκοπός: Έλεγχος ημερήσιων δαπανών και αποτροπή υπερβολικών εξόδων\n"
-"• Υπολογισμός: Βασίζεται στη ρύθμιση «Τύπος Ημερήσιου Ορίου» (24ωρο ή ημερολογιακή ημέρα)\n"
-"• Επιβολή: Οι αγορές αποκλείονται όταν επιτευχθεί το ημερήσιο όριο\n"
-"• Επαναφορά: Επαναφέρεται αυτόματα σύμφωνα με την επιλεγμένη χρονική περίοδο\n"
-"• Χωρίς όριο: Ορίστε σε 0 για απενεργοποίηση ημερήσιων περιορισμών δαπανών\n"
+"• Σκοπός: Έλεγχος των ημερήσιων δαπανών και αποτροπή της υπερβολικής κατανάλωσης\n"
+"• Υπολογισμός: Το «Το όριο μετρά τις αγορές» καθορίζει ποιες αγορές υπολογίζονται: από τα μεσάνυχτα ή κατά τις τελευταίες 24 ώρες\n"
+"• Εφαρμογή: Οι αγορές αποκλείονται όταν συμπληρωθεί το ημερήσιο όριο\n"
+"• Επαναφορά: Γίνεται αυτόματα σύμφωνα με την επιλεγμένη χρονική περίοδο\n"
+"• Χωρίς όριο: Ορίστε την τιμή 0 για να απενεργοποιήσετε τους ημερήσιους περιορισμούς δαπανών\n"
 "        \n"
-"Βοηθά στη διαχείριση των δαπανών υπαλλήλων και των εταιρικών κοστών μηχανημάτων αυτόματης πώλησης."
+"Βοηθά στη διαχείριση των καταναλωτικών συνηθειών των εργαζομένων και του κόστους αυτόματων πωλήσεων της εταιρείας."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_refill_max
@@ -1283,27 +1157,6 @@ msgstr ""
 "• Χρησιμοποιείται μόνο: Όταν ο τύπος επαναφόρτωσης είναι ορισμένος σε «Έως»\n"
 "        \n"
 "Αποτρέπει την υπερχρηματοδότηση λογαριασμών μηχανημάτων αυτόματης πώλησης υπαλλήλων."
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_limit
-msgid ""
-"Maximum debt amount when negative balance is allowed.\n"
-"        \n"
-"• Purpose: Set maximum amount employee can owe when using credit system\n"
-"• Example: If set to 50, employee can spend up to 50 units below zero balance\n"
-"• Control: Prevents unlimited debt accumulation\n"
-"• Only active: When 'Allow Negative Balance' is enabled above\n"
-"        \n"
-"Set to 0 for unlimited credit (not recommended)."
-msgstr ""
-"Μέγιστο ποσό χρέους όταν επιτρέπεται αρνητικό υπόλοιπο.\n"
-"        \n"
-"• Σκοπός: Ορισμός του μέγιστου ποσού που μπορεί να οφείλει ο υπάλληλος κατά τη χρήση του συστήματος πίστωσης\n"
-"• Παράδειγμα: Εάν οριστεί σε 50, ο υπάλληλος μπορεί να δαπανήσει έως 50 μονάδες κάτω από το μηδενικό υπόλοιπο\n"
-"• Έλεγχος: Αποτρέπει τη συσσώρευση απεριόριστου χρέους\n"
-"• Ενεργό μόνο: Όταν είναι ενεργοποιημένο το «Να επιτρέπεται αρνητικό υπόλοιπο» παραπάνω\n"
-"        \n"
-"Ορίστε σε 0 για απεριόριστη πίστωση (δεν συνιστάται)."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__message_has_error
@@ -1335,27 +1188,6 @@ msgstr "Μήνες"
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__more_json
 msgid "More info about event in JSON"
 msgstr "Περισσότερες πληροφορίες για το συμβάν σε JSON"
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl__scale_factor
-msgid ""
-"Multiplier used to convert currency amounts to vending machine units.\n"
-"        \n"
-"• Purpose: Convert monetary values to hardware-compatible format\n"
-"• Hardware: Automatically computed from controller's IO table configuration\n"
-"• Calculation: Used internally for balance and price conversions\n"
-"• Example: Scale factor of 100 means 1.50 currency = 150 machine units\n"
-"        \n"
-"This value is read from the vending machine's hardware settings."
-msgstr ""
-"Πολλαπλασιαστής που χρησιμοποιείται για τη μετατροπή νομισματικών ποσών σε μονάδες μηχανήματος αυτόματης πώλησης.\n"
-"        \n"
-"• Σκοπός: Μετατροπή νομισματικών τιμών σε μορφή συμβατή με το υλικό\n"
-"• Υλικό: Υπολογίζεται αυτόματα από τη διαμόρφωση πίνακα IO του ελεγκτή\n"
-"• Υπολογισμός: Χρησιμοποιείται εσωτερικά για μετατροπές υπολοίπου και τιμών\n"
-"• Παράδειγμα: Συντελεστής κλίμακας 100 σημαίνει ότι 1,50 νομισματικές μονάδες = 150 μονάδες μηχανήματος\n"
-"        \n"
-"Αυτή η τιμή διαβάζεται από τις ρυθμίσεις υλικού του μηχανήματος αυτόματης πώλησης."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_auto_refill__name
@@ -1458,9 +1290,21 @@ msgstr ""
 
 #. module: hr_rfid_vending
 #. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_employee.py:0
+msgid ""
+"Only an operator of the vending machines changes the balance, the limits and"
+" the refill of an employee. Ask an operator to change \"%(field)s\" of "
+"%(employee)s."
+msgstr ""
+"Μόνο ένας χειριστής των μηχανημάτων αυτόματης πώλησης αλλάζει το υπόλοιπο, "
+"τα όρια και την αναπλήρωση υπολοίπου ενός εργαζομένου. Ζητήστε από έναν "
+"χειριστή να αλλάξει το πεδίο «%(field)s» του εργαζομένου %(employee)s."
+
+#. module: hr_rfid_vending
+#. odoo-python
 #: code:addons/hr_rfid_vending/wizards/vending_event_reverse.py:0
 msgid "Only purchase events can be reversed."
-msgstr "Могат да се анулират само събития от тип покупка."
+msgstr "Μόνο τα συμβάντα αγοράς μπορούν να αντιλογιστούν."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__input_js
@@ -1502,12 +1346,12 @@ msgstr "Υπεύθυνο Πρόσωπο"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__name
 msgid "Person Responsible/Item"
-msgstr "Отговорно лице/Артикул"
+msgstr "Υπεύθυνο πρόσωπο/Στοιχείο"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__person_responsible
 msgid "Person responsible for the change"
-msgstr "Лице, отговорно за промяната"
+msgstr "Υπεύθυνο πρόσωπο για τη μεταβολή"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_recharge_balance
@@ -1684,16 +1528,16 @@ msgid ""
 "• Reporting: Enables product-specific sales analysis\n"
 "• Pricing: Connected to product price and pricelist settings\n"
 "        \n"
-"Empty for non-purchase events (errors, cash collection, etc.)."
+"Empty for non-purchase events (errors, cash put on a card, etc.)."
 msgstr ""
-"Προϊόν που αγοράστηκε σε αυτή τη συναλλαγή μηχανήματος αυτόματης πώλησης.\n"
+"Προϊόν που αγοράστηκε σε αυτή τη συναλλαγή αυτόματης πώλησης.\n"
 "        \n"
-"• Παρακολούθηση προϊόντος: Συνδέει συμβάντα πωλήσεων με συγκεκριμένα προϊόντα\n"
-"• Απόθεμα: Βοηθά στην παρακολούθηση ποιων προϊόντων πωλούνται καλύτερα\n"
-"• Αναφορά: Επιτρέπει ανάλυση πωλήσεων ανά προϊόν\n"
-"• Τιμολόγηση: Συνδέεται με τιμή προϊόντος και ρυθμίσεις τιμοκαταλόγου\n"
+"• Παρακολούθηση προϊόντων: Συνδέει τα συμβάντα πώλησης με συγκεκριμένα προϊόντα\n"
+"• Απόθεμα: Βοηθά στην παρακολούθηση των προϊόντων με καλές πωλήσεις\n"
+"• Αναφορές: Επιτρέπει την ανάλυση πωλήσεων ανά προϊόν\n"
+"• Τιμολόγηση: Συνδέεται με την τιμή του προϊόντος και τις ρυθμίσεις τιμοκαταλόγου\n"
 "        \n"
-"Κενό για συμβάντα μη αγοράς (σφάλματα, είσπραξη μετρητών κ.λπ.)."
+"Κενό για συμβάντα που δεν είναι αγορές (σφάλματα, μετρητά που φορτώθηκαν σε κάρτα κ.λπ.)."
 
 #. module: hr_rfid_vending
 #: model:ir.ui.menu,name:hr_rfid_vending.hr_rfid_vending_products_menu
@@ -1768,12 +1612,12 @@ msgstr "Αναγνώστης"
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event_reverse__reason
 msgid "Reason"
-msgstr "Причина"
+msgstr "Αιτία"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.vending_event_reverse_form
 msgid "Reason for reversal..."
-msgstr "Причина за анулирането..."
+msgstr "Αιτία αντιλογισμού..."
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_event_form
@@ -1847,37 +1691,38 @@ msgstr ""
 #. module: hr_rfid_vending
 #. odoo-python
 #: code:addons/hr_rfid_vending/models/balance_history.py:0
+#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_rfid_vending_balance_history__kind__reversal
 msgid "Reversal"
-msgstr "Сторниране"
+msgstr "Αντιλογισμός"
 
 #. module: hr_rfid_vending
 #. odoo-python
 #: code:addons/hr_rfid_vending/models/balance_history.py:0
 #: code:addons/hr_rfid_vending/wizards/vending_event_reverse.py:0
 msgid "Reversal: %s"
-msgstr "Сторниране: %s"
+msgstr "Αντιλογισμός: %s"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_event_form
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.vending_event_reverse_form
 msgid "Reverse"
-msgstr "Анулиране"
+msgstr "Αντιλογισμός"
 
 #. module: hr_rfid_vending
 #: model:ir.actions.act_window,name:hr_rfid_vending.action_vending_event_reverse
 msgid "Reverse Purchase"
-msgstr "Анулиране на покупка"
+msgstr "Αντιλογισμός αγοράς"
 
 #. module: hr_rfid_vending
 #: model:ir.model,name:hr_rfid_vending.model_hr_rfid_vending_event_reverse
 msgid "Reverse Vending Purchase"
-msgstr "Анулиране на вендинг покупка"
+msgstr "Αντιλογισμός αγοράς από αυτόματο πωλητή"
 
 #. module: hr_rfid_vending
 #. odoo-python
 #: code:addons/hr_rfid_vending/wizards/vending_event_reverse.py:0
 msgid "Reversed by %s. Reason: %s"
-msgstr "Анулирано от %s. Причина: %s"
+msgstr "Αντιλογίστηκε από %s. Αιτία: %s"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_row__row_num
@@ -1974,7 +1819,7 @@ msgstr "Ορισμός Υπολοίπου Μηχανήματος Αυτόματ�
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
 msgid "Set balance"
-msgstr "Задаване на баланс"
+msgstr "Ορισμός υπολοίπου"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
@@ -1984,12 +1829,12 @@ msgstr "Ορισμός υπολοίπου ατόμου"
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
 msgid "Set person's private balance"
-msgstr "Задаване на личен баланс на лицето"
+msgstr "Ορισμός ιδιωτικού υπολοίπου του ατόμου"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
 msgid "Set private"
-msgstr "Задаване на личен"
+msgstr "Ορισμός ιδιωτικού"
 
 #. module: hr_rfid_vending
 #: model:ir.actions.act_window,name:hr_rfid_vending.hr_employee_vending_recharge_balance_set_action
@@ -2037,6 +1882,11 @@ msgstr "Εμφάνιση Χρονικού Ορίου Τιμής"
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
 msgid "Show employee history balance"
 msgstr "Εμφάνιση ιστορικού υπολοίπου υπαλλήλου"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_employee__daily_limit_type__day
+msgid "Since midnight"
+msgstr "Από τα μεσάνυχτα"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_row__item_number1
@@ -2173,6 +2023,15 @@ msgstr ""
 "δεν λαμβάνει πίστωση αυτόματου πωλητή."
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__company_id
+msgid ""
+"The company of the person. For a card nobody has, and for a contact of no "
+"company, the one that owns the door."
+msgstr ""
+"Η εταιρεία του προσώπου. Για κάρτα που δεν ανήκει σε κανέναν, καθώς και για "
+"επαφή χωρίς εταιρεία, η εταιρεία στην οποία ανήκει η πόρτα."
+
+#. module: hr_rfid_vending
 #. odoo-python
 #: code:addons/hr_rfid_vending/models/hr_rfid_ctrl.py:0
 msgid "The connection to the vending machine is back."
@@ -2203,17 +2062,43 @@ msgstr ""
 "πρόσβασης. Χρησιμοποιείται για παρακολούθηση πρόσβασης μη-υπαλλήλων."
 
 #. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_webstack.py:0
+msgid ""
+"The machine reported a payment with a time that cannot be read (%(date)s "
+"%(time)s), so it was written down with the time it arrived. Synchronize the "
+"clock of the controller."
+msgstr ""
+"Το μηχάνημα ανέφερε μια πληρωμή με ώρα που δεν μπορεί να διαβαστεί (%(date)s"
+" %(time)s), επομένως καταγράφηκε με την ώρα κατά την οποία έφτασε. "
+"Συγχρονίστε το ρολόι του ελεγκτή."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl.py:0
+msgid ""
+"The new prices could not be sent to %(machine)s, and it sells at the old "
+"ones. Open its Prices and press Save: the message says what to correct."
+msgstr ""
+"Δεν ήταν δυνατή η αποστολή των νέων τιμών στον αυτόματο πωλητή %(machine)s, "
+"ο οποίος πουλά με τις παλιές. Ανοίξτε τις τιμές του και πατήστε Αποθήκευση: "
+"το μήνυμα αναφέρει τι πρέπει να διορθωθεί."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__is_denied
+msgid ""
+"The person was refused: the door did not open, or the zone was not armed or "
+"disarmed."
+msgstr ""
+"Το πρόσωπο απορρίφθηκε: η πόρτα δεν άνοιξε ή η ζώνη δεν οπλίστηκε ούτε "
+"αφοπλίστηκε."
+
+#. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__card_number
 msgid "The unique identification number of the RFID card used in this event."
 msgstr ""
 "Ο μοναδικός αριθμός αναγνώρισης της κάρτας RFID που χρησιμοποιήθηκε σε αυτό "
 "το συμβάν."
-
-#. module: hr_rfid_vending
-#. odoo-python
-#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl_settings.py:0
-msgid "The value of %s is invalid. Must be between 0 and 255"
-msgstr "Η τιμή του %s δεν είναι έγκυρη. Πρέπει να είναι μεταξύ 0 και 255"
 
 #. module: hr_rfid_vending
 #. odoo-python
@@ -2299,7 +2184,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid_vending/wizards/vending_event_reverse.py:0
 msgid "This event has already been reversed."
-msgstr "Това събитие вече е анулирано."
+msgstr "Αυτό το συμβάν έχει ήδη αντιλογιστεί."
 
 #. module: hr_rfid_vending
 #. odoo-python
@@ -2331,20 +2216,20 @@ msgid ""
 "                    Monitor and analyze:\n"
 "                    • <b>Purchase transactions:</b> Successful product sales and payments\n"
 "                    • <b>Machine errors:</b> Technical issues and error conditions\n"
-"                    • <b>Cash collections:</b> Money removal and management events\n"
+"                    • <b>Cash put on a card:</b> Money people put in the machine to load their cards\n"
 "                    • <b>Usage patterns:</b> Peak times, popular products, and user behavior\n"
 "                    <br><br>\n"
 "                    Use the pivot and graph views for detailed sales analysis and reporting."
 msgstr ""
-"Αυτή η προβολή εμφανίζει όλες τις αλληλεπιδράσεις με τα μηχανήματα αυτόματης πώλησής σας.\n"
+"Αυτή η προβολή εμφανίζει όλες τις αλληλεπιδράσεις με τα μηχανήματα αυτόματης πώλησης.\n"
 "                    <br><br>\n"
 "                    Παρακολουθήστε και αναλύστε:\n"
-"                    • <b>Συναλλαγές αγορών:</b> Επιτυχημένες πωλήσεις προϊόντων και πληρωμές\n"
-"                    • <b>Σφάλματα μηχανήματος:</b> Τεχνικά ζητήματα και συνθήκες σφάλματος\n"
-"                    • <b>Εισπράξεις μετρητών:</b> Συμβάντα αφαίρεσης και διαχείρισης χρημάτων\n"
-"                    • <b>Πρότυπα χρήσης:</b> Ώρες αιχμής, δημοφιλή προϊόντα και συμπεριφορά χρηστών\n"
+"                    • <b>Συναλλαγές αγορών:</b> Επιτυχείς πωλήσεις προϊόντων και πληρωμές\n"
+"                    • <b>Σφάλματα μηχανήματος:</b> Τεχνικά προβλήματα και καταστάσεις σφάλματος\n"
+"                    • <b>Μετρητά που φορτώθηκαν σε κάρτα:</b> Χρήματα που έβαλαν άτομα στο μηχάνημα για να φορτίσουν τις κάρτες τους\n"
+"                    • <b>Μοτίβα χρήσης:</b> Ώρες αιχμής, δημοφιλή προϊόντα και συμπεριφορά χρηστών\n"
 "                    <br><br>\n"
-"                    Χρησιμοποιήστε τις προβολές pivot και γραφήματος για λεπτομερή ανάλυση πωλήσεων και αναφορές."
+"                    Χρησιμοποιήστε τις προβολές συγκεντρωτικού πίνακα και γραφήματος για λεπτομερή ανάλυση πωλήσεων και αναφορές."
 
 #. module: hr_rfid_vending
 #: model_terms:ir.actions.act_window,help:hr_rfid_vending.hr_rfid_vending_balance_history_action
@@ -2425,7 +2310,7 @@ msgstr ""
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_auto_refill__auto_refill_total
 msgid "Total Cash Refilled"
-msgstr "Общо попълнена каса"
+msgstr "Συνολική φόρτιση με μετρητά"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_current_balance
@@ -2440,7 +2325,7 @@ msgstr ""
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_balance_history_form
 msgid "Transaction"
-msgstr "Транзакция"
+msgstr "Συναλλαγή"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__transaction_price
@@ -2463,20 +2348,20 @@ msgid ""
 "Type of vending machine event that occurred.\n"
 "        \n"
 "• Purchase Complete (47): Successful product purchase transaction\n"
-"• Collect cash (50): Cash collection or management event\n"
+"• Cash Put on a Card (50): Money a person put in the machine to load their card\n"
 "• Error (48/49): Various machine error conditions\n"
 "• Bad Data Error (-1): Communication or data parsing error\n"
 "        \n"
 "Most common events are successful purchases (47)."
 msgstr ""
-"Τύπος συμβάντος μηχανήματος αυτόματης πώλησης που εκδηλώθηκε.\n"
+"Τύπος του συμβάντος που προέκυψε στο μηχάνημα αυτόματης πώλησης.\n"
 "        \n"
 "• Αγορά Ολοκληρώθηκε (47): Επιτυχής συναλλαγή αγοράς προϊόντος\n"
-"• Είσπραξη μετρητών (50): Συμβάν είσπραξης ή διαχείρισης μετρητών\n"
-"• Σφάλμα (48/49): Διάφορες συνθήκες σφάλματος μηχανήματος\n"
+"• Μετρητά που φορτώθηκαν σε κάρτα (50): Χρήματα που έβαλε ένα άτομο στο μηχάνημα για να φορτίσει την κάρτα του\n"
+"• Σφάλμα (48/49): Διάφορες καταστάσεις σφάλματος του μηχανήματος\n"
 "• Σφάλμα Μη Έγκυρων Δεδομένων (-1): Σφάλμα επικοινωνίας ή ανάλυσης δεδομένων\n"
 "        \n"
-"Τα πιο συνηθισμένα συμβάντα είναι επιτυχείς αγορές (47)."
+"Τα πιο συνηθισμένα συμβάντα είναι οι επιτυχείς αγορές (47)."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__ctrl_addr
@@ -2707,6 +2592,17 @@ msgid "Where"
 msgstr "Πού"
 
 #. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__daily_limit_type
+msgid ""
+"Which purchases count towards the Daily Spending Limit.\n"
+"• Since midnight: today's purchases, in the employee's time zone. The whole limit is back at midnight\n"
+"• Last 24 hours: every purchase counts for 24 hours after it is made"
+msgstr ""
+"Ποιες αγορές υπολογίζονται στο Ημερήσιο Όριο Δαπανών.\n"
+"• Από τα μεσάνυχτα: οι σημερινές αγορές, στη ζώνη ώρας του εργαζομένου. Ολόκληρο το όριο είναι ξανά διαθέσιμο τα μεσάνυχτα\n"
+"• Τελευταίες 24 ώρες: κάθε αγορά υπολογίζεται για 24 ώρες από τη στιγμή που πραγματοποιείται"
+
+#. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_event_form
 msgid "Who"
 msgstr "Ποιος"
@@ -2746,9 +2642,547 @@ msgstr "_Λίστα"
 msgid "by Department"
 msgstr "ανά Τμήμα"
 
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_vending
+msgid "RFID Vending Control"
+msgstr "RFID Έλεγχος Μηχανήματος Αυτόματης Πώλησης"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_vending
+msgid "Manage EXECUTIVE based vending machines"
+msgstr "Διαχείριση μηχανημάτων αυτόματης πώλησης που βασίζονται στο EXECUTIVE"
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_webstack.py:0
+msgid ""
+"%(amount)s in cash was put at %(time)s on card %(card)s, which belongs to no"
+" employee. The cash is in the machine and in nobody's balance, so give it "
+"back to the person."
+msgstr ""
+"Ποσό %(amount)s σε μετρητά τοποθετήθηκε στις %(time)s στην κάρτα %(card)s, η"
+" οποία δεν ανήκει σε κανέναν εργαζόμενο. Τα μετρητά βρίσκονται στο μηχάνημα "
+"και σε κανένα υπόλοιπο, επομένως επιστρέψτε τα στο άτομο."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_webstack.py:0
+msgid ""
+"%(amount)s in cash was put at %(time)s on card %(card)s, which is not among "
+"the cards of %(company)s. The cash is in the machine and in nobody's "
+"balance, so give it back to the person."
+msgstr ""
+"Ποσό %(amount)s σε μετρητά τοποθετήθηκε στις %(time)s στην κάρτα %(card)s, η"
+" οποία δεν περιλαμβάνεται στις κάρτες της εταιρείας %(company)s. Τα μετρητά "
+"βρίσκονται στο μηχάνημα και σε κανένα υπόλοιπο, επομένως επιστρέψτε τα στο "
+"άτομο."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_webstack.py:0
+msgid ""
+"%(item)s for %(amount)s was sold at %(time)s on card %(card)s, which belongs"
+" to no employee. No balance was charged for it."
+msgstr ""
+"Το είδος %(item)s αξίας %(amount)s πωλήθηκε στις %(time)s με την κάρτα "
+"%(card)s, η οποία δεν ανήκει σε κανέναν εργαζόμενο. Δεν χρεώθηκε κανένα "
+"υπόλοιπο για αυτό."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_webstack.py:0
+msgid ""
+"%(item)s for %(amount)s was sold at %(time)s on card %(card)s, which is not "
+"among the cards of %(company)s. No balance was charged for it."
+msgstr ""
+"Το είδος %(item)s αξίας %(amount)s πωλήθηκε στις %(time)s με την κάρτα "
+"%(card)s, η οποία δεν περιλαμβάνεται στις κάρτες της εταιρείας %(company)s. "
+"Δεν χρεώθηκε κανένα υπόλοιπο για αυτό."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl.py:0
+msgid ""
+"%(item)s was charged at %(price).2f, its price when it was sold. The machine"
+" reported %(reported).2f, because its prices were changed after the sale."
+msgstr ""
+"Το είδος %(item)s χρεώθηκε %(price).2f, δηλαδή την τιμή που είχε όταν "
+"πωλήθηκε. Το μηχάνημα ανέφερε %(reported).2f, επειδή οι τιμές του άλλαξαν "
+"μετά την πώληση."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl.py:0
+msgid ""
+"%(item)s was charged at %(price).2f, the price kept in Odoo for this "
+"machine, but the machine reported a sale at %(reported).2f."
+msgstr ""
+"Το είδος %(item)s χρεώθηκε %(price).2f, δηλαδή την τιμή που τηρείται στο "
+"Odoo για αυτό το μηχάνημα, αλλά το μηχάνημα ανέφερε πώληση στην τιμή "
+"%(reported).2f."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl.py:0
+msgid ""
+"%(item)s was charged at %(price).2f, the price the machine reported: the "
+"%(sent).2f sent from Odoo has not reached it yet. If the command with the "
+"new prices failed, press Resend on it."
+msgstr ""
+"Το είδος %(item)s χρεώθηκε %(price).2f, δηλαδή την τιμή που ανέφερε το "
+"μηχάνημα: η τιμή %(sent).2f που στάλθηκε από το Odoo δεν έχει φτάσει ακόμη "
+"σε αυτό. Αν η εντολή με τις νέες τιμές απέτυχε, πατήστε «Επαναποστολή» σε "
+"αυτήν."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl.py:0
+msgid ""
+"%(item)s was sold for cash at %(price).2f, the price the machine reported, "
+"but the price kept in Odoo for this machine is %(kept).2f."
+msgstr ""
+"Το είδος %(item)s πωλήθηκε με μετρητά στην τιμή %(price).2f, την οποία "
+"ανέφερε το μηχάνημα, αλλά η τιμή που τηρείται στο Odoo για αυτό το μηχάνημα "
+"είναι %(kept).2f."
+
 #. module: hr_rfid_vending
 #. odoo-python
 #: code:addons/hr_rfid_vending/models/hr_rfid_ctrl_settings.py:0
-msgid "item %s: %f is not a valid price. Must be between %f and %f"
+msgid ""
+"%(machine)s cannot show these prices:\n"
+"%(prices)s\n"
+"\n"
+"With Scale Factor %(scale)s it shows prices in steps of %(step)s, up to %(highest)s. Change the price of the item, or the Scale Factor."
 msgstr ""
-"Το προϊόν %s: %f δεν είναι έγκυρη τιμή. Πρέπει να είναι μεταξύ %f και %f"
+"Το μηχάνημα %(machine)s δεν μπορεί να εμφανίσει αυτές τις τιμές:\n"
+"%(prices)s\n"
+"\n"
+"Με Συντελεστή Κλίμακας %(scale)s εμφανίζει τιμές σε βήματα των %(step)s, έως %(highest)s. Αλλάξτε την τιμή του είδους ή τον Συντελεστή Κλίμακας."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_webstack.py:0
+msgid ""
+"%(units)s units of cash were put on card %(card)s, but the Scale Factor of "
+"the machine is not known, so nothing was added to a balance or to the cash "
+"in the machine. Set the Scale Factor and add the amount to the balance by "
+"hand."
+msgstr ""
+"Τοποθετήθηκαν %(units)s μονάδες μετρητών στην κάρτα %(card)s, αλλά ο "
+"Συντελεστής Κλίμακας του μηχανήματος δεν είναι γνωστός, επομένως δεν "
+"προστέθηκε τίποτα σε υπόλοιπο ή στα μετρητά του μηχανήματος. Ορίστε τον "
+"Συντελεστή Κλίμακας και προσθέστε το ποσό στο υπόλοιπο χειροκίνητα."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_cash_log__value
+msgid ""
+"Amount of physical cash collected from the vending machine.\n"
+"        \n"
+"• Physical cash: Real money removed from machine's cash storage\n"
+"• Tracking: Logged for audit trail and cash management\n"
+"• Machine update: Reduces the machine's cash_contained amount\n"
+"• Currency: Uses the currency of the machine's company\n"
+"        \n"
+"Record the actual amount of cash physically removed from the machine."
+msgstr ""
+"Ποσό φυσικών μετρητών που εισπράχθηκε από το μηχάνημα αυτόματης πώλησης.\n"
+"        \n"
+"• Φυσικά μετρητά: Πραγματικά χρήματα που αφαιρέθηκαν από τον χώρο φύλαξης μετρητών του μηχανήματος\n"
+"• Παρακολούθηση: Καταγράφεται για το ίχνος ελέγχου και τη διαχείριση μετρητών\n"
+"• Ενημέρωση μηχανήματος: Μειώνει το ποσό cash_contained του μηχανήματος\n"
+"• Νόμισμα: Χρησιμοποιεί το νόμισμα της εταιρείας του μηχανήματος\n"
+"        \n"
+"Καταγράψτε το πραγματικό ποσό μετρητών που αφαιρέθηκε από το μηχάνημα."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_refill_amount
+msgid ""
+"Amount used during each auto-refill cycle.\n"
+"\n"
+"• Fixed type: The balance becomes exactly this amount, whatever was left from before\n"
+"• Up To type: This amount is added, but the balance never exceeds refill max\n"
+"• Personal debt: When the Self Recharge Balance is below zero, the refill covers that debt first and less is left on the balance\n"
+"• Currency: Uses company's default currency\n"
+"• Frequency: Applied according to company auto-refill schedule\n"
+"        \n"
+"Set the monthly allowance amount for this employee."
+msgstr ""
+"Ποσό που χρησιμοποιείται σε κάθε κύκλο αυτόματου ανεφοδιασμού.\n"
+"\n"
+"• Τύπος «Σταθερό»: Το υπόλοιπο γίνεται ακριβώς ίσο με αυτό το ποσό, όσο κι αν είχε απομείνει από πριν\n"
+"• Τύπος «Έως»: Το ποσό αυτό προστίθεται, αλλά το υπόλοιπο δεν υπερβαίνει ποτέ το μέγιστο όριο ανεφοδιασμού\n"
+"• Προσωπική οφειλή: Όταν το Υπόλοιπο Αυτοεπαναφόρτωσης είναι κάτω από το μηδέν, ο ανεφοδιασμός καλύπτει πρώτα αυτήν την οφειλή και απομένει λιγότερο στο υπόλοιπο\n"
+"• Νόμισμα: Χρησιμοποιεί το προεπιλεγμένο νόμισμα της εταιρείας\n"
+"• Συχνότητα: Εφαρμόζεται σύμφωνα με το πρόγραμμα αυτόματου ανεφοδιασμού της εταιρείας\n"
+"        \n"
+"Ορίστε το ποσό του μηνιαίου επιδόματος για αυτόν τον εργαζόμενο."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_rfid_vending_balance_history__kind__refill
+msgid "Auto Refill"
+msgstr "Αυτόματος ανεφοδιασμός"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_rfid_vending_balance_history__kind__manual
+msgid "By Hand"
+msgstr "Χειροκίνητα"
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/ctrl_cash_collect_wizard.py:0
+msgid "Cash collected by hand: %(amount)s"
+msgstr "Μετρητά που εισπράχθηκαν χειροκίνητα: %(amount)s"
+
+#. module: hr_rfid_vending
+#: model:ir.model,name:hr_rfid_vending.model_hr_rfid_command
+msgid "Command to controller"
+msgstr "Εντολή προς ελεγκτή"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_cash_log__currency_id
+msgid ""
+"Currency of the company the machine belonged to when the cash was collected."
+msgstr ""
+"Νόμισμα της εταιρείας στην οποία ανήκε το μηχάνημα όταν εισπράχθηκαν τα "
+"μετρητά."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_cash_wiz__currency_id
+msgid "Currency of the company the machine belongs to."
+msgstr "Νόμισμα της εταιρείας στην οποία ανήκει το μηχάνημα."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl__cash_contained
+msgid ""
+"Current amount of physical cash stored in the vending machine.\n"
+"        \n"
+"• Purpose: Track cash accumulation from sales for collection purposes\n"
+"• Updates: Automatically increased with each cash purchase and with cash loaded on a card at the machine\n"
+"• Collection: Reduced when cash is physically collected from machine\n"
+"• Management: Use cash collection wizard to record cash removal\n"
+"        \n"
+"Helps manage cash flow and collection schedules for vending operations."
+msgstr ""
+"Τρέχον ποσό φυσικών μετρητών που φυλάσσεται στο μηχάνημα αυτόματης πώλησης.\n"
+"        \n"
+"• Σκοπός: Παρακολούθηση της συσσώρευσης μετρητών από πωλήσεις για σκοπούς είσπραξης\n"
+"• Ενημερώσεις: Αυξάνεται αυτόματα με κάθε αγορά με μετρητά και με τα μετρητά που φορτώνονται σε κάρτα στο μηχάνημα\n"
+"• Είσπραξη: Μειώνεται όταν τα μετρητά αφαιρούνται φυσικά από το μηχάνημα\n"
+"• Διαχείριση: Χρησιμοποιήστε τον οδηγό είσπραξης μετρητών για να καταγράψετε την αφαίρεση μετρητών\n"
+"        \n"
+"Βοηθά στη διαχείριση της ταμειακής ροής και των προγραμμάτων είσπραξης για τις λειτουργίες αυτόματης πώλησης."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__recharge_balance_change
+msgid ""
+"How much of the change was taken from, or returned to, the employee's "
+"personal balance. The rest was company money. Empty for changes made before "
+"this was recorded."
+msgstr ""
+"Πόσο από τη μεταβολή αφαιρέθηκε από το προσωπικό υπόλοιπο του εργαζομένου ή "
+"επιστράφηκε σε αυτό. Το υπόλοιπο μέρος ήταν χρήματα της εταιρείας. Κενό για "
+"μεταβολές που έγιναν πριν αρχίσει να καταγράφεται αυτό."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__recharge_balance_result
+msgid ""
+"How much the employee's personal balance was after the change. Empty for "
+"changes made before this was recorded."
+msgstr ""
+"Πόσο ήταν το προσωπικό υπόλοιπο του εργαζομένου μετά τη μεταβολή. Κενό για "
+"μεταβολές που έγιναν πριν αρχίσει να καταγράφεται αυτό."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_refill_type
+msgid ""
+"How the auto-refill amount is applied to the employee's balance.\n"
+"        \n"
+"• Fixed: Sets the balance to the refill amount, up or down\n"
+"  - Example: If refill amount is 50, the balance is 50 after each refill, whether 10 or 70 were left\n"
+"• Up To: Adds the refill amount, never exceeding refill max\n"
+"  - Example: If refill amount is 50 and refill max is 100, a balance of 30 becomes 80 and a balance of 70 becomes 100\n"
+"• Both: A personal debt is covered first. If refill amount is 10 and the employee owes 25 of their own money, the balance stays 0 and 15 are still owed\n"
+"        \n"
+"Choose based on whether you want fixed allowances or balance limits."
+msgstr ""
+"Πώς εφαρμόζεται το ποσό αυτόματου ανεφοδιασμού στο υπόλοιπο του εργαζομένου.\n"
+"        \n"
+"• Σταθερό: Ορίζει το υπόλοιπο ίσο με το ποσό επαναφόρτωσης, προς τα πάνω ή προς τα κάτω\n"
+"  - Παράδειγμα: Αν το ποσό επαναφόρτωσης είναι 50, το υπόλοιπο είναι 50 μετά από κάθε ανεφοδιασμό, είτε είχαν απομείνει 10 είτε 70\n"
+"• Έως: Προσθέτει το ποσό επαναφόρτωσης, χωρίς ποτέ να υπερβαίνει το μέγιστο όριο ανεφοδιασμού\n"
+"  - Παράδειγμα: Αν το ποσό επαναφόρτωσης είναι 50 και το μέγιστο όριο ανεφοδιασμού είναι 100, ένα υπόλοιπο 30 γίνεται 80 και ένα υπόλοιπο 70 γίνεται 100\n"
+"• Και τα δύο: Καλύπτεται πρώτα η προσωπική οφειλή. Αν το ποσό επαναφόρτωσης είναι 10 και ο εργαζόμενος οφείλει 25 από δικά του χρήματα, το υπόλοιπο παραμένει 0 και οφείλονται ακόμη 15\n"
+"        \n"
+"Επιλέξτε ανάλογα με το αν θέλετε σταθερά επιδόματα ή όρια υπολοίπου."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_webstack.py:0
+msgid "Item %s"
+msgstr "Είδος %s"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__kind
+msgid "Kind"
+msgstr "Είδος"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_limit
+msgid ""
+"Maximum debt amount when negative balance is allowed.\n"
+"        \n"
+"• Purpose: Set maximum amount employee can owe when using credit system\n"
+"• Example: If set to 50, employee can spend up to 50 units below zero balance\n"
+"• Control: Prevents unlimited debt accumulation\n"
+"• Only active: When 'Allow Negative Balance' is enabled above\n"
+"        \n"
+"0 means no credit: the company balance does not go below zero."
+msgstr ""
+"Μέγιστο ποσό οφειλής όταν επιτρέπεται αρνητικό υπόλοιπο.\n"
+"        \n"
+"• Σκοπός: Ορισμός του μέγιστου ποσού που μπορεί να οφείλει ο εργαζόμενος όταν χρησιμοποιεί το σύστημα πίστωσης\n"
+"• Παράδειγμα: Αν οριστεί σε 50, ο εργαζόμενος μπορεί να ξοδέψει έως 50 μονάδες κάτω από το μηδενικό υπόλοιπο\n"
+"• Έλεγχος: Αποτρέπει την απεριόριστη συσσώρευση οφειλών\n"
+"• Ενεργό μόνο: Όταν είναι ενεργοποιημένη παραπάνω η επιλογή «Να επιτρέπεται αρνητικό υπόλοιπο»\n"
+"        \n"
+"Το 0 σημαίνει χωρίς πίστωση: το υπόλοιπο εταιρείας δεν πέφτει κάτω από το μηδέν."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl__scale_factor
+msgid ""
+"Multiplier used to convert currency amounts to vending machine units.\n"
+"        \n"
+"• Purpose: Convert monetary values to hardware-compatible format\n"
+"• Hardware: Automatically computed from controller's IO table configuration\n"
+"• Calculation: Used internally for balance and price conversions\n"
+"• Example: Scale factor of 5 means 1.50 currency = 30 machine units of 0.05\n"
+"        \n"
+"This value is read from the vending machine's hardware settings."
+msgstr ""
+"Πολλαπλασιαστής που χρησιμοποιείται για τη μετατροπή χρηματικών ποσών σε μονάδες του μηχανήματος αυτόματης πώλησης.\n"
+"        \n"
+"• Σκοπός: Μετατροπή χρηματικών τιμών σε μορφή συμβατή με το υλικό\n"
+"• Υλικό: Υπολογίζεται αυτόματα από τη διαμόρφωση του πίνακα I/O του ελεγκτή\n"
+"• Υπολογισμός: Χρησιμοποιείται εσωτερικά για τις μετατροπές υπολοίπων και τιμών\n"
+"• Παράδειγμα: Συντελεστής κλίμακας 5 σημαίνει ότι 1.50 σε νόμισμα = 30 μονάδες μηχανήματος των 0.05\n"
+"        \n"
+"Η τιμή αυτή διαβάζεται από τις ρυθμίσεις υλικού του μηχανήματος αυτόματης πώλησης."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__recharge_balance_change
+msgid "Personal Balance Change"
+msgstr "Προσωπική μεταβολή υπολοίπου"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__recharge_balance_result
+msgid "Personal Balance Result"
+msgstr "Προσωπικό αποτέλεσμα υπολοίπου"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__balance_parts_known
+msgid "Personal Part Recorded"
+msgstr "Το προσωπικό μέρος καταγράφηκε"
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_employee_wizards.py:0
+msgid "Personal balance changed by hand from %(old)s to %(new)s"
+msgstr "Το προσωπικό υπόλοιπο άλλαξε χειροκίνητα από %(old)s σε %(new)s"
+
+#. module: hr_rfid_vending
+#: model:ir.model,name:hr_rfid_vending.model_product_pricelist
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__pricelist_id
+#: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_ctrl_view_form_inherit_hr_rfid_vending
+msgid "Pricelist"
+msgstr "Τιμοκατάλογος"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl__vending_rows_held
+msgid "Prices in the Machine"
+msgstr "Τιμές στο μηχάνημα"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields.selection,name:hr_rfid_vending.selection__hr_rfid_vending_balance_history__kind__purchase
+msgid "Purchase"
+msgstr "Αγορά"
+
+#. module: hr_rfid_vending
+#: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_balance_history_search
+msgid "Purchases"
+msgstr "Αγορές"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_employee__hr_rfid_vending_spent_today
+msgid ""
+"Purchases since midnight in the employee's time zone, or in the last 24 "
+"hours, as the daily limit is set. A reversed purchase and a balance changed "
+"by hand do not count."
+msgstr ""
+"Αγορές από τα μεσάνυχτα στη ζώνη ώρας του εργαζομένου ή κατά τις τελευταίες "
+"24 ώρες, ανάλογα με τον τρόπο που έχει οριστεί το ημερήσιο όριο. Μια "
+"αντιλογισμένη αγορά και ένα υπόλοιπο που άλλαξε χειροκίνητα δεν "
+"υπολογίζονται."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_res_company__refill_failure_told
+msgid "Refill Failure Reported For"
+msgstr "Αποτυχία ανεφοδιασμού που αναφέρθηκε για"
+
+#. module: hr_rfid_vending
+#: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_balance_history_search
+msgid "Reversals"
+msgstr "Αντιλογισμοί"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_balance_history__reversed_line_id
+msgid "Reversed Purchase"
+msgstr "Αντιλογισμένη αγορά"
+
+#. module: hr_rfid_vending
+#: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_ctrl_vending_prices_wiz
+msgid "Sales Price of the items"
+msgstr "Τιμή Πώλησης των ειδών"
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__company_id
+msgid ""
+"Select which company this module belongs to. Controllers and access rights "
+"will be managed within this company context."
+msgstr ""
+"Επιλέξτε σε ποια εταιρεία ανήκει αυτή η μονάδα. Οι ελεγκτές και τα "
+"δικαιώματα πρόσβασης θα διαχειρίζονται στο πλαίσιο αυτής της εταιρείας."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__balance_parts_known
+msgid ""
+"Set when the entry records how much of the change was the employee's own "
+"money. Without it a reversal returns the whole amount to the company "
+"balance."
+msgstr ""
+"Ορίζεται όταν η εγγραφή καταγράφει πόσο από τη μεταβολή ήταν χρήματα του "
+"ίδιου του εργαζομένου. Χωρίς αυτό, ένας αντιλογισμός επιστρέφει ολόκληρο το "
+"ποσό στο υπόλοιπο εταιρείας."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/res_company.py:0
+msgid ""
+"The automatic refill needs an interval. In Execute Every enter 1 or more and"
+" choose the unit."
+msgstr ""
+"Ο αυτόματος ανεφοδιασμός χρειάζεται ένα διάστημα. Στο πεδίο «Εκτέλεση κάθε» "
+"εισαγάγετε 1 ή περισσότερο και επιλέξτε τη μονάδα."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/ctrl_cash_collect_wizard.py:0
+msgid ""
+"The collected cash is more than the amount in the machine, %(amount)s. Enter"
+" that amount or less."
+msgstr ""
+"Τα μετρητά που εισπράχθηκαν υπερβαίνουν το ποσό που υπάρχει στο μηχάνημα, "
+"%(amount)s. Εισαγάγετε αυτό το ποσό ή μικρότερο."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_res_company__refill_failure_told
+msgid ""
+"The execution date whose failed refill the administrators were told about. "
+"They are told once for each date."
+msgstr ""
+"Η ημερομηνία εκτέλεσης για τον αποτυχημένο ανεφοδιασμό της οποίας "
+"ενημερώθηκαν οι διαχειριστές. Ενημερώνονται μία φορά για κάθε ημερομηνία."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__pricelist_id
+msgid ""
+"The prices of this machine. Without a pricelist the items are sold at their "
+"Sales Price."
+msgstr ""
+"Οι τιμές αυτού του μηχανήματος. Χωρίς τιμοκατάλογο, τα είδη πωλούνται στην "
+"Τιμή Πώλησής τους."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__reversed_line_id
+msgid "The purchase this change gave back."
+msgstr "Η αγορά της οποίας το ποσό επιστράφηκε με αυτή τη μεταβολή."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl__vending_rows_held
+msgid ""
+"The rows of the price table the machine has confirmed, and since when. A "
+"sale costs the price the machine had at that time, so prices that are still "
+"on their way to it are not charged."
+msgstr ""
+"Οι γραμμές του πίνακα τιμών που έχει επιβεβαιώσει το μηχάνημα, και από πότε."
+" Μια πώληση χρεώνεται στην τιμή που είχε το μηχάνημα εκείνη τη στιγμή, "
+"επομένως δεν χρεώνονται τιμές που βρίσκονται ακόμη καθ' οδόν προς αυτό."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__scale_factor
+msgid ""
+"The step of the prices on the machine, in cents, from 1 to 255. Every price "
+"must be a whole number of steps and at most 255 of them: with 5 the prices "
+"go in steps of 0.05, up to 12.75."
+msgstr ""
+"Το βήμα των τιμών στο μηχάνημα, σε λεπτά, από 1 έως 255. Κάθε τιμή πρέπει να"
+" αποτελείται από ακέραιο αριθμό βημάτων, το πολύ 255: με 5 οι τιμές "
+"προχωρούν σε βήματα των 0.05, έως 12.75."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl_settings.py:0
+msgid "The value of %(field)s is invalid. Must be between %(lowest)s and 255"
+msgstr ""
+"Η τιμή του %(field)s δεν είναι έγκυρη. Πρέπει να είναι μεταξύ %(lowest)s και"
+" 255"
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/auto_refill.py:0
+msgid ""
+"The vending balances of %(company)s were not refilled on %(date)s. Odoo will"
+" keep trying. The error is: %(error)s"
+msgstr ""
+"Τα υπόλοιπα αυτόματης πώλησης της εταιρείας %(company)s δεν ανεφοδιάστηκαν "
+"στις %(date)s. Το Odoo θα συνεχίσει να προσπαθεί. Το σφάλμα είναι: %(error)s"
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/hr_rfid_ctrl_settings.py:0
+msgid "The window has no items to save. Close it and open it again."
+msgstr ""
+"Το παράθυρο δεν έχει είδη προς αποθήκευση. Κλείστε το και ανοίξτε το ξανά."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/wizards/vending_event_reverse.py:0
+msgid ""
+"This sale was on card %(card)s and no employee is recorded for it. No "
+"balance was charged, so there is nothing to give back."
+msgstr ""
+"Αυτή η πώληση έγινε με την κάρτα %(card)s και δεν έχει καταγραφεί "
+"εργαζόμενος για αυτήν. Δεν χρεώθηκε κανένα υπόλοιπο, επομένως δεν υπάρχει "
+"τίποτα προς επιστροφή."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_balance_history__kind
+msgid ""
+"What changed the balance: an item bought, a purchase given back, the "
+"automatic refill, or a person. Empty for changes made before this was "
+"recorded that can no longer be told apart."
+msgstr ""
+"Τι άλλαξε το υπόλοιπο: ένα είδος που αγοράστηκε, μια αγορά της οποίας το "
+"ποσό επιστράφηκε, ο αυτόματος ανεφοδιασμός ή ένα άτομο. Κενό για μεταβολές "
+"που έγιναν πριν αρχίσει να καταγράφεται αυτό και δεν μπορούν πλέον να "
+"διακριθούν."
+
+#. module: hr_rfid_vending
+#. odoo-python
+#: code:addons/hr_rfid_vending/models/auto_refill.py:0
+msgid ""
+"the interval is not set. Open the company, page Vending, and in Execute "
+"Every enter 1 or more and choose the unit"
+msgstr ""
+"δεν έχει οριστεί το διάστημα. Ανοίξτε την εταιρεία, σελίδα «Αυτόματη "
+"πώληση», και στο πεδίο «Εκτέλεση κάθε» εισαγάγετε 1 ή περισσότερο και "
+"επιλέξτε τη μονάδα"

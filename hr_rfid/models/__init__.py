@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from . import balloon_mixin
+from . import command_right_mixin
 from . import res_company
 from . import hr_department
 from . import hr_employee
@@ -8,7 +9,9 @@ from . import hr_rfid_access_group
 from . import hr_rfid_access_group_tree
 from . import hr_rfid_webstack
 from . import hr_rfid_webstack_hw_events
+from . import hr_rfid_webstack_io
 from . import hr_rfid_webstack_ws
+from . import hr_rfid_webstack_health
 from . import hr_rfid_ws_dedup
 from . import hr_rfid_barcode_validator
 from . import hr_rfid_barcode_exchange
@@ -23,6 +26,8 @@ from . import hr_rfid_ctrl
 from . import hr_rfid_ctrl_time_schedule
 from . import hr_rfid_ctrl_iotable
 from . import hr_rfid_ctrl_reader
+from . import hr_rfid_screen
+from . import hr_rfid_webstack_screen
 from . import hr_rfid_ctrl_alarm
 from . import hr_rfid_ctrl_alarm_group
 from . import hr_rfid_ctrl_emergency_group

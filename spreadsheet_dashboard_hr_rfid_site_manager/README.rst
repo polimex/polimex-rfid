@@ -12,8 +12,11 @@ Overview
 
 * Adds a *Site* global filter next to Period / Company / Door on the
   Access Control board (access events carry the site of their door).
-* Adds the same filter to the Security and Devices board (system events reach
-  the site through their door).
+* Adds the same filter to the Security and Devices board. An event is at the
+  site of its door; a fault without a door is at the site of the controller, or
+  of the module when the controller has none.
+* The filter finds the chosen site alone. To count a building together with its
+  floors, change "is in" in the filter to "child of".
 
 Configuration
 =============
@@ -26,8 +29,8 @@ Technical
 =========
 
 Replaces the two shipped ``spreadsheet.dashboard`` documents with site-enabled
-variants (same boards + one extra global filter wired via ``site_id`` /
-``door_id.site_id``). No models, no views.
+variants (same boards + one extra global filter wired via the ``site_id`` of
+the events). No models, no views.
 
 Credits
 =======

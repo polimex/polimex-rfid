@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
 
         <record id="sale_wiz_action" model="ir.actions.act_window">
             <field name="name">Sale RFID Service</field>
@@ -50,9 +49,11 @@
                         </div>
                         <group>
                             <group id="time_group">
-                                <field name="start_date" readonly="0"/>
+                                <field name="offered_start_date" invisible="1"/>
+                                <field name="offered_end_date" invisible="1"/>
+                                <field name="start_date" readonly="0" required="1"/>
                                 <field name="fixed_time" invisible="1"/>
-                                <field name="end_date" readonly="fixed_time"/>
+                                <field name="end_date" readonly="fixed_time" required="1"/>
                                 <field name="visits"/>
                             </group>
                             <group id="partner_group">
@@ -90,5 +91,4 @@
                 </form>
             </field>
         </record>
-    </data>
 </odoo>

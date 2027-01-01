@@ -9,8 +9,10 @@ class HrRfidWorkcode(models.Model):
     _mcp_search_by_name = True
     _inherit = ['mail.thread']
 
-    _rfid_workcode_unique = models.Constraint(
-        'UNIQUE(workcode)',
+    # In its company; those without a company are one more set. Under a new
+    # name, so that the update drops the uniqueness among all companies.
+    _company_workcode_unique = models.UniqueIndex(
+        '(workcode, COALESCE(company_id, 0))',
         'Work code must be unique!'
     )
     name = fields.Char(

@@ -160,13 +160,14 @@ class TestBulkConstraintRejection(TransactionCase):
             source_uid=1, source_password="x", company_map={}, options={},
         )
         cls.env.cr.execute(
-            "SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint "
-            "WHERE conrelid = 'rfid_service_sale'::regclass AND contype = 'u'")
+            "SELECT indexrelid::regclass::text, pg_get_indexdef(indexrelid) "
+            "FROM pg_index WHERE indrelid = 'rfid_service_sale'::regclass "
+            "AND indisunique AND NOT indisprimary")
         cls.unique_defs = cls.env.cr.fetchall()
 
     def test_unique_constraint_exists(self):
         self.assertTrue(self.unique_defs,
-                        "test premise: rfid_service_sale must have a unique constraint")
+                        "test premise: the database must refuse the same sale twice")
 
     def test_rejected_row_gets_no_external_id(self):
         access_group = self.env["hr.rfid.access.group"].create({"name": "D35 probe AG"})

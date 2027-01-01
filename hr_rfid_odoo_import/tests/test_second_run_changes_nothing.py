@@ -66,6 +66,7 @@ OPTIONS = {
     "import_users": False,
     "import_images": False,
     "import_access": True,
+    "import_cards": True,
     "import_sites": True,
     "import_cameras": True,
     "import_user_events": True,
@@ -136,6 +137,16 @@ def _plain(value):
     return value
 
 
+def _as_read(value):
+    """A value as the real read hands it over: it asks for
+    ``load='_classic_write'`` (BaseImporter._search_read), which gives a link
+    as a bare number. The fixtures may write it with its name, to be readable.
+    """
+    if isinstance(value, (list, tuple)) and len(value) == 2 and isinstance(value[1], str):
+        return value[0]
+    return value
+
+
 def _leaf_matches(record, field, operator, wanted):
     have = _plain(record.get(field, False))
     if operator in ("in", "not in"):
@@ -178,6 +189,11 @@ def _matches(record, domain):
             continue
         field, operator, wanted = leaf
         if "." in field:
+            # The door of a camera has no controller, so it is not found
+            # through one.
+            looked_for = operator == "in" or (operator == "=" and wanted)
+            if looked_for and record.get(field.split(".")[0], True) is False:
+                return False
             continue
         if not _leaf_matches(record, field, operator, wanted):
             return False
@@ -223,7 +239,7 @@ class _StubbedSource(BaseImporter):
                      include_archived=True):
         wanted = set(fields or ()) | {"id"}
         rows = [
-            {k: v for k, v in record.items() if k in wanted}
+            {k: _as_read(v) for k, v in record.items() if k in wanted}
             for record in self._data.get(model, ())
             if _matches(record, domain)
         ]
@@ -253,7 +269,8 @@ class TestSecondRunChangesNothing(TransactionCase):
       run DOES do to a record someone edited here in the meantime - and they
       say it separately, because the answer is not the same for both. The
       equipment and the cards are written again from the other system; people,
-      contacts, departments and access groups are recognised and left alone.
+      contacts, departments and access groups are recognised: what was changed
+      here stays, what is still empty is filled.
       That pair is what the confirm page promises the operator, so it is proved
       here rather than assumed.
     * ``test_a_record_edited_here_keeps_its_identity_after_a_second_run`` proves
@@ -699,8 +716,9 @@ class TestSecondRunChangesNothing(TransactionCase):
         The other half of the promise, and the one that was being told wrongly:
         the confirm page used to say a repeat transfer puts everything back to
         the other system's version. It does not. People, contacts, departments
-        and access groups are recognised by what the first transfer recorded and
-        left exactly as they are - which is what makes it safe to correct a
+        and access groups are recognised by what the first transfer recorded:
+        what was put right here stays, only what is still empty is filled (a
+        manager, a job, a user) - which is what makes it safe to correct a
         misspelt name here while transfers keep running. If that ever changes,
         a customer loses every correction they made, so it is stated as its own
         claim rather than hidden inside the refresh one.

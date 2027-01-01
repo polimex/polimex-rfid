@@ -20,8 +20,8 @@ from unittest.mock import patch
 
 from odoo.tests.common import HttpCase, tagged
 
-from odoo.addons.hr_rfid.models.hr_rfid_webstack_ws import WS_PROTO_VERSION
 from odoo.addons.hr_rfid.tests.controller import RFIDController
+from odoo.addons.hr_rfid.tests.ws_common import RealTimeModule
 
 from .vending_common import VendingFlowMixin, fc, take_everyone_off_auto_refill
 
@@ -38,7 +38,6 @@ class TestAMoneyReportIsBookedOnce(VendingFlowMixin, RFIDController, HttpCase):
         self._add_Vending()
         self._setup_products()
         self._reset_employee()
-        self.env["ir.config_parameter"].sudo().set_param("hr_rfid.ws_fw_secret", "")
         self.module = self.c_vending.webstack_id
 
     # ------------------------------------------------------------------
@@ -55,21 +54,9 @@ class TestAMoneyReportIsBookedOnce(VendingFlowMixin, RFIDController, HttpCase):
         )
 
     def _over_real_time(self, report, batch=1):
-        message = {
-            "v": WS_PROTO_VERSION,
-            "s": self.module.serial,
-            "k": self.module.sudo().key,
-            "t": "ev",
-            "bid": batch,
-            "ev": [report],
-        }
-        with patch.object(type(self.env["bus.bus"]), "_sendone") as sendone:
-            self.env["ir.websocket"]._serve_ir_websocket("hr_rfid", message)
-        return [
-            call.args[2]
-            for call in sendone.call_args_list
-            if call.args[1] == "hr_rfid.ev_ack"
-        ][0]
+        self.device.say("ev", bid=batch, ev=[report])
+        (acknowledged,) = self.device.told("hr_rfid.ev_ack")
+        return acknowledged
 
     def _a_sale(self, place=7):
         """The item in slot two, ten cents, reported from this place in the memory."""
@@ -127,10 +114,38 @@ class TestAMoneyReportIsBookedOnce(VendingFlowMixin, RFIDController, HttpCase):
 
         self.assertTrue(fc(self._emp().hr_rfid_vending_recharge_balance, 0.05))
 
+    def test_a_payment_with_an_unreadable_time_is_booked_and_told(self):
+        """The clock of the machine is broken: a sale on the card, one for cash and
+        money put on the card, each reported twice, are booked once."""
+        self.test_employee_id.hr_rfid_vending_add_to_balance(0.50)
+        self.c_vending.write({"cash_contained": 0})
+        sale = self._a_sale()
+        in_cash = self._machine_report(
+            47,
+            self._sale_dt(product_slot=0, price_units=1),
+            card_number="0000000000",
+            bos=9,
+            tos=9,
+        )
+        on_card = self._machine_report(50, "000063" + "0000" + "0001", bos=5, tos=5)
+        for report in (sale, in_cash, on_card):
+            broken = dict(report, date="45.13.26")
+            self._over_the_classic_connection(broken)
+            self._over_the_classic_connection(broken)
+
+        self.c_vending.invalidate_recordset()
+        self.assertTrue(fc(self._emp().hr_rfid_vending_balance, 0.40))
+        self.assertTrue(fc(self._emp().hr_rfid_vending_recharge_balance, 0.05))
+        self.assertTrue(fc(self.c_vending.cash_contained, 0.10))
+        self.assertEqual(self._sales_on_record(), 2)
+        told = self._system_events()
+        self.assertTrue(told)
+        self.assertIn("45.13.26", told[0].error_description)
+
     def test_a_sale_repeated_over_the_other_connection_is_one_sale(self):
         """The module lost its real-time connection after the sale went out
         and reports it again the classic way - and the other way round."""
-        self.module.action_ws_enable()
+        self.device = RealTimeModule.live(self.module)
         self.test_employee_id.hr_rfid_vending_add_to_balance(0.50)
         first, second = self._a_sale(place=7), self._a_sale(place=8)
         charges = self._history_count()
@@ -180,11 +195,28 @@ class TestAMoneyReportIsBookedOnce(VendingFlowMixin, RFIDController, HttpCase):
         self._over_the_classic_connection(report)
         self.assertEqual(self._sales_on_record(), 0)
         self.test_employee_id.hr_rfid_vending_add_to_balance(0.50)
-        self.test_card_employee.with_context(no_hardware_commands=True).number = (
-            UNKNOWN_CARD
-        )
+        self.test_card_employee.with_context(
+            no_hardware_commands=True
+        ).number = UNKNOWN_CARD
 
         self._over_the_classic_connection(report)
+
+        self.assertTrue(fc(self._emp().hr_rfid_vending_balance, 0.40))
+        self.assertEqual(self._sales_on_record(), 1)
+
+    def test_such_a_sale_is_booked_over_the_real_time_connection_too(self):
+        """Reported in a batch while nobody had the card, then again."""
+        self.device = RealTimeModule.live(self.module)
+        report = dict(self._a_sale(place=12), card=UNKNOWN_CARD)
+        self._over_real_time(report)
+        self.assertEqual(self._sales_on_record(), 0)
+        self.test_employee_id.hr_rfid_vending_add_to_balance(0.50)
+        self.test_card_employee.with_context(
+            no_hardware_commands=True
+        ).number = UNKNOWN_CARD
+
+        for batch in (2, 3):
+            self._over_real_time(report, batch=batch)
 
         self.assertTrue(fc(self._emp().hr_rfid_vending_balance, 0.40))
         self.assertEqual(self._sales_on_record(), 1)
@@ -221,7 +253,9 @@ class TestAMoneyReportIsBookedOnce(VendingFlowMixin, RFIDController, HttpCase):
             self.assertTrue(fc(self._emp().hr_rfid_vending_balance, 0.50))
             self._over_the_classic_connection(report)
 
-        self.assertEqual(len(tries), 2, "the repeat was turned away as already recorded")
+        self.assertEqual(
+            len(tries), 2, "the repeat was turned away as already recorded"
+        )
         self.assertTrue(fc(self._emp().hr_rfid_vending_balance, 0.40))
         self.assertEqual(self._sales_on_record(), 1)
 

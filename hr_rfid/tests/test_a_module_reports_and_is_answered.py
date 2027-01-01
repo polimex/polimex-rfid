@@ -81,6 +81,8 @@ class ConversationCase(HttpCase):
         # is written in Bulgarian. The tests read English, whatever the
         # language of the database they run on.
         cls.env["res.lang"]._activate_lang("en_US")
+        # What is written about a module itself is in that of its company.
+        cls.env.company.partner_id.lang = "en_US"
         # The upkeep the schedule queues by itself is not part of any story
         # here; the tests that are about it queue it themselves.
         for cron in (
@@ -181,7 +183,7 @@ class ConversationCase(HttpCase):
         the JSON-RPC envelope; without it, it writes the day first, as the old
         modules do (read in the firmware source by its team: 1.66, 1.69, 1.99).
         """
-        local = (when or fields.Datetime.now()) + module._get_tz_offset()
+        local = module._clock_at(when or fields.Datetime.now())
         date_format, time_format = module.time_format.split(" ")
         if module._serial_is_100_1(module.serial):
             date_format = "%m.%d.%y" if how.get("json_rpc") else "%d.%m.%y"
@@ -371,7 +373,7 @@ class TestWhoIsListenedTo(ConversationCase):
     # code, whatever the reason it is not accepted.
     def _old_passage(self, serial, key, when):
         """A granted passage as an old module posts it; the raw reply."""
-        local = when + self.old._get_tz_offset()
+        local = self.old._clock_at(when)
         response = self.url_open(
             self.URL,
             data=json.dumps(

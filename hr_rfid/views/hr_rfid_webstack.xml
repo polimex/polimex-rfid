@@ -10,7 +10,7 @@
                         <button name="action_set_webstack_settings" type="object"
                                 string="Setup module for this odoo"
                                 invisible="behind_nat and last_ip"
-                                help="Set the webstack up to work with this odoo. Module username and password must be set to the admin username and password on the module. Last ip must be set to the correct ip of the module"/>
+                                help="Set the module up to report to this Odoo. If the module asks for a password, write it in Module Password first. Last IP must be the address of the module."/>
                         <button name="action_check_if_ws_available" type="object"
                                 invisible="behind_nat and last_ip"
                                 string="Test module connection"
@@ -27,16 +27,42 @@
                         <field name="available" widget="statusbar"/>
                     </header>
                     <div class="alert alert-info mb-0" role="alert"
-                         invisible="ws_key_state != 'waiting' or ws_key_conflict or ws_proto == 3">
+                         invisible="ws_key_state != 'waiting' or ws_key_conflict">
                         This module is waiting for approval. Approve it only if its own page shows the same serial number and the same check code.
-                    </div>
-                    <div class="alert alert-warning mb-0" role="alert"
-                         invisible="ws_key_state != 'waiting' or ws_key_conflict or ws_proto != 3">
-                        This module works with older firmware, but a key came for its serial number. Approve only if you have just updated the module; otherwise something else is using its number.
                     </div>
                     <div class="alert alert-warning mb-0" role="alert"
                          invisible="ws_key_state != 'waiting' or not ws_key_conflict">
                         Different keys came for this serial number. Approve only if this module was reset or replaced; otherwise something else is using its number.
+                    </div>
+                    <div class="alert alert-warning mb-0" role="alert" name="ws_wrong_key"
+                         invisible="not ws_wrong_key or not ws_enabled or ws_online">
+                        A device with this serial number calls in real time without the approved key and is not let in. If the module was reset or replaced, press "New Key"; otherwise something else is using its number.
+                    </div>
+                    <div class="alert alert-warning mb-0" role="alert" name="ws_open_connection"
+                         invisible="not ws_open_connection or not ws_enabled or ws_online">
+                        The module calls in real time over an unprotected connection, so its key was not taken. Set in it an address of Odoo that starts with https. If it already does, the administrator of the server has to turn on the proxy mode of Odoo.
+                    </div>
+                    <div class="alert alert-warning mb-0" role="alert" name="ws_other_version"
+                         invisible="not ws_other_version or not ws_enabled or ws_online">
+                        The firmware of this module does not match this Odoo, so the module is not let in to work in real time. Update its firmware. If it is already the newest one, the administrator of the server has to update Odoo.
+                    </div>
+                    <div class="alert alert-warning mb-0" role="alert" name="ws_refused"
+                         invisible="not ws_refused">
+                        <div invisible="ws_refused != 'host'">The module did not take the new address of the real-time connection: it is on another server than the one the module remembers.</div>
+                        <div invisible="ws_refused != 'tls'">The module did not take the new address of the real-time connection: it is without encryption, and the one the module remembers is with encryption.</div>
+                        <div invisible="ws_refused != 'other'">The module did not take the new address of the real-time connection.</div>
+                        <div><label for="ws_address" class="fw-bold me-1"/><field name="ws_address"/></div>
+                        <div invisible="behind_nat and last_ip">If this address is right, press "Setup module for this odoo".</div>
+                        <div invisible="not behind_nat or not last_ip">If this address is right, open the page of the module and save there the address it sends its events to.</div>
+                        <div>If it is wrong, change nothing on the module: the administrator corrects the address of Odoo in the system parameters.</div>
+                    </div>
+                    <div class="alert alert-warning mb-0" role="alert" name="no_password"
+                         invisible="not no_password">
+                        <div invisible="no_password != 'both'">This module has no password.</div>
+                        <div invisible="no_password != 'admin'">This module has no password for its settings.</div>
+                        <div invisible="no_password != 'sdk'">This module has no password for commands.</div>
+                        <div invisible="behind_nat">Set one on the page of the module, then write the same one in Module Password here.</div>
+                        <div invisible="not behind_nat">Set one on the page of the module.</div>
                     </div>
                     <sheet>
                         <field name="controllers" invisible="1"/>
@@ -50,13 +76,13 @@
                             <button name="return_action_to_open" type="object" class="oe_stat_button" icon="fa-list"
                                     context="{'xml_id':'hr_rfid_command_action'}"
                                     help="List Commands"
-                                    invisible="commands_count &gt; 0">
+                                    invisible="commands_count == 0">
                                 <field name="commands_count" widget="statinfo" string="Commands"/>
                             </button>
                             <button name="return_action_to_open" type="object" class="oe_stat_button" icon="fa-list"
                                     context="{'xml_id':'hr_rfid_event_system_action'}"
                                     help="List System Events"
-                                    invisible="system_event_count &gt; 0">
+                                    invisible="system_event_count == 0">
                                 <field name="system_event_count" widget="statinfo" string="System Events"/>
                             </button>
                             <button name="reboot_cmd" type="object"
@@ -90,8 +116,8 @@
                                        invisible="behind_nat"/>
                                 <!-- Security posture at a glance: is the real-time
                                      channel allowed for this module (default: off).
-                                     Managed via the Enable/Disable real-time buttons
-                                     below - they mint/revoke the channel token. -->
+                                     Turned on and off with the Enable/Disable real-time
+                                     buttons. -->
                                 <field name="ws_enabled" readonly="1"/>
                             </group>
                             <group string="Setup">
@@ -126,19 +152,19 @@
                                 <div colspan="2">
                                     <button name="action_ws_enable" type="object"
                                             string="Enable real-time" class="btn-primary"
-                                            invisible="ws_enabled or hw_version == '10.3' or (ws_key_state == 'waiting' and ws_proto != 3 and (ws_proto or not key))"
+                                            invisible="ws_enabled or hw_version == '10.3' or (ws_key_state == 'waiting' and (ws_proto or not key))"
                                             help="The module receives its access keys and commands within seconds, even behind NAT. It keeps working the classic way whenever the real-time connection is unavailable."/>
                                     <button name="action_ws_disable" type="object"
                                             string="Disable real-time"
                                             invisible="not ws_enabled"/>
                                     <button name="action_ws_rekey" type="object"
                                             string="Accept new key" class="btn-secondary"
-                                            invisible="not ws_enabled or not (ws_key_state == 'none' or (ws_key_state == 'waiting' and ws_proto == 3))"
+                                            invisible="not ws_enabled or ws_key_state != 'none'"
                                             groups="hr_rfid.hr_rfid_group_officer"
                                             confirm="Accept a new security key from this module on its next check-in? Use this only after you changed the key on the device itself."/>
                                     <button name="action_ws_rekey" type="object"
                                             string="New Key" class="btn-secondary"
-                                            invisible="ws_key_state == 'none' or (ws_key_state == 'waiting' and ws_proto == 3 and ws_enabled)"
+                                            invisible="ws_key_state == 'none'"
                                             groups="hr_rfid.hr_rfid_group_officer"
                                             confirm="The module loses its real-time connection until it sends a new key and you approve it. Continue?"/>
                                 </div>
@@ -146,6 +172,39 @@
                                     <i class="fa fa-lightbulb-o" role="img"/>
                                     Tip: real-time works alongside the classic check-in. The new settings reach the module on its next check-in - no manual setup on the device is needed.
                                 </p>
+                            </group>
+                            <group string="Inputs and Outputs" name="inputs_outputs"
+                                   invisible="not io_reported_at">
+                                <field name="io_inputs" invisible="not io_inputs"/>
+                                <field name="io_outputs" invisible="not io_outputs"/>
+                                <field name="io_reported_at"/>
+                                <field name="io_lost" invisible="not io_lost"/>
+                            </group>
+                            <group string="Module Condition" name="module_condition"
+                                   invisible="not ws_health_at and not ws_stall_at and not ws_rollback_at">
+                                <field name="ws_started_at" invisible="not ws_started_at"/>
+                                <field name="ws_restart_reason" invisible="not ws_restart_reason"
+                                       decoration-danger="ws_restart_reason in ('fault', 'low_voltage')"
+                                       widget="badge"/>
+                                <field name="ws_start_count" invisible="not ws_start_count"/>
+                                <field name="ws_stall_at" invisible="not ws_stall_at"/>
+                                <field name="ws_rollback_at" invisible="not ws_rollback_at"/>
+                                <field name="ws_image" invisible="not ws_image"/>
+                                <field name="ws_health_at" invisible="not ws_health_at"/>
+                                <field name="ws_image_code" invisible="not ws_image_code"
+                                       groups="base.group_no_one"/>
+                                <field name="ws_restart_code" invisible="not ws_restart_code"
+                                       groups="base.group_no_one"/>
+                                <field name="ws_memory_lowest" invisible="not ws_memory_lowest"
+                                       groups="base.group_no_one"/>
+                                <field name="ws_memory_block" invisible="not ws_memory_block"
+                                       groups="base.group_no_one"/>
+                                <field name="ws_stall_seconds" invisible="not ws_stall_seconds"
+                                       groups="base.group_no_one"/>
+                                <field name="ws_stall_number" invisible="not ws_stall_number"
+                                       groups="base.group_no_one"/>
+                                <field name="ws_rollback_image_code" invisible="not ws_rollback_image_code"
+                                       groups="base.group_no_one"/>
                             </group>
                         </group>
                     </sheet>
@@ -168,6 +227,8 @@
                     <field name="hw_version" optional="show"/>
                     <field name="version" optional="show"/>
                     <field name="updated_at" optional="show"/>
+                    <field name="ws_started_at" optional="hide"/>
+                    <field name="ws_image" optional="hide"/>
                     <field name="last_ip" optional="show"/>
                     <field name="ws_online" optional="hide"/>
                     <field name="ws_key_state" widget="badge" optional="hide"
@@ -197,6 +258,8 @@
                     <separator/>
                     <filter string="Waiting for Approval" name="waiting_for_approval"
                             domain="[('ws_key_state', '=', 'waiting')]"/>
+                    <filter string="Without a Password" name="without_password"
+                            domain="[('no_password', '!=', False)]"/>
                     <separator/>
                     <filter string="Shared modules" name="shared_modules"
                             domain="[('shared_company_ids', '!=', False)]"
@@ -250,19 +313,19 @@
                                     </div>
                                     <ul class="list-unstyled">
                                         <li t-if="record.hw_version.raw_value">
-                                            <span class="text-muted">Хардуер:</span> <field name="hw_version"/>
+                                            <span class="text-muted">Hardware:</span> <field name="hw_version"/>
                                         </li>
                                         <li t-if="record.serial.raw_value">
-                                            <span class="text-muted">Сериен номер:</span> <field name="serial"/>
+                                            <span class="text-muted">Serial number:</span> <field name="serial"/>
                                         </li>
                                         <li t-if="record.version.raw_value">
-                                            <span class="text-muted">Версия:</span> <field name="version"/>
+                                            <span class="text-muted">Version:</span> <field name="version"/>
                                         </li>
                                         <li t-if="record.last_ip.raw_value">
                                             <field name="last_ip"/>
                                         </li>
                                         <li>
-                                            <span class="text-muted">Последна актуализация:</span>
+                                            <span class="text-muted">Last update:</span>
                                             <field name="updated_at"/>
                                         </li>
                                     </ul>
@@ -275,7 +338,7 @@
                                                 <i class="fa fa-fw fa-building" title="Shared with other companies"/>
                                                 Shared
                                             </span>
-                                            <span t-if="record.controllers_count.value > 0"
+                                            <span t-if="record.controllers_count.raw_value > 0"
                                                   class="badge rounded-pill me-1">
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_ctrl_action'}"
@@ -284,7 +347,7 @@
                                                     <t t-esc="record.controllers_count.value"/>
                                                 </a>
                                             </span>
-                                            <span t-if="record.system_event_count.value > 0"
+                                            <span t-if="record.system_event_count.raw_value > 0"
                                                   class="badge rounded-pill me-1">
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_event_system_action'}" class="text-reset text-decoration-none">
@@ -292,7 +355,7 @@
                                                     <t t-esc="record.system_event_count.value"/>
                                                 </a>
                                             </span>
-                                            <span t-if="record.commands_count.value > 0"
+                                            <span t-if="record.commands_count.raw_value > 0"
                                                   class="badge rounded-pill me-1">
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_command_action'}" class="text-reset text-decoration-none">

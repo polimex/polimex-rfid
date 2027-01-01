@@ -19,7 +19,7 @@ from odoo.addons.hr_rfid.tests.hardware import one_door
 
 from .test_a_card_with_no_end_buys_a_service import _AtTheTill
 
-BRACELET = "7788990011"
+BRACELET = "7788990044"
 
 
 @tagged(
@@ -30,24 +30,7 @@ class TestABraceletGoesToTheNextCustomer(_AtTheTill):
     def setUpClass(cls):
         super().setUpClass()
         cls.next_customer = cls.env["res.partner"].create({"name": "The Next One"})
-
-    def _sell(self, customer, **period):
-        self.env["rfid.service.sale.wiz"].create(
-            {
-                "service_id": self.service.id,
-                "partner_id": customer.id,
-                "mobile": customer.phone,
-                "email": customer.email,
-                "card_number": BRACELET,
-                **period,
-            }
-        ).write_card()
-        return self.env["rfid.service.sale"].search(
-            [("partner_id", "=", customer.id)], order="id desc", limit=1
-        )
-
-    def _now(self, **shift):
-        return fields.Datetime.now() + timedelta(**shift)
+        cls.scanned = BRACELET
 
     def test_after_a_cancelled_service_the_bracelet_is_sold_again(self):
         first = self._sell(self.customer)
@@ -168,6 +151,19 @@ class TestABraceletGoesToTheNextCustomer(_AtTheTill):
             self.env["hr.rfid.card"].do_cron_jobs()
             self.assertTrue(sale.card_id.door_rel_ids)
 
+    def test_sold_again_for_the_very_same_period_it_opens_too(self):
+        """The first customer changed their mind about tomorrow."""
+        tomorrow, day = self._now(days=1), {}
+        day.update(start_date=tomorrow, end_date=self._now(days=2))
+        self._sell(self.customer, **day).cancel_sale()
+
+        sale = self._sell(self.next_customer, **day)
+        self.assertFalse(sale.card_id.door_rel_ids)
+
+        with freeze_time(tomorrow + timedelta(minutes=1)):
+            self.env["hr.rfid.card"].do_cron_jobs()
+            self.assertTrue(sale.card_id.door_rel_ids)
+
     def test_an_old_service_of_the_next_customer_opens_nothing(self):
         """Their sauna service is over; the bracelet opens only the pool."""
         sauna, _reader_in, _reader_out = one_door(self.env, "Sauna", 8862, 22)
@@ -237,6 +233,23 @@ class TestABraceletGoesToTheNextCustomer(_AtTheTill):
         sale = self._sell(self.next_customer)
 
         self.assertEqual(sale.card_id.contact_id, self.next_customer)
+
+    def test_a_lost_bracelet_is_not_sold(self):
+        """NEGATIVE: who has it now is not known; it is sold when it is back."""
+        card = self._sell(self.customer).card_id
+        card.action_report_lost()
+
+        # Not assertRaisesRegex: here the refused sale is undone, as on the screen.
+        with self.assertRaises(UserError) as refused:
+            self._sell(self.next_customer)
+        self.assertIn("was reported lost", str(refused.exception))
+
+        self.assertFalse(card.active)
+        self.assertEqual(card.contact_id, self.customer)
+
+        card.action_found()
+        card.active = False
+        self.assertEqual(self._sell(self.next_customer).card_id, card)
 
     def test_a_card_given_by_hand_after_a_sale_is_refused(self):
         """NEGATIVE: once a bracelet, now the card of somebody it was not sold to."""

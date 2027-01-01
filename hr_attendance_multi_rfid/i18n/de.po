@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-11-16 13:22\n"
+"PO-Revision-Date: 2026-12-25 20:04\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -37,6 +37,12 @@ msgstr ""
 "%(count)s Person(en) hatten Türereignisse, aus denen sich überhaupt keine "
 "Anwesenheit ergab. Ihre Anwesenheit für diesen Zeitraum wurde daher gelöscht"
 " und nichts wurde zurückgeschrieben: %(people)s."
+
+#. module: hr_attendance_multi_rfid
+#. odoo-python
+#: code:addons/hr_attendance_multi_rfid/models/hr_employee.py:0
+msgid "%(days)s and %(count)s more"
+msgstr "%(days)s und %(count)s weitere"
 
 #. module: hr_attendance_multi_rfid
 #: model_terms:ir.ui.view,arch_db:hr_attendance_multi_rfid.res_config_settings_view_form_forgotten_badge
@@ -1073,6 +1079,26 @@ msgid "The company this rebuild was started for."
 msgstr "Das Unternehmen, für das diese Neuberechnung gestartet wurde."
 
 #. module: hr_attendance_multi_rfid
+#. odoo-python
+#: code:addons/hr_attendance_multi_rfid/models/attendance_recalc_run.py:0
+msgid ""
+"The daily figures could not be calculated and stay as they were for: "
+"%(days)s. Your system administrator can see what happened."
+msgstr ""
+"Die Tageswerte konnten nicht berechnet werden und bleiben unverändert für: "
+"%(days)s. Ihr Systemadministrator kann sehen, was geschehen ist."
+
+#. module: hr_attendance_multi_rfid
+#. odoo-python
+#: code:addons/hr_attendance_multi_rfid/models/attendance_recalc_run.py:0
+msgid ""
+"The daily figures of this person could not be calculated again and stay as "
+"they were. Your system administrator can see what happened."
+msgstr ""
+"Die Tageswerte dieser Person konnten nicht neu berechnet werden und bleiben "
+"unverändert. Ihr Systemadministrator kann sehen, was geschehen ist."
+
+#. module: hr_attendance_multi_rfid
 #: model:ir.model.constraint,message:hr_attendance_multi_rfid.constraint_resource_calendar_forgotten_badge_hours_not_negative
 msgid ""
 "The hours for a forgotten badge cannot be negative. Enter 0 to credit the "
@@ -1343,10 +1369,12 @@ msgstr "Grund der Nichtanrechnung"
 
 #. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,help:hr_attendance_multi_rfid.field_hr_attendance_recalc_log__error_message
-msgid "Why this person's attendance was not rebuilt, and what to do about it."
+msgid ""
+"Why this person's attendance was not rebuilt or which of their days could "
+"not be calculated, and what to do about it."
 msgstr ""
-"Warum die Anwesenheit dieser Person nicht neu berechnet wurde und was "
-"dagegen zu tun ist."
+"Warum die Anwesenheit dieser Person nicht neu aufgebaut wurde oder welche "
+"ihrer Tage nicht berechnet werden konnten, und was zu tun ist."
 
 #. module: hr_attendance_multi_rfid
 #: model_terms:ir.ui.view,arch_db:hr_attendance_multi_rfid.hr_attendance_view_filter_inherit
@@ -1369,3 +1397,13 @@ msgstr "In Bearbeitung"
 #: model:ir.model,name:hr_attendance_multi_rfid.model_hr_rfid_zone
 msgid "Zone"
 msgstr "Zone"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_attendance_multi_rfid
+msgid "RFID Attendance"
+msgstr "RFID-Anwesenheit"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_attendance_multi_rfid
+msgid "Manage employee attendance"
+msgstr "Anwesenheit der Mitarbeiter verwalten"

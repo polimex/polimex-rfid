@@ -1,10 +1,41 @@
+import logging
+from contextlib import contextmanager
+from datetime import timedelta
+
 from odoo import api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools import clean_context
+
+_logger = logging.getLogger(__name__)
 
 # Vending firmwares that keep the price table Odoo writes and report the price
 # of every sale: 16 and 20. The MDB firmware (21) keeps its prices in the
 # machine and its sale events carry the credit left, not the price, so Odoo
 # cannot book its sales yet and gives it no credit.
 PRICE_TABLE_HW_VERSIONS = ('16', '20')
+
+# The price table: rows of four numbers of 4 symbols, written '0H0L', the last
+# slot of a row first. A slot without a price is 0F0F, which is also the highest
+# price; the two rows after the prices keep one setting each, in the last number.
+ITEMS_PER_ROW = 4
+# The rows of the table that hold prices; two rows of settings follow them.
+PRICE_TABLE_ROWS = 18
+ROW_LENGTH = ITEMS_PER_ROW * 4
+SHOW_PRICE_TIMEOUT_ROW = 0x13
+SCALE_FACTOR_ROW = 0x14
+EMPTY_SLOT = 0xFF
+
+# How many of the last contents of a row are remembered. A machine reports the
+# sales it made out of touch within days; prices change less often than that.
+ROW_CONTENTS_KEPT = 10
+
+# Context key: what is being saved holds several changes of prices, and whoever
+# saves it sends them to the machines together.
+PRICES_FOLLOWED = 'vending_prices_followed'
+
+# What the job could not send is met again at every run. The operator is told
+# anew this long after it was first said.
+TOLD_AGAIN_AFTER = timedelta(days=1)
 
 
 class HrRfidControllerVending(models.Model):
@@ -31,7 +62,7 @@ This value is read from the vending machine's hardware settings.""",
 • Purpose: Convert monetary values to hardware-compatible format
 • Hardware: Automatically computed from controller's IO table configuration
 • Calculation: Used internally for balance and price conversions
-• Example: Scale factor of 100 means 1.50 currency = 150 machine units
+• Example: Scale factor of 5 means 1.50 currency = 30 machine units of 0.05
         
 This value is read from the vending machine's hardware settings.""",
         compute='_compute_scale_factor',
@@ -42,7 +73,7 @@ This value is read from the vending machine's hardware settings.""",
         help="""Current amount of physical cash stored in the vending machine.
         
 • Purpose: Track cash accumulation from sales for collection purposes
-• Updates: Automatically increased with each cash purchase
+• Updates: Automatically increased with each cash purchase and with cash loaded on a card at the machine
 • Collection: Reduced when cash is physically collected from machine
 • Management: Use cash collection wizard to record cash removal
         
@@ -77,7 +108,17 @@ Leave empty to use default product prices."""
              "that keep their own prices (MDB) do not show the Prices button.",
     )
 
-    @api.depends('hw_version')
+    vending_rows_held = fields.Json(
+        string="Prices in the Machine",
+        readonly=True,
+        copy=False,
+        prefetch=False,
+        help="The rows of the price table the machine has confirmed, and since when. "
+        "A sale costs the price the machine had at that time, so prices that are "
+        "still on their way to it are not charged.",
+    )
+
+    @api.depends("hw_version")
     def _compute_vending_flags(self):
         for ctrl in self:
             ctrl.is_vending = ctrl.is_vending_ctrl()
@@ -86,6 +127,353 @@ Leave empty to use default product prices."""
     def _vending_has_price_table(self):
         self.ensure_one()
         return self.hw_version in PRICE_TABLE_HW_VERSIONS
+
+    def _vending_company(self):
+        """The company whose money the machine takes."""
+        return self.webstack_id.company_id or self.env.company
+
+    def _vending_currency(self):
+        self.ensure_one()
+        return self._vending_company().currency_id
+
+    # ------------------------------------------------------------------
+    # Numbers, money and rows the way the machine keeps them
+    # ------------------------------------------------------------------
+
+    @api.model
+    def _vending_symbols(self, number):
+        """A number from 0 to 255 in the 4 symbols of the machine."""
+        return "%02X%02X" % (number >> 4, number & 0x0F)
+
+    @api.model
+    def _vending_number(self, symbols):
+        """The number in 4 symbols of the machine, None when they are not 4."""
+        return int(symbols[1] + symbols[3], 16) if len(symbols) == 4 else None
+
+    @api.model
+    def _vending_money(self, units, scale):
+        """So many steps of the machine in money; the step is in cents."""
+        return units * scale / 100
+
+    def _vending_row_sent(self, row):
+        """A row (from 1) of the table last sent to the machine, or read from it."""
+        self.ensure_one()
+        return (self.io_table or "")[(row - 1) * ROW_LENGTH : row * ROW_LENGTH].upper()
+
+    def _vending_slot_kept(self, row, place):
+        """A slot as it goes back to the machine when its price is not sent.
+
+        One without a price stays without one: 0000 that Odoo never sent, or a
+        table nobody has read yet. Sent as 0000 it would be a free item from
+        then on (_vending_charge).
+        """
+        sent_row = self._vending_row_sent(row)
+        symbols = sent_row[place * 4 : place * 4 + 4]
+        held = self._vending_row_held(row)
+        free = held and (held[1] or held[0] != sent_row)
+        if len(symbols) == 4 and (self._vending_number(symbols) or free):
+            return symbols
+        return self._vending_symbols(EMPTY_SLOT)
+
+    # ------------------------------------------------------------------
+    # The prices the machine has confirmed
+    # ------------------------------------------------------------------
+
+    def _vending_note_rows(self, rows, written, since):
+        """The machine has these rows now.
+
+        :param rows: {row number: its 16 symbols}
+        :param written: True when they were sent from Odoo, False when they
+            were only read from the machine
+        :param since: the moment of its answer
+        """
+        self.ensure_one()
+        held = dict(self.vending_rows_held or {})
+        since = fields.Datetime.to_string(since)
+        for row, content in rows.items():
+            contents = held.get(str(row), [])
+            if (
+                contents
+                and contents[-1][1] == content
+                and (contents[-1][2] or not written)
+            ):
+                continue
+            held[str(row)] = [*contents, [since, content, written]][-ROW_CONTENTS_KEPT:]
+        self.vending_rows_held = held
+
+    def _vending_row_held(self, row, at=None):
+        """What the machine had in a row at that moment.
+
+        :return: (its 16 symbols, whether they were sent from Odoo, whether
+            they have changed since), or None when it is not known
+        """
+        self.ensure_one()
+        contents = (self.vending_rows_held or {}).get(str(row))
+        if not contents:
+            return None
+        held = contents[-1]
+        if at:
+            at = fields.Datetime.to_string(at)
+            # Before the first one known: the clock of the machine has stopped,
+            # or it was never told. The present content is all there is.
+            held = ([content for content in contents if content[0] <= at] or [held])[-1]
+        return held[1], held[2], held is not contents[-1]
+
+    def _vending_scale(self, at=None):
+        """The Scale Factor the machine counted with at that moment.
+
+        With 0 every amount would be nothing, and the coins a report tells of
+        would be in nobody's balance. A machine that had none is counted with
+        its present one, and with the one last sent when it has none yet.
+        """
+        for moment in (at, None):
+            held = self._vending_row_held(SCALE_FACTOR_ROW, moment)
+            number = held and self._vending_number(held[0][-4:])
+            if number:
+                return number
+        return self.scale_factor
+
+    def _vending_slot_units(self, row, place, content):
+        """The price of a slot in a row, in steps; None when it has none."""
+        units = self._vending_number(content[place * 4 : place * 4 + 4])
+        return None if units == EMPTY_SLOT else units
+
+    def _vending_charge(self, item_number, item, reported=0, sold_at=None, cash=False):
+        """What a sale from this slot costs: the price the buyer saw.
+
+        The firmware reads the price from its table when it REPORTS a sale, so a
+        sale from before the prices changed is reported at the new one. The table
+        of that time decides then, and the price reported while new prices are
+        on their way or have not arrived.
+
+        :param reported: the price the machine reported, in its steps
+        :param sold_at: when the sale was made, now when not given
+        :param cash: paid with coins, and so many went in as the machine asked
+        :return: the price and, when the two sides differ, what the operator
+            is to read about it
+        """
+        self.ensure_one()
+        row, position = divmod(item_number - 1, ITEMS_PER_ROW)
+        row, place = row + 1, ITEMS_PER_ROW - 1 - position
+        currency = self._vending_currency()
+        reported_price = self._vending_money(reported, self._vending_scale())
+
+        sent_row, sent_scale_row = (
+            self._vending_row_sent(row),
+            self._vending_row_sent(SCALE_FACTOR_ROW),
+        )
+        sent = self._vending_slot_units(row, place, sent_row)
+        sent_price = (
+            None if sent is None else self._vending_money(sent, self.scale_factor)
+        )
+
+        held = self._vending_row_held(row, sold_at)
+        held_scale = self._vending_row_held(SCALE_FACTOR_ROW, sold_at)
+        content, written, changed = held or (sent_row, False, False)
+        units = self._vending_slot_units(row, place, content)
+        scale = self._vending_scale(sold_at)
+        # 0000 is a free item for the machine. Only when it was sent from Odoo
+        # did somebody mean it; otherwise the slot has no price.
+        on_machine = None
+        if scale and (units or (units == 0 and written)):
+            on_machine = self._vending_money(units, scale)
+
+        if on_machine is not None and (changed or (held_scale and held_scale[2])):
+            if (
+                reported in (0, units)
+                or currency.compare_amounts(on_machine, reported_price) == 0
+            ):
+                return on_machine, ""
+            return on_machine, self.env._(
+                "%(item)s was charged at %(price).2f, its price when it was sold. The machine "
+                "reported %(reported).2f, because its prices were changed after the sale.",
+                item=item.name,
+                price=on_machine,
+                reported=reported_price,
+            )
+
+        confirmed = (
+            held
+            and held_scale
+            and content == sent_row
+            and held_scale[0] == sent_scale_row
+        )
+        no_price = units is None and sent is None
+        if reported_price and not confirmed and not no_price:
+            if (
+                sent_price is None
+                or currency.compare_amounts(sent_price, reported_price) == 0
+            ):
+                return reported_price, ""
+            return reported_price, self.env._(
+                "%(item)s was charged at %(price).2f, the price the machine reported: the "
+                "%(sent).2f sent from Odoo has not reached it yet. If the command with the "
+                "new prices failed, press Resend on it.",
+                item=item.name,
+                price=reported_price,
+                sent=sent_price,
+            )
+        if reported == EMPTY_SLOT and no_price:
+            # The highest price is written like a slot without one.
+            return reported_price, ""
+
+        price = self._vending_item_price(item) if on_machine is None else on_machine
+        if price < 0:
+            return reported_price, ""
+        if currency.compare_amounts(price, reported_price) == 0:
+            return price, ""
+        if cash and reported_price:
+            return reported_price, self.env._(
+                "%(item)s was sold for cash at %(price).2f, the price the machine reported, but "
+                "the price kept in Odoo for this machine is %(kept).2f.",
+                item=item.name,
+                price=reported_price,
+                kept=price,
+            )
+        return price, self.env._(
+            "%(item)s was charged at %(price).2f, the price kept in "
+            "Odoo for this machine, but the machine reported a sale "
+            "at %(reported).2f.",
+            item=item.name,
+            price=price,
+            reported=reported_price,
+        )
+
+    def _vending_sale_price(self, item_number, item):
+        """What a sale from this slot would be charged at now."""
+        return self._vending_charge(item_number, item)[0]
+
+    def _vending_item_price(self, item):
+        """What this product costs on this machine by the prices in Odoo now."""
+        return self._vending_item_prices(item)[item]
+
+    def _vending_item_prices(self, items):
+        """What these products cost on this machine by the prices in Odoo now:
+        the prices the Prices window sends.
+
+        The machine's price list decides, and the sales price without one. In
+        the currency of the machine's company, rounded as money is paid.
+
+        :return: {product: price}
+        """
+        self.ensure_one()
+        company = self._vending_company()
+        currency = self._vending_currency()
+        prices = self.pricelist_id.with_company(company)
+        # Asked in the price list's own currency and converted here: core
+        # returns a fixed price as it is written, whatever currency is asked.
+        # An empty price list gives the sales price, in the company's currency.
+        found = prices._get_products_price(items.with_company(company), 1)
+        return {
+            item: (prices.currency_id or currency)._convert(found[item.id], currency, company)
+            for item in items
+        }
+
+    # ------------------------------------------------------------------
+    # New prices are sent to the machine by themselves
+    # ------------------------------------------------------------------
+
+    @contextmanager
+    def _vending_following_prices(self):
+        """What is saved inside may change the prices of these machines: they
+        are sent the new ones after it."""
+        old_prices = self._vending_prices_now()
+        yield
+        self._vending_send_changed_prices(old_prices)
+
+    def _vending_prices_now(self):
+        """
+        :return: {machine: {product in it: price}}; nothing while whoever saves
+            several changes together does this for all of them
+        """
+        if self.env.context.get(PRICES_FOLLOWED):
+            return {}
+        # The rows stay when another firmware makes a machine keep its own
+        # prices: it is sent none, so no price can be refused for it.
+        return {
+            machine: machine._vending_item_prices(machine._vending_items())
+            for machine in self.sudo().filtered(lambda ctrl: ctrl._vending_has_price_table())
+        }
+
+    def _vending_items(self):
+        """The products in the slots of the machine."""
+        self.ensure_one()
+        rows = self.env['hr.rfid.ctrl.vending.row'].search([('controller_id', '=', self.id)])
+        return rows.item1 | rows.item2 | rows.item3 | rows.item4
+
+    @api.model
+    def _vending_send_changed_prices(self, old_prices):
+        """Send its prices to every machine that sells something at another price
+        now, all of them in one command.
+
+        :param old_prices: _vending_prices_now() from before the change
+        :raise ValidationError: a machine cannot show a price that changed
+        """
+        for machine, before in old_prices.items():
+            now = machine._vending_item_prices(machine._vending_items())
+            changed = machine.env['product.template'].union(
+                *(item for item, price in before.items() if now.get(item) != price))
+            if changed:
+                machine._vending_prices_window()._write_price_table(changed=changed)
+
+    def _vending_prices_window(self):
+        """The Prices window of this machine as it is, with nothing changed."""
+        self.ensure_one()
+        # The defaults of the screen where a price was changed are not for the
+        # machine: default_pricelist_id would give it another price list.
+        window = self.env['hr.rfid.ctrl.vending.settings'].with_context(
+            clean_context(self.env.context), active_ids=self.ids)
+        # Without a Scale Factor nothing was ever sent to the machine, and the
+        # window offers its own values. With one, 0 seconds is a setting too.
+        return window.create(
+            {'show_price_timeout': self.show_price_timeout} if self.scale_factor else {})
+
+    @api.model
+    def _vending_send_due_prices(self):
+        """Send the prices that changed without anybody saving a price list: a
+        rule started or ended, a currency has a new rate, a cost is another.
+
+        Nobody waits for the answer here. A price the machine cannot show keeps
+        only its own slot as it is, and the operator reads it on the machine.
+        """
+        # A machine without a price table has never been set from Odoo.
+        machines = self.sudo().search([('pricelist_id', '!=', False)]).filtered(
+            lambda ctrl: ctrl._vending_has_price_table() and ctrl.scale_factor)
+        for machine in machines:
+            company = machine._vending_company()
+            machine = machine.with_context(lang=company.partner_id.lang)
+            try:
+                with self.env.cr.savepoint():
+                    machine._vending_prices_window()._send_what_fits()
+            except UserError:
+                # The other machines are sent their prices, and this one is
+                # tried again at the next run.
+                _logger.warning(
+                    "%s (id=%s): its new prices could not be sent",
+                    machine.name, machine.id, exc_info=True,
+                )
+                machine._vending_tell_once(self.env._(
+                    "The new prices could not be sent to %(machine)s, and it sells at the old ones. "
+                    "Open its Prices and press Save: the message says what to correct.",
+                    machine=machine.name,
+                ))
+
+    def _vending_tell_once(self, description):
+        """A system event on the machine, once a day while the problem lasts.
+        Said again at every run of the job, it is counted on the event of that
+        day, as the core counts what repeats within minutes
+        (hr.rfid.event.system._check_duplicate_sys_ev)."""
+        self.ensure_one()
+        now = fields.Datetime.now()
+        said = self.env['hr.rfid.event.system'].search([
+            ('controller_id', '=', self.id),
+            ('error_description', '=', description),
+            ('timestamp', '>', now - TOLD_AGAIN_AFTER),
+        ], limit=1)
+        if said:
+            said.write({'last_occurrence': now, 'occurrences': said.occurrences + 1})
+        else:
+            self.report_sys_ev(description)
 
     def _vending_problem_text(self, event_n, data):
         """What a vending machine's event 48 or 49 means, in words.
@@ -173,58 +561,56 @@ Leave empty to use default product prices."""
         # cents pay for. In floats 1.15 * 100 / 5 is 22.999..., and int()
         # would offer one unit less than the balance covers.
         cents = int(round(balance * 100))
-        balance = cents // self.scale_factor if self.scale_factor > 0 else 0
-        if balance > 0xFF:
-            balance = 0xFF
-        b1 = (balance & 0xF0) // 0x10
-        b2 = balance & 0x0F
-        return '%02X%02X' % (b1, b2), balance
+        scale = self._vending_scale()
+        balance = min(cents // scale, 0xFF) if scale > 0 else 0
+        return self._vending_symbols(balance), balance
 
-
+    @api.depends("io_table", "hw_version")
     def _compute_show_price_timeout(self):
         for ctrl in self:
-            if not ctrl.io_table or not ctrl.is_vending_ctrl():
-                ctrl.show_price_timeout = 0
-                continue
+            ctrl.show_price_timeout = ctrl._vending_table_setting(
+                SHOW_PRICE_TIMEOUT_ROW
+            )
 
-            # (8*2) = each row is 8 numbers, each number is 2 symbols
-            # 0x13 is the row number that contains the scale factor, -1 for index reasons
-            # 7*2 = skip first 6 numbers, each number is 2 symbols
-            index = (8*2)*(0x13-1) + 6*2
-            spt = ctrl.io_table[index+1] + ctrl.io_table[index+3]
-            ctrl.show_price_timeout = int(spt, 16)
-
+    @api.depends("io_table", "hw_version")
     def _compute_scale_factor(self):
         for ctrl in self:
-            if not ctrl.io_table or not ctrl.is_vending_ctrl():
-                ctrl.scale_factor = 0
-                continue
+            ctrl.scale_factor = ctrl._vending_table_setting(SCALE_FACTOR_ROW)
 
-            # (8*2) = each row is 8 numbers, each number is 2 symbols
-            # 0x14 is the row number that contains the scale factor, -1 for index reasons
-            # 7*2 = skip first 6 numbers, each number is 2 symbols
-            index = (8*2)*(0x14-1) + 6*2
-            sf = ctrl.io_table[index+1] + ctrl.io_table[index+3]
-            ctrl.scale_factor = int(sf, 16)
+    def _vending_table_setting(self, row):
+        """0 for a controller that is no vending machine or has no such row."""
+        if not self.is_vending_ctrl():
+            return 0
+        return self._vending_number(self._vending_row_sent(row)[-4:]) or 0
 
     def create_vending_rows(self):
-        vend_rows_env = self.env['hr.rfid.ctrl.vending.row'].sudo()
-        rows = self.env['hr.rfid.ctrl.vending.row']
-        for ctrl in self:
-            vend_rows_env.search([('controller_id', '=', ctrl.id)]).unlink()
-            row_len = 8 * 2
-            last_row = 18 * row_len
+        """Give the machines the rows they do not have yet, and return all.
 
-            for i in range(0, last_row, row_len):
-                creation_dict = {
-                    'row_num': str(int(i / row_len) + 1),
-                    'controller_id': ctrl.id,
-                }
-                rows += vend_rows_env.create([creation_dict])
-        return rows
+        The price table is sent whole, so a machine with only some of its rows
+        could not be sent any price. The rows already there keep their items.
+        """
+        Row = self.env['hr.rfid.ctrl.vending.row'].sudo()
+        for ctrl in self:
+            there = set(Row.search([('controller_id', '=', ctrl.id)]).mapped('row_num'))
+            missing = [n for n in range(1, PRICE_TABLE_ROWS + 1) if n not in there]
+            if missing:
+                # Whoever adds them at the same moment waits here and then
+                # starts over, or the machine would get each row twice.
+                self.env.cr.execute(
+                    "UPDATE hr_rfid_ctrl SET write_date = write_date WHERE id = %s", [ctrl.id])
+                Row.create([{'row_num': n, 'controller_id': ctrl.id} for n in missing])
+        return Row.search([('controller_id', 'in', self.ids)]).with_env(self.env)
+
     def write(self, vals):
         for ctrl in self:
-            super(HrRfidControllerVending, ctrl).write(vals)
+            # Another device in its place, as the core sees it (F0): what the
+            # old one said about its prices does not hold for it.
+            another_device = any(
+                name in vals and (vals[name] or "") != (ctrl[name] or "")
+                for name in ("hw_version", "serial_number")
+            )
+            forgotten = {"vending_rows_held": False} if another_device else {}
+            super(HrRfidControllerVending, ctrl).write({**vals, **forgotten})
 
             # The rows are the price table; a machine that keeps its own
             # prices has none to edit.

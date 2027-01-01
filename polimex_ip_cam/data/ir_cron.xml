@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Every minute, so that a plate stopped while its camera was off stops
+         opening soon after the camera is back. A round with nothing waiting is
+         two short queries; a silent camera is asked ever more seldom. -->
+    <record id="ir_cron_send_waiting_plates" model="ir.cron" forcecreate="True">
+        <field name="name">IP cameras: send the plates that are waiting</field>
+        <field name="model_id" ref="model_cctv_camera_command"/>
+        <field name="code">model._cron_send_waiting_plates()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+        <field name="priority">10</field>
+    </record>
+</odoo>

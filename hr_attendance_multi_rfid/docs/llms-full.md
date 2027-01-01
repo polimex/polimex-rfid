@@ -2,7 +2,7 @@
 id: hr_attendance_multi_rfid
 title: RFID Attendance
 module: hr_attendance_multi_rfid
-module_version: 19.0.1.6.8
+module_version: 19.0.1.6.16
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,18 +11,19 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee attendance
-last_updated: '2026-12-24'
-source_digest: sha256:97196832a636e0d491e48b282c435a7b09988e7adabaf01c7c64c395312ecbe6
+last_updated: '2027-01-01'
+source_digest: sha256:6635303019564f71842ab1378167cb5964ccf856cad2aa5a385e849ae60f3e24
 depends:
 - hr_rfid
 - hr_attendance
 entities:
   primary: hr.attendance.recalc.run
   related:
+  - hr.rfid.event.user
+  - hr.rfid.door
   - hr.attendance.recalc.log
   - hr.attendance
   - hr.employee
-  - hr.rfid.event.user
   - hr.rfid.zone
   - res.company
   - res.config.settings
@@ -30,6 +31,7 @@ entities:
   - hr.attendance.recalc.wizard
 keywords:
 - attendance
+- door
 - employee
 - event
 - log
@@ -46,7 +48,7 @@ installable: true
 application: false
 auto_install: false
 counts:
-  models: 10
+  models: 12
   views: 14
   access_rules: 7
   record_rules: 3
@@ -54,12 +56,12 @@ counts:
   images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:d70a216007d467e90f778f75562ea2f2b6d65b2f2ab424c6bff67cf842e31217
+  sha256: sha256:992af6f6d5794c4bdeeb1a955fd47d7c4b9c1793c948aa1e947ea9706b9bcdcd
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:0a47a90dd7a8e09f66ab579ccce74cae6dba5a4749ea1ba18eb2dcbfca369b25
+  sha256: sha256:0e986c413c15db2535195372be2af2aff75d32b85e8cf11ff84a03077b298660
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -71,7 +73,7 @@ chunking:
 ---
 
 
-# RFID Attendance - `hr_attendance_multi_rfid` v19.0.1.6.8
+# RFID Attendance - `hr_attendance_multi_rfid` v19.0.1.6.16
 
 Manage employee attendance
 
@@ -83,7 +85,7 @@ Manage employee attendance
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendance_multi_rfid`
-- **Version**: `19.0.1.6.8`
+- **Version**: `19.0.1.6.16`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -261,6 +263,10 @@ that period.
 
 Only an attendance manager can start a rebuild.
 
+A rebuild somebody starts reads the zones and the tags of the people as they
+are today. The department is read as it was at each passage. If a person was
+given a tag or lost one during the period, look at those days after it.
+
 ###### What it refreshes
 
 The attendance itself, and the daily figures of EVERY day in the period - the
@@ -302,6 +308,11 @@ while they were still inside) are not replayed into a second record. Somebody
 still inside when the period starts is settled at their next passage, exactly
 as the door would settle them, instead of being left open under the days that
 follow. Days before the first day are never changed otherwise.
+
+**A stay that began on the last day keeps its end.** Somebody on a night shift
+who came in on the last evening and left the next morning gets that exit,
+although it lies after the period. Nothing else after the last day changes:
+the next stay there stays as it was.
 
 ###### How it ends, and what each ending means
 
@@ -488,8 +499,14 @@ way **Re-create Attendance records** does it: an entry that came first but was
 reported second becomes the start of the stay, a morning reported after the
 afternoon began is a morning and an afternoon, and no day is counted twice.
 
-Five things to know:
+Seven things to know:
 
+- What was decided at a passage stands: a zone that did not follow the person
+  then does not begin to because a tag was given to them later, and the other
+  way round.
+- If one of those days has a stay made at a door that no longer belongs to an
+  attendance zone, the days are not worked out again: the late passage is read
+  on its own.
 - Attendance somebody entered by hand is not touched, as in any rebuild.
 - If the last stay of those days was already closed as a forgotten badge, it
   stands open again until the automatic check-out next runs and settles it
@@ -715,6 +732,12 @@ Installation requirements and configuration entry points. Use this section to an
 ## Models <a id='models'></a>
 Each model below is an atomic concept: one H3 per model. Inherited models (extending core) are marked explicitly.
 
+### `hr.rfid.event.user` <a id='model-hr-rfid-event-user'></a>
+Python class `HrRfidUserEvent` in `models/attendance_fact.py:4`.  Model.  Inherits: `hr.rfid.event.user`.
+
+### `hr.rfid.door` <a id='model-hr-rfid-door'></a>
+Python class `HrRfidDoor` in `models/attendance_fact.py:27`.  Model.  Inherits: `hr.rfid.door`.
+
 ### `hr.attendance.recalc.run` <a id='model-hr-attendance-recalc-run'></a>
 Python class `HrAttendanceRecalcRun` in `models/attendance_recalc_run.py:55`.  Model.  Inherits: `mail.thread`.  Description: *Attendance Rebuild*.  Default order: `create_date desc`.
 
@@ -753,7 +776,7 @@ Python class `HrAttendanceRecalcRun` in `models/attendance_recalc_run.py:55`.  M
   - effects: `log_warn`
 
 ### `hr.attendance.recalc.log` <a id='model-hr-attendance-recalc-log'></a>
-Python class `HrAttendanceRecalcLog` in `models/attendance_recalc_run.py:718`.  Model.  Description: *Attendance Rebuild Line*.  Default order: `id`.
+Python class `HrAttendanceRecalcLog` in `models/attendance_recalc_run.py:738`.  Model.  Description: *Attendance Rebuild Line*.  Default order: `id`.
 
 > What the rebuild did, person by person - kept, not cleaned away.
 
@@ -767,10 +790,10 @@ Python class `HrAttendanceRecalcLog` in `models/attendance_recalc_run.py:718`.  
 | `status` | Selection | Status | ✓ | ✓ | Rebuilt: their attendance was replayed from the door events. No door events: there was nothing in the period to replay, so their attendance was left alone. Cleared, nothing put back: there were door events, but they made no attendance at all - the period is now empty for this person. Refused: their attendance is not for this system to rebuild, and the reason says what to do instead. Not rebuilt: something went wrong and their attendance is as it was. |
 | `event_count` | Integer | Door events |  | ✓ | How many door events were replayed for this person. |
 | `attendance_count` | Integer | Attendance records |  | ✓ | How many attendance records came out of them. |
-| `error_message` | Text | Reason |  | ✓ | Why this person's attendance was not rebuilt, and what to do about it. |
+| `error_message` | Text | Reason |  | ✓ | Why this person's attendance was not rebuilt or which of their days could not be calculated, and what to do about it. |
 
 ### `hr.attendance` <a id='model-hr-attendance'></a>
-Python class `HrAttendance` in `models/hr_attendance.py:119`.  Model.  Inherits: `hr.attendance`.
+Python class `HrAttendance` in `models/hr_attendance.py:122`.  Model.  Inherits: `hr.attendance`.
 
 #### Fields
 
@@ -786,6 +809,8 @@ Python class `HrAttendance` in `models/hr_attendance.py:119`.  Model.  Inherits:
 
 #### Notable methods
 
+- **`_of_a_person_domain(self)`** - decorators: `@api.model`
+  - The records of people, without core's own marks of missed days.
 - **`write(self, vals)`** - decorators: -
   - super-split (super `write`): pre=`with_context` · post=-
   - effects: `with_context`
@@ -803,11 +828,13 @@ Python class `HrAttendance` in `models/hr_attendance.py:119`.  Model.  Inherits:
   - Settle every forgotten stay - the open ones and the over-long ones.
   - effects: `log_warn`, `sql`, `sudo`, `with_context`
   - touches: `ir.cron`, `res.company`, `resource.calendar`
+- **`_closed_too_late(self, stays)`** - decorators: `@api.model`
+  - Which of these closed stays outlasted the day of their person.
 - **`_check_validity(self)`** - decorators: `@api.constrains`
   - calls `super() `_check_validity``
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_employee.py:32`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_employee.py:39`.  Model.  Inherits: `hr.employee`.
 
 #### Notable methods
 
@@ -815,11 +842,16 @@ Python class `HrEmployee` in `models/hr_employee.py:32`.  Model.  Inherits: `hr.
   - Check In/Check Out action with support for out-of-order events.
   - effects: `log_warn`, `raise:UserError`, `with_context`
   - touches: `hr.attendance`
-- **`_recalc_attendance_context(self)`** - decorators: `@api.model`
+- **`_recalc_attendance_context(self, judged_stands=False)`** - decorators: `@api.model`
   - Resolve, once, what counts as an attendance door.
   - touches: `hr.rfid.zone`
 - **`recalc_attendance(self, from_date=None, to_date=None)`** - decorators: -
   - Recalculate attendance records from RFID events.
+- **`_name_days_not_measured(self, days)`** - decorators: `@api.model`
+  - These days in words: the first few by name, how many more there are.
+  - effects: `with_context`
+- **`_warn_on_the_screen(self, message)`** - decorators: `@api.model`
+  - A warning that stays before whoever is working until they close it.
 
 ### `hr.rfid.event.user` <a id='model-hr-rfid-event-user'></a>
 Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:5`.  Model.  Inherits: `hr.rfid.event.user`.
@@ -857,7 +889,7 @@ Python class `HrRfidZone` in `models/hr_rfid_zone.py:14`.  Model.  Inherits: `hr
   - Handle person leaving a zone with improved out-of-order event support.
   - super-split (super `person_left`): pre=- · post=`log_warn`, `with_context`
   - effects: `log_warn`, `with_context`
-  - touches: `hr.attendance`, `hr.employee`, `hr.rfid.event.user`
+  - touches: `hr.employee`, `hr.rfid.event.user`
 - **`attendance_for_current_zone(self)`** - decorators: -
   - effects: `i18n`
 
@@ -882,7 +914,7 @@ Python class `ResConfigSettings` in `models/res_config_settings.py:5`.  Transien
 | `forgotten_badge_penalty_hours` | Float | *from company_id.forgotten_badge_penalty_hours* |  | - |  |
 
 ### `resource.calendar` <a id='model-resource-calendar'></a>
-Python class `ResourceCalendar` in `models/resource_calendar.py:4`.  Model.  Inherits: `resource.calendar`.
+Python class `ResourceCalendar` in `models/resource_calendar.py:8`.  Model.  Inherits: `resource.calendar`.
 
 #### Fields
 
@@ -922,14 +954,25 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_attendance.py`
 
-- **`SETTLING_REFUSED`** *(collection)* = `(UserError, ValueError)`  - line 30
-- **`UNPAID_TIME_A_CREDITED_DAY_MAY_SPAN`** *(expression)* = `timedelta(hours=24)`  - line 35
-- **`A_SCHEDULE_REACHES_MIDNIGHT_WITHIN`** *(expression)* = `timedelta(minutes=1)`  - line 41
+- **`SETTLING_REFUSED`** *(collection)* = `(UserError, ValueError)`  - line 33
+- **`UNPAID_TIME_A_CREDITED_DAY_MAY_SPAN`** *(expression)* = `timedelta(hours=24)`  - line 38
+- **`A_SCHEDULE_REACHES_MIDNIGHT_WITHIN`** *(expression)* = `timedelta(minutes=1)`  - line 44
 
 ### `models/hr_employee.py`
 
-- **`STILL_OPEN`** *(expression)* = `datetime.max`  - line 21
-- **`A_ROW_REACHES_MIDNIGHT_FROM`** *(scalar)* = `23.98`  - line 25
+- **`STILL_OPEN`** *(expression)* = `datetime.max`  - line 23
+- **`DAYS_NAMED_IN_A_MESSAGE`** *(scalar)* = `5`  - line 26
+- **`PASSAGES_READ_ON_AT_A_TIME`** *(scalar)* = `20`  - line 30
+- **`REASONS_OF_A_FOLLOWED_PASSAGE`** *(collection)* = `('already_inside', 'superseded', 'nothing_to_close', 'manual_record')`  - line 32
+
+### `models/limits_of_days.py`
+
+- **`ONE_DAY`** *(expression)* = `timedelta(days=1)`  - line 24
+- **`DAYS_AROUND`** *(expression)* = `2 * ONE_DAY`  - line 28
+
+### `models/resource_calendar.py`
+
+- **`A_ROW_REACHES_MIDNIGHT_FROM`** *(scalar)* = `23.98`  - line 5
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -939,16 +982,37 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 ### Public helpers
 
-- **`stay_outlasts(start, end, allowed, earlier=0.0)`** - `models/hr_attendance.py:44`
+- **`stay_outlasts(start, end, allowed, earlier=0.0)`** - `models/hr_attendance.py:47`
   - Whether a stay from start to end ran past what the person's day allows.
-- **`reaches_midnight(moment, midnight)`** - `models/hr_attendance.py:62`
+- **`reaches_midnight(moment, midnight)`** - `models/hr_attendance.py:65`
   - Whether a scheduled end is that midnight, as core writes one.
-- **`last_scheduled_moment(intervals)`** - `models/hr_attendance.py:71`
+- **`last_scheduled_moment(intervals)`** - `models/hr_attendance.py:74`
   - Where the scheduled work in core's intervals of a day ends.
-- **`work_goes_on_until(intervals, moment, breaks=())`** - `models/hr_attendance.py:76`
+- **`work_goes_on_until(intervals, moment, breaks=())`** - `models/hr_attendance.py:79`
   - Where the scheduled work that goes straight on from a moment ends.
-- **`work_goes_on_since(intervals, moment, breaks=())`** - `models/hr_attendance.py:99`
+- **`work_goes_on_since(intervals, moment, breaks=())`** - `models/hr_attendance.py:102`
   - Where the scheduled work that runs straight up to a moment began.
+- **`LimitsOfDays.of(self, stay_id, employee_id, check_in)`** - `models/limits_of_days.py:61`
+  - hr.attendance._max_allowed_stay_hours of this stay.
+
+### Private helpers
+
+- **`LimitsOfDays.__init__(self, env, first, last)`** - `models/limits_of_days.py:32`
+  - :param first: the earliest check-in that will be asked about :param last: the latest one
+  - effects: `sudo`
+- **`LimitsOfDays._ask(self, stay_id)`** - `models/limits_of_days.py:70`
+  - touches: `hr.attendance`
+- **`LimitsOfDays._name_of_the_day(self, employee_id, check_in)`** - `models/limits_of_days.py:73`
+  - Everything the limit depends on; None when it has to be asked.
+  - touches: `resource.calendar.attendance`
+- **`LimitsOfDays._person(self, employee_id)`** - `models/limits_of_days.py:115`
+  - What is the same on every day of theirs.
+  - touches: `hr.employee`
+- **`LimitsOfDays._certain_schedule(self, employee, day)`** - `models/limits_of_days.py:134`
+  - The schedule of that day; none when core may count another one.
+  - effects: `sudo`
+- **`LimitsOfDays._is_fixed(self, calendar)`** - `models/limits_of_days.py:156`
+  - Hours of the clock, none of them over midnight.
 
 
 ## Views & Inheritance <a id='views'></a>
@@ -1278,6 +1342,9 @@ passages.
     stay and its exit were replayed into an overlapping record, and core's
     overtime engine raised `Expected singleton` (the person came out
     "Not rebuilt").
+  - A stay still open where the period ends is read on through the passages
+    after it, until it closes, until the next existing record begins or until
+    its limit passes. No stay is begun there.
   - touches: `hr.attendance`, `hr.rfid.event.user`
 - **`_recalc_attendance_context(self)`** - decorators: `@api.model`
   - Resolves once what counts as an attendance door: `{'zones', 'doors',
@@ -1332,12 +1399,24 @@ re-credits them.
 
 - **`forgotten_badge`** (Boolean, indexed) - the system judged this stay a
   forgotten badge. Set under every policy, so they can all be found.
-- **`_night_shift(self)`** - `(shift, opens)`: the shift over midnight the
+- **`hr.employee._day_of_a_stay(self, check_in)`** - the day whose schedule a
+  stay is judged by, and the day of its row in the payroll export: the local day
+  of the check-in. `hr_attendance_late` answers with the day of the daily
+  figures: in at 23:50 for a shift from midnight is of the next day.
+- **`_night_shift(self)`** - `(shift, opens, day)`: the shift over midnight the
   stay belongs to, `None` when it belongs to none and is judged by its
-  calendar day. A check-in after midnight, before last night's shift is
+  day (`_day_of_a_stay`). A check-in after midnight, before last night's shift is
   over, is on that shift; one after the day's other work is over is on
   tonight's. `opens` is the moment from which earlier stays count for the same
-  shift or day (`_hours_earlier_that_day`).
+  shift or day (`_hours_earlier_that_day`, `_earlier_stays_of_the_day`).
+- **Hooks of the same verdict**, each answered by `hr_attendance_late` where the
+  rows of the schedule are shifts:
+  `hr.employee._shift_running_at_the_start_of(day, calendar=None)` - the shift
+  over the midnight a day begins with, here `_night_shift_through`;
+  `_is_on_last_night(shift)` - is the stay of that shift, here a check-in before
+  its end; `_allowed_and_earlier_hours()` - the limit of an open stay and the
+  hours of the earlier ones; `_is_left_behind_by(moment)` - does an entry end
+  this open stay inside its limit, here never.
 - **`hr.employee._night_shift_through(self, day, calendar=None)`** - the one
   test for a shift that runs through the midnight a day begins with:
   `NightShift(begins, ends, work)` or `None`. Read from the schedule as it
@@ -1402,8 +1481,8 @@ re-credits them.
   only gets the mark. Writes with `no_validity_check`: the credited end stops at
   the next stay.
 - **`_settle_before_new_entry(self, moment)`** - the door's wrapper, called by
-  `hr.rfid.zone.person_entered`. Past the limit it settles the stay and returns
-  True, and the entry begins a new one. Runs with `from_event` (no zone list or
+  `hr.rfid.zone.person_entered`. Past the limit, or left behind by this entry
+  (`_is_left_behind_by`), it settles the stay and returns True, and the entry begins a new one. Runs with `from_event` (no zone list or
   anti-passback change), in a savepoint. `SETTLING_REFUSED` (data failures only)
   returns False and the passage stays "Already inside"; concurrency errors reach
   Odoo's retry, for which `hr_rfid/controllers/main.py` passes them on. The
@@ -1411,6 +1490,9 @@ re-credits them.
   in `_run_one_employee`.
 - **`check_for_incomplete_attendances(self)`** - settles both shapes, oldest
   first, committing each record inside the task (`ir.cron._commit_progress`). The
+  limit of closed stays is asked once per kind of day (`limits_of_days.py`:
+  company, time zone, schedule, weekday), and one by one where a leave, a night
+  shift, a floating schedule or a change of schedule is near. The
   over-long CLOSED ones are found by a raw-SQL span query, NOT by
   `worked_hours`: that field is paid time with the unpaid break already
   deducted, so it reads under the limit for a record that spans more than it
@@ -1645,7 +1727,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Need to added .with_context(no_validity_check=True) for ...
 
-**TODO** in `models/hr_rfid_zone.py:152`
+**TODO** in `models/hr_rfid_zone.py:156`
 
 > Need to added .with_context(no_validity_check=True) for attendance management!!!
 
@@ -1743,6 +1825,6 @@ Commit `805151030b` (2019-03-22): Fix create methods to use the new "model_creat
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendance_multi_rfid`
-- Source digest: `sha256:97196832a636e0d491e48b282c435a7b09988e7adabaf01c7c64c395312ecbe6`
-- Generated at: `2026-12-24T13:50:14+00:00`
+- Source digest: `sha256:6635303019564f71842ab1378167cb5964ccf856cad2aa5a385e849ae60f3e24`
+- Generated at: `2027-01-01T17:34:14+00:00`
 - Generator: `polimex_module_knowledge`

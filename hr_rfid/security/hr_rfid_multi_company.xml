@@ -191,6 +191,51 @@
             <field name="perm_unlink" eval="True"/>
         </record>
 
+        <!-- What a controller switches and listens to is seen with the controller. -->
+        <record id="ir_rule_hr_rfid_output_ts_multi_company" model="ir.rule">
+            <field name="name">HR RFID Output Schedules: Multi Company</field>
+            <field name="model_id" ref="model_hr_rfid_ctrl_output_ts"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="ir_rule_hr_rfid_output_ts_multi_company_write" model="ir.rule">
+            <field name="name">HR RFID Output Schedules: Multi Company (change)</field>
+            <field name="model_id" ref="model_hr_rfid_ctrl_output_ts"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('controller_id.webstack_id.company_id', 'in', company_ids)]</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="ir_rule_hr_rfid_input_mask_multi_company" model="ir.rule">
+            <field name="name">HR RFID Inputs: Multi Company</field>
+            <field name="model_id" ref="model_hr_rfid_ctrl_input_mask"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="ir_rule_hr_rfid_input_mask_multi_company_write" model="ir.rule">
+            <field name="name">HR RFID Inputs: Multi Company (change)</field>
+            <field name="model_id" ref="model_hr_rfid_ctrl_input_mask"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('controller_id.webstack_id.company_id', 'in', company_ids)]</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
         <record id="ir_rule_hr_rfid_th_multi_company" model="ir.rule">
             <field name="name">HR RFID Temperature and Humidity: Multi Company</field>
             <field name="model_id" ref="model_hr_rfid_ctrl_th"/>
@@ -264,23 +309,21 @@
                  reader_id and reader.controller_id can be NULL and a dotted
                  "= False" never matches a NULL intermediate; ctrl.webstack_id
                  is required, so it needs none.
+                 The pass of a CONTACT OF NO COMPANY goes the same way: every
+                 company may let that person in, but who passed and when at a
+                 door is the business of the company the door belongs to.
                  A pass of nobody at a BARCODE reader (a fiscal receipt) is for
                  the module's company alone: it carries the code itself, like
-                 the scan it comes from (see the rule of the scans below). So is
-                 the pass of a person of no company there.
+                 the scan it comes from (see the rule of the scans below).
                  polimex_ip_cam replaces this rule and the ones of the readers
                  and of the system events: change them there too. -->
             <field name="domain_force">[
                 '|', '|',
                 '|', ('employee_id.company_id', 'in', company_ids),
                 ('employee_id.company_id', '=', False),
-                '|', ('contact_id.company_id', 'in', company_ids),
-                '&amp;', ('contact_id.company_id', '=', False),
-                '|', '|', ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
-                ('reader_id.barcode_webstack_id.company_id', '=', False),
-                '!', ('reader_id.barcode_webstack_id', '!=', False),
+                ('contact_id.company_id', 'in', company_ids),
                 '&amp;', ('employee_id', '=', False),
-                '&amp;', ('contact_id', '=', False),
+                '&amp;', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False),
                 '|', '|', '|', '|', '|', '|',
                 ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
                 ('reader_id.controller_id.webstack_id.shared_company_ids', 'in', company_ids),
@@ -509,6 +552,22 @@
             <field name="perm_write" eval="True"/>
             <field name="perm_create" eval="True"/>
             <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- A screen is the owner's, like its module: a company the module is
+             shared with neither sees nor sets it. -->
+        <record id="ir_rule_hr_rfid_screen_multi_company" model="ir.rule">
+            <field name="name">HR RFID Screens: Multi Company</field>
+            <field name="model_id" ref="model_hr_rfid_screen"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="ir_rule_hr_rfid_screen_message_multi_company" model="ir.rule">
+            <field name="name">HR RFID Screen Messages: Multi Company</field>
+            <field name="model_id" ref="model_hr_rfid_screen_message"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('screen_id.webstack_id.company_id', '=', False), ('screen_id.webstack_id.company_id', 'in', company_ids)]</field>
         </record>
 
         <record id="ir_rule_hr_rfid_barcode_validator_multi_company" model="ir.rule">

@@ -68,10 +68,14 @@ Usage
    Resolve the findings marked "Must be resolved".
 5. Press **Import...**, choose what to import, and start it.
 6. When you are ready to hand a module over, use **Point to this server** on
-   the module, then **Enable here**.
+   the module, then **Enable here**. If something is left to do on the module
+   itself (its password for the commands, its serial port for controllers), it
+   is written in the messages of the survey.
 
 A module that requires a password gets it on its own form (**Access to the
-module**), then **Check again**. A survey that stops on a problem keeps what it
+module**), then **Check again**. A new module with recent firmware refuses
+everything until an administrator password is set on its own page: set it
+there first, then enter it on that form. A survey that stops on a problem keeps what it
 read and imported; **Reopen the survey** takes it back to the step it was at.
 
 Every command sent to the hardware opens from the **Commands sent** button on

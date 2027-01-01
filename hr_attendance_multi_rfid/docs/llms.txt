@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: Manage employee attendance
-last_updated: '2026-12-24'
-source_digest: sha256:97196832a636e0d491e48b282c435a7b09988e7adabaf01c7c64c395312ecbe6
+last_updated: '2027-01-01'
+source_digest: sha256:6635303019564f71842ab1378167cb5964ccf856cad2aa5a385e849ae60f3e24
 companion_doc: llms-full.md
 ---
 
@@ -188,6 +188,10 @@ that period.
 
 Only an attendance manager can start a rebuild.
 
+A rebuild somebody starts reads the zones and the tags of the people as they
+are today. The department is read as it was at each passage. If a person was
+given a tag or lost one during the period, look at those days after it.
+
 ##### What it refreshes
 
 The attendance itself, and the daily figures of EVERY day in the period - the
@@ -229,6 +233,11 @@ while they were still inside) are not replayed into a second record. Somebody
 still inside when the period starts is settled at their next passage, exactly
 as the door would settle them, instead of being left open under the days that
 follow. Days before the first day are never changed otherwise.
+
+**A stay that began on the last day keeps its end.** Somebody on a night shift
+who came in on the last evening and left the next morning gets that exit,
+although it lies after the period. Nothing else after the last day changes:
+the next stay there stays as it was.
 
 ##### How it ends, and what each ending means
 
@@ -415,8 +424,14 @@ way **Re-create Attendance records** does it: an entry that came first but was
 reported second becomes the start of the stay, a morning reported after the
 afternoon began is a morning and an afternoon, and no day is counted twice.
 
-Five things to know:
+Seven things to know:
 
+- What was decided at a passage stands: a zone that did not follow the person
+  then does not begin to because a tag was given to them later, and the other
+  way round.
+- If one of those days has a stay made at a door that no longer belongs to an
+  attendance zone, the days are not worked out again: the late passage is read
+  on its own.
 - Attendance somebody entered by hand is not touched, as in any rebuild.
 - If the last stay of those days was already closed as a forgotten badge, it
   stands open again until the automatic check-out next runs and settles it

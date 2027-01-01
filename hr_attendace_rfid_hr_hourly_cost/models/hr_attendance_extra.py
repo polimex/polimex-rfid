@@ -1,10 +1,20 @@
 from odoo import api, fields, models
+from odoo.tools.sql import column_exists, create_column
 
 # Legal-rate codes resolved per worked day from hr.legal.rate (dated).
 RATE_OVERTIME_WORKDAY = 'overtime_workday'   # multiplier, e.g. 1.5
 RATE_OVERTIME_WEEKEND = 'overtime_weekend'   # multiplier, e.g. 1.75
 RATE_OVERTIME_HOLIDAY = 'overtime_holiday'   # multiplier, e.g. 2.0
 RATE_NIGHT_SUPPLEMENT = 'night_supplement'   # additive amount per night hour
+
+# Where the transaction keeps {(employee id, day): rate} of the rows it deleted.
+RATES_OF_DELETED_DAYS = 'hr_attendance_extra_rates_of_deleted_days'
+
+# Context: the new days cost what the employee's hour costs today, whatever it
+# cost then. For whoever asks for it on purpose (hr.attendance.extra.wizard).
+AT_THE_PRESENT_COST = 'hourly_cost_of_today'
+# Context: hr.employee._hourly_cost_changes(), read once for a run over many days.
+KNOWN_CHANGES = 'hourly_cost_changes'
 
 
 class HrAttendanceExtraCost(models.Model):
@@ -25,16 +35,18 @@ class HrAttendanceExtraCost(models.Model):
         Note: All monetary fields use this currency for proper formatting and calculations.""")
     hourly_cost = fields.Monetary(
         'Hourly Cost',
-        related='employee_id.hourly_cost',
+        compute='_compute_hourly_cost',
+        store=True,
         currency_field='currency_id',
+        aggregator='avg',
         groups="hr.group_hr_user",
-        help="""Employee's hourly cost rate (derived from employee record).
-        
-        • Source: Copied from employee's hourly cost setting
+        help="""The employee's hourly cost on this day.
+
+        • Source: The employee's hourly cost and the history of its changes
         • Access: Visible to HR users only
         • Usage: Base rate for calculating actual work time costs
-        
-        Note: Update the employee's hourly cost to change this value.""")
+
+        Note: A new hourly cost of the employee applies from the day it is entered, but a day already calculated keeps its own. Days before there was any get the first one entered.""")
 
     actual_work_time_cost = fields.Monetary(
         'Actual Work Time Cost',
@@ -72,6 +84,87 @@ class HrAttendanceExtraCost(models.Model):
         help="Additive night-shift supplement (НСОРЗ чл. 8) applied to every "
              "night hour worked — regular, overtime or holiday — on top of the "
              "rates above.")
+
+    def _auto_init(self):
+        """Give the days already calculated the rate their cost stands on.
+
+        Until now every day followed the employee's rate, so that is the rate
+        of all of them. Filled here in one go, before the ORM adds the column:
+        it would compute the days one by one, each looking for its rate among
+        the others (_rate_kept_for).
+        """
+        if not column_exists(self.env.cr, self._table, 'hourly_cost'):
+            create_column(self.env.cr, self._table, 'hourly_cost', 'numeric')
+            self.env.cr.execute("""
+                UPDATE hr_attendance_extra day
+                   SET hourly_cost = employee.hourly_cost
+                  FROM hr_employee employee
+                 WHERE employee.id = day.employee_id
+            """)
+        return super()._auto_init()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        days = super().create(vals_list)
+        # Taken now: put off to the end of the request, it would be the rate
+        # and the days that are there by then.
+        days.sudo().mapped('hourly_cost')
+        return days
+
+    def unlink(self):
+        """A day measured anew in one go is often deleted and made again: a day
+        off has no row while its stay is being replaced. Its rate waits here."""
+        kept = self.env.cr.cache.setdefault(RATES_OF_DELETED_DAYS, {})
+        for day in self.sudo():
+            kept[day.employee_id.id, day.for_date] = day.hourly_cost
+        return super().unlink()
+
+    @api.depends('employee_id')
+    def _compute_hourly_cost(self):
+        """Core keeps one hourly cost per employee, with no dates to it but
+        those in the chatter (hr_hourly_cost, hr.employee.hourly_cost, tracked):
+        the day keeps its own."""
+        changes = self.env.context.get(KNOWN_CHANGES)
+        if changes is None:
+            changes = self.employee_id._hourly_cost_changes()
+        for day in self:
+            day.hourly_cost = (
+                self._rate_kept_for(day, changes.get(day.employee_id.id))
+                or day.employee_id.hourly_cost)
+
+    def _rate_kept_for(self, day, changes=None):
+        """The rate a day had, when it is not a new one.
+
+        That of the row deleted a moment ago; else the one in force at the end
+        of that day, by the history of the employee's cost. Where the history
+        does not reach, for a day put in among those already there, that of the
+        nearest one before it with a rate.
+
+        :param day: one of these records, which do not speak for one another
+        :param changes: those of its employee (hr.employee._hourly_cost_changes)
+        :return: the rate, or nothing - the employee's present one
+        """
+        kept = self.env.cr.cache.get(RATES_OF_DELETED_DAYS, {})
+        rate = kept.get((day.employee_id.id, day.for_date))
+        if rate or not day.for_date or self.env.context.get(AT_THE_PRESENT_COST):
+            return rate
+        if changes:
+            employee = day.employee_id
+            day_ends = employee._local_days_window(day.for_date, day.for_date)[1]
+            last = changes[-1][2]
+            rates = [old for moment, old, _new in changes if moment >= day_ends]
+            if rates:
+                # A day with no rate gets the first one entered after it.
+                return next((rate for rate in [*rates, last] if rate > 0), 0.0)
+            if not employee.currency_id.compare_amounts(last, employee.hourly_cost):
+                return last
+            # Changed since with no trace: imports write no history.
+        others = [('employee_id', '=', day.employee_id.id), ('id', 'not in', self.ids)]
+        if not self.search_count([*others, ('for_date', '>', day.for_date)], limit=1):
+            return 0.0
+        return self.search(
+            [*others, ('for_date', '<', day.for_date), ('hourly_cost', '>', 0)],
+            order='for_date desc', limit=1).hourly_cost
 
     def _is_public_holiday(self):
         """True if this day is an official public holiday for the employee.

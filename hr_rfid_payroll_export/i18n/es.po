@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-07 17:29+0000\n"
-"PO-Revision-Date: 2026-12-08 11:10\n"
+"PO-Revision-Date: 2026-12-25 20:02\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -65,6 +65,30 @@ msgid ""
 msgstr ""
 "<strong invisible=\"last_run_state != 'failed'\">The last file could not be made. </strong>\n"
 "                    <strong invisible=\"last_run_state != 'delivery_failed'\">The last file was made but not delivered. </strong>"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid ""
+"A newer file of this export was made since (%(newer)s), and this one would "
+"replace it. Raise 'Days back' on the export until it reaches %(day)s, then "
+"make a new file with 'Generate now'."
+msgstr ""
+"Desde entonces se ha generado un archivo más reciente de esta exportación "
+"(%(newer)s), y este lo sustituiría. Aumente 'Días atrás' en la exportación "
+"hasta que alcance %(day)s y después genere un nuevo archivo con 'Generar "
+"ahora'."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid ""
+"A newer file of this export was made since (%(newer)s), and this one would "
+"replace it. The next daily file holds its days."
+msgstr ""
+"Desde entonces se ha generado un archivo más reciente de esta exportación "
+"(%(newer)s), y este lo sustituiría. El próximo archivo diario contiene sus "
+"días."
 
 #. module: hr_rfid_payroll_export
 #. odoo-python
@@ -403,12 +427,17 @@ msgid ""
 "How many whole days before today go into the file, together with today so "
 "far. With 3, a file made on the 7th holds the 4th, 5th and 6th and the 7th "
 "until the moment it is made. From 1 to 366. Each person's day is counted in "
-"their own time zone."
+"their own time zone. When the daily file was not handed over for longer, the"
+" next one starts from the last day handed over, but not from before the "
+"export was switched on."
 msgstr ""
 "Cuántos días completos anteriores a hoy se incluyen en el archivo, junto con"
-" lo transcurrido de hoy. Con 3, un archivo generado el día 7 contiene los "
+" lo que va del día de hoy. Con 3, un archivo generado el día 7 contiene los "
 "días 4, 5 y 6, y el día 7 hasta el momento en que se genera. De 1 a 366. El "
-"día de cada persona se cuenta en su propia zona horaria."
+"día de cada persona se cuenta en su propia zona horaria. Cuando el archivo "
+"diario no se ha entregado durante más tiempo, el siguiente comienza a partir"
+" del último día entregado, pero no desde antes de que se activara la "
+"exportación."
 
 #. module: hr_rfid_payroll_export
 #: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__id

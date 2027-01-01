@@ -1,4 +1,5 @@
 import { registry } from "@web/core/registry";
+import { stepUtils } from "@web_tour/tour_utils";
 
 /**
  * Narrative 6: the site was surveyed before, so a module and a card already
@@ -46,11 +47,7 @@ registry.category("web_tour.tours").add("hw_import_conflicts_tour", {
             trigger: ".o_select_menu_menu .o_select_menu_item[data-choice-index='1']",
             run: "click",
         },
-        {
-            content: "The survey is saved",
-            trigger: ".o_form_button_save",
-            run: "click",
-        },
+        ...stepUtils.saveForm(),
         {
             content: "That finding no longer blocks",
             trigger: ".o_form_view div[name='issue_ids'] .o_data_row:contains('4TEST1'):not(.text-danger)",

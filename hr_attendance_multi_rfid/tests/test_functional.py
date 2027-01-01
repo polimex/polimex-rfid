@@ -46,6 +46,13 @@ class RFIDAttendanceTests(RFIDTests, HttpCase):
         })
         employees = cls.test_employee_id + cls.test_employee_2_id
         employees.resource_calendar_id = cls.full_time_calendar
+        # Nor of the day it runs on: a public holiday is nobody's working time.
+        now = fields.Datetime.now()
+        cls.env['resource.calendar.leaves'].search([
+            ('resource_id', '=', False),
+            ('date_from', '<=', now + relativedelta(days=1)),
+            ('date_to', '>=', now - relativedelta(days=1)),
+        ]).unlink()
         assert len(cls.full_time_calendar.attendance_ids) == 7, \
             'The 24/7 test calendar must keep its explicit attendance lines'
         assert all(e.resource_calendar_id == cls.full_time_calendar for e in employees), \
@@ -130,24 +137,24 @@ class RFIDAttendanceTests(RFIDTests, HttpCase):
                                     **self._event_time_args(180))
         self.assertTrue(self.test_employee_id.hr_presence_state == 'present',
                         'Check correct present for Employee 1 after checkin')
-        self.assertTrue(test_att_zone_1.employee_count == '1', 'Check correct employee count of the attendance zone 1')
+        self.assertTrue(test_att_zone_1.employee_count == 1, 'Check correct employee count of the attendance zone 1')
 
         response = self._make_event(self.c_130, card=self.test_card_employee_2.number, reader=1, event_code=3,
                                     **self._event_time_args(150))
         self.assertTrue(self.test_employee_2_id.hr_presence_state == 'present',
                         'Check correct present for Employee 2 after checkin')
-        self.assertTrue(test_att_zone_2.employee_count == '1', 'Check correct employee count of the attendance zone 2')
+        self.assertTrue(test_att_zone_2.employee_count == 1, 'Check correct employee count of the attendance zone 2')
 
         response = self._make_event(self.c_130, card=self.test_card_employee.number, reader=4, event_code=15,
                                     **self._event_time_args(120))
         self.assertTrue(self.test_employee_id.hr_presence_state == 'absent',
                         'Check correct absent for Employee 1 after check out')
-        self.assertTrue(test_att_zone_1.employee_count == '0', 'Check correct employee count of the attendance zone 1')
+        self.assertTrue(test_att_zone_1.employee_count == 0, 'Check correct employee count of the attendance zone 1')
 
         response = self._make_event(self.c_130, card=self.test_card_employee_2.number, reader=4, event_code=15,
                                     **self._event_time_args(90))
         self.assertTrue(self.test_employee_2_id.hr_presence_state == 'absent',
                         'Check correct absent for Employee 2 after check out')
-        self.assertTrue(test_att_zone_2.employee_count == '0', 'Check correct employee count of the attendance zone 2')
+        self.assertTrue(test_att_zone_2.employee_count == 0, 'Check correct employee count of the attendance zone 2')
 
         pass

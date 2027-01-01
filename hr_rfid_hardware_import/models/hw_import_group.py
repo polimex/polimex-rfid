@@ -18,7 +18,6 @@ class HwImportGroup(models.Model):
     )
     sequence = fields.Integer(default=10, help="Order in the list.")
     name = fields.Char(
-        size=32,
         required=True,
         help="Name the access group will get. You can rename it before the import.",
     )

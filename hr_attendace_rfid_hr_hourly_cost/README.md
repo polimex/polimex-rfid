@@ -108,6 +108,37 @@ Costs are calculated automatically when:
    - See allocated employee costs
    - Track budget utilization
 
+### After a raise
+
+Every day is paid at the hourly cost that was in force on that day. A new
+hourly cost applies from the day you enter it on the employee; the days before
+it keep the old one.
+
+- A day already calculated keeps its rate, also when its hours are corrected
+  later. That includes the day of the raise itself, for whoever had already
+  come in when you entered it.
+- A past day calculated later - a forgotten attendance entered, time off
+  refused or moved, attendance rebuilt - takes the rate of its own date. It is
+  read from the changes of **Hourly Cost** in the history on the employee form.
+- When the history says nothing for that date (for example, the cost was
+  imported), a day before days that are already calculated takes the rate of
+  the nearest earlier day that has one. Any other day takes the present rate.
+- Days before the employee had any hourly cost get the first one entered, and
+  their cost with it.
+
+To pay past days at the present rate on purpose, for example after a raise
+entered late:
+
+1. Delete those days in **Attendances > Reporting > Extra calculations**. Only
+   an attendance administrator can.
+2. Run **Recompute Extra Attendance** for the same employees and dates, with
+   **At Present Hourly Cost** on. It also needs the right to see employees.
+
+Every day in the chosen period that has no row takes the present rate. The days
+that still have a row keep their rate, also with **Overwrite Existing** on.
+Without **At Present Hourly Cost** a day with no row takes the rate of its own
+date, as everywhere else.
+
 ### Which days are paid at the holiday rate
 
 A day is an official holiday when a public holiday covers that day as the

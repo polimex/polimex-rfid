@@ -1,16 +1,16 @@
 /** @odoo-module **/
 
-import {deserializeDateTime} from "@web/core/l10n/dates";
 import {redirect} from "@web/core/utils/urls";
 import {registry} from "@web/core/registry";
 import {rpc} from "@web/core/network/rpc";
 import {SessionRemainingTime} from "@hr_rfid_vertical_elections/display/session_remaining_time";
 import {SessionVoteResult} from "@hr_rfid_vertical_elections/display/session_vote_result";
 import {DisplayTime} from "@hr_rfid_vertical_elections/display/display_time";
+import {finalVoteLabel} from "@hr_rfid_vertical_elections/display/final_vote";
 import {useInterval} from "@hr_rfid_vertical_elections/display/useInterval";
 import {useService} from "@web/core/utils/hooks";
 
-import {Component, onWillStart, useState} from "@odoo/owl";
+import {Component, markup, onWillStart, useState} from "@odoo/owl";
 
 export class DisplayView extends Component {
     static components = {
@@ -21,6 +21,9 @@ export class DisplayView extends Component {
     static template = "hr_rfid_vertical_elections.DisplayView";
 
     setup() {
+        this.finalVoteLabel = finalVoteLabel;
+        // Cleaned by the server when it was saved, as every text with formatting.
+        this.announcements = this.props.description && markup(this.props.description);
         this.manageDisplayUrl = `/voting_display/${this.props.accessToken}`;
 
         this.state = useState({
@@ -152,12 +155,9 @@ export class DisplayView extends Component {
     //----------------------------------------------------------------------
 
     addSession(newSession) {
-        newSession.interval = luxon.Interval.fromDateTimes(
-            deserializeDateTime(newSession.start_datetime),
-            deserializeDateTime(newSession.end_datetime),
-        );
+        // "2026-04-30 10:00:00": as text they stand in the order of time.
         const newSessionInsertIdx = this.state.sessions.findIndex(
-            (session) => session.interval.start > newSession.interval.start,
+            (session) => (session.start_datetime || "") > (newSession.start_datetime || ""),
         );
         if (newSessionInsertIdx === -1) {
             this.state.sessions.push(newSession);
@@ -170,10 +170,14 @@ export class DisplayView extends Component {
 
     updateSessionState(session) {
         const sessionIdx = this.state.sessions.findIndex((s) => s.id === session.id);
-        if (sessionIdx === -1) {
+        if (sessionIdx !== -1) {
+            this.state.sessions[sessionIdx] = session;
+        } else if (session.state === "open") {
+            // Planned for another day, and held now.
+            this.addSession(session);
+        } else {
             return;
         }
-        this.state.sessions[sessionIdx] = session;
         this.state.sessions.sort((a, b) => {
             const states = ["open", "draft", "closed"];
             return states.indexOf(a.state) - states.indexOf(b.state);

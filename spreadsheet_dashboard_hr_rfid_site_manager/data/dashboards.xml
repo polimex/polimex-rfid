@@ -3,7 +3,8 @@
 
     <!-- Replace the shipped dashboards with site-enabled variants: same boards
          plus an interactive Site filter wired to every KPI and chart (events
-         carry a stored site_id; system events reach the site via their door). -->
+         carry a stored site_id; a system event is at the site of its door,
+         controller or module). -->
     <record id="spreadsheet_dashboard_hr_rfid.spreadsheet_dashboard_access_control"
             model="spreadsheet.dashboard">
         <field name="spreadsheet_binary_data" type="base64"

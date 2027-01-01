@@ -17,7 +17,10 @@ import time
 
 from odoo import fields
 
-from odoo.addons.hr_rfid.controllers.polimex import READ_CARDS_BLOCK_SIZE
+from odoo.addons.hr_rfid.controllers.polimex import (
+    NO_OUTPUT_SCHEDULES_HW_VERSIONS,
+    READ_CARDS_BLOCK_SIZE,
+)
 
 from ..helpers import codecs, transport
 
@@ -75,6 +78,11 @@ def unreachable_label(env, exc):
         return env._(
             "it requires a password, or the password is wrong; enter the password on the module's "
             "row and check it again"
+        )
+    if kind == "new":
+        return env._(
+            "it is new and works only after it gets an administrator password; set the password on "
+            "the module's own page, enter it on the module's row and check it again"
         )
     if kind == "http":
         return env._("it answered with an error page instead of its interface")
@@ -530,8 +538,9 @@ class SurveyReader:
             apb = self._read_setting(ctrl, values, "FC", "fc_hex", codecs.decode_apb)
             if apb is not None:
                 values["apb_bitmap"] = apb
-        # A gas detector answers FF with its two limits.
-        if ctrl.outputs and ctrl.family not in ("vending", "gas"):
+        # Not asked where the outputs have no schedules: a gas detector would
+        # answer FF with its two limits.
+        if ctrl.outputs and ctrl.hw_code not in NO_OUTPUT_SCHEDULES_HW_VERSIONS:
             out_ts = self._read_setting(
                 ctrl,
                 values,

@@ -4,7 +4,10 @@ import time
 
 from odoo import _
 from odoo.exceptions import UserError
-from .base_importer import BaseImporter, IMPORT_CONTEXT
+
+from odoo.addons.hr_rfid.controllers.polimex import NEW_CONTROLLER_NAME, NOT_MANAGED_HW_VERSIONS
+
+from .base_importer import EXTERNAL_ID_MODULE, EXTERNAL_ID_PREFIX, IMPORT_CONTEXT, NAMED_PEOPLE
 from .phase import PhaseImporter
 
 _logger = logging.getLogger(__name__)
@@ -26,6 +29,24 @@ CTRL_OPTIONAL_FIELDS = [
     'io_table_lines', 'alarm_lines', 'temperature', 'humidity',
     'system_voltage', 'input_voltage', 'emergency_group_id',
     'inputs', 'outputs', 'inputs_mask', 'cash_contained', 'alarm_lines_setup',
+]
+
+
+#: The event of a card that asks Odoo whether it may pass. It is an event of a
+#: person when the card is known and of the system when it is not.
+ASKS_FOR_A_CARD = '64'
+#: A passage refused because of anti-passback. In the older versions one
+#: refused because another door is open was the same event.
+REFUSED_FOR_ANTI_PASSBACK = '4'
+REFUSED_FOR_AN_OPEN_DOOR = '16'
+EVENT_SIDES = ('user_event', 'system_event')
+
+
+#: What a department forgives in a day (hr_attendance_late). One setting: the
+#: five are filled together or not at all.
+DEPARTMENT_TOLERANCE_FIELDS = [
+    'ignore_early_come_time', 'ignore_late_time', 'ignore_early_leave_time',
+    'ignore_overtime', 'ignore_extra_time',
 ]
 
 
@@ -175,10 +196,13 @@ class CoreImporter(PhaseImporter):
         co_domain = self.b._company_domain()
         source_records = self.b._search_read(
             model, co_domain,
-            ['name', 'parent_id', 'company_id', 'color', 'note'],
+            ['name', 'parent_id', 'company_id', 'color', 'note']
+            + self._department_tolerances(),
         )
         imported = 0
         linked = 0
+        completed = 0
+        kept = []
 
         # Pass 1: Create without parent_id
         for rec in source_records:
@@ -193,10 +217,16 @@ class CoreImporter(PhaseImporter):
             if existing:
                 self.b.link_existing(model, rec['id'], existing.id)
                 linked += 1
+                tolerances = self._tolerances_of(rec)
+                if self.b.fill_what_is_empty(existing, tolerances, as_one=True):
+                    completed += 1
+                elif self.b.what_differs(existing, tolerances):
+                    kept.append(existing.name)
             else:
                 vals = {
                     'name': rec['name'],
                     'company_id': target_company_id,
+                    **self._tolerances_of(rec),
                 }
                 if rec.get('color'):
                     vals['color'] = rec['color']
@@ -234,7 +264,32 @@ class CoreImporter(PhaseImporter):
         self.results.append(self.b._make_result(
             model, len(source_records), imported, linked,
             duration=time.time() - start,
+            error=' '.join(filter(None, [
+                self.env._(
+                    "%(count)s department(s) that were here already got the "
+                    "lateness and overtime tolerances they have over there.",
+                    count=completed) if completed else '',
+                self.env._(
+                    "%(count)s department(s) keep the lateness and overtime "
+                    "tolerances set here, although the other system has "
+                    "different ones: %(which)s.",
+                    count=len(kept), which=self.b.first_few(
+                        kept, str, NAMED_PEOPLE, separator=', '),
+                ) if kept else '',
+            ])),
         ))
+
+    def _department_tolerances(self):
+        """The tolerance fields of a department that both systems keep."""
+        model = 'hr.department'
+        return self.b._readable_fields(model, [
+            f for f in DEPARTMENT_TOLERANCE_FIELDS
+            if f in self.env[model]._fields])
+
+    @staticmethod
+    def _tolerances_of(rec):
+        """Zero is an answer: a department that forgives nothing."""
+        return {f: rec[f] for f in DEPARTMENT_TOLERANCE_FIELDS if f in rec}
 
     def _import_workcodes(self):
         """Step 4: hr.rfid.workcode - filtered by company."""
@@ -525,6 +580,12 @@ class CoreImporter(PhaseImporter):
             for f in fields_to_read:
                 if f not in vals and f in rec and f != 'company_id' and rec[f]:
                     vals[f] = rec[f]
+            here = self.b.find_by_external_id(model, rec['id'])
+            if here.company_id.id == target_company_id:
+                # Written again it makes the sites bring their access groups
+                # in line (hr_rfid_site_manager), and people would get back
+                # doors that were taken from them here.
+                del vals['company_id']
 
             data_list = [{
                 'xml_id': self.b._xml_id(prefix, rec['id']),
@@ -611,6 +672,11 @@ class CoreImporter(PhaseImporter):
                 'ctrl_id': rec.get('ctrl_id', 0),
                 'webstack_id': ws_target_id,
             }
+
+            here = self.b.find_by_external_id(model, rec['id'])
+            if here.not_managed and rec['name'] == NEW_CONTROLLER_NAME:
+                # It was named here after what it said of itself.
+                del vals['name']
 
             # M2O: emergency_group_id
             if rec.get('emergency_group_id') and 'emergency_group_id' in target_fields:
@@ -1187,6 +1253,10 @@ class CoreImporter(PhaseImporter):
             model, self.b._scoped_domain('zone_id'), fields_to_read)
         imported = 0
         skipped = 0
+        needed = []  # the second notifications, made when all the first are here
+        halves = 0  # without the second notification they need here
+        # A version that has this field tells the events apart by itself.
+        told_apart_there = self.b._has_field('hr.rfid.ctrl', 'not_managed')
         prefix = model.replace('.', '_')
 
         for rec in source_records:
@@ -1195,14 +1265,17 @@ class CoreImporter(PhaseImporter):
             if not zone_target:
                 skipped += 1
                 continue
-            vals = {'zone_id': zone_target}
-            for f in ['notification_type', 'user_event', 'system_event']:
-                if rec.get(f) and f in target_fields:
-                    vals[f] = rec[f]
+            # A side taken away there is taken away here too.
+            vals = {'zone_id': zone_target, **{side: rec.get(side) or False for side in EVENT_SIDES}}
+            if rec.get('notification_type'):
+                vals['notification_type'] = rec['notification_type']
+            if not told_apart_there and ASKS_FOR_A_CARD in (vals['user_event'], vals['system_event']):
+                # There one of the two is told of known and of unknown cards.
+                vals.update({side: vals[side] or ASKS_FOR_A_CARD for side in EVENT_SIDES})
             if 'notify_followers' in rec and 'notify_followers' in target_fields:
                 # Boolean: copy False as well, do not fall back to the default.
                 vals['notify_followers'] = bool(rec['notify_followers'])
-            if rec.get('notify_partner_ids') and 'notify_partner_ids' in target_fields:
+            if 'notify_partner_ids' in rec and 'notify_partner_ids' in target_fields:
                 # Whoever is told may be a contact nobody asked to bring:
                 # only people with cards or in access groups come by default.
                 vals['notify_partner_ids'] = self.b._map_m2m(
@@ -1210,24 +1283,111 @@ class CoreImporter(PhaseImporter):
                     may_be_outside=True,
                 )
 
-            data_list = [{
+            before = self.b.find_by_external_id(model, rec['id'])
+            told_before = before and self._who_is_told(before)
+
+            # Savepoint: a row the check constraint rejects must not take the
+            # rest of the phase down with it.
+            created = self.b._try_load_records(model, [{
                 'xml_id': self.b._xml_id(prefix, rec['id']),
                 'values': vals,
                 'noupdate': True,
-            }]
-            # Savepoint: a row the check constraint rejects must not take the
-            # rest of the phase down with it.
-            created = self.b._try_load_records(model, data_list)
-            if created:
-                self.b._set_target_id(model, rec['id'], created.id)
-                imported += 1
-            else:
+            }])
+            if not created:
                 skipped += 1
+                continue
+            self.b._set_target_id(model, rec['id'], created.id)
+            imported += 1
+
+            if told_apart_there:
+                self._leave_the_second_one_to_the_other_system(rec['id'], created)
+                continue
+            events = {side: vals[side] for side in EVENT_SIDES}
+            other = [side for side, event in events.items() if event != ASKS_FOR_A_CARD]
+            beside = []
+            if ASKS_FOR_A_CARD in events.values() and other:
+                # The side it is told of too has an event of its own here.
+                beside.append((f'{prefix}_beside', other[0], ASKS_FOR_A_CARD))
+            if events['user_event'] == REFUSED_FOR_ANTI_PASSBACK:
+                beside.append((f'{prefix}_beside_open_door', 'user_event', REFUSED_FOR_AN_OPEN_DOOR))
+            self._remove_the_second_ones(rec['id'], but=[name for name, _side, _event in beside])
+            needed.append([
+                (self.b._xml_id(name, rec['id']), vals, created, told_before, side, event)
+                for name, side, event in beside])
+
+        for seconds in needed:
+            halves += not all([self._put_beside(*second) for second in seconds])
 
         self.results.append(self.b._make_result(
-            model, len(source_records), imported, 0, skipped,
+            model, len(source_records), imported - halves, 0, skipped + halves,
             duration=time.time() - start,
         ))
+
+    def _put_beside(self, xml_id, vals, notification, told_before, side, event):
+        """A second notification beside this one, as the update of hr_rfid makes,
+        which tells the same people of ``event``. A later transfer brings it up
+        to date together with the first.
+
+        :param told_before: whom the first one told until this transfer
+        """
+        values = {name: value for name, value in vals.items() if name not in EVENT_SIDES}
+        values[side] = event
+        second = self.env.ref(xml_id, raise_if_not_found=False)
+        if not second:
+            second = self._telling_of(self._who_is_told(notification), side, event)[:1]
+            if second and self._names_from_the_transfer(second):
+                return True
+            second = second or (told_before and self._telling_of(told_before, side, event).filtered(
+                lambda other: not self._names_from_the_transfer(other))[:1])
+            if not second:
+                return bool(self.b._try_load_records(notification._name, [{
+                    'xml_id': xml_id, 'values': values, 'noupdate': True}]))
+            self.env['ir.model.data'].sudo()._update_xmlids(
+                [{'xml_id': xml_id, 'record': second, 'noupdate': True}])
+        try:
+            with self.env.cr.savepoint():
+                second.write(values)
+        except Exception as refusal:
+            _logger.warning("Second notification %s not brought up to date", second.id, exc_info=True)
+            self.b.note_refusal(second.display_name, refusal)
+            return False
+        return True
+
+    def _leave_the_second_one_to_the_other_system(self, source_id, notification):
+        """The other system was updated since the last transfer: it has made its
+        own second notifications, and they come as all others. The one made
+        beside this one goes, or the same people would be told twice."""
+        self._remove_the_second_ones(source_id)
+        # The one the update of hr_rfid made here bears no mark, and the first
+        # of another may be there no more.
+        told = self._who_is_told(notification)
+        events = {side: notification[side] for side in EVENT_SIDES if notification[side]}
+        if len(events) == 1:
+            [(side, event)] = events.items()
+            if event in (ASKS_FOR_A_CARD, REFUSED_FOR_AN_OPEN_DOOR):
+                (self._telling_of(told, side, event) - notification).filtered(
+                    lambda other: all('_beside_' in name for name in self._names_from_the_transfer(other))).unlink()
+
+    def _remove_the_second_ones(self, source_id, but=()):
+        for name in ('hr_rfid_notification_beside', 'hr_rfid_notification_beside_open_door'):
+            second = name not in but and self.env.ref(self.b._xml_id(name, source_id), raise_if_not_found=False)
+            if second:
+                second.unlink()
+
+    def _names_from_the_transfer(self, notification):
+        start = f'{EXTERNAL_ID_MODULE}.{EXTERNAL_ID_PREFIX}'
+        return [name for name in notification._get_external_ids()[notification.id] if name.startswith(start)]
+
+    def _who_is_told(self, notification):
+        return (
+            notification.zone_id, notification.notification_type,
+            notification.notify_followers, notification.notify_partner_ids)
+
+    def _telling_of(self, told, side, event):
+        """The notifications of ``event`` alone that tell the same people."""
+        [other_side] = set(EVENT_SIDES) - {side}
+        return told[0].notification_ids.filtered(
+            lambda other: other[side] == event and not other[other_side] and self._who_is_told(other) == told)
 
 
 class ZoneImporter(CoreImporter):
@@ -1282,32 +1442,29 @@ class IoTableImporter(PhaseImporter):
     def run(self, wizard):
         start = time.time()
         model = 'hr.rfid.ctrl'
-        target_ids = [tid for tid in self.b.id_map.get(model, {}).values() if tid]
-        controllers = self.env[model].browse(target_ids).exists()
+        brought = self.b.all_brought(model, self.b._scoped_domain('webstack_id'))
+        controllers = self.env[model].browse(brought.values()).exists()
         asked = 0
+        asked_what_it_is = 0
+        known = 0
         for ctrl in controllers:
-            if not ctrl.inputs_known:
-                # An older Odoo read inputs 8 and up wrong, whatever it says.
-                try:
-                    with self.env.cr.savepoint():
-                        ctrl.read_input_masks_cmd()
-                except Exception:
-                    _logger.warning(
-                        "Could not ask controller %s for its inputs", ctrl.id,
-                        exc_info=True)
+            nameless = not (ctrl.serial_number or ctrl.hw_version or ctrl.door_ids)
+            if ctrl.not_managed:
+                # It has said here that it has no doors: there is no table.
+                known += 1
+                continue
+            if nameless or (ctrl.hw_version in NOT_MANAGED_HW_VERSIONS and not ctrl.readers):
+                # An older Odoo refused what a controller without readers says
+                # of itself. Nothing else is asked until it has said it here.
+                asked_what_it_is += self._ask(ctrl, 'read_controller_information_cmd')
+                continue
+            # An older Odoo read inputs 8 and up wrong, whatever it says.
+            inputs_asked = ctrl.inputs_known or self._ask(ctrl, 'read_input_masks_cmd')
             if ctrl.io_table:
                 # Already knows its table; nothing to ask for.
+                known += inputs_asked
                 continue
-            try:
-                with self.env.cr.savepoint():
-                    ctrl.read_io_table_cmd()
-                asked += 1
-            except Exception:
-                # One unreachable controller must not stop the others. The
-                # step can simply be run again once it is back.
-                _logger.warning(
-                    "Could not ask controller %s for its IO table", ctrl.id,
-                    exc_info=True)
+            asked += self._ask(ctrl, 'read_io_table_cmd')
 
         note = ''
         if asked:
@@ -1315,9 +1472,27 @@ class IoTableImporter(PhaseImporter):
                 "%(count)s controller(s) were asked to send their input/output "
                 "table. It arrives when they next report in; run this again if "
                 "any of them were switched off.", count=asked)
+        if asked_what_it_is:
+            note = ' '.join(filter(None, [note, self.env._(
+                "%(count)s controller(s) were asked what they are, because the "
+                "other system does not know their doors. One that has no doors "
+                "is then only named here.", count=asked_what_it_is)]))
+        asked += asked_what_it_is
         self.results.append(self.b._make_result(
-            self.env._("Controller IO tables"), len(controllers), asked,
-            skipped_count=len(controllers) - asked,
+            self.env._("Controller IO tables"), len(controllers), asked, known,
+            skipped_count=len(controllers) - asked - known,
             duration=time.time() - start, error=note,
         ))
         return self.results
+
+    def _ask(self, ctrl, question):
+        """One unreachable controller must not stop the others. The step can
+        simply be run again once it is back."""
+        try:
+            with self.env.cr.savepoint():
+                getattr(ctrl, question)()
+        except Exception as refusal:
+            _logger.warning("Could not ask controller %s: %s", ctrl.id, question, exc_info=True)
+            self.b.note_refusal(ctrl.name, refusal)
+            return False
+        return True

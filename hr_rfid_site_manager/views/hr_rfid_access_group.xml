@@ -1,38 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
-        <!-- Inherit Form View to Modify it -->
-        <record id="hr_rfid_access_group_view_form_inherit" model="ir.ui.view">
-            <field name="name">hr.rfid.access.group.form</field>
-            <field name="model">hr.rfid.access.group</field>
-            <field name="inherit_id" ref="hr_rfid.hr_rfid_access_group_view_form"/>
-            <field name="arch" type="xml">
+    <!-- Inherit Form View to Modify it -->
+    <record id="hr_rfid_access_group_view_form_inherit" model="ir.ui.view">
+        <field name="name">hr.rfid.access.group.form</field>
+        <field name="model">hr.rfid.access.group</field>
+        <field name="inherit_id" ref="hr_rfid.hr_rfid_access_group_view_form"/>
+        <field name="arch" type="xml">
 
-                <xpath expr="//form/sheet/group" position="inside">
-                    <group groups="hr_rfid_site_manager.group_guard">
-                        <field name="site_id"/>
-                    </group>
-                </xpath>
+            <xpath expr="//form/sheet/group" position="inside">
+                <group groups="hr_rfid_site_manager.group_guard">
+                    <field name="site_id"/>
+                    <field name="made_by_site_id" invisible="not made_by_site_id"/>
+                </group>
+            </xpath>
 
-            </field>
-        </record>
+        </field>
+    </record>
 
-        <record id="hr_rfid_access_group_view_tree_inherit" model="ir.ui.view">
-            <field name="name">hr.rfid.access.group.list</field>
-            <field name="model">hr.rfid.access.group</field>
-            <field name="inherit_id" ref="hr_rfid.hr_rfid_access_group_view_list"/>
-            <field name="arch" type="xml">
+    <record id="hr_rfid_access_group_view_tree_inherit" model="ir.ui.view">
+        <field name="name">hr.rfid.access.group.list</field>
+        <field name="model">hr.rfid.access.group</field>
+        <field name="inherit_id" ref="hr_rfid.hr_rfid_access_group_view_list"/>
+        <field name="arch" type="xml">
 
-                <xpath expr="//field[@name='company_id']" position="before">
-                    <field name="site_id" optional='hide' widget="many2one"/>
-<!--                           groups="hr_rfid_site_manager.group_guard"/>-->
-                </xpath>
+            <xpath expr="//field[@name='company_id']" position="before">
+                <field name="site_id" optional='hide' widget="many2one"/>
+<!--                       groups="hr_rfid_site_manager.group_guard"/>-->
+            </xpath>
 
-                <xpath expr="//list" position="attributes">
-                    <attribute name="decoration-warning">site_id</attribute>
-                </xpath>
+            <xpath expr="//list" position="attributes">
+                <attribute name="decoration-warning">site_id</attribute>
+            </xpath>
 
-            </field>
-        </record>
-    </data>
+        </field>
+    </record>
 </odoo>

@@ -30,7 +30,10 @@
 from odoo.tests.common import TransactionCase, tagged
 
 from ..models.importers.attendance_importer import EXTRA_OPTIONAL_FIELDS
-from ..models.importers.core_importer import CTRL_OPTIONAL_FIELDS
+from ..models.importers.core_importer import (
+    CTRL_OPTIONAL_FIELDS, DEPARTMENT_TOLERANCE_FIELDS,
+)
+from ..models.importers.people_importer import EMPLOYEE_LINKS
 from ..models.importers.vending_importer import (
     AUTO_REFILL_OPTIONAL_FIELDS, EMPLOYEE_VENDING_FIELDS,
 )
@@ -69,6 +72,21 @@ class TestFieldNamesAreReal(TransactionCase):
         if 'hr.rfid.vending.event' not in self.env:
             self.skipTest('vending is not part of this installation')
         self._assert_real('hr.employee', EMPLOYEE_VENDING_FIELDS)
+
+    def test_the_tolerances_of_a_department(self):
+        if 'ignore_late_time' not in self.env['hr.department']._fields:
+            self.skipTest('late arrivals are not part of this installation')
+        self._assert_real('hr.department', DEPARTMENT_TOLERANCE_FIELDS)
+
+    def test_the_links_of_a_person(self):
+        names = list(EMPLOYEE_LINKS)
+        if 'hr.leave' not in self.env:
+            names.remove('leave_manager_id')
+        self._assert_real('hr.employee', names)
+        for name in names:
+            self.assertEqual(
+                self.env['hr.employee']._fields[name].comodel_name,
+                EMPLOYEE_LINKS[name])
 
     def test_what_a_refill_run_records(self):
         self._assert_real('hr.rfid.vending.auto.refill',

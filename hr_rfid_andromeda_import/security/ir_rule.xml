@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The window holds the login typed for the Andromeda database. -->
+    <record id="andromeda_welcome_wiz_own_rule" model="ir.rule">
+        <field name="name">Andromeda import: the window of the user who opened it</field>
+        <field name="model_id" ref="model_hr_rfid_andromeda_welcome_wiz"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <!-- The people listed for one import, with their codes, stay in it. -->
+    <record id="andromeda_import_wiz_own_rule" model="ir.rule">
+        <field name="name">Andromeda import: the import of the user who opened it</field>
+        <field name="model_id" ref="model_hr_rfid_andromeda_import_wiz"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="andromeda_import_users_own_rule" model="ir.rule">
+        <field name="name">Andromeda import: the people listed for the user who opened it</field>
+        <field name="model_id" ref="model_hr_rfid_andromeda_import_users"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+</odoo>

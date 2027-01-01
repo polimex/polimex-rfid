@@ -17,6 +17,8 @@ from collections import Counter
 from odoo import Command, fields
 from odoo.tools import split_every
 
+from odoo.addons.hr_rfid.controllers.polimex import NOT_MANAGED_HW_VERSIONS
+
 from ..helpers import codecs
 
 _logger = logging.getLogger(__name__)
@@ -557,6 +559,8 @@ class HardwareImporter:
             "max_cards_count": dec["max_cards"],
             "max_events_count": dec["max_events"],
             "last_f0_read": fields.Datetime.now(),
+            "not_managed": dec["hw_code"] in NOT_MANAGED_HW_VERSIONS
+            and not dec["readers"],
         }
         if ctrl.io_table_hex:
             values["io_table"] = ctrl.io_table_hex.lower()
@@ -1237,6 +1241,8 @@ class HardwareImporter:
 
     def _step_report(self):
         run = self.run
+        # The controllers described themselves before they had any groups here.
+        run.ctrl_ids.ctrl_rec_id.sudo()._tell_schedules_are_misread()
         rels = (
             self.env["hr.rfid.card.door.rel"]
             .sudo()

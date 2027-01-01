@@ -16,9 +16,63 @@ from odoo.tests.common import HttpCase, TransactionCase, tagged
 
 from odoo.addons.hr_attendance_multi_rfid.tests.common import set_public_holidays_aside
 
-from ..models.hr_rfid_demo import ALSO_SIMULATED_UNTIL, SIMULATED_UNTIL
+from ..models.hr_rfid_demo import ALSO_SIMULATED_UNTIL, GRANTED, SIMULATED_UNTIL
 
 DEMO_LOG = "odoo.addons.hr_rfid_demo.models.hr_rfid_demo"
+
+
+@tagged("post_install", "-at_install", "rfid_demo")
+class TestADemoPassageKeepsItsHour(TransactionCase):
+    def test_the_night_the_clock_goes_back(self):
+        """Whoever came in is shown at the hour they came: neither side of the
+        change is an hour off."""
+        module = self.env["hr.rfid.webstack"].create(
+            {"name": "Demo WS", "serial": "234815", "tz": "Europe/Sofia"}
+        )
+        ctrl = self.env["hr.rfid.ctrl"].create(
+            {
+                "name": "Demo controller",
+                "ctrl_id": 15,
+                "webstack_id": module.id,
+                "hw_version": "11",
+                "sw_version": "746",
+                "mode": 1,
+            }
+        )
+        door = self.env["hr.rfid.door"].create(
+            {"name": "Demo door", "number": 1, "controller_id": ctrl.id}
+        )
+        self.env["hr.rfid.reader"].create(
+            {
+                "name": "Demo reader",
+                "number": 1,
+                "reader_type": "0",
+                "controller_id": ctrl.id,
+                "door_ids": [(6, 0, door.ids)],
+            }
+        )
+        employee = self.env["hr.employee"].create({"name": "Night Worker"})
+        card = self.env["hr.rfid.card"].create(
+            {
+                "number": "0012347777",
+                "card_input_type": "w34",
+                "employee_id": employee.id,
+            }
+        )
+        moments = [
+            fields.Datetime.to_datetime("2025-10-25 23:30:10"),  # 02:30, summer
+            fields.Datetime.to_datetime("2025-10-26 02:00:10"),  # 04:00, winter
+        ]
+
+        for place, moment in enumerate(moments, start=1):
+            self.env["hr.rfid.demo"]._demo_report(
+                module, ctrl, 1, card, moment, GRANTED, place=place
+            )
+
+        kept = self.env["hr.rfid.event.user"].search(
+            [("employee_id", "=", employee.id)], order="event_time"
+        )
+        self.assertEqual(kept.mapped("event_time"), moments)
 
 
 @tagged("post_install", "-at_install", "rfid_demo")
@@ -77,6 +131,40 @@ class TestTheDemoKeepsWorking(TransactionCase):
 
         self.Demo._cron_simulate()
         self.assertEqual(self._passages_since(two_hours_ago), added)
+
+    def test_a_day_marked_as_missed_is_not_a_day_entered_by_hand(self):
+        """The task stood still over midnight and core marked the day missed.
+
+        The people still come through the doors that day; whoever has a stay
+        somebody typed in does not.
+        """
+        now = fields.Datetime.now()
+        since = now - timedelta(days=6)
+        self.env["hr.attendance"].search([("check_in", ">", since)]).unlink()
+        day, _people, present = max(
+            self.Demo._demo_days(since, now), key=lambda found: len(found[2])
+        )
+        came = [employee for employee, _card, doors in present if doors]
+        missed, typed = came[:2]
+        midnight = fields.Datetime.to_datetime(day)
+        self.env["hr.attendance"].create(
+            [
+                {
+                    "employee_id": person.id,
+                    "check_in": midnight,
+                    "check_out": midnight + timedelta(seconds=1),
+                    "in_mode": mode,
+                    "out_mode": mode,
+                }
+                for person, mode in ((missed, "technical"), (typed, "manual"))
+            ]
+        )
+
+        days = {found[0]: found[2] for found in self.Demo._demo_days(since, now)}
+
+        in_that_day = [employee for employee, _card, _doors in days[day]]
+        self.assertIn(missed, in_that_day)
+        self.assertNotIn(typed, in_that_day)
 
     def test_the_demo_hardware_answers_what_it_is_asked(self):
         """The list of commands of the demo shows hardware that answers, not a queue that only grows."""
@@ -289,7 +377,15 @@ class TestTheDemoShowsTheVendingMachine(TransactionCase):
         """The premise of the negatives below: a day simulated again does sell."""
         since = self._simulate_the_last_day_again()
 
-        if fields.Datetime.now().weekday() < 5 and since.weekday() < 5:
+        worker = self.env["hr.employee"].search(
+            [("company_id", "=", self.machine.webstack_id.company_id.id)], limit=1
+        )
+        both_days = (since.date(), fields.Datetime.now().date())
+        # Nobody comes to buy at the weekend or on a public holiday.
+        if all(
+            day.weekday() < 5 and not worker._demo_is_public_holiday(day)
+            for day in both_days
+        ):
             self.assertTrue(self._sales(since))
 
     def test_a_demo_already_running_gets_the_machines_weeks_at_its_next_run(self):
@@ -415,6 +511,70 @@ class TestTheDemoShowsTheVendingMachine(TransactionCase):
         )
 
 
+@tagged("post_install", "-at_install", "rfid_demo", "rfid_demo_vending")
+class TestTheDemoSellsAtThePriceOfTheMachine(TransactionCase):
+    """A demo sale reports the price the machine charges. At another one every
+    sale of the demo would leave a system event about the difference."""
+
+    def test_the_price_is_the_one_the_sale_is_charged_at(self):
+        """The coffee is 1.20, and 0.60 from the price list of the machine."""
+        if "hr.rfid.vending.event" not in self.env:
+            self.skipTest("the vending add-on is not installed")
+        prices = self.env["product.pricelist"].create(
+            {
+                "name": "Demo staff",
+                "item_ids": [
+                    (0, 0, {"applied_on": "3_global", "fixed_price": 0.60}),
+                ],
+            }
+        )
+        module = self.env["hr.rfid.webstack"].create(
+            {"name": "Demo prices", "serial": "558806"}
+        )
+        no_price = "0F0F" * 4
+        settings = "000000000000000F" + "0000000000000005"
+        machine = self.env["hr.rfid.ctrl"].create(
+            {
+                "name": "Demo prices",
+                "ctrl_id": 1,
+                "webstack_id": module.id,
+                "hw_version": "16",
+                "pricelist_id": prices.id,
+                "io_table": no_price * 18 + settings,
+            }
+        )
+        coffee = self.env["product.template"].create(
+            {"name": "Demo coffee", "list_price": 1.20}
+        )
+        machine.create_vending_rows()[0].item1 = coffee
+        Demo = self.env["hr.rfid.demo"]
+
+        self.assertEqual(Demo._demo_on_sale(machine), [(1, 12)])
+
+        # 0.80 was sent to the machine before the price list was changed.
+        machine.with_context(from_controller=True).io_table = (
+            "0F0F0F0F0F0F0100" + no_price * 17 + settings
+        )
+        self.assertEqual(Demo._demo_on_sale(machine), [(1, 16)])
+
+        # Who has 0.75 cannot buy it: 15 steps against 16.
+        buyer = self.env["hr.employee"].create({"name": "Demo buyer"})
+        card = self.env["hr.rfid.card"].create(
+            {
+                "number": "5588000007",
+                "card_input_type": "w34",
+                "employee_id": buyer.id,
+            }
+        )
+        coffee_sale = Demo._demo_sale_data(1, 16)
+        for balance, can_pay in ((0.75, False), (0.80, True)):
+            with self.subTest(balance=balance):
+                buyer.hr_rfid_vending_balance = balance
+                self.assertEqual(
+                    Demo._demo_can_pay(card, machine, coffee_sale), can_pay
+                )
+
+
 class _TheDemoLoginIsACustomerOfTheServices:
     """What the demo login's portal has, on a demo that was installed long ago."""
 
@@ -505,8 +665,8 @@ class _TheDemoLoginIsACustomerOfTheServices:
         service.write({"start_date": service.start_date - back})
         access.write({"activate_on": access.activate_on - back})
         self.badge.write({"activate_on": self.badge.activate_on - back})
-        if badge_awake:
-            self._the_card_task_runs()
+        # The till wakes the badge it sells; asleep is one somebody switched off.
+        self.badge.active = badge_awake
         since = fields.Datetime.now() - back - timedelta(days=5)
         for mark in (SIMULATED_UNTIL, ALSO_SIMULATED_UNTIL):
             self.params.set_param(mark, fields.Datetime.to_string(since))
@@ -753,21 +913,19 @@ class TestTheDemoLoginHasAServiceRunning(
             fields.Datetime.to_datetime(self.params.get_param(SIMULATED_UNTIL)), since
         )
 
-    def test_a_service_for_the_very_same_period_does_not_stop_the_demo(self):
-        """Somebody trying the demo cancels the service the moment it is sold. The
-        system keeps one service per customer and period, so the same one cannot
-        be sold again - and the doors of the demo go on working."""
+    def test_a_service_cancelled_the_moment_it_was_sold_is_sold_again(self):
+        """Somebody trying the demo cancels the service at once. A cancelled
+        period may be sold again, so the demo customer has a service, and the
+        doors of the demo go on working."""
         with freeze_time(fields.Datetime.now()):
             self.Demo._cron_simulate()
             self._running().cancel_sale()
-            listed = self._in_the_portal()
             self.assertFalse(self._running())
 
-            with self.assertLogs(DEMO_LOG, level="WARNING") as said:
+            with self.assertNoLogs(DEMO_LOG, level="WARNING"):
                 self._the_task_runs_again()
 
-            self.assertIn("was not sold to the demo customer", said.output[0])
-            self.assertEqual(self._in_the_portal(), listed, "the same period again")
+            self.assertEqual(len(self._running()), 1)
             self.assertEqual(
                 fields.Datetime.to_datetime(self.params.get_param(SIMULATED_UNTIL)),
                 fields.Datetime.now(),

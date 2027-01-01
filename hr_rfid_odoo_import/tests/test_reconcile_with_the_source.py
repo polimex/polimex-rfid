@@ -895,6 +895,8 @@ class TestReconcileWithTheSource(TransactionCase):
                                ._build_options())
         phase_switches = {name for cls in registry()
                           for name in (cls.OPTION,) + tuple(cls.OPTION_ANY) if name}
+        # Картите имат своя отметка вътре в стъпката на достъпа (AccessImporter.run).
+        phase_switches.add('import_cards')
         self.assertEqual(
             set(KIND_LABELS), set(listed),
             'Видовете с име и сверяваните видове се разминават - вид без име '
@@ -1087,7 +1089,7 @@ class TestReconcileWithTheSource(TransactionCase):
         person = self._employee(self.tenant, 'Притежател тук')
         counts = {'hr.rfid.card': (at_the_source(101, 1, employee_id=77, contact_id=False)
                                    + at_the_source(101, 1, employee_id=78, contact_id=False))}
-        source = self._source(counts, import_access=True)
+        source = self._source(counts, import_cards=True)
         self._arrived(source, 'hr.employee', 77, person)
         self._arrived(source, 'hr.rfid.card', 1, self._card(person, '7730000101'))
 
@@ -1096,7 +1098,7 @@ class TestReconcileWithTheSource(TransactionCase):
                          'Карта на човек, когото тук няма: %r, %s'
                          % (row['status'], row['error']))
 
-        with_people = self._source(counts, import_access=True, import_people=True)
+        with_people = self._source(counts, import_cards=True, import_people=True)
         self.assertEqual(self._rows(with_people)['cards']['status'], 'error',
                          'Хората са пренасяни, един не е дошъл, а картата му '
                          'не е загуба')

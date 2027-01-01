@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hr_attendance_extra_wizard_cost" model="ir.ui.view">
+        <field name="name">hr.attendance.extra.wizard.cost</field>
+        <field name="model">hr.attendance.extra.wizard</field>
+        <field name="inherit_id" ref="hr_attendance_late.view_hr_attendance_extra_wizard"/>
+        <field name="arch" type="xml">
+            <field name="overwrite_existing" position="after">
+                <field name="at_present_cost"/>
+            </field>
+        </field>
+    </record>
+</odoo>

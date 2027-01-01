@@ -8,7 +8,7 @@ class ResPartner(models.Model):
     _name = 'res.partner'
     _inherit = ['res.partner']
 
-    partner_rfid_sales_count = fields.Char(
+    partner_rfid_sales_count = fields.Integer(
         compute='_compute_partner_rfid_sales_count',
         groups="rfid_service_base.group_card_user",
         help="Number of visitor service sales registered against this contact across all services. Used by the smart button to drive the user to the sales history.",

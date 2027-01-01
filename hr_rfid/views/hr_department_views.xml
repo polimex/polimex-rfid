@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 
 <odoo>
-    <data>
         <record id="hr_department_add_acc_grs_wiz" model="ir.ui.view">
             <field name="name">hr.department.add.acc.grs.wiz.form</field>
             <field name="model">hr.department.acc.grs</field>
@@ -94,6 +93,34 @@
             </field>
         </record>
 
+        <record id="hr_department_add_def_acc_gr_wiz" model="ir.ui.view">
+            <field name="name">hr.department.add.def.acc.gr.wiz.form</field>
+            <field name="model">hr.department.add.def.acc.grs</field>
+            <field name="arch" type="xml">
+                <form string="Set Default Access Group">
+                    <p>New employees of this department will receive this access group. Its employees who have no access group yet receive it now.</p>
+                    <group>
+                        <field name="dep_id" invisible="1"/>
+                        <field name="acc_gr" options="{'no_create': True}"/>
+                    </group>
+                    <footer>
+                        <button name="add_and_set_default_access_group" type="object"
+                                string="Set as Default" class="btn-primary"/>
+                        <button special="cancel" string="Cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="hr_rfid_department_add_default_access_group_action" model="ir.actions.act_window">
+            <field name="name">Set Default Access Group</field>
+            <field name="res_model">hr.department.add.def.acc.grs</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="hr_rfid.hr_department_add_def_acc_gr_wiz"/>
+            <field name="target">new</field>
+            <field name="group_ids" eval="[(4,ref('hr_rfid.hr_rfid_group_manager'))]"/>
+        </record>
+
         <record id="hr_view_department_form_inherit_hr_rfid" model="ir.ui.view">
             <field name="name">hr.department.hr.rfid.access.group</field>
             <field name="model">hr.department</field>
@@ -103,8 +130,8 @@
                     <label for="hr_rfid_default_access_group" groups="hr_rfid.hr_rfid_group_officer"/>
                     <div class="o_row" groups="hr_rfid.hr_rfid_group_officer">
                         <field name="hr_rfid_default_access_group" readonly="1"/>
-                        <button name="%(hr_rfid_department_add_access_group_action)d" string="Set Default Access group"
-                                class="btn btn-link" groups="hr_rfid.hr_rfid_group_officer"
+                        <button name="%(hr_rfid_department_add_default_access_group_action)d" string="Set Default Access group"
+                                class="btn btn-link" groups="hr_rfid.hr_rfid_group_manager"
                                 type="action"
                                 invisible="hr_rfid_default_access_group"/>
                     </div>
@@ -169,5 +196,4 @@
             </field>
         </record>
 
-    </data>
 </odoo>

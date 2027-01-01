@@ -20,6 +20,8 @@ from odoo.tests.common import TransactionCase, tagged
 from odoo.addons.polimex_ip_cam.helpers import camera_api
 from odoo.addons.polimex_ip_cam.helpers.camera_api import HikvisionCamera
 
+from .fake_camera import SavesCase, allow_plates
+
 
 class _Resp:
     def __init__(self, status_code=200, text='{"statusCode":1}'):
@@ -156,7 +158,7 @@ class TestTheWriteLadder(TransactionCase):
 
 
 @tagged('post_install', '-at_install', 'polimex_ip_cam', 'ipcam_lpaudit')
-class TestTheCameraRemembersItsShape(TransactionCase):
+class TestTheCameraRemembersItsShape(SavesCase):
 
     @classmethod
     def setUpClass(cls):
@@ -168,15 +170,15 @@ class TestTheCameraRemembersItsShape(TransactionCase):
 
     def test_the_discovered_shape_is_persisted_and_announced_once(self):
         """Първата команда открива формата; втората я ползва наготово."""
-        command = self.env['cctv.camera.command'].with_context(
-            no_hardware_commands=True).create([{
+        with patch.object(HikvisionCamera, 'add_plate_to_list',
+                          return_value={'status': 'success',
+                                        'shape_used': 'no_card'}), \
+             self._saved():
+            allow_plates(self.camera, 'CB5803CM')
+            command = self.env['cctv.camera.command'].create([{
                 'camera_id': self.camera.id, 'command_type': 'add_plate',
                 'request_data': 'plateNum=CB5803CM\nlistType=0\ncardNo=0000012345',
             }])
-        with patch.object(HikvisionCamera, 'add_plate_to_list',
-                          return_value={'status': 'success',
-                                        'shape_used': 'no_card'}):
-            command.action_execute()
         self.assertEqual(command.state, 'done')
         self.assertEqual(self.camera.lp_record_shape, 'no_card',
                          'откритата форма не се помни - всяка команда ще я '

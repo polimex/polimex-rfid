@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 from dateutil.relativedelta import relativedelta
 
-from odoo import api, fields, models, _, http
+from odoo import api, fields, models, _
 import logging
 
+from ..controllers.polimex import RUN_AGAIN_ERRORS
 from odoo.addons.hr_rfid.models.hr_rfid_event_user import HrRfidUserEvent
 
 _logger = logging.getLogger(__name__)
@@ -44,6 +45,12 @@ class HrRfidZone(models.Model):
         tracking=True,
     )
 
+    doors_without_anti_passback = fields.Char(
+        compute='_compute_doors_without_anti_passback',
+        help="The doors of the zone whose controllers cannot refuse a second entry. Computed from the "
+             "type of the controller of each door, not stored.",
+    )
+
     log_out_on_exit = fields.Boolean(
         string='Logout on Exit',
         help="Automatically log out employees from the system when they exit this zone. "
@@ -67,17 +74,15 @@ class HrRfidZone(models.Model):
     permitted_department_ids = fields.Many2many(
         'hr.department',
         string='Departments',
-        help="Restrict zone access to specific departments. Only employees from selected departments "
-             "will be tracked in this zone. Leave empty to allow all departments. This is useful for "
-             "creating department-specific areas like 'IT Server Room' or 'HR Records Room'.",
+        help="The zone follows only employees of these departments. Leave empty to follow all departments. "
+             "The doors still open for everyone whose access groups allow it.",
         tracking=True,
     )
     permitted_employee_category_ids = fields.Many2many(
         'hr.employee.category',
         string='Tags',
-        help="Restrict zone access to employees with specific tags/categories. Only employees with at least "
-             "one of the selected tags will be tracked. Leave empty to allow all employees. Useful for "
-             "access control based on roles (e.g., 'Manager', 'Contractor', 'Visitor').",
+        help="The zone follows only employees with at least one of these tags. Leave empty to follow all employees. "
+             "The doors still open for everyone whose access groups allow it.",
         tracking=True,
     )
 
@@ -108,20 +113,29 @@ class HrRfidZone(models.Model):
              "or email to the followers of the zone and to the people you add."
     )
 
-    employee_count = fields.Char(
+    employee_count = fields.Integer(
         compute='_compute_counts',
         help="Current number of employees in this zone. Automatically calculated based on entry/exit events."
     )
-    contact_count = fields.Char(
+    contact_count = fields.Integer(
         compute='_compute_counts',
         help="Current number of external contacts (visitors) in this zone. Automatically calculated."
     )
 
-    def _check_employee_permit(self, employee_id):
+    def _check_employee_permit(self, employee_id, department=None):
+        """Whether these zones follow the employee.
+
+        :param department: the one they were in at the time asked about;
+            without it, the one they are in now
+        """
         res = []
         for z in self:
             if z.permitted_department_ids:
-                res.append(employee_id.id in z.permitted_department_ids.member_ids.ids)
+                if department:
+                    # Archived since, it was one of theirs all the same.
+                    res.append(department in z.with_context(active_test=False).permitted_department_ids)
+                else:
+                    res.append(employee_id.id in z.permitted_department_ids.member_ids.ids)
             if z.permitted_employee_category_ids:
                 # res.append(set(employee_id.category_ids.ids) & set(z.permitted_employee_category_ids.ids) is not {})
                 res.append(bool(set(employee_id.category_ids.ids) & set(z.permitted_employee_category_ids.ids)))
@@ -130,12 +144,32 @@ class HrRfidZone(models.Model):
         else:
             return True
 
+    def _that_follow(self, employee, department, moment=None):
+        """Those of the zones that followed the employee at a passage.
+
+        :param department: the one kept with the passage. Whoever changed
+            their department since was followed by the zones of the one they
+            were in then: those of the new one neither count what was before
+            the change nor end its stays. Without it, the one they are in now
+        :param moment: given with all the zones they passed through on a day,
+            the time of one of the passages. Followed by none of these zones,
+            the person may have been put in the wrong department and corrected
+            since: then the one their file has for that day
+        """
+        followed = self.filtered(lambda zone: zone._check_employee_permit(employee, department))
+        if not followed and moment and department:
+            corrected = employee._department_at(moment)
+            if corrected != department:
+                followed = self.filtered(lambda zone: zone._check_employee_permit(employee, corrected))
+        return followed
+
     @api.depends('employee_ids', 'contact_ids')
     def _compute_counts(self):
         for z in self:
             z.employee_count = len(z.employee_ids)
             z.contact_count = len(z.contact_ids)
 
+    @api.private
     def person_went_through(self, event):
         person = event.employee_id or event.contact_id
 
@@ -196,6 +230,7 @@ class HrRfidZone(models.Model):
                 newer.id, newer.event_time)
         return bool(newer)
 
+    @api.private
     def person_entered(self, person, event):
         is_employee = isinstance(person, type(self.env['hr.employee']))
 
@@ -216,12 +251,13 @@ class HrRfidZone(models.Model):
             else:
                 zone.contact_ids = zone.contact_ids + person
 
+    @api.private
     def person_left(self, person, event=None):
         is_employee = isinstance(person, type(self.env['hr.employee']))
 
         for zone in self:
-            if is_employee and not zone._check_employee_permit(person):
-                continue
+            # Not asked whether the person may be here: the department or the
+            # tag may have changed while inside, and who is inside can leave.
             if zone._passage_is_overtaken(person, event):
                 continue
             if (is_employee and person not in zone.employee_ids) \
@@ -231,8 +267,10 @@ class HrRfidZone(models.Model):
             if event and zone.anti_pass_back or len(zone.door_ids.filtered("apb_mode")) > 0:
                 zone._change_apb_state(person, event, enable_exiting=False)
 
-            if zone.log_out_on_exit:
-                HrRfidZone._log_person_out(zone, person)
+            # Only who went out through a door: a person taken off the list by
+            # hand, or by a stay settled for them, may be working in Odoo.
+            if event and zone.log_out_on_exit:
+                zone._log_person_out(person)
 
             if is_employee:
                 zone.employee_ids = zone.employee_ids - person
@@ -262,9 +300,18 @@ class HrRfidZone(models.Model):
                 doors.change_apb_flag(card, enable_exiting)
 
     def _log_person_out(self, person):
-        session_storage = http.root.session_store
-        sids = session_storage.list()
-        person.log_person_out(sids)
+        """End the person's sessions in Odoo. The passage counts whatever
+        happens to them."""
+        # Somebody else's pending write must fail here, not inside the guard.
+        self.env.cr.flush()
+        try:
+            with self.env.cr.savepoint():
+                person.log_person_out()
+        except RUN_AGAIN_ERRORS:
+            raise
+        except Exception:  # pylint: disable=broad-except
+            _logger.exception(
+                '%s left zone %s and could not be logged out of Odoo.', person, self.id)
 
     def employee_in_current_zone(self):
         self.ensure_one()
@@ -324,6 +371,12 @@ class HrRfidZone(models.Model):
 
         z.contact_ids = contacts_in_zone
 
+    @api.depends('door_ids.anti_passback_offered')
+    def _compute_doors_without_anti_passback(self):
+        for zone in self:
+            zone.doors_without_anti_passback = ', '.join(
+                zone.door_ids.filtered(lambda door: not door.anti_passback_offered).mapped('display_name'))
+
     @api.model_create_multi
     def create(self, vals_list):
         # Not self: Duplicate calls this on the zone it copies.
@@ -331,49 +384,45 @@ class HrRfidZone(models.Model):
         for vals in vals_list:
             z = super().create(vals)
             if vals.get('anti_pass_back', False):
-                z.door_ids.apb_mode = True
+                z.door_ids.filtered('anti_passback_offered').apb_mode = True
                 self._add_and_fix(z)
             res += z
         return res
 
     def write(self, vals):
-        apb_changed = 'anti_pass_back' in vals.keys()
-        doors_changed = 'door_ids' in vals.keys()
-        new_apb = vals.get('anti_pass_back', None)
+        apb_changed = 'anti_pass_back' in vals
+        doors_changed = 'door_ids' in vals
         res = []
         for z in self:
             old_door_ids = z.door_ids
-            old_apb = z.anti_pass_back
-            # Clear employees in zone
-            if apb_changed or (z.anti_pass_back and doors_changed):
-                vals['employee_ids'] = [(5, 0, 0)]
-                vals['contact_ids'] = [(5, 0, 0)]
-            res.append(super(HrRfidZone, z).write(vals))
-            new_door_ids = z.door_ids
+            follow = apb_changed or (z.anti_pass_back and doors_changed)
+            # Who is inside is worked out again below, for this zone only.
+            z_vals = dict(vals, employee_ids=[(5, 0, 0)], contact_ids=[(5, 0, 0)]) if follow else vals
+            res.append(super(HrRfidZone, z).write(z_vals))
+            if not follow:
+                continue
 
-            if apb_changed or (z.anti_pass_back and doors_changed):
-                if new_door_ids != old_door_ids:
-                    excluded_door_ids = old_door_ids - new_door_ids
-                    # excluded_door_ids = new_door_ids.filtered(lambda d: d.id not in old_door_ids.ids)
-                else:
-                    excluded_door_ids = self.env['hr.rfid.door']
-                included_door_ids = new_door_ids - excluded_door_ids
-                # Apply new APB to all doors
-                included_door_ids.apb_mode = new_apb
-                excluded_door_ids.apb_mode = False
-                if new_apb:
-                    self._add_and_fix(z)
+            if z.anti_pass_back:
+                z.door_ids.filtered('anti_passback_offered').apb_mode = True
+                (old_door_ids - z.door_ids)._leave_anti_passback()
+                self._add_and_fix(z)
+            else:
+                (old_door_ids | z.door_ids)._leave_anti_passback()
 
         return all(res)
+
+    def unlink(self):
+        doors = self.filtered('anti_pass_back').door_ids
+        res = super().unlink()
+        doors._leave_anti_passback()
+        return res
 
     def process_event(self, event):
         is_employee_event = isinstance(event, HrRfidUserEvent) and event.employee_id
         for zone in self:
-            for notification in zone.notification_ids:
-                if (
-                        notification.user_event == event.event_action or notification.system_event == event.event_action) and (
-                        not is_employee_event or self._check_employee_permit(event.employee_id)):
-                    notification.process_event(event)
+            if zone.notification_ids and (
+                    not is_employee_event or zone._check_employee_permit(event.employee_id)):
+                zone.notification_ids.process_event(event)
 
 
 class HrRfidZoneDoorsWizard(models.TransientModel):

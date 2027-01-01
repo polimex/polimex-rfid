@@ -2,7 +2,9 @@ import logging
 
 from odoo import fields, models, api, SUPERUSER_ID
 from dateutil.relativedelta import relativedelta
-from odoo.tools import float_compare
+from odoo.tools import float_compare, format_datetime
+
+from odoo.addons.hr_rfid.controllers.polimex import RUN_AGAIN_ERRORS
 
 _logger = logging.getLogger(__name__)
 
@@ -58,6 +60,7 @@ class VendingAutoRefillEvents(models.Model):
             "Vending auto-refill cron started; %d companies to evaluate (now=%s)",
             len(companies), now,
         )
+        failed = {}
         for c in companies:
             if not c.refill_nextcall:
                 _logger.warning(
@@ -71,19 +74,98 @@ class VendingAutoRefillEvents(models.Model):
                     c.name, c.id, c.refill_nextcall,
                 )
                 continue
+            # The same rule as a scheduled action of Odoo: the interval is at
+            # least one. With less the next date never passes now, and the search
+            # for it below never ends. Only a company saved before the form
+            # refused it can still have it.
+            if c.refill_interval_number < 1 or not c.refill_interval_type:
+                _logger.warning(
+                    "Company %s (id=%s): the refill interval is not set (every %s %s); skipping",
+                    c.name, c.id, c.refill_interval_number, c.refill_interval_type,
+                )
+                failed[c] = self.with_context(lang=c.partner_id.lang).env._(
+                    "the interval is not set. Open the company, page Vending, and in "
+                    "Execute Every enter 1 or more and choose the unit"
+                )
+                continue
             _logger.info(
                 "Company %s (id=%s): running auto-refill (nextcall was %s)",
                 c.name, c.id, c.refill_nextcall,
             )
+            # Periods missed while the job was not running are not paid later:
+            # the date goes to the first one after now, as in ir.cron.
+            nextcall = c.refill_nextcall
+            while nextcall <= now:
+                nextcall += _intervalTypes[c.refill_interval_type](c.refill_interval_number)
             try:
-                self.with_company(c.id)._auto_refill()
-            finally:
-                c.refill_nextcall = c.refill_nextcall + _intervalTypes[c.refill_interval_type](c.refill_interval_number)
+                with self.env.cr.savepoint():
+                    self.with_company(c.id)._auto_refill()
+                    # Together with the refill, or the period is paid again.
+                    c.refill_nextcall = nextcall
+            except RUN_AGAIN_ERRORS:
+                # Somebody bought something or saved the company meanwhile. That
+                # is no failure: the date stays and the next run finds it due.
+                _logger.info(
+                    "Company %s (id=%s): changed by somebody else during the refill; "
+                    "it waits for the next run",
+                    c.name, c.id,
+                )
+            except Exception as error:
+                # Nobody of this company is refilled and its date stays, so the
+                # next run tries again. The other companies go on.
+                _logger.exception(
+                    "Company %s (id=%s): the auto-refill failed and will be tried again",
+                    c.name, c.id,
+                )
+                failed[c] = str(error)
+            else:
                 _logger.info(
                     "Company %s (id=%s): refill_nextcall advanced to %s",
                     c.name, c.id, c.refill_nextcall,
                 )
+        self._tell_the_administrators(failed)
 
+    @api.model
+    def _tell_the_administrators(self, failed):
+        """Once for every date a company missed, though it is tried at every run.
+
+        In the channel where core tells them about its own scheduled actions
+        (mail/models/ir_cron.py, called so by fetchmail.py): the job itself ends
+        well, because the other companies are refilled.
+
+        A message that cannot be written takes back nothing but itself: the
+        others are refilled already, and the next run tries the message again.
+
+        :param failed: the error of every company whose refill failed
+        """
+        for company, error in failed.items():
+            if company.refill_failure_told == company.refill_nextcall:
+                continue
+            env = self.with_context(lang=company.partner_id.lang).env
+            try:
+                with self.env.cr.savepoint():
+                    company.refill_failure_told = company.refill_nextcall
+                    env['ir.cron']._notify_admin(env._(
+                        "The vending balances of %(company)s were not refilled on %(date)s. "
+                        "Odoo will keep trying. The error is: %(error)s",
+                        company=company.name,
+                        date=format_datetime(
+                            env, company.refill_nextcall,
+                            tz=company.partner_id.tz or 'UTC', dt_format='short',
+                        ),
+                        error=error,
+                    ))
+            except RUN_AGAIN_ERRORS:
+                _logger.info(
+                    "Company %s (id=%s): changed by somebody else; the administrators "
+                    "are told at the next run",
+                    company.name, company.id,
+                )
+            except Exception:
+                _logger.exception(
+                    "Company %s (id=%s): the administrators could not be told about its refill",
+                    company.name, company.id,
+                )
 
     @api.model
     def _auto_refill(self):
@@ -115,7 +197,7 @@ class VendingAutoRefillEvents(models.Model):
 
             if refill_type == 'fixed':
                 if float_compare(emp.hr_rfid_vending_balance, refill_amount, precision_digits=2) != 0:
-                    bh = emp.hr_rfid_vending_set_balance(refill_amount)
+                    bh = emp.hr_rfid_vending_set_balance(refill_amount, kind='refill')
                     total_refill += bh.balance_change
                     balance_histories += bh
                     topped_up_count += 1
@@ -130,7 +212,7 @@ class VendingAutoRefillEvents(models.Model):
             difference = refill_max - emp.hr_rfid_vending_balance
             refill_amount = refill_amount if refill_amount < difference else difference
             if refill_amount != 0:
-                balance_histories += emp.hr_rfid_vending_add_to_balance(refill_amount)
+                balance_histories += emp.hr_rfid_vending_add_to_balance(refill_amount, kind='refill')
                 total_refill += refill_amount
                 topped_up_count += 1
         _logger.info(

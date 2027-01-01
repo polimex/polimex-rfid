@@ -163,12 +163,12 @@ class TestLpAuditRouting(TransactionCase):
         # A record without a <cardNo> still parses, with card_no None.
         self.assertIsNone(res["records"][1]["card_no"])
 
-    def test_search_lp_audit_unparseable_body_is_empty(self):
+    def test_search_lp_audit_unparseable_body_is_not_an_empty_list(self):
         with patch.object(camera_api.requests, "post",
                           side_effect=lambda *a, **k: _Resp(200, "not xml")):
             res = self.cam.search_lp_audit()
         self.assertEqual(res["plates"], [])
-        self.assertEqual(res["total"], 0)
+        self.assertIsNone(res["total"], "unknown is not zero")
 
     def test_delete_uses_del_endpoint_on_lp_audit(self):
         captured = {}

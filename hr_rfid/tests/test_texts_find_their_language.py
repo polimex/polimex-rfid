@@ -8,13 +8,12 @@ Asked there for a translation, the plain translation function logs a warning
 with a whole stack - once for every door of every controller.
 """
 
-from unittest.mock import patch
-
 from odoo.exceptions import UserError
 from odoo.tests.common import tagged
 
-from odoo.addons.hr_rfid.models.hr_rfid_webstack_ws import WS_PROTO_VERSION
+from odoo.addons.hr_rfid.tests.catalog_common import CatalogCase
 from odoo.addons.hr_rfid.tests.common import RFIDAppCase
+from odoo.addons.hr_rfid.tests.ws_common import RealTimeModule
 
 TRANSLATION_LOG = "odoo.tools.translate"
 # What an iCON110 says about itself (two readers), as in tests/common.py.
@@ -26,23 +25,10 @@ CONTROLLER_NUMBER = 5
 
 @tagged("standard", "at_install", "rfid", "rfid_texts")
 class TestTextsFindTheirLanguage(RFIDAppCase):
-    def _module_says(self, module, kind, **payload):
-        message = {
-            "v": WS_PROTO_VERSION,
-            "s": module.serial,
-            "k": module.sudo().key,
-            "t": kind,
-            **payload,
-        }
-        with patch.object(type(self.env["bus.bus"]), "_sendone"):
-            self.env["ir.websocket"]._serve_ir_websocket("hr_rfid", message)
-
     def test_a_controller_names_its_doors_without_a_warning(self):
-        # The signature of the first message is not what this test is about.
-        self.env["ir.config_parameter"].sudo().set_param("hr_rfid.ws_fw_secret", "")
         module = self.test_webstack_10_3_id
-        module.action_ws_enable()
-        self._module_says(module, "hello", fw="2.01", ctrl=[CONTROLLER_NUMBER])
+        device = RealTimeModule.live(module)
+        device.say("hello", fw="2.01", ctrl=[CONTROLLER_NUMBER])
         controller = module.controllers.filtered(
             lambda c: c.ctrl_id == CONTROLLER_NUMBER
         )
@@ -56,8 +42,7 @@ class TestTextsFindTheirLanguage(RFIDAppCase):
         asked.status = "Process"
 
         with self.assertNoLogs(TRANSLATION_LOG, level="WARNING"):
-            self._module_says(
-                module,
+            device.say(
                 "rsp",
                 cid=asked.id,
                 r={
@@ -106,3 +91,13 @@ class TestTextsFindTheirLanguage(RFIDAppCase):
             row.with_context(lang="en_US").display_name,
             "Output 2 working with TS %s" % schedule.name,
         )
+
+
+@tagged("standard", "at_install", "rfid", "rfid_catalog")
+class TestTheScreensAreWrittenInEnglish(CatalogCase):
+    module = "hr_rfid"
+
+    def test_nobody_abroad_reads_bulgarian(self):
+        """The card of a module said "Версия:" and "Сериен номер:" to whoever
+        works in English."""
+        self._assert_nobody_abroad_reads_bulgarian()

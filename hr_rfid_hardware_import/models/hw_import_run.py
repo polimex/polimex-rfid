@@ -539,7 +539,9 @@ class HwImportRun(models.Model):
     def action_read(self):
         self._require_state("draft")
         modules = self.module_ids.filtered(
-            lambda m: m.include and m.status != "unreachable"
+            lambda m: (
+                m.include and m.status != "unreachable" and not m.waits_for_number
+            )
         )
         if not modules:
             raise UserError(self.env._("Tick at least one reachable module to read."))
@@ -1134,7 +1136,10 @@ class HwImportRun(models.Model):
                     "bridge_port": item.get("bridge_port") or 0,
                 }
             )
-            self._adopt_serial(module, item.get("serial"))
+            if not self.env["hr.rfid.webstack"]._has_no_number_yet(
+                item.get("hw_version"), item.get("serial")
+            ):
+                self._adopt_serial(module, item.get("serial"))
         for module in self.module_ids:
             try:
                 with self.env.cr.savepoint():
@@ -1143,20 +1148,8 @@ class HwImportRun(models.Model):
                 # The same module reached by two addresses, or another rule of
                 # the row: this row is set aside, the survey goes on.
                 message = exc.args[0] if exc.args else str(exc)
-                module.write(
-                    {"status": "unreachable", "include": False, "read_error": message}
-                )
-                self._log_issue(
-                    "warning",
-                    "warning",
-                    self.env._(
-                        "The module at %(ip)s was set aside: %(reason)s",
-                        ip=module._display_address(),
-                        reason=message,
-                    ),
-                    phase="discovery",
-                    module_id=module,
-                )
+                self._forget_the_missing_number(module)
+                self._set_aside(module, message, status="unreachable")
         self.write(
             {
                 "state": "draft",
@@ -1167,6 +1160,29 @@ class HwImportRun(models.Model):
             }
         )
         self._save_progress(remaining=0)
+
+    def _set_aside(self, module, reason, **values):
+        """Leave the module out of the survey, with the reason on its row and
+        among the findings."""
+        module.write(dict(values, include=False, read_error=reason))
+        self._log_issue(
+            "warning",
+            "warning",
+            module._why_it_was_set_aside(),
+            phase="discovery",
+            module_id=module,
+        )
+
+    def _forget_the_missing_number(self, module):
+        """The module that had no serial number has answered again: what was
+        said of it then goes. Returns whether it was waiting for one."""
+        waited = module.waits_for_number
+        if waited:
+            self.issue_ids.filtered(
+                lambda issue: issue.module_id == module and issue.phase == "discovery"
+            ).unlink()
+            module.waits_for_number = False
+        return waited
 
     def _adopt_serial(self, module, serial):
         """Give a discovered module its serial number unless another row of the
@@ -1263,6 +1279,18 @@ class HwImportRun(models.Model):
                 "read_error": False,
             }
         )
+        Webstack = self.env["hr.rfid.webstack"]
+        waited_for_number = self._forget_the_missing_number(module)
+        if Webstack._says_it_has_no_number_yet(config):
+            # Not the number the row had: another module may be there now.
+            values.update(
+                waits_for_number=True,
+                serial=False,
+                status="new",
+                existing_webstack_id=False,
+            )
+            self._set_aside(module, Webstack._what_a_missing_number_means(), **values)
+            return False
         existing, ours = self._existing_webstack(values["serial"])
         if existing:
             values.update(
@@ -1275,6 +1303,18 @@ class HwImportRun(models.Model):
                 values["include"] = False
         else:
             values.update({"status": "new", "existing_webstack_id": False})
+            if waited_for_number and self.state not in ("draft", "discovering"):
+                self._set_aside(
+                    module,
+                    self.env._(
+                        "This module got its serial number after the controllers of this survey were read. "
+                        "Start a new survey to import it."
+                    ),
+                    **values,
+                )
+                return False
+            if waited_for_number:
+                values["include"] = True
         module.write(values)
         return True
 

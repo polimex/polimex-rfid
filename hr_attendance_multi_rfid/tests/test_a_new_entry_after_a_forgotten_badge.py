@@ -32,6 +32,9 @@ MULTI_RFID_LOG = "odoo.addons.hr_attendance_multi_rfid.models.hr_attendance"
 
 
 class ForgottenBadgeCase(TransactionCase):
+    # Where the schedules and the people of the test are.
+    time_zone = "UTC"
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -77,15 +80,22 @@ class ForgottenBadgeCase(TransactionCase):
 
     @classmethod
     def _every_day_calendar(cls, name, periods, **values):
-        """A schedule with the same day, Monday to Sunday, in UTC.
+        """A schedule with the same day, Monday to Sunday.
 
         :param periods: (day_period, hour_from, hour_to) of that day
+        """
+        return cls._weekly_calendar(name, {"0123456": periods}, **values)
+
+    @classmethod
+    def _weekly_calendar(cls, name, days, **values):
+        """
+        :param days: {days of the week, as core counts them: periods of each}
         """
         return cls.env["resource.calendar"].create(
             {
                 "name": name,
                 "company_id": cls.company.id,
-                "tz": "UTC",
+                "tz": cls.time_zone,
                 "attendance_ids": [
                     Command.create(
                         {
@@ -96,7 +106,8 @@ class ForgottenBadgeCase(TransactionCase):
                             "day_period": period,
                         }
                     )
-                    for day in "0123456"
+                    for week_days, periods in days.items()
+                    for day in week_days
                     for period, start, stop in periods
                 ],
                 **values,
@@ -104,13 +115,14 @@ class ForgottenBadgeCase(TransactionCase):
         )
 
     @classmethod
-    def _person(cls, name):
+    def _person(cls, name, calendar=None, **values):
         return cls.env["hr.employee"].create(
             {
                 "name": name,
                 "company_id": cls.company.id,
-                "tz": "UTC",
-                "resource_calendar_id": cls.calendar.id,
+                "tz": cls.time_zone,
+                "resource_calendar_id": (calendar or cls.calendar).id,
+                **values,
             }
         )
 

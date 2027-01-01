@@ -17,6 +17,14 @@ from .phase import PhaseImporter
 
 _logger = logging.getLogger(__name__)
 
+#: {link of an attendance: what it points at}. The department is where the
+#: person worked THEN: a raw INSERT does not fill it in, and nothing does later.
+ATTENDANCE_LINKS = {
+    'in_zone_id': 'hr.rfid.zone',
+    'out_zone_id': 'hr.rfid.zone',
+    'department_id': 'hr.department',
+}
+
 #: Where the attendance read got to. Working out the figures waits for it.
 ATTENDANCE_CURSOR = 'attendance:hr.attendance'
 #: Where working out the figures got to, and what it found - kept with the
@@ -158,11 +166,9 @@ class AttendanceImporter(PhaseImporter):
         target_fields = self.b._target_columns(model)
 
         fields_to_read = ['employee_id', 'check_in', 'check_out']
-        # in_zone_id added by rfid_service module
-        if 'in_zone_id' in source_fields_info and 'in_zone_id' in target_fields:
-            fields_to_read.append('in_zone_id')
-        if 'out_zone_id' in source_fields_info and 'out_zone_id' in target_fields:
-            fields_to_read.append('out_zone_id')
+        links = {name: linked for name, linked in ATTENDANCE_LINKS.items()
+                 if name in source_fields_info and name in target_fields}
+        fields_to_read += links
 
         # Attendance belongs to the employee's company. Reading globally and
         # dropping foreign rows in the loop reported the WHOLE source as this
@@ -191,10 +197,7 @@ class AttendanceImporter(PhaseImporter):
             columns.append('in_mode')
         if has_date_col:
             columns.append('date')
-        if 'in_zone_id' in fields_to_read:
-            columns.append('in_zone_id')
-        if 'out_zone_id' in fields_to_read:
-            columns.append('out_zone_id')
+        columns += links
 
         rows = []
         src_ids = []
@@ -215,12 +218,8 @@ class AttendanceImporter(PhaseImporter):
                 row.append('rfid')
             if has_date_col:
                 row.append(self._attendance_date(emp_target, check_in, zones))
-            if 'in_zone_id' in columns:
-                zone_target = self.b._map_m2o('hr.rfid.zone', rec.get('in_zone_id'))
-                row.append(zone_target or None)
-            if 'out_zone_id' in columns:
-                zone_target = self.b._map_m2o('hr.rfid.zone', rec.get('out_zone_id'))
-                row.append(zone_target or None)
+            row += [self.b.linked_here(linked, rec.get(name)) or None
+                    for name, linked in links.items()]
 
             rows.append(tuple(row))
             src_ids.append(rec['id'])
@@ -744,9 +743,7 @@ class AttendanceImporter(PhaseImporter):
             precisely what a review of it found before the second live run
             could hide it again.
             """
-            if isinstance(employee, (list, tuple)):
-                employee = employee[0]
-            return (employee, fields.Date.to_date(day) if day else None,
+            return (self.b._m2o_id(employee),fields.Date.to_date(day) if day else None,
                     int(shift or 0) if shift_at is not None else None)
 
         employees = {row[emp_at] for row in rows}
@@ -771,6 +768,21 @@ class AttendanceImporter(PhaseImporter):
             kept_rows.append(row)
             kept_ids.append(source_id)
         return kept_rows, kept_ids, dropped
+
+    def _note_hourly_cost(self, source_ids):
+        """The rate and the cost of the days that have just come.
+
+        The raw INSERT works out neither. The rate is the module's own answer
+        for that day - the history of the person's cost, else the present one -
+        and setting it makes the cost follow (hr_attendace_rfid_hr_hourly_cost).
+        Whose cost is not known yet: their days get it when it is entered.
+        """
+        days = self.b.already_imported('hr.attendance.extra', source_ids)
+        self.env['hr.attendance.extra'].sudo().search([
+            ('id', 'in', list(days.values())),
+            ('hourly_cost', 'in', (False, 0)),
+            ('employee_id.hourly_cost', '>', 0),
+        ])._compute_hourly_cost()
 
     def _import_attendance_extra(self):
         """Step 37: hr.attendance.extra - Direct SQL batch.
@@ -864,6 +876,8 @@ class AttendanceImporter(PhaseImporter):
                 with self.env.cr.savepoint():
                     imported, already, rejected = self.b._direct_sql_insert_tracked(
                         table, columns, rows, model, src_ids)
+                    if 'hourly_cost' in target_fields:
+                        self._note_hourly_cost(src_ids)
             except Exception as e:
                 _logger.error("Failed to insert attendance extra: %s", e, exc_info=True)
                 self.b.rewind_cursors(cursor_key)

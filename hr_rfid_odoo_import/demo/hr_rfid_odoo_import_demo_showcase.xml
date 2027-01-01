@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<odoo>
+<odoo noupdate="1">
     <!--
         Showcase demo data for hr_rfid_odoo_import.
 
@@ -33,7 +33,6 @@
         tracking_disable is NOT set: the creation note in the chatter is part of
         what an operator sees on a real transfer.
     -->
-    <data noupdate="1">
 
         <!-- ============================================================ -->
         <!-- The transfer itself                                          -->
@@ -74,7 +73,7 @@
             <field name="options_json">{"import_hardware": true, "import_people": true, "import_leaves": true, "import_access": true, "import_cameras": true, "import_sites": true, "import_cards": true, "import_all_partners": true, "import_all_employees": true, "import_images": true, "import_users": false, "import_user_groups": false, "import_user_events": true, "import_system_events": true, "import_th_logs": false, "event_date_from": false, "orphan_event_cutoff": false, "import_vending": false, "import_attendance": true, "import_attendance_extra": true, "import_service": false}</field>
             <field name="company_map_json" eval="'{&quot;1&quot;: %s}' % ref('base.main_company')"/>
             <field name="resolution_json">[]</field>
-            <field name="done_phases_json">["Phase 1+3", "Phase 10", "Phase 2", "Phase 2c", "Phase 3b", "Phase 3c", "Phase 4", "Phase 4b", "Phase 5", "Phase 6a", "Phase 6b", "Phase 6c", "Phase 7", "Phase 7c", "Phase 8", "Phase 9"]</field>
+            <field name="done_phases_json">["Phase 1+3", "Phase 10", "Phase 2", "Phase 2c", "Phase 3b", "Phase 3c", "Phase 4", "Phase 5", "Phase 6a", "Phase 6b", "Phase 6c", "Phase 7", "Phase 7c", "Phase 7d", "Phase 8", "Phase 9"]</field>
             <field name="read_cursors_json">{"people:res.partner": -1, "people:hr.employee": -1, "leaves:hr.leave.allocation": -1, "leaves:hr.leave": -1, "sites:equipment:hr.rfid.webstack": -1, "sites:equipment:hr.rfid.ctrl": -1, "sites:equipment:hr.rfid.door": -1, "sites:equipment:hr.rfid.access.group": -1, "sites:equipment:hr.rfid.ctrl.alarm.group": -1, "sites:contacts:res.partner": -1, "access:hr.rfid.card": -1, "events:hr.rfid.event.user:module": -1, "events:hr.rfid.event.system:module": -1, "attendance:hr.attendance": -1}</field>
             <field name="step_totals_json">{"people:res.partner": {"source": 12, "imported": 12, "linked": 0, "skipped": 0, "rejected": 0}, "people:hr.employee": {"source": 27, "imported": 27, "linked": 0, "skipped": 0, "rejected": 0}, "leaves:hr.leave.allocation": {"source": 21, "imported": 21, "linked": 0, "skipped": 0, "rejected": 0}, "leaves:hr.leave": {"source": 58, "imported": 58, "linked": 0, "skipped": 0, "rejected": 0}, "access:hr.rfid.card": {"source": 31, "imported": 31, "linked": 0, "skipped": 0, "rejected": 0}, "events:hr.rfid.event.user": {"source": 8412, "imported": 8412, "linked": 0, "skipped": 0, "rejected": 0, "camera": 0}, "events:hr.rfid.event.system": {"source": 1190, "imported": 1190, "linked": 0, "skipped": 0, "rejected": 0, "camera": 0}, "attendance:hr.attendance": {"source": 4268, "imported": 4268, "linked": 0, "skipped": 0, "rejected": 0}}</field>
             <field name="done_count">16</field>
@@ -407,19 +406,6 @@
             <field name="duration">0.21</field>
         </record>
 
-        <!-- Phase 4b: a site's own access group is restored only after Access,
-             so a site does not build a group beside the one arriving from the
-             other system. -->
-        <record id="demo_log_32_site_own_group" model="hr.rfid.odoo.import.log">
-            <field name="run_id" ref="demo_import_run_v14"/>
-            <field name="phase">Phase 4b</field>
-            <field name="model">hr.rfid.site (own group)</field>
-            <field name="source_count">3</field>
-            <field name="imported_count">3</field>
-            <field name="status">done</field>
-            <field name="duration">0.18</field>
-        </record>
-
         <!-- Phase 7: the operator left cameras ticked, and the phase itself
              said no - the other system has no camera module at all. That is a
              different sentence from "left out", and the two live side by side
@@ -445,6 +431,19 @@
             <field name="linked_count">18</field>
             <field name="status">done</field>
             <field name="duration">0.86</field>
+        </record>
+
+        <!-- Phase 7d: a site gets its own access group back only when all doors
+             and the rights to them are here, so that nobody gets or loses a
+             door by it. -->
+        <record id="demo_log_32_site_own_group" model="hr.rfid.odoo.import.log">
+            <field name="run_id" ref="demo_import_run_v14"/>
+            <field name="phase">Phase 7d</field>
+            <field name="model">hr.rfid.site (own group)</field>
+            <field name="source_count">3</field>
+            <field name="imported_count">3</field>
+            <field name="status">done</field>
+            <field name="duration">0.18</field>
         </record>
 
         <!-- Phase 5: the history. No date was set, so the whole log came
@@ -846,5 +845,4 @@
             <field name="body"><![CDATA[<p>The transfer has finished, but 1 part(s) came across only in part. The list below says which.</p>]]></field>
         </record>
 
-    </data>
 </odoo>

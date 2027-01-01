@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-13 20:33+0000\n"
-"PO-Revision-Date: 2026-11-13 14:14\n"
+"PO-Revision-Date: 2026-12-31 18:07\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -341,6 +341,12 @@ msgstr ""
 #: code:addons/hr_rfid_hardware_import/models/hw_import_ctrl.py:0
 msgid "%(model)s SN:%(serial)s ID:%(address)s"
 msgstr "%(model)s SN:%(serial)s ID:%(address)s"
+
+#. module: hr_rfid_hardware_import
+#. odoo-python
+#: code:addons/hr_rfid_hardware_import/models/hw_import_module.py:0
+msgid "%(module)s: %(message)s"
+msgstr "%(module)s: %(message)s"
 
 #. module: hr_rfid_hardware_import
 #. odoo-python
@@ -2795,8 +2801,9 @@ msgstr "Модулът вече е регистриран"
 
 #. module: hr_rfid_hardware_import
 #: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_module__hw_version
-msgid "Module generation as it reports it (10.3, 50.1, 100.1)."
-msgstr "Поколение на модула, така както той го съобщава (10.3, 50.1, 100.1)."
+msgid "Module generation as it reports it (10.3, 50.1, 100.1, 100.2)."
+msgstr ""
+"Поколение на модула, както самият той го отчита (10.3, 50.1, 100.1, 100.2)."
 
 #. module: hr_rfid_hardware_import
 #. odoo-python
@@ -2996,6 +3003,11 @@ msgstr "Нито един контролер не съхранява тази к
 #: model_terms:ir.actions.act_window,help:hr_rfid_hardware_import.hw_import_run_action
 msgid "No hardware survey yet"
 msgstr "Все още няма хардуерно проучване"
+
+#. module: hr_rfid_hardware_import
+#: model:ir.model.fields,field_description:hr_rfid_hardware_import.field_hr_rfid_hw_import_module__waits_for_number
+msgid "No serial number yet"
+msgstr "Все още няма сериен номер"
 
 #. module: hr_rfid_hardware_import
 #: model:ir.model.fields.selection,name:hr_rfid_hardware_import.selection__hr_rfid_hw_import_name__status__unmatched
@@ -4623,6 +4635,17 @@ msgstr ""
 " изпратена отново."
 
 #. module: hr_rfid_hardware_import
+#: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_module__waits_for_number
+msgid ""
+"The module answered that its serial number is not issued yet, so it is left "
+"out of the import. It is ticked again when it says its number before the "
+"controllers of the survey are read."
+msgstr ""
+"Модулът отговори, че серийният му номер все още не е издаден, затова е "
+"пропуснат от импорта. Той се отмята отново, когато съобщи номера си преди "
+"прочитането на контролерите от описа."
+
+#. module: hr_rfid_hardware_import
 #. odoo-python
 #: code:addons/hr_rfid_hardware_import/wizards/hw_import_add_ip_wiz.py:0
 msgid ""
@@ -4670,7 +4693,7 @@ msgstr "Модулът на %(ip)s не съобщава сериен номер
 
 #. module: hr_rfid_hardware_import
 #. odoo-python
-#: code:addons/hr_rfid_hardware_import/models/hw_import_run.py:0
+#: code:addons/hr_rfid_hardware_import/models/hw_import_module.py:0
 msgid "The module at %(ip)s was set aside: %(reason)s"
 msgstr "Модулът на %(ip)s беше оставен настрана: %(reason)s"
 
@@ -5195,6 +5218,16 @@ msgstr "Графикът на тази фирма със същия номер."
 #. module: hr_rfid_hardware_import
 #. odoo-python
 #: code:addons/hr_rfid_hardware_import/models/hw_import_run.py:0
+msgid ""
+"This module got its serial number after the controllers of this survey were "
+"read. Start a new survey to import it."
+msgstr ""
+"Този модул е получил серийния си номер след прочитането на контролерите от "
+"този опис. Започнете нов опис, за да го импортирате."
+
+#. module: hr_rfid_hardware_import
+#. odoo-python
+#: code:addons/hr_rfid_hardware_import/models/hw_import_run.py:0
 msgid "This step is not available while the survey is in state '%(state)s'."
 msgstr ""
 "Тази стъпка не е достъпна, докато проучването е в състояние '%(state)s'."
@@ -5660,6 +5693,18 @@ msgid ""
 "it did not answer; check the address, the network and that the module is "
 "powered"
 msgstr "не отговори; проверете адреса, мрежата и дали модулът е захранен"
+
+#. module: hr_rfid_hardware_import
+#. odoo-python
+#: code:addons/hr_rfid_hardware_import/models/reader.py:0
+msgid ""
+"it is new and works only after it gets an administrator password; set the "
+"password on the module's own page, enter it on the module's row and check it"
+" again"
+msgstr ""
+"той е нов и работи едва след като получи администраторска парола; задайте "
+"паролата от собствената страница на модула, въведете я в реда на модула и го"
+" проверете отново"
 
 #. module: hr_rfid_hardware_import
 #. odoo-python

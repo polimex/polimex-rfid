@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- The warning that a camera does not take its plates. A type of its own, so
+         that a To-Do somebody planned on the camera is not taken for it. -->
+    <record id="mail_activity_plates_not_sent" model="mail.activity.type">
+        <field name="name">Plates Not Sent</field>
+        <field name="icon">fa-video-camera</field>
+        <field name="res_model">cctv.camera</field>
+        <field name="delay_count">0</field>
+    </record>
+</odoo>

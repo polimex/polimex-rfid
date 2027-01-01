@@ -110,6 +110,7 @@ Technical events from hardware:
 - Connection loss
 - Connection recovery
 - Hardware errors and warnings
+- A module that is not accepted: its key is another one, or it is switched off (archived). The same refusal stays on one row while the module keeps trying, and the count says how many times it was repeated
 
 ### Commands
 
@@ -245,22 +246,25 @@ Network modules that connect controllers to Odoo.
 3. Change security key (from 0000)
 4. Test connection
 
-**Approving a module with newer firmware:**
+If the module is set up but something is left to do on it, Odoo says so in a message that stays until you close it: another device is on the serial port for controllers, or the module wants another password for the commands. Write the same password for users admin and sdk on the page of the module and in "Module Password" on its form in Odoo, then press "Read controllers". A module behind NAT does not need this password.
 
-Such a module has a secure key of its own and works in real time after a person approves it once.
+**Approving a module for real time:**
+
+A module has a secure key of its own for the real-time connection and works in real time after a person approves it once.
 1. Add the module with its serial number
 2. In the list of modules choose the filter "Waiting for Approval" and open the module
 3. Open the page of the module itself and compare the serial number and the check code
 4. If they match, press "Approve"
 
-If the screen warns that a key or different keys came for this serial number and the module was not updated, reset or replaced, do not approve it: another device is using its number.
+If the screen warns that different keys came for this serial number and the module was not reset or replaced, do not approve it: another device is using its number.
 
 ### Module Discovery
 
 Automatic search in local network:
-1. Click "Scan"
-2. Wait for modules to appear
-3. Select and add desired ones
+1. Open "Module Discovery" from the Hardware Manager menu: it lists the modules on the network that are not in Odoo yet
+2. Remove the ones you do not want
+3. Choose what to do with the rest: "Add as Active and read all information" sets each module up for this Odoo and reads its controllers; "Add as Inactive only" writes it down and sends nothing to it
+4. Press "Process". A module that wants a password or does not answer is added too, and the screen says what to do with it
 
 ### Controllers
 

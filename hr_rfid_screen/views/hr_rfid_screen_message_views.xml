@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Neither the text nor the note stands here: the log is read by people
+         who are not to know what was written to whom. There is no form, so
+         that Odoo does not make one with every field. -->
+    <record id="hr_rfid_screen_message_view_list" model="ir.ui.view">
+        <field name="name">hr.rfid.screen.message.view.list</field>
+        <field name="model">hr.rfid.screen.message</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="create_date" string="When"/>
+                <field name="screen_id"/>
+                <field name="about"/>
+                <field name="state" string="Result" widget="badge" decoration-success="state == 'shown'" decoration-info="state in ('waiting', 'sent')" decoration-warning="state not in ('shown', 'waiting', 'sent')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_rfid_screen_message_view_kanban" model="ir.ui.view">
+        <field name="name">hr.rfid.screen.message.view.kanban</field>
+        <field name="model">hr.rfid.screen.message</field>
+        <field name="arch" type="xml">
+            <kanban create="0" edit="0" delete="0" group_create="0" can_open="0" class="o_kanban_mobile">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex align-items-baseline">
+                            <field name="screen_id" class="fw-bold me-2"/>
+                            <field name="state" class="ms-auto flex-shrink-0" widget="badge" decoration-success="state == 'shown'" decoration-info="state in ('waiting', 'sent')" decoration-warning="state not in ('shown', 'waiting', 'sent')"/>
+                        </div>
+                        <div class="d-flex text-muted">
+                            <field name="about"/>
+                            <field name="create_date" class="ms-auto"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="hr_rfid_screen_message_view_search" model="ir.ui.view">
+        <field name="name">hr.rfid.screen.message.view.search</field>
+        <field name="model">hr.rfid.screen.message</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="screen_id"/>
+                <filter name="shown" string="Shown" domain="[('state', '=', 'shown')]"/>
+                <filter name="not_shown" string="Not Shown" domain="[('ended_at', '!=', False), ('state', '!=', 'shown')]"/>
+                <separator/>
+                <filter name="refusal" string="Refused Card" domain="[('about', '=', 'refusal')]"/>
+                <filter name="note" string="Note for a Person" domain="[('about', '=', 'note')]"/>
+                <filter name="attendance" string="Attendance" domain="[('about', '=', 'attendance')]"/>
+                <separator/>
+                <filter name="create_date" string="When" date="create_date"/>
+                <group>
+                    <filter name="group_by_screen" string="Screen" context="{'group_by': 'screen_id'}"/>
+                    <filter name="group_by_about" string="About" context="{'group_by': 'about'}"/>
+                    <filter name="group_by_state" string="Result" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="hr_rfid_screen_message_action" model="ir.actions.act_window">
+        <field name="name">Shown on the Screen</field>
+        <field name="res_model">hr.rfid.screen.message</field>
+        <field name="path">rfid-screen-log</field>
+        <field name="view_mode">list,kanban</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing was sent to a screen yet</p>
+            <p>Each message Odoo sends to a screen next to a door is here for 30 days: when, on which screen, what it was about and whether it was shown.</p>
+        </field>
+    </record>
+</odoo>

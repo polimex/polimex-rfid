@@ -393,6 +393,34 @@ class TestAttendanceRows(PayrollExportCase):
         )
         self.assertAlmostEqual(mine[0]["worked_hours"], 8.0, places=2)
 
+    def test_the_mark_of_a_missed_day_is_no_arrival(self):
+        """The system writes one second at midnight for a day nobody came: no
+        row of its own, and no arrival at midnight on a day somebody did."""
+        for day in (FIRST_DAY, SECOND_DAY):
+            self.env["hr.attendance"].create(
+                {
+                    "employee_id": self.ivan.id,
+                    "check_in": at(day, 0),
+                    "check_out": at(day, 0, 0, 1),
+                    "in_mode": "technical",
+                    "out_mode": "technical",
+                }
+            )
+        self.env["hr.attendance"].create(
+            {
+                "employee_id": self.ivan.id,
+                "check_in": at(SECOND_DAY, 13, 0),
+                "check_out": at(SECOND_DAY, 17, 0),
+            }
+        )
+
+        rows = self.make_profile()._rows_attendance(FIRST_DAY, TODAY)
+
+        self.assertEqual(
+            [(row["day"], row["check_in"]) for row in rows],
+            [(SECOND_DAY, datetime.combine(SECOND_DAY, time(13, 0)))],
+        )
+
     def test_the_company_people_including_those_who_left(self):
         """A person who left yesterday still worked the days before; a person
         of another company is not the company's; a day not closed yet has an

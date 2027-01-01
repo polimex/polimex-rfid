@@ -31,6 +31,7 @@ from odoo.addons.hr_rfid.tests.barcode import (
     SERIAL,
     BarcodeCase,
 )
+from odoo.addons.hr_rfid.tests.ws_common import RealTimeModule
 
 UNKNOWN_CODE = "ZZ-NOT-A-CARD"
 # A receipt the module accepted itself: the 8 characters of the fiscal device,
@@ -740,8 +741,7 @@ class TestTheFirstStartOfASite(BarcodeCase):
         self.assertIn("No controllers", said["params"]["message"])
 
     def test_the_greeting_of_the_module_makes_the_door(self):
-        self.env["ir.config_parameter"].sudo().set_param("hr_rfid.ws_fw_secret", "")
-        self.module.action_ws_enable()
+        self.device = RealTimeModule.live(self.module)
         self._greet({"bc": {"r": [1], "cu": 1, "cv": 1, "p": [[0, 0, 0]] * 3, "fq": 1}})
 
         self._the_door_is_there([1])
@@ -755,8 +755,7 @@ class TestTheFirstStartOfASite(BarcodeCase):
 
     def test_a_greeting_without_a_barcode_reader_after_one_with(self):
         """The reader port was taken off while the module was not connected."""
-        self.env["ir.config_parameter"].sudo().set_param("hr_rfid.ws_fw_secret", "")
-        self.module.action_ws_enable()
+        self.device = RealTimeModule.live(self.module)
         self._greet({"bc": {"r": [1], "cu": 1, "cv": 1, "p": [[0, 0, 0]] * 3, "fq": 1}})
         self._greet({"evq": 1})
 
@@ -835,22 +834,11 @@ class TestTheFirstStartOfASite(BarcodeCase):
         )
 
     def _greet(self, cap, kind="hello"):
-        message = {
-            "v": 3,
-            "s": self.module.serial,
-            "k": self.module.sudo().key,
-            "t": kind,
-            "fw": "2.01",
-            "ctrl": [],
-            "cap": cap,
-        }
-        with patch.object(type(self.env["bus.bus"]), "_sendone"):
-            self.env["ir.websocket"]._serve_ir_websocket("hr_rfid", message)
+        self.device.say(kind, fw="2.01", ctrl=[], cap=cap)
 
     def test_a_module_without_a_barcode_reader_gets_none(self):
         """NEGATIVE."""
-        self.env["ir.config_parameter"].sudo().set_param("hr_rfid.ws_fw_secret", "")
-        self.module.action_ws_enable()
+        self.device = RealTimeModule.live(self.module)
         self._greet({"evq": 1})
 
         self.assertFalse(self.module.barcode_reader_ids)
@@ -1335,17 +1323,17 @@ class TestOldRecordsAreCleanedUp(BarcodeCase):
             )
             self.assertEqual(self.SystemEvent.search_count(of_module), kept)
 
-    def test_a_company_that_keeps_nothing_keeps_no_requests_either(self):
+    def test_a_company_with_no_number_of_days_keeps_all_requests(self):
         self.company.event_lifetime = 0
         self._scans([self._kept("NOTHING", 2, 900)])
         self.Exchange.search([]).received_at = fields.Datetime.now() - timedelta(
-            minutes=5
+            days=4000
         )
 
         self.Exchange._gc_barcode_exchanges()
 
-        self.assertFalse(
-            self.Exchange.search_count([("webstack_id", "=", self.module.id)])
+        self.assertEqual(
+            self.Exchange.search_count([("webstack_id", "=", self.module.id)]), 1
         )
 
     def test_the_requests_of_a_module_of_no_company_go_too(self):

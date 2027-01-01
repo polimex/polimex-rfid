@@ -2,7 +2,7 @@
 id: hr_rfid_vertical_elections
 title: RFID Elections
 module: hr_rfid_vertical_elections
-module_version: 19.0.1.8.6
+module_version: 19.0.1.8.10
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: HR RFID Vertical Elections
-last_updated: '2026-12-22'
-source_digest: sha256:151ed0a7d13dcb33ad4bbda392351eea079abf33c3a14c4cbe9a6438900ecb17
+last_updated: '2027-01-01'
+source_digest: sha256:52779af98439a0f52e25a1c9c26ea760ad866033b47c69fb6873678504b187ae
 depends:
 - hr_rfid
 - bus
@@ -22,6 +22,7 @@ entities:
   related:
   - hr.rfid.event.user
   - hr.rfid.workcode
+  - ir.http
   - onboarding.onboarding
   - onboarding.onboarding.step
   - voting.vote
@@ -31,10 +32,10 @@ entities:
 keywords:
 - elections
 - event
+- http
 - onboarding
 - rfid
 - session
-- step
 - user
 - vertical
 - voting
@@ -46,20 +47,20 @@ installable: true
 application: true
 auto_install: false
 counts:
-  models: 9
+  models: 10
   views: 14
-  access_rules: 5
-  record_rules: 2
+  access_rules: 11
+  record_rules: 5
   crons: 0
   images: 2
 images:
 - path: static/description/icon.png
-  sha256: sha256:6202c26e4d51f1810eea610ce879ad761ff0ed801f39a3d74b446f41f6bc4a1c
+  sha256: sha256:ec28ab51ee368d72e0ac18b8d968e2c29031e7dfc85b2b118d57a98823b87cda
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
 - path: static/description/icon.svg
-  sha256: sha256:5866ebc806dfb47cde3f3712d71ec80b71694a95324560b57096d7f7e1303c10
+  sha256: sha256:720e37391c79499d9aa2a0f9512e9030fc84dae14360cfde868a53ca49afa942
   alt: Icon
   caption_generated_by: noop
   caption_prompt_version: v1
@@ -71,7 +72,7 @@ chunking:
 ---
 
 
-# RFID Elections - `hr_rfid_vertical_elections` v19.0.1.8.6
+# RFID Elections - `hr_rfid_vertical_elections` v19.0.1.8.10
 
 HR RFID Vertical Elections
 
@@ -83,7 +84,7 @@ HR RFID Vertical Elections
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_vertical_elections`
-- **Version**: `19.0.1.8.6`
+- **Version**: `19.0.1.8.10`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -96,241 +97,71 @@ Technical overview - module identity, license, dependencies and entry points. Th
 
 #### RFID Elections
 
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![Version](https://img.shields.io/badge/Version-18.0.1.0.0-green.svg)](https://apps.odoo.com)
+Open voting with cards at RFID terminals, with the result on a screen in the hall.
 
-Electronic voting system using RFID cards for secure, transparent elections.
+##### What it is for
 
-##### 🎯 Overview
+A board, a council or a general meeting votes on one question at a time. Every
+participant taps a card on a terminal and answers **Yes**, **No** or **Abstain**.
+The screen in the hall shows the name of the session, the time that has passed and
+the votes as they come, and the outcome when the time is over.
 
-RFID Elections transforms traditional voting into a modern, secure electronic process using RFID technology. Perfect for corporate elections, board meetings, shareholder voting, and any scenario requiring authenticated, auditable voting with real-time results.
+The voting is **not secret**: each vote keeps who cast it, how and when.
 
-##### ✨ Key Features
+##### What it does
 
-###### Voting System
-- **RFID Authentication**: Secure voter identification
-- **Secret Ballot**: Anonymous voting options
-- **Real-time Results**: Instant vote counting
-- **Multiple Sessions**: Concurrent voting sessions
+- Counts one vote for each participant in a session. When the same person votes
+  again, the first vote stands; the passage itself is still recorded.
+- Takes the vote of a participant with any of their cards, also one given to them as
+  an employee.
+- Accepts a vote only from the participants of the group, only at its terminals
+  and only after the session was opened.
+- Shows the outcome: **Yes** when there are more votes for than against, **No**
+  otherwise (also when they are equal), **No votes cast** when nobody voted.
+- Prints the result of a session.
+- Repeats a voting: the new session is linked with the one it replaces.
 
-###### Election Management
-- **Session Control**: Start/stop voting periods
-- **Participant Management**: Voter registration and validation
-- **Voting Items**: Multiple questions per session
-- **Result Display**: Live results on displays
+It does not weigh votes, does not track a quorum, does not let one person vote for
+another, and does not offer more answers than the three above.
 
-###### Security Features
-- **One Person, One Vote**: Duplicate prevention
-- **Audit Trail**: Complete voting history
-- **Encrypted Storage**: Secure vote recording
-- **Access Control**: Role-based permissions
+##### What you need
 
-###### Display System
-- **Public Displays**: Real-time result boards
-- **Vote Progress**: Live participation rates
-- **Winner Announcement**: Automatic determination
-- **Multi-screen Support**: Distributed displays
+- The module **HR RFID** with a controller whose readers have a keypad: the answer
+  is the work code entered with the card.
+- A screen with a web browser, for the hall. Optional.
 
-##### 📋 Requirements
+##### Setting it up
 
-- Odoo 18.0+
-- hr_rfid module
-- RFID readers at voting stations
-- Display screens (optional)
+1. In **Work codes** of HR RFID (under Access Control) create the three answers and choose for each
+   its action: *Vote Yes*, *Vote No* or *Vote Abstain*.
+2. **RFID Voting / Groups**: create the group, add who may vote and the terminals
+   (doors) they vote at. The participants need cards that work there.
+3. **RFID Voting / Displays**: create a display. Choose its colours and the text it
+   shows while nobody votes, then press **Open display** on the computer of the
+   screen, or open its address there. The address needs no login; **Generate a new
+   URL** replaces it when somebody else has learned it.
+4. **RFID Voting / Items**: describe what will be voted for.
 
-###### Dependencies
-```python
-'depends': ['hr_rfid', 'website']
-```
+The rights are given in the settings of the user, under the voting. An **operator**
+prepares, opens and closes the sessions and sees the votes. A **manager** also sets
+up the displays, the groups and the items, and may delete sessions.
 
-##### 🛠️ Installation
+The screen speaks the language of the user who created the display.
 
-1. Install hr_rfid module first
+##### Using it
 
-2. Install the elections module:
-```bash
-./odoo-bin -d your_database -i hr_rfid_vertical_elections
-```
+1. **RFID Voting / Sessions**: create a session with its date, group, display and
+   question. The screen shows the sessions planned for the day. *Voting Time* and *Vote Results Time* are in seconds.
+2. Open the session. The screen starts to count the time.
+3. The participants tap their cards and enter their answers.
+4. The screen closes the session when the time is over. Without a screen close it
+   with the button.
+5. The votes are behind the button in the session and in **RFID Voting / Votes**.
 
-3. Configure voting stations and displays
-
-##### 🔧 Configuration
-
-###### Voting Station Setup
-
-1. **RFID Readers**
-   - Assign readers as voting stations
-   - Configure workcode for voting
-   - Set station location/name
-
-2. **Display Screens**
-   - Create display records
-   - Generate display URLs
-   - Configure refresh rates
-   - Set display layouts
-
-###### Election Configuration
-
-1. **Create Session**
-   - Name and description
-   - Start/end times
-   - Voting rules (secret/public)
-   - Participant list
-
-2. **Add Voting Items**
-   - Question text
-   - Answer options
-   - Vote type (yes/no, multiple choice)
-   - Required majority
-
-3. **Register Participants**
-   - Import from employees
-   - Add external participants
-   - Assign RFID cards
-   - Set voting rights
-
-##### 📖 Usage
-
-###### Running an Election
-
-1. **Preparation**
-   - Create voting session
-   - Add all voting items
-   - Register participants
-   - Test voting stations
-
-2. **Start Voting**
-   - Activate session
-   - Open voting stations
-   - Monitor participation
-   - Display live results
-
-3. **Voting Process**
-   - Participant scans RFID card
-   - System validates eligibility
-   - Shows voting items
-   - Records vote securely
-
-4. **End Session**
-   - Close voting
-   - Finalize results
-   - Generate reports
-   - Archive session
-
-###### Voter Experience
-
-1. **Approach Station**
-   - Scan RFID card
-   - Wait for validation
-   - See welcome message
-
-2. **Cast Votes**
-   - View each item
-   - Select choice
-   - Confirm vote
-   - See confirmation
-
-3. **Completion**
-   - Vote recorded message
-   - Thank you screen
-   - Automatic logout
-
-##### 📊 Result Management
-
-###### Real-time Display
-```
-Current Voting Session: Board Elections 2024
-
-Item 1: Approve Annual Budget
-Yes: 145 (72.5%)  [████████████████░░░░]
-No:   55 (27.5%)  [█████░░░░░░░░░░░░░░░]
-Participation: 200/250 (80%)
-
-Item 2: Elect Board Chairman
-John Doe:    89 (44.5%)  [████████░░░░░░░░]
-Jane Smith:  76 (38.0%)  [███████░░░░░░░░░]
-Bob Wilson:  35 (17.5%)  [███░░░░░░░░░░░░░]
-```
-
-###### Reports Available
-- Detailed results by item
-- Participation statistics
-- Timeline of votes
-- Audit trail report
-
-##### 🖥️ Display System
-
-###### Display Types
-
-1. **Result Board**
-   - Live vote counts
-   - Percentage bars
-   - Winner indication
-   - Auto-refresh
-
-2. **Participation Monitor**
-   - Total voters
-   - Votes cast
-   - Remaining voters
-   - Time remaining
-
-3. **Winner Announcement**
-   - Final results
-   - Winner declaration
-   - Official stamp
-   - QR code verification
-
-###### Display URLs
-```
-#### Main results display
-https://your-odoo.com/voting/display/main
-
-#### Participation monitor
-https://your-odoo.com/voting/display/participation
-
-#### Mobile-friendly view
-https://your-odoo.com/voting/display/mobile
-```
-
-##### 🔒 Security & Compliance
-
-###### Security Measures
-- **Encrypted Votes**: AES-256 encryption
-- **Tamper Detection**: Hash verification
-- **Access Logs**: Complete audit trail
-- **Time Stamps**: Blockchain-ready
-
-###### Compliance Features
-- **Anonymous Voting**: When required
-- **Proxy Voting**: Delegation support
-- **Quorum Tracking**: Minimum participation
-- **Legal Reports**: Compliance documentation
-
-##### 🔌 API Integration
-
-###### External Integration
-```python
-#### Webhook for vote cast
-@http.route('/voting/webhook/vote', type='json', auth='public')
-def vote_webhook(self, session_id, vote_data):
-    # Process external vote
-    # Validate and record
-    return {'status': 'recorded', 'id': vote_id}
-```
-
-###### Result Export
-```python
-#### Export results via API
-@http.route('/voting/api/results/<int:session_id>', 
-            type='json', auth='api_key')
-def get_results(self, session_id):
-    session = request.env['voting.session'].browse(session_id)
-    return {
-        'session': session.name,
-        'items': session.get_results_json(),
-        'participation': session.participation_rate,
-    }
-```
+A session that is closed without a single vote goes back to draft and can be
+opened again. Only one session can be open on a display at a time. When two are open
+for the same people at the same terminal, on two displays, a vote goes to the one
+opened last; better hold them one after the other.
 
 ##### The setup checklist
 
@@ -343,80 +174,25 @@ mark by hand.
 Close it with the **X** (you are asked to confirm) and it is gone for good for
 everybody in the company. It has no effect on anything else.
 
-##### 🐛 Troubleshooting
+##### Several companies
 
-###### Common Issues
+The displays, voting items, participants, voting sessions and votes of a company
+are seen and changed only by users of that company. A vote belongs to the company
+of its session. A record without a company is shared by all of them.
 
-1. **Card not recognized**
-   - Check participant registration
-   - Verify card is active
-   - Test reader connection
+##### When something is not right
 
-2. **Vote not recording**
-   - Check session is active
-   - Verify voting rights
-   - Review error logs
+- **The card opens nothing and no vote comes**: the card has no access to the
+  terminal, or the controller is not connected. See the events in HR RFID.
+- **The passage is there, the vote is not**: the person is not in the group, the
+  terminal is not in it, the session was not open yet, the work code has no voting
+  action, the session has nothing to vote for, or the person has voted already.
+- **The screen says that the page is not found**: its address was replaced. Open it
+  again from the display.
 
-3. **Display not updating**
-   - Check network connection
-   - Verify display URL
-   - Clear browser cache
+##### License
 
-###### Debug Mode
-```python
-#### Enable debug logging
-voting_debug = True
-log_all_votes = True
-```
-
-##### ⚙️ Advanced Features
-
-###### Weighted Voting
-```python
-#### Shareholders with different weights
-participant.vote_weight = shares_owned
-```
-
-###### Delegation/Proxy
-```python
-#### Allow vote delegation
-participant.delegate_to = proxy_participant
-```
-
-###### Multi-round Voting
-- Elimination rounds
-- Runoff elections
-- Ranked choice voting
-
-##### 🤝 Contributing
-
-We welcome contributions:
-1. Fork repository
-2. Add voting features
-3. Test with mock elections
-4. Submit pull request
-
-##### 📄 License
-
-Licensed under AGPL-3.0. See [LICENSE](../LICENSE) for details.
-
-##### 👥 Credits
-
-###### Authors
-- Polimex Dev Team
-
-###### Maintainer
-- [Polimex](https://polimex.co)
-
-##### 🌐 Links
-
-- [Documentation](https://polimex.co/docs/rfid-elections)
-- [Demo Video](https://polimex.co/videos/rfid-voting)
-- [Odoo Apps Store](https://apps.odoo.com/apps/modules/18.0/hr_rfid_vertical_elections/)
-
----
-
-For more information, visit [polimex.co](https://polimex.co)
+AGPL-3. Author and maintainer: Polimex Dev Team, https://polimex.co
 
 
 ## Installation & Configuration <a id='install'></a>
@@ -439,11 +215,10 @@ Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:6`.  Model.  Inh
 #### Notable methods
 
 - **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
-  - super-split (super `create`): pre=- · post=`log_info`
-  - effects: `log_info`
-  - touches: `voting.session`, `voting.vote`
+  - calls `super() `create``
+  - touches: `voting.vote`
 - **`re_vote_event(self)`** - decorators: -
-  - touches: `voting.session`, `voting.vote`
+  - Count a passage that was recorded before it could be a vote.
 
 ### `hr.rfid.workcode` <a id='model-hr-rfid-workcode'></a>
 Python class `HrRfidWorkcode` in `models/hr_rfid_workcode.py:6`.  Model.  Inherits: `hr.rfid.workcode`.
@@ -453,6 +228,9 @@ Python class `HrRfidWorkcode` in `models/hr_rfid_workcode.py:6`.  Model.  Inheri
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `user_action` | Selection | User Action |  | ✓ |  |
+
+### `ir.http` <a id='model-ir-http'></a>
+Python class `IrHttp` in `models/ir_http.py:6`.  AbstractModel.  Inherits: `ir.http`.
 
 ### `onboarding.onboarding` <a id='model-onboarding-onboarding'></a>
 Python class `OnboardingOnboarding` in `models/onboarding_onboarding.py:4`.  Model.  Inherits: `onboarding.onboarding`.
@@ -502,7 +280,7 @@ Python class `VotingDisplay` in `models/voting_display.py:8`.  Model.  Inherits:
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `name` | Char | Name of the voting Display | ✓ | ✓ | Internal name of the kiosk display (e.g. 'Main Hall Kiosk', 'Board Room Tablet'). Not shown publicly — the kiosk page uses the session title instead. |
+| `name` | Char | Name of the voting Display | ✓ | ✓ | Internal name of the kiosk display (e.g. 'Main Hall Kiosk', 'Board Room Tablet'). Shown at the side of the screen in the hall. |
 | `description` | Html | Announcements |  | ✓ | HTML content shown on the kiosk while no session is open. Use it for rules, opening hours, or a welcome message. |
 | `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns the display. Displays are isolated per company. |
 | `voting_session_ids` | One2many → \`voting.session\` | Voting Display |  | ✓ | Sessions that have been hosted on this display. Used by the Sessions smart button on the form. |
@@ -516,6 +294,8 @@ Python class `VotingDisplay` in `models/voting_display.py:8`.  Model.  Inherits:
 
 #### Notable methods
 
+- **`write(self, vals)`** - decorators: -
+  - calls `super() `write``
 - **`regenerate_display_key(self)`** - decorators: -
   - effects: `write`
 - **`_compute_voting_sessions_count(self)`** - decorators: `@api.depends`
@@ -559,7 +339,7 @@ Python class `VotingSession` in `models/voting_session.py:8`.  Model.  Inherits:
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
 | `name` | Char | Name of the voting Session | ✓ | ✓ | Public title of the session shown on the kiosk header and in audit reports (e.g. '2026 Annual General Meeting'). |
-| `description` | Text | Description |  | ✓ | Optional long-form description of the session shown on the kiosk between voting items. |
+| `description` | Text | Description |  | ✓ | Optional notes about the session. Printed in the report with the result, not shown on the screen in the hall. |
 | `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns the session. Sessions are isolated per company; users only see sessions of their allowed companies. |
 | `planned_date` | Date | Planned Vote Date | ✓ | ✓ | Calendar date the session is planned for. Used by filters and the calendar view; the actual start/end timestamps below are filled in when the session opens. |
 | `start_datetime` | Datetime | Start Datetime |  | ✓ | Timestamp the session was actually opened. Set automatically when an admin clicks Open Session. |
@@ -568,16 +348,16 @@ Python class `VotingSession` in `models/voting_session.py:8`.  Model.  Inherits:
 | `new_session_id` | Many2one → \`voting.session\` | New Session |  | ✓ | If this session was re-voted, this is the replacement session that carries the new ballots. Set automatically by the Re-Vote button. |
 | `old_session_id` | Many2one → \`voting.session\` | Old Session |  | ✓ | If this session is itself a re-vote, this links back to the original session whose results were superseded. |
 | `participant_group_id` | Many2one → \`voting.participants\` | Participant Group | ✓ | ✓ | The participants list defining who can vote in this session. The same group can be reused across multiple sessions. |
-| `item_ids` | Many2many → \`voting.item\` | Voting Items | ✓ | ✓ | One or more questions presented to voters in this session. Items are shown sequentially on the kiosk; each voter casts one ballot per item. |
+| `item_ids` | Many2many → \`voting.item\` | Voting Items | ✓ | ✓ | What is voted for in this session. The votes are counted for the first one of the list; for another question create another session. |
 | `display_id` | Many2one → \`voting.display\` | Display | ✓ | ✓ | The kiosk display that hosts this session. Only one session at a time may be Open for a given display — the framework enforces this on save. |
 | `voting_time` | Integer | Voting Time |  | ✓ | Time in seconds for voting |
 | `vote_results_time` | Integer | Vote Results Time |  | ✓ | Time in seconds for showing the vote results |
-| `vote_ids` | One2many → \`voting.vote\` | Votes |  | ✓ | Individual ballots cast in this session. Each row links a participant (or anonymous slot) to the voting item and their answer. |
+| `vote_ids` | One2many → \`voting.vote\` | Votes |  | ✓ | The votes cast in this session: who voted, for what and how. The voting is not secret. |
 | `vote_yes` | Integer | Yes |  | - | Live count of Yes ballots in this session. |
 | `vote_no` | Integer | No |  | - | Live count of No ballots in this session. |
 | `vote_abstain` | Integer | Abstain |  | - | Live count of Abstain ballots in this session. |
 | `vote_total` | Integer | All Votes |  | - | Total number of ballots cast in this session (Yes + No + Abstain). |
-| `final_vote` | Selection | Final Vote |  | - | Aggregate outcome computed from the running tally. Yes if Yes > No; No otherwise; No Vote if no ballots were cast. |
+| `final_vote` | Selection | Final Vote |  | - | Aggregate outcome computed from the running tally. Yes if Yes > No; No otherwise; No votes cast if nobody voted. |
 
 #### Notable methods
 
@@ -597,6 +377,8 @@ Python class `VotingSession` in `models/voting_session.py:8`.  Model.  Inherits:
   - effects: `write`
 - **`write(self, vals)`** - decorators: -
   - calls `super() `write``
+- **`unlink(self)`** - decorators: -
+  - calls `super() `unlink``
 - **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
   - calls `super() `create``
 
@@ -613,22 +395,22 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 ### Public helpers
 
-- **`VoteController.voting_main(self, short_code)`** (`@http.route`) - `controllers/voting.py:16`
-  - effects: `sudo`
+- **`VoteController.voting_main(self, short_code)`** (`@http.route`) - `controllers/voting.py:17`
+  - effects: `sudo`, `with_context`
   - touches: `voting.display`
-- **`VoteController.display_background_image(self, access_token)`** (`@http.route`) - `controllers/voting.py:23`
+- **`VoteController.display_background_image(self, access_token)`** (`@http.route`) - `controllers/voting.py:30`
   - touches: `ir.binary`
-- **`VoteController.get_existing_sessions(self, access_token)`** (`@http.route`) - `controllers/voting.py:31`
-  - effects: `sudo`
+- **`VoteController.get_existing_sessions(self, access_token)`** (`@http.route`) - `controllers/voting.py:38`
+  - effects: `sudo`, `with_context`
   - touches: `voting.session`
-- **`VoteController.session_close(self, access_token, session_id, **kwargs)`** (`@http.route`) - `controllers/voting.py:43`
+- **`VoteController.session_close(self, access_token, session_id, **kwargs)`** (`@http.route`) - `controllers/voting.py:51`
   - effects: `message_post`
 
 ### Private helpers
 
-- **`VoteController._fetch_sessions(self, display_id, access_token)`** - `controllers/voting.py:61`
+- **`VoteController._fetch_sessions(self, display_id, access_token)`** - `controllers/voting.py:69`
   - Return the sudo-ed booking if it takes place in the room corresponding to the given access token
-- **`VoteController._fetch_display_from_access_token(self, access_token)`** - `controllers/voting.py:71`
+- **`VoteController._fetch_display_from_access_token(self, access_token)`** - `controllers/voting.py:79`
   - Return the sudo-ed record of the display corresponding to the given access token
   - effects: `sudo`
   - touches: `voting.display`
@@ -661,7 +443,7 @@ List of `ir.ui.view` records created or extended by this module.
 Who can do what. Answer access-related questions from this section.
 
 
-**Groups defined**: `group_operator`, `group_manager`, `group_room_manager`
+**Groups defined**: `group_operator`, `group_manager`
 
 
 ### Access rights (ir.model.access; v20: ir.access rows with a group)
@@ -679,11 +461,26 @@ Who can do what. Answer access-related questions from this section.
 
 | `hr_rfid_vertical_elections.access_voting_display` | `hr_rfid_vertical_elections.model_voting_display` | `hr_rfid_vertical_elections.group_manager` | ✓ | ✓ | ✓ | ✓ |
 
+| `hr_rfid_vertical_elections.access_voting_item_operator` | `hr_rfid_vertical_elections.model_voting_item` | `hr_rfid_vertical_elections.group_operator` | ✓ |  |  |  |
+
+| `hr_rfid_vertical_elections.access_voting_participants_operator` | `hr_rfid_vertical_elections.model_voting_participants` | `hr_rfid_vertical_elections.group_operator` | ✓ |  |  |  |
+
+| `hr_rfid_vertical_elections.access_voting_session_operator` | `hr_rfid_vertical_elections.model_voting_session` | `hr_rfid_vertical_elections.group_operator` | ✓ | ✓ | ✓ |  |
+
+| `hr_rfid_vertical_elections.access_voting_vote_operator` | `hr_rfid_vertical_elections.model_voting_vote` | `hr_rfid_vertical_elections.group_operator` | ✓ |  |  |  |
+
+| `hr_rfid_vertical_elections.access_voting_display_operator` | `hr_rfid_vertical_elections.model_voting_display` | `hr_rfid_vertical_elections.group_operator` | ✓ |  |  |  |
+
+| `hr_rfid_vertical_elections.access_door_operator` | `hr_rfid.model_hr_rfid_door` | `hr_rfid_vertical_elections.group_operator` | ✓ |  |  |  |
+
 
 ### Record rules (ir.rule)
 
-- **`room_room_comp_rule`** on `model_room_room` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
-- **`room_office_comp_rule`** on `model_room_office` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
+- **`voting_display_multi_company_rule`** on `model_voting_display` - perms=`RWCD`, groups=`global`, domain=`['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]`
+- **`voting_item_multi_company_rule`** on `model_voting_item` - perms=`RWCD`, groups=`global`, domain=`['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]`
+- **`voting_participants_multi_company_rule`** on `model_voting_participants` - perms=`RWCD`, groups=`global`, domain=`['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]`
+- **`voting_session_multi_company_rule`** on `model_voting_session` - perms=`RWCD`, groups=`global`, domain=`['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]`
+- **`voting_vote_multi_company_rule`** on `model_voting_vote` - perms=`RWCD`, groups=`global`, domain=`['|', ('voting_session_id.company_id', '=', False), ('voting_session_id.company_id', 'in', company_ids)]`
 
 
 ## Data & Automation <a id='data'></a>
@@ -712,7 +509,7 @@ Frontend files shipped by this module, by kind.
 **OWL components**: `DisplayTime`, `DisplayView`, `SessionRemainingTime`, `SessionVoteResult`
 
 
-**JS files** (5): `static/src/display/display_time.js`, `static/src/display/display_view/display_view.js`, `static/src/display/session_remaining_time.js`, `static/src/display/session_vote_result.js`, `static/src/display/useInterval.js`
+**JS files** (6): `static/src/display/display_time.js`, `static/src/display/display_view/display_view.js`, `static/src/display/final_vote.js`, `static/src/display/session_remaining_time.js`, `static/src/display/session_vote_result.js`, `static/src/display/useInterval.js`
 
 
 **SCSS files** (3): `static/src/display/bootstrap_overridden.scss`, `static/src/display/main.scss`, `static/src/display/primary_variables.scss`
@@ -727,7 +524,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `hr_rfid_vertical_elections.assets_display`, `web.assets_unit_tests` (tests only), `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (6): `static/tests/display_time.test.js`, `static/tests/display_view.test.js`, `static/tests/session_remaining_time.test.js`, `static/tests/session_vote_result.test.js`, `static/tests/tours/create_display_tour.js`, `static/tests/tours/session_lifecycle_tour.js`
+**Other static JS/SCSS loaded by these bundles** (7): `static/tests/display_time.test.js`, `static/tests/display_view.test.js`, `static/tests/session_remaining_time.test.js`, `static/tests/session_vote_result.test.js`, `static/tests/tours/create_display_tour.js`, `static/tests/tours/session_lifecycle_tour.js`, `static/tests/tours/votes_of_today_tour.js`
 
 
 
@@ -789,14 +586,6 @@ before delegating to core, and `action_close_panel_voting_setup` is the close ac
 onboarding record. Nothing here has to know how the banner is drawn.
 Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
-### From `code_comments` (1)
-
-#### TODO: Need separation between sessions with votes and without votes
-
-**TODO** in `models/voting_session.py:237`
-
-> Need separation between sessions with votes and without votes
-
 ### From `git_log` (8)
 
 #### Fix: fix(demo): showcase demo files must be noupdate=1 - production -u ...
@@ -835,6 +624,6 @@ Commit `6e49a3ef0c` (2024-09-09): fix license
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_vertical_elections`
-- Source digest: `sha256:151ed0a7d13dcb33ad4bbda392351eea079abf33c3a14c4cbe9a6438900ecb17`
-- Generated at: `2026-12-22T20:09:51+00:00`
+- Source digest: `sha256:52779af98439a0f52e25a1c9c26ea760ad866033b47c69fb6873678504b187ae`
+- Generated at: `2027-01-01T17:34:25+00:00`
 - Generator: `polimex_module_knowledge`

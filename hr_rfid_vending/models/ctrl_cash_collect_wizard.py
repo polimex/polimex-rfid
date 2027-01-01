@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-from odoo import api, fields, models, exceptions, _
+from odoo import api, exceptions, fields, models
+from odoo.tools import format_amount
 
 
 class CashCollectLog(models.Model):
@@ -16,9 +17,9 @@ class CashCollectLog(models.Model):
     currency_id = fields.Many2one(
         "res.currency",
         string="Currency",
-        readonly=True,
-        default=lambda self: self.env.user.company_id.currency_id,
-        help="Currency used to record the collected amount — taken from the company default and shown for context only.",
+        compute="_compute_currency_id",
+        store=True,
+        help="Currency of the company the machine belonged to when the cash was collected.",
     )
     value = fields.Monetary(
         string='Amount Collected',
@@ -27,12 +28,19 @@ class CashCollectLog(models.Model):
 • Physical cash: Real money removed from machine's cash storage
 • Tracking: Logged for audit trail and cash management
 • Machine update: Reduces the machine's cash_contained amount
-• Currency: Uses company's default currency
+• Currency: Uses the currency of the machine's company
         
 Record the actual amount of cash physically removed from the machine.""",
         readonly=True,
         required=True,
     )
+
+    # Not on the company: money already collected stays in the currency it was
+    # collected in when the company changes its own.
+    @api.depends('controller_id')
+    def _compute_currency_id(self):
+        for log in self:
+            log.currency_id = log.controller_id._vending_currency()
 
 class CashCollectWiz(models.TransientModel):
     _name = 'hr.rfid.ctrl.cash.wiz'
@@ -64,8 +72,8 @@ Select all machines from which you are physically collecting cash."""
         "res.currency",
         string="Currency",
         readonly=True,
-        default=lambda self: self.env.user.company_id.currency_id,
-        help="Currency used to record the collected amount — taken from the company default and shown for context only.",
+        default=lambda self: self._default_ctrl()[:1]._vending_company().currency_id,
+        help="Currency of the company the machine belongs to.",
     )
     value = fields.Monetary(
         string='Collection Amount',
@@ -83,17 +91,24 @@ Enter the amount you are physically removing from the machines.""",
 
     def collect(self):
         for e in self.controller_ids:
-            if e.cash_contained < self.value:
-                raise exceptions.ValidationError(
-                        "The collected cash is more then amount in machine. Check detail and try again."
-                    )
+            currency = e._vending_currency()
+            # Compared in whole cents: the sum of the sales is 0.7999... where
+            # 0.80 are in the machine.
+            if currency.compare_amounts(e.cash_contained, self.value) < 0:
+                raise exceptions.ValidationError(self.env._(
+                    "The collected cash is more than the amount in the machine, %(amount)s. "
+                    "Enter that amount or less.",
+                    amount=format_amount(self.env, e.cash_contained, currency),
+                ))
 
             e.message_post(
-                body=_('Manual cash collect amount: %f %s') %
-                     (self.currency_id.round(self.value), self.currency_id.name)
+                body=self.env._(
+                    "Cash collected by hand: %(amount)s",
+                    amount=format_amount(self.env, self.value, currency),
+                )
             )
             self.env['hr.rfid.ctrl.cash.log'].create({
               'controller_id': e.id,
               'value': self.value
             })
-            e.cash_contained -= self.value
+            e.cash_contained = currency.round(e.cash_contained - self.value)

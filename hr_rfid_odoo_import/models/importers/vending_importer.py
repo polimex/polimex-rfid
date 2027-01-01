@@ -4,7 +4,9 @@ import time
 
 from odoo import _
 from odoo.exceptions import UserError
-from .base_importer import BaseImporter, IMPORT_CONTEXT
+from odoo.tools import SQL
+
+from .base_importer import NAMED_PEOPLE
 from .event_importer import events_from_domain
 from .phase import PhaseImporter
 
@@ -23,14 +25,60 @@ EMPLOYEE_VENDING_FIELDS = [
     'hr_rfid_vending_balance', 'hr_rfid_vending_auto_refill',
     'hr_rfid_vending_refill_amount', 'hr_rfid_vending_refill_type',
     'hr_rfid_vending_refill_max', 'hr_rfid_vending_negative_balance',
-    'hr_rfid_vending_daily_limit', 'hr_rfid_vending_recharge_balance',
+    'hr_rfid_vending_daily_limit', 'daily_limit_type',
+    'hr_rfid_vending_recharge_balance',
 ]
+
+#: The money among them. The rest are the rules the person spends it by.
+EMPLOYEE_VENDING_BALANCE = 'hr_rfid_vending_balance'
+EMPLOYEE_VENDING_PRIVATE = 'hr_rfid_vending_recharge_balance'
+EMPLOYEE_VENDING_MONEY = (EMPLOYEE_VENDING_BALANCE, EMPLOYEE_VENDING_PRIVATE)
+
+#: The rules a transfer has not always brought. One that remembers the others
+#: and not these was made by a version that did not know them.
+EMPLOYEE_VENDING_BROUGHT_LATER = ('daily_limit_type',)
+
+#: The protocol line of the step that brings them. Earlier transfers are asked
+#: by it whether they brought any.
+EMPLOYEE_VENDING_LINE = 'hr.employee (vending fields)'
+
+#: What a transfer remembers of it (BaseImporter.brought): {field: value} of
+#: every person, None for somebody who arrived and whose vending has not come.
+VENDING_BROUGHT = 'vending'
 
 #: What a refill RUN is: when it happened and how much money it moved. The
 #: total is REQUIRED on the record, and the step used to ask for 'amount' and
 #: 'period' - names in neither version - so every run was refused by the
 #: database and every balance entry pointing at one lost its link.
 AUTO_REFILL_OPTIONAL_FIELDS = ['auto_refill_total', 'create_date']
+
+
+HISTORY = 'hr.rfid.vending.balance.history'
+
+#: What a line of the history is, besides whose it is.
+HISTORY_FIELDS = (
+    'balance_change', 'balance_result', 'vending_event_id', 'auto_refill_id',
+    'item_id', 'department_id', 'person_responsible', 'create_date')
+
+#: Whose money a line of the history moved. Kept since the personal money of an
+#: employee is told apart; an older system has none of the three.
+HISTORY_PARTS = (
+    'recharge_balance_change', 'recharge_balance_result', 'balance_parts_known')
+
+#: What a line of the history points at.
+HISTORY_LINKS = {
+    'vending_event_id': 'hr.rfid.vending.event',
+    'auto_refill_id': 'hr.rfid.vending.auto.refill',
+    'item_id': 'product.template',
+    'department_id': 'hr.department',
+    'person_responsible': 'res.users',
+}
+
+#: How many ids one question to the other system carries.
+IDS_AT_ONCE = 1000
+
+#: The four slots of a row of a machine; each says which product is in it.
+ROW_PRODUCTS = ('item1', 'item2', 'item3', 'item4')
 
 
 class VendingImporter(PhaseImporter):
@@ -64,40 +112,35 @@ class VendingImporter(PhaseImporter):
         start = time.time()
         model = 'product.template'
 
-        # Check if product_id field exists in vending rows (not in all versions)
-        vrow_fields = self.b._get_source_fields('hr.rfid.ctrl.vending.row')
-        if 'product_id' not in vrow_fields:
-            return
-
-        # Products used in vending rows - AND the ones only the sales
-        # mention. A row says what a machine offers TODAY; an event says what
-        # was actually sold, including from a slot since re-stocked. Taking
-        # only the rows left 2 907 of the cloud's 31 118 sales pointing at a
-        # product that never arrived, so the vending report cannot say what
-        # was bought.
-        vending_rows = self.b._search_read(
-            'hr.rfid.ctrl.vending.row', [],
-            ['product_id'],
-        )
-        referenced = [r.get('product_id') for r in vending_rows]
-        event_fields = self.b._get_source_fields('hr.rfid.vending.event')
-        if 'item_sold_id' in event_fields:
-            referenced += [
-                r.get('item_sold_id') for r in self.b._search_read(
-                    'hr.rfid.vending.event',
-                    self.b._scoped_domain('reader_id.controller_id.webstack_id')
-                    + [('item_sold_id', '!=', False)],
-                    ['item_sold_id'])]
+        # What the machines offer today - AND what was sold from a slot since
+        # re-stocked, or the vending report cannot say what was bought.
+        referenced = []
+        for source_model, names, scope in (
+            ('hr.rfid.ctrl.vending.row', ROW_PRODUCTS, 'controller_id.webstack_id'),
+            ('hr.rfid.vending.event', ('item_sold_id',),
+             'reader_id.controller_id.webstack_id'),
+        ):
+            known = self.b._get_source_fields(source_model)
+            for name in names:
+                if name in known:
+                    referenced += [
+                        rec[name] for rec in self.b._search_read(
+                            source_model,
+                            self.b._scoped_domain(scope) + [(name, '!=', False)],
+                            [name])]
         product_ids = list({self.b._m2o_id(value)
                             for value in referenced if value})
         if not product_ids:
+            self.results.append(self.b._make_result(
+                model, 0, 0, duration=time.time() - start))
             return
 
         source_records = self.b._search_read(
             model,
             [('id', 'in', product_ids)],
-            ['name', 'default_code', 'list_price', 'type'],
+            ['name', 'default_code', 'list_price', 'type', 'active', 'company_id'],
         )
+        types_here = dict(self.env[model]._fields['type'].selection)
         imported = 0
         linked = 0
         prefix = model.replace('.', '_')
@@ -115,7 +158,13 @@ class VendingImporter(PhaseImporter):
                 vals = {
                     'name': rec['name'],
                     'list_price': rec.get('list_price', 0.0),
-                    'type': rec.get('type', 'consu'),
+                    # 'product' of the older versions is goods here.
+                    'type': rec['type'] if rec.get('type') in types_here else 'consu',
+                    'active': rec.get('active', True),
+                    # Shared there, shared here. Of a company that is not
+                    # part of this transfer: shared too, or nobody sees it.
+                    'company_id': self.b.company_map.get(
+                        self.b._m2o_id(rec.get('company_id')), False),
                 }
                 if rec.get('default_code'):
                     vals['default_code'] = rec['default_code']
@@ -144,7 +193,7 @@ class VendingImporter(PhaseImporter):
         target_fields = self.b._target_columns(model)
         fields_to_read = ['controller_id']
         # row_number (v15) or row_num (v19) - detect source field name
-        for f in ['name', 'product_id', 'row_number', 'row_num', 'price']:
+        for f in ['name', *ROW_PRODUCTS, 'row_number', 'row_num', 'price']:
             if f in source_fields_info:
                 fields_to_read.append(f)
         source_records = self.b._search_read(
@@ -172,10 +221,21 @@ class VendingImporter(PhaseImporter):
                 vals['row_number'] = row_val
             if rec.get('price') is not None and 'price' in target_fields:
                 vals['price'] = rec.get('price', 0.0)
-            if rec.get('product_id'):
-                product_target = self.b._map_m2o('product.template', rec['product_id'])
-                if product_target:
-                    vals['product_id'] = product_target
+            for f in ROW_PRODUCTS:
+                if f in fields_to_read and f in target_fields:
+                    vals[f] = self.b.linked_here('product.template', rec.get(f))
+
+            # A machine that has answered here already has its rows, made empty
+            # (hr_rfid_vending, hr.rfid.ctrl.write). Two rows for one number
+            # stop every purchase from it.
+            if row_val and not self.b._resolve_from_imd(model, rec['id']):
+                twin = self.env[model].sudo().search([
+                    ('controller_id', '=', ctrl_target),
+                    ('row_num', '=', row_val),
+                ], limit=1)
+                if twin and not self.b.adopt_existing(model, rec['id'], twin):
+                    skipped += 1
+                    continue
 
             data_list = [{
                 'xml_id': self.b._xml_id(prefix, rec['id']),
@@ -233,7 +293,26 @@ class VendingImporter(PhaseImporter):
         self.results.append(self.b._make_result(
             model, len(source_records), imported, 0, skipped,
             duration=time.time() - start,
+            error=self._price_lists_left_behind(),
         ))
+
+    def _price_lists_left_behind(self):
+        """Which machines sell by a price list there. Price lists do not come."""
+        if 'pricelist_id' not in self.b._get_source_fields('hr.rfid.ctrl'):
+            return ''
+        machines = self.b._search_read(
+            'hr.rfid.ctrl',
+            self.b._scoped_domain('webstack_id') + [('pricelist_id', '!=', False)],
+            ['name'])
+        if not machines:
+            return ''
+        return self.env._(
+            "%(count)s machine(s) sell by a price list in the other system: "
+            "%(which)s. Price lists are not brought over - create them here "
+            "and choose them in the Prices of each machine.",
+            count=len(machines), which=self.b.first_few(
+                machines, lambda machine: machine['name'], NAMED_PEOPLE,
+                separator=', '))
 
     def _import_auto_refill(self):
         """Step 32: hr.rfid.vending.auto.refill - company-level."""
@@ -311,7 +390,7 @@ class VendingImporter(PhaseImporter):
         target_fields = self.b._target_columns(model)
         fields_to_read = ['event_time']
         for f in ['event_action', 'door_id', 'reader_id', 'card_id',
-                  'employee_id', 'contact_id', 'controller_id',
+                  'employee_id', 'contact_id', 'controller_id', 'department_id',
                   'transaction_price', 'item_sold', 'item_sold_id']:
             if f in source_fields_info:
                 fields_to_read.append(f)
@@ -332,7 +411,7 @@ class VendingImporter(PhaseImporter):
 
         columns = ['event_time']
         for f in ['event_action', 'door_id', 'reader_id', 'card_id',
-                  'employee_id', 'contact_id', 'controller_id',
+                  'employee_id', 'contact_id', 'controller_id', 'department_id',
                   'transaction_price', 'item_sold', 'item_sold_id']:
             if f in target_fields and f in fields_to_read:
                 columns.append(f)
@@ -345,6 +424,7 @@ class VendingImporter(PhaseImporter):
             'employee_id': ('hr.employee', False),
             'contact_id': ('res.partner', False),
             'controller_id': ('hr.rfid.ctrl', False),
+            'department_id': ('hr.department', False),
             'item_sold_id': ('product.template', False),
         }
 
@@ -359,7 +439,10 @@ class VendingImporter(PhaseImporter):
                 elif col in m2o_models:
                     model_name, skip_if_unmapped = m2o_models[col]
                     if rec.get(col):
-                        target = self.b._map_m2o(model_name, rec[col])
+                        # Without the first two there is no sale to bring; the
+                        # rest are links it may come without.
+                        find = self.b._map_m2o if skip_if_unmapped else self.b.linked_here
+                        target = find(model_name, rec[col])
                         if not target and skip_if_unmapped:
                             skip_row = True
                             break
@@ -398,7 +481,7 @@ class VendingImporter(PhaseImporter):
     def _import_balance_history(self):
         """Step 34: hr.rfid.vending.balance.history - Direct SQL batch."""
         start = time.time()
-        model = 'hr.rfid.vending.balance.history'
+        model = HISTORY
         table = 'hr_rfid_vending_balance_history'
 
         if not self.b._has_model(model):
@@ -413,8 +496,7 @@ class VendingImporter(PhaseImporter):
         # Required fields
         fields_to_read = ['employee_id']
         # Optional - check source availability
-        for f in ['balance_change', 'balance_result', 'vending_event_id',
-                  'auto_refill_id', 'person_responsible', 'create_date']:
+        for f in (*HISTORY_FIELDS, *HISTORY_PARTS, 'kind', 'reversed_line_id'):
             if f in source_fields_info:
                 fields_to_read.append(f)
 
@@ -422,6 +504,9 @@ class VendingImporter(PhaseImporter):
         source_records = self.b._read_all(
             model, self.b._scoped_domain('employee_id'), fields_to_read,
             cursor_key, batch_size=5000)
+        if 'kind' not in source_fields_info:
+            for rec in source_records:
+                rec['kind'] = self._kind_of_line(rec)
         imported = 0
         already = 0
         rejected = 0
@@ -429,15 +514,11 @@ class VendingImporter(PhaseImporter):
 
         # Build target columns
         columns = ['employee_id']
-        for f in ['balance_change', 'balance_result', 'vending_event_id',
-                  'auto_refill_id', 'person_responsible', 'create_date']:
+        for f in (*HISTORY_FIELDS, *HISTORY_PARTS):
             if f in target_fields and f in fields_to_read:
                 columns.append(f)
-
-        m2o_map = {
-            'vending_event_id': 'hr.rfid.vending.event',
-            'auto_refill_id': 'hr.rfid.vending.auto.refill',
-        }
+        if 'kind' in target_fields:
+            columns.append('kind')
 
         rows = []
         src_ids = []
@@ -447,19 +528,8 @@ class VendingImporter(PhaseImporter):
                 skipped += 1
                 continue
 
-            row = [emp_target]
-            for col in columns[1:]:
-                if col in m2o_map:
-                    target = self.b._map_m2o(m2o_map[col], rec.get(col))
-                    row.append(target or None)
-                elif col == 'person_responsible':
-                    # Skip user mapping - just set None
-                    row.append(None)
-                else:
-                    val = rec.get(col)
-                    row.append(val if val is not False else None)
-
-            rows.append(tuple(row))
+            rows.append((emp_target, *(
+                self._history_value(col, rec) for col in columns[1:])))
             src_ids.append(rec['id'])
 
         if rows:
@@ -467,6 +537,11 @@ class VendingImporter(PhaseImporter):
                 with self.env.cr.savepoint():
                     imported, already, rejected = self.b._direct_sql_insert_tracked(
                         table, columns, rows, model, src_ids)
+                    if already:
+                        self._complete_history_lines(columns, rows, src_ids)
+                    if 'reversed_line_id' in target_fields:
+                        self._link_reversals(
+                            source_records, 'reversed_line_id' in source_fields_info)
             except Exception as e:
                 _logger.error("Failed to insert balance history: %s", e, exc_info=True)
                 self.b.rewind_cursors(cursor_key)
@@ -483,8 +558,146 @@ class VendingImporter(PhaseImporter):
             rejected_count=rejected,
         ))
 
+    def _history_value(self, col, rec):
+        """One value of a line, as its column here takes it."""
+        if (col == 'person_responsible' and rec.get(col)
+                and not self.b.options.get('import_users')):
+            # Nobody asked for the users, so this one is not a loss.
+            target = self.b._find_target('res.users', self.b._m2o_id(rec[col]))
+            if not target:
+                self.b.note_skip_reason(self.env._(
+                    "came without who made the change, because "
+                    "\"Create users\" was not ticked"))
+            return target or None
+        if col in HISTORY_LINKS:
+            return self.b.linked_here(HISTORY_LINKS[col], rec.get(col)) or None
+        val = rec.get(col)
+        return val if val is not False else None
+
+    def _kind_of_line(self, rec):
+        """What a line of a system that does not keep the kind was.
+
+        As the upgrade of that system would tell it (hr_rfid_vending,
+        migrations/19.0.1.8.6), and from ITS links: a sale left behind here
+        still says there that the line was a purchase.
+        """
+        if self.b._m2o_id(rec.get('auto_refill_id')):
+            return 'refill'
+        if not (self.b._m2o_id(rec.get('vending_event_id'))
+                or self.b._m2o_id(rec.get('item_id'))):
+            return False
+        return 'reversal' if (rec.get('balance_change') or 0) > 0 else 'purchase'
+
+    def _complete_history_lines(self, columns, rows, source_ids):
+        """Lines an earlier transfer brought without their kind or whose money
+        they moved get it now. What is known here stays, and so do the amounts.
+        """
+        lines = [
+            dict(zip(columns, row, strict=True),
+                 id=self.b._get_target_id(HISTORY, source_id))
+            for row, source_id in zip(rows, source_ids, strict=True)]
+        told = [line for line in lines if line['id'] and line.get('kind')]
+        if told:
+            self.env.cr.execute(SQL(
+                """
+                UPDATE hr_rfid_vending_balance_history AS line
+                   SET kind = brought.kind
+                  FROM unnest(%s::int[], %s::varchar[]) AS brought(id, kind)
+                 WHERE line.id = brought.id AND line.kind IS NULL
+                """,
+                [line['id'] for line in told], [line['kind'] for line in told]))
+        parted = [line for line in lines
+                  if line['id'] and line.get('balance_parts_known')]
+        if parted:
+            self.env.cr.execute(SQL(
+                """
+                UPDATE hr_rfid_vending_balance_history AS line
+                   SET recharge_balance_change = brought.change,
+                       recharge_balance_result = brought.result,
+                       balance_parts_known = TRUE
+                  FROM unnest(%s::int[], %s::float8[], %s::float8[])
+                       AS brought(id, change, result)
+                 WHERE line.id = brought.id
+                   AND line.balance_parts_known IS NOT TRUE
+                """,
+                [line['id'] for line in parted],
+                [line['recharge_balance_change'] for line in parted],
+                [line['recharge_balance_result'] for line in parted]))
+        self.env[HISTORY].invalidate_model(['kind', *HISTORY_PARTS])
+
+    def _link_reversals(self, source_records, kept_there):
+        """Which purchase each reversal gave back.
+
+        :param kept_there: the other system says it. An older one is asked for
+                           the purchase of the same person in the same sale.
+        """
+        if kept_there:
+            purchase_of = {
+                rec['id']: self.b._m2o_id(rec['reversed_line_id'])
+                for rec in source_records if rec.get('reversed_line_id')}
+        else:
+            purchase_of = self._purchases_given_back([
+                rec for rec in source_records
+                if rec['kind'] == 'reversal' and rec.get('vending_event_id')])
+        pairs = [
+            (line_id, bought_id) for line_id, bought_id in (
+                (self.b._find_target(HISTORY, source_id),
+                 self.b._find_target(HISTORY, purchase_id))
+                for source_id, purchase_id in purchase_of.items())
+            if line_id and bought_id]
+        if not pairs:
+            return
+        self.env.cr.execute(SQL(
+            """
+            UPDATE hr_rfid_vending_balance_history AS line
+               SET reversed_line_id = brought.purchase
+              FROM unnest(%s::int[], %s::int[]) AS brought(id, purchase)
+             WHERE line.id = brought.id AND line.reversed_line_id IS NULL
+            """,
+            [line_id for line_id, _bought in pairs],
+            [bought_id for _line, bought_id in pairs]))
+        self.env[HISTORY].invalidate_model(['reversed_line_id'])
+
+    def _purchases_given_back(self, reversals):
+        """{reversal: purchase} of an older system, in its own ids. It is asked
+        again, because the purchase may have come with an earlier pass."""
+        def key(rec):
+            return (self.b._m2o_id(rec['vending_event_id']),
+                    self.b._m2o_id(rec['employee_id']))
+
+        sales = sorted({key(rec)[0] for rec in reversals})
+        names = ['employee_id', 'vending_event_id', 'balance_change'] + [
+            name for name in ('auto_refill_id', 'item_id')
+            if name in self.b._get_source_fields(HISTORY)]
+        purchases = {}
+        for start in range(0, len(sales), IDS_AT_ONCE):
+            for rec in self.b._search_read(
+                    HISTORY,
+                    [('vending_event_id', 'in', sales[start:start + IDS_AT_ONCE])],
+                    names):
+                if self._kind_of_line(rec) == 'purchase':
+                    purchases.setdefault(key(rec), rec['id'])
+        return {rec['id']: purchases[key(rec)]
+                for rec in reversals if key(rec) in purchases}
+
     def _update_employee_vending_fields(self):
-        """Step 35: Update employees with vending balance fields.
+        """Step 35: the vending money and rules of the people.
+
+        A value here is changed only when nobody has touched it here since a
+        transfer brought it. Zero, "no" and an emptied rule are answers like
+        any other, so what is here is compared with what the last transfer of
+        the same system brought (BaseImporter.brought_before):
+
+        * a value that is still what was brought follows the other system;
+        * a person a transfer brought without the vending gets what nobody has
+          set here since: a value that is still as a new person has it. The
+          same goes for a rule that the version of that transfer did not know;
+        * any other value was decided here, came with a transfer that
+          remembered nothing, or is of a person no transfer is known to have
+          brought: it stays and the line names it. Where the two sides agree
+          it is remembered from now on;
+        * the company balance stays also when this system has an entry of its
+          own in the history: a purchase made here would be given back.
 
         Always reports a line, even when there was nothing to set. Without one,
         "nobody over there has a vending balance" and "this step never ran"
@@ -492,20 +705,15 @@ class VendingImporter(PhaseImporter):
         when a later pass finds the map in memory empty.
         """
         start = time.time()
-        co_domain = self.b._company_domain()
-        label = 'hr.employee (vending fields)'
-
-        vending_fields = EMPLOYEE_VENDING_FIELDS
-
-        # Check which fields exist in source
+        label = EMPLOYEE_VENDING_LINE
+        # sudo: the transfer is started by an administrator of the system, who
+        # need not be an operator of the vending machines - and only an
+        # operator changes this money by hand.
+        Employee = self.env['hr.employee'].sudo()
         source_fields_info = self.b._get_source_fields('hr.employee')
-        target_fields = set(self.env['hr.employee']._fields.keys())
-        fields_to_read = ['id'] + [
-            f for f in vending_fields
-            if f in source_fields_info and f in target_fields
-        ]
-
-        if len(fields_to_read) <= 1:
+        names = [f for f in EMPLOYEE_VENDING_FIELDS
+                 if f in source_fields_info and f in Employee._fields]
+        if not names:
             self.results.append(self.b._make_result(
                 label, 0, 0, status='skipped',
                 error=self.env._(
@@ -515,52 +723,134 @@ class VendingImporter(PhaseImporter):
             ))
             return
 
-        source_records = self.b._search_read(
-            'hr.employee', co_domain, fields_to_read,
-        )
         # Counted against the people who actually carry vending values, not
         # against everyone: someone with nothing to set is not a miss, while
         # someone who HAS a balance and did not get it is.
-        expected = 0
-        updated = 0
-        as_there = 0
-
-        for rec in source_records:
-            vals = {}
-            for f in fields_to_read:
-                if f == 'id':
-                    continue
-                if rec.get(f) is not False and rec[f] is not None:
-                    # Everything here is a plain value. "Gets topped up
-                    # automatically" is a yes/no box on the person, not a link
-                    # to a refill run - read as a link, the answer "yes" was
-                    # looked up as record number True, found nothing, and the
-                    # box was left unticked for 1 401 people while the
-                    # protocol filled up with "Auto Refill Events No True has
-                    # no match here".
-                    vals[f] = rec[f]
-
-            if not vals:
-                continue
-            expected += 1
-
+        records = [rec for rec in self.b._search_read(
+            'hr.employee', self.b._company_domain(), ['id', *names])
+            if any(rec.get(f) is not None and rec[f] is not False for f in names)]
+        people = []
+        for rec in records:
             # _map_m2o, not the in-memory map alone: a later pass builds a
             # fresh importer whose map starts empty, and the record of
             # finished steps stops the people step from filling it again. Read
             # straight from the map this found nobody and left every balance
             # behind, silently.
-            emp_target = self.b._map_m2o('hr.employee', rec['id'])
-            if not emp_target:
-                continue
+            target = self.b._map_m2o('hr.employee', rec['id'])
+            if target:
+                people.append((rec, Employee.browse(target)))
 
-            if self.b.write_what_differs(
-                    self.env['hr.employee'].browse(emp_target), vals):
+        moved_here = self.b.made_here(
+            'hr.rfid.vending.balance.history', 'employee_id',
+            [employee.id for _rec, employee in people])
+        brought_before = self._vending_brought_before(
+            [rec['id'] for rec, _employee in people])
+        updated = 0
+        money, rules = [], []
+        for rec, employee in people:
+            # Everything here is a plain value. "Gets topped up automatically"
+            # is a yes/no box on the person, not a link to a refill run - read
+            # as a link, the box was left unticked for everybody.
+            vals = {f: self._vending_value(f, rec[f]) for f in names if f in rec}
+            differs = self.b.what_differs(employee, vals)
+            brought = brought_before[rec['id']]
+            write = {
+                f: value for f, value in differs.items()
+                if self._follows_the_other_system(employee, f, brought)
+                and not (f == EMPLOYEE_VENDING_BALANCE and employee.id in moved_here)}
+            kept = {f: value for f, value in differs.items() if f not in write}
+            if kept:
+                # Named with what is here now, before anything is written.
+                amounts = [f for f in EMPLOYEE_VENDING_MONEY if f in kept]
+                if amounts:
+                    money.append((employee, [
+                        (f, employee[f], kept[f]) for f in amounts]))
+                if len(amounts) != len(kept):
+                    rules.append(employee)
+            if self.b.write_what_differs(employee, write):
                 updated += 1
-            else:
-                as_there += 1
+            self.b.brought(VENDING_BROUGHT)[str(rec['id'])] = {
+                # Decided here: no later transfer takes it for one not known.
+                **{f: False for f in kept if f in EMPLOYEE_VENDING_BROUGHT_LATER},
+                **(brought or {}),
+                **{f: value for f, value in vals.items() if f not in kept}}
 
         self.results.append(self.b._make_result(
-            label, expected, updated, as_there,
-            skipped_count=expected - updated - as_there,
+            label, len(records), updated, len(people) - updated,
+            skipped_count=len(records) - len(people),
             duration=time.time() - start,
+            status='partial' if money else 'done',
+            error=self._kept_vending_note(money, rules),
         ))
+
+    def _vending_value(self, name, value):
+        """A vending value as this system keeps it: nothing is a value too."""
+        kind = self.env['hr.employee']._fields[name].type
+        if kind == 'float':
+            return value or 0.0
+        return value or False
+
+    def _follows_the_other_system(self, employee, name, brought):
+        """Whether nobody has changed a value here since a transfer.
+
+        :param brought: what transfers brought that person (_vending_brought_before)
+        """
+        if brought is None or (
+                brought and name in EMPLOYEE_VENDING_BROUGHT_LATER
+                and name not in brought):
+            return self.b._is_untouched(employee, name)
+        return name in brought and not self.b.what_differs(
+            employee, {name: brought[name]})
+
+    def _vending_brought_before(self, source_ids):
+        """What the last transfer of this system brought to each person.
+
+        :return: {source id: {field: value}}; None for a person a transfer is
+                 known to have brought without the vending. An empty dict when
+                 nothing is known: the vending may have come with a transfer
+                 that remembered nothing, or no transfer brought the person.
+        """
+        model = 'hr.employee'
+        remembered = self.b.brought_before(VENDING_BROUGHT)
+        forgetful = self.b.forgetful_transfers()
+        without_it = set()
+        if forgetful:
+            without_it = self.b.arrived(
+                model, source_ids, '>=', min(forgetful.mapped('create_date')),
+            ) - self.b.may_have_been_brought(model, source_ids, EMPLOYEE_VENDING_LINE)
+        return {
+            source_id: remembered.get(
+                str(source_id), None if source_id in without_it else {})
+            for source_id in source_ids}
+
+    def _kept_vending_note(self, money, rules):
+        """Who keeps what they have here, with both amounts where it is money."""
+        def amounts(entry):
+            employee, values = entry
+            return self.env._(
+                "%(name)s (%(amounts)s)", name=employee.display_name,
+                amounts=', '.join(
+                    self.env._(
+                        "company balance %(here).2f here, %(there).2f there",
+                        here=here, there=there)
+                    if name == EMPLOYEE_VENDING_BALANCE else self.env._(
+                        "own money %(here).2f here, %(there).2f there",
+                        here=here, there=there)
+                    for name, here, there in values))
+
+        parts = []
+        if money:
+            parts.append(self.env._(
+                "%(count)s person(s) keep the vending money they have here, "
+                "although the other system holds another amount: %(who)s. "
+                "Where the other system is right, change it by hand on the "
+                "person.", count=len(money),
+                who=self.b.first_few(money, amounts, NAMED_PEOPLE)))
+        if rules:
+            parts.append(self.env._(
+                "%(count)s person(s) keep the vending rules they have here, "
+                "although the other system holds different ones: %(who)s.",
+                count=len(rules), who=self.b.first_few(
+                    rules, lambda employee: employee.display_name,
+                    NAMED_PEOPLE, separator=', ')))
+        return ' '.join(parts)

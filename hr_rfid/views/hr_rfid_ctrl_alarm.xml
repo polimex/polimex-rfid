@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <record id="hr_rfid_ctrl_alarm_list_view" model="ir.ui.view">
             <field name="name">hr.rfid.ctrl.alarm.list.view</field>
             <field name="model">hr.rfid.ctrl.alarm</field>
@@ -37,19 +36,19 @@
                         <widget name="web_ribbon" title="Disabled" bg_color="text-bg-danger"
                                 invisible="enabled"/>
                         <div class="oe_button_box" name="button_box">
-                            <button name="disarm" type="object" class="oe_stat_button oe_read_only text-danger"
+                            <button name="disarm" type="object" class="oe_stat_button text-danger"
                                     icon="fa-shield"
                                     help="This alarm is currently ARMED and monitoring for intrusions. Click to DISARM and temporarily disable monitoring."
                                     groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                     invisible="armed!='arm'">
-                                Arm
+                                Disarm
                             </button>
-                            <button name="arm" type="object" class="oe_stat_button oe_read_only text-success"
+                            <button name="arm" type="object" class="oe_stat_button text-success"
                                     icon="fa-shield"
                                     help="This alarm is currently DISARMED and not monitoring. Click to ARM and start monitoring for intrusions."
                                     groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                     invisible="armed!='disarm'">
-                                Disarm
+                                Arm
                             </button>
                             <button name="return_action_to_open" type="object" class="oe_stat_button" icon="fa-list"
                                     context="{'xml_id':'hr_rfid_event_system'}"
@@ -165,7 +164,7 @@
                                                     class="btn btn-link btn-sm ps-0 pe-1">
                                                 <i class="fa fa-universal-access text-success"/>
                                             </button>
-                                            <span t-if="record.user_event_count.value > 0"
+                                            <span t-if="record.user_event_count.raw_value > 0"
                                                   class="badge rounded-pill me-1">
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_event_user'}" class="text-reset text-decoration-none">
@@ -173,7 +172,7 @@
                                                     <t t-esc="record.user_event_count.value"/>
                                                 </a>
                                             </span>
-                                            <span t-if="record.system_event_count.value > 0"
+                                            <span t-if="record.system_event_count.raw_value > 0"
                                                   class="badge rounded-pill me-1">
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_event_system'}" class="text-reset text-decoration-none">
@@ -190,8 +189,10 @@
                         <!-- Menu template (optional) -->
                         <t t-name="menu" t-if="!selection_mode" groups="base.group_user">
                             <a role="menuitem" type="object" name="arm" class="dropdown-item"
+                               groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                t-if="record.armed.raw_value == 'disarm'">Arm</a>
-                            <a role="menuitem" type="object" name="disarm" class="dropdown-item" 
+                            <a role="menuitem" type="object" name="disarm" class="dropdown-item"
+                               groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                t-if="record.armed.raw_value == 'arm'">Disarm</a>
                             <div role="separator" class="dropdown-divider"/>
                             <a role="menuitem" type="edit" class="dropdown-item">Edit</a>
@@ -259,5 +260,4 @@
             </field>
         </record>
 
-    </data>
 </odoo>

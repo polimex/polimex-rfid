@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 from dateutil.relativedelta import relativedelta
-from requests import ConnectTimeout
 
 from odoo.addons.hr_rfid.controllers import polimex
 from odoo import api, fields, models, exceptions, _, SUPERUSER_ID, tools, Command
@@ -22,6 +21,19 @@ _logger = logging.getLogger(__name__)
 # module. The hardware bus tops out at 64 devices (`maxDevInList` in the module
 # SDK), so a larger list is never a real bus and is ignored wholesale.
 MAX_DETECTED_CONTROLLERS = 64
+# What a 100.1 writes for the command when the controller stayed silent (e=20)
+# or its answer came damaged (e=22), so that the answer has no code of its own.
+ANSWER_WITHOUT_A_COMMAND = '00'
+SERIAL_PORT_OF_THE_CONTROLLERS = 2
+# The serial ports of a 100.1 as the set up wants them: the controllers on
+# theirs (usage 1), the other one free (usage 0).
+SET_UP_SERIAL_PORTS = (
+    {"br": 9600, "db": 3, "fc": 0, "ft": 122, "port": 0, "pr": 0, "rt": False, "sb": 1, "usage": 0},
+    {"br": 9600, "db": 3, "fc": 0, "ft": 122, "port": SERIAL_PORT_OF_THE_CONTROLLERS, "pr": 0, "rt": False, "sb": 1, "usage": 1},
+)
+# Any other usage is a device of its own on the port: a barcode reader, a cash
+# register, a terminal.
+SERIAL_USAGES_OF_THE_SET_UP = (0, 1)
 
 # Not a fault of the module or its connection: two people saved the same record
 # at once, which Odoo repeats by itself; the serial number is already taken,
@@ -31,6 +43,28 @@ NOT_THE_MODULE = (
     psycopg2.IntegrityError,
     exceptions.AccessError,
 )
+
+# No connection to the module was made: it is switched off or on another address.
+# What `requests` raises is not Python's own ConnectionError.
+NO_CONNECTION = (ConnectionError, requests.exceptions.ConnectionError)
+
+
+class LoginRefused(exceptions.ValidationError):
+    """The module did nothing: the password Odoo has for it is missing or wrong,
+    or it is new and has none yet. A person puts it right."""
+
+    # The screen shows it as it shows any other message to a person.
+    context = {'exception_class': 'odoo.exceptions.ValidationError'}
+
+
+class HasNoPasswordYet(LoginRefused):
+    """The module is new: it takes nothing until a person sets its password."""
+
+
+# The modules with the pages and the reports of the iCON1XX 100.1. The 100.2 is
+# the newer one of the same family (its firmware session tried both pages of the
+# set up and the restart on the board, 26.12.2026).
+MODULES_LIKE_100_1 = ('100.1', '100.2')
 
 # How long a module may stay silent before a presence scan counts it as a miss.
 # Comfortably above the 60 s heartbeat Odoo provisions (`_setup_module`,
@@ -124,7 +158,7 @@ class HrRfidWebstack(models.Model):
     tz_offset = fields.Char(
         string='Timezone offset',
         compute='_compute_tz_offset',
-        help='Automatically calculated timezone offset from UTC (e.g., +0200 for UTC+2). Used internally for time synchronization.',
+        help='Automatically calculated timezone offset from UTC (e.g., +0200 for UTC+2) as it is now. For information: times are converted by the timezone itself.',
     )
     time_format = fields.Char(
         compute='_compute_time_format',
@@ -143,10 +177,9 @@ class HrRfidWebstack(models.Model):
     # polimex.ws.endpoint (module polimex_ws) so a device that is both an AC
     # module and an IoT gateway shares ONE credential (the double-key fix). It
     # is read/written transparently as `webstack.key`; the storage is the
-    # endpoint. See hr_rfid_webstack_ws.py for the _inherits delegation. proto 3
-    # is trust-on-first-use (default False): a keyless module adopts the device's
-    # key on the first authenticated check-in (_authenticate_webstack /
-    # _ws_check_hello) rather than defaulting to "0000".
+    # endpoint. See hr_rfid_webstack_ws.py for the _inherits delegation. It is
+    # for the reports over HTTP: a module without one takes the key it shows on
+    # its first report (_authenticate_webstack) rather than defaulting to "0000".
 
     active = fields.Boolean(
         string='Active',
@@ -163,7 +196,7 @@ class HrRfidWebstack(models.Model):
 
     hw_version = fields.Char(
         string='Hardware Version',
-        help='Hardware model/version of the module (e.g., 10.3, 50.1, 100.1). This determines the module\'s capabilities and supported features.',
+        help='Hardware model/version of the module (e.g., 10.3, 50.1, 100.1, 100.2). This determines the module\'s capabilities and supported features.',
         size=6,
     )
 
@@ -209,13 +242,13 @@ class HrRfidWebstack(models.Model):
     module_username = fields.Selection(
         selection=[('admin', 'admin'), ('sdk', 'SDK')],
         string='Module Username',
-        help='Username for accessing the module\'s web interface. Use "admin" for full access or "SDK" for API access only. Must match the username configured in the module.',
+        help='The user Odoo tries when the module refuses its usual one. A module has two: "admin" for its own settings and "SDK" for reading and commands; Odoo uses the right one by itself.',
         default='admin',
     )
 
     module_password = fields.Char(
         string='Module Password',
-        help='Password for the module\'s web interface. Must match the password configured in the module. Required for direct connection and module configuration.',
+        help='The password set on the module\'s own page. Odoo sends it when it connects to the module directly: to set it up, to read its controllers and for commands. Leave it empty if the module asks for none.',
         default='',
     )
 
@@ -246,17 +279,17 @@ class HrRfidWebstack(models.Model):
              'long - a module that goes dark cannot report it itself.',
     )
 
-    commands_count = fields.Char(
+    commands_count = fields.Integer(
         string='Commands count',
         compute='_compute_counts',
         help='Total number of commands sent to this module. Includes pending, successful, and failed commands.',
     )
-    system_event_count = fields.Char(
+    system_event_count = fields.Integer(
         string='System Events count',
         compute='_compute_counts',
         help='Total number of system events logged by this module. Includes errors, warnings, and diagnostic information.',
     )
-    controllers_count = fields.Char(
+    controllers_count = fields.Integer(
         string='Controllers count',
         compute='_compute_counts',
         help='Number of controllers currently connected to this module. Each controller manages doors and readers.',
@@ -327,7 +360,7 @@ class HrRfidWebstack(models.Model):
             return
         self._hold_while_a_controller_is_added()
         Controller.create({
-            'name': 'Controller',
+            'name': polimex.NEW_CONTROLLER_NAME,
             'ctrl_id': address,
             'webstack_id': self.id,
         }).read_controller_information_cmd()
@@ -370,10 +403,7 @@ class HrRfidWebstack(models.Model):
         key = self._report_key(event)
         if not key:
             return False
-        Dedup = self.env['hr.rfid.ws.dedup']
-        # Seen first: the usual repeat is answered without a refused INSERT,
-        # which the database log would show as an error each time.
-        return Dedup._seen(self, *key) or not Dedup._claim(self, *key)
+        return self.env['hr.rfid.ws.dedup']._is_handled_or_claim(self, *key)
 
     def _settle_the_report_claim(self, event, result):
         """Give the claim back when the event was not accepted after all.
@@ -520,7 +550,7 @@ class HrRfidWebstack(models.Model):
             # value must not poison this compute (and with it every event
             # parse) - _version_num falls back to 0.0 -> legacy format.
             new_fw = ws._version_num() > 1.40
-            if (ws.hw_version and ws.hw_version in ['100.1', '50.1']) or new_fw:
+            if (ws.hw_version and ws.hw_version in (*MODULES_LIKE_100_1, '50.1')) or new_fw:
                 ws.time_format = '%m.%d.%y %H:%M:%S'
             elif ws.hw_version in ['10.3']:
                 ws.time_format = '%d.%m.%y %H:%M:%S'
@@ -567,23 +597,208 @@ class HrRfidWebstack(models.Model):
     def action_set_inactive(self):
         self.active = False
 
-    def _get_tz_offset(self):
-        self.ensure_one()
-        tz_h = int(self.tz_offset[:3], 10)
-        tz_m = int(self.tz_offset[3:], 10)
-        return timedelta(hours=tz_h, minutes=tz_m)
-
     def _local_now(self):
         """The time on the module's controllers now: the clock they are set
         to (D7) and the time their schedules are read against."""
         self.ensure_one()
-        return fields.Datetime.now() + self._get_tz_offset()
+        return self._clock_at(fields.Datetime.now())
+
+    def _clock_at(self, moment):
+        """What the module's controllers showed at ``moment`` (UTC)."""
+        self.ensure_one()
+        zone = pytz.timezone(self.tz or 'GMT')
+        return pytz.utc.localize(moment).astimezone(zone).replace(tzinfo=None)
+
+    def _utc_of_the_clock(self, local):
+        """The moment (UTC) at which the module's controllers showed ``local``.
+
+        A controller has no idea of summer time: its clock is moved when Odoo
+        next sets it (D7). So of the hour that comes twice in autumn the second
+        is meant only when it is what is on the clock now, up to five minutes
+        ahead of ours, the event being reported within an hour; an event kept
+        longer was kept by a controller out of touch, whose clock nobody had
+        moved back. For the same reason an hour that is skipped in spring was shown by a clock not yet moved.
+        """
+        self.ensure_one()
+        zone = pytz.timezone(self.tz or 'GMT')
+
+        def in_utc(summer):
+            return zone.localize(local, is_dst=summer).astimezone(pytz.utc).replace(tzinfo=None)
+
+        try:
+            return in_utc(None)
+        except pytz.NonExistentTimeError:
+            return in_utc(False)
+        except pytz.AmbiguousTimeError:
+            again = in_utc(False)
+            just_now = again - polimex.CLOCK_AHEAD <= fields.Datetime.now() <= again + timedelta(hours=1)
+            return again if just_now else in_utc(True)
+
+    def _ask_the_module(self, ask, page, **sent):
+        """Send one request, with the login, to a page that may want one.
+
+        :param ask: `requests.get` or `requests.post`
+        :raise LoginRefused: the module wants another password, or has none yet
+                             (HasNoPasswordYet)
+        """
+        self.ensure_one()
+
+        def send(user):
+            return ask(url=f'http://{self.last_ip}{page}', auth=(user, self.module_password or ''), **sent)
+
+        response = polimex.ask_as_the_right_user(send, page, self.module_username)
+        if response.status_code == 401:
+            said = {'reason': response.reason, 'code': response.status_code, 'address': self.last_ip}
+            if self.behind_nat:
+                # Until then the form shows neither the password nor the buttons.
+                raise LoginRefused(self.env._(
+                    'The module refused the password: %(reason)s(%(code)s). On its form in Odoo switch off '
+                    '"Behind NAT" and write the password set on its own page at http://%(address)s in '
+                    '"Module Password".', **said))
+            raise LoginRefused(self.env._(
+                'The module refused the password: %(reason)s(%(code)s). Write the password set on its own page '
+                'at http://%(address)s in "Module Password" on its form in Odoo.', **said))
+        if polimex.has_no_password_yet(response):
+            self._say_it_has_no_password_yet()
+        return response
+
+    def _say_it_has_no_password_yet(self):
+        """Works for the refusal of a page and for what /config.json says."""
+        if self.behind_nat:
+            raise HasNoPasswordYet(self.env._(
+                'The module is new and works only after it gets an administrator password. '
+                'Open its page at http://%(address)s and set the password, then on its form in Odoo switch off '
+                '"Behind NAT" and write it in "Module Password".', address=self.last_ip))
+        raise HasNoPasswordYet(self.env._(
+            'The module is new and works only after it gets an administrator password. '
+            'Open its page at http://%(address)s and set the password, then write it in "Module Password" '
+            'on its form in Odoo.', address=self.last_ip))
+
+    def _read_config(self, timeout):
+        """What the module says of itself. This page never wants a login."""
+        self.ensure_one()
+        response = requests.get(f'http://{self.last_ip}/config.json', timeout=timeout)
+        if response.status_code != 200:
+            raise exceptions.ValidationError(self.env._(
+                'The module answered with an error: %(reason)s(%(code)s)',
+                reason=response.reason, code=response.status_code))
+        config = response.json()
+        if self._says_it_has_no_number_yet(config):
+            raise exceptions.ValidationError(self._what_a_missing_number_means())
+        return config
+
+    def _go_on_only_with_a_password(self, config):
+        """A new module says in /config.json that it has no password yet."""
+        if config.get('mustSetPassword'):
+            self._say_it_has_no_password_yet()
+
+    def _serial_ports_after_the_set_up(self, config):
+        """The serial ports as the set up sends them.
+
+        A port somebody gave to another device goes back as the module says it
+        is: the set up is about the controllers, and the barcode reader or the
+        cash register on the other port has to go on working. Both ports are
+        always sent - older firmware applies the settings only then.
+
+        :param config: what the module says in /config.json
+        :return: the ports to send, and whether the one for controllers was
+                 left to another device
+        """
+        self.ensure_one()
+        said = {
+            port.get('port'): port for port in config.get('uartConfig') or []
+            if isinstance(port, dict) and 'usage' in port}
+        unsaid = [str(port['port']) for port in SET_UP_SERIAL_PORTS if port['port'] not in said]
+        if unsaid:
+            _logger.warning('Module %s does not say what is on its serial ports %s: they are set up as before',
+                            self.serial, ', '.join(unsaid))
+        kept = {
+            number: port for number, port in said.items() if port['usage'] not in SERIAL_USAGES_OF_THE_SET_UP}
+        ports = [
+            {name: kept.get(port['port'], port).get(name, wanted) for name, wanted in port.items()}
+            for port in SET_UP_SERIAL_PORTS]
+        return ports, SERIAL_PORT_OF_THE_CONTROLLERS in kept
+
+    def _what_the_set_up_keeps(self, config):
+        """What was chosen on the module's own page, as its form takes it.
+
+        The module switches off what the form does not name, so the set up has
+        to say again what it does not mean to change.
+
+        :param config: what the module says in /config.json
+        """
+        settings = config.get('sdkSettings') or {}
+        unsaid = [name for name in ('checkbox_SDK_Password_Require', 'checkbox_Enable_TCP_Bridge')
+                  if name not in settings]
+        if unsaid:
+            # The 10.3 and the 100.1 say both. Another kind is set up as before.
+            _logger.warning('Module %s does not say its %s: it is set up as before', self.serial, ', '.join(unsaid))
+        # The bridge gives anybody on the network the line to the controllers,
+        # with no password, and Odoo does not use it. A module that does not
+        # speak of it gets it on, as always: another system may be using it.
+        kept = {'br': int(settings.get('checkbox_Enable_TCP_Bridge', 'checked') == 'checked')}
+        if settings.get('checkbox_SDK_Password_Require') == 'checked':
+            kept['spr'] = 1
+        # Some firmware says only the port.
+        if settings.get('checkbox_Enable_custom_Bridge_port', 'checked') == 'checked' and settings.get('Bridge_PORT'):
+            kept.update(brp=1, brpr=settings['Bridge_PORT'])
+        # Only a 100.1 waits for a server that understands these reports; for
+        # a 10.3 the set up goes on switching them off, as it always has.
+        if (self._has_the_pages_of_a_100_1()
+                and settings.get('checkbox_Enable_HTTP_IO_Event_Server_Push') == 'checked'):
+            kept['sets'] = 1
+        return kept
+
+    def _refuses_the_commands(self):
+        """Whether the module wants another password for the commands.
+
+        It has two, of `admin` and of `sdk`, and Odoo keeps one. The page that
+        is asked only reads. No answer, or any other one, says nothing and goes
+        to the log.
+        """
+        self.ensure_one()
+        try:
+            said = self._ask_the_module(requests.get, '/sdk/status.json?dev=0', timeout=5).status_code
+        except HasNoPasswordYet as e:
+            said = e
+        except LoginRefused:
+            return True
+        except requests.exceptions.RequestException as e:
+            said = e
+        if said != 200:
+            _logger.warning('Module %s did not say whether it takes the commands: %s', self.serial, said)
+        return False
+
+    def _open_to_set_it_up(self, refused):
+        """The module stays in Odoo: its form opens, with what to do on it."""
+        self.ensure_one()
+        action = self.balloon_warning_sticky(
+            title=self.env._('%s was added, but it is not set up yet', self.name),
+            message=self.env._(
+                '%(why)s Then press "Read controllers" and "Setup module for this odoo".', why=refused))
+        action['params']['next'] = {
+            'type': 'ir.actions.act_window',
+            'res_model': self._name,
+            'res_id': self.id,
+            'views': [[False, 'form']],
+            'target': 'current',
+        }
+        return action
 
     def action_set_webstack_settings(self):
-        """
-        Set webstack settings for the module.
+        """Set the module up to report here, and say how it went."""
+        message, left_to_do = self._set_it_up_to_report_here()
+        balloon = self.balloon_warning_sticky if left_to_do else self.balloon_success_sticky
+        return balloon(title=self.env._('Setup the Module'), message=message)
 
-        :return: None
+    def _set_it_up_to_report_here(self):
+        """Tell the module to report to this system.
+
+        :return: what to tell the person, and what is left for them to do:
+                 'port' - the serial port for controllers was left to another
+                 device, and controllers connected there are not heard until a
+                 person gives it back to them; 'password' - the module wants
+                 another password for the commands
         """
         self.ensure_one()
         bad_hosts = ['localhost', '127.0.0.1', '.local']
@@ -602,24 +817,18 @@ class HrRfidWebstack(models.Model):
                 _logger.info(f"After investigation, the system url is: {odoo_url}")
         odoo_url += '/hr/rfid/event'
 
-        username = str(self.module_username) if self.module_username else ''
-        password = str(self.module_password) if self.module_password else ''
-
-        host = str(self.last_ip)
-        uart_conf = [
-            {"br": 9600, "db": 3, "fc": 0, "ft": 122, "port": 0, "pr": 0, "rt": False, "sb": 1, "usage": 0},
-            {"br": 9600, "db": 3, "fc": 0, "ft": 122, "port": 2, "pr": 0, "rt": False, "sb": 1, "usage": 1}
-        ]
         config_params_dict = {
             'sdk': 1, 'stsd': 1, 'sdts': 1, 'stsu': odoo_url, 'prt': str(odoo_port),
-            'hb': 1, 'thb': 60, 'br': 1, 'odoo': 1,
+            'hb': 1, 'thb': 60, 'odoo': 1,
         }
+        controllers_port_is_taken = False
         try:
-            if self.hw_version == '100.1':
-                response = requests.post(
-                    url=f"http://{host}/protect/uart/conf",
-                    json=uart_conf, auth=(username, password), timeout=2
-                )
+            config = self._read_config(timeout=5)
+            self._go_on_only_with_a_password(config)
+            config_params_dict.update(self._what_the_set_up_keeps(config))
+            if self._has_the_pages_of_a_100_1():
+                ports, controllers_port_is_taken = self._serial_ports_after_the_set_up(config)
+                response = self._ask_the_module(requests.post, '/protect/uart/conf', json=ports, timeout=2)
                 if response.status_code != 200:
                     raise exceptions.ValidationError(
                         _('''Error received while trying to setup the module!\n 
@@ -629,26 +838,22 @@ class HrRfidWebstack(models.Model):
                     )
             if self.hw_version == '10.3':
                 del config_params_dict['odoo']
-            response = requests.post(
-                url=f"http://{host}/protect/config.htm",
-                data=config_params_dict, auth=(username, password), timeout=2
-            )
+            response = self._ask_the_module(
+                requests.post, '/protect/config.htm', data=config_params_dict, timeout=2)
             if response.status_code != 200:
                 raise exceptions.ValidationError(_('''While trying to setup /protect/config.htm the module\n
                                                  error returned {reason}({code}) with body:\n''').format(
                     reason=response.reason, code=response.status_code) +
                                                  response.text)
+            # Before the restart: a 10.3 does not answer for a while after it.
+            # The commands to a module behind NAT travel in the answers to its
+            # own reports: they need no password.
+            commands_are_refused = not self.behind_nat and self._refuses_the_commands()
             if self.hw_version == '10.3':
-                response = requests.post(
-                    url=f"http://{host}/protect/reboot.cgi",
-                    auth=(username, password), timeout=2
-                )
-                if response.status_code != 200:
-                    raise exceptions.ValidationError(_('''While trying to reboot the module \n
-                                                       error returned {reason}({code}) with body:\n''').format(
-                        reason=response.reason, code=response.status_code) +
-                                                     response.text)
-        except (ConnectionError, ConnectTimeout) as e:
+                self._ask_to_restart()
+        except exceptions.UserError:
+            raise
+        except NO_CONNECTION as e:
             raise exceptions.ValidationError(_('Could not connect to the module. \n'
                                                "Check if it is turned on or if it's on a different ip.\n") +
                                              f"({str(e)})")
@@ -659,25 +864,35 @@ class HrRfidWebstack(models.Model):
             raise exceptions.ValidationError(_('Error while trying to connect to the module.'
                                                ' Information:\n') + str(e))
         self.key = None
-        return self.balloon_success_sticky(
-            title=_('Setup the Module'),
-            message=_('Information sent to the Module. If everything is fine, the Module have to start '
-                      'communication with this instance. The URL in use is http://%s on port %d.', odoo_url, odoo_port)
-        )
+        if self.ws_enabled:
+            # Once set up, the module takes the next address of the real-time
+            # connection it is told, whatever it remembers: tell it again.
+            self.sudo().ws_provision_pending = True
+        to_do = {}
+        if controllers_port_is_taken:
+            _logger.warning('Module %s: its serial port for controllers is left to another device', self.serial)
+            to_do['port'] = self.env._(
+                'The module is set up for this system, but its serial port for controllers is used by '
+                'another device, and it was left so. If controllers are connected to the module, choose '
+                'them for that port on the page of the module.')
+        if commands_are_refused:
+            to_do['password'] = self._what_the_commands_want()
+        message = ' '.join(to_do.values()) or self.env._(
+            'The settings are sent to the module. If everything is fine, it starts to report to this system, '
+            'to http://%(address)s on port %(port)s.', address=odoo_url, port=odoo_port)
+        return message, set(to_do)
+
+    def _what_the_commands_want(self):
+        """What a person does about a module that refuses the commands."""
+        return self.env._(
+            'The module is set up, but it wants a password for the commands, and the one in Odoo is not that '
+            'of user sdk. Write the same password for users admin and sdk on the page of the module, and in '
+            '"Module Password" on its form in Odoo.')
 
     def action_check_if_ws_available(self):
         for ws in self:
-            host = str(ws.last_ip)
             try:
-                response = requests.get(f"http://{host}/config.json", timeout=5)
-                if response.status_code != 200:
-                    raise exceptions.ValidationError(_('Error response from Webstack. {} ({})').format(
-                        response.reason,
-                        response.status_code
-                    ))
-
-                # js = json.loads(response.json())
-                js = response.json()
+                js = ws._read_config(timeout=5)
                 module = {
                     'version': js['sdk']['sdkVersion'],
                     'hw_version': js['sdk']['sdkHardware'],
@@ -685,9 +900,10 @@ class HrRfidWebstack(models.Model):
                     'available': 'a',
                 }
                 ws.write(module)
-            except NOT_THE_MODULE:
+                ws._go_on_only_with_a_password(js)
+            except (exceptions.UserError, *NOT_THE_MODULE):
                 raise
-            except (ConnectionError, ConnectTimeout) as e:
+            except NO_CONNECTION as e:
                 raise exceptions.ValidationError(
                     _('Could not connect to the module. \n'
                       "Check if it is turned on or if it's on a different ip.\n") +
@@ -713,12 +929,8 @@ class HrRfidWebstack(models.Model):
                 continue
             host = str(ws.last_ip)
             try:
-                response = requests.get(f'http://{host}/config.json', timeout=2)
-                if response.status_code != 200:
-                    raise exceptions.ValidationError(_('Webstack sent us error {}({}) \n'
-                                                       ' while requesting device list')
-                                                     .format(response.reason, response.status_code))
-                js = response.json()
+                js = ws._read_config(timeout=2)
+                ws._go_on_only_with_a_password(js)
                 ws._bc_on_config(js)
                 controllers = js['sdk']['devFound']
                 if ws.name == f"Module {ws.serial}":
@@ -728,7 +940,7 @@ class HrRfidWebstack(models.Model):
 
                 addresses = []
                 for dev in range(controllers):
-                    response = requests.get(f'http://{host}/sdk/status.json?dev={dev}')
+                    response = ws._ask_the_module(requests.get, f'/sdk/status.json?dev={dev}', timeout=5)
 
                     if response.status_code != 200:
                         raise exceptions.ValidationError(_('Webstack sent us error {}({}) \n'
@@ -744,9 +956,9 @@ class HrRfidWebstack(models.Model):
                 # first one added, the module's own reports wait for this.
                 for address in addresses:
                     ws._add_controller_at(address)
-            except NOT_THE_MODULE:
+            except (exceptions.UserError, *NOT_THE_MODULE):
                 raise
-            except (ConnectionError, ConnectTimeout) as e:
+            except NO_CONNECTION as e:
                 raise exceptions.ValidationError(
                     _('Could not connect to the module. \n'
                       "Check if it is turned on or if it's on a different ip:\n") +
@@ -774,50 +986,47 @@ class HrRfidWebstack(models.Model):
             )
 
     def reboot_cmd(self):
-        """
-        Reboots the module.
+        """Restart the module and say so; a module that cannot be is refused."""
+        self.ensure_one()
+        try:
+            self._ask_to_restart()
+        except exceptions.UserError:
+            raise
+        except NO_CONNECTION as e:
+            message = self.env._('Could not connect to the module. \n'
+                        "Check if it is turned on or if it's on a different ip.\n")
+            raise exceptions.ValidationError(message + f"({e})") from e
+        except Exception as e:
+            message = self.env._('Error while trying to connect to the module. Information:\n')
+            raise exceptions.ValidationError(message + str(e)) from e
+        return self.balloon_success_sticky(
+            title=self.env._('Reboot the Module'),
+            message=self.env._('The module was rebooted. It takes up to 10 sec to restore the work conditions')
+        )
 
-        :return: None
-        """
-        for ws in self:
-            username = str(ws.module_username) if ws.module_username else ''
-            password = str(ws.module_password) if ws.module_password else ''
-
-            host = str(ws.last_ip)
-            try:
-                if self.hw_version == '100.1':
-                    response = requests.get(
-                        url=f"http://{host}/protect/restart",
-                        auth=(username, password), timeout=2
-                    )
-                    if response.status_code != 200:
-                        raise exceptions.ValidationError(
-                            _('''Error received while trying to reboot the module!\n 
-                              Return {reason}({code}) with body:\n''').format(
-                                reason=response.reason, code=response.status_code) +
-                            response.text
-                        )
-                if self.hw_version == '10.3':
-                    response = requests.post(
-                        url=f"http://{host}/protect/reboot.cgi",
-                        auth=(username, password), timeout=2
-                    )
-                    if response.status_code != 200:
-                        raise exceptions.ValidationError(_('''While trying to reboot the module \n
-                                                           error returned {reason}({code}) with body:\n''').format(
-                            reason=response.reason, code=response.status_code) +
-                                                         response.text)
-            except (ConnectionError, ConnectTimeout) as e:
-                raise exceptions.ValidationError(_('Could not connect to the module. \n'
-                                                   "Check if it is turned on or if it's on a different ip.\n") +
-                                                 f"({str(e)})")
-            except Exception as e:
-                raise exceptions.ValidationError(_('Error while trying to connect to the module.'
-                                                   ' Information:\n') + str(e))
-            return self.balloon_success_sticky(
-                title=_('Reboot the Module'),
-                message=_('The module was rebooted. It takes up to 10 sec to restore the work conditions')
-            )
+    def _ask_to_restart(self):
+        """Send the module the restart its kind understands."""
+        self.ensure_one()
+        if self._has_the_pages_of_a_100_1():
+            ask, page = requests.get, '/protect/restart'
+        elif self.hw_version == '10.3':
+            ask, page = requests.post, '/protect/reboot.cgi'
+        elif not self.hw_version:
+            raise exceptions.UserError(self.env._(
+                'The module was not restarted: its type is not known yet. '
+                'If Odoo can reach the module at its address, switch off "Behind NAT", press "Test module connection" '
+                'and restart the module again. If the test fails, switch "Behind NAT" on again and restart the module '
+                'from its own page.'))
+        else:
+            raise exceptions.UserError(self.env._(
+                'The module was not restarted: Odoo cannot restart this type of module. '
+                "Restart it from the module's own page."))
+        response = self._ask_the_module(ask, page, timeout=2)
+        if response.status_code != 200:
+            message = self.env._('Error received while trying to reboot the module!\n \n'
+                        '                              Return {reason}({code}) with body:\n')
+            answer = message.format(reason=response.reason, code=response.status_code)
+            raise exceptions.ValidationError(answer + response.text)
 
     @api.depends('tz')
     def _compute_tz_offset(self):
@@ -908,7 +1117,7 @@ class HrRfidWebstack(models.Model):
         for ws, tz in old_tz.items():
             if tz == ws.tz:
                 continue
-            for ctrl in ws.controllers:
+            for ctrl in ws.controllers._commanded_with('D7'):
                 commands_env.create([{
                     'webstack_id': ctrl.webstack_id.id,
                     'controller_id': ctrl.id,
@@ -960,6 +1169,7 @@ class HrRfidWebstack(models.Model):
                 'input_js': input_json,
             })
 
+    @api.private
     @api.model
     def sync_all_clocks(self):
         for ws in self.env['hr.rfid.webstack'].search([('active', '=', True)]):
@@ -986,15 +1196,12 @@ class HrRfidWebstack(models.Model):
             result = self._execute_direct_cmd(cmd, retry=3)
         """
         self.ensure_one()
-        username = self.module_username and str(self.module_username) or ''
-        password = self.module_password and str(self.module_password) or ''
         timeout = 2
         try:
             _logger.info('Direct sending %s' % str(cmd))
             if cmd['cmd']['c'] in ['F9']:
                 timeout = 5
-            response = requests.post(f'http://{self.last_ip}/sdk/cmd.json', auth=(username, password), json=cmd,
-                                     timeout=timeout)
+            response = self._ask_the_module(requests.post, '/sdk/cmd.json', json=cmd, timeout=timeout)
             result = None
             if response.status_code == 200 or self._says_the_line_is_taken(response):
                 result = response.json()
@@ -1002,7 +1209,8 @@ class HrRfidWebstack(models.Model):
                 _logger.error('While trying to send the command to the module, '
                               'it returned code ' + str(response.status_code) + ' with body:\n'
                               + response.content.decode())
-                if retry < 3:
+                # What the module forbids now it forbids the next time too.
+                if retry < 3 and response.status_code != 403:
                     result = self._execute_direct_cmd(cmd, retry + 1)
                 if not result:
                     raise exceptions.ValidationError(self.env._(
@@ -1010,6 +1218,8 @@ class HrRfidWebstack(models.Model):
                         code=response.status_code) + response.content.decode())
             _logger.info('Direct receiving %s' % str(result))
             return result
+        except LoginRefused:
+            raise
         except requests.exceptions.ReadTimeout as e:
             _logger.error('Timeout %s', e.args)
         # except json.decoder.JSONDecodeError as __:
@@ -1031,6 +1241,7 @@ class HrRfidWebstack(models.Model):
         except (ValueError, KeyError, TypeError):
             return False
 
+    @api.private
     def direct_execute(self, cmd: dict, command_id: models.Model = None):
         """
         :param cmd: A dictionary that contains the command to be executed.
@@ -1044,6 +1255,9 @@ class HrRfidWebstack(models.Model):
         If no "command_id" is provided, the method will execute the command by calling the "_execute_direct_cmd" method of the current model instance, passing the command as a parameter. The method will then return the response from the command execution.
         """
         if command_id:
+            # Whoever queued it had the right; handing it over notes on it that
+            # it went out and what was answered.
+            command_id = command_id.sudo()
             cmd_response = None
             try:
                 cmd_response = command_id.webstack_id._execute_direct_cmd(
@@ -1053,6 +1267,10 @@ class HrRfidWebstack(models.Model):
                         cmd_response, direct_cmd=True, command=command_id.sudo())
                 else:
                     command_id._not_delivered_directly()
+            except LoginRefused as refused:
+                _logger.warning('Command %s was not taken by module %s: %s',
+                                command_id.cmd, command_id.webstack_id.serial, refused)
+                command_id._not_delivered_directly(refused)
             except Exception as e:
                 _logger.error('Direct execute failed for command %s on %s: %s',
                               command_id.cmd, command_id.controller_id.name, e)
@@ -1091,11 +1309,22 @@ class HrRfidWebstack(models.Model):
         return all([ws.hw_version == '50.1' for ws in self])
 
     def is_100_1(self):
-        return all([(ws.hw_version == '100.1') and (ws._version_num() > 1.40) for ws in self])
+        return all([(ws.hw_version in MODULES_LIKE_100_1) and (ws._version_num() > 1.40) for ws in self])
+
+    def _has_the_pages_of_a_100_1(self):
+        """Whether the module is set up and restarted at the pages of the 100.1.
+
+        A module that added itself by its first report has not said its kind yet
+        (the report does not carry it); then its serial number tells.
+        """
+        self.ensure_one()
+        if self.hw_version:
+            return self.hw_version in MODULES_LIKE_100_1
+        return self._serial_is_100_1(self.serial)
 
     @api.model
     def _serial_is_100_1(self, serial):
-        """SSOT device-model test: an iCON1XX 100.1 is identified by its SERIAL.
+        """SSOT device-model test: an iCON1XX 100.1 (100.2 too) is identified by its SERIAL.
 
         Owner 2026-07-14: every 100.1 ships a serial starting with '4'; neither
         legacy 10.3 nor 50.1 ever do. The serial rides in the ``convertor``
@@ -1116,6 +1345,29 @@ class HrRfidWebstack(models.Model):
           no manual "Enable real-time" click needed for it to come up.
         """
         return (str(serial) if serial else '').startswith('4')
+
+    @api.model
+    def _has_no_number_yet(self, hw_version, serial):
+        """Whether a module that answered on the network has no serial number yet.
+
+        The 100.2 gets its number at the factory. Until then every such module
+        says 0, so nothing tells one from another, and it reports to no server.
+        A 100.1 makes its number from its network address and never says 0. The
+        10.3 and the 50.1 are taken at their word, as before.
+        """
+        return hw_version in MODULES_LIKE_100_1 and str(serial).strip() == '0'
+
+    @api.model
+    def _says_it_has_no_number_yet(self, config):
+        """The same, from /config.json. A firmware that does not say whether the
+        number was issued has the number it says."""
+        return config.get('serial_issued') == 0
+
+    @api.model
+    def _what_a_missing_number_means(self):
+        return self.env._(
+            'This module has no serial number yet. It gets one at the factory, and until then it sends nothing '
+            'to Odoo. Contact the supplier of the module.')
 
     def _line_rests(self):
         """The module said lately that the line to its controllers is in use."""
@@ -1155,7 +1407,7 @@ class HrRfidWebstack(models.Model):
         It ensures that there is only one record in the current model instance.
         The 'date' and 'time' values are combined into a string 't', with a format fix for the WiFi module.
         The 't' string is then converted into a datetime object 'ws_time' using the self.time_format specified in the model.
-        An offset is subtracted from 'ws_time' to adjust for the timezone.
+        It is turned into UTC by the clock of its own day, not of today (_utc_of_the_clock).
         If 't' cannot be converted into a datetime object, a BadTimeException is raised.
         The resulting 'ws_time' is returned.
         """
@@ -1165,7 +1417,7 @@ class HrRfidWebstack(models.Model):
         try:
             # _logger.info('------------------------t=%s, format=%s', t, self.time_format)
             ws_time = datetime.strptime(t, self.time_format)
-            ws_time -= self._get_tz_offset()
+            ws_time = self._utc_of_the_clock(ws_time)
             # _logger.info('------------------------ws_time=%s',ws_time)
         except ValueError:
             raise BadTimeException
@@ -1174,6 +1426,18 @@ class HrRfidWebstack(models.Model):
     def get_ws_time_str(self, post_data: dict):
         self.ensure_one()
         return self.get_ws_time(post_data).strftime('%Y-%m-%d %H:%M:%S')
+
+    def _time_of_report(self, event: dict, controller=None):
+        """When it happened, or now if the clock of the controller is wrong.
+
+        :param controller: write in its system events that its clock is wrong
+        """
+        try:
+            return self.get_ws_time_str(event)
+        except BadTimeException:
+            if controller:
+                controller._report_a_wrong_clock(event)
+            return fields.Datetime.now()
 
     def _hand_over(self, command, status_code):
         """The reply that carries this command to the module.
@@ -1210,6 +1474,8 @@ class HrRfidWebstack(models.Model):
             return self.check_for_unsent_cmd(status_code, event)
 
         cmd.retries = cmd.retries + 1
+        if cmd._gives_way_to_an_emergency():
+            return self.check_for_unsent_cmd(status_code, event)
 
         if event is not None:
             event.command_id = cmd
@@ -1224,17 +1490,19 @@ class HrRfidWebstack(models.Model):
         still out, a second one handed over next to it could not be told apart
         when the answers come back (they are matched by controller and kind of
         command), and the first would be sent again in its place. So it then
-        waits its turn in the queue like any other.
+        waits its turn in the queue like any other, and behind an emergency.
 
         A command that is no longer waiting was already delivered straight to
         the module on the way here (hr.rfid.ctrl._base_command, for a module
         Odoo can reach) and must not go out a second time.
         """
         self.ensure_one()
-        if command.status == 'Wait' and not self.in_cmd_execution() and not command._held_by_the_line():
+        if command.status == 'Wait' and not self.in_cmd_execution() and not command._held_by_the_line() \
+                and not command.sudo()._next_about_an_emergency(self):
             return self._hand_over(command, status_code)
         return self.check_for_unsent_cmd(status_code)
 
+    @api.private
     def check_for_unsent_cmd(self, status_code, event=None):
         """What goes back to a module that has just reported: a command, or nothing.
 
@@ -1304,7 +1572,7 @@ class HrRfidWebstack(models.Model):
             'door_id': id,
             'alarm_line_id': id,
             'timestamp': timestamp,             * auto
-            'event_action': str event number,
+            'event_action': a key of action_selection (hr.rfid.event.system),
             'error_description': str,
             'input_js': str Input JSON
         }
@@ -1312,12 +1580,8 @@ class HrRfidWebstack(models.Model):
 
         def get_timestamp(data: dict):
             if isinstance(data, dict) and 'event' in data:
-                try:
-                    return self.get_ws_time_str(data['event'])
-                except BadTimeException:
-                    return fields.Datetime.now()
-            else:
-                return fields.Datetime.now()
+                return self._time_of_report(data['event'])
+            return fields.Datetime.now()
 
         self.ensure_one()
         sys_ev_env = self.env['hr.rfid.event.system'].sudo()
@@ -1350,6 +1614,26 @@ class HrRfidWebstack(models.Model):
         return sys_ev_env.create(sys_ev)
         # sys_ev_env.refresh_views()
 
+    def _report_a_refusal(self, reason, post_data):
+        """Write down that a report of this module was not accepted, and why.
+
+        A refused module goes on reporting, every minute or more often: the same
+        reason within a few minutes is the same row, whatever the report was.
+
+        :param reason: 'key' - it showed another key; 'inactive' - it is
+                       switched off here
+        """
+        # In one language, whoever asks: the text is what makes it the same row.
+        told = self._bc_in_company_lang()
+        said = {
+            'key': told.env._('Webstack key and key in json did not match'),
+            'inactive': told.env._('Webstack is not active'),
+        }[reason]
+        # Now, and not when a passage it hands over happened.
+        return told.with_context(rfid_any_payload=True)._bc_tell(
+            said, post_data, timestamp=fields.Datetime.now())
+
+    @api.private
     def parse_heartbeat(self, post_data: dict):
         self.ensure_one()
         # Write the firmware version only when it actually changed. The value is
@@ -1375,6 +1659,9 @@ class HrRfidWebstack(models.Model):
         # being onboarded lazily on that event. The queued F0 is delivered by the
         # check_for_unsent_cmd(200) below - no explicit send (see the method doc).
         self._provision_detected_controllers(post_data.get('controllers'))
+        self._ws_note_refused_address(post_data.get('ws_refused'))
+        self._note_no_password(post_data.get('health'))
+        self._take_health_from_heartbeat(post_data)
         return self.check_for_unsent_cmd(200)
 
     def _provision_detected_controllers(self, detected_ids):
@@ -1445,6 +1732,7 @@ class HrRfidWebstack(models.Model):
                 continue
             known_ids.add(ctrl_id)
 
+    @api.private
     def parse_response(self, post_data: dict, direct_cmd=False, command=None):
         """
         :param post_data: A dictionary containing the response data received from a request.
@@ -1463,8 +1751,8 @@ class HrRfidWebstack(models.Model):
             no_output=True)
         if not controller and response.get('e'):
             # A module that did not take the command answers for itself, with
-            # no controller in it (id 255, command FF). One command is out at
-            # a time, so it is about that one.
+            # no controller in it (id 255, command FF). It is about what it was
+            # given last: with something else still out, it takes no more.
             if command is None and str(response['e']) in (*polimex.ERRORS_LINE_TAKEN, polimex.ERROR_NO_ROOM):
                 command = command_env.search([
                     ('webstack_id', '=', self.id), ('status', '=', 'Process')], order='id desc', limit=1) or None
@@ -1486,6 +1774,16 @@ class HrRfidWebstack(models.Model):
                                               ('controller_id', '=', controller.id),
                                               ('status', '=', 'Process'),
                                               ('cmd', '=', 'DB2'), ], limit=1)
+
+            if not command and response['e'] and response['c'] == ANSWER_WITHOUT_A_COMMAND:
+                # Nothing was heard from the controller, and the answer does not
+                # say to what. Taken for an answer to nothing, it would hold
+                # back the commands of every other controller of the module.
+                # Two may be out (a door answered at once, next to one of the
+                # queue): it is about the one that went out first.
+                command = command_env.search([
+                    ('webstack_id', '=', self.id), ('controller_id', '=', controller.id),
+                    ('status', '=', 'Process')], order='sent_at, id', limit=1)
 
         if len(command) == 0:
             controller.report_sys_ev(_('Controller sent us a response to a command we never sent'))
@@ -1542,6 +1840,8 @@ class HrRfidWebstack(models.Model):
             if error == polimex.ERROR_NO_ROOM:
                 command._say_the_moment_passed()
             command._explain_a_refused_card_schedule()
+            if command.cmd == 'D9':
+                controller._io_rows_were_refused(command)
             return not direct_cmd and self.check_for_unsent_cmd(200)
 
         command.write({
@@ -1551,15 +1851,16 @@ class HrRfidWebstack(models.Model):
         })
 
         if response['c'] == 'F0':
+            # May remove the controller, and this command with it.
             command.parse_f0_response(post_data=post_data)
+        if response['c'] == 'DC' and command._erases_the_cards():
+            controller._cards_were_erased(command)
 
         if response['c'] == 'F2':
             if len(response['d']) == 10:  # card counter only
-                controller.cards_count = polimex.bytes_to_num(response['d'], 0, 5)
+                controller._cards_were_counted(polimex.bytes_to_num(response['d'], 0, 5))
                 if controller.is_temperature_ctrl():
                     controller.read_cards_cmd(position=1, count=controller.cards_count)
-                else:
-                    pass
             else:  # card list
                 if controller.is_temperature_ctrl():
                     sensors = []
@@ -1619,8 +1920,8 @@ class HrRfidWebstack(models.Model):
             waiting = controller.reader_ids.filtered('mode_waits_to_be_sent')
             if waiting and all(controller.reader_ids.mapped('schedule_setting')):
                 controller._send_readers_mode()
-        if response['c'] == 'D9' and command._writes_over_alarm_state() and command.cmd_data[:2] != '00':
-            controller.change_io_table(command.cmd_data[2:], line=int(command.cmd_data[:2], 16), no_command=True)
+        if response['c'] == 'D9':
+            controller._io_rows_were_written(command)
         if response['c'] == 'F9':
             if command.cmd_data != '00':  # receiving single line from IOTable
                 line = int(command.cmd_data, 16)
@@ -1670,46 +1971,64 @@ class HrRfidWebstack(models.Model):
                         and len(door.reader_ids) > 1
                         and bool(apb_flags[0] & door.number)
                     )
-        if response['c'] == 'FF': # Read time schedules for outputs
+        # Read time schedules for outputs. A change still on its way is newer.
+        if response['c'] == 'FF' and not command_env.search_count([
+            ('controller_id', '=', controller.id), ('cmd', '=', 'DF'),
+            ('status', 'in', ('Wait', 'Process')),
+        ], limit=1):
             byte_data = bytes.fromhex(response['d'])
-            ts_for_read = set()
-            for out in range(controller.outputs if controller.outputs <= 8 else 8):
+            company = self.company_id
+            rows = {row.output_number: row for row in controller.output_ts_ids}
+            for out in range(controller._outputs_with_schedule()):
+                if not byte_data[out] & 0x0F and out + 1 in rows:
+                    # It goes by no schedule there.
+                    controller.with_context(from_controller=True).write({
+                        'output_ts_ids': [Command.delete(rows[out + 1].id)]})
                 if (byte_data[out] & 0x0F) > 0:
-                    ts_for_read.add(byte_data[out] & 0x0F)
-                    ts_id = self.env['hr.rfid.time.schedule'].with_company(controller.webstack_id.company_id).search(
-                        [('number', '=', byte_data[out] & 0x0F)]
-                    )
+                    # Every company has its own schedule with this number.
+                    ts_id = self.env['hr.rfid.time.schedule'].search([
+                        ('number', '=', byte_data[out] & 0x0F),
+                        ('company_id', 'in', (company.id, False)),
+                    ]).sorted(lambda ts: not ts.company_id)[:1]
                     if not ts_id:
-                        _logger.error(f'Time schedule with number {byte_data[out] & 0x0F} not found for company {controller.company_id.name}')
+                        _logger.error(
+                            'Time schedule with number %d not found for company %s',
+                            byte_data[out] & 0x0F, company.name)
+                        controller.report_sys_ev(self.env._(
+                            'Output %(output)d of the controller works by time schedule number %(number)d, and there '
+                            'is none with this number in Odoo. Create it, or decide on another one, and choose it for '
+                            'the output in the form of the controller.',
+                            output=out + 1, number=byte_data[out] & 0x0F))
                         continue
-                    controller.with_context({'from_controller':True}).write({
-                        'output_ts_ids': [Command.create({
-                            'output_number': out + 1,
-                            'time_schedule_id': ts_id.id,
-                            'controller_id': controller.id,
-                        })]
+                    row = rows.get(out + 1)
+                    values = {'output_number': out + 1, 'time_schedule_id': ts_id.id}
+                    controller.with_context(from_controller=True).write({
+                        'output_ts_ids': [
+                            Command.update(row.id, values) if row else Command.create(values)]
                     })
 
         if response['c'] == 'B0':
             # Read "cmd":{"id":31,"c":"B0","d":"01"}} - {"c":"B0","d":"01000000","e":0,"id":31}
             # Write "cmd":{"id":5,"c":"B0","d":"00010100"}} - {"c":"B0","d":"00","e":0,"id":5}
-            if int(response['d'][0:2]) == 1: # Read
-                controller.with_context(readed=True).write({
-                    'alarm_lines_setup': '%02x%02x%02x' % (
-                        int(response['d'][2:4], 16),
-                        int(response['d'][4:6], 16),
-                        int(response['d'][6:8], 16)),
-                    'alarm_sensor_events': bool(1 if (int(response['d'][6:8], 16) & (1 << 4)) == 1 else 0)
-                })
-            else: # Write
-                pass
+            # A change still on its way is newer than what was read.
+            if int(response['d'][0:2]) == 1 and not command_env.search_count([
+                ('controller_id', '=', controller.id), ('cmd', '=', 'B0'),
+                ('cmd_data', '!=', '01'), ('status', 'in', ('Wait', 'Process')),
+            ], limit=1):
+                setup = '%02x%02x%02x' % (
+                    int(response['d'][2:4], 16),
+                    int(response['d'][4:6], 16),
+                    int(response['d'][6:8], 16))
+                if setup == controller.alarm_lines_setup:
+                    controller.update_alarm_lines_setup()
+                else:
+                    controller.with_context(readed=True).write({'alarm_lines_setup': setup})
         if response['c'] == 'B1':
             if response['d'] != '00':
                 # '01 0400 0050 0010'
-                high_temp = polimex.get_temperature(int(response['d'][2:4]), int(response['d'][4:6]))
-                low_temp = polimex.get_temperature(int(response['d'][6:8]), int(response['d'][8:10]))
-                hyst = polimex.get_temperature(int(response['d'][10:12]), int(response['d'][12:14]))
+                high_temp, low_temp, hyst = polimex.read_temperature_limits(response['d'])
                 controller.with_context(readed=True).write({
+                    'temperature_limits_size': len(response['d']) // 2,
                     'high_temperature': high_temp,
                     'low_temperature': low_temp,
                     'hysteresis': hyst
@@ -1722,7 +2041,7 @@ class HrRfidWebstack(models.Model):
             output_states = (int(data[4:6], 16) & 0x7f) + ((int(data[6:8], 16) & 0x7f) << 7)
             usys = [int(data[8:10], 16), int(data[10:12], 16)]
             uin = [int(data[12:14], 16), int(data[14:16], 16)]
-            temperature = (lambda x: int(x, 10) if x.isdigit() else 0)(data[16:20])
+            temperature = polimex.get_status_temperature(data[16:20])
             humidity = (lambda x: int(x, 10) if x.isdigit() else 0)(data[20:24])
             Z1 = int(data[24:26], 16)
             Z2 = int(data[26:28], 16)
@@ -1736,11 +2055,6 @@ class HrRfidWebstack(models.Model):
                   + int(data[40:42], 16)
 
             hotel = [int(data[42:44], 16), int(data[44:46], 16), int(data[46:48], 16)]
-
-            if temperature >= 1000:
-                temperature -= 1000
-                temperature *= -1
-            temperature /= 10
 
             humidity /= 10
 
@@ -1779,36 +2093,36 @@ class HrRfidWebstack(models.Model):
                                     or controller.enabled_alarm_lines()),
             }
             telemetry = {'system_voltage': sys_voltage, 'input_voltage': input_voltage}
+            emergency_on_its_way = controller._emergency_on_its_way()
+            if emergency_on_its_way:
+                # Read before it is switched: shown is what was asked for.
+                bit = 1 << (polimex.EMERGENCY_FROM_ODOO_INPUT - 1)
+                state['input_states'] = input_states & ~bit | controller.input_states & bit
+            else:
+                state['emergency_not_confirmed'] = False
             changed = {name: value for name, value in state.items() if controller[name] != value}
             controller.write({**changed, **telemetry})
+            if not emergency_on_its_way:
+                controller._settle_the_emergency(command)
             if temperature != 0 or humidity != 0:
                 controller.update_th(sensor_number=0, data_dict={
                     't': temperature,
                     'h': humidity,
                 })
-        if response['c'] == 'D1':
-            # 00 00 00 00 01
-            if not controller.is_temperature_ctrl:
-                controller.cards_count = polimex.bytes_to_num(response['d'], 0, 5)
-                db_count = [d.card_rel_id for d in controller.door_ids]
-                waiting_cmd = self.env['hr.rfid.command'].search_count(
-                    [('controller_id', '=', controller.id), ('status', '=', 'Wait')]) == 0
-                if db_count != controller.cards_count and waiting_cmd:
-                    controller.report_sys_ev(
-                        _('Card count in controller and DB are different. Reload cards to solve the problem'),
-                        post_data=post_data)
-        if response['c'] == 'DB':
-            # 00 00 00 00 01
-            out_num = polimex.bytes_to_num(response['d'], 0, 1)
-            out_state = polimex.bytes_to_num(response['d'], 2, 1)
-            out_timer = len(response['d']) == 6
-            if out_num == 99:  # emergency control
-                controller._update_input_state(14, out_state)
-                # _logger.info('After DB Controller %s emergency state %s', controller.name, controller.emergency_state)
-            elif not out_timer and not controller.is_relay_ctrl():
-                # A relay controller's DB is not "output N to state S": it is
-                # 0x1F (reader and relay mask) or 0x40, the answer to a card
-                # it asked about (event 64).
-                controller._update_output_state(out_num, out_state)
+        # A relay controller's DB is not "output N to state S": it is 0x1F
+        # (reader and relay mask), 0x40, the answer to a card it asked about
+        # (event 64), or its emergency - and it answers with no data.
+        if response['c'] == 'DB' and command._is_emergency():
+            controller._emergency_was_switched(command)
+        elif response['c'] == 'DB' and not controller.is_relay_ctrl():
+            # Which output, which way and for how long is what the command said:
+            # the answer has no time, and an iCON130 mixes the other two in it
+            # (11 is output 1, switched on).
+            told = command.cmd_data or response['d']
+            out_num, out_state = int(told[:2], 16), int(told[2:4], 16)
+            if out_num == polimex.EMERGENCY_OUTPUT:
+                controller._update_input_state(polimex.EMERGENCY_FROM_ODOO_INPUT, out_state)
+            else:
+                controller._output_was_switched(out_num, out_state, int(told[4:6] or '0', 16))
 
         return not direct_cmd and self.check_for_unsent_cmd(200)

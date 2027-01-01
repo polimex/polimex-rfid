@@ -69,4 +69,6 @@ class HwImportAddIpWiz(models.TransientModel):
                     "next": {"type": "ir.actions.act_window_close"},
                 },
             }
+        if module.waits_for_number:
+            return module._say_why_they_were_set_aside()
         return {"type": "ir.actions.act_window_close"}

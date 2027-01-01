@@ -21,15 +21,18 @@ build that reads it right is out, a door of such a controller takes schedules
 iCON115 are left alone (the owner's decision, 27.11.2026).
 """
 
+import importlib.util
+
 from odoo import exceptions
+from odoo.modules import Manifest
 from odoo.tests.common import tagged
 
 from odoo.addons.hr_rfid.models.hr_rfid_command import F0Parse
-from odoo.addons.hr_rfid.tests.common import RFIDAppCase
+from odoo.addons.hr_rfid.tests.controller import RFIDController
 
 
 @tagged("standard", "at_install", "rfid", "rfid_access_group", "rfid_card_schedule")
-class TestCardScheduleFitsTheController(RFIDAppCase):
+class TestCardScheduleFitsTheController(RFIDController):
     def _door_on(self, hw_version, ctrl_id, readers=(1,), sw_version="030"):
         ctrl = self.env["hr.rfid.ctrl"].create(
             {
@@ -241,19 +244,39 @@ class TestCardScheduleFitsTheController(RFIDAppCase):
         rel = self._group_on(door, self._schedule(3))
         self.assertEqual(rel.time_schedule_id.number, 3)
 
-    def test_an_icon115_on_another_build_takes_schedule_15(self):
+    def test_an_icon115_on_another_build_takes_schedule_8(self):
         """NEGATIVE: the limit is of builds 7.44 and 7.46, not of the model."""
         for sw_version, ctrl_id in (("738", 104), ("745", 105), ("747", 106)):
             door = self._door_on("11", ctrl_id, sw_version=sw_version)
-            rel = self._group_on(door, self._schedule(15))
-            self.assertEqual(rel.time_schedule_id.number, 15, sw_version)
+            rel = self._group_on(door, self._schedule(8))
+            self.assertEqual(rel.time_schedule_id.number, 8, sw_version)
 
-    def test_a_hotel_icon115_takes_schedule_15(self):
-        """NEGATIVE: the hotel iCON115 holds 0-15 like the iCON115."""
-        door = self._door_on("13", 107)
-        self.assertEqual(door.controller_id._card_schedule_max(), 15)
-        rel = self._group_on(door, self._schedule(15))
-        self.assertEqual(rel.time_schedule_id.number, 15)
+    def test_a_schedule_that_does_not_work_there_is_not_chosen(self):
+        """The iCON115 (and its hotel one) and the turnstile take schedules 9-15
+        and do not carry them out: in the first the hours never end. The person
+        choosing one is told the numbers that work."""
+        for hw_version, ctrl_id in (("11", 124), ("13", 107), ("9", 125)):
+            door = self._door_on(hw_version, ctrl_id, sw_version="747")
+            self.assertEqual(door.controller_id._card_schedule_max(), 15)
+            with self.assertRaises(exceptions.ValidationError) as refused:
+                self._group_on(door, self._schedule(9))
+            self.assertIn("0 to 8", str(refused.exception))
+            rel = self._group_on(door, self._schedule(8))
+            self.assertEqual(rel.time_schedule_id.number, 8, hw_version)
+
+    def test_a_transfer_brings_the_schedule_the_site_has(self):
+        """NEGATIVE: nobody is choosing it now, so the transfer is not stopped."""
+        door = self._door_on("11", 126, sw_version="747")
+        quiet = self.env["hr.rfid.access.group"].with_context(no_hardware_commands=True)
+        group = quiet.create({"name": "Brought", "company_id": self.test_company_id})
+        rel = quiet.env["hr.rfid.access.group.door.rel"].create(
+            {
+                "access_group_id": group.id,
+                "door_id": door.id,
+                "time_schedule_id": self._schedule(9).id,
+            }
+        )
+        self.assertEqual(rel.time_schedule_id.number, 9)
 
     def test_the_two_doors_of_an_icon115_on_7_44_take_one_schedule(self):
         """The second reader is checked against the first one's schedule, so a
@@ -466,3 +489,126 @@ class TestCardScheduleFitsTheController(RFIDAppCase):
         self.assertEqual(
             Event.search_count([("controller_id", "=", door.controller_id.id)]), before
         )
+
+    # What is already there is said, not changed.
+
+    def _said(self, door):
+        return self.env["hr.rfid.event.system"].search(
+            [
+                ("controller_id", "=", door.controller_id.id),
+                ("error_description", "like", "reads the time schedule"),
+            ]
+        )
+
+    def _already_there(self, door, number, group=None):
+        """A door set up before the rule, as the update finds it."""
+        Rel = self.env["hr.rfid.access.group.door.rel"].with_context(
+            no_hardware_commands=True
+        )
+        group = group or self.env["hr.rfid.access.group"].create(
+            {"name": f"Old group {number}", "company_id": self.test_company_id}
+        )
+        return Rel.create(
+            {
+                "access_group_id": group.id,
+                "door_id": door.id,
+                "time_schedule_id": self._schedule(number).id,
+            }
+        )
+
+    def _update(self):
+        path = f"{Manifest.for_addon('hr_rfid').path}/migrations/19.0.2.38.30/post-migrate.py"
+        spec = importlib.util.spec_from_file_location("post_migrate_38_30", path)
+        script = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(script)
+        self.env.flush_all()
+        script.migrate(self.env.cr, "19.0.2.38.29")
+
+    def _describes_itself(self, ctrl, version):
+        """The controller answers who it is, with this firmware."""
+        ctrl.read_controller_information_cmd()
+        command = self.env["hr.rfid.command"].search(
+            [("controller_id", "=", ctrl.id), ("cmd", "=", "F0")],
+            order="id desc",
+            limit=1,
+        )
+        information = self.default_F0[11]
+        command.parse_f0_response(
+            {"response": {"d": information[:12] + version + information[18:]}}
+        )
+        self.assertEqual(ctrl.sw_version, version[1::2])
+
+    def test_a_controller_that_comes_with_such_a_firmware_says_it_once(self):
+        ctrl = self._door_on("11", 136, sw_version="747").controller_id
+        self._describes_itself(ctrl, "070407")
+        door = ctrl.door_ids[0]
+        self._already_there(door, 5)
+        self.assertFalse(self._said(door))
+
+        self._describes_itself(ctrl, "070404")
+        said = self._said(door)
+        self.assertEqual(len(said), 1)
+        self.assertIn("firmware 7.44", said.error_description)
+        self.assertIn("not allow: Old group 5. In each", said.error_description)
+
+        self._describes_itself(ctrl, "070404")
+        self.assertEqual(self._said(door), said)
+        self.assertEqual(said.occurrences, 1)
+
+    def test_the_update_names_the_groups_let_in_out_of_hours(self):
+        door = self._door_on("11", 130, sw_version="746")
+        high = self._already_there(door, 5)
+        self._already_there(door, 3)
+        commands = self.env["hr.rfid.command"].search_count([])
+
+        self._update()
+
+        said = self._said(door)
+        self.assertEqual(len(said), 1)
+        self.assertIn("firmware 7.46", said.error_description)
+        self.assertIn("not allow: Old group 5. In each", said.error_description)
+        self.assertEqual(high.time_schedule_id.number, 5)
+        self.assertEqual(self.env["hr.rfid.command"].search_count([]), commands)
+
+    def test_the_update_names_two_doors_on_different_hours(self):
+        """In one group, and in two groups of one person."""
+        door = self._door_on("11", 131, sw_version="744")
+        second = self._second_door_of(door)
+        one = self._already_there(door, 1)
+        self._already_there(second, 2, one.access_group_id)
+        self._update()
+        self.assertIn(
+            "not allow: Old group 1. In each", self._said(door).error_description
+        )
+
+        groups = self._a_split_that_is_already_there(132)
+        self._update()
+        held = self.env["hr.rfid.ctrl"].search(
+            [
+                ("ctrl_id", "=", 132),
+                ("webstack_id", "=", door.controller_id.webstack_id.id),
+            ]
+        )
+        said = self._said(held.door_ids[0]).error_description
+        for name in groups.mapped("name"):
+            self.assertIn(name, said)
+        self.assertIn(
+            "Two groups that one person has must also have the same one", said
+        )
+
+    def test_the_update_is_silent_where_the_hours_are_kept(self):
+        """NEGATIVE: another firmware, a schedule it reads right, and two doors
+        on different hours in groups nobody holds together."""
+        for hw_version, ctrl_id, sw_version, number in (
+            ("11", 133, "747", 5),
+            ("6", 134, "744", 5),
+            ("11", 135, "744", 3),
+        ):
+            with self.subTest(hw_version=hw_version, sw_version=sw_version):
+                door = self._door_on(hw_version, ctrl_id, sw_version=sw_version)
+                self._already_there(door, number)
+                self._update()
+                self.assertFalse(self._said(door))
+        self._already_there(self._second_door_of(door), 2)
+        self._update()
+        self.assertFalse(self._said(door))

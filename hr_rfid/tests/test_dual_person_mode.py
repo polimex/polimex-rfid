@@ -113,23 +113,73 @@ class TestDualPersonMode(RFIDController, HttpCase):
         self._read_with_mode_byte(ctrl, int(f0[42:44], 16) & ~DUAL_PERSON_BIT)
         self.assertFalse(ctrl.dual_person_mode, "switched off at the controller")
 
-    def test_the_switch_is_on_the_iCON130_form_only(self):
-        """The switch is on the form of an iCON130 and on no other form."""
+    def _relay_iCON115(self, firmware):
+        self._add_RelayController(hw=31)
+        self.c_Relay.with_context(from_controller=True).sw_version = firmware
+        return self.c_Relay
+
+    def test_switched_on_for_a_new_relay_iCON115_it_reaches_the_controller(self):
+        """From firmware 7.52 the relay controller does it too."""
+        ctrl = self._relay_iCON115("752")
+        ctrl.dual_person_mode = True
+        writes = self._queued_mode_writes(ctrl)
+        self.assertEqual(len(writes), 1)
+        self.assertTrue(int(writes.cmd_data, 16) & DUAL_PERSON_BIT)
+
+    def test_an_older_relay_iCON115_does_not_refuse_its_settings(self):
+        """NEGATIVE: it refuses the whole mode with this bit in it."""
+        self._assert_never_told(self._relay_iCON115("751"))
+
+    def test_a_relay_iCON115_read_back_shows_what_it_does(self):
+        """What it says of itself counts, not the firmware known before."""
+        ctrl = self._relay_iCON115("751")
+        f0 = self.default_F0[31]
+        said = f0[:12] + "070502" + f0[18:]
+        with_bit = int(f0[42:44], 16) | DUAL_PERSON_BIT
+        self.default_F0[31] = said
+        self.addCleanup(self.default_F0.__setitem__, 31, f0)
+        self._read_with_mode_byte(ctrl, with_bit)
+        self.assertEqual(ctrl.sw_version, "752")
+        self.assertTrue(ctrl.dual_person_mode)
+
+    def test_the_administrator_switches_it_on_on_the_form(self):
+        """On the screen: there for a relay iCON115 7.52, and it is sent."""
+        ctrl = self._relay_iCON115("752")
+        ctrl.name = "TwoTour Controller"
+        self.env["res.lang"]._activate_lang("en_US")
+        self.env.ref("base.user_admin").lang = "en_US"
+        self.start_tour(
+            f"/odoo/action-hr_rfid.hr_rfid_ctrl_action/{ctrl.id}",
+            "hr_rfid_two_persons_tour",
+            login="admin",
+        )
+        self.assertTrue(ctrl.dual_person_mode)
+        self.assertTrue(
+            int(self._queued_mode_writes(ctrl).cmd_data, 16) & DUAL_PERSON_BIT
+        )
+
+    def test_the_switch_is_on_the_forms_that_can(self):
+        """An iCON130, a relay iCON115 from 7.52, and no other form."""
         view = self.env.ref("hr_rfid.hr_rfid_controller_view_form")
         arch = self.env["hr.rfid.ctrl"].get_view(view.id, "form")["arch"]
         node = etree.fromstring(arch).xpath("//field[@name='dual_person_mode']")
         self.assertEqual(len(node), 1, "the switch is on the controller form")
         invisible = node[0].get("invisible")
         self.assertTrue(invisible, "the switch is not shown everywhere")
-        for hw_version, name in (
-            ("17", "iCON130"),
-            ("9", "turnstile"),
-            ("12", "iCON50"),
-            ("11", "iCON115"),
-            ("10", "iCON180"),
-            ("6", "iCON110"),
+        for hw_version, firmware, name, can in (
+            ("17", "746", "iCON130", True),
+            ("31", "752", "relay iCON115 7.52", True),
+            ("31", "751", "relay iCON115 7.51", False),
+            ("9", "749", "turnstile", False),
+            ("12", "741", "iCON50", False),
+            ("11", "752", "iCON115", False),
+            ("10", "752", "iCON180", False),
+            ("6", "752", "iCON110", False),
         ):
-            hidden = safe_eval(invisible, {"hw_version": hw_version})
-            self.assertEqual(
-                hidden, hw_version != "17", "the switch on the %s form" % name
+            ctrl = self.env["hr.rfid.ctrl"].new(
+                {"hw_version": hw_version, "sw_version": firmware}
             )
+            hidden = safe_eval(
+                invisible, {"can_dual_person_mode": ctrl.can_dual_person_mode}
+            )
+            self.assertEqual(hidden, not can, "the switch on the %s form" % name)

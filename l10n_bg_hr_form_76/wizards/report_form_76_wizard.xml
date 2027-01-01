@@ -19,7 +19,7 @@
                     </group>
                     <group>
                         <field name="report_month"/>
-                        <field name="report_year"/>
+                        <field name="report_year" options="{'enable_formatting': False}"/>
                         <field name="precision"/>
                         <field name="set_hours_to"/>
                     </group>

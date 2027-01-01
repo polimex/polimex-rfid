@@ -12,12 +12,13 @@ Configuration
 
 1. Give every time-off type its Form 76 letter: **Time Off ->
    Configuration -> Time Off Types**, open the type, group *Form 76
-   Description*.
+   Description*. *Legal Grounds* in the same group is the article printed on
+   the time-off request.
 2. Fill in the contract dates, the working schedule and the **Timezone** of
    every employee: they decide who is on the sheet and which days are days
    off.
 3. Fill in the internal number of the employee, if the company uses one: it
-   is printed beside the name.
+   is printed beside the name. Only the people of HR see it and fill it in.
 
 Usage
 =====
@@ -52,6 +53,10 @@ The columns follow the NSI template of the attendance sheet
   **Contract Start Date** (and the end date for a person who left) on the
   employee; an employee without contract dates is on every month's sheet
   while active.
+- **Absence ("С")** is a working day that is over, with no hours and no leave.
+  Today and the days to come stay blank until then. A person on a flexible
+  schedule, or with none, has no hours to miss on any one day: a day without
+  presence is blank.
 - **Days off ("Н")** are those of the working schedule the person had in that
   month, so a schedule changed later does not change the sheet of a past
   month.

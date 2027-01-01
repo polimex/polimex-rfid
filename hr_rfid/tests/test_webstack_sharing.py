@@ -463,7 +463,7 @@ class TestSharedModuleWorkcodes(SharedModuleCase):
     shared module (with the owner's codes as fallback)."""
 
     def test_workcode_of_badging_persons_company_is_recognised(self):
-        # Work code VALUES are globally unique; each company defines its own
+        # Each company defines its own
         # set of codes. The regression under test: the module used to look up
         # codes ONLY in its owner's company, so a sharing company's code
         # entered on the shared module was silently dropped to raw text.

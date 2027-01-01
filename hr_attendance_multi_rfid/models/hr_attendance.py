@@ -1,10 +1,13 @@
 import logging
 from datetime import date, timedelta
+from itertools import pairwise
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.date_utils import localized, sum_intervals, to_timezone
 from odoo.tools.float_utils import float_compare
+
+from .limits_of_days import LimitsOfDays
 
 _logger = logging.getLogger(__name__)
 
@@ -170,6 +173,23 @@ class HrAttendance(models.Model):
         ondelete={'rfid': 'set default'},
     )
 
+    @api.model
+    def _of_a_person_domain(self):
+        """The records of people, without core's own marks of missed days.
+
+        Core's absence detection writes a one-second 'technical' record at the
+        midnight of every no-show (hr_attendance.py:660,
+        _cron_absence_detection). It keeps its overtime books with it; nobody
+        came or left. Everything that reads attendance as presence asks here.
+
+        :return: a domain, a list to be put among other conditions
+        """
+        return [('in_mode', '!=', 'technical')]
+
+    def _of_a_person(self):
+        """Those of these records that _of_a_person_domain speaks of."""
+        return self.filtered_domain(self._of_a_person_domain())
+
     def _update_overtime(self, attendance_domain=None):
         """Core's overtime run, made to leave every figure of the day right.
 
@@ -269,7 +289,7 @@ class HrAttendance(models.Model):
         return res
 
     def _scheduled_day(self):
-        """This person's own schedule for the day they came in.
+        """This person's own schedule for the day the stay belongs to.
 
         Core's own answer (hr.employee._get_expected_attendances), so leaves,
         public holidays and two-week calendars are read exactly as the rest of
@@ -282,14 +302,13 @@ class HrAttendance(models.Model):
                  it as such.
         """
         self.ensure_one()
-        shift, opens = self._night_shift()
+        shift, opens, day = self._night_shift()
         if shift:
             intervals = shift.work
         else:
             # Without the end of last night's shift: whoever comes in after it
             # is over is not on it.
-            intervals = [row for row in self._expected_work_on(
-                self.employee_id._local_day(self.check_in)) if row[0] >= opens]
+            intervals = [row for row in self._expected_work_on(day) if row[0] >= opens]
         if not intervals:
             return 0.0, 0.0
         hours = sum_intervals(intervals)
@@ -309,34 +328,63 @@ class HrAttendance(models.Model):
         midnight, before last night's shift was over, is on that one; whoever
         came in after the day's other work was over is on tonight's.
 
-        :return: (shift, opens) - hr.employee._night_shift_through, None when
-                 the stay is judged by the day it began on; and the moment
-                 from which an entry counts for the same shift or day.
+        :return: (shift, opens, day) - hr.employee._shift_running_at_the_start_of,
+                 None when the stay is judged by its day; the moment from
+                 which an entry counts for the same shift or day; and that day
+                 (hr.employee._day_of_a_stay).
         """
         self.ensure_one()
         employee = self.employee_id
-        day = employee._local_day(self.check_in)
-        came_in = localized(self.check_in)
-        last_night = employee._night_shift_through(day)
-        if last_night and came_in < last_night.ends:
-            return last_night, self._entries_count_from(last_night, day - timedelta(days=1))
-        tonight = employee._night_shift_through(day + timedelta(days=1))
+        day = employee._day_of_a_stay(self.check_in)
+        last_night = employee._shift_running_at_the_start_of(day)
+        if last_night and self._is_on_last_night(last_night):
+            return (
+                last_night,
+                self._entries_count_from(last_night, day - timedelta(days=1)),
+                day,
+            )
+        tonight = employee._shift_running_at_the_start_of(day + timedelta(days=1))
         if tonight:
             opens = self._entries_count_from(tonight, day)
-            if came_in >= opens:
-                return tonight, opens
-        if last_night:
-            return None, last_night.ends
-        return None, employee._local_days_bounds(day, day)[0]
+            if self._is_for_tonight(tonight, opens):
+                return tonight, opens, day
+        opens = (
+            last_night.ends if last_night else employee._local_days_bounds(day, day)[0]
+        )
+        return None, opens, day
+
+    def _is_on_last_night(self, shift):
+        """Whether this stay is of the shift its day begins with.
+
+        Whoever came in before it was over is. A module whose days tell the
+        two apart by themselves answers here (hr_attendance_late).
+
+        :param shift: hr.employee._shift_running_at_the_start_of the day
+        """
+        self.ensure_one()
+        return localized(self.check_in) < shift.ends
+
+    def _is_for_tonight(self, shift, opens):
+        """Whether this stay is of the shift its day ends with.
+
+        Whoever came in once the work before it was over is. A module that
+        knows who came early for it, while that work went on, answers here
+        (hr_attendance_late).
+
+        :param shift: hr.employee._shift_running_at_the_start_of the next day
+        :param opens: _entries_count_from
+        """
+        self.ensure_one()
+        return localized(self.check_in) >= opens
 
     def _entries_count_from(self, shift, evening):
         """From when an entry is for this shift: once the work before it is over.
 
-        :param shift: hr.employee._night_shift_through
+        :param shift: hr.employee._shift_running_at_the_start_of
         :param evening: date - the day the shift begins on
         """
         employee = self.employee_id
-        night_before = employee._night_shift_through(evening)
+        night_before = employee._shift_running_at_the_start_of(evening)
         opens = night_before.ends if night_before else employee._local_days_bounds(evening, evening)[0]
         return max(
             (stop for start, stop, _meta in self._expected_work_on(evening) if start < shift.begins),
@@ -352,16 +400,31 @@ class HrAttendance(models.Model):
         (resource_calendar.py:419). Its length is the day's; where it starts
         and ends says nothing about the person.
 
+        Two rows that touch stay two, as core gives them to a person without a
+        contract. With one, core joins them while it puts the versions
+        together (hr_employee.py, _get_expected_attendances), and a night, a
+        morning and an evening that follow one another come as a single row.
+
         :param day: date - a day of the person's own calendar
         :return: [(start, stop, records)] - zone-aware, in order
         """
         self.ensure_one()
         employee = self.employee_id
+        bounds = employee._local_days_bounds(day, day)
+        rows = []
+        for start, stop, records in employee._get_expected_attendances(*bounds):
+            edges = {start, stop}
+            if len(records) > 1:
+                edges.update(
+                    edge
+                    for calendar in records.calendar_id
+                    for row in employee._schedule_rows(calendar, *bounds)
+                    for edge in row[:2]
+                    if start < edge < stop)
+            rows += [(begins, ends, records) for begins, ends in pairwise(sorted(edges))]
         # A holiday entered as a whole day ends a second before midnight, and
         # leaves that second of a row that runs to 24:00. It is nobody's work.
-        return [
-            row for row in employee._get_expected_attendances(*employee._local_days_bounds(day, day))
-            if row[1] - row[0] > A_SCHEDULE_REACHES_MIDNIGHT_WITHIN]
+        return [row for row in rows if row[1] - row[0] > A_SCHEDULE_REACHES_MIDNIGHT_WITHIN]
 
     def _breaks_on(self, day):
         """The breaks this person's schedule declares on one day of their calendar.
@@ -405,14 +468,13 @@ class HrAttendance(models.Model):
         as_stored = to_timezone(None)
         came_in = localized(self.check_in)
         one_day = timedelta(days=1)
-        shift, opens = self._night_shift()
+        shift, opens, day = self._night_shift()
         if shift:
             # What was left of it: a holiday or the person's own leave from
             # midnight on ends the shift there. Whoever came in after that
             # stayed for the shift as it stands in the schedule.
             owed_until = employee._shift_goes_on_until(shift)
             return as_stored(owed_until if came_in < owed_until else shift.ends)
-        day = employee._local_day(self.check_in)
         intervals = [row for row in self._expected_work_on(day) if row[0] >= opens]
         if not intervals:
             return False
@@ -480,6 +542,14 @@ class HrAttendance(models.Model):
         # tolerance smaller than the break, an ordinary day would read as forgotten.
         return max(working_day + company.auto_check_out_tolerance, span)
 
+    def _allowed_and_earlier_hours(self):
+        """What an open stay is judged by.
+
+        :return: (_max_allowed_stay_hours, _hours_earlier_that_day)
+        """
+        self.ensure_one()
+        return self._max_allowed_stay_hours(), self._hours_earlier_that_day()
+
     def _hours_earlier_that_day(self):
         """What the person's earlier stays of the same day are worth already.
 
@@ -487,19 +557,31 @@ class HrAttendance(models.Model):
         _cron_auto_check_out): back from lunch, the day is not starting over.
         """
         self.ensure_one()
-        employee = self.employee_id
         # A night is one day of work: what came before midnight counts too, and
         # the night before takes nothing from this one.
-        _shift, opens = self._night_shift()
-        start = to_timezone(None)(opens)
-        return sum(self.search([
-            ('employee_id', '=', employee.id),
-            ('check_in', '>=', start),
-            ('check_in', '<', self.check_in),
-            ('check_out', '!=', False),
-            # Core's absence bookkeeping is no stay of the person's.
-            ('in_mode', '!=', 'technical'),
-        ]).mapped('worked_hours'))
+        shift, opens, day = self._night_shift()
+        earlier = self._earlier_stays_of_the_day(shift, day, to_timezone(None)(opens))
+        return sum(earlier.mapped("worked_hours"))
+
+    def _earlier_stays_of_the_day(self, shift, day, since):
+        """The person's closed stays of the same day or night, before this one.
+
+        :param shift: the shift over midnight this stay is of, or None, and
+        :param day: its day (_night_shift); here `since` says enough, a module
+                    with days of its own needs them
+        :param since: naive UTC datetime from which an entry counts for the
+                      same shift or day (_night_shift)
+        """
+        self.ensure_one()
+        return self.search(
+            [
+                ("employee_id", "=", self.employee_id.id),
+                ("check_in", ">=", since),
+                ("check_in", "<", self.check_in),
+                ("check_out", "!=", False),
+                *self._of_a_person_domain(),
+            ]
+        )
 
     def _settled_check_out(self):
         """When a settled stay is taken to have ended - the company's policy.
@@ -576,7 +658,7 @@ class HrAttendance(models.Model):
         else:
             credit = hours - earlier if earlier else span
             if scheduled_end:
-                credit = min(credit, (scheduled_end - self.check_in).total_seconds() / 3600.0)
+                credit = self._credit_within_the_schedule(credit, earlier, scheduled_end)
         if company.forgotten_badge_policy == 'penalty':
             credit -= company.forgotten_badge_penalty_hours or 0.0
         if float_compare(credit, 0.0, precision_digits=2) <= 0:
@@ -586,6 +668,16 @@ class HrAttendance(models.Model):
         else:
             end = self.check_in + timedelta(hours=credit)
         return min(end, self._latest_end_of_stay())
+
+    def _credit_within_the_schedule(self, credit, earlier, scheduled_end):
+        """The hours of a forgotten day, held back by the end of its schedule.
+
+        :param credit: what the day would give from the check-in on
+        :param earlier: _hours_earlier_that_day
+        :param scheduled_end: _end_of_the_schedule_ahead, never False
+        """
+        self.ensure_one()
+        return min(credit, (scheduled_end - self.check_in).total_seconds() / 3600.0)
 
     def _calendar_of_the_day(self):
         """The schedule in force for this person on the day of the stay.
@@ -603,7 +695,8 @@ class HrAttendance(models.Model):
         """
         self.ensure_one()
         return self.employee_id._calendar_in_force(
-            self.employee_id._local_day(self.check_in))
+            self.employee_id._day_of_a_stay(self.check_in)
+        )
 
     def _end_after_worked_hours(self, hours):
         """The first second at which this stay is worth `hours`, as core counts it.
@@ -691,9 +784,7 @@ class HrAttendance(models.Model):
         """
         self.ensure_one()
         if not self.check_out:
-            return stay_outlasts(self.check_in, self._judged_at(),
-                                 self._max_allowed_stay_hours(),
-                                 self._hours_earlier_that_day())
+            return stay_outlasts(self.check_in, self._judged_at(), *self._allowed_and_earlier_hours())
         if self.in_mode == 'manual':
             return False
         return stay_outlasts(self.check_in, self.check_out, self._max_allowed_stay_hours())
@@ -762,11 +853,23 @@ class HrAttendance(models.Model):
         """
         return self.with_context(attendance_calc_time=moment, from_event=True)
 
+    def _is_left_behind_by(self, moment):
+        """Whether an entry says this open stay was forgotten, inside its limit.
+
+        Here the limit alone says it. A module that knows the shifts of a day
+        answers for whoever comes in for the next one (hr_attendance_late).
+
+        :param moment: when the person came in, naive UTC
+        """
+        self.ensure_one()
+        return False
+
     def _settle_before_new_entry(self, moment):
         """The person badged in at a door while this stay still stands open.
 
         Inside the person's day nothing happens: they simply came back through
-        the door. Past it, the badge-out never happened, and the stay is
+        the door. Past it, or for a day of work this stay cannot reach into
+        (_is_left_behind_by), the badge-out never happened, and the stay is
         settled the way the company says, so that this entry can begin the new
         day. Without it the new day has no record of its own, and the next exit
         closes one stay across both days. A rebuild follows the same rule.
@@ -779,7 +882,7 @@ class HrAttendance(models.Model):
         """
         self.ensure_one()
         stay = self._at_new_entry(moment)
-        if not stay.stay_is_not_credible():
+        if not stay.stay_is_not_credible() and not stay._is_left_behind_by(moment):
             return False
         # cr.savepoint() flushes before the savepoint exists: somebody else's
         # pending write must fail here, not inside the guard below.
@@ -867,15 +970,21 @@ class HrAttendance(models.Model):
         # Measured on a customer database: 1827 records ran past 24 hours and
         # worked_hours reported 0 of them - a search on it settled 122 and
         # walked past the rest without a word.
+        self.flush_model(['check_in', 'check_out', 'forgotten_badge', 'in_mode', 'employee_id'])
         self.env.cr.execute(
-            "SELECT id FROM hr_attendance "
+            "SELECT id, employee_id, check_in, check_out FROM hr_attendance "
             " WHERE check_out IS NOT NULL "
             "   AND forgotten_badge IS NOT TRUE "
-            "   AND check_out - check_in > %s * interval '1 hour'",
+            "   AND check_out - check_in > %s * interval '1 hour'"
+            # A check-out an operator entered is their word (stay_is_not_credible).
+            "   AND in_mode IS DISTINCT FROM 'manual'",
             (shortest,),
         )
-        forgotten |= self.browse(row[0] for row in self.env.cr.fetchall())
-        to_settle = forgotten.filtered(lambda a: a.stay_is_not_credible()).sorted('check_in').ids
+        # The closed ones are judged there, by kind of day; not once more here.
+        closed_too_late = self._closed_too_late(self.env.cr.fetchall())
+        to_settle = (
+            forgotten.filtered(lambda a: a.stay_is_not_credible()) | closed_too_late
+        ).sorted('check_in').ids
         in_the_task = bool(self.env.context.get('ir_cron_progress_id'))
         cron = self.env['ir.cron']
         if in_the_task:
@@ -909,6 +1018,25 @@ class HrAttendance(models.Model):
                     {'forgotten_badge': True})
             if in_the_task and cron._commit_progress(processed=1) <= 0:
                 return
+
+    @api.model
+    def _closed_too_late(self, stays):
+        """Which of these closed stays outlasted the day of their person.
+
+        stay_is_not_credible for the whole history at once: with one short
+        schedule in the database every ordinary day is long enough to be asked
+        about, at every run of the task (limits_of_days).
+
+        :param stays: [(id, employee id, check_in, check_out)], none of them
+                      entered by a person
+        """
+        if not stays:
+            return self.browse()
+        came = [check_in for _id, _employee_id, check_in, _check_out in stays]
+        limits = LimitsOfDays(self.env, min(came), max(came))
+        return self.browse(
+            stay_id for stay_id, employee_id, check_in, check_out in stays
+            if stay_outlasts(check_in, check_out, limits.of(stay_id, employee_id, check_in)))
 
     # Core's check that a person's stays do not overlap, skipped where the
     # machinery writes (no_validity_check): a door passage is never refused. The

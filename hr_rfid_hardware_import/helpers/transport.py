@@ -17,6 +17,11 @@ import time
 
 import requests
 
+from odoo.addons.hr_rfid.controllers.polimex import (
+    ask_as_the_right_user,
+    has_no_password_yet,
+)
+
 from . import allowlist
 
 _logger = logging.getLogger(__name__)
@@ -66,9 +71,9 @@ class Unreachable(TransportError):
     ``status`` carries the HTTP status code when there was one, so a caller can
     tell "this page does not exist on this firmware" from a real failure.
     ``kind`` names the class of failure for the operator-facing message the
-    caller builds ('password', 'network', 'http', 'json', 'reply', 'skew' -
-    answers meant for another command, 'address' - an address that is not a
-    bare IP address or host name); the
+    caller builds ('password', 'new' - no password set yet, 'network',
+    'http', 'json', 'reply', 'skew' - answers meant for another command,
+    'address' - an address that is not a bare IP address or host name); the
     exception text itself is for the log.
     """
 
@@ -176,6 +181,12 @@ class HardwareClient:
         """The JSON object of a 200 answer; anything else is Unreachable with a
         message the operator can act on."""
         status = response.status_code
+        if has_no_password_yet(response):
+            raise Unreachable(
+                "%s is new and has no administrator password yet" % self.host,
+                status=status,
+                kind="new",
+            )
         if status in (401, 403):
             raise Unreachable(
                 "%s requires a password for %s, or the password is wrong"
@@ -207,35 +218,38 @@ class HardwareClient:
             )
         return payload
 
-    def _get(self, path, params=None, timeout=HTTP_TIMEOUT):
-        allowlist.check_http_path("GET", path)
-        try:
-            # A module never redirects; a redirect would be another host answering
-            # in its place, and the survey must not follow it.
-            response = self.session.get(
-                self._url(path),
-                params=params,
-                auth=self.auth,
-                timeout=timeout,
-                allow_redirects=False,
+    def _ask(self, method, path, timeout, **sent):
+        allowlist.check_http_path(method, path)
+        ask = self.session.get if method == "GET" else self.session.post
+
+        def send(auth):
+            try:
+                # A module never redirects; a redirect would be another host
+                # answering in its place, and the survey must not follow it.
+                return ask(
+                    self._url(path),
+                    auth=auth,
+                    timeout=timeout,
+                    allow_redirects=False,
+                    **sent,
+                )
+            except requests.RequestException as exc:
+                raise Unreachable("%s: %s" % (self.host, exc)) from exc
+
+        if self.auth:
+            chosen, password = self.auth
+            response = ask_as_the_right_user(
+                lambda user: send((user, password)), path, chosen
             )
-        except requests.RequestException as exc:
-            raise Unreachable("%s: %s" % (self.host, exc)) from exc
+        else:
+            response = send(None)
         return self._payload(response, path)
 
+    def _get(self, path, params=None, timeout=HTTP_TIMEOUT):
+        return self._ask("GET", path, timeout, params=params)
+
     def _post(self, path, payload, timeout=HTTP_TIMEOUT):
-        allowlist.check_http_path("POST", path)
-        try:
-            response = self.session.post(
-                self._url(path),
-                json=payload,
-                auth=self.auth,
-                timeout=timeout,
-                allow_redirects=False,
-            )
-        except requests.RequestException as exc:
-            raise Unreachable("%s: %s" % (self.host, exc)) from exc
-        return self._payload(response, path)
+        return self._ask("POST", path, timeout, json=payload)
 
     # ---------------------------------------------------------- module reads
 

@@ -1,5 +1,6 @@
 import math
 import re
+from datetime import timedelta
 
 from odoo.exceptions import ConcurrencyError
 from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
@@ -10,6 +11,10 @@ RUN_AGAIN_ERRORS = (*PG_CONCURRENCY_EXCEPTIONS_TO_RETRY, ConcurrencyError)
 
 MAX_DIRECT_EXECUTE = 10  # command count for direct execute
 MAX_DIRECT_EXECUTE_TIME = 5  # last X seconds for counting executed cmds
+
+# How far ahead of ours the clock of a controller may run and still be taken for
+# the time now (hr.rfid.webstack._utc_of_the_clock).
+CLOCK_AHEAD = timedelta(minutes=5)
 
 # The command queue (hr.rfid.command, hr.rfid.webstack.check_for_unsent_cmd).
 #: How long a command handed to a module may stay without an answer before it
@@ -49,6 +54,8 @@ MODULE_NOT_ACCEPTED_HTTP_STATUS = 403
 # key is taken as a module's own; anything else is not a key it can have.
 MODULE_KEY = re.compile(r'[0-9A-Fa-f]{4}')
 UNPROVISIONED_MODULE_KEY = '0000'
+#: The card number in an event that no card made.
+NO_CARD = '0000000000'
 # The event with which a controller ASKS: may this card pass, how much credit
 # has it (external database mode, vending). Its answer is for the person
 # standing there, so it is never kept to be asked again later.
@@ -57,6 +64,8 @@ EVENT_ASKS_THE_SERVER = 64
 #: them, so each is handed over once and never sent again - a controller that
 #: does not answer them holds the queue for one turn, not for six.
 ROUTINE_COMMANDS = ('D7', 'B3')
+#: The data of F2 that asks how many cards the controller holds.
+HOW_MANY_CARDS = '000000000000'
 #: Reasons a command is closed for, from hr.rfid.command.errors: the module
 #: never came back with an answer / it said the controller stayed silent.
 ERROR_NO_ANSWER = '30'
@@ -93,6 +102,52 @@ ERROR_ANSWER_NOT_KEPT = '95'
 #: Reads whose answer always carries data when it is a success. Empty, it is
 #: an answer that was not kept: nothing was read, and nothing is written from it.
 READS_THAT_BRING_DATA = ('F0', 'F2', 'F3', 'F4', 'F6', 'F9', 'FB', 'FF', 'B3')
+# No good answer came: whether the controller did what it was told is not known.
+ERRORS_OUTCOME_UNKNOWN = (
+    ERROR_NO_ANSWER, ERROR_CONTROLLER_SILENT, ERROR_ANSWER_DAMAGED, ERROR_ANSWER_NOT_KEPT)
+# Odoo's own code: the module gave the command back, because the password Odoo
+# has for it is missing or wrong. Named after HTTP 401.
+ERROR_LOGIN_REFUSED = '401'
+# A new module answers this, with HTTP 403, to everything but the request that
+# sets its administrator password (firmware 100.1, 28.12.2026).
+MODULE_HAS_NO_PASSWORD = 103
+
+
+def has_no_password_yet(response):
+    """Whether this is the refusal of a new module: 403 with 103 in its body.
+    A module answers 403 for other reasons too."""
+    if response.status_code != 403:
+        return False
+    try:
+        return response.json()['status'] == MODULE_HAS_NO_PASSWORD
+    except (ValueError, KeyError, TypeError):
+        return False
+
+
+def users_of_a_page(page, chosen):
+    """The users to ask a page of a module with, the likely one first.
+
+    A module has two, each for its own pages: `sdk` for /sdk and `admin` for the
+    rest (Authentication.cpp of the 100.1, 1.66 and 2.0; a later one takes
+    `admin` for /sdk too). The one a person chose comes after it. A login
+    refused with 401 is refused before anything is done, so asking again
+    carries nothing out twice.
+    """
+    of_the_page = 'sdk' if page.startswith('/sdk/') else 'admin'
+    return list(dict.fromkeys((of_the_page, chosen or of_the_page)))
+
+
+def ask_as_the_right_user(send, page, chosen):
+    """The answer of a page to the first user it takes, or its last refusal.
+
+    :param send: sends the request as the user it is given
+    """
+    for user in users_of_a_page(page, chosen):
+        response = send(user)
+        if response.status_code != 401:
+            break
+    return response
+
 
 # The time in "open output" (DB), as the firmware of each model reads it
 # (protocol team, 22.12.2026). iCON110, iCON111 and iCON50 keep the output on
@@ -114,6 +169,39 @@ TURNSTILE_HW_VERSION = '9'
 # which the inputs' mask turns it over too: set as "active when open" there, with
 # nothing connected to it, the doors open and stay open.
 EMERGENCY_INPUT_BY_HW_VERSION = {'9': (9, 747), '10': (10, 747), '11': (5, 746), '17': (9, 746)}
+# The output and the input by which every controller knows an emergency called
+# from Odoo.
+EMERGENCY_OUTPUT = 99
+EMERGENCY_FROM_ODOO_INPUT = 14
+# How the data of such a command (DB) begins.
+EMERGENCY_COMMAND_START = '%02X' % EMERGENCY_OUTPUT
+# iCON50 has no emergency at all: its only input is an ordinary one ("There not
+# emergency input", RFL50_741_3.asm:169) and it answers output 99 with an error
+# (RFL50_740_2.asm:5083, 741_3:5104).
+NO_EMERGENCY_HW_VERSIONS = ('12',)
+# An emergency not confirmed in this many seconds is told in the log of the
+# controller: a module in touch has taken it long before.
+EMERGENCY_WAITS_S = 60
+# A relay controller takes "emergency" (DB) as 14 bytes: 99, 1 or 0, and twelve
+# it reads and does not use. Builds before these answer it with an error (E4).
+# Read in command_db of the relay iCON115 (RL115_m123_746_1_DC.asm:8233,
+# 747_1:8676, 752_4:9005). iCON EL carries the same hardware code and stops at
+# 7.39. No firmware is kept for hardware 30 and 32, so nothing is sent there.
+RELAY_EMERGENCY_SINCE_BY_HW_VERSION = {'31': 747}
+RELAY_EMERGENCY_UNUSED_BYTES = '00' * 12
+# The mode in which the same relay controller reports the end of a hardware
+# emergency in the words of its start (747_1:2269, 752_4:2335).
+RELAY_MODE_EMERGENCY_END_LIKE_START = 2
+# The controllers that report the END of a hardware emergency too, by the first
+# firmware that surely does. The others report its start only: the turnstile ('9')
+# in every build (TURN131_741_3.asm:3036, 749_3:3152), the hotel RF189 ('14'),
+# iCON EL and the builds before these. iCON130 has two kinds of 7.41, and only one
+# of them does, so it counts from 7.42.
+EMERGENCY_END_TOLD_SINCE_BY_HW_VERSION = {
+    '6': 741, '8': 741, '10': 742, '11': 742, '17': 742, '22': 744, '31': 747}
+# The rights of cards written to a controller before what is done is saved, when
+# all of them are written after a change of its mode.
+CARDS_IN_A_PORTION = 200
 # FB and DD carry the inputs seven to a byte, two bytes; every input is "active
 # when closed" from the factory.
 INPUTS_IN_A_MASK_BYTE = 7
@@ -128,6 +216,15 @@ ALARM_STATE_IO_LINES = (27, 28)
 # with OUT8 of row 27 (one bit for each line).
 ALARM_LINES_SWITCHED_IN_IO_TABLE_HW_VERSIONS = ('14',)
 ALARM_LINES_IO_LINE = 27
+# (hardware, mode): {row of the I/O table: what the factory table of Odoo held
+# before 19.0.2.38.22}. The row of the emergency input (19) and of the duress
+# code (1) named outputs 1, 2, 3 in turn, while the doors of an iCON130 are on 1
+# and 3, or on 1, 3 and 4: its last door stayed closed. The controller switches
+# exactly these outputs (RF133_747_3N_DC_32bit.asm:5021).
+ROWS_LEAVING_A_DOOR_CLOSED = {
+    (17, 2): {1: '0000000000000303', 19: '0000000000006363'},
+    (17, 3): {1: '0000000000030303', 19: '0000000000636363'},
+}
 # State and time of that "off"; the time is not read, 01 tells it from a door
 # locked for good.
 OUTPUT_OFF_BEFORE_ON = '0001'
@@ -154,7 +251,29 @@ VENDING_HW_VERSIONS = ('16', '20', '21')
 # Controllers without schedules for their outputs. A vending machine does not
 # know DF and FF; in an iGas they write and read the two gas limits
 # (GAS_712_4.asm:2185, :2633), so a schedule sent there would change the alarm.
-NO_OUTPUT_SCHEDULES_HW_VERSIONS = (*VENDING_HW_VERSIONS, '25')
+# iCON50 has no schedules at all.
+NO_OUTPUT_SCHEDULES_HW_VERSIONS = (*VENDING_HW_VERSIONS, '25', '12')
+# DF and FF carry the schedules of the first eight outputs.
+OUTPUTS_WITH_SCHEDULE = 8
+# The hotel controllers do not carry out anti-passback: the reader in the room
+# never marks the card as out, so the second entry is refused for good
+# (RF115_SH_741_14.asm:3036-3108), and the iCON180 hotel checks nothing.
+# Decision D32 of the protocol: not offered there.
+# An older hotel firmware reports another code (hr.rfid.ctrl._is_hotel_ctrl).
+HOTEL_HW_VERSIONS = ('13', '14')
+# The mode in which a controller with interlocking on refuses a card because
+# another door is open. It reports that with the code of anti-passback, and
+# there it checks no anti-passback, so the mode tells which one it was
+# (RF180_748_2.asm:3624, RF115_744_1.asm:2425; decision D30 of the protocol).
+INTERLOCK_MODE_BY_HW_VERSION = {'10': 4, '11': 2, '17': 4}
+# The name of a controller added by itself, until it has said what it is.
+NEW_CONTROLLER_NAME = 'Controller'
+# FireControl, the fire panel: its events have meanings of their own.
+FIRE_PANEL_HW_VERSION = '18'
+FIRE_PANEL_EVENTS = (20, 31, 39, 40)
+# Controllers that describe themselves with no readers and are not managed
+# from here: fire, temperature, power and input-output controllers.
+NOT_MANAGED_HW_VERSIONS = (FIRE_PANEL_HW_VERSION, '23', '24', '26', '34', '35')
 # Hardware codes that carry out dual person mode (bit 3 of the mode byte, D5 /
 # F0). Read by the protocol team in the firmware sources (19.11.2026): only
 # iCON130, from build 7.36_3. The turnstile reports itself as an iCON130 by
@@ -162,6 +281,9 @@ NO_OUTPUT_SCHEDULES_HW_VERSIONS = (*VENDING_HW_VERSIONS, '25')
 # on iCON50 the same bit stops anti-passback, and the older iCON180 and iCON115
 # refuse the whole mode write (0xE4). So the bit goes to these codes only.
 DUAL_PERSON_HW_VERSIONS = ('17',)
+# The relay iCON115 does it on readers 1 and 2 from build 7.52_3
+# (RL115_m123_752_3_DC.asm:1686). Older ones refuse a mode with this bit.
+RELAY_DUAL_PERSON_SINCE_BY_HW_VERSION = {'31': 752}
 # Relay hardware codes whose answer to a card asked about (event 64, command
 # DB 0x40) must name the reader and the verdict in its second byte, as for a
 # door: 3 / 7 open by reader 1 / 2, 4 / 8 refuse by reader 1 / 2. Read in
@@ -178,6 +300,11 @@ RELAY_HW_VERSIONS_NAMING_THE_READER = ('31',)
 # turnstile take 0-15, the hotel iCON115 like the iCON115. A model not listed
 # here has no known limit, and iCON50 simply ignores the schedule.
 CARD_SCHEDULE_MAX = {'17': 3, '10': 3, '14': 3, '6': 15, '11': 15, '13': 15, '9': 15}
+# The highest number that also works there. These models take schedules 9-15 and
+# do not carry them out: the turnstile never starts one, and in an iCON115 one
+# that has started never ends, so the card is let in at any hour
+# (TURN131_749_3.asm, RF115_747_2.asm:1639; protocol team, 24.12.2026).
+WORKING_CARD_SCHEDULE_MAX = {'9': 8, '11': 8, '13': 8}
 # Firmware builds that take a card's time schedule and then read it wrongly,
 # as (hardware code, version as the controller reports it). Read by the
 # protocol team in the delivered HEX files (23.11.2026): iCON115 7.44 and 7.46
@@ -314,23 +441,23 @@ DEFAULT_IO_TABLES = [
     # iCON180
     [10, 2,
      [0x0, 0x0, 0x0, 0x0, 0x0, 0x3, 0x0, 0x3,
-      0x0, 0x0, 0x5, 0x5, 0x0, 0x0, 0x0, 0x0,
+      0x5, 0x5, 0x5, 0x5, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x3,
       0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x3,
-      0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x0, 0x0, 0x0, 0x3, 0x0, 0x0,
       0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x3, 0x0, 0x0,
-      0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x0, 0x0, 0x0, 0x0, 0x3, 0x0, 0x0,
+      0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x63, 0x0, 0x63,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1E, 0x00,  # 20 AUTO ARM(8,7,6,5),SIREN ON/OFF (2,1)
       0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x3,
@@ -345,23 +472,23 @@ DEFAULT_IO_TABLES = [
      ],
     [10, 3,
      [0x0, 0x0, 0x0, 0x0, 0x3, 0x3, 0x0, 0x3,
-      0x0, 0x5, 0x5, 0x5, 0x0, 0x0, 0x0, 0x0,
+      0x5, 0x5, 0x5, 0x5, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x3,
       0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x3,
-      0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x3, 0x0, 0x0,
-      0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0,
-      0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x0, 0x63, 0x63, 0x0, 0x63,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1E, 0x00,  # 20 AUTO ARM(8,7,6,5),SIREN ON/OFF (2,1)
       0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x3,
@@ -499,25 +626,25 @@ DEFAULT_IO_TABLES = [
      ],
     # iCON130
     [17, 2,
-     [0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x3, 0x3,
-      0x0, 0x0, 0x5, 0x5, 0x0, 0x0, 0x0, 0x0,
+     [0x0, 0x0, 0x0, 0x0, 0x0, 0x3, 0x0, 0x3,
+      0x5, 0x5, 0x5, 0x5, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x3,
       0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x3,
-      0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x0, 0x0, 0x0, 0x3, 0x0, 0x0,
       0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x3, 0x0, 0x0,
-      0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x63, 0x63,
+      0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x0, 0x0, 0x0, 0x0, 0x3, 0x0, 0x0,
+      0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x0, 0x0, 0x0, 0x0, 0x63, 0x0, 0x63,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x3,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x3, 0x0,
@@ -529,25 +656,25 @@ DEFAULT_IO_TABLES = [
       0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0]
      ],
     [17, 3,
-     [0x0, 0x0, 0x0, 0x0, 0x0, 0x3, 0x3, 0x3,
-      0x0, 0x5, 0x5, 0x5, 0x0, 0x0, 0x0, 0x0,
+     [0x0, 0x0, 0x0, 0x0, 0x3, 0x3, 0x0, 0x3,
+      0x5, 0x5, 0x5, 0x5, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x3,
       0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x3,
-      0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x3, 0x0, 0x0,
-      0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x0, 0x3, 0x0, 0x0, 0x0,
-      0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-      0x0, 0x0, 0x0, 0x0, 0x0, 0x63, 0x63, 0x63,
+      0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+      0x0, 0x0, 0x0, 0x0, 0x63, 0x63, 0x0, 0x63,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x3,
       0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x3, 0x0,
@@ -722,6 +849,36 @@ def get_default_io_table(hw_version: int, mode: int, as_string=True):
                 return line[2]
 
 
+def io_table_row(io_table, line):
+    """Row ``line`` of an I/O table, counted from 1; eight bytes as text."""
+    return (io_table or '')[(line - 1) * 16:line * 16]
+
+
+def with_io_table_row(io_table, line, row):
+    return io_table[:16 * (line - 1)] + row + io_table[16 * line:]
+
+
+def rows_leaving_a_door_closed(hw_version, mode):
+    """{row: (the factory rows that leave a door of this mode closed, what it should hold)}
+
+    Also the rows of the other mode: they stay in the controller when it does
+    not take the table of its new mode.
+    """
+    hw_version = int(hw_version)
+    if (hw_version, mode) not in ROWS_LEAVING_A_DOOR_CLOSED:
+        return {}
+    right = get_default_io_table(hw_version, mode)
+    rows = {}
+    for line in ROWS_LEAVING_A_DOOR_CLOSED[hw_version, mode]:
+        opens = io_table_row(right, line)
+        factory = {
+            row for (hw, other), old in ROWS_LEAVING_A_DOOR_CLOSED.items() if hw == hw_version
+            for row in (old[line], io_table_row(get_default_io_table(hw, other), line))
+        }
+        rows[line] = (tuple(row for row in factory if int(opens, 16) & ~int(row, 16)), opens)
+    return rows
+
+
 def input_masks_from_bytes(data):
     """The first bytes of FB and DD as one number, input 1 in its lowest bit."""
     return sum(
@@ -750,6 +907,50 @@ def get_temperature(h, l, precision=0.5):
         h = h - 80
     result = negative * math.floor(int('%.2d%.2d' % (h, l)) / 10 / precision) / (1 / precision)
     return result
+
+def get_status_temperature(digits):
+    """The temperature of a status answer (B3): four decimal digits, tenths.
+
+    Below zero is written in two ways: 1 in front (1050 is -5.0) by the door
+    controllers and the older temperature ones, 8 in front (8050) by the
+    temperature controllers from 7.45. Anything else in front is what a
+    controller that has just started holds there, before it has asked its sensor.
+    """
+    if not digits.isdigit() or digits[0] not in '018':
+        return 0
+    tenths = int(digits[1:]) / 10
+    return tenths if digits[0] == '0' else -tenths
+
+# What a B1 answer holds, by its length in bytes. Older temperature controllers
+# answer 7: the two limits and the hysteresis in two bytes each. From 7.45_2 it
+# is 10: the limits of the humidity follow the temperature ones and the
+# hysteresis is one byte after them. Later the direction came after it (11) and
+# then the hysteresis of the humidity (12). A controller takes the limits as it
+# gives them.
+TEMPERATURE_LIMITS_SIZE = 7
+TEMPERATURE_LIMITS_WITH_HUMIDITY = 10
+TEMPERATURE_LIMITS_SIZES = (TEMPERATURE_LIMITS_SIZE, TEMPERATURE_LIMITS_WITH_HUMIDITY, 11, 12)
+# For a controller not asked yet: the first firmware with each length. 7.45 says
+# only 745 of itself, whether it is a build with 10 or with 11.
+TEMPERATURE_LIMITS_SIZE_SINCE = ((747, 12), (745, 11))
+
+def read_temperature_limits(data):
+    """(high, low, hysteresis) of a B1 answer."""
+    high = get_temperature(int(data[2:4]), int(data[4:6]))
+    low = get_temperature(int(data[6:8]), int(data[8:10]))
+    if len(data) // 2 < TEMPERATURE_LIMITS_WITH_HUMIDITY:
+        return high, low, get_temperature(int(data[10:12]), int(data[12:14]))
+    return high, low, int(data[18:20]) / 10
+
+def write_temperature_limits(high, low, hysteresis, size):
+    """The data of the B1 command that sets them, `size` bytes long."""
+    def two_bytes(temperature):
+        return '%.2d%.2d' % tuple(get_reverse_temperature(temperature))
+    data = '00' + two_bytes(high) + two_bytes(low)
+    if size == TEMPERATURE_LIMITS_SIZE:
+        return data + two_bytes(hysteresis)
+    # No sensor for humidity on the controllers whose limits are set here.
+    return (data + '0000' * 2 + '%.2d' % min(round(hysteresis * 10), 99)).ljust(size * 2, '0')
 
 def get_reverse_temperature(temp):
       negative = temp < 0

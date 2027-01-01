@@ -1,5 +1,8 @@
 # Copyright 2026 Polimex Holding Ltd.
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+from datetime import timedelta
+
+from odoo import fields
 from odoo.tests import HttpCase, tagged
 
 
@@ -97,6 +100,7 @@ class TestRfidPmsRoomTours(HttpCase):
         self.env["hr.rfid.access.group.contact.rel"].create({
             "access_group_id": self.access_group_src.id,
             "contact_id": guest.id,
+            "expiration": fields.Datetime.now() + timedelta(days=2),
         })
         src.invalidate_recordset()
         self.assertTrue(src.reservation,

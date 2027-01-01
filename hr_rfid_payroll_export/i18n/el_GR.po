@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-07 17:28+0000\n"
-"PO-Revision-Date: 2026-12-08 11:10\n"
+"PO-Revision-Date: 2026-12-25 20:01\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -67,6 +67,30 @@ msgid ""
 msgstr ""
 "<strong invisible=\"last_run_state != 'failed'\">Δεν ήταν δυνατή η δημιουργία του τελευταίου αρχείου. </strong>\n"
 "                    <strong invisible=\"last_run_state != 'delivery_failed'\">Το τελευταίο αρχείο δημιουργήθηκε, αλλά δεν παραδόθηκε. </strong>"
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid ""
+"A newer file of this export was made since (%(newer)s), and this one would "
+"replace it. Raise 'Days back' on the export until it reaches %(day)s, then "
+"make a new file with 'Generate now'."
+msgstr ""
+"Έχει δημιουργηθεί από τότε νεότερο αρχείο αυτής της εξαγωγής (%(newer)s), "
+"και το παρόν θα το αντικαθιστούσε. Αυξήστε την τιμή στο πεδίο «Ημέρες πίσω» "
+"της εξαγωγής ώσπου να φτάνει έως %(day)s και, στη συνέχεια, δημιουργήστε νέο"
+" αρχείο με «Δημιουργία τώρα»."
+
+#. module: hr_rfid_payroll_export
+#. odoo-python
+#: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export_run.py:0
+msgid ""
+"A newer file of this export was made since (%(newer)s), and this one would "
+"replace it. The next daily file holds its days."
+msgstr ""
+"Έχει δημιουργηθεί από τότε νεότερο αρχείο αυτής της εξαγωγής (%(newer)s), "
+"και το παρόν θα το αντικαθιστούσε. Το επόμενο ημερήσιο αρχείο περιέχει τις "
+"ημέρες του."
 
 #. module: hr_rfid_payroll_export
 #. odoo-python
@@ -410,13 +434,17 @@ msgid ""
 "How many whole days before today go into the file, together with today so "
 "far. With 3, a file made on the 7th holds the 4th, 5th and 6th and the 7th "
 "until the moment it is made. From 1 to 366. Each person's day is counted in "
-"their own time zone."
+"their own time zone. When the daily file was not handed over for longer, the"
+" next one starts from the last day handed over, but not from before the "
+"export was switched on."
 msgstr ""
 "Πόσες ολόκληρες ημέρες πριν από τη σημερινή περιλαμβάνονται στο αρχείο, μαζί"
-" με τη σημερινή ημέρα έως τώρα. Με τιμή 3, ένα αρχείο που δημιουργείται στις"
-" 7 του μήνα περιέχει τις 4, 5 και 6, καθώς και τις 7 έως τη στιγμή της "
-"δημιουργίας του. Από 1 έως 366. Η ημέρα κάθε ατόμου υπολογίζεται στη δική "
-"του ζώνη ώρας."
+" με τη σημερινή έως τώρα. Με τιμή 3, ένα αρχείο που δημιουργείται στις 7 του"
+" μήνα περιέχει τις 4, 5 και 6, καθώς και τις 7 έως τη στιγμή της δημιουργίας"
+" του. Από 1 έως 366. Η ημέρα κάθε ατόμου υπολογίζεται στη δική του ζώνη "
+"ώρας. Όταν το ημερήσιο αρχείο δεν έχει παραδοθεί για μεγαλύτερο διάστημα, το"
+" επόμενο ξεκινά από την τελευταία ημέρα που παραδόθηκε, αλλά όχι πριν από "
+"την ενεργοποίηση της εξαγωγής."
 
 #. module: hr_rfid_payroll_export
 #: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__id

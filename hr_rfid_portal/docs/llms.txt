@@ -6,8 +6,8 @@ doc_type: user_guide
 audience:
 - user
 summary: "\n        RFID System Portal plugin\n    "
-last_updated: '2026-11-23'
-source_digest: sha256:22f2cc509e4a8529a40bb7a52a24f576cb2cd95a0fd23b91b0a970dc4c037274
+last_updated: '2027-01-01'
+source_digest: sha256:1bee74cfea3c55acfc077b6498f3e4b95ef422f18402a923dcba9f50e82caa2a
 companion_doc: llms-full.md
 ---
 
@@ -121,6 +121,13 @@ show_card_image = False
    - Select date range
    - Choose format (PDF/Excel)
    - Download access history
+
+##### Days and hours
+
+The web cards, the badge and the events show days and hours in the time zone
+of the person signed in (**Timezone** in their preferences). Somebody who opens
+the shared link of a badge without an account reads it in the time zone of the
+badge's holder, or of the company's working hours when the holder has none.
 
 ##### Features Available
 

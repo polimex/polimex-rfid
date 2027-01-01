@@ -6,6 +6,8 @@ import time
 import psycopg2
 
 from ..models.hr_rfid_barcode_exchange import compact_json
+from ..models.hr_rfid_webstack_io import IO_EVENT
+from ..models.hr_rfid_webstack_screen import SAID
 from odoo.addons.hr_rfid.models.hr_rfid_webstack import BadTimeException
 from odoo.addons.hr_rfid.models.hr_rfid_event_system import HrRfidSystemEvent
 from odoo import http, fields, exceptions, _, SUPERUSER_ID
@@ -329,6 +331,28 @@ class WebRfidController(http.Controller):
         order = (getattr(request, 'rfid_reply_shape', None) or {}).get('date_order')
         return webstack.with_context(hw_date_order=order) if order else webstack
 
+    def _reply_with_settings(self, webstack, post_data, result, plain):
+        """The reply with what it says besides the answer to the report. A
+        command goes alone in a ``plain`` one. A module that does not announce
+        that it can send the changes of its inputs and outputs gets the reply it
+        always got."""
+        if plain and 'cmd' in result:
+            result = {'cmd': result['cmd']}
+        result = webstack._ws_provision_payload(result)
+        if 'heartbeat' in post_data:
+            result = {**result, **webstack._io_welcome(post_data)}
+        return webstack._screen_add_to_reply(post_data, result)
+
+    def _take_a_block(self, webstack, post_data):
+        """What the module keeps until it is answered: a change of its inputs or
+        outputs, or what became of a message on its screen."""
+        # No command goes with this answer: a command may push the status out of
+        # it, and by the status the module knows that the block was taken.
+        if IO_EVENT in post_data:
+            _logger.info('Inputs or outputs of %s/%s', webstack.name, webstack.company_id.name)
+            return {'status': webstack._io_take_block(post_data[IO_EVENT])}
+        return {'status': webstack._screen_take_said(post_data[SAID])}
+
     def _make_response(self, result):
         """Wrap the result for the wire the module speaks. THREE shapes:
 
@@ -506,14 +530,14 @@ class WebRfidController(http.Controller):
         # A report that shows no key at all is a report with the wrong key:
         # refused, never an error (anyone can post here without one).
         elif not consteq(_key_bytes(webstack.key), _key_bytes(key_text)):
-            webstack.report_sys_ev('Webstack key and key in json did not match', post_data=post_data)
+            webstack._report_a_refusal('key', post_data)
             _logger.info(
                 f'Wrong Module key for {webstack.name}/{webstack.company_id.name}! Received=' + str(post_data))
             return webstack, 'key'
 
         if not webstack.active:
             webstack._touch_from_device(_ws_db_update_dict())
-            webstack.report_sys_ev('Webstack is not active', post_data=post_data)
+            webstack._report_a_refusal('inactive', post_data)
             return webstack, 'inactive'
 
         return webstack, None
@@ -606,7 +630,8 @@ class WebRfidController(http.Controller):
                     result = webstack_id.parse_heartbeat(post_data=post_data)
                 elif 'event' in post_data:
                     _logger.info(
-                        'Event (%s) from %s/%s',
+                        'Event %s (%s) from %s/%s',
+                        post_data['event']['event_n'],
                         ''.join(a[1] for a in system_action_selection
                                 if a[0] == str(post_data['event']['event_n'])),
                         webstack_id.name, webstack_id.company_id.name)
@@ -623,9 +648,9 @@ class WebRfidController(http.Controller):
                 elif 'response' in post_data:
                     _logger.info('Command response from %s/%s', webstack_id.name, webstack_id.company_id.name)
                     result = webstack_id.parse_response(post_data=post_data)
-                if not post and 'cmd' in result:
-                    result = {'cmd': result['cmd']}
-                result = webstack_id._ws_provision_payload(result)
+                elif IO_EVENT in post_data or SAID in post_data:
+                    result = self._take_a_block(webstack_id, post_data)
+                result = self._reply_with_settings(webstack_id, post_data, result, plain=not post)
                 webstack_id._touch_from_device(_ws_db_update_dict())
             return self._make_response(result)
         except polimex.RUN_AGAIN_ERRORS:

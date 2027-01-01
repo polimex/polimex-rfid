@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-06 16:55+0000\n"
-"PO-Revision-Date: 2026-12-22 20:37\n"
+"PO-Revision-Date: 2026-12-25 20:51\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -144,12 +144,6 @@ msgid "Card Management / User"
 msgstr "Gestionare carduri / Utilizator"
 
 #. module: rfid_pms_base
-#. odoo-python
-#: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
-msgid "Card already in use for {}"
-msgstr "Cardul este deja utilizat pentru {}"
-
-#. module: rfid_pms_base
 #: model:ir.actions.act_window,name:rfid_pms_base.pms_base_card_action
 #: model:ir.ui.menu,name:rfid_pms_base.menu_cards
 msgid "Cards"
@@ -176,6 +170,12 @@ msgstr "Check-in"
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__checkout_date
 msgid "Check Out"
 msgstr "Check-out"
+
+#. module: rfid_pms_base
+#. odoo-python
+#: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
+msgid "Choose the reservation this card is for."
+msgstr "Alegeți rezervarea pentru care este acest card."
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
@@ -528,6 +528,11 @@ msgid "New Reservation"
 msgstr "Rezervare nouă"
 
 #. module: rfid_pms_base
+#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__reservation
+msgid "New Reservation Number"
+msgstr "Număr rezervare nouă"
+
+#. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
 msgid "No Guests present"
 msgstr "Niciun oaspete prezent"
@@ -556,13 +561,15 @@ msgstr "Nu există încă angajați hotel"
 #: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__card_number
 msgid ""
 "Number printed on the RFID card or barcode. The wizard zero-pads to 10 "
-"digits before checking the card pool. If the number is in use and the "
-"existing card is inactive or already linked to a contact, it gets recycled."
+"digits before checking the card pool. The card of a guest who has left goes "
+"to the new guest and keeps its history; a card somebody still uses is "
+"refused with their name."
 msgstr ""
-"Numărul imprimat pe Card RFID sau pe codul de bare. Asistentul completează "
-"cu zerouri până la 10 cifre înainte de a verifica lista de carduri. Dacă "
-"numărul este utilizat, iar cardul existent este inactiv sau deja asociat "
-"unui contact, acesta este reciclat."
+"Numărul imprimat pe Cardul RFID sau pe codul de bare. Asistentul completează"
+" cu zerouri până la 10 cifre înainte de a verifica fondul de carduri. Cardul"
+" unui oaspete care a plecat trece la noul oaspete și își păstrează "
+"istoricul; un card pe care cineva îl folosește încă este refuzat, cu "
+"indicarea numelui acelei persoane."
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__number
@@ -586,6 +593,11 @@ msgid ""
 msgstr ""
 "Starea de ocupare raportată de senzorul BMS. Momentan este o valoare "
 "fictivă, până la conectarea unui modul de senzori BMS."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__offered_reservation_ids
+msgid "Offered Reservation"
+msgstr "Rezervare propusă"
 
 #. module: rfid_pms_base
 #: model:ir.model,name:rfid_pms_base.model_onboarding_onboarding
@@ -695,7 +707,7 @@ msgid "Register your first hotel room"
 msgstr "Înregistrează prima cameră de hotel"
 
 #. module: rfid_pms_base
-#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__reservation
+#: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__booked_reservation_id
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__reservation
 msgid "Reservation"
 msgstr "Rezervare"
@@ -822,9 +834,37 @@ msgid "Temperature"
 msgstr "Temperatură"
 
 #. module: rfid_pms_base
+#. odoo-python
+#: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
+msgid ""
+"The card %(number)s belongs to the employee %(holder)s. Scan another card."
+msgstr "Cardul %(number)s aparține angajatului %(holder)s. Scanați alt card."
+
+#. module: rfid_pms_base
+#. odoo-python
+#: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
+msgid ""
+"The card %(number)s is in use by %(holder)s. Scan another card, or, if they "
+"no longer need this one, turn off \"Active\" on it and encode it again."
+msgstr ""
+"Cardul %(number)s este folosit de %(holder)s. Scanați alt card sau, dacă "
+"persoana nu mai are nevoie de acesta, dezactivați opțiunea „Activ” de pe "
+"card și codificați-l din nou."
+
+#. module: rfid_pms_base
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__card_number
 msgid "The card number"
 msgstr "Numărul cardului"
+
+#. module: rfid_pms_base
+#. odoo-python
+#: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
+msgid ""
+"The check-out has already passed, so the card would not open the door. "
+"Choose a later check-out."
+msgstr ""
+"Ora de check-out a trecut deja, așa că acest card nu ar deschide ușa. "
+"Alegeți un check-out ulterior."
 
 #. module: rfid_pms_base
 #: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_room__door_id
@@ -848,8 +888,32 @@ msgstr ""
 #. module: rfid_pms_base
 #. odoo-python
 #: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
+msgid "The later stay of %(guests)s in %(room)s is cancelled."
+msgstr "Sejurul ulterior pentru %(guests)s în %(room)s este anulat."
+
+#. module: rfid_pms_base
+#. odoo-python
+#: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
 msgid "The period for this card is more than 30 days"
 msgstr "Perioada pentru acest card este mai mare de 30 de zile"
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__offered_reservation_ids
+msgid ""
+"The reservations of this room that are not over. Worked out for the choice "
+"of a reservation, not stored."
+msgstr ""
+"Rezervările acestei camere care nu s-au încheiat. Calculate pentru alegerea "
+"unei rezervări, nu sunt stocate."
+
+#. module: rfid_pms_base
+#. odoo-python
+#: code:addons/rfid_pms_base/models/card_encode_wiz.py:0
+msgid ""
+"The stay of %(guests)s in %(room)s now ends on %(end)s, earlier than agreed."
+msgstr ""
+"Sejurul pentru %(guests)s în %(room)s se încheie acum la %(end)s, mai "
+"devreme decât s-a convenit."
 
 #. module: rfid_pms_base
 #. odoo-python
@@ -914,6 +978,16 @@ msgstr ""
 "Indică dacă controlerul camerei are butoanele „Nu deranjați” și „Curățenie”."
 " Unele controlere hoteliere au doar cititoare de carduri; în acest caz, cele"
 " două butoane nu sunt afișate pe cardul camerei."
+
+#. module: rfid_pms_base
+#: model:ir.model.fields,help:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__booked_reservation_id
+msgid ""
+"Whose card this is: of the guests in the room now, or of a reservation for "
+"later days. The check-in and the check-out follow it."
+msgstr ""
+"Al cui este acest card: al oaspeților aflați acum în cameră sau al unei "
+"rezervări pentru zilele următoare. Check-in-ul și check-out-ul depind de "
+"această alegere."
 
 #. module: rfid_pms_base
 #. odoo-python

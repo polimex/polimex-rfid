@@ -12,11 +12,17 @@ class VotingDisplay(models.Model):
     # The AI connector may find voting displays by their name.
     _mcp_search_by_name = True
 
+    # What the screen in the hall reads once, when it is opened.
+    SHOWN_ON_THE_SCREEN = {
+        'name', 'description', 'company_id', 'no_voting_background_color', 'voting_background_color',
+        'display_background_image',
+    }
+
 
     name = fields.Char(
         string='Name of the voting Display',
         required=True,
-        help="Internal name of the kiosk display (e.g. 'Main Hall Kiosk', 'Board Room Tablet'). Not shown publicly — the kiosk page uses the session title instead.",
+        help="Internal name of the kiosk display (e.g. 'Main Hall Kiosk', 'Board Room Tablet'). Shown at the side of the screen in the hall.",
     )
     description = fields.Html(
         string="Announcements",
@@ -76,6 +82,14 @@ class VotingDisplay(models.Model):
 
     _uniq_access_token = models.Constraint('unique(access_token)', "The access token must be unique")
     _uniq_short_code = models.Constraint('unique(short_code)', "The short code must be unique.")
+
+    def write(self, vals):
+        result = super().write(vals)
+        if self.SHOWN_ON_THE_SCREEN & vals.keys():
+            # The screen in the hall stays open for days: it is told to read them.
+            for display in self:
+                display._notify_display_view('reload')
+        return result
 
     def regenerate_display_key(self):
         self.ensure_one()

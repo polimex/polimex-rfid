@@ -1,6 +1,6 @@
 import logging
 
-from odoo import fields, models, _, SUPERUSER_ID
+from odoo import api, fields, models, _, SUPERUSER_ID
 
 _logger = logging.getLogger(__name__)
 
@@ -92,12 +92,13 @@ class CtrlTemperatureAndHumidity(models.Model):
     )
 
     def button_log(self):
-        res = self.env.ref('hr_rfid.hr_rfid_ctrl_th_log_action').read()[0]
+        res = self.env['ir.actions.act_window']._for_xml_id('hr_rfid.hr_rfid_ctrl_th_log_action')
         res['name'] = _('Temperature and Humidity Log for {}').format(self.name)
         res['domain'] = [('th_id', '=', self.id)]
 
         return res
 
+    @api.private
     def create_d1_temperature_cmd(self):
         commands = []
         for sensor in self.filtered(lambda s: s.uid):

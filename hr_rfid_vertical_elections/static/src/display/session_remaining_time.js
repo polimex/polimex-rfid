@@ -26,12 +26,14 @@ export class SessionRemainingTime extends Component {
     };
 
     setup() {
+        // The template always reads the time, also before the voting has a start.
+        this.state = useState({
+            votingEnd: false,
+            timePast: luxon.Duration.fromMillis(0),
+        });
         if (this.props.currentSession.start_datetime) {
             this.startTime = deserializeDateTime(this.props.currentSession.start_datetime);
-            this.state = useState({
-                votingEnd: false,
-                timePast: luxon.DateTime.now().diff(this.startTime),
-            });
+            this.state.timePast = luxon.DateTime.now().diff(this.startTime);
 
             useInterval(this.intervalAction.bind(this), 1000);
         }

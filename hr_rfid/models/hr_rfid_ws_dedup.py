@@ -12,6 +12,9 @@ WITHOUT creating a duplicate event record (ODOO_BUS_ARCHITECTURE.md §3.1).
 
 The natural key includes the controller timestamp because ``bos`` is an
 index in a circular buffer and gets reused after a wrap.
+
+What a module says about itself (its own inputs and outputs) is claimed here too,
+by the numbers it gives its messages (``_message_key``).
 """
 from datetime import timedelta
 
@@ -41,20 +44,23 @@ class HrRfidWsDedup(models.Model):
         help='The module that sent the event.')
     ctrl_id_num = fields.Integer(
         required=True,
-        help='Number of the controller in the module (0 - 255) whose event this is.')
+        help='Number of the controller in the module (1 - 255) whose event this is; 0 for what the '
+             'module says about itself.')
     bos = fields.Integer(
         required=True,
         help='Place of the event in the memory of the controller. The memory is '
              'reused in a circle, so the place alone does not tell events apart.')
     ev_ts = fields.Char(size=EV_TS_SIZE, required=True,
-                        help='Controller date+time string of the event.')
+                        help='Controller date+time string of the event; for what the module says about '
+                             'itself, the number of its start.')
     ev_sig = fields.Char(
         required=True, default=NO_SIGNATURE,
         help='What the event is: its code, reader, card and extra data. Two '
              'passages in the same second take the same place in the memory '
              'of the controller when the first is read and erased before the '
              'second comes; this tells them apart. "-" for a claim kept '
-             'without it.')
+             'without it. For what the module says about itself: the kind of '
+             'the message and its number.')
     create_date = fields.Datetime(default=fields.Datetime.now)
 
     _ws_dedup_key_uniq = models.Constraint(
@@ -107,6 +113,18 @@ class HrRfidWsDedup(models.Model):
         )
 
     @api.model
+    def _message_key(self, kind, boot, number):
+        """The key of a message the module sends about itself, not about one of
+        its controllers: ``(ctrl_id_num, bos, ev_ts, ev_sig)``.
+
+        The module numbers its messages of one kind from each start, and names
+        the start by a number of its own. Controller 0 is none, so the key never
+        meets one of a controller's event. The numbers are 32 bits without a sign
+        and do not fit in the integer columns.
+        """
+        return 0, 0, str(boot), '%s|%s' % (kind, number)
+
+    @api.model
     def _seen(self, webstack, ctrl_id_num, bos, ev_ts, ev_sig):
         """True when this event key was already processed."""
         return bool(self.sudo().search_count([
@@ -116,6 +134,18 @@ class HrRfidWsDedup(models.Model):
             ('ev_ts', '=', ev_ts or ''),
             ('ev_sig', '=', ev_sig),
         ], limit=1))
+
+    @api.model
+    def _is_handled_or_claim(self, webstack, ctrl_id_num, bos, ev_ts, ev_sig):
+        """True when the event was already taken; otherwise it is claimed for the
+        caller, who handles it now.
+
+        Seen first: the usual repeat is answered without a refused INSERT. Two
+        at the same moment do not see each other, and the database lets only one
+        of them claim the event.
+        """
+        key = (webstack, ctrl_id_num, bos, ev_ts, ev_sig)
+        return self._seen(*key) or not self._claim(*key)
 
     @api.model
     def _claim(self, webstack, ctrl_id_num, bos, ev_ts, ev_sig):

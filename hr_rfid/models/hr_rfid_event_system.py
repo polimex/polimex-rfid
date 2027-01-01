@@ -1,12 +1,11 @@
 import json
 from datetime import timedelta
 
-from odoo import fields, models, api, exceptions, _
+from odoo import _, api, exceptions, fields, models
+from odoo.tools import SQL
 
-import logging
-
-from .event_attachments import unlink_attachments_of, unlink_orphan_attachments
-_logger = logging.getLogger(__name__)
+from .event_attachments import unlink_orphan_attachments
+from .event_cleanup import delete_old_events, unlink_orphan_correspondence
 
 # Deterministic seed + guard flag for the demo system-event generator, so every
 # fresh demo DB renders the same "Security and Devices" dashboard and a demo
@@ -75,6 +74,12 @@ action_selection = [
         ('54', 'Temperature Error'),
         ('64', 'Cloud Card Request'),  # User Event
         ('99', 'System Event'),
+        # The fire panel gives numbers of its own meaning (hr.rfid.ctrl._fire_panel_event).
+        ('fire', 'Fire Alarm'),
+        ('fire_fault', 'Fire Panel Fault'),
+        ('fire_line', 'Fire Line Changed'),
+        ('fire_command', 'Fire Panel Command'),
+        ('fire_supply', 'Fire Panel Power Supply'),
     ]
 
 class HrRfidSystemEvent(models.Model):
@@ -83,8 +88,16 @@ class HrRfidSystemEvent(models.Model):
     _description = 'RFID System Event'
     _order = 'timestamp desc'
 
+    # Every new event asks whether its module said the same a moment ago
+    # (_check_duplicate_sys_ev).
+    _webstack_last_occurrence_idx = models.Index('(webstack_id, last_occurrence)')
+    # The list opens in this order (_order_field_to_sql).
+    _last_occurrence_idx = models.Index('(last_occurrence DESC NULLS LAST)')
+
     name = fields.Char(
         compute='_compute_sys_ev_name',
+        # It says where it happened also to those who may not open the module.
+        compute_sudo=True,
         help="Auto-generated system event description combining event type and location"
     )
 
@@ -100,6 +113,7 @@ class HrRfidSystemEvent(models.Model):
         string='Controller',
         help="The RFID controller device that generated this system event. Controllers manage doors, readers, and alarms.",
         ondelete='cascade',
+        index='btree_not_null',
     )
 
     door_id = fields.Many2one(
@@ -107,6 +121,7 @@ class HrRfidSystemEvent(models.Model):
         string='Door',
         help="The specific door involved in this system event (e.g., forced open, overtime). May be empty for controller-wide events.",
         ondelete='cascade',
+        index='btree_not_null',
     )
 
     alarm_line_id = fields.Many2one(
@@ -159,6 +174,13 @@ class HrRfidSystemEvent(models.Model):
         help="RFID card number that triggered this system event. Only populated for card-related errors (unknown card, etc.)."
     )
 
+    waits_for_type = fields.Boolean(
+        readonly=True,
+        copy=False,
+        help="The report came before the controller said what type it is, and what it means depends on the type. It is "
+             "read again when the controller answers.",
+    )
+
     input_js = fields.Char(
         string='Input JSON',
         help="Raw JSON data received from the controller. Contains technical details for debugging. Only stored when system debugging is enabled."
@@ -180,149 +202,34 @@ class HrRfidSystemEvent(models.Model):
         return unlink_orphan_attachments(self)
 
     @api.autovacuum
+    def _gc_mail_of_deleted_events(self):
+        """Remove the messages left behind by events that are no longer here."""
+        return unlink_orphan_correspondence(self)
+
+    @api.autovacuum
     def _gc_events_life(self):
+        """Delete the system events older than their company keeps its events.
+
+        A row that still repeats is as old as its last repeat. A row of no
+        module (a camera's) stays: its company is not here.
         """
-        Clean up old system event records per company based on event_lifetime setting.
-
-        Follows Odoo core patterns:
-        - Direct SQL for performance (similar to res.users._gc_user_logs)
-        - Batching with commits (similar to ir.autovacuum pattern)
-        - Per-company processing with error isolation
-        """
-        batch_size = 1000
-        max_batches_per_company = 20
-
-        companies = self.env['res.company'].search([])
-        total_deleted = 0
-        has_more = False  # Track if any company hit max batch limit (for re-queue)
-
-        _logger.info(
-            "[SYSTEM EVENTS] Starting GC across %d companies",
-            len(companies)
-        )
-
-        for company in companies:
-            if company.event_lifetime is None:
-                _logger.debug(
-                    "[SYSTEM EVENTS] Company %s has no event_lifetime set, skipping",
-                    company.name
-                )
-                continue
-
-            try:
-                cutoff_date = fields.Datetime.now() - timedelta(days=int(company.event_lifetime))
-                company_deleted = 0
-                batch_num = 0
-
-                _logger.info(
-                    "[SYSTEM EVENTS] Company %s (ID: %d) - deleting events older than %s (%d days)",
-                    company.name,
-                    company.id,
-                    cutoff_date,
-                    company.event_lifetime
-                )
-
-                while batch_num < max_batches_per_company:
-                    batch_num += 1
-
-                    try:
-                        # Company comes from: event.webstack_id -> webstack.company_id
-                        self.env.cr.execute("""
-                            DELETE FROM hr_rfid_event_system
-                            WHERE id IN (
-                                SELECT e.id
-                                FROM hr_rfid_event_system e
-                                INNER JOIN hr_rfid_webstack w ON e.webstack_id = w.id
-                                WHERE e.timestamp < %s
-                                  AND w.company_id = %s
-                                ORDER BY e.id
-                                LIMIT %s
-                            )
-                            RETURNING id
-                        """, (cutoff_date, company.id, batch_size))
-
-                        deleted_ids = [row[0] for row in self.env.cr.fetchall()]
-                        deleted_count = len(deleted_ids)
-                        # Their files go with them (a camera's snapshot of
-                        # the passage): a deletion in the database does not
-                        # take them along by itself.
-                        unlink_attachments_of(
-                            self.env, 'hr.rfid.event.system', deleted_ids)
-
-                        if deleted_count == 0:
-                            break
-
-                        # Commit after each batch (ir.autovacuum pattern)
-                        self.env.cr.commit()
-
-                        company_deleted += deleted_count
-                        total_deleted += deleted_count
-
-                        _logger.info(
-                            "[SYSTEM EVENTS] Company %s batch %d: Deleted %d events (company total: %d)",
-                            company.name,
-                            batch_num,
-                            deleted_count,
-                            company_deleted
-                        )
-
-                        if deleted_count < batch_size:
-                            break
-
-                    except Exception as batch_error:
-                        _logger.error(
-                            "[SYSTEM EVENTS] Company %s batch %d error: %s",
-                            company.name,
-                            batch_num,
-                            str(batch_error),
-                            exc_info=True
-                        )
-                        self.env.cr.rollback()
-                        break
-
-                # Check if we hit max batches (may have more records to delete)
-                if batch_num >= max_batches_per_company:
-                    has_more = True
-                    _logger.info(
-                        "[SYSTEM EVENTS] Company %s hit max batch limit (%d), may have more events",
-                        company.name,
-                        max_batches_per_company
-                    )
-
-                if company_deleted > 0:
-                    _logger.info(
-                        "[SYSTEM EVENTS] Company %s completed: %d events deleted in %d batches",
-                        company.name,
-                        company_deleted,
-                        batch_num
-                    )
-
-            except Exception as company_error:
-                _logger.error(
-                    "[SYSTEM EVENTS] Company %s fatal error: %s",
-                    company.name,
-                    str(company_error),
-                    exc_info=True
-                )
-                self.env.cr.rollback()
-
-        _logger.info(
-            "[SYSTEM EVENTS] GC completed: %d total events deleted across %d companies (has_more=%s)",
-            total_deleted,
-            len(companies),
-            has_more
-        )
-
-        # Return tuple for Odoo 19 autovacuum re-queue support
-        # If has_more is True, this method will be re-queued for another run
-        return total_deleted, has_more
+        return delete_old_events(
+            self,
+            lambda company, cutoff: SQL(
+                """
+                SELECT e.id
+                  FROM hr_rfid_event_system e
+                  JOIN hr_rfid_webstack w ON w.id = e.webstack_id
+                 WHERE COALESCE(e.last_occurrence, e.timestamp) < %s
+                   AND w.company_id IS NOT DISTINCT FROM %s
+                """, cutoff, company.id or None))
 
     @api.depends('webstack_id.name', 'controller_id.name', 'timestamp')
     def _compute_sys_ev_name(self):
         for record in self:
             key_val_dict = dict(record._fields['event_action'].selection)
-            record.name = key_val_dict[record.event_action] + ' on ' + str(record.webstack_id.name) + '/' + str(
-                record.controller_id.name)
+            where = '/'.join(filter(None, (record.webstack_id.name, record.controller_id.name)))
+            record.name = ' on '.join(filter(None, (key_val_dict[record.event_action], where)))
             #               ' at ' + str(record.timestamp)
 
     @api.model
@@ -375,6 +282,13 @@ class HrRfidSystemEvent(models.Model):
             else:
                 vals.pop('input_js')
 
+    def _order_field_to_sql(self, alias, field_name, direction, nulls, query):
+        # Old and imported rows may not say when they were last, and the
+        # database would put them above everything new.
+        if field_name == 'last_occurrence' and not nulls:
+            nulls = SQL('NULLS LAST')
+        return super()._order_field_to_sql(alias, field_name, direction, nulls, query)
+
     def _check_duplicate_sys_ev(self, vals):
         """Group a repeating identical system event into its existing row.
 
@@ -386,6 +300,14 @@ class HrRfidSystemEvent(models.Model):
         (a door held open pings every few seconds -> one row). A repeat after
         a longer quiet gap is a NEW incident and must get its own row.
 
+        The window is as long before the row's first occurrence: a module that
+        was out of touch sends what happened yesterday, and that is not the
+        incident of today. Reports of one incident may come out of order, so
+        the row lasts from the earliest of them to the latest.
+
+        The payload of a refused module (``rfid_any_payload`` in the context)
+        is not compared: it counts its own reports, so no two are the same.
+
         Note: the previous implementation compared the new door/alarm line
         against the candidate's CONTROLLER id and matched only the single
         newest event of the module, with no time limit - door-level events
@@ -394,24 +316,28 @@ class HrRfidSystemEvent(models.Model):
         """
         if 'webstack_id' not in vals or not vals.get('timestamp'):
             return False
-        window_start = fields.Datetime.to_datetime(vals['timestamp']) \
-            - timedelta(seconds=SYS_EV_DEDUP_WINDOW_SECONDS)
-        dupe = self.env['hr.rfid.event.system'].search([
+        happened = fields.Datetime.to_datetime(vals['timestamp'])
+        window = timedelta(seconds=SYS_EV_DEDUP_WINDOW_SECONDS)
+        same = [
             ('webstack_id', '=', vals['webstack_id']),
             ('controller_id', '=', vals.get('controller_id', False)),
             ('door_id', '=', vals.get('door_id', False)),
             ('alarm_line_id', '=', vals.get('alarm_line_id', False)),
             ('event_action', '=', vals.get('event_action', False)),
             ('error_description', '=', vals.get('error_description', False)),
-            ('input_js', '=', vals.get('input_js', False)),
-            ('last_occurrence', '>=', window_start),
-        ], limit=1, order='last_occurrence desc')
+            ('last_occurrence', '>=', happened - window),
+            ('timestamp', '<=', happened + window),
+        ]
+        if not self.env.context.get('rfid_any_payload'):
+            same.append(('input_js', '=', vals.get('input_js', False)))
+        dupe = self.env['hr.rfid.event.system'].search(same, limit=1, order='last_occurrence desc')
 
         if not dupe:
             return dupe
 
         dupe.write({
-            'last_occurrence': vals['timestamp'],
+            'timestamp': min(dupe.timestamp, happened),
+            'last_occurrence': max(dupe.last_occurrence, happened),
             'occurrences': dupe.occurrences + 1,
         })
         return dupe
@@ -426,7 +352,9 @@ class HrRfidSystemEvent(models.Model):
 
             self._check_save_comms(vals)
 
-            dupe = self._check_duplicate_sys_ev(vals)
+            # Where each event is a change of its own, the caller asks for a
+            # row for each.
+            dupe = not self.env.context.get('sys_ev_own_row') and self._check_duplicate_sys_ev(vals)
             if dupe:
                 # grouped into an existing row: keep create()'s contract and
                 # hand the caller that row instead of dropping it
@@ -435,7 +363,9 @@ class HrRfidSystemEvent(models.Model):
 
             if 'last_occurrence' not in vals:
                 vals['last_occurrence'] = vals['timestamp']
-            record = super(HrRfidSystemEvent, self).create([vals])
+            # Without core's note "created": the event says itself when it came.
+            record = super(HrRfidSystemEvent, self.with_context(mail_create_nolog=True)) \
+                .create([vals]).with_env(self.env)
             if record.door_id and record.door_id.zone_ids:
                 record.door_id.zone_ids.process_event(record)
             elif not record.door_id and record.controller_id and record.controller_id.door_ids:

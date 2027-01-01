@@ -18,7 +18,7 @@ class VotingSession(models.Model):
         help="Public title of the session shown on the kiosk header and in audit reports (e.g. '2026 Annual General Meeting').",
     )
     description = fields.Text(
-        help="Optional long-form description of the session shown on the kiosk between voting items.",
+        help="Optional notes about the session. Printed in the report with the result, not shown on the screen in the hall.",
     )
     company_id = fields.Many2one(
         comodel_name="res.company",
@@ -29,7 +29,7 @@ class VotingSession(models.Model):
     planned_date = fields.Date(
         string='Planned Vote Date',
         required=True,
-        default=fields.Date.today,
+        default=fields.Date.context_today,
         copy=False,
         tracking=True,
         help="Calendar date the session is planned for. Used by filters and the calendar view; the actual start/end timestamps below are filled in when the session opens.",
@@ -78,7 +78,7 @@ class VotingSession(models.Model):
         comodel_name='voting.item',
         string='Voting Items',
         required=True,
-        help="One or more questions presented to voters in this session. Items are shown sequentially on the kiosk; each voter casts one ballot per item.",
+        help="What is voted for in this session. The votes are counted for the first one of the list; for another question create another session.",
     )
     display_id = fields.Many2one(
         comodel_name='voting.display',
@@ -101,7 +101,7 @@ class VotingSession(models.Model):
         comodel_name='voting.vote',
         inverse_name='voting_session_id',
         string='Votes',
-        help="Individual ballots cast in this session. Each row links a participant (or anonymous slot) to the voting item and their answer.",
+        help="The votes cast in this session: who voted, for what and how. The voting is not secret.",
     )
     vote_yes = fields.Integer(
         string='Yes',
@@ -127,10 +127,10 @@ class VotingSession(models.Model):
         [
             ('yes', 'Yes'),
             ('no', 'No'),
-            ('no_vote', 'No Vote'),
+            ('no_vote', 'No votes cast'),
         ],
         default='no_vote', copy=False, compute='_compute_votes',
-        help="Aggregate outcome computed from the running tally. Yes if Yes > No; No otherwise; No Vote if no ballots were cast.",
+        help="Aggregate outcome computed from the running tally. Yes if Yes > No; No otherwise; No votes cast if nobody voted.",
     )
 
     def action_vote_result_send(self):
@@ -171,7 +171,7 @@ class VotingSession(models.Model):
                     ('id', '!=', session.id)
                 ])
                 if open_sessions:
-                    raise ValidationError('Only one session can be open for a given display at a time.')
+                    raise ValidationError(self.env._('Only one session can be open for a given display at a time.'))
 
     @api.depends('vote_ids')
     def _compute_votes(self):
@@ -232,11 +232,18 @@ class VotingSession(models.Model):
         if 'state' in vals and vals['state'] == 'draft':
             vals['start_datetime'] = False
             vals['end_datetime'] = False
-        for session in self:
-            if not session.vote_ids and vals.get('state') == 'closed':
-                # TODO Need separation between sessions with votes and without votes
+        if vals.get('state') == 'closed':
+            # One nobody voted in can be held again; the others keep their outcome.
+            nobody_voted = self.filtered(lambda session: not session.vote_ids)
+            if nobody_voted and nobody_voted != self:
+                return nobody_voted.write(dict(vals)) and (self - nobody_voted).write(dict(vals))
+            if nobody_voted:
                 vals['state'] = 'draft'
+        shown_on = self.display_id
         result = super(VotingSession, self).write(vals)
+        for display in shown_on - self.display_id:
+            # Moved to another screen: this one must not go on with it.
+            display._notify_display_view("reload")
         reload_fields = {'final_vote', 'vote_yes', 'vote_no', 'vote_total', 'vote_abstain'}
         if 'state' in vals:
             for session in self:
@@ -244,6 +251,13 @@ class VotingSession(models.Model):
         elif not reload_fields.intersection(vals):
             for session in self:
                 session.display_id._notify_display_view("reload")
+        return result
+
+    def unlink(self):
+        shown_on = self.display_id
+        result = super().unlink()
+        for display in shown_on:
+            display._notify_display_view("reload")
         return result
 
     @api.model_create_multi

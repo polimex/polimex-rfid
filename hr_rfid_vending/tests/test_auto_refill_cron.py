@@ -205,6 +205,7 @@ class TestAutoRefillCron(TransactionCase):
             hr_rfid_vending_auto_refill=True,
             hr_rfid_vending_refill_amount=25.0,
             hr_rfid_vending_refill_type='fixed',
+            hr_rfid_vending_negative_balance=True,
             hr_rfid_vending_limit=10.0,
         )
         emp.hr_rfid_vending_add_to_balance(-8.0)

@@ -93,14 +93,16 @@ class TestWhoSeesTheBarcodeRecords(BarcodeCase):
         self.assertEqual(self._sees(self.viewer, both), cards[self.module])
 
     def test_a_guest_of_no_company_passes_before_the_company_of_the_module_only(self):
-        """At a controller such a guest is everybody's; a pass at a barcode
-        reader carries the code that opens the door."""
+        """A pass at a barcode reader carries the code that opens the door: a
+        company the module is only shared with does not see it either."""
         guest = self.env["res.partner"].create({"name": "Guest", "company_id": False})
         passes = {}
         for company in (self.company, self.other_company, self.env["res.company"]):
             module = self._a_module(
                 "48132%s" % len(passes), "7E7E", company_id=company.id
             )
+            if company == self.other_company:
+                module.shared_company_ids = self.company
             reader = module._bc_reader(1)
             passes[company] = self.UserEvent.create(
                 {

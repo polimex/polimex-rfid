@@ -16,7 +16,7 @@ class WizardHrForm76(models.TransientModel):
         "Calendar Year",
         required=True,
         default=lambda self: fields.Date.context_today(self).year,
-        help="Календарна година за която се генерира Форма 76. Приема стойности от 2020 нататък.",
+        help="The calendar year of the sheet, from 2020 to the current one.",
     )
     report_month = fields.Selection(
         [
@@ -35,7 +35,7 @@ class WizardHrForm76(models.TransientModel):
         ],
         default=lambda self: str(fields.Date.context_today(self).month),
         required=True,
-        help="Месец, за който се генерира Форма 76 в комбинация с годината по-горе.",
+        help="The month of the sheet, in the year above.",
     )
     precision = fields.Integer(
         default=0,

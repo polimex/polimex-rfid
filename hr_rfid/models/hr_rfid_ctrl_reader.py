@@ -146,12 +146,11 @@ class HrRfidReader(models.Model):
              'This field is shown when the reader controls exactly one door.',
     )
 
-    door_count = fields.Char(
+    door_count = fields.Integer(
         compute='_compute_counts',
-        string='Door Count',
         help='Number of doors controlled by this reader.',
     )
-    user_event_count = fields.Char(
+    user_event_count = fields.Integer(
         compute='_compute_counts',
         string='Event Count',
         help='Total number of access events recorded by this reader.',

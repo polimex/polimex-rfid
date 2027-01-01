@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.polimex_ip_cam</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr_rfid.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='s_event_lifetime']" position="after">
+                <setting
+                    id="s_event_snapshot_lifetime"
+                    string="Camera pictures life"
+                    help="Number of days the pictures of camera events are kept. Then only the picture is deleted, the event stays. 0 keeps each picture as long as its event."
+                >
+                    <field name="event_snapshot_lifetime" />
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

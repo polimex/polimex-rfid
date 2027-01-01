@@ -1,0 +1,15 @@
+image: icon.png
+path: static/description/icon.png
+sha256: sha256:44f95afd02bfd5c3c165c8f756d19e388d42821fc4f066b6994a4682256af969
+bytes: 2951
+width: 100
+height: 100
+alt: Icon
+caption: '[Placeholder caption] Image at `icon.png`. A vision-language model has not
+  been configured yet. Replace this caption with a real description (VLM-generated
+  or manual) to improve retrieval quality.'
+tags:
+- icon
+caption_generated_by: noop
+caption_prompt_version: v1
+regenerate_on_change: true

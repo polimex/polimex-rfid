@@ -23,6 +23,50 @@
   hold it).
   - calls `super() `_search_name_equal``
 
+## The money of a person and the price of an item
+
+- **`hr.employee.hr_rfid_vending_add_to_balance(self, value, ev=0, personal=0.0, **line)`** -
+  the only method that changes the company balance and writes the history. What
+  the company balance cannot carry goes to the personal one (credit only with
+  *Allow Negative Balance*, `_vending_credit_limit`), and company money first
+  covers a personal debt. The line keeps the personal part in
+  `recharge_balance_change`; `balance_parts_known` is off on lines written
+  before that and on imported ones. `personal` is the part of `value` that is
+  the person's own money - a reversal returns it there, and never more than the
+  person had (`recharge_balance_result` less the change). `line` holds more
+  values of the history line, `kind` above all.
+- **`hr.rfid.vending.balance.history.kind`** - purchase, reversal, refill or
+  manual, kept when the line is written, so it outlives the event. A line without
+  it (from before, or imported by SQL) is told by its event: `_is_purchase`,
+  `_is_reversal`. `reversed_line_id` leads from a reversal to its purchase.
+- **`hr.rfid.vending.balance.history._purchases(self)`** - the one rule of what a
+  purchase is: a line that took money for a sale and was not reversed. *Spent
+  Today* and the figures of the digest use it.
+- **`hr.employee.hr_rfid_vending_spent_today`** - the purchases since midnight in
+  the employee's time zone or in the last 24 hours. The machine is answered with
+  the same number.
+- **`hr.rfid.ctrl._vending_item_price(self, item)`** - the price of a product on
+  this machine by the prices in Odoo now: its price list or the sales price, in
+  the currency of the machine's company. The Prices window sends it.
+- **`hr.rfid.ctrl.vending_rows_held`** - the rows of the price table the machine
+  has confirmed, the last ten contents of each with the moment of the answer and
+  whether Odoo wrote them. Filled when a `D9` or `F9` command succeeds
+  (`hr.rfid.command._vending_note_table`), forgotten when another serial number
+  or hardware version answers. `io_table` is what was SENT, not what is there.
+- **`hr.rfid.ctrl._vending_charge(self, item_number, item, reported, sold_at, cash)`** -
+  what a sale costs, and what the operator reads when the two sides differ. In
+  this order: the old price for a sale from before a change (the firmware reads
+  the price when it reports the sale, not when it sells); the reported price
+  while the table confirmed is not the one sent; the price in the table; the price
+  in Odoo when the slot has none. `0000` is a free item for the firmware: it is
+  free only when Odoo wrote it. Cash is counted at the reported price.
+  `_vending_sale_price` is the same for a sale made now.
+- **`_vending_symbols`, `_vending_number`, `_vending_money`** - the only places
+  that write and read a number of the machine and turn its steps into money.
+- **`hr.rfid.ctrl.vending.settings.web_save`** - refuses the prices the machine
+  cannot show before the rows edited on the screen are kept. `create()` and
+  `write()` of the window from code are not checked; `save_settings()` is.
+
 ## Where the add-on answers a vending controller
 
 - **`hr.rfid.webstack._hw_parse_event(self, post_data)`** - `models/hr_rfid_webstack.py`.

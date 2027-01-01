@@ -143,6 +143,27 @@ class TestANightShiftIsOneDay(ForgottenBadgeCase):
 
         self.assertFalse(self._stays(self.guard)[-1].check_out)
 
+    def test_the_morning_after_a_night_is_a_day_of_its_own(self):
+        """22-6 and then 8-12: the end of the night is no part of the morning."""
+        self.guard.resource_calendar_id.attendance_ids = [
+            Command.create(
+                {
+                    "name": "Morning",
+                    "dayofweek": "5",
+                    "hour_from": 8.0,
+                    "hour_to": 12.0,
+                    "day_period": "morning",
+                }
+            )
+        ]
+        self._in(self.at(self.saturday, 5), self.guard)
+        self._out(self.at(self.saturday, 5.75), self.guard)
+        self._in(self.at(self.saturday, 8), self.guard)
+        morning = self._stays(self.guard)[-1]
+
+        self.assertEqual(morning._hours_earlier_that_day(), 0)
+        self.assertAlmostEqual(morning._scheduled_day()[0], 4)
+
     def test_the_night_after_the_last_one_is_a_day_off(self):
         """NEGATIVE: Saturday evening is nobody's shift - an ordinary day and the tolerance."""
         self._in(self.at(self.saturday, 22), self.guard)

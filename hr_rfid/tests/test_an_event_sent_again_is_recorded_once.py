@@ -15,6 +15,8 @@ from unittest.mock import patch
 
 from odoo.tests import tagged
 
+from odoo.addons.hr_rfid.tests.ws_common import RealTimeModule
+
 from .test_a_module_reports_and_is_answered import (
     NO_CARD,
     ConversationCase,
@@ -134,25 +136,10 @@ class TestAnEventSentAgainIsRecordedOnce(ConversationCase):
 
     def _over_the_channel(self, event):
         """The module sends one event on the channel; what it is told about it."""
-        self.new.sudo().ws_enabled = True
-        with patch.object(type(self.env["bus.bus"]), "_sendone") as sendone:
-            self.env["ir.websocket"]._serve_ir_websocket(
-                "hr_rfid",
-                {
-                    "v": 3,
-                    "s": self.new.serial,
-                    "k": self.new.sudo().key,
-                    "t": "ev",
-                    "bid": 301,
-                    "ev": [event],
-                },
-            )
-        (told,) = [
-            call.args[2]["res"]
-            for call in sendone.call_args_list
-            if call.args[1] == "hr_rfid.ev_ack"
-        ]
-        return told[0]
+        module = RealTimeModule.live(self.new)
+        module.say("ev", bid=301, ev=[event])
+        (told,) = module.told("hr_rfid.ev_ack")
+        return told["res"][0]
 
     def _is_claimed(self, event):
         Dedup = self.env["hr.rfid.ws.dedup"]

@@ -18,6 +18,8 @@ from lxml import etree
 from odoo.tests.common import TransactionCase, tagged
 from odoo.tools.safe_eval import safe_eval
 
+from odoo.addons.hr_rfid.tests.emergency import SOFTWARE_INPUT
+
 STATES = ("normal", "emergency")
 MAY_SWITCH = "hr_rfid.hr_rfid_view_emergency_on_off"
 
@@ -29,6 +31,9 @@ class TestAnEmergencyGroupIsSwitchedFromItsForm(TransactionCase):
         super().setUpClass()
         Group = cls.env["hr.rfid.ctrl.emergency.group"]
         cls.states = [key for key, _label in Group._fields["state"].selection]
+        cls.module = cls.env["hr.rfid.webstack"].create(
+            {"name": "Form WS", "serial": "234816", "key": "A1B2"}
+        )
         # The buttons as the form is stored: a button behind a group is cut
         # out of the view served to a user without it.
         arch = etree.fromstring(
@@ -44,7 +49,47 @@ class TestAnEmergencyGroupIsSwitchedFromItsForm(TransactionCase):
 
     def _shown(self, name, state):
         hidden = self.buttons[name].get("invisible")
-        return not (hidden and safe_eval(hidden, {"state": state}))
+        group = self.env["hr.rfid.ctrl.emergency.group"].create(
+            {
+                "name": "Form Group",
+                "controller_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "name": "Form Controller",
+                            "ctrl_id": 9,
+                            "webstack_id": self.module.id,
+                            "hw_version": "11",
+                            "sw_version": "744",
+                            "inputs": 5,
+                            "input_states": SOFTWARE_INPUT * (state == "emergency"),
+                        },
+                    )
+                ],
+            }
+        )
+        self.assertEqual(group.state, state)
+        return not (
+            hidden
+            and safe_eval(
+                hidden,
+                {
+                    field: group[field]
+                    for field in ("state", "can_switch_on", "can_switch_off")
+                },
+            )
+        )
+
+    def test_whoever_may_change_the_group_sees_its_controllers_in_emergency(self):
+        """The form is always open for them, and what is only for reading is hidden."""
+        arch = etree.fromstring(
+            self.env.ref("hr_rfid.emergency_group_form_view").get_combined_arch()
+        )
+        state = arch.xpath("//field[@name='controller_ids']//field")
+        self.assertIn("emergency_state", [field.get("name") for field in state])
+        for parent in state[0].iterancestors():
+            self.assertNotIn("oe_read_only", parent.get("class") or "")
 
     def test_the_states_of_a_group_are_the_two_the_form_knows(self):
         """NEGATIVE: a third state would need a button of its own."""

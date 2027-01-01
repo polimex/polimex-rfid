@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <template id="voting_display" name="Voting Display" inherit_id="web.layout" primary="True">
+    <template id="voting_display" name="Voting Display" inherit_id="web.layout" primary="True" priority="99">
+        <!-- Before the tag it belongs to: the texts are loaded in this language. -->
+        <xpath expr="//html" position="before">
+            <t t-set="html_data" t-value="{'lang': (display.create_uid.lang or 'en_US').replace('_', '-')}"/>
+        </xpath>
         <xpath expr="//head/meta[last()]" position="after">
             <meta name="viewport" content="width=device-width, initial-scale=1"/>
         </xpath>
@@ -13,17 +17,15 @@
             <t t-call-assets="hr_rfid_vertical_elections.assets_display" t-js="false"/>
         </xpath>
         <xpath expr="//head/script[@id='web.layout.odooscript']" position="after">
-            <script t-nocache="Session information should always be up to date." type="text/javascript">
+            <script type="text/javascript">
                 odoo.__session_info__ = <t t-out="json.dumps(request.env['ir.http'].get_frontend_session_info())"/>;
                     if (!/(^|;\s)tz=/.test(document.cookie)) {
                     const userTZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
                     document.cookie = `tz=${userTZ}; path=/`;
-                    document.lang = <t t-out="display.create_uid.lang"/>;
                 }
             </script>
             <t t-set="title" t-value="display.name"/>
             <t t-set="body_classname" t-value="'o_display_frontend'"/>
-            <t t-set="html_data" t-value="{'lang': display.create_uid.lang.replace('_', '-')}"/>
             <t t-call-assets="web.assets_frontend_minimal" t-css="false" defer_load="True"/>
             <t t-call="web.conditional_assets_tests">
                 <t t-set="ignore_missing_deps" t-value="True"/>
@@ -35,14 +37,12 @@
             <div id="wrapwrap" t-attf-class="#{pageName or ''}">
                 <main>
                     <owl-component name="hr_rfid_vertical_elections.display_view" t-att-props="json.dumps({
-                        'id': display.id,
-                        'description': display.description,
+                        'description': announcements,
                         'name': display.name,
                         'company_name': display.company_id.display_name,
                         'accessToken': display.access_token,
                         'noVotingBgColor': display.no_voting_background_color,
                         'votingBgColor': display.voting_background_color,
-                        'lang': display.create_uid.lang,
                         })"/>
                 </main>
             </div>

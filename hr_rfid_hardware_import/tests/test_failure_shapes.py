@@ -162,6 +162,19 @@ class TestFailureShapes(HwImportCase):
         self.assertEqual(c110.cards_read, 3)
         self.assertIn("can hold at most", self._finding(run, "reports 5 cards").message)
 
+    def test_an_icon50_is_not_asked_for_schedules_it_does_not_have(self):
+        script = site_script()
+        script["modules"][MODULE_A_IP]["devices"][ADDR_110]["F0"] = make_f0(
+            12, 1101, 741, 3, 3, 2, 15, 28, 0, 0x01, 1526, 3056
+        )
+        backend = self._with_script(script)
+        run = self._survey(with_b=False)
+        read = run.ctrl_ids.filtered(lambda c: c.address == ADDR_110)
+        self.assertEqual(read.read_state, "done")
+        asked = {c[2] for c in backend.commands_sent() if c[3] == "FF"}
+        self.assertIn(ADDR_180, asked)
+        self.assertNotIn(ADDR_110, asked)
+
     def test_an_incomplete_card_table_is_a_failed_read_not_a_short_import(self):
         script = site_script()
         script["modules"][MODULE_A_IP]["devices"][ADDR_110]["card_count"] = (

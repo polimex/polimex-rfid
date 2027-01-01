@@ -1,11 +1,15 @@
-from odoo import fields, models, api, _, SUPERUSER_ID
 import logging
+
+from odoo import _, api, fields, models
+
+from .command_right_mixin import RIGHT_ARM_DISARM
+
 _logger = logging.getLogger(__name__)
 
 
 class HrRfidCtrlAlarm(models.Model):
     _name = 'hr.rfid.ctrl.alarm'
-    _inherit = ['mail.thread', 'balloon.mixin']
+    _inherit = ['mail.thread', 'balloon.mixin', 'hr.rfid.command.right.mixin']
     _description = 'Controller Alarm Lines'
     _order = 'controller_id, line_number'
 
@@ -178,39 +182,46 @@ class HrRfidCtrlAlarm(models.Model):
 
     # Commands to lines
 
-    def disarm(self):
-        for l in self:
-            cmd_id = l.controller_id.change_output_state(l.control_output, 0, 99)
+    def _command_the_lines(self, state):
+        """Arm (1) or disarm (0) the lines.
 
-        return self.balloon_success(
+        :return: the warning about those that are not switched, or nothing
+        """
+        Door = self.env['hr.rfid.door']
+        given = [
+            (line.name, Door._command_of(line.controller_id.change_output_state(line.control_output, state, 99)))
+            for line in self
+        ]
+        said = Door._what_failed(given) + Door._what_waits(given)
+        if not said:
+            return None
+        unsure = any(Door._may_have_moved(command) for _name, command in given if command)
+        return self.balloon_warning_sticky(
+            title=self.env._('Check the alarm lines: some may not be switched') if unsure
+            else self.env._('Some alarm lines are not switched'),
+            message=' '.join(filter(None, said)))
+
+    def disarm(self):
+        self._check_command_right(RIGHT_ARM_DISARM)
+        return self._command_the_lines(0) or self.balloon_success(
             title=_('Disarm command success'),
             message=_('Success Line(s) Disarm')
         )
 
     def arm(self):
-        for l in self:
-            cmd_id = l.controller_id.change_output_state(l.control_output, 1, 99)
-
-        return self.balloon_success(
+        self._check_command_right(RIGHT_ARM_DISARM)
+        return self._command_the_lines(1) or self.balloon_success(
             title=_('Arm command success'),
             message=_('Success Line(s) Arm')
         )
 
     def siren_off(self):
-        for s in self:
-            s.controller_id.with_user(SUPERUSER_ID).siren_state = False
-        return self.balloon_success(
-            title=_('Siren Control'),
-            message=_('Siren turned Off successful')
-        )
+        self._check_command_right(RIGHT_ARM_DISARM)
+        return self.sudo().controller_id._switch_the_sirens(0)
 
     def siren_on(self):
-        for s in self:
-            s.controller_id.with_user(SUPERUSER_ID).siren_state = True
-        return self.balloon_success(
-            title=_('Siren Control'),
-            message=_('Siren turned On successful')
-        )
+        self._check_command_right(RIGHT_ARM_DISARM)
+        return self.sudo().controller_id._switch_the_sirens(1)
 
     def write(self, vals):
         res = super(HrRfidCtrlAlarm, self).write(vals)

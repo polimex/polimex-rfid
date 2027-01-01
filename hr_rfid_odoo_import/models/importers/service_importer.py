@@ -10,6 +10,15 @@ from .phase import PhaseImporter
 _logger = logging.getLogger(__name__)
 
 
+#: What a service is sold as. Every name exists on both sides - asserted by a
+#: test. False and zero are answers too: an archived service stays archived.
+SERVICE_SETTINGS = [
+    'active', 'color', 'service_type', 'visits', 'time_interval_number',
+    'time_interval_type', 'time_interval_start', 'time_interval_end',
+    'fixed_time', 'generate_barcode_card',
+]
+
+
 class ServiceImporter(PhaseImporter):
     """Phase 6c: Service data.
 
@@ -25,9 +34,8 @@ class ServiceImporter(PhaseImporter):
 
     def run(self, wizard):
         """Execute Phase 6c."""
-        self._import_service_tags()
-        self._import_services()
-        self._import_service_sales()
+        self.steps(self._import_service_tags, self._import_services,
+                   self._import_service_sales)
         return self.results
 
     def _import_service_tags(self):
@@ -67,7 +75,7 @@ class ServiceImporter(PhaseImporter):
                     'values': vals,
                     'noupdate': True,
                 }]
-                created = self.b._load_records(model, data_list)
+                created = self.b._try_load_records(model, data_list)
                 if created:
                     self.b._set_target_id(model, rec['id'], created.id)
                     imported += 1
@@ -94,14 +102,15 @@ class ServiceImporter(PhaseImporter):
 
         fields_to_read = ['name', 'tag_ids', 'access_group_id', 'zone_id',
                           'card_type', 'company_id']
-        for f in ['mail_template_id', 'print_template_id', 'active',
-                   'duration', 'max_visits', 'description']:
+        for f in ['mail_template_id', 'print_template_id', 'parent_id',
+                  *SERVICE_SETTINGS]:
             if f in source_fields_info and f in target_fields:
                 fields_to_read.append(f)
 
         co_domain = self.b._company_domain()
         source_records = self.b._search_read(model, co_domain, fields_to_read)
         imported = 0
+        standard_templates = 0
         prefix = model.replace('.', '_')
 
         for rec in source_records:
@@ -149,10 +158,19 @@ class ServiceImporter(PhaseImporter):
                     )
                     if template_target:
                         vals[template_field] = template_target
+                    else:
+                        standard_templates += 1
 
-            # Simple fields
-            for f in ['active', 'duration', 'max_visits', 'description']:
-                if f in rec and f in target_fields and rec[f] is not False:
+            # One that did not come leaves what somebody has chosen here.
+            parent_id = self.b.linked_here('res.partner', rec.get('parent_id'))
+            if parent_id:
+                vals['parent_id'] = parent_id
+
+            for f in SERVICE_SETTINGS:
+                # An empty choice has no value to give; the default stays.
+                empty_choice = rec.get(f) is False and \
+                    self.env[model]._fields[f].type == 'selection'
+                if f in fields_to_read and f in rec and not empty_choice:
                     vals[f] = rec[f]
 
             data_list = [{
@@ -168,13 +186,18 @@ class ServiceImporter(PhaseImporter):
         self.results.append(self.b._make_result(
             model, len(source_records), imported,
             duration=time.time() - start,
+            status='partial' if standard_templates else 'done',
         ))
 
     def _resolve_template_by_xmlid(self, source_val, model):
-        """Resolve template M2O by xml_id from source ir.model.data."""
-        if not source_val:
+        """The template here with the external ID of the one there.
+
+        One that somebody made there has none: the service gets the standard
+        template, and the line of the step says so.
+        """
+        source_id = self.b._m2o_id(source_val)
+        if not source_id:
             return False
-        source_id = source_val[0] if isinstance(source_val, (list, tuple)) else source_val
         try:
             imd_records = self.b._search_read(
                 'ir.model.data',
@@ -191,12 +214,14 @@ class ServiceImporter(PhaseImporter):
             # not there" - keep the traceback so the two can be told apart.
             _logger.warning(
                 "Lookup of %s template ID %s failed on the source; the "
-                "template is left unset", model, source_val, exc_info=True)
+                "service gets the standard one", model, source_val, exc_info=True)
+            self.b.note_skip_reason(self.env._(
+                "has the standard letter or print template: which one it has in the "
+                "other system could not be read there, check the rights of the account"))
             return False
-        _logger.warning(
-            "Could not resolve %s template ID %s by xml_id. Setting to False.",
-            model, source_val,
-        )
+        self.b.note_skip_reason(self.env._(
+            "has the standard letter or print template: the one in the other "
+            "system was made there and has to be made here too"))
         return False
 
     def _import_service_sales(self):

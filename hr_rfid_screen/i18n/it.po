@@ -1,0 +1,740 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* hr_rfid_screen
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-31 20:42+0000\n"
+"PO-Revision-Date: 2026-12-31 22:43\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid ""
+"A message can stand on the screen from %(least)s to %(most)s seconds. Change"
+" the seconds."
+msgstr ""
+"Un messaggio può restare sullo schermo da %(least)s a %(most)s secondi. "
+"Modifica i secondi."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.actions.act_window,help:hr_rfid_screen.hr_rfid_screen_note_action
+msgid ""
+"A note comes out on the screen next to the door when the person passes with "
+"their card. Write one here, or with the button on the employee or the "
+"contact."
+msgstr ""
+"Un avviso compare sullo schermo accanto alla porta quando la persona passa "
+"con il proprio badge. Scrivine uno qui, oppure con il pulsante sul "
+"dipendente o sul contatto."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen__say_note
+msgid ""
+"A note written for an employee or a contact comes out here when their card "
+"is accepted. Everybody at the door can read it."
+msgstr ""
+"Un avviso scritto per un dipendente o un contatto compare qui quando il suo "
+"badge viene accettato. Chiunque sia alla porta può leggerlo."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.actions.act_window,help:hr_rfid_screen.hr_rfid_screen_action
+msgid ""
+"A screen appears here by itself when its module says that it has one. Then "
+"choose the readers it stands next to and the messages it shows."
+msgstr ""
+"Uno schermo compare qui da solo quando il suo modulo comunica di averne uno."
+" Poi scegli i lettori accanto a cui si trova e i messaggi che mostra."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_message__about
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_search
+msgid "About"
+msgstr "Informazioni"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_note__valid_until
+msgid ""
+"After this moment the note does not come out any more. Empty: it waits until"
+" it is shown."
+msgstr ""
+"Dopo questo momento l'avviso non compare più. Vuoto: resta in attesa finché "
+"non viene mostrato."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_search
+msgid "Archived"
+msgstr "Archiviato"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields.selection,name:hr_rfid_screen.selection__hr_rfid_screen_message__about__attendance
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_search
+msgid "Attendance"
+msgstr "Presenze"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen__say_attendance
+msgid "Attendance Recorded"
+msgstr "Presenza registrata"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen__offers_attendance
+msgid ""
+"Attendance is counted by the passages on this system, so the screen can say "
+"what was recorded. Computed from the installed applications."
+msgstr ""
+"Le presenze vengono contate in base ai passaggi su questo sistema, quindi lo"
+" schermo può indicare che cosa è stato registrato. Calcolato in base alle "
+"applicazioni installate."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_form
+msgid "Choose the readers next to the screen"
+msgstr "Scegli i lettori accanto allo schermo"
+
+#. module: hr_rfid_screen
+#: model:ir.model.constraint,message:hr_rfid_screen.constraint_hr_rfid_screen_note_one_person
+msgid "Choose who the note is for: one employee or one contact."
+msgstr "Scegli per chi è l'avviso: un dipendente o un contatto."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__company_id
+msgid "Company"
+msgstr "Azienda"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__contact_id
+msgid "Contact"
+msgstr "Contatto"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__create_uid
+msgid "Created by"
+msgstr "Creato da"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__create_date
+msgid "Created on"
+msgstr "Data creazione"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form_dialog
+msgid "Discard"
+msgstr "Abbandona"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen__display_name
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_message__display_name
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__display_name
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_webstack__display_name
+msgid "Display Name"
+msgstr "Nome visualizzato"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.actions.act_window,help:hr_rfid_screen.hr_rfid_screen_message_action
+msgid ""
+"Each message Odoo sends to a screen next to a door is here for 30 days: "
+"when, on which screen, what it was about and whether it was shown."
+msgstr ""
+"Ogni messaggio che Odoo invia a uno schermo accanto a una porta resta qui "
+"per 30 giorni: quando, su quale schermo, che cosa riguardava e se è stato "
+"mostrato."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__employee_id
+msgid "Employee"
+msgstr "Dipendente"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Entry recorded %(time)s"
+msgstr "Entrata registrata %(time)s"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form_dialog
+msgid ""
+"Everybody at the door can read this note. Do not write anything private."
+msgstr ""
+"Chiunque sia alla porta può leggere questo avviso. Non scrivere nulla di "
+"privato."
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Exit recorded %(time)s"
+msgstr "Uscita registrata %(time)s"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields.selection,name:hr_rfid_screen.selection__hr_rfid_screen_note__state__expired
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_search
+msgid "Expired"
+msgstr "Scaduto"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen__show_s
+msgid ""
+"For how many seconds a message stands on the screen, 3 to 60. The next "
+"message may take its place sooner."
+msgstr ""
+"Per quanti secondi un messaggio resta sullo schermo, da 3 a 60. Il messaggio"
+" successivo può prenderne il posto prima."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen__id
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_message__id
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__id
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_webstack__id
+msgid "ID"
+msgstr "ID"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__write_uid
+msgid "Last Updated by"
+msgstr "Ultimo aggiornamento di"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__write_date
+msgid "Last Updated on"
+msgstr "Ultimo aggiornamento il"
+
+#. module: hr_rfid_screen
+#: model:ir.model,name:hr_rfid_screen.model_hr_rfid_screen_message
+msgid "Message on a Screen Next to a Door"
+msgstr "Messaggio su uno schermo accanto a una porta"
+
+#. module: hr_rfid_screen
+#: model:ir.model,name:hr_rfid_screen.model_hr_rfid_webstack
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_search
+msgid "Module"
+msgstr "Modulo"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.actions.act_window,help:hr_rfid_screen.hr_rfid_screen_note_action
+msgid "No notes here"
+msgstr "Nessun avviso"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen_note.py:0
+msgid ""
+"No screen shows personal notes now, so this one waits. A manager turns them "
+"on in Hardware Manager, Screens."
+msgstr ""
+"Al momento nessuno schermo mostra gli avvisi personali, quindi questo resta "
+"in attesa. Un responsabile può attivarli in Gestione Hardware, Schermi."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.actions.act_window,help:hr_rfid_screen.hr_rfid_screen_action
+msgid "No screens yet"
+msgstr "Ancora nessuno schermo"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_search
+msgid "Not Connected"
+msgstr "Non connesso"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_search
+msgid "Not Shown"
+msgstr "Non mostrato"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Not recorded"
+msgstr "Non registrata"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Not recorded: it is not clear whether this is an entry or an exit"
+msgstr "Non registrata: non è chiaro se sia entrata o uscita"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Not recorded: there is no entry before this exit"
+msgstr "Non registrata: nessuna entrata prima di questa uscita"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Not recorded: this time is already entered by hand"
+msgstr "Non registrata: orario già inserito a mano"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Not recorded: you are already inside"
+msgstr "Non registrata: già all'interno"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Not recorded: your attendance is not counted at this door"
+msgstr "Non registrata: presenze non contate a questa porta"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Not recorded: your later entry was recorded instead"
+msgstr "Non registrata: registrata invece l'entrata successiva"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields.selection,name:hr_rfid_screen.selection__hr_rfid_screen_message__about__note
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_search
+msgid "Note for a Person"
+msgstr "Avviso per una persona"
+
+#. module: hr_rfid_screen
+#: model:ir.model,name:hr_rfid_screen.model_hr_rfid_screen_note
+msgid "Note for a Person on the Screen Next to a Door"
+msgstr "Avviso per una persona sullo schermo accanto a una porta"
+
+#. module: hr_rfid_screen
+#: model:ir.actions.act_window,name:hr_rfid_screen.hr_rfid_screen_note_action
+#: model:ir.ui.menu,name:hr_rfid_screen.hr_rfid_screen_note_menu
+msgid "Notes"
+msgstr "Note"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen__say_note
+msgid "Notes for a Person"
+msgstr "Avvisi per una persona"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid ""
+"Nothing is sent to this screen: no message is switched on. Switch on at "
+"least one below."
+msgstr ""
+"A questo schermo non viene inviato nulla: nessun messaggio è attivato. "
+"Attivane almeno uno qui sotto."
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid ""
+"Nothing is sent to this screen: no reader is chosen. Choose the readers it "
+"stands next to, then the messages it shows."
+msgstr ""
+"A questo schermo non viene inviato nulla: non è stato scelto alcun lettore. "
+"Scegli i lettori accanto a cui si trova, poi i messaggi che mostra."
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid ""
+"Nothing is sent to this screen: none of its doors counts attendance. Choose "
+"a reader of a door that does, or switch on another message."
+msgstr ""
+"A questo schermo non viene inviato nulla: nessuna delle sue porte conta le "
+"presenze. Scegli un lettore di una porta che le conta, oppure attiva un "
+"altro messaggio."
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid ""
+"Nothing is sent to this screen: the module does not report this screen now. "
+"Check whether it is connected to the module."
+msgstr ""
+"A questo schermo non viene inviato nulla: al momento il modulo non segnala "
+"questo schermo. Controlla se è collegato al modulo."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.actions.act_window,help:hr_rfid_screen.hr_rfid_screen_message_action
+msgid "Nothing was sent to a screen yet"
+msgstr "Ancora nulla inviato a uno schermo"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen__offers_attendance
+msgid "Offers Attendance"
+msgstr "Offre le presenze"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Outside the allowed hours"
+msgstr "Fuori orario consentito"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_list
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_search
+msgid "Person"
+msgstr "Persona"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_message__note_id
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form
+msgid "Personal Note"
+msgstr "Avviso personale"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Please ask at the reception"
+msgstr "Chiedere in reception"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields.selection,name:hr_rfid_screen.selection__hr_rfid_screen_message__about__refusal
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_search
+msgid "Refused Card"
+msgstr "Badge rifiutato"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_list
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_search
+msgid "Result"
+msgstr "Risultato"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form_dialog
+msgid "Save"
+msgstr "Salva"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_search
+msgid "Screen"
+msgstr "Schermo"
+
+#. module: hr_rfid_screen
+#: model:ir.model,name:hr_rfid_screen.model_hr_rfid_screen
+msgid "Screen Next to a Door"
+msgstr "Schermo accanto a una porta"
+
+#. module: hr_rfid_screen
+#: model:ir.actions.act_window,name:hr_rfid_screen.hr_rfid_screen_action
+#: model:ir.ui.menu,name:hr_rfid_screen.hr_rfid_screen_menu
+msgid "Screens"
+msgstr "Schermi"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen__show_s
+msgid "Seconds on the Screen"
+msgstr "Secondi sullo schermo"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen__several_doors
+msgid "Several Doors"
+msgstr "Più porte"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields.selection,name:hr_rfid_screen.selection__hr_rfid_screen_note__state__shown
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_search
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_search
+msgid "Shown"
+msgstr "Mostrato"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__shown_at
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_search
+msgid "Shown At"
+msgstr "Mostrato il"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__shown_screen_id
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_search
+msgid "Shown On"
+msgstr "Mostrato su"
+
+#. module: hr_rfid_screen
+#: model:ir.actions.act_window,name:hr_rfid_screen.hr_rfid_screen_message_action
+#: model:ir.ui.menu,name:hr_rfid_screen.hr_rfid_screen_message_menu
+msgid "Shown on the Screen"
+msgstr "Mostrato sullo schermo"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__state
+msgid "State"
+msgstr "Stato"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__text
+msgid "Text"
+msgstr "Testo"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_form
+msgid "The Screen Itself"
+msgstr "Lo schermo stesso"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen__several_doors
+msgid ""
+"The chosen readers are at more than one door, so each message begins with "
+"the name of its door. Computed from the chosen readers."
+msgstr ""
+"I lettori scelti si trovano in più di una porta, quindi ogni messaggio "
+"inizia con il nome della sua porta. Calcolato in base ai lettori scelti."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_note__company_id
+msgid ""
+"The company of the person. For a contact of no company, the one of whoever "
+"wrote the note."
+msgstr ""
+"L'azienda della persona. Per un contatto senza azienda, quella di chi ha "
+"scritto l'avviso."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_note__contact_id
+msgid ""
+"The contact the note is for, when it is not for an employee. It comes out "
+"when their card is accepted."
+msgstr ""
+"Il contatto a cui è destinato l'avviso, quando non è per un dipendente. "
+"Compare quando il suo badge viene accettato."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen__say_attendance
+msgid ""
+"The employee reads that the entry or the exit was recorded, and when, or why"
+" it was not. Only at doors that count attendance."
+msgstr ""
+"Il dipendente legge che l'entrata o l'uscita è stata registrata, e quando, "
+"oppure perché non lo è stata. Solo alle porte che contano le presenze."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_note__employee_id
+msgid ""
+"The employee the note is for. It comes out when their card is accepted."
+msgstr ""
+"Il dipendente a cui è destinato l'avviso. Compare quando il suo badge viene "
+"accettato."
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen_note.py:0
+msgid ""
+"The note is too long for a screen and will not come out there. Make it "
+"shorter by %(count)s characters."
+msgstr ""
+"L'avviso è troppo lungo per uno schermo e non vi comparirà. Accorcialo di "
+"%(count)s caratteri."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_message__note_id
+msgid ""
+"The note this message carried to the screen. The note is marked as shown "
+"when the module says that the message was."
+msgstr ""
+"L'avviso che questo messaggio ha portato allo schermo. L'avviso viene "
+"segnato come mostrato quando il modulo comunica che il messaggio è stato "
+"mostrato."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_note__shown_screen_id
+msgid "The screen the note was shown on."
+msgstr "Lo schermo su cui è stato mostrato l'avviso."
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen_note.py:0
+msgid "This person has no active card, so the note waits until they get one."
+msgstr ""
+"Questa persona non ha un badge attivo, quindi l'avviso resta in attesa "
+"finché non ne riceve uno."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_form
+msgid ""
+"This screen serves several doors, so each message begins with the name of "
+"its door. When the doors are busy, the messages replace each other quickly."
+msgstr ""
+"Questo schermo serve più porte, quindi ogni messaggio inizia con il nome "
+"della sua porta. Quando le porte sono molto usate, i messaggi si "
+"sostituiscono rapidamente."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form_dialog
+msgid "Until it is shown"
+msgstr "Finché non viene mostrato"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__valid_until
+msgid "Valid Until"
+msgstr "Valido fino a"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "Wait for the other door"
+msgstr "Attendere l'altra porta"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields.selection,name:hr_rfid_screen.selection__hr_rfid_screen_note__state__waiting
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_search
+msgid "Waiting"
+msgstr "In attesa"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_note__state
+msgid ""
+"Waiting: it comes out at the next passage of the person. Shown: it stood on "
+"a screen. Expired: its time passed before it was shown. Computed from when "
+"it was shown and until when it is good."
+msgstr ""
+"In attesa: compare al prossimo passaggio della persona. Mostrato: è apparso "
+"su uno schermo. Scaduto: il suo tempo è trascorso prima che fosse mostrato. "
+"Calcolato in base a quando è stato mostrato e fino a quando è valido."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_form
+msgid "What It Shows"
+msgstr "Cosa mostra"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__why_waiting
+msgid "What Keeps It From the Screen"
+msgstr "Cosa gli impedisce di comparire sullo schermo"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen__why_silent
+msgid ""
+"What is missing for Odoo to send messages to this screen. Empty when nothing"
+" is missing. Computed from the settings of the screen."
+msgstr ""
+"Ciò che manca perché Odoo possa inviare messaggi a questo schermo. Vuoto "
+"quando non manca nulla. Calcolato in base alle impostazioni dello schermo."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_message__about
+msgid ""
+"What the message was about: why a card was refused, a note somebody wrote "
+"for the person, or what was recorded as attendance."
+msgstr ""
+"Che cosa riguardava il messaggio: perché un badge è stato rifiutato, un "
+"avviso che qualcuno ha scritto per la persona o che cosa è stato registrato "
+"come presenza."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_note__text
+msgid ""
+"What the person reads on the screen at the next passage, exactly as it is "
+"written here. Everybody at the door can read it."
+msgstr ""
+"Ciò che la persona legge sullo schermo al prossimo passaggio, esattamente "
+"come è scritto qui. Chiunque sia alla porta può leggerlo."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_list
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_message_view_search
+msgid "When"
+msgstr "Quando"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_note__shown_at
+msgid ""
+"When Odoo learned that the note stood on a screen long enough to be read."
+msgstr ""
+"Quando Odoo ha saputo che l'avviso è rimasto su uno schermo abbastanza a "
+"lungo da essere letto."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_form
+msgid "Where It Stands"
+msgstr "Dove si trova"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen__say_refusal
+msgid ""
+"Whoever is refused at the readers of this screen reads why: outside the "
+"allowed hours, already inside, another door is open. In any other case the "
+"screen sends them to the reception."
+msgstr ""
+"Chi viene rifiutato ai lettori di questo schermo ne legge il motivo: fuori "
+"orario consentito, già all'interno, un'altra porta è aperta. In tutti gli "
+"altri casi lo schermo invita a rivolgersi alla reception."
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen__why_silent
+msgid "Why Nothing Is Sent"
+msgstr "Perché non viene inviato nulla"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen__say_refusal
+msgid "Why a Card Was Refused"
+msgstr "Perché un badge è stato rifiutato"
+
+#. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen_note__why_waiting
+msgid ""
+"Why the note would not come out as it is now. Empty when nothing is in the "
+"way. Computed from the screens that show personal notes and the cards of the"
+" person."
+msgstr ""
+"Perché l'avviso, così com'è ora, non comparirebbe. Vuoto quando nulla lo "
+"impedisce. Calcolato in base agli schermi che mostrano gli avvisi personali "
+"e ai badge della persona."
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_search
+msgid "Without a Reader"
+msgstr "Senza lettore"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_employee_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.res_partner_view_form
+msgid "Write a Note"
+msgstr "Scrivi un avviso"
+
+#. module: hr_rfid_screen
+#: model:ir.actions.act_window,name:hr_rfid_screen.hr_rfid_screen_note_action_write
+msgid "Write a Note for the Screen"
+msgstr "Scrivi un avviso per lo schermo"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_list
+msgid "Written By"
+msgstr "Scritto da"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "You are already inside"
+msgstr "Già all'interno"
+
+#. module: hr_rfid_screen
+#. odoo-python
+#: code:addons/hr_rfid_screen/models/hr_rfid_screen.py:0
+msgid "You are already outside"
+msgstr "Già all'esterno"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_form
+msgid "e.g. Front entrance"
+msgstr "es. Ingresso principale"
+
+#. module: hr_rfid_screen
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form
+#: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_note_view_form_dialog
+msgid "e.g. You have a parcel at the reception"
+msgstr "es. C'è un pacco per te in reception"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_screen
+msgid "RFID Messages on the Screen Next to a Door"
+msgstr "Messaggi RFID sullo schermo accanto a una porta"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_screen
+msgid "Why a card was refused, a note for the person, attendance recorded"
+msgstr ""
+"Perché un badge è stato rifiutato, un avviso per la persona, presenza "
+"registrata"

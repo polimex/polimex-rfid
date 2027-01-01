@@ -45,7 +45,7 @@ class TestAndromedaImportWizard(common.TransactionCase):
 
     def _source_rows(self, ag_rows=(), tag_rows=()):
         """Make the source database answer with these rows."""
-        def fake_sql(_wizard, sql):
+        def fake_sql(_wizard, sql, params=()):
             if "AG_USERS" in sql:
                 return list(ag_rows)
             if "USERS_TAGDATA" in sql:
@@ -53,7 +53,7 @@ class TestAndromedaImportWizard(common.TransactionCase):
             return []
 
         patcher = patch.object(
-            type(self.wizard), "do_fb_sql_context", fake_sql,
+            type(self.wizard), "_do_fb_sql_context", fake_sql,
         )
         patcher.start()
         self.addCleanup(patcher.stop)

@@ -23,6 +23,7 @@ from .common import (
     MODULE_A_SERIAL,
     MODULE_B_IP,
     HwImportCase,
+    card_record,
     choose_slot_source,
     make_f0,
     site_script,
@@ -152,6 +153,8 @@ class TestNamesAndImport(HwImportCase):
         self.assertTrue(fire.ctrl_rec_id)
         self.assertTrue(fire.imported_without_doors)
         self.assertFalse(fire.ctrl_rec_id.door_ids)
+        self.assertTrue(fire.ctrl_rec_id.not_managed)
+        self.assertFalse(c180.not_managed)
         self.assertFalse(
             run.ctrl_ids.filtered(lambda c: c.family == "vending").ctrl_rec_id
         )
@@ -369,15 +372,17 @@ class TestNamesAndImport(HwImportCase):
 
         def fake_settings(webstack):
             calls.append(webstack.serial)
-            return True
+            return "its port is used by another device", {"port"}
 
-        self.patch(
-            type(module.webstack_id), "action_set_webstack_settings", fake_settings
-        )
+        self.patch(type(module.webstack_id), "_set_it_up_to_report_here", fake_settings)
         self.assertFalse(module.pointed_at)
         module.action_point_to_server()
         self.assertEqual(calls, [MODULE_A_SERIAL])
         self.assertTrue(module.pointed_at)
+        self.assertIn(
+            "its port is used by another device",
+            " ".join(run.message_ids.mapped("body")),
+        )
         self.assertFalse(
             module.webstack_id.active,
             "pointing does not enable; that is the next button",
@@ -385,6 +390,28 @@ class TestNamesAndImport(HwImportCase):
         module.action_enable_module()
         self.assertTrue(module.webstack_id.active)
         self.assertFalse(self._write_commands())
+
+    def test_what_is_left_to_do_on_a_pointed_module_is_in_the_notes(self):
+        """The person who points a module here reads that it wants another
+        password for the commands; when all is well, nothing more is said."""
+        run = self._resolved_survey(upload=False)
+        self._import(run)
+        module = run.module_ids.filtered(lambda m: m.serial == MODULE_A_SERIAL)
+        for refused in (True, False):
+            with self.subTest(refused=refused):
+                before = run.message_ids
+                self.patch(
+                    type(module.webstack_id),
+                    "_set_it_up_to_report_here",
+                    lambda webstack, refused=refused: (
+                        "what was said",
+                        {"password"} if refused else set(),
+                    ),
+                )
+                module.action_point_to_server()
+                notes = " ".join((run.message_ids - before).mapped("body"))
+                self.assertIn("was told to report to this server", notes)
+                self.assertEqual("what was said" in notes, refused)
 
     def test_the_report_can_be_downloaded(self):
         run = self._resolved_survey(upload=False)
@@ -502,6 +529,37 @@ class TestNamesAndImport(HwImportCase):
             self.assertEqual(actual, expected, card.number)
             checked += 1
         self.assertEqual(checked, 9)
+
+    def _said_of_misread_schedules(self, card_schedules):
+        """Import a site whose iCON115, with firmware 7.44 and two doors, holds
+        one card with these schedules; return what is said of it."""
+        script = site_script()
+        script["modules"][MODULE_B_IP]["devices"][ADDR_115].update(
+            F0=make_f0(11, 1151, 744, 5, 4, 2, 15, 28, 1, 0x02, 9727, 3056),
+            F5="02",
+            cards=[card_record("0000100009", "", card_schedules, 0b0011, 0x00)],
+        )
+        self._with_script(script)
+        run = self._resolved_survey(upload=False)
+        self._import(run)
+        self.assertEqual(run.state, "done", run.last_error)
+        ctrl = run.ctrl_ids.filtered(lambda c: c.address == ADDR_115).ctrl_rec_id
+        self.assertTrue(ctrl._misreads_card_schedule())
+        self.assertEqual(len(ctrl.door_ids), 2)
+        return self.env["hr.rfid.event.system"].search(
+            [
+                ("controller_id", "=", ctrl.id),
+                ("error_description", "like", "reads the time schedule"),
+            ]
+        )
+
+    def test_schedules_the_controller_misreads_are_said_after_the_import(self):
+        """It checks both its doors by the hours of the first."""
+        self.assertEqual(len(self._said_of_misread_schedules([1, 3, 0, 0])), 1)
+
+    def test_schedules_the_controller_reads_right_are_not_spoken_of(self):
+        """NEGATIVE: the same firmware, one schedule for both doors."""
+        self.assertFalse(self._said_of_misread_schedules([3, 3, 0, 0]))
 
     def test_a_right_on_a_schedule_this_company_lacks_is_left_out_not_widened(self):
         """A card limited to a schedule must never come out of the import with
@@ -743,11 +801,30 @@ class TestNamesAndImport(HwImportCase):
 
     # ------------------------------------------------------------ pointing, with the core really running
 
+    @staticmethod
+    def _says_its_settings(asked):
+        """Stands for the module's /config.json, open on every firmware."""
+
+        class _Config:
+            status_code = 200
+            reason = "OK"
+
+            @staticmethod
+            def json():
+                return {"sdkSettings": {"checkbox_SDK_Password_Require": ""}}
+
+        def fake_get(url, **kwargs):
+            asked.append(url)
+            return _Config()
+
+        return fake_get
+
     def test_pointing_runs_the_core_setup_against_the_module_and_nothing_else(self):
         run = self._resolved_survey(upload=False)
         self._import(run)
         module = run.module_ids.filtered(lambda m: m.serial == MODULE_A_SERIAL)
         posted = []
+        asked = []
 
         class _Ok:
             status_code = 200
@@ -761,7 +838,17 @@ class TestNamesAndImport(HwImportCase):
         from odoo.addons.hr_rfid.models import hr_rfid_webstack
 
         self.patch(hr_rfid_webstack.requests, "post", fake_post)
+        self.patch(hr_rfid_webstack.requests, "get", self._says_its_settings(asked))
         module.action_point_to_server()
+        self.assertEqual(
+            asked,
+            [
+                "http://192.0.2.10/config.json",
+                "http://192.0.2.10/sdk/status.json?dev=0",
+            ],
+            "its settings are read first, to be kept as they are; at the end it "
+            "is asked whether it takes the commands",
+        )
         self.assertEqual(
             posted,
             [
@@ -804,6 +891,7 @@ class TestNamesAndImport(HwImportCase):
         from odoo.addons.hr_rfid.models import hr_rfid_webstack
 
         self.patch(hr_rfid_webstack.requests, "post", fake_post)
+        self.patch(hr_rfid_webstack.requests, "get", self._says_its_settings([]))
         result = run.action_point_modules()
         self.assertEqual(result["params"]["type"], "warning")
         self.assertIn(MODULE_B_IP, result["params"]["message"])

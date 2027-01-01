@@ -1,10 +1,12 @@
 import logging
-from collections import namedtuple
+from collections import defaultdict, namedtuple
 from datetime import date, datetime, time, timedelta
+from itertools import chain
 
 from pytz import timezone, utc
 
 from odoo import _, api, exceptions, fields, models
+from odoo.tools import format_date
 
 from .hr_attendance import (
     A_SCHEDULE_REACHES_MIDNIGHT_WITHIN,
@@ -20,9 +22,14 @@ _logger = logging.getLogger(__name__)
 # overlap arithmetic it runs to the end of time.
 STILL_OPEN = datetime.max
 
-# A schedule row that ends at this hour or later runs to midnight: 24:00, or
-# 23:59 as some people type it.
-A_ROW_REACHES_MIDNIGHT_FROM = 23.98
+# How many days a message names one by one; a holiday is of the whole company.
+DAYS_NAMED_IN_A_MESSAGE = 5
+
+# How many of the passages after a rebuilt period are read at a time: a night
+# usually ends at the first of them.
+PASSAGES_READ_ON_AT_A_TIME = 20
+# Given only to a passage through a zone that follows the person.
+REASONS_OF_A_FOLLOWED_PASSAGE = ('already_inside', 'superseded', 'nothing_to_close', 'manual_record')
 
 # A shift over midnight: its first and its last moment, and the rows of work in
 # it as core gives them (start, stop, records).
@@ -32,6 +39,22 @@ NightShift = namedtuple('NightShift', ('begins', 'ends', 'work'))
 class HrEmployee(models.Model):
     _name = "hr.employee"
     _inherit = "hr.employee"
+
+    def _last_stay(self, before=None):
+        """The person's last attendance, open or not.
+
+        Core's last_attendance_id may be its own mark of a missed day
+        (hr.attendance._of_a_person_domain).
+
+        :param before: naive UTC datetime - begun by then
+        """
+        self.ensure_one()
+        begun = [('check_in', '<=', before)] if before else []
+        return self.env['hr.attendance'].search([
+            *begun,
+            *self.env['hr.attendance']._of_a_person_domain(),
+            ('employee_id', '=', self.id),
+        ], order='check_in desc', limit=1)
 
     def _last_open_checkin(self, zone_id=None, before_dt=None):
         """Find the last open check-in for this employee.
@@ -136,37 +159,6 @@ class HrEmployee(models.Model):
               'by human resources.') % {'empl_name': self.name}
         )
 
-    def _local_tz(self):
-        """The zone this person's days are read in: their own.
-
-        Core 19 is of two minds here. It dates an attendance record in the
-        zone of the working hours first (hr_attendance.py:90, _compute_date
-        through _get_tz), but cuts the days of its overtime, and reads the
-        hours a day is worth, in the person's own zone (hr_attendance.py:686,
-        _get_localized_times, whose version.tz is the employee's;
-        hr_employee.py:1792, _get_expected_attendances). Odoo 20 settles it
-        on the person's own zone everywhere - working hours lose their zone
-        (odoo20 hr/models/hr_employee.py:1991, _get_tz). Every daily figure
-        of the set reads the day that way.
-        """
-        self.ensure_one()
-        return self.tz or 'UTC'
-
-    def _local_day(self, moment):
-        """The day of this person's calendar a moment falls on.
-
-        Every daily figure of the set - the day a stay belongs to, the day a
-        rebuild clears, the day a holiday falls on - asks this one question,
-        in this person's own zone (_local_tz). A stay that begins at 00:30 in
-        Sofia is 21:30 UTC of the day before; read off the stored moment
-        directly, it would be filed under a day the person never worked.
-
-        :param moment: naive UTC datetime, as stored in the database
-        :return: date
-        """
-        self.ensure_one()
-        return utc.localize(moment).astimezone(timezone(self._local_tz())).date()
-
     def _local_days_window(self, from_date, to_date):
         """These days of this person's calendar, as the moments that bound them.
 
@@ -205,6 +197,46 @@ class HrEmployee(models.Model):
         return (tz.localize(datetime.combine(from_date, time.min)),
                 tz.localize(datetime.combine(to_date + timedelta(days=1), time.min)))
 
+    def _day_of_a_stay(self, check_in):
+        """The day whose schedule a stay is judged by, and whose work it is.
+
+        The day the clock showed when the person came in. A module that files
+        some stays under another day answers here (hr_attendance_late: in at
+        23:50 for a shift from midnight is of the next one), so that the
+        verdict on a stay, its credit and the export to payroll follow it.
+        A stay begun after midnight on last evening's shift is recognized
+        whichever of the two days is answered (hr.attendance._night_shift).
+
+        On a schedule with no work up to midnight the answer has to depend on
+        the schedule, the weekday and the clock alone: the check of a whole
+        history asks once for all such entries (limits_of_days).
+
+        :param check_in: naive UTC datetime
+        :return: date - a day of the person's own calendar
+        """
+        self.ensure_one()
+        return self._local_day(check_in)
+
+    def _schedule_rows(self, calendar, begins, ends, lunch=False):
+        """The rows of a schedule in a stretch of this person's time.
+
+        As the schedule stands: no holiday and no leave taken out.
+
+        :param begins: zone-aware, as _local_days_bounds gives it; `ends` too
+        :param lunch: the breaks the schedule declares instead of the work
+        :return: [(start, stop, records)] - core's intervals, in order
+        """
+        self.ensure_one()
+        return list(
+            calendar._attendance_intervals_batch(
+                begins,
+                ends,
+                resources=self.resource_id,
+                tz=timezone(self._local_tz()),
+                lunch=lunch,
+            )[self.resource_id.id]
+        )
+
     def _calendar_in_force(self, day):
         """The working schedule this person is on that day, as core chooses it.
 
@@ -238,16 +270,14 @@ class HrEmployee(models.Model):
         self.ensure_one()
         evening = day - timedelta(days=1)
         calendar = calendar or self._calendar_in_force(evening)
-        if not calendar or calendar.flexible_hours or not any(
-                row.hour_to >= A_ROW_REACHES_MIDNIGHT_FROM for row in calendar.attendance_ids):
+        if not calendar or calendar.flexible_hours or not calendar._works_until_midnight():
             return None
         evening_begins, next_midnight = self._local_days_bounds(evening, day)
         midnight = self._local_days_bounds(day, day)[0]
         work, breaks = (
-            list(calendar._attendance_intervals_batch(
-                evening_begins, next_midnight, resources=self.resource_id,
-                tz=timezone(self._local_tz()), lunch=lunch)[self.resource_id.id])
-            for lunch in (False, True))
+            self._schedule_rows(calendar, evening_begins, next_midnight, lunch=lunch)
+            for lunch in (False, True)
+        )
         begins = work_goes_on_since(
             [row for row in work if row[0] < midnight], midnight,
             [row for row in breaks if row[0] < midnight])
@@ -258,6 +288,17 @@ class HrEmployee(models.Model):
                 or reaches_midnight(ends, next_midnight)):
             return None
         return NightShift(begins, ends, [row for row in work if begins <= row[0] and row[1] <= ends])
+
+    def _shift_running_at_the_start_of(self, day, calendar=None):
+        """The shift over the midnight a day begins with, as stays are judged by it.
+
+        A module that knows more nights than the clock shows answers here,
+        and answers _day_of_a_stay by the same ones (hr_attendance_late).
+
+        :return: NightShift or None - _night_shift_through
+        """
+        self.ensure_one()
+        return self._night_shift_through(day, calendar)
 
     def _ordinary_shift_hours(self, calendar):
         """How long an ordinary day of work is on this calendar, in hours.
@@ -270,8 +311,7 @@ class HrEmployee(models.Model):
         """
         self.ensure_one()
         average = calendar.hours_per_day or 0.0
-        if calendar.flexible_hours or not any(
-                row.hour_to >= A_ROW_REACHES_MIDNIGHT_FROM for row in calendar.attendance_ids):
+        if not calendar or calendar.flexible_hours or not calendar._works_until_midnight():
             return average
         monday = self._local_day(fields.Datetime.now())
         monday -= timedelta(days=monday.weekday())
@@ -280,9 +320,7 @@ class HrEmployee(models.Model):
         # Two weeks, for the calendars that alternate them.
         for day in (monday + timedelta(days=n) for n in range(14)):
             day_begins, day_ends = self._local_days_bounds(day, day)
-            rows = calendar._attendance_intervals_batch(
-                day_begins, day_ends, resources=self.resource_id,
-                tz=timezone(self._local_tz()))[self.resource_id.id]
+            rows = self._schedule_rows(calendar, day_begins, day_ends)
             last_night = self._night_shift_through(day, calendar)
             over_midnight |= bool(last_night)
             # By the clock of the schedule: the night the clocks change in is no shorter.
@@ -329,17 +367,28 @@ class HrEmployee(models.Model):
         ]
 
     @api.model
-    def _recalc_attendance_context(self):
+    def _recalc_attendance_context(self, judged_stands=False):
         """Resolve, once, what counts as an attendance door.
 
         Every employee in a rebuild is measured against the same zones and the
         same readers; reading them again for each person would repeat the same
         searches for nothing.
+
+        :param judged_stands: a passage that made attendance when it came goes
+            on making it, and one no zone followed goes on making none,
+            whatever the zones and the tags of the person are now. For the
+            replay nobody asked for: only a person who presses the button
+            applies the present settings to days gone by
         """
         att_zone_ids = self.env['hr.rfid.zone'].search([('attendance', "=", True)])
         doors_with_attendance = att_zone_ids.mapped('door_ids')
+        zones_by_door = dict.fromkeys(doors_with_attendance.ids, att_zone_ids.browse())
+        for zone in att_zone_ids:
+            for door in zone.door_ids:
+                zones_by_door[door.id] |= zone
         return {
-            'zones': att_zone_ids,
+            'zones_by_door': zones_by_door,
+            'judged_stands': judged_stands,
             'doors': doors_with_attendance,
             # Does ANY attendance zone follow only certain departments or
             # tags? Asked once here so that the installations which have none
@@ -394,8 +443,31 @@ class HrEmployee(models.Model):
         June: 83 of 148 daily rows still carried the old figures, all of them
         days with no passage at all, which is what the operator was looking at
         and rightly called wrong.
+
+        :return: [(employee id, date)] - the days that could not be measured
         """
-        return
+        return []
+
+    @api.model
+    def _name_days_not_measured(self, days):
+        """These days in words: the first few by name, how many more there are.
+
+        :param days: [(employee id, date)], as _recompute_daily_figures gives
+        """
+        people = self.sudo().with_context(active_test=False)
+        named = ", ".join(
+            f"{people.browse(person_id).name} ({format_date(self.env, day)})"
+            for person_id, day in days[:DAYS_NAMED_IN_A_MESSAGE])
+        more = len(days) - DAYS_NAMED_IN_A_MESSAGE
+        if more > 0:
+            return self.env._("%(days)s and %(count)s more", days=named, count=more)
+        return named
+
+    @api.model
+    def _warn_on_the_screen(self, message):
+        """A warning that stays before whoever is working until they close it."""
+        self.env.user._bus_send(
+            'simple_notification', {'type': 'warning', 'sticky': True, 'message': message})
 
     def _replayed_stay(self, check_in, check_out, zone):
         """A record of the rebuild.
@@ -414,18 +486,90 @@ class HrEmployee(models.Model):
             **({'out_mode': 'rfid'} if check_out else {}),
         })
 
-    def _outlived_its_day(self, check_in, moment, limits):
-        """hr.attendance.stay_is_not_credible, for an open stay with no record yet.
+    def _passages_after(self, moment, doors):
+        """The person's granted passages from a moment on, a few at a time.
 
-        :param limits: {check_in: (allowed hours, earlier hours)}, kept by the
-                       caller for the length of the replay
+        For the rebuild, which reads past its last day only for as long as the
+        stay it is building needs.
+        """
+        self.ensure_one()
+        Passage = self.env['hr.rfid.event.user']
+        read = 0
+        while passages := Passage.search([
+            ('employee_id', '=', self.id),
+            ('door_id', 'in', doors.ids),
+            ('event_time', '>=', moment),
+            ('event_action', '=', '1'),
+        ], order='event_time, id', limit=PASSAGES_READ_ON_AT_A_TIME, offset=read):
+            yield from passages
+            read += len(passages)
+
+    def _outlived_its_day(self, check_in, moment, limits):
+        """hr.attendance._settle_before_new_entry's question, for an open stay
+        with no record yet.
+
+        :param limits: {check_in: (the stay, allowed hours, earlier hours)},
+                       kept by the caller for the length of the replay
         """
         self.ensure_one()
         if check_in not in limits:
             stay = self.env['hr.attendance'].new({'employee_id': self.id, 'check_in': check_in})
-            limits[check_in] = (stay._max_allowed_stay_hours(), stay._hours_earlier_that_day())
-        allowed, earlier = limits[check_in]
-        return stay_outlasts(check_in, moment, allowed, earlier)
+            limits[check_in] = (stay, *stay._allowed_and_earlier_hours())
+        stay, allowed, earlier = limits[check_in]
+        return (stay_outlasts(check_in, moment, allowed, earlier)
+                or stay._at_new_entry(moment)._is_left_behind_by(moment))
+
+    def _who_follows_the_passages(self, event_ids, ctx, period_end):
+        """Which of the doors of a rebuild actually follow THIS person.
+
+        A zone limited to certain departments or tags is skipped on every live
+        passage (hr.rfid.zone._check_employee_permit), so a rebuild that
+        ignored the limit handed people attendance in zones that never tracked
+        them - the same day told two different stories depending on which
+        machine wrote it. A door shared with a zone that does follow them stays
+        in, exactly as the live loop over zones leaves it in.
+
+        :return: two functions of a passage: the zones that follow the person
+            there, and whether it is followed at all
+        """
+        self.ensure_one()
+        # Asked once per department and day, and once per event below: a big
+        # tenant replays hundreds of thousands of them.
+        zones_by_door = ctx['zones_by_door']
+        passed_on = defaultdict(self.env['hr.rfid.zone'].browse)
+        if ctx['has_restricted_zones']:
+            for event in event_ids:
+                passed_on[self._local_day(event.event_time)] |= zones_by_door[event.door_id.id]
+        followed_on = {}
+
+        def zones_that_follow(event):
+            of_the_door = zones_by_door[event.door_id.id]
+            if not ctx['has_restricted_zones']:
+                return of_the_door
+            if event.event_time >= period_end:
+                # Read for the end of a stay begun before; what else the person
+                # passed through on that day is not known here.
+                return of_the_door._that_follow(self, event.department_id)
+            day = self._local_day(event.event_time)
+            asked = event.department_id, day
+            if asked not in followed_on:
+                followed_on[asked] = passed_on[day]._that_follow(
+                    self, event.department_id, event.event_time)
+            return of_the_door & followed_on[asked]
+
+        # Read before anything is marked anew.
+        judged = {}
+        for event in event_ids if ctx['judged_stands'] else ():
+            reason = event.no_attendance_reason
+            if event.in_or_out in ('in', 'out') or reason in REASONS_OF_A_FOLLOWED_PASSAGE:
+                judged[event.id] = True
+            elif reason == 'not_tracked_here':
+                judged[event.id] = False
+
+        def is_followed(event):
+            return judged[event.id] if event.id in judged else bool(zones_that_follow(event))
+
+        return zones_that_follow, is_followed
 
     def _recalc_attendance_one(self, from_date, to_date, ctx):
         """Rebuild attendance for ONE employee, from the events in the period.
@@ -443,17 +587,17 @@ class HrEmployee(models.Model):
         # a rebuild that became forbidden while it was queued must not run.
         self._check_recalc_allowed(from_date, to_date)
 
-        att_zone_ids = ctx['zones']
         doors_with_attendance = ctx['doors']
         # Kept under its old name so the rebuilding code below reads exactly as
         # it did when it was the body of a loop over several employees.
         employee_id = self
         attendance_count = 0
 
-        # The period the operator asked for, and nothing outside it. Both the
-        # events replayed and the attendance deleted are cut to the same two
-        # moments: anything else would delete a day it never replays, or
-        # replay a day it never cleared.
+        # The period the operator asked for. Both the events replayed and the
+        # attendance deleted are cut to the same two moments: anything else
+        # would delete a day it never replays, or replay a day it never
+        # cleared. Past the end only what a stay begun in the period needs is
+        # read: a night that began on the last day ends the morning after it.
         period_start, period_end = self._local_days_window(from_date, to_date)
 
         # Get all relevant events for this employee
@@ -468,24 +612,12 @@ class HrEmployee(models.Model):
         if not event_ids:  # no events for processing
             # Still their period, still asked for: the figures are recomputed
             # even where there was nothing to replay.
-            self._recompute_daily_figures(from_date, to_date)
-            return {'event_count': 0, 'attendance_count': 0}
+            return {
+                'event_count': 0, 'attendance_count': 0,
+                'not_measured': self._recompute_daily_figures(from_date, to_date)}
 
-        # Which of those doors actually follow THIS person. A zone limited to
-        # certain departments or tags is skipped on every live passage
-        # (hr.rfid.zone._check_employee_permit), so a rebuild that ignored the
-        # limit handed people attendance in zones that never tracked them -
-        # the same day told two different stories depending on which machine
-        # wrote it. A door shared with a zone that does follow them stays in,
-        # exactly as the live loop over zones leaves it in.
-        permitted_doors = doors_with_attendance
-        if ctx['has_restricted_zones']:
-            permitted_doors = att_zone_ids.filtered(
-                lambda z: z._check_employee_permit(employee_id)).door_ids
-        # Asked once per event below, and a big tenant replays hundreds of
-        # thousands of them, so it is a set lookup rather than a scan of a
-        # recordset.
-        permitted_door_ids = set(permitted_doors.ids)
+        zones_that_follow, is_followed = employee_id._who_follows_the_passages(
+            event_ids, ctx, period_end)
 
         # Remove the attendance this system made for the period, and only
         # that - what a person typed in by hand is theirs, not ours to replay.
@@ -507,12 +639,10 @@ class HrEmployee(models.Model):
             ('check_in', '>=', period_start),
             ('check_in', '<', period_end),
             ('employee_id', '=', employee_id.id),
-            # Core's absence detection plants a one-second record at local
-            # midnight for every no-show. It is bookkeeping, not a person's
-            # word - and treating it as one would hand it the whole night:
-            # a 22:00-06:00 shift straddles that midnight second and would
-            # never be replayed again.
-            ('in_mode', '!=', 'technical'),
+            # Core's mark of a missed day is not a person's word - and treating
+            # it as one would hand it the whole night: a 22:00-06:00 shift
+            # straddles that midnight second and would never be replayed again.
+            *self.env['hr.attendance']._of_a_person_domain(),
         ])
         # A stay that began BEFORE the period and reaches into it. The clearing
         # above leaves it alone, because it began before the period, so the
@@ -529,7 +659,7 @@ class HrEmployee(models.Model):
             ('employee_id', '=', employee_id.id),
             ('check_in', '<', period_start),
             '|', ('check_out', '=', False), ('check_out', '>=', period_start),
-            ('in_mode', '!=', 'technical'),
+            *self.env['hr.attendance']._of_a_person_domain(),
         ], order='check_in')
         # A person's record from before the period is their word exactly like
         # one inside it, and is treated the same way below.
@@ -566,16 +696,17 @@ class HrEmployee(models.Model):
         def zone_of(event):
             """The attendance zone this passage happened in.
 
-            A door can belong to more than one; the first is taken, because
-            everything asked of it here (does it move the check-in, does it
-            reopen the last stay, which zone is written on the record) needs
-            one answer. Reading a field off the whole set raised "Expected
+            A door can belong to more than one; the first that follows the
+            person is taken, because everything asked of it here (does it move
+            the check-in, does it reopen the last stay, which zone is written
+            on the record) needs one answer. Reading a field off the whole set raised "Expected
             singleton" and the background worker turned that into
             "Something went wrong" for EVERY person in the rebuild - one
             shared door was enough.
             """
-            return att_zone_ids.filtered(
-                lambda z: event.door_id in z.door_ids)[:1]
+            # Without one that follows the person any more, the passage counted
+            # when it came.
+            return (zones_that_follow(event) or ctx['zones_by_door'][event.door_id.id])[:1]
 
         # Asked once per stay, not per passage: repeated entries are the
         # commonest passage there is, and the person's day is the same for all
@@ -608,6 +739,14 @@ class HrEmployee(models.Model):
                 stay.with_context(no_validity_check=True, rfid_machinery_write=True).write(vals)
             return stay
 
+        # The first stay begun after the period - of anybody's making, core's
+        # mark of a missed day too: core keeps no stay that runs over another.
+        # It is not this rebuild's, so reading on stops there.
+        next_stay = self.env['hr.attendance'].search([
+            ('employee_id', '=', employee_id.id),
+            ('check_in', '>=', period_end),
+        ], order='check_in', limit=1)
+
         previous_attendance_id = None
         # The passage that opened the presence currently being built. Kept so
         # that when it turns out to stand for nothing, the reason lands on THE
@@ -620,14 +759,23 @@ class HrEmployee(models.Model):
         # the log of a rebuild that reads hundreds of thousands of them.
         without_direction = 0
 
-        for e in event_ids:
-            if e.door_id.id not in permitted_door_ids:
-                e._rewrite_no_attendance('not_tracked_here')
-                continue
+        for e in chain(event_ids, self._passages_after(period_end, doors_with_attendance)):
+            # Read on for a stay of the period; everything else about these
+            # passages is another day's and keeps what it says.
+            beyond = e.event_time >= period_end
+            if beyond and not presence[0] and not previous_attendance_id:
+                break
             # The direction the live zones read (hr.rfid.event.user._direction:
             # the work code where the reader asks for one, else its type); a
             # passage with no reader has none.
             direction = e._direction() if e.reader_id else False
+            # As a live exit: a stay begun in a zone ends there, also when the
+            # person changed their department or tag while inside.
+            ends_the_stay = direction == 'out' and presence[0] and e.door_id in in_zone.door_ids
+            if not ends_the_stay and not is_followed(e):
+                if not beyond:
+                    e._rewrite_no_attendance('not_tracked_here')
+                continue
 
             # Events the stay from before the period already accounts for.
             # Its own exit says so; an entry inside it was made by someone
@@ -641,8 +789,12 @@ class HrEmployee(models.Model):
 
             # Events already accounted for by a person's record are consumed.
             if settled_by_a_person(e.event_time):
+                if beyond:
+                    break
                 e._rewrite_no_attendance('manual_record')
                 continue
+
+            at_the_next_stay = beyond and next_stay and e.event_time >= next_stay.check_in
 
             # Handle check-in events (entry readers)
             if direction == 'in':
@@ -664,8 +816,14 @@ class HrEmployee(models.Model):
                     presence = [None, None]
                     checkin_event = self.env['hr.rfid.event.user']
 
+                # After the period an entry begins another day of theirs
+                # or finds the person inside; it never moves the check-in out
+                # of the days asked for.
+                if beyond and (not presence[0] or at_the_next_stay):
+                    break
+
                 # Create new check-in or override existing based on zone settings
-                if not presence[0] or in_zone.overwrite_check_in:
+                if not presence[0] or (in_zone.overwrite_check_in and not beyond):
                     # A later entry replaces this one; the earlier passage no
                     # longer stands for any attendance.
                     checkin_event._rewrite_no_attendance('superseded')
@@ -681,6 +839,8 @@ class HrEmployee(models.Model):
 
             # Handle check-out events (exit readers)
             elif direction == 'out':
+                if at_the_next_stay:
+                    break
                 if presence[0]:
                     # Normal check-out for open attendance
                     presence[1] = e.event_time
@@ -692,12 +852,14 @@ class HrEmployee(models.Model):
                             e.event_time - previous_attendance_id.check_out) < timedelta(hours=8):
                         previous_attendance_id.with_context(no_validity_check=True, rfid_machinery_write=True).check_out = e.event_time
                         e._mark_attendance('out')
+                    elif beyond:
+                        break
                     else:
                         e._rewrite_no_attendance('nothing_to_close')
                 else:
                     e._rewrite_no_attendance('nothing_to_close')
 
-            else:
+            elif not beyond:
                 # Neither an entry nor an exit: the passage carries no reader
                 # at all (the events are found by door, not by reader), so
                 # there is no direction to read it as. Named rather than left
@@ -745,6 +907,7 @@ class HrEmployee(models.Model):
 
         # The whole period the operator asked for, not only the days this
         # replay happened to touch.
-        self._recompute_daily_figures(from_date, to_date)
+        not_measured = self._recompute_daily_figures(from_date, to_date)
 
-        return {'event_count': len(event_ids), 'attendance_count': attendance_count}
+        return {'event_count': len(event_ids), 'attendance_count': attendance_count,
+                'not_measured': not_measured}

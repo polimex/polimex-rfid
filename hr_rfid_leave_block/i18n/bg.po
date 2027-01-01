@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-06-03 07:59+0000\n"
-"PO-Revision-Date: 2026-11-20 12:15\n"
+"PO-Revision-Date: 2026-12-26 01:03\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: Polimex Dev Team <odoo@polimex.co>\n"
 "Language: bg\n"
@@ -48,6 +48,11 @@ msgstr ""
 "(отпускът е приключил, отменен или отказан)."
 
 #. module: hr_rfid_leave_block
+#: model:ir.model,name:hr_rfid_leave_block.model_hr_rfid_card
+msgid "Card"
+msgstr "Карта"
+
+#. module: hr_rfid_leave_block
 #: model:ir.model.fields,field_description:hr_rfid_leave_block.field_hr_rfid_leave_block__company_id
 msgid "Company"
 msgstr "Фирма"
@@ -69,6 +74,7 @@ msgstr "Създадено на"
 
 #. module: hr_rfid_leave_block
 #: model:ir.model.fields,field_description:hr_rfid_leave_block.field_hr_leave__display_name
+#: model:ir.model.fields,field_description:hr_rfid_leave_block.field_hr_rfid_card__display_name
 #: model:ir.model.fields,field_description:hr_rfid_leave_block.field_hr_rfid_leave_block__display_name
 msgid "Display Name"
 msgstr "Име за показване"
@@ -94,7 +100,28 @@ msgstr ""
 "деактивирани. Само тези се активират отново при възстановяване."
 
 #. module: hr_rfid_leave_block
+#. odoo-python
+#: code:addons/hr_rfid_leave_block/models/hr_rfid_card.py:0
+msgid ""
+"Found, and still off: its owner is on leave and archived. It starts by "
+"itself when both are over."
+msgstr ""
+"Намерена, но все още неактивна: притежателят ѝ е в отпуск и е архивиран. Ще "
+"се активира сама, когато и двете отпаднат."
+
+#. module: hr_rfid_leave_block
+#. odoo-python
+#: code:addons/hr_rfid_leave_block/models/hr_rfid_card.py:0
+msgid ""
+"Found, and still off: its owner is on leave. It starts by itself when the "
+"leave is over."
+msgstr ""
+"Намерена, но все още неактивна: притежателят ѝ е в отпуск. Ще се активира "
+"сама, когато отпускът приключи."
+
+#. module: hr_rfid_leave_block
 #: model:ir.model.fields,field_description:hr_rfid_leave_block.field_hr_leave__id
+#: model:ir.model.fields,field_description:hr_rfid_leave_block.field_hr_rfid_card__id
 #: model:ir.model.fields,field_description:hr_rfid_leave_block.field_hr_rfid_leave_block__id
 msgid "ID"
 msgstr "ID"
@@ -218,3 +245,13 @@ msgstr "Кога е възстановен достъпът."
 #: model:ir.model.fields,help:hr_rfid_leave_block.field_hr_rfid_leave_block__blocked_at
 msgid "When the cards were suspended."
 msgstr "Кога са спрени картите."
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_leave_block
+msgid "RFID Access Block on Leave"
+msgstr "Блокиране на RFID достъпа при отпуск"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_leave_block
+msgid "Suspend RFID cards while an employee is on approved leave"
+msgstr "Спиране на RFID карти, докато служителят е в одобрен отпуск"

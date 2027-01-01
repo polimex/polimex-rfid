@@ -22,7 +22,7 @@ class HrRfidController(models.Model):
     # again; what the operator reads is the failure in the system events.
     _refresh_ignore_fields = frozenset({
         'system_voltage', 'input_voltage', 'temperature', 'humidity',
-        'cards_count', 'read_b3_cmd',
+        'cards_count', 'cards_counted_at', 'cards_difference_told', 'read_b3_cmd',
         'refused_event_key', 'refused_event_count',
     })
 

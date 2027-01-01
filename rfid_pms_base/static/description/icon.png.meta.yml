@@ -1,9 +1,9 @@
 image: icon.png
 path: static/description/icon.png
-sha256: sha256:1657dd036d568e1434c3be8bd88f7fe07e79ff131efed976f6afae8f5c917e6c
-bytes: 5125
-width: 256
-height: 256
+sha256: sha256:864eec372ae750cfa76c82f802bd53a2066289a076713c72bbc5b534533b0ee5
+bytes: 2184
+width: 100
+height: 100
 alt: Icon
 caption: '[Placeholder caption] Image at `icon.png`. A vision-language model has not
   been configured yet. Replace this caption with a real description (VLM-generated

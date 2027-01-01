@@ -25,8 +25,14 @@ pins exactly that.
 | `_source_slug()` | The identity of the cloud this run reads, from `url_domain` through `SOURCE_SLUG_BY_DOMAIN`. |
 | `_xml_id_name(model, source_ref)` / `_xml_id(model, source_ref)` | The name, and the full external ID. |
 | `_find_imported(model, source_ref)` | The record an earlier run created for this source record, or an empty recordset. `env.ref(..., raise_if_not_found=False)` - which is NOT filtered by `active`, so an archived record is still recognised. |
-| `_mark_imported(record, source_ref)` | Registers a freshly created record. Called on EVERY create path: customer, contact, department, employee, card, placeholder access group, access-group membership. |
-| `_already_imported_user_ids()` | The cloud user ids an earlier run brought in, so they are not offered for import again. Looks under both `hr.employee` and `res.partner` prefixes; the `SRC_USER` token keeps customers (also `res.partner`) out. |
+| `_mark_imported(record, source_ref)` | Registers a record. Called on EVERY create path: customer, contact, department, employee, card, placeholder access group, access-group membership; and for a card the same person already has here under that number. |
+| `_imported_people(model)` | `{cloud user id: id here}` of the people earlier runs brought into `hr.employee` or `res.partner`; the `SRC_USER` token keeps customers (also `res.partner`) out. |
+| `_already_imported_user_ids()` | The user ids of both, so they are not offered for import again. |
+| `_cards_here(numbers)` | `{number there: card here}`, archived cards too, in one query. A card of somebody else or an archived one is not taken: `cards_left_out` of the row says so, and the result of the run names it. |
+| `_imported_kinds()` | Which of those people are here now, and as what (`employee` or `contact`). With "List people already imported" ticked (`offer_imported`) they are offered again, as what they already are; somebody archived here is not. |
+
+The people of a customer who have no department there (number 0) get one
+department per customer, under the reference `d_0_c_<customer number>`.
 
 ### Memberships have TWO guards
 

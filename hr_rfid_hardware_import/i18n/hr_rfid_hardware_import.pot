@@ -291,6 +291,12 @@ msgstr ""
 
 #. module: hr_rfid_hardware_import
 #. odoo-python
+#: code:addons/hr_rfid_hardware_import/models/hw_import_module.py:0
+msgid "%(module)s: %(message)s"
+msgstr ""
+
+#. module: hr_rfid_hardware_import
+#. odoo-python
 #: code:addons/hr_rfid_hardware_import/models/importer.py:0
 msgid "%(n)s cards are in place."
 msgstr ""
@@ -2595,7 +2601,7 @@ msgstr ""
 
 #. module: hr_rfid_hardware_import
 #: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_module__hw_version
-msgid "Module generation as it reports it (10.3, 50.1, 100.1)."
+msgid "Module generation as it reports it (10.3, 50.1, 100.1, 100.2)."
 msgstr ""
 
 #. module: hr_rfid_hardware_import
@@ -2789,6 +2795,11 @@ msgstr ""
 #. module: hr_rfid_hardware_import
 #: model_terms:ir.actions.act_window,help:hr_rfid_hardware_import.hw_import_run_action
 msgid "No hardware survey yet"
+msgstr ""
+
+#. module: hr_rfid_hardware_import
+#: model:ir.model.fields,field_description:hr_rfid_hardware_import.field_hr_rfid_hw_import_module__waits_for_number
+msgid "No serial number yet"
 msgstr ""
 
 #. module: hr_rfid_hardware_import
@@ -4343,6 +4354,14 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid_hardware_import
+#: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_module__waits_for_number
+msgid ""
+"The module answered that its serial number is not issued yet, so it is left "
+"out of the import. It is ticked again when it says its number before the "
+"controllers of the survey are read."
+msgstr ""
+
+#. module: hr_rfid_hardware_import
 #. odoo-python
 #: code:addons/hr_rfid_hardware_import/wizards/hw_import_add_ip_wiz.py:0
 msgid ""
@@ -4382,7 +4401,7 @@ msgstr ""
 
 #. module: hr_rfid_hardware_import
 #. odoo-python
-#: code:addons/hr_rfid_hardware_import/models/hw_import_run.py:0
+#: code:addons/hr_rfid_hardware_import/models/hw_import_module.py:0
 msgid "The module at %(ip)s was set aside: %(reason)s"
 msgstr ""
 
@@ -4843,6 +4862,14 @@ msgstr ""
 #. module: hr_rfid_hardware_import
 #. odoo-python
 #: code:addons/hr_rfid_hardware_import/models/hw_import_run.py:0
+msgid ""
+"This module got its serial number after the controllers of this survey were "
+"read. Start a new survey to import it."
+msgstr ""
+
+#. module: hr_rfid_hardware_import
+#. odoo-python
+#: code:addons/hr_rfid_hardware_import/models/hw_import_run.py:0
 msgid "This step is not available while the survey is in state '%(state)s'."
 msgstr ""
 
@@ -5276,6 +5303,15 @@ msgstr ""
 msgid ""
 "it did not answer; check the address, the network and that the module is "
 "powered"
+msgstr ""
+
+#. module: hr_rfid_hardware_import
+#. odoo-python
+#: code:addons/hr_rfid_hardware_import/models/reader.py:0
+msgid ""
+"it is new and works only after it gets an administrator password; set the "
+"password on the module's own page, enter it on the module's row and check it"
+" again"
 msgstr ""
 
 #. module: hr_rfid_hardware_import

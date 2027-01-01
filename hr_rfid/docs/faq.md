@@ -163,7 +163,11 @@ controllers - for whoever maintains or supports this module.
 - **Visits through an inherited door** count on the membership that gave the door (`filter_by_door` reads `all_door_ids`): a day pass whose group includes the gym is used up at the gym door.
 - **The working time editor** numbers a day's periods 1-4 and keeps every minute on save (whole minutes, rounded; the 4th period's end is read in full).
 - **A report that fails here** is recorded as a system event with the traceback AND the raw report (`with_context(keep_report=True)` bypasses the "save communications" setting, up to `KEPT_REPORT_MAX_CHARS` = 20000): a 10.3 reads an empty reply as "accepted" and forgets the event, so this record is its only copy. The kept copy leaves out the module's key (`_report_without_key`). Only for a module that has proved its key; before that the report is kept only if the site keeps its communication. The work on the report runs inside a savepoint (`post_event`, and the vending override): a failure undoes what was half done, and the record can still be written after a database error. The real-time channel does the same per event (`_ws_on_event_batch`).
+- **The module's own inputs and outputs** (`models/hr_rfid_webstack_io.py`): a 100.1 sends a block for every change (`io_event` by `POST /hr/rfid/event` or as a real-time message) and repeats it until it is told 200. `hr.rfid.ws.dedup` claims serial + kind + `boot` + `n` (`_message_key`), one claim for both ways; the claim is taken back with everything else when the block fails (500, the module sends it again). 400 = it cannot be read and is not wanted again. A change is a system event of its own (context `sys_ev_own_row` skips the counting together of `_check_duplicate_sys_ev`); a block without `kind`, `num`, `on` updates the state, and is how a module says that a connected device stopped or is back. With `"io_points": 1` beside `io_event` (announced by the module and answered by Odoo, `_io_welcome`) the lists go on with the inputs and outputs of the connected devices: `null` is a number nothing stands behind, -1 one whose device does not answer; `_io_record_silence` writes one event for all that stopped and one for all that are back, and `silent` in `io_report` is what was told. A block with a change does not tell it (its time is that of the change); after a loss the module sends the state alone, which settles it. An older block never replaces a newer state of the same `boot`. Odoo says that it takes the blocks (`"io_event": 1`) only to a module that announces them: in the heartbeat, or in `cap` of the hello (`_ws_hello_ack_from`, polimex_ws 19.0.1.7.0; with an older one the real-time connection stays silent about it). Everybody else gets the reply as it always was.
+- **`no_password`** of a module comes from `health.no_password` of its heartbeat, hello or real-time heartbeat. Silence clears it.
+- **The condition of a module** (`models/hr_rfid_webstack_health.py`): the same `health` object carries `rst`, `cnt`, `img`, `elf`, `up`, `mem`, `blk` and, after something the module did by itself, `evt`. `polimex_ws` (19.0.1.8.0 or newer) reads it and keeps it on `polimex.ws.endpoint` (`_ws_take_health`), once for the device; the module has the `ws_*` fields through `_inherits`. Real-time messages are read by `polimex_ws` itself; the heartbeat over HTTP by `_take_health_from_heartbeat`, in a savepoint: a failure is a system event, and the heartbeat is answered. `_ws_on_health_event` writes a restart (`evt.c` 1) or a return to the previous firmware (2) in the system events, once for an event, however many times and over whichever connection the module repeats it. No `health` in a heartbeat keeps what is known.
 - **A report with no key** is refused like a wrong key (400, "Webstack key and key in json did not match"); it used to raise.
+- **A refused report** (wrong key, archived module) is written by `webstack._report_a_refusal`: one row per reason, counted in `occurrences`. The payload is not compared (context `rfid_any_payload`), because a module counts its own reports in it; for every other system event it still is.
 - **Events 27/28** (alarm zone delay) are logged and acknowledged; they used to raise.
 - **A late passage** (`hr.rfid.zone._passage_is_overtaken`): a granted passage more than `LATE_PASSAGE_AFTER_MINUTES` (10) old on arrival, with a newer one of the same person through a door of the zone, does not change the zone's people or the anti-passback flags; it is still recorded and still counts for attendance by its own time. A "newer" passage stamped after the server's own time is not counted (a controller with its clock ahead), and a passage that is not late always moves the zone. Each skip is logged at INFO with both passages.
 - **Vending without a server for it** (`_hw_vending_request_for_balance`): logged as "the vending add-on is not installed here" and accepted. Reached only on a site without `hr_rfid_vending`: the add-on overrides `_hw_parse_event` and answers the reports of vending controllers itself, on the classic route and in real time alike.
@@ -194,6 +198,32 @@ controllers - for whoever maintains or supports this module.
 
 ### Cards and their schedules
 
+- **`hr.rfid.card._update_cards()`** (every minute)
+  - Switches on the cards whose start has come (the same moment as in
+    `card_ready()`), with or without an end and however long ago, gives their
+    doors to those that were on before their start, and stops the ones whose end
+    has passed. Each card is changed by itself
+    (`models/each_by_itself.py`, `each_by_itself()`), in its own savepoint and
+    under its own lock; the scheduled run commits after each. A refusal is
+    written once in the history of the card, a clash with another run is only
+    tried again the next minute.
+  - `hr.rfid.access.group.*.rel._check_expirations()` goes the same way: the
+    accesses that end first, then those that begin; a refusal is written in the
+    history of the person. The steps of `do_cron_jobs()` do not stop one another.
+  - A card created with `active=False` and a start not ahead gets
+    `stopped_by='hand'`, and is not switched on by time. The same for one that
+    waits for its start and is archived, or written `active=False` without new
+    dates.
+  - Only a date that really changes takes the `hand` mark away; the same dates
+    written again, another number or an end date that is cleared do not.
+  - A start chosen on the form sends `waits_for_start`: whether the card is on
+    is then decided when it is saved, not when the date was chosen.
+- **`add_acc_gr(access_groups, expiration=None)`** on the employee and the contact
+  - A group the person already has keeps its end date when `expiration` is not
+    given; `False` removes the date, a date replaces it. A date already passed
+    stays too: applying the default group of a department to everyone names the
+    people whose access has expired.
+
 - **`hr.rfid.card._take_the_doors_of_the_holder(old_pin)`**
   - A card given to another person opens what that person may open NOW: access
     expired, not started or with its visits used up gives no door
@@ -202,8 +232,18 @@ controllers - for whoever maintains or supports this module.
     such idle access gives; a schedule left from an earlier holder is corrected
     by "Reload cards" on the controller or by the next change of the card.
 
+- **`hr.rfid.ctrl._cards_were_counted(count)`**
+  - The answer to F2 at position 0: the number of records in the card table, on
+    every model with cards. Asked by `_ask_how_many_cards()` from the daily
+    `_cron_count_the_cards()`, from "Reload cards" and after the last portion of
+    a renewal. Compared with `_cards_it_should_hold()` (distinct cards of
+    `hr.rfid.card.door.rel` for the doors of the controller) only when no D1 and
+    no erasing waits; `cards_difference_told` keeps the difference last reported,
+    so the same one is reported once and again after a reload that did not help. A temperature controller answers the same question
+    with the number of its sensors and is not compared.
+
 - **`hr.rfid.access.group.door.rel._check_schedule_fits_the_controller()`**
-  - Refuses a schedule above what the door's controller holds for a card: `hr.rfid.ctrl._card_schedule_max()` from `controllers/polimex.py` `CARD_SCHEDULE_MAX` (protocol D47: iCON130/iCON180/hotel 0-3, iCON110/iCON115/turnstile 0-15, others no known limit). The controller would otherwise refuse the whole card write (e=4). A controller that refuses a card anyway is explained in its system events by `hr.rfid.command._explain_a_refused_card_schedule()` (D1 with error 4 and a schedule above the limit).
+  - Refuses a schedule above what the door's controller holds for a card: `hr.rfid.ctrl._card_schedule_max()` from `controllers/polimex.py` `CARD_SCHEDULE_MAX` (protocol D47: iCON130/iCON180/hotel 0-3, iCON110/iCON115/turnstile 0-15, others no known limit). The controller would otherwise refuse the whole card write (e=4). A new choice on an iCON115 (hotel too) or a turnstile is held to 0-8 (`_working_card_schedule_max()`, `WORKING_CARD_SCHEDULE_MAX`): they take 9-15 and do not keep their hours; what a transfer brings is held to 0-15. A controller that refuses a card anyway is explained in its system events by `hr.rfid.command._explain_a_refused_card_schedule()` (D1 with error 4 and a schedule above the limit).
 - **`hr.rfid.card.door.rel.get_ts_code_string()`**
   - The card's schedule for each of the four readers, every reader of the door included. The card write itself does not read it: `hr.rfid.command.add_card` sends one D1 per reader, merged per slot by `hr.rfid.ctrl.add_remove_card`.
 - **`hr.rfid.card._number_as_kept(number, card_type)`**
@@ -360,3 +400,43 @@ a controller recorded the press and did not unlock. Since 19.0.2.37.1 the defaul
 the factory one. A controller that already has the empty row keeps it: open its I/O
 table and set row 22, Out2 to 3 (or use **Load factory defaults**, which resets every
 other row as well), then save.
+
+## The last door of an iCON130 stays closed in an emergency
+
+The default table Odoo kept for an iCON130 with two or three doors named outputs 1 and
+2 (or 1, 2 and 3) in the rows of the emergency input (19) and of the duress code (1),
+while its doors are on outputs 1 and 3 (or 1, 3 and 4). So with the fire panel on,
+door 2 of two or door 3 of three did not open. Since 19.0.2.38.22 the default table
+names the outputs of the doors. A controller that already has the old rows keeps them
+until somebody corrects them: its form shows a red message with the button **Correct
+the I/O Table**, which writes only these two rows. The message goes away when the controller
+confirms them. If the button is there again, the controller did not take them - check its
+connection and press it once more. The upgrade adds a system
+event. Afterwards try the emergency input and see that every door opens. An iCON130
+with four doors and an iCON180 were not affected.
+
+## A module that asks for a password on its /sdk pages
+
+A module has two users: `admin` for its own settings (`/protect`) and `sdk` for reading
+and commands (`/sdk`). Its form in Odoo has one user and one password. Up to 19.0.2.38.22
+Odoo sent the chosen user everywhere and no login at all when it read the controllers,
+so with the `/sdk` password switched on one of the two parts was refused. Since
+19.0.2.38.23 Odoo sends the password with the user each page wants and tries the
+user from the form after it, for older modules. A refused login (401, 403) is not repeated.
+
+The set up button also used to switch the `/sdk` password off: the form of the module turns
+off every switch that is not named in it. Now Odoo reads the present setting first and
+keeps it. A module set up by an older version may have been left without a password: look at
+"SDK password required" on its own page.
+
+The set up ends with a question to `/sdk/status.json` (`_refuses_the_commands`), before a 10.3
+restarts and only for a module that is not behind NAT. Only a refused login (401) is told to the
+person, as a warning; any other answer, or none, goes to the server log and the set up goes on.
+`_set_it_up_to_report_here` returns the message, whether the port for controllers was left to
+another device, and whether the commands are refused.
+
+A new module with later firmware answers 403 with `status` 103 until it gets an administrator
+password. `Test module connection`, the set up, reading the controllers and the restart say so.
+A command given for the moment (opening a door) is closed with error 401 and a line in the log of
+the controller that says it was the password, and the screen says that the door was not opened;
+any other command waits, with one such line a day.

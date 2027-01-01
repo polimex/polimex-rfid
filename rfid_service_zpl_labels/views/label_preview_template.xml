@@ -165,7 +165,7 @@
                                     <span class="info-label">Valid From:</span>
                                     <span class="info-value">
                                         <t t-if="sale.start_date">
-                                            <t t-esc="sale.start_date.strftime('%d.%m.%Y')"/>
+                                            <t t-esc="sale.start_date" t-options='{"widget": "datetime", "format": "dd.MM.yyyy"}'/>
                                         </t>
                                         <t t-else="">N/A</t>
                                     </span>
@@ -174,7 +174,7 @@
                                     <span class="info-label">Valid To:</span>
                                     <span class="info-value">
                                         <t t-if="sale.end_date">
-                                            <t t-esc="sale.end_date.strftime('%d.%m.%Y')"/>
+                                            <t t-esc="sale.end_date" t-options='{"widget": "datetime", "format": "dd.MM.yyyy"}'/>
                                         </t>
                                         <t t-else="">N/A</t>
                                     </span>
