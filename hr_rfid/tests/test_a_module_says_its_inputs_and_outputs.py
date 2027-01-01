@@ -35,6 +35,18 @@ MOMENT = "2026-12-30 19:40:05"
 UNREADABLE = (
     "The module reported a change of its inputs or outputs that Odoo could not read."
 )
+# What a module says about its condition, as measured with firmware g29b794b.
+SAID = {
+    "rst": 9,
+    "cnt": 2,
+    "img": "iCON1XX-100.1 v2.0 (g29b794b)",
+    "elf": "0a1b2c3d",
+    "up": 3600,
+    "mem": 81234,
+    "blk": 65536,
+}
+STALL = {"c": 1, "a": 35, "s": 612, "n": 1}
+ROLLBACK = {"c": 2, "a": 40, "fw": "0123abcd"}
 
 
 def block(n=17, **changes):
@@ -781,6 +793,28 @@ class TestThePersonSeesInputsAndOutputs(TourOfAModule):
             Module(),
             "hr_rfid_the_inputs_of_a_module_are_seen_tour",
             "/odoo/action-hr_rfid.hr_rfid_webstack_action",
+        )
+
+    def _strange_gate(self):
+        front, _back = self._gates()
+        for event in (STALL, ROLLBACK):
+            front._take_health_from_heartbeat({"health": {**SAID, "evt": event}})
+        return front
+
+    def test_why_the_module_behaves_strangely(self):
+        self._strange_gate()
+        self._walk(
+            Module(),
+            "hr_rfid_the_condition_of_a_module_is_seen_tour",
+            "/odoo/action-hr_rfid.hr_rfid_webstack_action",
+        )
+
+    def test_the_numbers_for_the_support(self):
+        gate = self._strange_gate()
+        self._walk(
+            Module(),
+            "hr_rfid_the_numbers_for_the_support_are_seen_tour",
+            "/odoo/action-hr_rfid.hr_rfid_webstack_action/%s?debug=1" % gate.id,
         )
 
     def test_a_module_without_a_password_is_found_and_read(self):

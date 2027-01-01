@@ -2,7 +2,7 @@
 id: hr_rfid_screen
 title: RFID Messages on the Screen Next to a Door
 module: hr_rfid_screen
-module_version: 19.0.1.0.0
+module_version: 19.0.1.0.1
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -59,7 +59,7 @@ chunking:
 ---
 
 
-# RFID Messages on the Screen Next to a Door - `hr_rfid_screen` v19.0.1.0.0
+# RFID Messages on the Screen Next to a Door - `hr_rfid_screen` v19.0.1.0.1
 
 Why a card was refused, a note for the person, attendance recorded
 
@@ -71,7 +71,7 @@ Why a card was refused, a note for the person, attendance recorded
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_screen`
-- **Version**: `19.0.1.0.0`
+- **Version**: `19.0.1.0.1`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team

@@ -1,5 +1,6 @@
 import { registry } from "@web/core/registry";
 import { stepUtils } from "@web_tour/tour_utils";
+import { fitsTheScreen } from "@hr_rfid/../tests/tours/tour_steps";
 
 /**
  * E2E tours - the screens next to the doors and the notes for people.
@@ -9,17 +10,6 @@ import { stepUtils } from "@web_tour/tour_utils";
 const form = ".o_form_view";
 const dialog = ".modal .o_form_view";
 const tours = registry.category("web_tour.tours");
-
-const fitsTheScreen = (content, trigger) => ({
-    content,
-    trigger,
-    run() {
-        const { right } = this.anchor.getBoundingClientRect();
-        if (right > window.innerWidth + 1) {
-            throw new Error(`It ends at ${right}, the screen at ${window.innerWidth}`);
-        }
-    },
-});
 
 const chooseReader = (name) => [
     {

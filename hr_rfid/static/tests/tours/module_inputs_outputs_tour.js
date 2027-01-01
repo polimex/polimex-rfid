@@ -1,11 +1,15 @@
 import { registry } from "@web/core/registry";
+import { fitsTheScreen } from "@hr_rfid/../tests/tours/tour_steps";
 
 /**
- * E2E tours - the inputs and outputs of the module itself, and a module
- * without a password.
+ * E2E tours - the inputs and outputs of the module itself, its condition, and a
+ * module without a password.
  *
  * Pre-conditions (HttpCase fixture): FRONT GATE said that its input 2 closed
- * and its output 1 went on; BACK GATE never said anything of the kind.
+ * and its output 1 went on; for its condition it says since when it runs, that its
+ * supply voltage was too low, that it restarted by itself and that it went back to
+ * its previous firmware. BACK GATE has older firmware and never said anything of the
+ * kind.
  */
 const form = ".o_form_view";
 const warning = `${form} div[name='no_password']`;
@@ -16,6 +20,28 @@ const openFromCards = (name) => ({
     run: "click",
 });
 
+const backToTheModules = {
+    content: "Back to the modules",
+    trigger: ".o_back_button, .breadcrumb-item a",
+    run: "click",
+};
+const openWhatHappened = [
+    {
+        content: "Open what happened",
+        trigger: "button.oe_stat_button[name='return_action_to_open']:has([name='system_event_count']), .o_button_more",
+        run: "click",
+    },
+    {
+        content: "On a narrow screen the button is behind More",
+        trigger: ".o_list_view, .o_kanban_view, .o-dropdown--menu button[name='return_action_to_open']:has([name='system_event_count'])",
+        run() {
+            if (this.anchor.matches("button")) {
+                this.anchor.click();
+            }
+        },
+    },
+];
+
 registry.category("web_tour.tours").add("hr_rfid_the_inputs_of_a_module_are_seen_tour", {
     steps: () => [
         openFromCards("BACK GATE"),
@@ -23,11 +49,7 @@ registry.category("web_tour.tours").add("hr_rfid_the_inputs_of_a_module_are_seen
             content: "A module that never told about them shows nothing",
             trigger: `${form}:has(.o_field_widget[name='name']):not(:has(div[name='io_inputs'])):not(:contains(Inputs and Outputs))`,
         },
-        {
-            content: "Back to the modules",
-            trigger: ".o_back_button, .breadcrumb-item a",
-            run: "click",
-        },
+        backToTheModules,
         openFromCards("FRONT GATE"),
         {
             content: "The inputs as they are now",
@@ -49,30 +71,8 @@ registry.category("web_tour.tours").add("hr_rfid_the_inputs_of_a_module_are_seen
             content: "There is no warning about a password",
             trigger: `${form}:not(:has(div[name='no_password']))`,
         },
-        {
-            content: "Nothing of it is wider than the screen",
-            trigger: `${form} div[name='io_inputs']`,
-            run() {
-                const { right } = this.anchor.getBoundingClientRect();
-                if (right > window.innerWidth) {
-                    throw new Error(`The inputs end at ${right}, the screen at ${window.innerWidth}`);
-                }
-            },
-        },
-        {
-            content: "Open what happened",
-            trigger: "button.oe_stat_button[name='return_action_to_open']:has([name='system_event_count']), .o_button_more",
-            run: "click",
-        },
-        {
-            content: "On a narrow screen the button is behind More",
-            trigger: ".o_list_view, .o_kanban_view, .o-dropdown--menu button[name='return_action_to_open']:has([name='system_event_count'])",
-            run() {
-                if (this.anchor.matches("button")) {
-                    this.anchor.click();
-                }
-            },
-        },
+        fitsTheScreen("The inputs are not wider than the screen", `${form} div[name='io_inputs']`),
+        ...openWhatHappened,
         {
             content: "Each change is a line of its own",
             trigger: ".o_data_row:contains(Input 2 closed)",
@@ -80,6 +80,65 @@ registry.category("web_tour.tours").add("hr_rfid_the_inputs_of_a_module_are_seen
         {
             content: "And the other one says what was lost before it",
             trigger: ".o_data_row:contains(Output 1 on. Changes before it that did not reach Odoo: 2)",
+        },
+    ],
+});
+
+registry.category("web_tour.tours").add("hr_rfid_the_condition_of_a_module_is_seen_tour", {
+    steps: () => [
+        openFromCards("BACK GATE"),
+        {
+            content: "A module that says nothing of it shows nothing",
+            trigger: `${form}:has(.o_field_widget[name='name']):not(:contains(Module Condition))`,
+        },
+        backToTheModules,
+        openFromCards("FRONT GATE"),
+        {
+            content: "Since when it runs",
+            trigger: `${form} div[name='ws_started_at']:contains(:)`,
+        },
+        {
+            content: "Why it started",
+            trigger: `${form} div[name='ws_restart_reason']:contains(Supply voltage too low)`,
+        },
+        {
+            content: "When it restarted by itself",
+            trigger: `${form} div[name='ws_stall_at']:contains(:)`,
+        },
+        {
+            content: "The numbers for the support are not shown to everybody",
+            trigger: `${form}:not(:has(div[name='ws_memory_lowest']))`,
+        },
+        {
+            content: "When it went back to its previous firmware",
+            trigger: `${form} div[name='ws_rollback_at']:contains(:)`,
+        },
+        {
+            content: "Which firmware it has",
+            trigger: `${form} div[name='ws_image']:contains(g29b794b)`,
+        },
+        fitsTheScreen("The firmware is not wider than the screen", `${form} div[name='ws_image']`),
+        ...openWhatHappened,
+        {
+            content: "What the module did is written there",
+            trigger: ".o_data_row:contains(had not asked its controllers for 612 seconds)",
+        },
+        {
+            content: "And that it took its previous firmware",
+            trigger: ".o_data_row:contains(went back to its previous firmware)",
+        },
+    ],
+});
+
+registry.category("web_tour.tours").add("hr_rfid_the_numbers_for_the_support_are_seen_tour", {
+    steps: () => [
+        {
+            content: "The least free memory, for the one who asked for the details",
+            trigger: `${form} div[name='ws_memory_lowest']:contains(/81.?234/)`,
+        },
+        {
+            content: "For how long it had not asked its controllers",
+            trigger: `${form} div[name='ws_stall_seconds']:contains(612)`,
         },
     ],
 });

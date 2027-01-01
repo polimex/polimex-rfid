@@ -145,8 +145,9 @@ class HrRfidWebstackWs(models.Model):
         self._note_no_password(data.get('health'))
 
     def _ws_sys_ev_record(self, description, post_data):
-        """AC's diagnostic sink is its ``event.system`` log (not the chatter)."""
-        self.report_sys_ev(description, post_data=post_data)
+        """AC's diagnostic sink is its ``event.system`` log (not the chatter).
+        A fault that repeats with every message counts up one row."""
+        self._bc_tell(description, post_data)
 
     def _ws_auth_fail_notify(self, count, mtype):
         """Raise ONE system event when the auth-fail threshold is hit."""

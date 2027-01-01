@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2026-12-31 22:31\n"
+"PO-Revision-Date: 2027-01-01 12:37\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -2278,6 +2278,16 @@ msgstr "Bos"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__23
 msgid "Bridge is Currently in Use (WebSDK)"
 msgstr "Мостът се използва в момента (WebSDK)"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_image_code
+msgid "Build Code"
+msgstr "Код на изданието"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_rollback_image_code
+msgid "Build Code It Left"
+msgstr "Код на напуснатото издание"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_res_partner_mass_wiz
@@ -5444,6 +5454,11 @@ msgid "FireControl"
 msgstr "FireControl"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_image
+msgid "Firmware Build"
+msgstr "Издание на фърмуера"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__15
 msgid "Firmware Is Being Written to a Controller (WebSDK)"
 msgstr "Записва се фърмуер в контролер (WebSDK)"
@@ -5982,6 +5997,11 @@ msgid "How long comparing a code with the pattern %(pattern)s could take cannot 
 msgstr "Не може да се определи предварително колко време би отнело сравняването на код с шаблона %(pattern)s. Запишете го без условия върху група, без настройки на отделна група като %(setting)s и - в повтарящите се части - без поглеждане напред или назад %(look)s. За да приемате еднакво главни и малки букви, започнете целия шаблон с (?i)."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_stall_seconds
+msgid "How long the device had not been asking its controllers before it restarted by itself, in seconds."
+msgstr "Колко време устройството не е отправяло заявки към контролерите си, преди да се е рестартирало само, в секунди."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__lock_time
 msgid "How long the door stays unlocked after a valid card is presented (in seconds). Common values: 3-5 seconds for normal doors, 10-15 seconds for disabled access. Set to 0 for permanent unlock (not recommended)."
 msgstr "Колко време вратата остава отключена, след като бъде представена валидна карта (в секунди). Обичайни стойности: 3-5 секунди за нормални врати, 10-15 секунди за врати с ограничен достъп. Задайте 0 за постоянно отключване (не се препоръчва)."
@@ -6053,6 +6073,11 @@ msgstr "Колко пъти е правен нов опит за обработ�
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_count
 msgid "How many times in a row the module was told to keep that event. After the limit the event is accepted and written down in the system events as failed, so that the controller's other events can come."
 msgstr "Колко пъти поред на модула е било указано да запази това събитие. След достигане на лимита събитието се приема и се записва в системните събития като неуспешно, за да могат да постъпят останалите събития на контролера."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_start_count
+msgid "How many times the device has started since its power was switched on. 1 means it has not restarted. 0 when it does not know the number."
+msgstr "Колко пъти устройството се е стартирало след включване на захранването му. 1 означава, че не е рестартирано. 0, когато не знае броя."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__code_kind
@@ -6795,6 +6820,11 @@ msgid "Language"
 msgstr "Език"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_memory_block
+msgid "Largest Free Block (bytes)"
+msgstr "Най-голям свободен блок (байта)"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_search
 msgid "Last 7 days"
 msgstr "Последните 7 дни"
@@ -6828,6 +6858,11 @@ msgstr "Последна активност в реално време"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__announced_at
 msgid "Last Reported"
 msgstr "Последно докладван"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_restart_reason
+msgid "Last Restart"
+msgstr "Последен рестарт"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__last_f0_read
@@ -7168,6 +7203,11 @@ msgid "Lower temperature threshold in Celsius. When temperature drops below this
 msgstr "Долен праг на температурата в Целзий. Когато температурата падне под тази стойност, контролерът задейства събитие за аларма за ниска температура. Валиден диапазон: от -55 до 125°C. Използвайте за защита от замръзване."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_memory_lowest
+msgid "Lowest Free Memory (bytes)"
+msgstr "Най-малко свободна памет (байта)"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__40
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__41
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__42
@@ -7395,6 +7435,11 @@ msgstr "Режимът чака изпращане"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_sys_ev_view_search
 msgid "Module"
 msgstr "Модул"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "Module Condition"
+msgstr "Състояние на модула"
 
 #. module: hr_rfid
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_modules_discovery
@@ -9861,6 +9906,26 @@ msgid "Responsible User"
 msgstr "Отговорен потребител"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_restart_code
+msgid "Restart Code"
+msgstr "Код на рестарта"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_stall_at
+msgid "Restarted by Itself"
+msgstr "Рестартиран сам"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_stall_number
+msgid "Restarts by Itself"
+msgstr "Пореден рестарт"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_rollback_at
+msgid "Returned to Previous Firmware"
+msgstr "Върнат предишен фърмуер"
+
+#. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_command_right_mixin
 msgid "Right to command doors, alarm lines and emergencies"
 msgstr "Право за подаване на команди към врати, алармени линии и аварийни режими"
@@ -9879,6 +9944,11 @@ msgstr "Маска на правата (отстраняване на грешк
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__hb_clean
 msgid "Room cleaning request for hotel mode. When checked, indicates the room occupant has requested cleaning service."
 msgstr "Заявка за почистване на стая за хотелски режим. Когато е отметнато, показва, че обитателят на стаята е поискал услуга за почистване."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_started_at
+msgid "Running Since"
+msgstr "Работи от"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__module_username__sdk
@@ -10415,6 +10485,16 @@ msgid "Short"
 msgstr "Кратък"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_image_code
+msgid "Short code of the firmware file. Two devices with the same code run the very same firmware."
+msgstr "Кратък код на файла с фърмуера. Две устройства с един и същ код работят с напълно еднакъв фърмуер."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_rollback_image_code
+msgid "Short code of the firmware the device left when it went back to the previous one."
+msgstr "Кратък код на фърмуера, от който устройството се е отказало, когато се е върнало към предишния."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_check_code
 msgid "Short code of the key that waits for approval. A device that shows a check code on its own page must show this one. Computed from the waiting key, not stored."
 msgstr "Кратък код на ключа, който чака разрешение. Устройство, което показва код за сверка на собствената си страница, трябва да показва този код. Изчислява се от чакащия ключ и не се съхранява."
@@ -10607,6 +10687,11 @@ msgid "Start time for this access period. Enter in 24-hour format (e.g., 8.5 for
 msgstr "Начален час за този период на достъп. Въведете в 24-часов формат (напр. 8.5 за 8:30 сутринта, 17.25 за 5:15 следобед). Оставете 0:00, ако този интервал не се използва."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_start_count
+msgid "Starts Since Power-On"
+msgstr "Стартирания от включването на захранването"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__state
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__state
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__state
@@ -10625,6 +10710,11 @@ msgstr "Състояние"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Status"
 msgstr "Статус"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_health_at
+msgid "Status Received"
+msgstr "Състояние получено на"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__activity_state
@@ -11721,6 +11811,11 @@ msgid "The exact date and time when this temperature/humidity reading was taken.
 msgstr "Точната дата и час, когато е направено това отчитане на температура/влажност. Използвайте това за анализ на условията на околната среда за конкретни времеви периоди."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_image
+msgid "The exact firmware that runs on the device, e.g. iCON1XX-100.1 v2.0 (g1f8c3f8)."
+msgstr "Точният фърмуер, който работи на устройството, напр. iCON1XX-100.1 v2.0 (g1f8c3f8)."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__contact_id
 msgid "The external contact (visitor, contractor) who triggered this access event. Used for non-employee access tracking."
 msgstr "Външният контакт (посетител, изпълнител), който е задействал това събитие за достъп. Използва се за проследяване на достъпа на лица, които не са служители."
@@ -11827,6 +11922,11 @@ msgstr "Последната врата на този контролер ост�
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__until
 msgid "The latest moment at which the message may come out on the screen."
 msgstr "Най-късният момент, в който съобщението може да се появи на екрана."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_memory_lowest
+msgid "The least free memory the device has had since it started, in bytes. 0 when it does not know it."
+msgstr "Най-малкият обем свободна памет, който устройството е имало от стартирането си, в байтове. 0, когато не го знае."
 
 #. module: hr_rfid
 #. odoo-python
@@ -11996,6 +12096,18 @@ msgstr "Модулът докладва какво се е случило със
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_health.py:0
+msgid "The module restarted by itself: it had not asked its controllers for %(seconds)s seconds"
+msgstr "Модулът се рестартира сам: не беше отправял запитвания към контролерите си от %(seconds)s секунди"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_health.py:0
+msgid "The module restarted by itself: it had stopped asking its controllers"
+msgstr "Модулът се рестартира сам: беше спрял да отправя запитвания към контролерите си"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
 msgid "The module says it has a screen that Odoo cannot read, so nothing is shown on it. Check whether there is newer firmware for the module."
 msgstr "Модулът съобщава, че има екран, който Odoo не може да разчете, затова на него не се показва нищо. Проверете дали има по-нов фърмуер за модула."
@@ -12052,6 +12164,12 @@ msgstr "Модулът не беше рестартиран: типът му в�
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "The module was rebooted. It takes up to 10 sec to restore the work conditions"
 msgstr "Модулът е рестартиран. Необходими са до 10 секунди за възстановяване на работните условия."
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_health.py:0
+msgid "The module went back to its previous firmware by itself: the newer one had failed several times"
+msgstr "Модулът се върна сам към предишния си фърмуер: по-новият беше отказал няколко пъти"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__webstack_id
@@ -12130,6 +12248,11 @@ msgstr "Номерът на входа, към който е свързана п
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__not_managed_type
 msgid "The number of the type said by the device at this address that is not managed from Odoo. Its events are read by it. Empty for a controller that is managed."
 msgstr "Номерът на типа, съобщен от устройството на този адрес, което не се управлява от Odoo. Събитията му се разчитат според този номер. Празно за контролер, който се управлява."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_restart_code
+msgid "The number the device gives for its last restart (the reset reason of ESP-IDF), for the technical support. 0 when it does not know it."
+msgstr "Номерът, който устройството подава за последния си рестарт (причината за нулиране от ESP-IDF), за техническата поддръжка. 0, когато не го знае."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__number
@@ -12329,6 +12452,11 @@ msgstr "Серийният номер, посочен в заявката."
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "The settings are sent to the module. If everything is fine, it starts to report to this system, to http://%(address)s on port %(port)s."
 msgstr "Настройките са изпратени към модула. Ако всичко е наред, той започва да докладва на тази система, на адрес http://%(address)s, порт %(port)s."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_memory_block
+msgid "The smallest size the largest free piece of memory has had since the device started, in bytes. It is measured at certain moments only, so it may be above the lowest free memory. 0 when it does not know it."
+msgstr "Най-малкият размер, който най-големият свободен блок памет е имал от стартирането на устройството, в байтове. Измерва се само в определени моменти, затова може да е по-голям от най-малкия обем свободна памет. 0, когато не го знае."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_system__door_id
@@ -13619,6 +13747,12 @@ msgstr "Как самият модул е преценил кода, когат�
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_health.py:0
+msgid "What the module says about its condition could not be processed"
+msgstr "Информацията, която модулът изпраща за състоянието си, не можа да бъде обработена"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
 msgid "What the module says of its screens could not be kept. The log of the server says why."
 msgstr "Това, което модулът съобщава за своите екрани, не можа да бъде запазено. Причината е записана в лога на сървъра."
@@ -13734,6 +13868,26 @@ msgid "When the controller last said how many cards it holds. A controller with 
 msgstr "Кога контролерът за последно е съобщил колко карти съхранява. Контролер с врати получава заявка веднъж дневно и след презареждане на картите му. Полето е празно до първия му отговор."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_stall_at
+msgid "When the device last restarted by itself because it had stopped asking its controllers."
+msgstr "Кога устройството за последно се е рестартирало само, защото е спряло да отправя заявки към контролерите си."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_started_at
+msgid "When the device last started, worked out from how long it says it has been running."
+msgstr "Кога устройството се е стартирало за последно, изчислено въз основа на времето, през което то съобщава, че работи."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_health_at
+msgid "When the device last told about its own status. Empty when its firmware does not send it."
+msgstr "Кога устройството за последно е съобщило за собственото си състояние. Празно, когато фърмуерът му не изпраща тази информация."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_rollback_at
+msgid "When the device last went back to its previous firmware by itself, after the newer one had failed several times."
+msgstr "Кога устройството за последно се е върнало само към предишния си фърмуер, след като по-новият е отказал няколко пъти."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
 msgid "When the first message with a wrong key of the current count came."
 msgstr "Кога е пристигнало първото съобщение с грешен ключ от текущото броене."
@@ -13818,6 +13972,11 @@ msgid "Which password is not set on the module, as the module itself says. Empty
 msgstr "Коя парола не е зададена на модула, според самия модул. Празно, когато паролите са зададени, както и при модул с по-стар фърмуер, който не съобщава това."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_stall_number
+msgid "Which restart of this kind in a row the last one was."
+msgstr "Кой пореден рестарт от този вид е бил последният."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "While trying to send the command to the module, it returned code %(code)s with body:\n"
@@ -13862,6 +14021,11 @@ msgid "Why the code was refused. Unknown code: no validator recognised it. No ho
 msgstr "Защо кодът е отказан. Непознат код: никой валидатор не го е разпознал. Без притежател: картата не е дадена на никого. Не отваря тази врата в момента: проверете групите за достъп на лицето, времевия график, срока на валидност и оставащите посещения. Празно за код, който е пуснат, и за старо сканиране."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_restart_reason
+msgid "Why the device last started. Supply voltage too low points to its power supply; a fault in the program is for the technical support. Computed from the restart code, not stored."
+msgstr "Защо устройството се е стартирало за последно. „Ниско захранващо напрежение“ насочва към захранването му; грешка в програмата е за техническата поддръжка. Изчислява се от кода на рестарта, не се съхранява."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__why_empty
 msgid "Why the last card brought nothing to the screen. Empty when it came in time. Computed from how late the last card came."
 msgstr "Защо последната карта не е извела нищо на екрана. Празно, когато тя е пристигнала навреме. Изчислява се според закъснението на последната карта."
@@ -13887,6 +14051,11 @@ msgstr "Wiegand 34 бита (5d+5d)"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__owner
 msgid "With its owner"
 msgstr "Заедно с притежателя"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_stall_seconds
+msgid "Without Asking Controllers (seconds)"
+msgstr "Без заявки към контролерите (секунди)"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__no_password

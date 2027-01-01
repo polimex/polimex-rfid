@@ -17,6 +17,7 @@ HR RFID is the core module of the Polimex RFID Suite, offering enterprise-grade 
 - **Real-time Events**: Live event processing and monitoring
 - **Hardware Discovery**: Automatic detection of controllers on network
 - **Inputs and Outputs of the Module**: A 100.1 module with firmware that supports it tells Odoo the state of its own inputs and outputs - the ones on the module, not on its controllers. The form of the module shows them with the time they were reported, and every change is a line of its own in the system events of the module, with the moment it happened. A module that does not report them works as before and shows nothing
+- **Condition of the Module**: A 100.1 module with firmware that supports it says since when it runs, why it last started (power switched on, a fault in the program, supply voltage too low), how many times it has started since its power was switched on and which exact firmware it has. The form of the module shows it under **Module Condition**, whether the module reports in real time or the classic way. When the module restarted by itself because it had stopped asking its controllers, or went back to its previous firmware by itself, this is a line in its system events with the moment it happened. A module that does not say it works as before and shows nothing
 
 ### Access Control
 - **Access Groups**: Define who can access which doors

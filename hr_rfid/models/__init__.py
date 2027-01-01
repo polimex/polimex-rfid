@@ -11,6 +11,7 @@ from . import hr_rfid_webstack
 from . import hr_rfid_webstack_hw_events
 from . import hr_rfid_webstack_io
 from . import hr_rfid_webstack_ws
+from . import hr_rfid_webstack_health
 from . import hr_rfid_ws_dedup
 from . import hr_rfid_barcode_validator
 from . import hr_rfid_barcode_exchange

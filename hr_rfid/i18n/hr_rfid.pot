@@ -2176,6 +2176,16 @@ msgid "Bridge is Currently in Use (WebSDK)"
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_image_code
+msgid "Build Code"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_rollback_image_code
+msgid "Build Code It Left"
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_res_partner_mass_wiz
 msgid "Bulk Access Group Management for Contacts"
 msgstr ""
@@ -5311,6 +5321,11 @@ msgid "FireControl"
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_image
+msgid "Firmware Build"
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__15
 msgid "Firmware Is Being Written to a Controller (WebSDK)"
 msgstr ""
@@ -5850,6 +5865,11 @@ msgid "How long comparing a code with the pattern %(pattern)s could take cannot 
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_stall_seconds
+msgid "How long the device had not been asking its controllers before it restarted by itself, in seconds."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__lock_time
 msgid "How long the door stays unlocked after a valid card is presented (in seconds). Common values: 3-5 seconds for normal doors, 10-15 seconds for disabled access. Set to 0 for permanent unlock (not recommended)."
 msgstr ""
@@ -5920,6 +5940,11 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_count
 msgid "How many times in a row the module was told to keep that event. After the limit the event is accepted and written down in the system events as failed, so that the controller's other events can come."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_start_count
+msgid "How many times the device has started since its power was switched on. 1 means it has not restarted. 0 when it does not know the number."
 msgstr ""
 
 #. module: hr_rfid
@@ -6655,6 +6680,11 @@ msgid "Language"
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_memory_block
+msgid "Largest Free Block (bytes)"
+msgstr ""
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_search
 msgid "Last 7 days"
 msgstr ""
@@ -6687,6 +6717,11 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__announced_at
 msgid "Last Reported"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_restart_reason
+msgid "Last Restart"
 msgstr ""
 
 #. module: hr_rfid
@@ -7024,6 +7059,11 @@ msgid "Lower temperature threshold in Celsius. When temperature drops below this
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_memory_lowest
+msgid "Lowest Free Memory (bytes)"
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__40
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__41
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__42
@@ -7245,6 +7285,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_command_view_search
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_sys_ev_view_search
 msgid "Module"
+msgstr ""
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "Module Condition"
 msgstr ""
 
 #. module: hr_rfid
@@ -9706,6 +9751,26 @@ msgid "Responsible User"
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_restart_code
+msgid "Restart Code"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_stall_at
+msgid "Restarted by Itself"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_stall_number
+msgid "Restarts by Itself"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_rollback_at
+msgid "Returned to Previous Firmware"
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_command_right_mixin
 msgid "Right to command doors, alarm lines and emergencies"
 msgstr ""
@@ -9723,6 +9788,11 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__hb_clean
 msgid "Room cleaning request for hotel mode. When checked, indicates the room occupant has requested cleaning service."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_started_at
+msgid "Running Since"
 msgstr ""
 
 #. module: hr_rfid
@@ -10254,6 +10324,16 @@ msgid "Short"
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_image_code
+msgid "Short code of the firmware file. Two devices with the same code run the very same firmware."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_rollback_image_code
+msgid "Short code of the firmware the device left when it went back to the previous one."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_check_code
 msgid "Short code of the key that waits for approval. A device that shows a check code on its own page must show this one. Computed from the waiting key, not stored."
 msgstr ""
@@ -10438,6 +10518,11 @@ msgid "Start time for this access period. Enter in 24-hour format (e.g., 8.5 for
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_start_count
+msgid "Starts Since Power-On"
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__state
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__state
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__state
@@ -10455,6 +10540,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_user_ev_view_search
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Status"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_health_at
+msgid "Status Received"
 msgstr ""
 
 #. module: hr_rfid
@@ -11621,6 +11711,11 @@ msgid "The exact date and time when this temperature/humidity reading was taken.
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_image
+msgid "The exact firmware that runs on the device, e.g. iCON1XX-100.1 v2.0 (g1f8c3f8)."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__contact_id
 msgid "The external contact (visitor, contractor) who triggered this access event. Used for non-employee access tracking."
 msgstr ""
@@ -11732,6 +11827,11 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__until
 msgid "The latest moment at which the message may come out on the screen."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_memory_lowest
+msgid "The least free memory the device has had since it started, in bytes. 0 when it does not know it."
 msgstr ""
 
 #. module: hr_rfid
@@ -11900,6 +12000,18 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_health.py:0
+msgid "The module restarted by itself: it had not asked its controllers for %(seconds)s seconds"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_health.py:0
+msgid "The module restarted by itself: it had stopped asking its controllers"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
 msgid "The module says it has a screen that Odoo cannot read, so nothing is shown on it. Check whether there is newer firmware for the module."
 msgstr ""
@@ -11955,6 +12067,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "The module was rebooted. It takes up to 10 sec to restore the work conditions"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_health.py:0
+msgid "The module went back to its previous firmware by itself: the newer one had failed several times"
 msgstr ""
 
 #. module: hr_rfid
@@ -12033,6 +12151,11 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__not_managed_type
 msgid "The number of the type said by the device at this address that is not managed from Odoo. Its events are read by it. Empty for a controller that is managed."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_restart_code
+msgid "The number the device gives for its last restart (the reset reason of ESP-IDF), for the technical support. 0 when it does not know it."
 msgstr ""
 
 #. module: hr_rfid
@@ -12250,6 +12373,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "The settings are sent to the module. If everything is fine, it starts to report to this system, to http://%(address)s on port %(port)s."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_memory_block
+msgid "The smallest size the largest free piece of memory has had since the device started, in bytes. It is measured at certain moments only, so it may be above the lowest free memory. 0 when it does not know it."
 msgstr ""
 
 #. module: hr_rfid
@@ -13505,6 +13633,12 @@ msgstr ""
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_health.py:0
+msgid "What the module says about its condition could not be processed"
+msgstr ""
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
 msgid "What the module says of its screens could not be kept. The log of the server says why."
 msgstr ""
@@ -13616,6 +13750,26 @@ msgid "When the controller last said how many cards it holds. A controller with 
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_stall_at
+msgid "When the device last restarted by itself because it had stopped asking its controllers."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_started_at
+msgid "When the device last started, worked out from how long it says it has been running."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_health_at
+msgid "When the device last told about its own status. Empty when its firmware does not send it."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_rollback_at
+msgid "When the device last went back to its previous firmware by itself, after the newer one had failed several times."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
 msgid "When the first message with a wrong key of the current count came."
 msgstr ""
@@ -13705,6 +13859,11 @@ msgid "Which password is not set on the module, as the module itself says. Empty
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_stall_number
+msgid "Which restart of this kind in a row the last one was."
+msgstr ""
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "While trying to send the command to the module, it returned code %(code)s with body:\n"
@@ -13746,6 +13905,11 @@ msgid "Why the code was refused. Unknown code: no validator recognised it. No ho
 msgstr ""
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_restart_reason
+msgid "Why the device last started. Supply voltage too low points to its power supply; a fault in the program is for the technical support. Computed from the restart code, not stored."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__why_empty
 msgid "Why the last card brought nothing to the screen. Empty when it came in time. Computed from how late the last card came."
 msgstr ""
@@ -13770,6 +13934,11 @@ msgstr ""
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__owner
 msgid "With its owner"
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_stall_seconds
+msgid "Without Asking Controllers (seconds)"
 msgstr ""
 
 #. module: hr_rfid

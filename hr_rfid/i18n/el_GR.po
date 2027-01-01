@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-31 22:33\n"
+"PO-Revision-Date: 2027-01-01 12:28\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -2282,6 +2282,16 @@ msgstr "Bos"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__23
 msgid "Bridge is Currently in Use (WebSDK)"
 msgstr "Η γέφυρα χρησιμοποιείται αυτήν τη στιγμή (WebSDK)"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_image_code
+msgid "Build Code"
+msgstr "Κωδικός build"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_rollback_image_code
+msgid "Build Code It Left"
+msgstr "Κωδικός build από τον οποίο επανήλθε"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_res_partner_mass_wiz
@@ -5452,6 +5462,11 @@ msgid "FireControl"
 msgstr "FireControl"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_image
+msgid "Firmware Build"
+msgstr "Build υλικολογισμικού"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__15
 msgid "Firmware Is Being Written to a Controller (WebSDK)"
 msgstr "Γίνεται εγγραφή υλικολογισμικού σε ελεγκτή (WebSDK)"
@@ -5990,6 +6005,11 @@ msgid "How long comparing a code with the pattern %(pattern)s could take cannot 
 msgstr "Δεν μπορεί να προβλεφθεί πόσο θα διαρκέσει η σύγκριση ενός κωδικού με το μοτίβο %(pattern)s. Γράψτε το χωρίς συνθήκες σε ομάδα, χωρίς ρυθμίσεις μίας μόνο ομάδας όπως %(setting)s και, στα τμήματα που επαναλαμβάνονται, χωρίς έλεγχο προς τα εμπρός ή προς τα πίσω %(look)s. Για να αντιμετωπίζονται το ίδιο τα κεφαλαία και τα πεζά γράμματα, ξεκινήστε ολόκληρο το μοτίβο με (?i)."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_stall_seconds
+msgid "How long the device had not been asking its controllers before it restarted by itself, in seconds."
+msgstr "Πόσο χρόνο, σε δευτερόλεπτα, η συσκευή δεν είχε ζητήσει δεδομένα από τους ελεγκτές της πριν επανεκκινηθεί από μόνη της."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__lock_time
 msgid "How long the door stays unlocked after a valid card is presented (in seconds). Common values: 3-5 seconds for normal doors, 10-15 seconds for disabled access. Set to 0 for permanent unlock (not recommended)."
 msgstr "Πόσο χρόνο παραμένει ξεκλείδωτη η πόρτα μετά την παρουσίαση έγκυρης κάρτας (σε δευτερόλεπτα). Συνηθισμένες τιμές: 3-5 δευτερόλεπτα για κανονικές πόρτες, 10-15 δευτερόλεπτα για πρόσβαση ΑμεΑ. Ορίστε σε 0 για μόνιμο ξεκλείδωμα (δεν συνιστάται)."
@@ -6061,6 +6081,11 @@ msgstr "Πόσες φορές επιχειρήθηκε ξανά η επεξερ�
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_count
 msgid "How many times in a row the module was told to keep that event. After the limit the event is accepted and written down in the system events as failed, so that the controller's other events can come."
 msgstr "Πόσες συνεχόμενες φορές δόθηκε εντολή στη μονάδα να διατηρήσει αυτό το συμβάν. Μετά το όριο, το συμβάν γίνεται δεκτό και καταγράφεται στα συμβάντα συστήματος ως αποτυχημένο, ώστε να μπορούν να ληφθούν τα υπόλοιπα συμβάντα του ελεγκτή."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_start_count
+msgid "How many times the device has started since its power was switched on. 1 means it has not restarted. 0 when it does not know the number."
+msgstr "Πόσες φορές έχει ξεκινήσει η συσκευή από τότε που ενεργοποιήθηκε η τροφοδοσία της. Το 1 σημαίνει ότι δεν έχει επανεκκινηθεί. Το 0 σημαίνει ότι ο αριθμός δεν είναι γνωστός στη συσκευή."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__code_kind
@@ -6803,6 +6828,11 @@ msgid "Language"
 msgstr "Γλώσσα"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_memory_block
+msgid "Largest Free Block (bytes)"
+msgstr "Μεγαλύτερο ελεύθερο μπλοκ (bytes)"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_search
 msgid "Last 7 days"
 msgstr "Τελευταίες 7 ημέρες"
@@ -6836,6 +6866,11 @@ msgstr "Τελευταία δραστηριότητα πραγματικού χ�
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__announced_at
 msgid "Last Reported"
 msgstr "Τελευταία αναφορά"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_restart_reason
+msgid "Last Restart"
+msgstr "Τελευταία επανεκκίνηση"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__last_f0_read
@@ -7176,6 +7211,11 @@ msgid "Lower temperature threshold in Celsius. When temperature drops below this
 msgstr "Κατώτατο όριο θερμοκρασίας σε Κελσίου. Όταν η θερμοκρασία πέσει κάτω από αυτήν την τιμή, ο ελεγκτής ενεργοποιεί συμβάν συναγερμού χαμηλής θερμοκρασίας. Έγκυρο εύρος: -55 έως 125°C. Χρησιμοποιήστε για προστασία από παγετό."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_memory_lowest
+msgid "Lowest Free Memory (bytes)"
+msgstr "Ελάχιστη ελεύθερη μνήμη (bytes)"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__40
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__41
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__42
@@ -7403,6 +7443,11 @@ msgstr "Η λειτουργία αναμένει αποστολή"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_sys_ev_view_search
 msgid "Module"
 msgstr "Μονάδα"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "Module Condition"
+msgstr "Κατάσταση μονάδας"
 
 #. module: hr_rfid
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_modules_discovery
@@ -9859,6 +9904,26 @@ msgid "Responsible User"
 msgstr "Υπεύθυνος Χρήστης"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_restart_code
+msgid "Restart Code"
+msgstr "Κωδικός επανεκκίνησης"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_stall_at
+msgid "Restarted by Itself"
+msgstr "Επανεκκινήθηκε από μόνη της"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_stall_number
+msgid "Restarts by Itself"
+msgstr "Επανεκκινήσεις από μόνη της"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_rollback_at
+msgid "Returned to Previous Firmware"
+msgstr "Επιστροφή σε προηγούμενο υλικολογισμικό"
+
+#. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_command_right_mixin
 msgid "Right to command doors, alarm lines and emergencies"
 msgstr "Δικαίωμα αποστολής εντολών σε πόρτες, γραμμές συναγερμού και καταστάσεις έκτακτης ανάγκης"
@@ -9877,6 +9942,11 @@ msgstr "Μάσκα Δικαιωμάτων (πληροφορίες εντοπισ
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__hb_clean
 msgid "Room cleaning request for hotel mode. When checked, indicates the room occupant has requested cleaning service."
 msgstr "Εάν είναι ενεργοποιημένο, η ζώνη θα χρησιμοποιείται για παρακολούθηση καθαρισμού δωματίου ξενοδοχείου. Όταν υπάλληλος καθαρισμού εισέρχεται στη ζώνη, το δωμάτιο σημειώνεται ως καθαρό· όταν ο επισκέπτης εισέρχεται ξανά, η κατάσταση καθαρισμού επαναφέρεται."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_started_at
+msgid "Running Since"
+msgstr "Σε λειτουργία από"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__module_username__sdk
@@ -10414,6 +10484,16 @@ msgid "Short"
 msgstr "Βραχυκύκλωμα"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_image_code
+msgid "Short code of the firmware file. Two devices with the same code run the very same firmware."
+msgstr "Σύντομος κωδικός του αρχείου υλικολογισμικού. Δύο συσκευές με τον ίδιο κωδικό εκτελούν ακριβώς το ίδιο υλικολογισμικό."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_rollback_image_code
+msgid "Short code of the firmware the device left when it went back to the previous one."
+msgstr "Σύντομος κωδικός του υλικολογισμικού που εγκατέλειψε η συσκευή όταν επέστρεψε στο προηγούμενο."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_check_code
 msgid "Short code of the key that waits for approval. A device that shows a check code on its own page must show this one. Computed from the waiting key, not stored."
 msgstr "Σύντομος κωδικός του κλειδιού που αναμένει έγκριση. Μια συσκευή που εμφανίζει κωδικό ελέγχου στη δική της σελίδα πρέπει να εμφανίζει αυτόν. Υπολογίζεται από το κλειδί σε αναμονή και δεν αποθηκεύεται."
@@ -10606,6 +10686,11 @@ msgid "Start time for this access period. Enter in 24-hour format (e.g., 8.5 for
 msgstr "Ώρα έναρξης για αυτή την περίοδο πρόσβασης. Εισαγάγετε σε μορφή 24 ωρών (π.χ., 8,5 για 8:30 π.μ., 17,25 για 5:15 μ.μ.). Αφήστε στο 0:00 εάν αυτό το διάστημα δεν χρησιμοποιείται."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_start_count
+msgid "Starts Since Power-On"
+msgstr "Εκκινήσεις από την ενεργοποίηση"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__state
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__state
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__state
@@ -10624,6 +10709,11 @@ msgstr "Κατάσταση"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Status"
 msgstr "Κατάσταση"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_health_at
+msgid "Status Received"
+msgstr "Λήψη κατάστασης"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__activity_state
@@ -11720,6 +11810,11 @@ msgid "The exact date and time when this temperature/humidity reading was taken.
 msgstr "Η ακριβής ημερομηνία και ώρα κατά την οποία λήφθηκε αυτή η μέτρηση θερμοκρασίας/υγρασίας. Χρησιμοποιήστε τα για ανάλυση περιβαλλοντικών συνθηκών σε συγκεκριμένες χρονικές περιόδους."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_image
+msgid "The exact firmware that runs on the device, e.g. iCON1XX-100.1 v2.0 (g1f8c3f8)."
+msgstr "Το ακριβές υλικολογισμικό που εκτελείται στη συσκευή, π.χ. iCON1XX-100.1 v2.0 (g1f8c3f8)."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__contact_id
 msgid "The external contact (visitor, contractor) who triggered this access event. Used for non-employee access tracking."
 msgstr "Η εξωτερική επαφή (επισκέπτης, εργολάβος) που ενεργοποίησε αυτό το συμβάν πρόσβασης. Χρησιμοποιείται για παρακολούθηση πρόσβασης μη υπαλλήλων."
@@ -11825,6 +11920,11 @@ msgstr "Η τελευταία πόρτα αυτού του ελεγκτή παρ
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__until
 msgid "The latest moment at which the message may come out on the screen."
 msgstr "Η τελευταία χρονική στιγμή κατά την οποία μπορεί να εμφανιστεί το μήνυμα στην οθόνη."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_memory_lowest
+msgid "The least free memory the device has had since it started, in bytes. 0 when it does not know it."
+msgstr "Η ελάχιστη ελεύθερη μνήμη, σε bytes, που είχε η συσκευή από την εκκίνησή της. 0 όταν δεν είναι γνωστή στη συσκευή."
 
 #. module: hr_rfid
 #. odoo-python
@@ -11994,6 +12094,18 @@ msgstr "Η μονάδα ανέφερε τι απέγινε ένα μήνυμα �
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_health.py:0
+msgid "The module restarted by itself: it had not asked its controllers for %(seconds)s seconds"
+msgstr "Η μονάδα επανεκκινήθηκε από μόνη της: δεν είχε ζητήσει δεδομένα από τους ελεγκτές της για %(seconds)s δευτερόλεπτα"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_health.py:0
+msgid "The module restarted by itself: it had stopped asking its controllers"
+msgstr "Η μονάδα επανεκκινήθηκε από μόνη της: είχε σταματήσει να ζητά δεδομένα από τους ελεγκτές της"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
 msgid "The module says it has a screen that Odoo cannot read, so nothing is shown on it. Check whether there is newer firmware for the module."
 msgstr "Η μονάδα δηλώνει ότι διαθέτει οθόνη που το Odoo δεν μπορεί να διαβάσει, γι' αυτό δεν εμφανίζεται τίποτα σε αυτήν. Ελέγξτε αν υπάρχει νεότερο υλικολογισμικό για τη μονάδα."
@@ -12050,6 +12162,12 @@ msgstr "Η μονάδα δεν επανεκκινήθηκε: ο τύπος τη�
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "The module was rebooted. It takes up to 10 sec to restore the work conditions"
 msgstr "Το module επανεκκινήθηκε. Χρειάζονται έως 10 δευτερόλεπτα για την αποκατάσταση των συνθηκών λειτουργίας"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_health.py:0
+msgid "The module went back to its previous firmware by itself: the newer one had failed several times"
+msgstr "Η μονάδα επέστρεψε από μόνη της στο προηγούμενο υλικολογισμικό της: το νεότερο είχε αποτύχει αρκετές φορές"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__webstack_id
@@ -12128,6 +12246,11 @@ msgstr "Ο αριθμός της εισόδου στην οποία είναι �
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__not_managed_type
 msgid "The number of the type said by the device at this address that is not managed from Odoo. Its events are read by it. Empty for a controller that is managed."
 msgstr "Ο αριθμός τύπου που δηλώνει η συσκευή σε αυτή τη διεύθυνση, η οποία δεν διαχειρίζεται από το Odoo. Τα συμβάντα της διαβάζονται με βάση αυτόν. Κενό για διαχειριζόμενο ελεγκτή."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_restart_code
+msgid "The number the device gives for its last restart (the reset reason of ESP-IDF), for the technical support. 0 when it does not know it."
+msgstr "Ο αριθμός που δίνει η συσκευή για την τελευταία της επανεκκίνηση (η αιτία επαναφοράς του ESP-IDF), για την τεχνική υποστήριξη. 0 όταν δεν είναι γνωστός στη συσκευή."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__number
@@ -12327,6 +12450,11 @@ msgstr "Ο σειριακός αριθμός που έδωσε το αίτημα
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "The settings are sent to the module. If everything is fine, it starts to report to this system, to http://%(address)s on port %(port)s."
 msgstr "Οι ρυθμίσεις αποστέλλονται στη μονάδα. Εάν όλα είναι εντάξει, η μονάδα αρχίζει να αναφέρει σε αυτό το σύστημα, στη διεύθυνση http://%(address)s στη θύρα %(port)s."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_memory_block
+msgid "The smallest size the largest free piece of memory has had since the device started, in bytes. It is measured at certain moments only, so it may be above the lowest free memory. 0 when it does not know it."
+msgstr "Το μικρότερο μέγεθος, σε bytes, που είχε το μεγαλύτερο ελεύθερο τμήμα μνήμης από την εκκίνηση της συσκευής. Μετράται μόνο σε ορισμένες στιγμές, επομένως μπορεί να είναι μεγαλύτερο από την ελάχιστη ελεύθερη μνήμη. 0 όταν δεν είναι γνωστό στη συσκευή."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_system__door_id
@@ -13620,6 +13748,12 @@ msgstr "Πώς χαρακτήρισε η ίδια η μονάδα τον κωδ�
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_health.py:0
+msgid "What the module says about its condition could not be processed"
+msgstr "Δεν ήταν δυνατή η επεξεργασία όσων αναφέρει η μονάδα για την κατάστασή της"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
 msgid "What the module says of its screens could not be kept. The log of the server says why."
 msgstr "Δεν ήταν δυνατή η αποθήκευση όσων δηλώνει η μονάδα για τις οθόνες της. Η αιτία αναφέρεται στο αρχείο καταγραφής του διακομιστή."
@@ -13735,6 +13869,26 @@ msgid "When the controller last said how many cards it holds. A controller with 
 msgstr "Πότε ανέφερε τελευταία φορά ο ελεγκτής πόσες κάρτες διατηρεί. Ένας ελεγκτής με πόρτες ερωτάται μία φορά την ημέρα και μετά την επαναφόρτωση των καρτών του. Κενό μέχρι την πρώτη του απάντηση."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_stall_at
+msgid "When the device last restarted by itself because it had stopped asking its controllers."
+msgstr "Πότε η συσκευή επανεκκινήθηκε τελευταία φορά από μόνη της επειδή είχε σταματήσει να ζητά δεδομένα από τους ελεγκτές της."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_started_at
+msgid "When the device last started, worked out from how long it says it has been running."
+msgstr "Πότε ξεκίνησε τελευταία φορά η συσκευή, όπως υπολογίζεται από τον χρόνο λειτουργίας που αναφέρει."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_health_at
+msgid "When the device last told about its own status. Empty when its firmware does not send it."
+msgstr "Πότε ανέφερε τελευταία φορά η συσκευή τη δική της κατάσταση. Κενό όταν το υλικολογισμικό της δεν την αποστέλλει."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_rollback_at
+msgid "When the device last went back to its previous firmware by itself, after the newer one had failed several times."
+msgstr "Πότε η συσκευή επέστρεψε τελευταία φορά από μόνη της στο προηγούμενο υλικολογισμικό της, αφού το νεότερο είχε αποτύχει αρκετές φορές."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
 msgid "When the first message with a wrong key of the current count came."
 msgstr "Πότε ελήφθη το πρώτο μήνυμα με λανθασμένο κλειδί της τρέχουσας καταμέτρησης."
@@ -13819,6 +13973,11 @@ msgid "Which password is not set on the module, as the module itself says. Empty
 msgstr "Ποιος κωδικός πρόσβασης δεν έχει οριστεί στη μονάδα, όπως το αναφέρει η ίδια η μονάδα. Κενό όταν έχει τους κωδικούς, καθώς και για μονάδα με παλαιότερο υλικολογισμικό, η οποία δεν το αναφέρει."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_stall_number
+msgid "Which restart of this kind in a row the last one was."
+msgstr "Ποια κατά σειρά διαδοχική επανεκκίνηση αυτού του είδους ήταν η τελευταία."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "While trying to send the command to the module, it returned code %(code)s with body:\n"
@@ -13863,6 +14022,11 @@ msgid "Why the code was refused. Unknown code: no validator recognised it. No ho
 msgstr "Γιατί απορρίφθηκε ο κωδικός. Άγνωστος κωδικός: κανένας επικυρωτής δεν τον αναγνώρισε. Χωρίς κάτοχο: η κάρτα δεν έχει δοθεί σε κανέναν. Δεν ανοίγει αυτή την πόρτα τώρα: ελέγξτε τις ομάδες πρόσβασης του ατόμου, το χρονοδιάγραμμα, τη λήξη και τις επισκέψεις που απομένουν. Κενό για κωδικό που έγινε δεκτός και για παλαιά σάρωση."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_restart_reason
+msgid "Why the device last started. Supply voltage too low points to its power supply; a fault in the program is for the technical support. Computed from the restart code, not stored."
+msgstr "Γιατί ξεκίνησε τελευταία φορά η συσκευή. Η πολύ χαμηλή τάση τροφοδοσίας υποδεικνύει πρόβλημα στο τροφοδοτικό της· ένα σφάλμα στο πρόγραμμα αφορά την τεχνική υποστήριξη. Υπολογίζεται από τον κωδικό επανεκκίνησης και δεν αποθηκεύεται."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__why_empty
 msgid "Why the last card brought nothing to the screen. Empty when it came in time. Computed from how late the last card came."
 msgstr "Γιατί η τελευταία κάρτα δεν εμφάνισε τίποτα στην οθόνη. Κενό όταν έφτασε εγκαίρως. Υπολογίζεται από το πόσο καθυστερημένα έφτασε η τελευταία κάρτα."
@@ -13888,6 +14052,11 @@ msgstr "Wiegand 34 bit (5d+5d)"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__owner
 msgid "With its owner"
 msgstr "Μαζί με τον κάτοχό της"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_stall_seconds
+msgid "Without Asking Controllers (seconds)"
+msgstr "Χωρίς αιτήματα προς τους ελεγκτές (δευτερόλεπτα)"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__no_password

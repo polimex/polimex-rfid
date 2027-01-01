@@ -1068,7 +1068,11 @@ class TestWhatBecameOfAMessage(ScreenCase):
 
     def test_the_scheduled_action_ends_each_message_by_itself(self):
         cron = self.env.ref("hr_rfid.hr_rfid_screen_message_cron")
-        self.assertTrue(cron.active)
+        # A neutralized database has every scheduled action switched off on purpose.
+        neutralized = self.env["ir.config_parameter"].get_param(
+            "database.is_neutralized"
+        )
+        self.assertTrue(cron.active or neutralized)
         first, second = self.a_message(), self.a_message()
         waiting = self.screen._say(**WORDS)
         long_ago = fields.Datetime.now() - timedelta(minutes=10)

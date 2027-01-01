@@ -2,7 +2,7 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.34
+module_version: 19.0.2.38.36
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Manage employee access control
-last_updated: '2026-12-31'
-source_digest: sha256:cab29f67e83bed8dd3d96cb6b8c64017c6eb8425c628c1018815420049de9228
+last_updated: '2027-01-01'
+source_digest: sha256:b5cb25b4b530ea80f02e40b2facbd7a446cbae7d46aa94d00fe0de608853ee37
 depends:
 - hr
 - contacts
@@ -57,7 +57,7 @@ installable: true
 application: true
 auto_install: false
 counts:
-  models: 71
+  models: 72
   views: 110
   access_rules: 85
   record_rules: 46
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.34
+# RFID Access Control - `hr_rfid` v19.0.2.38.36
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.34`
+- **Version**: `19.0.2.38.36`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -154,6 +154,7 @@ HR RFID is the core module of the Polimex RFID Suite, offering enterprise-grade 
 - **Real-time Events**: Live event processing and monitoring
 - **Hardware Discovery**: Automatic detection of controllers on network
 - **Inputs and Outputs of the Module**: A 100.1 module with firmware that supports it tells Odoo the state of its own inputs and outputs - the ones on the module, not on its controllers. The form of the module shows them with the time they were reported, and every change is a line of its own in the system events of the module, with the moment it happened. A module that does not report them works as before and shows nothing
+- **Condition of the Module**: A 100.1 module with firmware that supports it says since when it runs, why it last started (power switched on, a fault in the program, supply voltage too low), how many times it has started since its power was switched on and which exact firmware it has. The form of the module shows it under **Module Condition**, whether the module reports in real time or the classic way. When the module restarted by itself because it had stopped asking its controllers, or went back to its previous firmware by itself, this is a line in its system events with the moment it happened. A module that does not say it works as before and shows nothing
 
 ###### Access Control
 - **Access Groups**: Define who can access which doors
@@ -2364,6 +2365,9 @@ Python class `HrRfidWebstackManualCreate` in `models/hr_rfid_webstack_discovery.
   - touches: `hr.rfid.webstack`
 
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
+Python class `HrRfidWebstackHealth` in `models/hr_rfid_webstack_health.py:12`.  Model.  Inherits: `hr.rfid.webstack`.
+
+### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
 Python class `HrRfidWebstackHwEvents` in `models/hr_rfid_webstack_hw_events.py:26`.  Model.  Inherits: `hr.rfid.webstack`.
 
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
@@ -3667,7 +3671,7 @@ Frontend files shipped by this module, by kind.
 **Asset bundles extended in the manifest**: `web.assets_backend`, `web.report_assets_common`, `web.report_assets_pdf`, `web.assets_unit_tests` (tests only), `web.assets_tests` (tests only)
 
 
-**Other static JS/SCSS loaded by these bundles** (33): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/card_filters_tour.js`, `static/tests/tours/cards_are_counted_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/department_default_group_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/every_door_opens_tour.js`, `static/tests/tours/find_card.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/lists_open_from_hardware_tour.js`, `static/tests/tours/lost_card_tour.js`, `static/tests/tours/module_approval_tour.js`
+**Other static JS/SCSS loaded by these bundles** (34): `static/tests/onboarding_banner.test.js`, `static/tests/onboarding_in_any_view.test.js`, `static/tests/tours/access_group_add_door_tour.js`, `static/tests/tours/add_webstack_tour.js`, `static/tests/tours/barcode_tours.js`, `static/tests/tours/card_assign_tour.js`, `static/tests/tours/card_filters_tour.js`, `static/tests/tours/cards_are_counted_tour.js`, `static/tests/tours/command_unanswered_tour.js`, `static/tests/tours/dates_of_access_tour.js`, `static/tests/tours/department_default_group_tour.js`, `static/tests/tours/event_lifetime_tour.js`, `static/tests/tours/event_search_by_name_tour.js`, `static/tests/tours/every_door_opens_tour.js`, `static/tests/tours/find_card.js`, `static/tests/tours/guard_buttons_tour.js`, `static/tests/tours/hardware_is_opened_tour.js`, `static/tests/tours/lists_open_from_hardware_tour.js`, `static/tests/tours/lost_card_tour.js`, `static/tests/tours/module_approval_tour.js`
 
 
 
@@ -3918,6 +3922,7 @@ controllers - for whoever maintains or supports this module.
 - **A report that fails here** is recorded as a system event with the traceback AND the raw report (`with_context(keep_report=True)` bypasses the "save communications" setting, up to `KEPT_REPORT_MAX_CHARS` = 20000): a 10.3 reads an empty reply as "accepted" and forgets the event, so this record is its only copy. The kept copy leaves out the module's key (`_report_without_key`). Only for a module that has proved its key; before that the report is kept only if the site keeps its communication. The work on the report runs inside a savepoint (`post_event`, and the vending override): a failure undoes what was half done, and the record can still be written after a database error. The real-time channel does the same per event (`_ws_on_event_batch`).
 - **The module's own inputs and outputs** (`models/hr_rfid_webstack_io.py`): a 100.1 sends a block for every change (`io_event` by `POST /hr/rfid/event` or as a real-time message) and repeats it until it is told 200. `hr.rfid.ws.dedup` claims serial + kind + `boot` + `n` (`_message_key`), one claim for both ways; the claim is taken back with everything else when the block fails (500, the module sends it again). 400 = it cannot be read and is not wanted again. A change is a system event of its own (context `sys_ev_own_row` skips the counting together of `_check_duplicate_sys_ev`); a block without `kind`, `num`, `on` only updates the state. An older block never replaces a newer state of the same `boot`. Odoo says that it takes the blocks (`"io_event": 1`) only to a module that announces them: in the heartbeat, or in `cap` of the hello (`_ws_hello_ack_from`, polimex_ws 19.0.1.7.0; with an older one the real-time connection stays silent about it). Everybody else gets the reply as it always was.
 - **`no_password`** of a module comes from `health.no_password` of its heartbeat, hello or real-time heartbeat. Silence clears it.
+- **The condition of a module** (`models/hr_rfid_webstack_health.py`): the same `health` object carries `rst`, `cnt`, `img`, `elf`, `up`, `mem`, `blk` and, after something the module did by itself, `evt`. `polimex_ws` (19.0.1.8.0 or newer) reads it and keeps it on `polimex.ws.endpoint` (`_ws_take_health`), once for the device; the module has the `ws_*` fields through `_inherits`. Real-time messages are read by `polimex_ws` itself; the heartbeat over HTTP by `_take_health_from_heartbeat`, in a savepoint: a failure is a system event, and the heartbeat is answered. `_ws_on_health_event` writes a restart (`evt.c` 1) or a return to the previous firmware (2) in the system events, once for an event, however many times and over whichever connection the module repeats it. No `health` in a heartbeat keeps what is known.
 - **A report with no key** is refused like a wrong key (400, "Webstack key and key in json did not match"); it used to raise.
 - **A refused report** (wrong key, archived module) is written by `webstack._report_a_refusal`: one row per reason, counted in `occurrences`. The payload is not compared (context `rfid_any_payload`), because a module counts its own reports in it; for every other system event it still is.
 - **Events 27/28** (alarm zone delay) are logged and acknowledged; they used to raise.
@@ -4386,6 +4391,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:cab29f67e83bed8dd3d96cb6b8c64017c6eb8425c628c1018815420049de9228`
-- Generated at: `2026-12-31T20:30:39+00:00`
+- Source digest: `sha256:b5cb25b4b530ea80f02e40b2facbd7a446cbae7d46aa94d00fe0de608853ee37`
+- Generated at: `2027-01-01T10:39:36+00:00`
 - Generator: `polimex_module_knowledge`

@@ -172,6 +172,32 @@
                                 <field name="io_reported_at"/>
                                 <field name="io_lost" invisible="not io_lost"/>
                             </group>
+                            <group string="Module Condition" name="module_condition"
+                                   invisible="not ws_health_at and not ws_stall_at and not ws_rollback_at">
+                                <field name="ws_started_at" invisible="not ws_started_at"/>
+                                <field name="ws_restart_reason" invisible="not ws_restart_reason"
+                                       decoration-danger="ws_restart_reason in ('fault', 'low_voltage')"
+                                       widget="badge"/>
+                                <field name="ws_start_count" invisible="not ws_start_count"/>
+                                <field name="ws_stall_at" invisible="not ws_stall_at"/>
+                                <field name="ws_rollback_at" invisible="not ws_rollback_at"/>
+                                <field name="ws_image" invisible="not ws_image"/>
+                                <field name="ws_health_at" invisible="not ws_health_at"/>
+                                <field name="ws_image_code" invisible="not ws_image_code"
+                                       groups="base.group_no_one"/>
+                                <field name="ws_restart_code" invisible="not ws_restart_code"
+                                       groups="base.group_no_one"/>
+                                <field name="ws_memory_lowest" invisible="not ws_memory_lowest"
+                                       groups="base.group_no_one"/>
+                                <field name="ws_memory_block" invisible="not ws_memory_block"
+                                       groups="base.group_no_one"/>
+                                <field name="ws_stall_seconds" invisible="not ws_stall_seconds"
+                                       groups="base.group_no_one"/>
+                                <field name="ws_stall_number" invisible="not ws_stall_number"
+                                       groups="base.group_no_one"/>
+                                <field name="ws_rollback_image_code" invisible="not ws_rollback_image_code"
+                                       groups="base.group_no_one"/>
+                            </group>
                         </group>
                     </sheet>
                      <chatter reload_on_follower="True"/>
@@ -193,6 +219,8 @@
                     <field name="hw_version" optional="show"/>
                     <field name="version" optional="show"/>
                     <field name="updated_at" optional="show"/>
+                    <field name="ws_started_at" optional="hide"/>
+                    <field name="ws_image" optional="hide"/>
                     <field name="last_ip" optional="show"/>
                     <field name="ws_online" optional="hide"/>
                     <field name="ws_key_state" widget="badge" optional="hide"

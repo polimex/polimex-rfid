@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2026-12-31 22:36\n"
+"PO-Revision-Date: 2027-01-01 12:33\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -2287,6 +2287,16 @@ msgstr "Bos"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__23
 msgid "Bridge is Currently in Use (WebSDK)"
 msgstr "Bridge-ul este în uz curent (WebSDK)"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_image_code
+msgid "Build Code"
+msgstr "Cod build"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_rollback_image_code
+msgid "Build Code It Left"
+msgstr "Cod build abandonat"
 
 #. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_res_partner_mass_wiz
@@ -5457,6 +5467,11 @@ msgid "FireControl"
 msgstr "FireControl"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_image
+msgid "Firmware Build"
+msgstr "Build firmware"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_command__error__15
 msgid "Firmware Is Being Written to a Controller (WebSDK)"
 msgstr "Se scrie firmware într-un controler (WebSDK)"
@@ -5995,6 +6010,11 @@ msgid "How long comparing a code with the pattern %(pattern)s could take cannot 
 msgstr "Nu se poate stabili în prealabil cât ar putea dura compararea unui cod cu șablonul %(pattern)s. Scrieți-l fără condiții pe un grup, fără setări ale unui singur grup, cum ar fi %(setting)s, și, în părțile care se repetă, fără a privi înainte sau înapoi %(look)s. Pentru a trata la fel literele mari și mici, începeți întregul șablon cu (?i)."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_stall_seconds
+msgid "How long the device had not been asking its controllers before it restarted by itself, in seconds."
+msgstr "Cât timp, în secunde, dispozitivul nu și-a mai interogat controlerele înainte de a reporni singur."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__lock_time
 msgid "How long the door stays unlocked after a valid card is presented (in seconds). Common values: 3-5 seconds for normal doors, 10-15 seconds for disabled access. Set to 0 for permanent unlock (not recommended)."
 msgstr "Durata pentru care ușa rămâne deblocată după prezentarea unui card valid (în secunde). Valori uzuale: 3-5 secunde pentru uși normale, 10-15 secunde pentru acces persoane cu dizabilități. Setați la 0 pentru deblocare permanentă (nu este recomandat)."
@@ -6066,6 +6086,11 @@ msgstr "De câte ori s-a încercat din nou procesarea acestei cereri după ce a 
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__refused_event_count
 msgid "How many times in a row the module was told to keep that event. After the limit the event is accepted and written down in the system events as failed, so that the controller's other events can come."
 msgstr "De câte ori la rând i s-a cerut modulului să păstreze acel eveniment. După atingerea limitei, evenimentul este acceptat și consemnat în evenimentele sistem ca eșuat, astfel încât celelalte evenimente ale controlerului să poată sosi."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_start_count
+msgid "How many times the device has started since its power was switched on. 1 means it has not restarted. 0 when it does not know the number."
+msgstr "De câte ori a pornit dispozitivul de la ultima alimentare cu tensiune. 1 înseamnă că nu a repornit. 0 atunci când nu cunoaște numărul."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__code_kind
@@ -6808,6 +6833,11 @@ msgid "Language"
 msgstr "Limba"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_memory_block
+msgid "Largest Free Block (bytes)"
+msgstr "Cel mai mare bloc liber (octeți)"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_barcode_scan_view_search
 msgid "Last 7 days"
 msgstr "Ultimele 7 zile"
@@ -6841,6 +6871,11 @@ msgstr "Ultima activitate real-time"
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_screen__announced_at
 msgid "Last Reported"
 msgstr "Ultima raportare"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_restart_reason
+msgid "Last Restart"
+msgstr "Ultima repornire"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl__last_f0_read
@@ -7181,6 +7216,11 @@ msgid "Lower temperature threshold in Celsius. When temperature drops below this
 msgstr "Pragul minim de temperatură în grade Celsius. Când temperatura scade sub această valoare, controlerul declanșează un eveniment de alarmă pentru temperatură scăzută. Interval valid: -55 până la 125°C. Utilizat pentru protecție la înghețare."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_memory_lowest
+msgid "Lowest Free Memory (bytes)"
+msgstr "Memorie liberă minimă (octeți)"
+
+#. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__40
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__41
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_ctrl__hw_version__42
@@ -7408,6 +7448,11 @@ msgstr "Modul așteaptă să fie trimis"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_sys_ev_view_search
 msgid "Module"
 msgstr "Modul"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
+msgid "Module Condition"
+msgstr "Starea modulului"
 
 #. module: hr_rfid
 #: model:ir.ui.menu,name:hr_rfid.hr_rfid_menu_modules_discovery
@@ -9874,6 +9919,26 @@ msgid "Responsible User"
 msgstr "Utilizator responsabil"
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_restart_code
+msgid "Restart Code"
+msgstr "Cod repornire"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_stall_at
+msgid "Restarted by Itself"
+msgstr "Repornit singur"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_stall_number
+msgid "Restarts by Itself"
+msgstr "Reporniri de la sine"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_rollback_at
+msgid "Returned to Previous Firmware"
+msgstr "Revenit la firmware-ul anterior"
+
+#. module: hr_rfid
 #: model:ir.model,name:hr_rfid.model_hr_rfid_command_right_mixin
 msgid "Right to command doors, alarm lines and emergencies"
 msgstr "Drept de a comanda uși, linii de alarmă și situații de urgență"
@@ -9892,6 +9957,11 @@ msgstr "Mască drepturi (informații depanare)"
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_door__hb_clean
 msgid "Room cleaning request for hotel mode. When checked, indicates the room occupant has requested cleaning service."
 msgstr "Solicitare curățenie cameră pentru modul hotel. Când este bifat, indică faptul că ocupantul camerei a solicitat serviciul de curățenie."
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_started_at
+msgid "Running Since"
+msgstr "În funcțiune din"
 
 #. module: hr_rfid
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_webstack__module_username__sdk
@@ -10428,6 +10498,16 @@ msgid "Short"
 msgstr "Scurt"
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_image_code
+msgid "Short code of the firmware file. Two devices with the same code run the very same firmware."
+msgstr "Cod scurt al fișierului firmware. Două dispozitive cu același cod rulează exact același firmware."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_rollback_image_code
+msgid "Short code of the firmware the device left when it went back to the previous one."
+msgstr "Cod scurt al firmware-ului pe care dispozitivul l-a părăsit atunci când a revenit la cel anterior."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_check_code
 msgid "Short code of the key that waits for approval. A device that shows a check code on its own page must show this one. Computed from the waiting key, not stored."
 msgstr "Codul scurt al cheii care așteaptă aprobarea. Un dispozitiv care afișează un cod de verificare pe propria pagină trebuie să îl afișeze pe acesta. Se calculează din cheia în așteptare, nu se stochează."
@@ -10620,6 +10700,11 @@ msgid "Start time for this access period. Enter in 24-hour format (e.g., 8.5 for
 msgstr "Ora de începere pentru această perioadă de acces. Introduceți în format 24 de ore (ex., 8,5 pentru 8:30, 17,25 pentru 17:15). Lăsați la 0:00 dacă intervalul nu este utilizat."
 
 #. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_start_count
+msgid "Starts Since Power-On"
+msgstr "Porniri de la alimentare"
+
+#. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_exchange__state
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_barcode_scan__state
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_ctrl_alarm__state
@@ -10638,6 +10723,11 @@ msgstr "Stare"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_form
 msgid "Status"
 msgstr "Stare"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_health_at
+msgid "Status Received"
+msgstr "Stare primită"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__activity_state
@@ -11759,6 +11849,11 @@ msgid "The exact date and time when this temperature/humidity reading was taken.
 msgstr "Data și ora exactă când a fost efectuată această citire de temperatură/umiditate. Utilizați aceasta pentru a analiza condițiile de mediu pe perioade de timp specifice."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_image
+msgid "The exact firmware that runs on the device, e.g. iCON1XX-100.1 v2.0 (g1f8c3f8)."
+msgstr "Firmware-ul exact care rulează pe dispozitiv, de ex. iCON1XX-100.1 v2.0 (g1f8c3f8)."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_user__contact_id
 msgid "The external contact (visitor, contractor) who triggered this access event. Used for non-employee access tracking."
 msgstr "Contactul extern (vizitator, contractor) care a declanșat acest eveniment de acces. Utilizat pentru urmărirea accesului persoanelor care nu sunt angajați."
@@ -11866,6 +11961,11 @@ msgstr "Ultima ușă a acestui controler rămâne închisă când intrarea de ur
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen_message__until
 msgid "The latest moment at which the message may come out on the screen."
 msgstr "Ultimul moment în care mesajul mai poate apărea pe ecran."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_memory_lowest
+msgid "The least free memory the device has had since it started, in bytes. 0 when it does not know it."
+msgstr "Cea mai mică cantitate de memorie liberă pe care a avut-o dispozitivul de la pornire, în octeți. 0 atunci când nu o cunoaște."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12035,6 +12135,18 @@ msgstr "Modulul a raportat ce s-a întâmplat cu un mesaj de pe ecranul său, ia
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_health.py:0
+msgid "The module restarted by itself: it had not asked its controllers for %(seconds)s seconds"
+msgstr "Modulul a repornit singur: nu și-a mai interogat controlerele timp de %(seconds)s s"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_health.py:0
+msgid "The module restarted by itself: it had stopped asking its controllers"
+msgstr "Modulul a repornit singur: încetase să își interogheze controlerele"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
 msgid "The module says it has a screen that Odoo cannot read, so nothing is shown on it. Check whether there is newer firmware for the module."
 msgstr "Modulul indică faptul că are un ecran pe care Odoo nu îl poate citi, așa că nu se afișează nimic pe el. Verificați dacă există un firmware mai nou pentru modul."
@@ -12091,6 +12203,12 @@ msgstr "Modulul nu a fost repornit: tipul său nu este încă cunoscut. Dacă Od
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "The module was rebooted. It takes up to 10 sec to restore the work conditions"
 msgstr "Modulul a fost repornit. Durează până la 10 secunde pentru a restabili condițiile de funcționare"
+
+#. module: hr_rfid
+#. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_health.py:0
+msgid "The module went back to its previous firmware by itself: the newer one had failed several times"
+msgstr "Modulul a revenit singur la firmware-ul anterior: cel mai nou eșuase de mai multe ori"
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_barcode_scan__webstack_id
@@ -12169,6 +12287,11 @@ msgstr "Numărul intrării la care este conectată centrala de incendiu pe acest
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__not_managed_type
 msgid "The number of the type said by the device at this address that is not managed from Odoo. Its events are read by it. Empty for a controller that is managed."
 msgstr "Numărul tipului comunicat de dispozitivul de la această adresă, care nu este gestionat din Odoo. Evenimentele sale sunt citite în funcție de acesta. Gol pentru un controler gestionat."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_restart_code
+msgid "The number the device gives for its last restart (the reset reason of ESP-IDF), for the technical support. 0 when it does not know it."
+msgstr "Numărul pe care dispozitivul îl indică pentru ultima repornire (motivul resetării din ESP-IDF), pentru suportul tehnic. 0 atunci când nu îl cunoaște."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__number
@@ -12368,6 +12491,11 @@ msgstr "Numărul de serie transmis în cerere."
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "The settings are sent to the module. If everything is fine, it starts to report to this system, to http://%(address)s on port %(port)s."
 msgstr "Setările sunt trimise către modul. Dacă totul este în regulă, acesta începe să raporteze către acest sistem, la http://%(address)s pe portul %(port)s."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_memory_block
+msgid "The smallest size the largest free piece of memory has had since the device started, in bytes. It is measured at certain moments only, so it may be above the lowest free memory. 0 when it does not know it."
+msgstr "Cea mai mică dimensiune pe care a avut-o cel mai mare bloc de memorie liberă de la pornirea dispozitivului, în octeți. Se măsoară doar în anumite momente, deci poate fi mai mare decât memoria liberă minimă. 0 atunci când nu o cunoaște."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_event_system__door_id
@@ -13661,6 +13789,12 @@ msgstr "Cum a interpretat modulul însuși codul atunci când l-a citit. Pentru 
 
 #. module: hr_rfid
 #. odoo-python
+#: code:addons/hr_rfid/models/hr_rfid_webstack_health.py:0
+msgid "What the module says about its condition could not be processed"
+msgstr "Informațiile transmise de modul despre starea sa nu au putut fi procesate"
+
+#. module: hr_rfid
+#. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack_screen.py:0
 msgid "What the module says of its screens could not be kept. The log of the server says why."
 msgstr "Ceea ce comunică modulul despre ecranele sale nu a putut fi păstrat. Jurnalul serverului indică motivul."
@@ -13776,6 +13910,26 @@ msgid "When the controller last said how many cards it holds. A controller with 
 msgstr "Momentul în care controlerul a comunicat ultima dată câte carduri conține. Un controler cu uși este interogat o dată pe zi și după reîncărcarea cardurilor sale. Gol până la primul răspuns."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_stall_at
+msgid "When the device last restarted by itself because it had stopped asking its controllers."
+msgstr "Momentul în care dispozitivul a repornit ultima dată singur, deoarece încetase să își interogheze controlerele."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_started_at
+msgid "When the device last started, worked out from how long it says it has been running."
+msgstr "Momentul ultimei porniri a dispozitivului, calculat din durata de funcționare pe care o raportează."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_health_at
+msgid "When the device last told about its own status. Empty when its firmware does not send it."
+msgstr "Momentul în care dispozitivul și-a raportat ultima dată starea. Câmpul este gol dacă firmware-ul nu o transmite."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_rollback_at
+msgid "When the device last went back to its previous firmware by itself, after the newer one had failed several times."
+msgstr "Momentul în care dispozitivul a revenit ultima dată singur la firmware-ul anterior, după ce cel mai nou eșuase de mai multe ori."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_auth_fail_since
 msgid "When the first message with a wrong key of the current count came."
 msgstr "Momentul în care a sosit primul mesaj cu cheie greșită din numărătoarea curentă."
@@ -13860,6 +14014,11 @@ msgid "Which password is not set on the module, as the module itself says. Empty
 msgstr "Care parolă nu este setată pe modul, conform celor comunicate de modul. Necompletat când modulul are parolele, precum și pentru un modul cu firmware mai vechi, care nu comunică această informație."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_stall_number
+msgid "Which restart of this kind in a row the last one was."
+msgstr "A câta repornire consecutivă de acest tip a fost ultima."
+
+#. module: hr_rfid
 #. odoo-python
 #: code:addons/hr_rfid/models/hr_rfid_webstack.py:0
 msgid "While trying to send the command to the module, it returned code %(code)s with body:\n"
@@ -13904,6 +14063,11 @@ msgid "Why the code was refused. Unknown code: no validator recognised it. No ho
 msgstr "De ce a fost refuzat codul. Cod necunoscut: niciun validator nu l-a recunoscut. Fără titular: cardul nu este atribuit nimănui. Nu deschide această ușă în acest moment: verificați grupurile de acces ale persoanei, programul de timp, expirarea și vizitele rămase. Necompletat pentru un cod care a primit acces și pentru o scanare veche."
 
 #. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__ws_restart_reason
+msgid "Why the device last started. Supply voltage too low points to its power supply; a fault in the program is for the technical support. Computed from the restart code, not stored."
+msgstr "De ce a pornit ultima dată dispozitivul. O tensiune de alimentare prea mică indică o problemă la sursa de alimentare; o eroare în program ține de suportul tehnic. Calculat din codul de repornire, nu este stocat."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_screen__why_empty
 msgid "Why the last card brought nothing to the screen. Empty when it came in time. Computed from how late the last card came."
 msgstr "De ce ultimul card nu a adus nimic pe ecran. Gol când cardul a ajuns la timp. Se calculează din întârzierea cu care a ajuns ultimul card."
@@ -13929,6 +14093,11 @@ msgstr "Wiegand 34 biți (5d+5d)"
 #: model:ir.model.fields.selection,name:hr_rfid.selection__hr_rfid_card__stopped_by__owner
 msgid "With its owner"
 msgstr "Odată cu titularul"
+
+#. module: hr_rfid
+#: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__ws_stall_seconds
+msgid "Without Asking Controllers (seconds)"
+msgstr "Fără interogarea controlerelor (secunde)"
 
 #. module: hr_rfid
 #: model:ir.model.fields,field_description:hr_rfid.field_hr_rfid_webstack__no_password

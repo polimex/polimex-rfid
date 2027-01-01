@@ -1,6 +1,6 @@
 {
     "name": "RFID Messages on the Screen Next to a Door",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Human Resources",
     "summary": "Why a card was refused, a note for the person, attendance recorded",
     "author": "Polimex Dev Team",

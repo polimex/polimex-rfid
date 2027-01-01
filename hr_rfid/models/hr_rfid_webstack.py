@@ -1662,6 +1662,7 @@ class HrRfidWebstack(models.Model):
         self._provision_detected_controllers(post_data.get('controllers'))
         self._ws_note_refused_address(post_data.get('ws_refused'))
         self._note_no_password(post_data.get('health'))
+        self._take_health_from_heartbeat(post_data)
         return self.check_for_unsent_cmd(200)
 
     def _provision_detected_controllers(self, detected_ids):
