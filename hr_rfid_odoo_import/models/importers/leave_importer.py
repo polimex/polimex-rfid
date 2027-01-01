@@ -290,12 +290,15 @@ class LeaveImporter(PhaseImporter):
         prefix = model.replace('.', '_')
 
         for rec in source_records:
-            if rec['id'] in shipped:
-                linked += 1
-                continue
+            # What an earlier pass linked comes first: the balances already
+            # here are of that type, and the absences must meet them there.
             existing = self.b.find_by_external_id(model, rec['id'],
                                                   rec.get('name'))
+            if not existing and rec['id'] in shipped:
+                existing = self.env[model].browse(shipped[rec['id']])
             if existing:
+                # Remembered, or the absences and balances of that type find
+                # none here and are left out.
                 self.b.link_existing(model, rec['id'], existing.id)
                 linked += 1
                 continue

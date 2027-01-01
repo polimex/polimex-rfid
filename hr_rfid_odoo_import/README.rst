@@ -203,6 +203,12 @@ as negative; your leave types are not changed. An absence that was still
 waiting for approval is different: it is not accepted until the person has a
 balance that covers it.
 
+**Some absences and balances did not come with an earlier transfer. What now?**
+Up to version 19.0.3.1.27 the absences and balances of the time off types that
+Odoo itself brings, such as Paid Time Off, were left out. Run the transfer again
+and they come. If you entered a balance by hand in the meantime, remove it first,
+or the person has both.
+
 **The users step is "Partly" and names a login - what do I do?** A user of the
 other system has a login that another user already has here - most often the
 other system's administrator, tied to an employee there. They are two different

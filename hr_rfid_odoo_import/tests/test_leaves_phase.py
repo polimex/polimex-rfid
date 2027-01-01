@@ -140,6 +140,67 @@ class TestLeavesComeAcrossQuietly(TransactionCase):
         self.assertEqual(self.env['hr.leave.type'].search_count([]), before,
                          "Доставеният тип се разпознава, не се създава втори")
 
+    def test_an_absence_of_a_shipped_type_arrives_with_its_balance(self):
+        """The usual leave is of a type Odoo itself ships.
+
+        Such a type was counted as linked and not remembered, so every
+        absence and every balance of it was left out of the transfer.
+        """
+        from ..models.importers.leave_importer import LeaveImporter
+        kind = self.env.ref('hr_holidays.leave_type_paid_time_off')
+        kind.write({'name': 'Renamed here', 'active': True})
+        data = self._data_of_a_shipped_type()
+
+        LeaveImporter(self._importer(data)).run(None)
+        # Again, with nothing in memory: nothing comes twice.
+        again = self._importer(data)
+        LeaveImporter(again).run(None)
+
+        ours = [('employee_id', '=', self.employee.id)]
+        leave = self.env['hr.leave'].search(ours)
+        allocation = self.env['hr.leave.allocation'].search(ours)
+        self.assertEqual(len(leave), 1)
+        self.assertEqual(len(allocation), 1)
+        self.assertEqual(leave.holiday_status_id, kind)
+        self.assertEqual(leave.state, 'validate')
+        self.assertEqual(allocation.holiday_status_id, kind)
+        self.assertEqual(allocation.number_of_days, 20.0)
+        self.assertEqual(kind.name, 'Renamed here', "Odoo's own type is not touched")
+        self.assertEqual(
+            self._importer({})._resolve_from_imd('hr.leave.type', 12), kind.id,
+            'The next pass does not know which type it was')
+
+    def test_a_type_brought_as_a_copy_stays_the_one_used(self):
+        """The first transfer could not read the external ids of the other
+        system and made a copy of the type. A later one can read them: the
+        new absences still go where the balances already are."""
+        from ..models.importers.leave_importer import LeaveImporter
+        data = self._data_of_a_shipped_type()
+        absence = data['hr.leave'].pop()
+        readable = data.pop('ir.model.data')
+        LeaveImporter(self._importer(data)).run(None)
+        ours = [('employee_id', '=', self.employee.id)]
+        copy = self.env['hr.leave.allocation'].search(ours).holiday_status_id
+        self.assertTrue(copy)
+        self.assertNotEqual(
+            copy, self.env.ref('hr_holidays.leave_type_paid_time_off'))
+
+        data.update({'ir.model.data': readable, 'hr.leave': [absence]})
+        LeaveImporter(self._importer(data)).run(None)
+
+        self.assertEqual(self.env['hr.leave'].search(ours).holiday_status_id, copy)
+
+    def _data_of_a_shipped_type(self):
+        data = self._leave_data()
+        data['hr.leave.type'] = [{'id': 12, 'name': 'Paid Time Off', 'active': True}]
+        data['hr.leave.allocation'][0]['holiday_status_id'] = 12
+        data['hr.leave'][0]['holiday_status_id'] = 12
+        data['ir.model.data'] = [{
+            'id': 900, 'module': 'hr_holidays',
+            'name': 'leave_type_paid_time_off',
+            'model': 'hr.leave.type', 'res_id': 12}]
+        return data
+
     # ── одобрен отпуск над баланса ────────────────────────────
 
     def _over_the_balance(self, state):
