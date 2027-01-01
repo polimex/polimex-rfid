@@ -2,7 +2,7 @@
 id: hr_rfid_odoo_import
 title: RFID Odoo Data Import
 module: hr_rfid_odoo_import
-module_version: 19.0.3.1.26
+module_version: 19.0.3.1.28
 odoo_version: '19.0'
 odoo_edition: custom
 doc_type: technical_reference
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Import RFID access control data from older Odoo instances (v14-v18)
 last_updated: '2027-01-01'
-source_digest: sha256:15b9f796d125cbc10f8d40091e90d0a27a0cd7796ae7a1e9d4bcc64eb4df9c37
+source_digest: sha256:68e52ee9547bf570ec4ae48b66b43438754801aae859aaeaa936b14482afe3da
 depends:
 - hr_rfid
 entities:
@@ -71,7 +71,7 @@ chunking:
 ---
 
 
-# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.26
+# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.28
 
 Import RFID access control data from older Odoo instances (v14-v18)
 
@@ -83,7 +83,7 @@ Import RFID access control data from older Odoo instances (v14-v18)
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_odoo_import`
-- **Version**: `19.0.3.1.26`
+- **Version**: `19.0.3.1.28`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -298,6 +298,12 @@ such absences there were. The balance of those people shows the difference
 as negative; your leave types are not changed. An absence that was still
 waiting for approval is different: it is not accepted until the person has a
 balance that covers it.
+
+**Some absences and balances did not come with an earlier transfer. What now?**
+Up to version 19.0.3.1.27 the absences and balances of the time off types that
+Odoo itself brings, such as Paid Time Off, were left out. Run the transfer again
+and they come. If you entered a balance by hand in the meantime, remove it first,
+or the person has both.
 
 **The users step is "Partly" and names a login - what do I do?** A user of the
 other system has a login that another user already has here - most often the
@@ -1333,13 +1339,13 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `with_context`
 - **`LeaveImporter._import_leave_types(self)`** - `models/importers/leave_importer.py:253`
   - Step 2c-1: hr.leave.type.
-- **`LeaveImporter._import_allocations(self)`** - `models/importers/leave_importer.py:355`
+- **`LeaveImporter._import_allocations(self)`** - `models/importers/leave_importer.py:358`
   - Step 2c-2: hr.leave.allocation - approved balances only.
-- **`LeaveImporter._approve_as_there(self, allocation)`** - `models/importers/leave_importer.py:467`
+- **`LeaveImporter._approve_as_there(self, allocation)`** - `models/importers/leave_importer.py:470`
   - Approve a balance that is approved over there.
   - effects: `log_warn`, `with_context`
-- **`LeaveImporter._approvers_not_here_note(self, count)`** - `models/importers/leave_importer.py:485`
-- **`LeaveImporter._import_leaves(self)`** - `models/importers/leave_importer.py:494`
+- **`LeaveImporter._approvers_not_here_note(self, count)`** - `models/importers/leave_importer.py:488`
+- **`LeaveImporter._import_leaves(self)`** - `models/importers/leave_importer.py:497`
   - Step 2c-3: hr.leave - the absences, in their real states.
 - **`PeopleImporter._contacts_this_tenant_uses(self, co_domain)`** - `models/importers/people_importer.py:95`
   - Ids of the contacts this tenant's cards and access groups refer to.
@@ -2239,6 +2245,6 @@ Commit `b839ce5dc2` (2026-03-19): [FIX] hr_rfid_odoo_import: Improve data comple
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_odoo_import`
-- Source digest: `sha256:15b9f796d125cbc10f8d40091e90d0a27a0cd7796ae7a1e9d4bcc64eb4df9c37`
-- Generated at: `2027-01-01T17:34:21+00:00`
+- Source digest: `sha256:68e52ee9547bf570ec4ae48b66b43438754801aae859aaeaa936b14482afe3da`
+- Generated at: `2027-01-01T19:41:50+00:00`
 - Generator: `polimex_module_knowledge`

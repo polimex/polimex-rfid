@@ -48,6 +48,7 @@ from ..controllers.polimex import (
     FAILED_EVENT_REFUSALS_MAX,
     MOMENT_COMMAND_WAIT_S,
 )
+from .common import read_english
 from .hardware import one_door
 
 NO_CARD = "0000000000"
@@ -78,11 +79,8 @@ class ConversationCase(HttpCase):
         # A module sends no language: its request asks for English and gets
         # the language of the company when English is not installed (core
         # get_lang, odoo/tools/misc.py), so on a Bulgarian database the log
-        # is written in Bulgarian. The tests read English, whatever the
-        # language of the database they run on.
-        cls.env["res.lang"]._activate_lang("en_US")
-        # What is written about a module itself is in that of its company.
-        cls.env.company.partner_id.lang = "en_US"
+        # is written in Bulgarian.
+        read_english(cls.env)
         # The upkeep the schedule queues by itself is not part of any story
         # here; the tests that are about it queue it themselves.
         for cron in (

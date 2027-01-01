@@ -369,6 +369,7 @@ class TestPublicHolidaysHaveTheirOwnHours(RFIDController, HttpCase):
             self.env,
             login="holiday_tour_manager",
             groups="hr_rfid.hr_rfid_group_manager",
+            lang="en_US",
             company_id=self.company.id,
             company_ids=[(6, 0, self.company.ids)],
         )

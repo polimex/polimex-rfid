@@ -108,6 +108,7 @@ class TestTheMoneyOnTheScreen(VendingMoneyCase, HttpCase):
         keeper = new_test_user(
             self.env,
             login="moneytour_keeps_the_prices",
+            lang="en_US",
             groups="base.group_user,product.group_product_manager,"
             "product.group_product_pricelist",
             company_id=self.company.id,

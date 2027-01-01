@@ -15,6 +15,7 @@ import requests
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, HttpCase, TransactionCase, new_test_user, tagged
 
+from odoo.addons.hr_rfid.tests.common import read_english
 from odoo.addons.hr_rfid_old_cloud_import.models import welcome_wizard
 
 TOKEN = "typed-by-hand-88"  # pragma: allowlist secret
@@ -264,6 +265,11 @@ class TestWhoMayImportFromTheOldCloud(TransactionCase):
 @tagged("post_install", "-at_install", "rfid_old_cloud_import")
 class TestTheCloudImportTour(HttpCase):
     _registry_readonly_enabled = False
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        read_english(cls.env)
 
     def test_an_administrator_imports_the_old_people_tour(self):
         """Process: type the access token, see the people of the old cloud,

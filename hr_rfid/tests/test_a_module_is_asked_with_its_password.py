@@ -16,6 +16,7 @@ from odoo.tests import Form
 from odoo.tests.common import HttpCase, TransactionCase, new_test_user, tagged
 from odoo.tools.safe_eval import safe_eval
 
+from odoo.addons.hr_rfid.tests.common import read_english
 from odoo.addons.hr_rfid.tests.hardware import one_door, run_post_migration
 
 ADDRESS = "192.0.2.13"
@@ -171,6 +172,7 @@ def network_where(answers):
 class TestAModuleIsAskedWithItsPassword(TransactionCase):
     def setUp(self):
         super().setUp()
+        read_english(self.env)
         self.env = self.env(context=dict(self.env.context, lang="en_US"))
         self.gate = self.env["hr.rfid.webstack"].create(
             {

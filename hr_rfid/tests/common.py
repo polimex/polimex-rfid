@@ -39,6 +39,17 @@ def assert_found_by_name(case, records):
             case.assertFalse(case.env[record._name].name_search("Nobody Calls It This"))
 
 
+def read_english(env):
+    """The tests compare English texts, whatever the language of the database
+    they run on. A database made in another language has no English at all: it is
+    activated, for the company (the events of a module are written in its
+    language), for the user of the tests (messages and refusals) and for the
+    administrator most tours sign in as."""
+    env["res.lang"]._activate_lang("en_US")
+    env.company.partner_id.lang = "en_US"
+    (env.user | env.ref("base.user_admin")).lang = "en_US"
+
+
 def create_controller(env, serial, ctrl_id, name=None):
     """One controller on its own module, for a test that needs a controller
     and nothing of the communication behind it."""
@@ -78,6 +89,7 @@ class RFIDAppCase(common.TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        read_english(cls.env)
         cls.env.ref('hr_rfid.hr_rfid_read_ctrl_status_cron').active = False
         cls.env.ref('hr_rfid.hr_rfid_sync_ctrl_clock_cron').active = False
         cls.env.ref('hr_rfid.hr_rfid_set_card_active_inactive_status').active = False
@@ -744,6 +756,7 @@ class RFIDHttpCase(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        read_english(cls.env)
         cls.env.ref('hr_rfid.hr_rfid_read_ctrl_status_cron').active = False
         cls.env.ref('hr_rfid.hr_rfid_sync_ctrl_clock_cron').active = False
         cls.env.ref('hr_rfid.hr_rfid_set_card_active_inactive_status').active = False

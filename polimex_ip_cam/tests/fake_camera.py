@@ -21,6 +21,7 @@ from odoo import SUPERUSER_ID, Command, api, fields
 from odoo.tests.common import HttpCase, TransactionCase
 from odoo.tools import mute_logger
 
+from odoo.addons.hr_rfid.tests.common import read_english
 from odoo.addons.polimex_ip_cam.helpers import camera_api
 from odoo.addons.polimex_ip_cam.helpers.camera_api import HikvisionCamera
 
@@ -236,6 +237,7 @@ class CameraCase(SavesCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        read_english(cls.env)
         cls.env = cls.env(context=dict(cls.env.context, lang="en_US"))
         cls.Command = cls.env["cctv.camera.command"]
         cls.plate_type = cls.env.ref("hr_rfid.hr_rfid_card_type_8")

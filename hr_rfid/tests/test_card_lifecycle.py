@@ -16,7 +16,7 @@ from odoo.sql_db import db_connect
 from odoo.tests.common import Form, TransactionCase, tagged
 
 from odoo.addons.hr_rfid.models.each_by_itself import each_by_itself
-from odoo.addons.hr_rfid.tests.common import RFIDAppCase
+from odoo.addons.hr_rfid.tests.common import RFIDAppCase, read_english
 from odoo.addons.hr_rfid.tests.hardware import one_door, run_post_migration
 
 _logger = logging.getLogger(__name__)
@@ -244,8 +244,7 @@ class CardsAndTheClock(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        # What is written in the history of a card is in the language of the company.
-        cls.env.company.partner_id.lang = 'en_US'
+        read_english(cls.env)
         # In another company's cards nothing is due while these tests run.
         cls.env['hr.rfid.card'].with_context(active_test=False).search([]).unlink()
         cls.now = fields.Datetime.now()
@@ -1187,8 +1186,9 @@ class TestOneCardDoesNotHoldTheOthers(CardsAndTheClock):
         """The scheduled run has none of its own."""
         start = self.now + timedelta(hours=1)
         self._card(1, activate_on=start)
-        language = self.env.company.partner_id.lang
-        self.assertTrue(language)
+        # Another one than the user's, or the two cannot be told apart.
+        self.env['res.lang']._activate_lang('bg_BG')
+        self.env.company.partner_id.lang = 'bg_BG'
         Rel = type(self.env['hr.rfid.card.door.rel'])
         spoken = []
 
@@ -1198,7 +1198,7 @@ class TestOneCardDoesNotHoldTheOthers(CardsAndTheClock):
         with patch.object(Rel, 'update_card_rels', update_card_rels), freeze_time(start):
             self.env['hr.rfid.card'].with_context(lang=None)._update_cards()
 
-        self.assertEqual(spoken, [language])
+        self.assertEqual(spoken, ['bg_BG'])
 
     def test_a_refusal_that_cannot_be_written_down_does_not_stop_the_others(self):
         start = self.now + timedelta(hours=1)

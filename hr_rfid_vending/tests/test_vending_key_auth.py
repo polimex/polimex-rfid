@@ -30,9 +30,6 @@ class TestVendingKeyAuth(VendingFlowMixin, RFIDController, HttpCase):
 
     def setUp(self):
         super().setUp()
-        # A refusal is written in the language of the company.
-        self.env["res.lang"]._activate_lang("en_US")
-        self.env.company.partner_id.lang = "en_US"
         self._add_Vending()
         # Provision the module with a real key so this suite exercises a
         # PROVISIONED device (not the keyless/'0000' TOFU path).

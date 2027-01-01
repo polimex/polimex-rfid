@@ -12,6 +12,8 @@ from odoo import fields
 from odoo.exceptions import AccessError
 from odoo.tests import Form, HttpCase, TransactionCase, new_test_user, tagged
 
+from odoo.addons.hr_rfid.tests.common import read_english
+
 MONEY = {
     "hr_rfid_vending_balance": 500,
     "hr_rfid_vending_recharge_balance": 500,
@@ -382,6 +384,7 @@ class TestABalanceIsChangedFromTheFormTour(HttpCase):
 
     def setUp(self):
         super().setUp()
+        read_english(self.env)
         self.employee = self.env["hr.employee"].create(
             {"name": "VendTour Person", "hr_rfid_vending_negative_balance": True}
         )

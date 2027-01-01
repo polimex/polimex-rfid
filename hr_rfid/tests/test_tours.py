@@ -4,6 +4,7 @@ from odoo import fields
 from odoo.fields import Command
 from odoo.tests import HttpCase, new_test_user, tagged
 
+from .common import read_english
 from .ws_common import RealTimeModule
 
 
@@ -17,11 +18,9 @@ class TestHrRfidTours(HttpCase):
         super().setUpClass()
         cls.company = cls.env.company
 
-        # The tours read the screens in English, whatever the language of the
-        # database they run on: English is installed for the user first.
-        cls.env["res.lang"]._activate_lang("en_US")
+        read_english(cls.env)
         admin = cls.env["res.users"].search([("login", "=", "admin")], limit=1)
-        admin.write({"lang": "en_US", "tz": "Europe/Sofia"})
+        admin.tz = "Europe/Sofia"
 
         # Hardware seed used by the AG-add-door tour.
         cls.webstack = cls.env["hr.rfid.webstack"].create({
@@ -148,7 +147,9 @@ class TestHrRfidTours(HttpCase):
         identity = self.env["polimex.ws.identity"].search([
             ("endpoint_id", "=", module.endpoint_id.id),
         ])
-        new_test_user(self.env, "approval_tour_officer", "hr_rfid.hr_rfid_group_officer")
+        new_test_user(
+            self.env, "approval_tour_officer", "hr_rfid.hr_rfid_group_officer", lang="en_US"
+        )
         self.start_tour(
             "/odoo/action-hr_rfid.hr_rfid_webstack_action",
             "hr_rfid_module_approval_tour",

@@ -24,6 +24,7 @@ from odoo.tools import mute_logger
 
 from odoo.addons.hr_rfid.controllers.main import WebRfidController
 from odoo.addons.hr_rfid.models import hr_rfid_webstack_ws
+from odoo.addons.hr_rfid.tests.common import read_english
 from odoo.addons.hr_rfid.tests.ws_common import RealTimeModule
 
 from .test_a_module_is_asked_with_its_password import Module, TourOfAModule
@@ -71,12 +72,6 @@ def state(n=17, **changes):
 
 
 class InputsAndOutputsCase(ConversationCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        # The system events are written in the language of the company.
-        cls.env.company.partner_id.lang = "en_US"
-
     def tell(self, said, module=None, **how):
         return self.say(module or self.new, {"FW": "2.01", "io_event": said}, **how)
 
@@ -890,8 +885,7 @@ class TestThePersonSeesInputsAndOutputs(TourOfAModule):
         }
         front = Webstack.create({"name": "FRONT GATE", "serial": "470201", **common})
         back = Webstack.create({"name": "BACK GATE", "serial": "470202", **common})
-        self.env["res.lang"]._activate_lang("en_US")
-        front.company_id.partner_id.lang = "en_US"
+        read_english(self.env)
         now = fields.Datetime.to_string(fields.Datetime.now())
         front._io_take_block(block(17, ts=now))
         front._io_take_block(block(18, ts=now, kind="out", num=1, out=[1, 0], lost=2))
@@ -968,7 +962,6 @@ class TestThePersonSeesInputsAndOutputs(TourOfAModule):
 
     def _manager(self):
         if not self.env["res.users"].search([("login", "=", "io_manager")]):
-            self.env["res.lang"]._activate_lang("en_US")
             new_test_user(
                 self.env,
                 "io_manager",

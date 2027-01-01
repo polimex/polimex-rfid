@@ -7,7 +7,7 @@ audience:
 - user
 summary: Import access control data from my.polimex.online and schoolsafety.online
 last_updated: '2027-01-01'
-source_digest: sha256:daa970323d45fd3fc76359ebc9eb16a84305236e4e2523c74691429ab12663fa
+source_digest: sha256:e5c4e4c9838b2df963b2fb01fb9ec54981e952d4879b15b82000b56fcc758335
 companion_doc: llms-full.md
 ---
 
@@ -44,6 +44,16 @@ People of a customer who are in no department there get a department with the na
 of the customer. An employee with no department at all comes with the cards but
 without access. After every import a message says how many people were imported
 and how many came without access.
+
+### Configuration
+
+Nothing has to be set up after the module is installed: everything the import
+asks for is chosen in its own windows, each time it is run.
+
+- In the first window: the cloud, the access token, and whether people come as
+  employees or as contacts.
+- In the second window: the department for employees who have none in the old
+  cloud, and the company for contacts.
 
 ### Usage
 

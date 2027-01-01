@@ -8,6 +8,8 @@ from lxml import html
 from odoo.tests.common import HttpCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
+from odoo.addons.hr_rfid.tests.common import read_english
+
 
 @tagged("post_install", "-at_install", "rfid_zpl_labels")
 class TestThePreviewSendsNoCustomer(HttpCase):
@@ -18,6 +20,7 @@ class TestThePreviewSendsNoCustomer(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        read_english(cls.env)
         group = cls.env["hr.rfid.access.group"].create({"name": "Label Group"})
         cls.service = cls.env["rfid.service"].create(
             {
@@ -168,6 +171,7 @@ class TestThePreviewSendsNoCustomer(HttpCase):
             self.env,
             login="label_cashier",
             password="label_cashier",
+            lang="en_US",
             groups="base.group_user,rfid_service_base.group_card_user",
         )
 

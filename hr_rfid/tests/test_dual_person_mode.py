@@ -146,8 +146,6 @@ class TestDualPersonMode(RFIDController, HttpCase):
         """On the screen: there for a relay iCON115 7.52, and it is sent."""
         ctrl = self._relay_iCON115("752")
         ctrl.name = "TwoTour Controller"
-        self.env["res.lang"]._activate_lang("en_US")
-        self.env.ref("base.user_admin").lang = "en_US"
         self.start_tour(
             f"/odoo/action-hr_rfid.hr_rfid_ctrl_action/{ctrl.id}",
             "hr_rfid_two_persons_tour",

@@ -14,6 +14,7 @@ from odoo.tests.common import HttpCase, new_test_user, tagged
 
 from odoo.addons.hr_rfid.controllers import polimex
 
+from .common import read_english
 from .hardware import one_door
 
 CARD_OPENS = (3, 7, 11, 15)
@@ -42,10 +43,9 @@ class TestEveryDoorOpensInAnEmergency(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        read_english(cls.env)
         cls.door, _reader_in, _reader_out = one_door(cls.env, "Escape", 4712, 9)
         cls.ctrl = cls.door.controller_id
-        # The system events are in the language of the company.
-        cls.ctrl.webstack_id.company_id.partner_id.lang = "en_US"
 
     def _an_old_one(self, mode, hw_version="17", rows=None):
         table = with_rows(

@@ -11,6 +11,8 @@ from datetime import datetime
 
 from odoo.tests import TransactionCase
 
+from odoo.addons.hr_rfid.tests.common import read_english
+
 from ..helpers import allowlist
 from ..helpers.fake_transport import FakeBackend
 from ..models import hw_import_run
@@ -334,8 +336,7 @@ class HwImportCase(TransactionCase):
         # The worker writes for the person who started the survey, in that
         # person's language. The tests read English, whatever the language of
         # the database they run on; the tests about other languages say so.
-        cls.env["res.lang"]._activate_lang("en_US")
-        cls.env.user.lang = "en_US"
+        read_english(cls.env)
 
     def setUp(self):
         super().setUp()

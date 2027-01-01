@@ -12,6 +12,7 @@ from datetime import datetime
 
 from odoo.tests import HttpCase, new_test_user, tagged
 
+from odoo.addons.hr_rfid.tests.common import read_english
 from odoo.addons.hr_rfid.tests.hardware import one_door
 
 
@@ -20,6 +21,7 @@ class TestTheHoursAreTheVisitorsOwn(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        read_english(cls.env)
         cls.visitor = new_test_user(
             cls.env,
             login="badge_visitor",

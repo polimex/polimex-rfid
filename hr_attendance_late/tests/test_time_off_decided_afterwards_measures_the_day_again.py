@@ -13,6 +13,8 @@ from unittest.mock import patch
 from odoo.tests import new_test_user
 from odoo.tests.common import freeze_time, tagged
 
+from odoo.addons.hr_rfid.tests.common import read_english
+
 from .common import TestAttendanceLateCommon
 
 MONDAY = date(2026, 11, 9)
@@ -28,7 +30,7 @@ class TestTimeOffDecidedAfterwards(TestAttendanceLateCommon):
         cls.employee.tz = "UTC"
         cls.env.user.tz = "UTC"
         # The days in the messages are written as this language does.
-        cls.env.user.lang = "en_US"
+        read_english(cls.env)
 
     def setUp(self):
         super().setUp()

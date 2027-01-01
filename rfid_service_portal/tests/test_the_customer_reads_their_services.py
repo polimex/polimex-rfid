@@ -16,6 +16,8 @@ import pytz
 from odoo import fields
 from odoo.tests import HttpCase, new_test_user, tagged
 
+from odoo.addons.hr_rfid.tests.common import read_english
+
 CUSTOMERS_TIMEZONE = "Europe/Sofia"
 
 
@@ -24,6 +26,7 @@ class TestTheCustomerReadsTheirServices(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        read_english(cls.env)
         company = cls.env.company
         access_group = cls.env["hr.rfid.access.group"].create(
             {"name": "Pool visitors", "company_id": company.id}

@@ -15,6 +15,7 @@ from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase, tagged
 
 from odoo.addons.hr_attendance_multi_rfid.models import attendance_recalc_run
+from odoo.addons.hr_rfid.tests.common import read_english
 
 from .common import in_sofia, one_door, passage
 
@@ -75,8 +76,7 @@ class TestAttendanceRebuildInBackground(TransactionCase):
         # language a customer installed is not what they are about. Pin it, the
         # way core does when a test depends on a language
         # (odoo/addons/account/tests/test_account_move_entry.py:1455).
-        cls.env['res.lang']._activate_lang('en_US')
-        cls.env.user.lang = 'en_US'
+        read_english(cls.env)
         # Minimum hardware a rebuild needs: one door with an entry and an exit
         # reader, in a zone that counts towards attendance.
         cls.door, cls.reader_in, cls.reader_out = one_door(cls.env, 'Rebuild', 8844, 9)

@@ -14,6 +14,8 @@ from odoo.exceptions import AccessError
 from odoo.tests import Form, HttpCase, TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
+from odoo.addons.hr_rfid.tests.common import read_english
+
 GATE = 7
 
 
@@ -546,6 +548,11 @@ class TestWhoComesAndWhatIsSaid(OldCloudCase, TransactionCase):
 
 @tagged("post_install", "-at_install", "rfid_old_cloud_import")
 class TestTheOperatorReadsWhatWasDone(OldCloudCase, HttpCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        read_english(cls.env)
+
     def _bring_them(self):
         self.env["hr.department"].create({"name": "Office"})
         self._the_old_system(person(81, "Anna", customer=1))

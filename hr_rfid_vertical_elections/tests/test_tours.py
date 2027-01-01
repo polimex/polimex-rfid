@@ -5,6 +5,8 @@ from datetime import timedelta
 from odoo import fields
 from odoo.tests import HttpCase, tagged
 
+from odoo.addons.hr_rfid.tests.common import read_english
+
 
 @tagged("post_install", "-at_install", "voting_tour")
 class TestVotingTours(HttpCase):
@@ -16,8 +18,9 @@ class TestVotingTours(HttpCase):
         super().setUpClass()
         cls.company = cls.env.company
 
+        read_english(cls.env)
         admin = cls.env["res.users"].search([("login", "=", "admin")], limit=1)
-        admin.write({"lang": "en_US", "tz": "Europe/Sofia"})
+        admin.tz = "Europe/Sofia"
 
         # Hardware seed (participants.terminal_ids requires hr.rfid.door).
         cls.webstack = cls.env["hr.rfid.webstack"].create({
