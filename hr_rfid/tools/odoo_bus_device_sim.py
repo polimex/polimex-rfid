@@ -321,8 +321,9 @@ def scenario_single(dev):
     log('let in; for the next time: --secret %s' % dev.secret)
 
     # 3. event from an UNKNOWN controller: not consumed + F0 setup flows
+    event = event_dict(ctrl=ctrl, bos=1)   # sent again with its own time
     dev.bid += 1
-    dev.send('ev', bid=dev.bid, ev=[event_dict(ctrl=ctrl, bos=1)])
+    dev.send('ev', bid=dev.bid, ev=[event])
     ev_ack = dev.expect('hr_rfid.ev_ack')
     entry = ev_ack['res'][0]
     check('ev.new_ctrl.not_consumed',
@@ -338,14 +339,14 @@ def scenario_single(dev):
     # 5. retry the SAME event (still bos=1): now processed
     time.sleep(1.0)
     dev.bid += 1
-    dev.send('ev', bid=dev.bid, ev=[event_dict(ctrl=ctrl, bos=1)])
+    dev.send('ev', bid=dev.bid, ev=[event])
     ev_ack = dev.expect('hr_rfid.ev_ack')
     check('ev.retry.consumed', ev_ack['res'][0]['ok'] is True,
           json.dumps(ev_ack))
 
     # 6. re-send after a "lost ack": dup, no duplicate records
     dev.bid += 1
-    dev.send('ev', bid=dev.bid, ev=[event_dict(ctrl=ctrl, bos=1)])
+    dev.send('ev', bid=dev.bid, ev=[event])
     ev_ack = dev.expect('hr_rfid.ev_ack')
     check('ev.resend.dup', ev_ack['res'][0].get('dup') is True,
           json.dumps(ev_ack))
