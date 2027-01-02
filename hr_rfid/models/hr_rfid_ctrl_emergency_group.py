@@ -1,4 +1,5 @@
 from odoo import fields, models, api, _, SUPERUSER_ID
+from .copy_without import copy_data_without, not_seen
 
 
 class EmergencyGroup(models.Model):
@@ -29,6 +30,10 @@ class EmergencyGroup(models.Model):
         inverse='_inverse_state',
         tracking=True
     )
+
+    def copy_data(self, default=None):
+        """Who does not see the company duplicates the group too: into their own."""
+        return copy_data_without(super().copy_data, default, not_seen(self, ('company_id',)))
 
     @api.depends('controller_ids.emergency_state', 'controller_ids.input_states')
     def _compute_state(self):
