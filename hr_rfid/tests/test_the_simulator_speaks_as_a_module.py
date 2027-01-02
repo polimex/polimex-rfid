@@ -6,7 +6,9 @@ Only the network is replaced: what it sends goes into the entry of the real-time
 connection, and it reads what Odoo publishes on the channels it listens on."""
 
 import importlib.util
+import itertools
 import json
+import time
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -73,6 +75,13 @@ class TestTheSimulatorSpeaksAsAModule(RFIDAppCase):
                 approved.append(webstack.ws_check_code)
                 approve(webstack)
 
+        seconds = itertools.count(1798884000)
+        localtime = time.localtime
+
+        def a_second_later(*moment):
+            """Every look at the clock falls in another second."""
+            return localtime(*moment or (next(seconds),))
+
         def checkin(_device, _extra):
             return webstack._ws_provision_payload({"status": 200})
 
@@ -83,6 +92,7 @@ class TestTheSimulatorSpeaksAsAModule(RFIDAppCase):
             patch.object(simulator.Device, "http_checkin", checkin),
             patch.object(simulator.Device, "connect_ws", connect),
             patch.object(simulator.time, "sleep", wait),
+            patch.object(simulator.time, "localtime", a_second_later),
             patch.object(simulator, "log"),
         ):
             failures = simulator.scenario_single(device)
