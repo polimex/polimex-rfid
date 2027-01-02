@@ -342,6 +342,23 @@ class TestWhoMayChangeABalance(TransactionCase):
         made = self.other.with_user(self.operator).copy(new)
         self.assertEqual(made.hr_rfid_vending_daily_limit, 100)
 
+    def test_a_copy_is_made_without_any_right_over_the_machines(self):
+        """Who keeps the staff and the attendances, and sees no money."""
+        keeper = new_test_user(
+            self.env,
+            login="vend_copies_people",
+            groups="base.group_user,hr.group_hr_manager,hr_attendance.group_hr_attendance_officer",
+        )
+        self.other.write(dict(MONEY, hr_rfid_vending_in_attendance=True))
+        self.env.flush_all()
+        self.env.invalidate_all()
+        made = self.other.with_user(keeper).copy(
+            {"name": "Vend Copy", "date_version": "2020-01-01"}
+        )
+        new = self.env["hr.employee"].create({"name": "Vend New"})
+        for name in [*MONEY, "hr_rfid_vending_in_attendance"]:
+            self.assertEqual(made.sudo()[name], new[name], name)
+
     def test_the_default_of_the_company_is_nobodys_change(self):
         self.env["ir.default"].set(
             "hr.employee",

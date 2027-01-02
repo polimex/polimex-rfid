@@ -29,3 +29,28 @@ class TestContactsOfPeopleWithoutSites(TransactionCase):
         guard.partner_id.site_ids = site
         contact = self.env["res.partner"].with_user(guard).create({"name": "Visitor"})
         self.assertEqual(contact.site_ids, site)
+
+    def test_whoever_keeps_contacts_duplicates_one(self):
+        site = self.env["hr.rfid.site"].create({"name": "South Gate"})
+        visitor = self.env["res.partner"].create(
+            {
+                "name": "Visitor",
+                "phone": "+359888000000",
+                "site_ids": [(6, 0, site.ids)],
+            }
+        )
+        for login, more, sites in (
+            ("copies_contacts", "", site.browse()),
+            ("copies_with_sites", ",hr_rfid_site_manager.group_guard", site),
+        ):
+            with self.subTest(login):
+                user = new_test_user(
+                    self.env,
+                    login=login,
+                    groups="base.group_user,base.group_partner_manager" + more,
+                )
+                self.env.flush_all()
+                self.env.invalidate_all()
+                made = visitor.with_user(user).copy().sudo()
+                self.assertEqual(made.phone, visitor.phone)
+                self.assertEqual(made.site_ids, sites)

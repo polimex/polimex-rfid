@@ -19,6 +19,7 @@ class HrEmployee(models.Model):
              "Default '0000' means no PIN required. The PIN must be entered on door readers when accessing restricted areas.",
         size=4,
         default='0000',
+        copy=False,
         tracking=True,
         groups="hr_rfid.hr_rfid_group_officer"
     )

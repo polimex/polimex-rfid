@@ -3,6 +3,8 @@ from odoo import api, fields, models, exceptions
 from odoo.tools import format_list
 import logging
 
+from .copy_without import copy_data_without, not_seen
+
 _logger = logging.getLogger(__name__)
 
 
@@ -15,6 +17,7 @@ class HrDepartment(models.Model):
         help='New employees in this department will automatically receive this access group. '
              'This ensures they have the basic door access needed for their work area from day one.',
         ondelete='set null',
+        copy=True,
         tracking=True,
         groups="hr_rfid.hr_rfid_group_officer"
     )
@@ -26,6 +29,7 @@ class HrDepartment(models.Model):
              'This helps maintain security by limiting access options to relevant areas only. '
              'For example, IT department can access server rooms, while HR can access personnel files.',
         ondelete='cascade',
+        copy=True,
         groups="hr_rfid.hr_rfid_group_officer"
     )
 
@@ -51,6 +55,11 @@ class HrDepartment(models.Model):
             for emp in dep.member_ids:
                 if not emp.hr_rfid_access_group_ids:
                     emp.add_acc_gr(dep.hr_rfid_default_access_group)
+
+    def copy_data(self, default=None):
+        """The copy gets the access groups when whoever makes it may see them."""
+        return copy_data_without(super().copy_data, default, not_seen(
+            self, ('hr_rfid_default_access_group', 'hr_rfid_allowed_access_groups')))
 
     def write(self, vals):
         ret = super(HrDepartment, self).write(vals)

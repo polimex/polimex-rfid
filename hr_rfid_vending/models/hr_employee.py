@@ -5,6 +5,8 @@ from zoneinfo import ZoneInfo
 from odoo import SUPERUSER_ID, api, fields, models
 from odoo.exceptions import AccessError
 
+from odoo.addons.hr_rfid.models.copy_without import copy_data_without, not_seen
+
 # The money of an employee at the machines: what they have, how much they may
 # owe and spend, and what is added every month.
 VENDING_MONEY_FIELDS = (
@@ -36,6 +38,7 @@ class HrEmployee(models.Model):
         
 This balance represents company funds available to the employee for vending purchases.""",
         default=0.0,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -50,6 +53,7 @@ This balance represents company funds available to the employee for vending purc
         
 This represents the employee's personal money available for vending purchases.""",
         default=0.0,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -64,6 +68,7 @@ This represents the employee's personal money available for vending purchases.""
         
 Useful for employees with payment arrangements or trusted staff members.""",
         tracking=True,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -80,6 +85,7 @@ Useful for employees with payment arrangements or trusted staff members.""",
 0 means no credit: the company balance does not go below zero.""",
         default=0.0,
         tracking=True,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -94,6 +100,7 @@ Useful for employees with payment arrangements or trusted staff members.""",
         
 Useful for companies that want to limit vending access to working hours.""",
         tracking=True,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -109,6 +116,7 @@ Useful for companies that want to limit vending access to working hours.""",
         
 Helps manage employee spending habits and company vending costs.""",
         default=0.0,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -122,6 +130,7 @@ Helps manage employee spending habits and company vending costs.""",
              "• Since midnight: today's purchases, in the employee's time zone. The whole limit is back at midnight\n"
              "• Last 24 hours: every purchase counts for 24 hours after it is made",
         default='day',
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
     hr_rfid_vending_spent_today = fields.Monetary(
@@ -153,6 +162,7 @@ Helps manage employee spending habits and company vending costs.""",
 Useful for providing regular employee refreshment allowances.""",
         default=False,
         tracking=True,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -169,6 +179,7 @@ Useful for providing regular employee refreshment allowances.""",
 Set the monthly allowance amount for this employee.""",
         default=0.0,
         tracking=True,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -186,6 +197,7 @@ Set the monthly allowance amount for this employee.""",
 Choose based on whether you want fixed allowances or balance limits.""",
         default='fixed',
         tracking=True,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -200,6 +212,7 @@ Choose based on whether you want fixed allowances or balance limits.""",
         
 Prevents over-funding employee vending accounts.""",
         default=0.0,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -231,14 +244,10 @@ Prevents over-funding employee vending accounts.""",
     def copy_data(self, default=None):
         """The copy is a new person: only an operator gives them money, so for
         anybody else it starts with what every new employee gets."""
-        vals_list = super().copy_data(default)
+        left_out = set(not_seen(self, ('hr_rfid_vending_in_attendance',)))
         if not self._may_change_vending_money():
-            copied = set(VENDING_MONEY_FIELDS) - set(default or ())
-            vals_list = [
-                vals and {name: value for name, value in vals.items() if name not in copied}
-                for vals in vals_list
-            ]
-        return vals_list
+            left_out.update(VENDING_MONEY_FIELDS)
+        return copy_data_without(super().copy_data, default, left_out)
 
     def write(self, vals):
         if not self._may_change_vending_money():

@@ -449,3 +449,12 @@ password. `Test module connection`, the set up, reading the controllers and the 
 A command given for the moment (opening a door) is closed with error 401 and a line in the log of
 the controller that says it was the password, and the screen says that the door was not opened;
 any other command waits, with one such line a day.
+
+## What goes along when a contact or a department is duplicated
+
+- The PIN code never does: it is of one person, the copy starts with "0000".
+- The access groups of a department, its limits for lateness and overtime, and
+  the sites of a contact go along only when whoever duplicates may see them.
+  Otherwise the copy starts as a new record does, and somebody who works with
+  the access control sets them. Before 20.0.2.38.44 such a person was refused
+  the whole "Duplicate".
