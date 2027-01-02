@@ -1,7 +1,7 @@
 # noinspection PyStatementEffect
 {
     "name": "RFID Demo Data",
-    "version": "20.0.1.2.8",
+    "version": "20.0.1.2.9",
     "category": "Human Resources",
     "summary": "A demo company that keeps working: passages, attendance, "
     "lateness and overtime for the RFID set, day after day",
