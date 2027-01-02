@@ -92,6 +92,8 @@ class HrRfidBarcodeValidator(models.Model):
         "validator_id",
         "door_id",
         string="Doors",
+        # No doors means every door: a copy never loses them without a word.
+        copy=True,
         help="The barcode doors this validator checks. Leave empty to check "
         "the codes scanned at every barcode door.",
     )

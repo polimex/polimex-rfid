@@ -19,6 +19,8 @@ from .phase import PhaseImporter
 
 _logger = logging.getLogger(__name__)
 
+WITHOUT_NUMBER_KEY = 'cameras:without_number'
+
 #: Only two buckets exist on the hardware. Older installations carried extra
 #: values ('graylist', 'yellolist', 'otherlist'); the module itself resolves
 #: them the safe way (migrations/19.0.1.5.0/post-migration.py), and so do we.
@@ -361,8 +363,14 @@ class CameraImporter(PhaseImporter):
             # bare ids are merged with the wired-by-camera_id ones instead.
             (_op, _zero, mapped_ids), = self.b._map_m2m(
                 'hr.rfid.reader', source_lists.get(source_id, []), note=False)
-            wanted = set(mapped_ids)
-            wanted |= set(Reader.search([('camera_id', '=', camera.id)]).ids)
+            own = Reader.search([('camera_id', '=', camera.id)])
+            listed = Reader.browse(mapped_ids)
+            if own:
+                of_others = (listed | camera.reader_ids).filtered(
+                    lambda reader, camera=camera: reader.camera_id and reader.camera_id != camera)
+                listed -= of_others
+                self._let_go_of_the_first_camera(camera, of_others)
+            wanted = set((own | listed).ids)
             missing = wanted - set(camera.reader_ids.ids)
             if missing:
                 camera.write({'reader_ids': [(4, rid) for rid in sorted(missing)]})
@@ -374,6 +382,23 @@ class CameraImporter(PhaseImporter):
             '%s (reader links)' % model, checked, healed, complete,
             duration=time.time() - start,
         ))
+
+    def _let_go_of_the_first_camera(self, camera, of_others):
+        """A camera duplicated in an older version lists the readers of the
+        first one too and carries its serial number. With one number on two
+        cameras in use the events of both are refused."""
+        if of_others:
+            _logger.info("Camera %s came with the readers of another camera, left out: %s",
+                         camera.id, of_others.ids)
+            # Linked by a pass that ran before its own readers arrived.
+            camera.write({'reader_ids': [(3, reader.id) for reader in of_others & camera.reader_ids]})
+        firsts = of_others.camera_id.filtered('active')
+        shared = {name: False for name in ('serial_number', 'sub_serial_number')
+                  if camera[name] and camera[name] in firsts.mapped(name)}
+        if shared:
+            camera.write(shared)
+            # The protocol is written again by every pass, the number is seen once.
+            self.b.step_totals.setdefault(WITHOUT_NUMBER_KEY, {})[str(camera.id)] = 1
 
     def _import_plate_links(self):
         """Which plate sits in which bucket on which camera."""
@@ -461,6 +486,16 @@ class CameraImporter(PhaseImporter):
                 "%(count)s camera(s) arrived without a password and cannot be "
                 "reached until one is entered.",
                 count=self._cameras_without_password,
+            ))
+        without_number = self.env['cctv.camera'].sudo().browse(
+            int(camera_id) for camera_id in self.b.step_totals.get(WITHOUT_NUMBER_KEY, {})
+        ).exists().filtered(lambda camera: not (camera.serial_number and camera.sub_serial_number))
+        if without_number:
+            notes.append(self.env._(
+                "These cameras were duplicated from another one and came with "
+                "its serial number, which was cleared: %(cameras)s. Set the IP "
+                "address of each one and check its connection.",
+                cameras=', '.join(without_number.mapped('name')),
             ))
         self.results.append(self.b._make_result(
             self.env._("Cameras - still to be done"), 0, 0,

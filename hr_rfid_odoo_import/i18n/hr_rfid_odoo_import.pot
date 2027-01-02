@@ -2456,6 +2456,15 @@ msgstr ""
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/camera_importer.py:0
+msgid ""
+"These cameras were duplicated from another one and came with its serial "
+"number, which was cleared: %(cameras)s. Set the IP address of each one and "
+"check its connection."
+msgstr ""
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/site_importer.py:0
 msgid ""
 "These doors came across but were not put on their site: %(doors)s. Put each "

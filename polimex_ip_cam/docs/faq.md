@@ -69,3 +69,17 @@ HEARTBEAT_CLOCK_DRIFT_TOLERANCE. The barrier is deliberately never
 exercised. The report lives in the dialog only - the chatter is for
 conversation, not for logs. Fields: `camera_id` (M2O `cctv.camera`),
 `report` (Text).
+
+## Duplicating a camera
+
+- The copy is for another device: it takes the settings (address, user, time
+  zone, integration), and gets readers and a door of its own. Change its IP
+  address, then press the connection check - the serial number is read then.
+- Not copied: what was read from the first device (model, firmware, serial
+  numbers, snapshot), the connection status, the last contact, the readers and
+  the plate lists. Before 19.0.1.21.7 the copy kept the serial
+  numbers and the readers of the first camera: the reports of a camera known by
+  its serial number were refused with "ANPR identity matched 2 cameras" in the
+  log, and the copy could write its passages on the readers of the first one. The
+  update takes the readers and the serial numbers of the first one away from
+  such a copy; the connection check, pressed on the copy, reads its own number.

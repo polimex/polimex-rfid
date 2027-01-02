@@ -4224,6 +4224,9 @@ any other command waits, with one such line a day.
   Otherwise the copy starts as a new record does, and somebody who works with
   the access control sets them. Before 19.0.2.38.44 such a person was refused
   the whole "Duplicate".
+- An emergency group is duplicated by everybody who may create one; the copy has
+  no controllers. Who is not shown the companies gets the copy in their own.
+  Before 19.0.2.38.45 they were refused.
 
 Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
